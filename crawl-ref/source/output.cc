@@ -1763,7 +1763,7 @@ void redraw_screen(bool show_updates)
 // Monster pane
 // ----------------------------------------------------------------------
 
-static string _get_monster_name(const monster_info& mi, int count, bool fullname)
+static string _get_monster_name(const MonsterInfo& mi, int count, bool fullname)
 {
     string desc = "";
 
@@ -1792,7 +1792,7 @@ static string _get_monster_name(const monster_info& mi, int count, bool fullname
 string mpr_monster_list(bool past)
 {
     // Get monsters via the monster_pane_info, sorted by difficulty.
-    vector<monster_info> mons;
+    vector<MonsterInfo> mons;
     get_monster_info(mons);
 
     string msg = "";
@@ -1810,7 +1810,7 @@ string mpr_monster_list(bool past)
     int count = 0;
     for (uint32_t i = 0; i < mons.size(); ++i)
     {
-        if (i > 0 && monster_info::less_than(mons[i-1], mons[i]))
+        if (i > 0 && MonsterInfo::less_than(mons[i-1], mons[i]))
         {
             describe.push_back(_get_monster_name(mons[i-1], count, true).c_str());
             count = 0;
@@ -1834,7 +1834,7 @@ string mpr_monster_list(bool past)
 }
 
 #ifndef USE_TILE_LOCAL
-static void _print_next_monster_desc(const vector<monster_info>& mons,
+static void _print_next_monster_desc(const vector<MonsterInfo>& mons,
                                      int& start, bool zombified = false)
 {
     // Skip forward to past the end of the range of identical monsters.
@@ -1842,7 +1842,7 @@ static void _print_next_monster_desc(const vector<monster_info>& mons,
     for (end = start + 1; end < mons.size(); ++end)
     {
         // Array is sorted, so if !(m1 < m2), m1 and m2 are "equal".
-        if (monster_info::less_than(mons[start], mons[end], zombified, zombified))
+        if (MonsterInfo::less_than(mons[start], mons[end], zombified, zombified))
             break;
     }
     // Postcondition: all monsters in [start, end) are "equal"
@@ -1854,7 +1854,7 @@ static void _print_next_monster_desc(const vector<monster_info>& mons,
         // One glyph for each monster.
         for (uint32_t i_mon = start; i_mon < end; i_mon++)
         {
-            monster_info mi = mons[i_mon];
+            MonsterInfo mi = mons[i_mon];
             cglyph_t g = get_mons_glyph(mi);
             textcolour(g.col);
             CPRINTF("%s", stringize_glyph(g.ch).c_str());
@@ -1872,7 +1872,7 @@ static void _print_next_monster_desc(const vector<monster_info>& mons,
         {
             CPRINTF(" ");
 
-            monster_info mi = mons[start];
+            MonsterInfo mi = mons[start];
 #ifdef TARGET_OS_WINDOWS
             textcolour(real_colour(dam_colour(mi) | COLFLAG_ITEM_HEAP, mi.pos));
 #else
@@ -1934,13 +1934,13 @@ int update_monster_pane()
     {
         save_cursor_pos save;
 
-        vector<monster_info> mons;
+        vector<MonsterInfo> mons;
         get_monster_info(mons);
 
         // Count how many groups of monsters there are.
         uint32_t lines_needed = mons.size();
         for (uint32_t i = 1; i < mons.size(); i++)
-            if (!monster_info::less_than(mons[i-1], mons[i]))
+            if (!MonsterInfo::less_than(mons[i-1], mons[i]))
                 --lines_needed;
 
         bool full_info = true;
@@ -1953,7 +1953,7 @@ int update_monster_pane()
 
             lines_needed = mons.size();
             for (uint32_t i = 1; i < mons.size(); i++)
-                if (!monster_info::less_than(mons[i-1], mons[i], false, false))
+                if (!MonsterInfo::less_than(mons[i-1], mons[i], false, false))
                     --lines_needed;
         }
 
@@ -2499,7 +2499,7 @@ static vector<formatted_string> _get_overview_stats()
 //          default is the most common case (1)
 //      immune : overwrites normal pip display for full immunity
 static string _resist_composer(const char * name, int spacing, int value,
-                               int max = 1, mon_resist_flags type = MR_NO_FLAGS)
+                               int max = 1, EMonResistFlags type = MR_NO_FLAGS)
 {
     string out;
 

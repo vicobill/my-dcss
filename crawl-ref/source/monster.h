@@ -43,9 +43,9 @@ using std::vector;
 
 #define MAP_KEY "map"
 
-typedef map<enchant_type, mon_enchant> mon_enchant_list;
+typedef map<EEnchantType, MonEnchant> MonEnchantList;
 
-struct monsterentry;
+struct MonsterEntry;
 
 class Monster : public Actor
 {
@@ -67,21 +67,21 @@ public:
     int speed;
     int speed_increment;
 
-    coord_def target;
-    coord_def firing_pos;
-    coord_def patrol_point;
-    mutable montravel_target_type travel_target;
-    vector<coord_def> travel_path;
+    Vector2Int target;
+    Vector2Int firing_pos;
+    Vector2Int patrol_point;
+    mutable EMonTravelTargetType travel_target;
+    vector<Vector2Int> travel_path;
     FixedVector<short, NUM_MONSTER_SLOTS> inv;
-    monster_spells spells;
-    mon_attitude_type attitude;
+    MonsterSpells spells;
+    EMonAttitudeType attitude;
     beh_type behaviour;
     uint16_t foe;
     int8_t ench_countdown;
-    mon_enchant_list enchantments;
+    MonEnchantList enchantments;
     FixedBitVector<NUM_ENCHANTMENTS> ench_cache;
-    monster_flags_t flags;             // bitfield of boolean flags
-    xp_tracking_type xp_tracking;
+    EMonsterFlags flags;             // bitfield of boolean flags
+    EXpTrackingType xp_tracking;
 
     EMonsterType  base_monster;        // zombie base monster, draconian colour
     union
@@ -111,18 +111,18 @@ public:
     EGodType god;                      // What god the monster worships, if
                                        // any.
 
-    unique_ptr<ghost_demon> ghost;     // Ghost information.
+    unique_ptr<GhostDemon> ghost;     // Ghost information.
 
     int damage_friendly;               // Damage taken by a player-related source
                                        // (used for XP calculations)
     int damage_total;
 
-    uint32_t client_id;                // for ID of monster_info between turns
+    uint32_t client_id;                // for ID of MonsterInfo between turns
     static uint32_t last_client_id;
 
     bool revealed_this_turn;
-    coord_def revealed_at_pos;
-    level_id origin_level;
+    Vector2Int revealed_at_pos;
+    LevelId origin_level;
 
 public:
     void set_new_monster_id();
@@ -133,8 +133,8 @@ public:
 
     void set_hit_dice(int new_hd);
 
-    mon_attitude_type temp_attitude() const override;
-    mon_attitude_type real_attitude() const override { return attitude; }
+    EMonAttitudeType temp_attitude() const override;
+    EMonAttitudeType real_attitude() const override { return attitude; }
 
     // Returns true if the monster is named with a proper name, or is
     // a player ghost.
@@ -144,7 +144,7 @@ public:
     // See base_name() for details.
     bool has_base_name() const;
 
-    const monsterentry *find_monsterentry() const;
+    const MonsterEntry *find_monsterentry() const;
 
     void mark_summoned(int summon_type = 0, int longevity = 0,
                        bool mark_items_summoned = true,
@@ -161,21 +161,21 @@ public:
     void drain_action_energy();
     bool matches_player_speed() const;
     int  player_speed_energy() const;
-    void check_redraw(const coord_def &oldpos) const;
+    void check_redraw(const Vector2Int &oldpos) const;
     void self_destruct() override;
 
-    void set_position(const coord_def &c) override;
-    bool blink_to(const coord_def& c, bool quiet = false) override;
-    bool blink_to(const coord_def& c, bool quiet, bool jump);
+    void set_position(const Vector2Int &c) override;
+    bool blink_to(const Vector2Int& c, bool quiet = false) override;
+    bool blink_to(const Vector2Int& c, bool quiet, bool jump);
 
-    bool move_to(const coord_def& newpos, EMovementType flags = MV_DEFAULT,
+    bool move_to(const Vector2Int& newpos, EMovementType flags = MV_DEFAULT,
                  bool defer_finalisation = false) override;
     void finalise_movement(const Actor* to_blame = nullptr) override;
 
     bool swap_with(Monster* other, EMovementType mvflags = MV_DEFAULT,
                    bool defer_finalisation = false);
 
-    kill_category kill_alignment() const override;
+    EKillCategory kill_alignment() const override;
 
     int  foe_distance() const;
     bool needs_berserk(bool check_spells = true, bool ignore_distance = false) const;
@@ -203,24 +203,24 @@ public:
     int threat_range(bool include_lof_requiring = true, bool include_lof_ignoring = true) const;
 
 #ifdef DEBUG_ENCH_CACHE_DIAGNOSTICS
-    bool has_ench(enchant_type ench) const; // same but validated
+    bool has_ench(EEnchantType ench) const; // same but validated
 #else
-    bool has_ench(enchant_type ench) const { return ench_cache[ench]; }
+    bool has_ench(EEnchantType ench) const { return ench_cache[ench]; }
 #endif
-    bool has_ench(enchant_type ench, enchant_type ench2) const;
-    mon_enchant get_ench(enchant_type ench,
-                         enchant_type ench2 = ENCH_NONE) const;
-    bool add_ench(const mon_enchant &, bool stack_duration = true);
-    void update_ench(const mon_enchant &);
-    bool del_ench(enchant_type ench, bool quiet = false, bool effect = true);
-    bool lose_ench_duration(const mon_enchant &e, int levels);
-    void lose_energy(energy_use_type et, int div = 1, int mult = 1);
-    int energy_cost(energy_use_type et, int div = 1, int mult = 1) const;
+    bool has_ench(EEnchantType ench, EEnchantType ench2) const;
+    MonEnchant get_ench(EEnchantType ench,
+                         EEnchantType ench2 = ENCH_NONE) const;
+    bool add_ench(const MonEnchant &, bool stack_duration = true);
+    void update_ench(const MonEnchant &);
+    bool del_ench(EEnchantType ench, bool quiet = false, bool effect = true);
+    bool lose_ench_duration(const MonEnchant &e, int levels);
+    void lose_energy(EEnergyUseType et, int div = 1, int mult = 1);
+    int energy_cost(EEnergyUseType et, int div = 1, int mult = 1) const;
 
     void scale_hp(int num, int den);
 
     void react_to_damage(const Actor *oppressor, int damage, EBeamType flavour,
-                         kill_method_type ktype);
+                         EKillMethodType ktype);
 
     void apply_enchantments();
 
@@ -229,11 +229,11 @@ public:
     bool is_travelling() const;
     bool is_patrolling() const;
     bool needs_abyss_transit() const;
-    void set_transit(const level_id &destination);
-    bool is_trap_safe(const coord_def& where) const;
-    bool is_location_safe(const coord_def &place);
+    void set_transit(const LevelId &destination);
+    bool is_trap_safe(const Vector2Int& where) const;
+    bool is_location_safe(const Vector2Int &place);
     bool find_place_to_live(bool near_player = false, bool force_near = false);
-    bool find_home_near_place(const coord_def &c);
+    bool find_home_near_place(const Vector2Int &c);
     bool find_home_near_player();
     bool find_home_anywhere();
 
@@ -242,14 +242,14 @@ public:
     string originating_map() const;
     void set_originating_map(const string &);
 
-    void set_ghost(const ghost_demon &ghost);
+    void set_ghost(const GhostDemon &ghost);
     void ghost_init(bool need_pos = true);
     void ghost_demon_init();
     void uglything_init(bool only_mutate = false);
     void uglything_mutate(colour_t force_colour = COLOUR_UNDEF);
     void destroy_inventory();
     void load_ghost_spells();
-    brand_type ghost_brand() const;
+    EBrandType ghost_brand() const;
     bool has_ghost_brand() const;
     int ghost_umbra_radius() const;
 
@@ -267,34 +267,34 @@ public:
     bool     swimming(bool energy_cost) const;
 
     bool     can_drown() const;
-    bool     floundering_at(const coord_def p) const;
+    bool     floundering_at(const Vector2Int p) const;
     bool     floundering() const override;
-    bool     extra_balanced_at(const coord_def p) const;
+    bool     extra_balanced_at(const Vector2Int p) const;
     bool     extra_balanced() const override;
     bool     can_pass_through_feat(EDungeonFeatureType grid) const override;
     bool     can_burrow() const override;
-    bool     can_burrow_through(const coord_def& pos) const;
-    bool     can_flatten_tree_at(const coord_def& pos) const;
+    bool     can_burrow_through(const Vector2Int& pos) const;
+    bool     can_flatten_tree_at(const Vector2Int& pos) const;
     bool     is_habitable_feat(EDungeonFeatureType feat) const override;
-    bool     is_habitable(const coord_def &_pos) const override;
+    bool     is_habitable(const Vector2Int &_pos) const override;
 
-    size_type   body_size(size_part_type psize = PSIZE_TORSO,
+    size_type   body_size(EPartSizeType psize = PSIZE_TORSO,
                           bool base = false) const override;
-    brand_type  damage_brand(int which_attack) const;
-    vorpal_damage_type damage_type(int which_attack = -1) const;
-    random_var  attack_delay(const ItemDef *projectile = nullptr) const override;
-    random_var  melee_attack_delay() const override;
+    EBrandType  damage_brand(int which_attack) const;
+    EVorpalDamageType damage_type(int which_attack = -1) const;
+    RandomVar  attack_delay(const ItemDef *projectile = nullptr) const override;
+    RandomVar  melee_attack_delay() const override;
     int         has_claws(bool allow_tran = true) const override;
 
     int wearing(EObjectClassType obj_type, int sub_type,
                 bool count_plus = 0, bool check_attuned = false) const override;
     int wearing_ego(EObjectClassType obj_type, int ego) const override;
-    int scan_artefacts(artefact_prop_type which_property,
+    int scan_artefacts(EArtefactPropType which_property,
                        vector<const ItemDef *> *_unused_matches = nullptr) const
         override;
     bool unrand_equipped(int unrand_index, bool include_melded = false) const override;
 
-    ItemDef *mslot_item(mon_inv_type sl) const;
+    ItemDef *mslot_item(EMonInvType sl) const;
     ItemDef *weapon(int which_attack = -1) const override;
     ItemDef *launcher() const;
     ItemDef *melee_weapon() const;
@@ -312,29 +312,29 @@ public:
     void      wield_melee_weapon(maybe_bool msg = maybe_bool::maybe);
     void      swap_weapons(maybe_bool msg = maybe_bool::maybe);
     bool      pickup_item(ItemDef &item, bool msg, bool force);
-    bool      drop_item(mon_inv_type eslot, bool msg);
+    bool      drop_item(EMonInvType eslot, bool msg);
     bool      do_unequip_effects(ItemDef &item, bool msg, bool force = false);
-    bool      unequip(mon_inv_type slot, bool msg, bool force = false);
+    bool      unequip(EMonInvType slot, bool msg, bool force = false);
     void      steal_item_from_player();
-    ItemDef* take_item(int steal_what, mon_inv_type mslot,
+    ItemDef* take_item(int steal_what, EMonInvType mslot,
                         bool is_stolen = false);
     ItemDef* disarm();
 
     bool      can_use_missile(const ItemDef &item) const;
     bool      likes_wand(const ItemDef &item) const;
 
-    string name(description_level_type type, bool force_visible = false,
+    string name(EDescriptionLevelType type, bool force_visible = false,
                 bool force_article = false) const override;
 
     // Base name of the monster, bypassing any mname setting. For an orc priest
     // named Arbolt, name() will return "Arbolt", but base_name() will return
     // "orc priest".
-    string base_name(description_level_type type,
+    string base_name(EDescriptionLevelType type,
                      bool force_visible = false) const;
     // Full name of the monster. For an orc priest named Arbolt, full_name()
     // will return "Arbolt the orc priest".
-    string full_name(description_level_type type) const;
-    string pronoun(pronoun_type pro, bool force_visible = false) const override;
+    string full_name(EDescriptionLevelType type) const;
+    string pronoun(EPronounType pro, bool force_visible = false) const override;
     bool pronoun_plurality(bool force_visible = false) const;
     string conj_verb(const string &verb) const override;
     string hand_name(bool plural, bool *can_plural = nullptr) const override;
@@ -362,7 +362,7 @@ public:
     bool is_stationary() const override;
     bool malmutate(const Actor* source, const string& reason = "") override;
     bool polymorph(int dur) override;
-    bool polymorph(poly_power_type power = PPT_SAME);
+    bool polymorph(EPolyPowerType power = PPT_SAME);
     bool doom(int amount) override;
     void banish(const Actor *agent, const string &who = "",
                 bool force = false) override;
@@ -372,7 +372,7 @@ public:
 
     EMonsterType mons_species(bool zombie_base = false) const override;
 
-    mon_holy_type holiness(bool /*temp*/ = true, bool /*incl_form*/ = true) const override;
+    EMonHolyType holiness(bool /*temp*/ = true, bool /*incl_form*/ = true) const override;
     bool undead_or_demonic(bool /*temp*/ = true) const override;
     bool evil() const override;
     bool is_holy() const override;
@@ -465,7 +465,7 @@ public:
 
     bool has_spells() const;
     bool has_spell(ESpellType spell) const override;
-    mon_spell_slot_flags spell_slot_flags(ESpellType spell) const;
+    EMonSpellSlotFlags spell_slot_flags(ESpellType spell) const;
     bool has_unclean_spell() const;
     bool has_chaotic_spell() const;
     bool immune_to_silence() const;
@@ -501,7 +501,7 @@ public:
                  int amount = 4) override;
     int hurt(const Actor *attacker, int amount,
              EBeamType flavour = BEAM_MISSILE,
-             kill_method_type kill_type = KILLED_BY_MONSTER,
+             EKillMethodType kill_type = KILLED_BY_MONSTER,
              string source = "",
              string aux = "",
              bool cleanup_dead = true,
@@ -546,7 +546,7 @@ public:
 
     string describe_enchantments() const;
 
-    int action_energy(energy_use_type et) const;
+    int action_energy(EEnergyUseType et) const;
 
     bool do_shaft() override;
     bool has_spell_of_type(spschool discipline) const;
@@ -573,7 +573,7 @@ public:
     void remove_summons(bool check_attitude = false);
 
     virtual void clear_constricted() override;
-    bool search_slots(function<bool (const mon_spell_slot &)> func) const;
+    bool search_slots(function<bool (const MonSpellSlot &)> func) const;
 
     bool has_facet(int facet) const;
     bool angered_by_attacks() const;
@@ -587,7 +587,7 @@ private:
     int hit_dice;
 
 private:
-    bool pickup(ItemDef &item, mon_inv_type slot, bool msg);
+    bool pickup(ItemDef &item, EMonInvType slot, bool msg);
     void pickup_message(const ItemDef &item);
     bool pickup_wand(ItemDef &item, bool msg, bool force = false);
     bool pickup_scroll(ItemDef &item, bool msg);
@@ -613,19 +613,19 @@ private:
 
     int armour_bonus(const ItemDef &item) const;
 
-    bool decay_enchantment(enchant_type en, bool decay_degree = false);
+    bool decay_enchantment(EEnchantType en, bool decay_degree = false);
 
     bool wants_weapon(const ItemDef &item) const;
     bool wants_armour(const ItemDef &item) const;
     bool wants_jewellery(const ItemDef &item) const;
     void lose_pickup_energy();
-    bool check_set_valid_home(const coord_def &place,
-                              coord_def &chosen,
+    bool check_set_valid_home(const Vector2Int &place,
+                              Vector2Int &chosen,
                               int &nvalid) const;
     bool search_spells(function<bool (ESpellType)> func) const;
-    bool is_cloud_safe(const coord_def &place) const;
+    bool is_cloud_safe(const Vector2Int &place) const;
 
-    void add_enchantment_effect(const mon_enchant &me, bool quiet = false);
-    void remove_enchantment_effect(const mon_enchant &me, bool quiet = false);
-    void apply_enchantment(const mon_enchant &me);
+    void add_enchantment_effect(const MonEnchant &me, bool quiet = false);
+    void remove_enchantment_effect(const MonEnchant &me, bool quiet = false);
+    void apply_enchantment(const MonEnchant &me);
 };

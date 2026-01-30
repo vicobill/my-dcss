@@ -163,7 +163,7 @@ void recall_orders(Monster *mons)
     // stick around...
 
     // Don't patrol
-    mons->patrol_point = coord_def(0, 0);
+    mons->patrol_point = Vector2Int(0, 0);
     mons->travel_path.clear();
 
     // Don't wander
@@ -192,7 +192,7 @@ bool try_recall(mid_t mid)
         recall_orders(mons);
         return false;
     }
-    coord_def empty;
+    Vector2Int empty;
     if (!find_habitable_spot_near(you.pos(), mons->type, 3, empty)
         || !mons->move_to(empty, MV_TRANSLOCATION, true))
     {
@@ -221,7 +221,7 @@ static bool _feat_is_passwallable(EDungeonFeatureType feat)
     }
 }
 
-static bool _grid_is_passwallable(coord_def pos)
+static bool _grid_is_passwallable(Vector2Int pos)
 {
     return _feat_is_passwallable(env.grid(pos))
             && !is_temp_terrain(pos);
@@ -235,7 +235,7 @@ bool passwall_simplified_check(const Actor &act)
     return false;
 }
 
-passwall_path::passwall_path(const Actor &act, const coord_def& dir, int max_range)
+passwall_path::passwall_path(const Actor &act, const Vector2Int& dir, int max_range)
     : start(act.pos()), delta(dir.sgn()),
       range(max_range),
       dest_found(false)
@@ -243,7 +243,7 @@ passwall_path::passwall_path(const Actor &act, const coord_def& dir, int max_ran
     if (delta.zero())
         return;
     ASSERT(range > 0);
-    coord_def pos;
+    Vector2Int pos;
     // TODO: something better than sgn for delta?
     for (pos = start + delta;
          (pos - start).rdist() - 1 <= range;
@@ -336,11 +336,11 @@ bool passwall_path::is_valid(string *fail_msg) const
 }
 
 /// find possible destinations, given the player's map knowledge
-vector <coord_def> passwall_path::possible_dests() const
+vector <Vector2Int> passwall_path::possible_dests() const
 {
     // uses comparison to DNGN_UNSEEN so that this works sensibly with magic
     // mapping etc
-    vector<coord_def> dests;
+    vector<Vector2Int> dests;
     for (auto p : path)
         if (!in_bounds(p) ||
             (env.map_knowledge(p).feat() == DNGN_UNSEEN || !cell_is_solid(p)))
@@ -372,7 +372,7 @@ bool passwall_path::check_moveto() const
 
 }
 
-ESpret cast_passwall(const coord_def& c, int pow, bool fail)
+ESpret cast_passwall(const Vector2Int& c, int pow, bool fail)
 {
     // prompt player to end position-based ice spells
     if (cancel_harmful_move(false))
@@ -382,7 +382,7 @@ ESpret cast_passwall(const coord_def& c, int pow, bool fail)
     if (you.is_constricted())
         return ESpret::abort;
 
-    coord_def delta = c - you.pos();
+    Vector2Int delta = c - you.pos();
     passwall_path p(you, delta, spell_range(SPELL_PASSWALL, &you));
     string fail_msg;
     bool valid = p.is_valid(&fail_msg);
@@ -412,7 +412,7 @@ ESpret cast_passwall(const coord_def& c, int pow, bool fail)
     }
 
     // at this point, the spell failed or was cancelled. Does it cost MP?
-    vector<coord_def> dests = p.possible_dests();
+    vector<Vector2Int> dests = p.possible_dests();
     if (dests.size() == 0 ||
         (dests.size() == 1 && (!in_bounds(dests[0]) ||
         env.map_knowledge(dests[0]).feat() != DNGN_UNSEEN)))
@@ -427,7 +427,7 @@ ESpret cast_passwall(const coord_def& c, int pow, bool fail)
     return ESpret::success;
 }
 
-static int _intoxicate_monsters(coord_def where, int pow, bool tracer)
+static int _intoxicate_monsters(Vector2Int where, int pow, bool tracer)
 {
     Monster* mons = monster_at(where);
     if (mons == nullptr
@@ -446,7 +446,7 @@ static int _intoxicate_monsters(coord_def where, int pow, bool tracer)
 
     if (!tracer && x_chance_in_y(40 + div_rand_round(pow, 3), 100))
     {
-        mons->add_ench(mon_enchant(ENCH_CONFUSION, &you));
+        mons->add_ench(MonEnchant(ENCH_CONFUSION, &you));
         simple_monster_message(*mons, " looks rather confused.");
         return 1;
     }
@@ -458,7 +458,7 @@ ESpret cast_intoxicate(int pow, bool fail, bool tracer)
 {
     if (tracer)
     {
-        const int work = apply_area_visible([] (coord_def where) {
+        const int work = apply_area_visible([] (Vector2Int where) {
             return _intoxicate_monsters(where, 0, true);
         }, you.pos());
 
@@ -468,7 +468,7 @@ ESpret cast_intoxicate(int pow, bool fail, bool tracer)
     fail_check();
     mpr("You attempt to intoxicate your foes!");
 
-    const int count = apply_area_visible([pow] (coord_def where) {
+    const int count = apply_area_visible([pow] (Vector2Int where) {
         return _intoxicate_monsters(where, pow, false);
     }, you.pos());
 
@@ -482,9 +482,9 @@ ESpret cast_intoxicate(int pow, bool fail, bool tracer)
     return ESpret::success;
 }
 
-vector<coord_def> find_sigil_locations(bool tracer)
+vector<Vector2Int> find_sigil_locations(bool tracer)
 {
-    vector<coord_def> positions;
+    vector<Vector2Int> positions;
     for (radius_iterator ri(you.pos(), 2, C_SQUARE); ri; ++ri)
     {
         if (you.see_cell(*ri) && env.grid(*ri) == DNGN_FLOOR
@@ -502,9 +502,9 @@ ESpret cast_sigil_of_binding(int pow, bool fail, bool tracer)
 {
     // Fill list of viable locations to create the sigil (keeping separate lists
     // for distance 1 and 2)
-    vector<coord_def> positions = find_sigil_locations(tracer);
-    vector<coord_def> sigil_pos_d1;
-    vector<coord_def> sigil_pos_d2;
+    vector<Vector2Int> positions = find_sigil_locations(tracer);
+    vector<Vector2Int> sigil_pos_d1;
+    vector<Vector2Int> sigil_pos_d2;
     for (auto p : positions)
     {
         if (grid_distance(you.pos(), p) == 1)
@@ -610,7 +610,7 @@ void trigger_binding_sigil(Actor& actor)
                         - div_rand_round(m->get_hit_dice(), 4))
                     * BASELINE_DELAY;
 
-    if (m->add_ench(mon_enchant(ENCH_BOUND, &you, dur)))
+    if (m->add_ench(MonEnchant(ENCH_BOUND, &you, dur)))
     {
         simple_monster_message(*m,
             " moves over the binding sigil and is bound in place!",
@@ -628,7 +628,7 @@ ESpret cast_spike_launcher(int pow, bool fail)
     fail_check();
 
     int valid = 0;
-    coord_def spot;
+    Vector2Int spot;
     for (adjacent_iterator ai(you.pos()); ai; ++ai)
     {
         if (feat_is_wall(env.grid(*ai)))
@@ -667,7 +667,7 @@ ESpret cast_spike_launcher(int pow, bool fail)
     return ESpret::success;
 }
 
-static void _fire_spike_launcher(Monster* target, const coord_def& origin)
+static void _fire_spike_launcher(Monster* target, const Vector2Int& origin)
 {
     Bolt spike;
     zappy(ZAP_SPIKE_LAUNCHER, you.props[SPIKE_LAUNCHER_POWER].get_int(),
@@ -704,7 +704,7 @@ static void _fire_spike_launcher(Monster* target, const coord_def& origin)
     spike.fire();
 }
 
-static coord_def _find_spike_launcher()
+static Vector2Int _find_spike_launcher()
 {
     for (map_marker *mark : env.markers.get_all(MAT_TERRAIN_CHANGE))
     {
@@ -715,12 +715,12 @@ static coord_def _find_spike_launcher()
             return marker->pos;
     }
 
-    return coord_def();
+    return Vector2Int();
 }
 
 void handle_spike_launcher(int delay)
 {
-    coord_def pos = _find_spike_launcher();
+    Vector2Int pos = _find_spike_launcher();
 
     // Somehow it doesn't exist. Maybe it got destroyed?
     if (pos.origin())
@@ -789,9 +789,9 @@ void end_spike_launcher()
     }
 }
 
-vector<coord_def> find_spike_launcher_walls()
+vector<Vector2Int> find_spike_launcher_walls()
 {
-    vector<coord_def> wall_locs;
+    vector<Vector2Int> wall_locs;
     for (adjacent_iterator ai(you.pos()); ai; ++ai)
     {
         if (feat_is_wall(env.grid(*ai)))

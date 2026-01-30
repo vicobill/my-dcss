@@ -43,7 +43,7 @@ static const char *kill_category_names[] =
     "others",
 };
 
-const char *KillMaster::category_name(kill_category kc) const
+const char *KillMaster::category_name(EKillCategory kc) const
 {
     if (kc >= KC_YOU && kc < KC_NCATEGORIES)
         return kill_category_names[kc];
@@ -88,7 +88,7 @@ void KillMaster::load(reader& inf)
 
 void KillMaster::record_kill(const Monster* mon, int killer, bool ispet)
 {
-    const kill_category kc =
+    const EKillCategory kc =
         YOU_KILL(killer) ? KC_YOU :
         ispet            ? KC_FRIENDLY :
                            KC_OTHER;
@@ -145,7 +145,7 @@ string KillMaster::kill_info() const
                        kills,
                        count,
                        i == KC_YOU ? nullptr
-                                   : category_name((kill_category) i),
+                                   : category_name((EKillCategory) i),
                        needseparator);
         needseparator = true;
     }
@@ -226,12 +226,12 @@ void KillMaster::add_kill_info(string &killtext,
     lua_pop(clua, 1);
 }
 
-int KillMaster::num_kills(const Monster* mon, kill_category cat) const
+int KillMaster::num_kills(const Monster* mon, EKillCategory cat) const
 {
     return categorized_kills[cat].num_kills(mon);
 }
 
-int KillMaster::num_kills(const monster_info& mon, kill_category cat) const
+int KillMaster::num_kills(const MonsterInfo& mon, EKillCategory cat) const
 {
     return categorized_kills[cat].num_kills(mon);
 }
@@ -245,7 +245,7 @@ int KillMaster::num_kills(const Monster* mon) const
     return total;
 }
 
-int KillMaster::num_kills(const monster_info& mon) const
+int KillMaster::num_kills(const MonsterInfo& mon) const
 {
     int total = 0;
     for (int cat = 0; cat < KC_NCATEGORIES; cat++)
@@ -292,7 +292,7 @@ void Kills::record_kill(const Monster* mon)
 
     kill_def &k = kills[descriptor];
     if (k.kills)
-        k.add_kill(mon, level_id::current());
+        k.add_kill(mon, LevelId::current());
     else
         k = kill_def(mon);
 }
@@ -371,7 +371,7 @@ int Kills::num_kills(const Monster* mon) const
     return num_kills(desc);
 }
 
-int Kills::num_kills(const monster_info& mon) const
+int Kills::num_kills(const MonsterInfo& mon) const
 {
     kill_monster_desc desc(mon);
     return num_kills(desc);
@@ -395,7 +395,7 @@ int Kills::num_kills(kill_monster_desc desc) const
 kill_def::kill_def(const Monster* mon) : kills(0), exp(0)
 {
     exp = exp_value(*mon);
-    add_kill(mon, level_id::current());
+    add_kill(mon, LevelId::current());
 }
 
 // For a non-unique monster, prefixes a suitable article if we have only one
@@ -443,19 +443,19 @@ void kill_def::merge(const kill_def &k, bool uniq)
     else
     {
         kills += k.kills;
-        for (level_id lvl : k.places)
+        for (LevelId lvl : k.places)
             add_place(lvl, uniq);
     }
 }
 
-void kill_def::add_kill(const Monster* mon, level_id place)
+void kill_def::add_kill(const Monster* mon, LevelId place)
 {
     kills++;
     // They're only unique if they aren't summoned.
     add_place(place, mons_is_unique(mon->type) && !mon->is_summoned());
 }
 
-void kill_def::add_place(level_id place, bool force)
+void kill_def::add_place(LevelId place, bool force)
 {
     if (find(begin(places), end(places), place) != end(places))
         return; // Already there
@@ -570,13 +570,13 @@ void kill_def::load(reader& inf)
 #if TAG_MAJOR_VERSION == 34
         if (inf.getMinorVersion() < TAG_MINOR_PLACE_UNPACK)
         {
-            places.push_back(level_id::from_packed_place(
+            places.push_back(LevelId::from_packed_place(
                                 (uint16_t) unmarshallShort(inf)));
         }
         else
         {
 #endif
-        level_id tmp;
+        LevelId tmp;
         tmp.load(inf);
         places.push_back(tmp);
 #if TAG_MAJOR_VERSION == 34
@@ -588,14 +588,14 @@ void kill_def::load(reader& inf)
 kill_ghost::kill_ghost(const Monster* mon)
 {
     exp = exp_value(*mon);
-    place = level_id::current();
+    place = LevelId::current();
     ghost_name = mon->ghost->name;
 
     // Check whether this is really a ghost, since we also have to handle
     // the Pandemonic demons.
     if (mon->type == MONS_PLAYER_GHOST && !mon->is_summoned())
     {
-        monster_info mi(mon);
+        MonsterInfo mi(mon);
         ghost_name = "The ghost of " + get_ghost_description(mi, true);
     }
 }
@@ -621,7 +621,7 @@ void kill_ghost::load(reader& inf)
     exp = unmarshallShort(inf);
 #if TAG_MAJOR_VERSION == 34
     if (inf.getMinorVersion() < TAG_MINOR_PLACE_UNPACK)
-        place = level_id::from_packed_place((uint16_t) unmarshallShort(inf));
+        place = LevelId::from_packed_place((uint16_t) unmarshallShort(inf));
     else
 #endif
     place.load(inf);
@@ -656,7 +656,7 @@ kill_monster_desc::kill_monster_desc(const Monster* mon)
 }
 
 // TODO: de-duplicate with the monster * version?
-kill_monster_desc::kill_monster_desc(const monster_info& mon)
+kill_monster_desc::kill_monster_desc(const MonsterInfo& mon)
 {
     monnum = mon.type;
     modifier = M_NORMAL;
@@ -794,7 +794,7 @@ static int kill_lualc_holiness(lua_State *ls)
     if (ke)
     {
         const char *verdict = "strange";
-        mon_holy_type holi = mons_class_holiness(ke->monnum);
+        EMonHolyType holi = mons_class_holiness(ke->monnum);
         if (holi & MH_HOLY)
             verdict = "holy";
         else if (holi & MH_NATURAL)

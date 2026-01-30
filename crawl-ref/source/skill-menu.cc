@@ -73,7 +73,7 @@ bool SkillTextTileItem::handle_mouse(const wm_mouse_event& me)
 #define LEVEL_SIZE 5
 #define PROGRESS_SIZE 6
 #define APTITUDE_SIZE 5
-SkillMenuEntry::SkillMenuEntry(coord_def coord)
+SkillMenuEntry::SkillMenuEntry(Vector2Int coord)
 {
 #ifdef USE_TILE_LOCAL
     m_name = new SkillTextTileItem();
@@ -851,7 +851,7 @@ void SkillMenu::init(int flag, int region_height)
     for (int col = 0; col < SK_ARR_COL; ++col)
         for (int ln = 0; ln < SK_ARR_LN; ++ln)
         {
-            m_skills[ln][col] = SkillMenuEntry(coord_def(m_pos.x
+            m_skills[ln][col] = SkillMenuEntry(Vector2Int(m_pos.x
                                                          + col_split * col,
                                                          m_pos.y + ln));
         }
@@ -880,7 +880,7 @@ void SkillMenu::init(int flag, int region_height)
         refresh_display();
 
     m_highlighter = new BoxMenuHighlighter(this);
-    m_highlighter->init(coord_def(-1,-1), coord_def(-1,-1), "highlighter");
+    m_highlighter->init(Vector2Int(-1,-1), Vector2Int(-1,-1), "highlighter");
     attach_object(m_highlighter);
 
     m_ff->set_visible(true);
@@ -1002,14 +1002,14 @@ void SkillMenu::toggle_flag(int flag)
     m_flags ^= flag;
 }
 
-void SkillMenu::add_item(TextItem* item, const int size, coord_def &coord)
+void SkillMenu::add_item(TextItem* item, const int size, Vector2Int &coord)
 {
     if (coord.x + size > m_max_coord.x)
     {
         coord.x = 1;
         ++coord.y;
     }
-    item->set_bounds(coord, coord_def(coord.x + size, coord.y + 1));
+    item->set_bounds(coord, Vector2Int(coord.x + size, coord.y + 1));
     item->set_visible(true);
     m_ff->attach_item(item);
     if (size)
@@ -1282,7 +1282,7 @@ void SkillMenu::init_title()
 {
     m_title = new NoSelectTextItem();
     m_title->set_bounds(m_pos,
-                        coord_def(m_max_coord.x, m_pos.y + 1));
+                        Vector2Int(m_max_coord.x, m_pos.y + 1));
     ++m_pos.y;
     m_title->set_fg_colour(WHITE);
     m_ff->attach_item(m_title);
@@ -1301,7 +1301,7 @@ void SkillMenu::init_button_row()
         help_height += 2;
     }
 
-    m_help->set_bounds(m_pos, coord_def(m_max_coord.x, m_pos.y + help_height));
+    m_help->set_bounds(m_pos, Vector2Int(m_max_coord.x, m_pos.y + help_height));
     m_pos.y += help_height;
     m_ff->attach_item(m_help);
     m_help->set_fg_colour(LIGHTGREY);
@@ -1644,7 +1644,7 @@ void SkillMenu::set_title()
 
 void SkillMenu::shift_bottom_down()
 {
-    const coord_def down(0, 1);
+    const Vector2Int down(0, 1);
     m_help->move(down);
     for (auto &entry : m_switches)
         entry.second->move(down);

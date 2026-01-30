@@ -13,7 +13,7 @@
 #include "libutil.h"
 #include "terrain.h"
 
-bool is_sanctuary(const coord_def& p)
+bool is_sanctuary(const Vector2Int& p)
 {
     if (!sanctuary_exists() || !map_bounds(p))
         return false;
@@ -22,22 +22,22 @@ bool is_sanctuary(const coord_def& p)
     return sanct;
 }
 
-bool is_bloodcovered(const coord_def& p)
+bool is_bloodcovered(const Vector2Int& p)
 {
     return testbits(env.pgrid(p), FPROP_BLOODY);
 }
 
-bool is_icecovered(const coord_def& p)
+bool is_icecovered(const Vector2Int& p)
 {
     return feat_is_wall(env.grid(p)) && testbits(env.pgrid(p), FPROP_ICY);
 }
 
-bool is_blasphemy(const coord_def& p)
+bool is_blasphemy(const Vector2Int& p)
 {
     return testbits(env.pgrid(p), FPROP_BLASPHEMY);
 }
 
-bool is_tide_immune(const coord_def &p)
+bool is_tide_immune(const Vector2Int &p)
 {
     return bool(env.pgrid(p) & FPROP_NO_TIDE);
 }

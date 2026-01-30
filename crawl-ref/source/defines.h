@@ -68,8 +68,8 @@ enum extra_monster_index_type
 #define MAX_ITEMS 2000
 // non-item -- (ITEMS + 1) {dlb}
 #define NON_ITEM 27000
-#define ITEM_IN_INVENTORY (coord_def(-1, -1))
-#define ITEM_IN_MONSTER_INVENTORY (coord_def(-2, -2))
+#define ITEM_IN_INVENTORY (Vector2Int(-1, -1))
+#define ITEM_IN_MONSTER_INVENTORY (Vector2Int(-2, -2))
 #define ITEM_IN_SHOP 32767
 // NON_ITEM + mindex + 1 is used as the item link for monster inventory;
 // make sure we're not colliding with that.
@@ -78,6 +78,8 @@ COMPILE_CHECK(ITEM_IN_SHOP > NON_ITEM + MAX_MONSTERS);
 #if NON_ITEM <= MAX_ITEMS
 #error NON_ITEM must be > MAX_ITEMS
 #endif
+
+//== VCOB: 移动到Coord 中
 
 // max x-bound for level generation {dlb}
 #define GXM 80
@@ -107,6 +109,9 @@ const int MAPGEN_BORDER    = 2;
 #define Y_BOUND_2               (GYM - BOUNDARY_BORDER)
 #define Y_WIDTH                 (Y_BOUND_2 - Y_BOUND_1 + 1)
 
+//~
+
+// VCOB: 移动到Los中
 // maximal LOS radius.
 // XXX: uses of this should be replaced depending on the intended behaviour,
 // with LOS_DEFAULT_RANGE or LOS_MAX_RANGE or possibly you.current_vision

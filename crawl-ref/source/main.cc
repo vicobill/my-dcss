@@ -179,7 +179,7 @@ void world_reacts();
 static key_recorder repeat_again_rec;
 
 // Clockwise, around the compass from north (same order as run_dir_type)
-const struct coord_def Compass[9] =
+const struct Vector2Int Compass[9] =
 {
     // kuln
     {0, -1}, {1, -1}, {1, 0}, {1, 1},
@@ -197,8 +197,8 @@ static void _do_berserk_no_combat_penalty();
 
 static void _input();
 
-static void _safe_move_player(coord_def move);
-static void _swing_at_target(coord_def move);
+static void _safe_move_player(Vector2Int move);
+static void _swing_at_target(Vector2Int move);
 
 static void _start_running(int dir, int mode);
 
@@ -963,7 +963,7 @@ static bool _cmd_is_repeatable(command_type cmd, bool is_again = false)
 static void _center_cursor()
 {
 #ifndef USE_TILE_LOCAL
-    const coord_def cwhere = crawl_view.grid2view(you.pos());
+    const Vector2Int cwhere = crawl_view.grid2view(you.pos());
     cgotoxy(cwhere.x, cwhere.y, GOTO_DNGN);
 #endif
 }
@@ -994,7 +994,7 @@ static void _update_place_stats()
     // not strictly stored as part of PlaceInfo, but this is a natural place
     // to do this update.
     CrawlHashTable &time_tracking = you.props[TIME_PER_LEVEL_KEY].get_table();
-    int &cur_value = time_tracking[level_id::current().describe()].get_int();
+    int &cur_value = time_tracking[LevelId::current().describe()].get_int();
     cur_value += you.time_taken;
 
     PlaceInfo  delta;
@@ -1637,8 +1637,8 @@ static bool _prompt_stairs(EDungeonFeatureType ygrd, bool down, bool shaft)
 
 static void _take_transporter()
 {
-    const coord_def old_pos = you.pos();
-    coord_def dest = get_transporter_dest(you.pos());
+    const Vector2Int old_pos = you.pos();
+    Vector2Int dest = get_transporter_dest(you.pos());
 
     ASSERT(dest != old_pos);
 
@@ -1672,7 +1672,7 @@ static void _take_transporter()
         transport_followers_from(old_pos);
         if (is_unknown_transporter(old_pos))
         {
-            LevelInfo *li = travel_cache.find_level_info(level_id::current());
+            LevelInfo *li = travel_cache.find_level_info(LevelId::current());
             ASSERT(li);
             li->update_transporter(old_pos, you.pos());
             explored_tracked_feature(DNGN_TRANSPORTER);
@@ -1717,7 +1717,7 @@ static void _take_stairs(bool down)
         _take_transporter();
     else if (get_trap_type(you.pos()) == TRAP_GOLUBRIA)
     {
-        coord_def old_pos = you.pos();
+        Vector2Int old_pos = you.pos();
         bool trap_triggered = you.handle_trap();
         // only returns false if no trap was found, which shouldn't happen
         ASSERT(trap_triggered);
@@ -2379,7 +2379,7 @@ void process_command(command_type cmd, command_type prev_cmd)
         c_mouse_event cme = get_mouse_event();
         if (cme && crawl_view.in_viewport_s(cme.pos))
         {
-            const coord_def dest = crawl_view.screen2grid(cme.pos);
+            const Vector2Int dest = crawl_view.screen2grid(cme.pos);
             if (cme.left_clicked())
             {
                 if (in_bounds(dest))
@@ -2562,7 +2562,7 @@ static void _check_trapped()
 
 static void _update_golubria_traps(int dur)
 {
-    vector<coord_def> traps = find_golubria_on_level();
+    vector<Vector2Int> traps = find_golubria_on_level();
     for (auto c : traps)
     {
         trap_def *trap = trap_at(c);
@@ -2729,7 +2729,7 @@ void world_reacts()
         {
             // Resting makes the saving quite random, but meh.
             crawl_state.save_after_turn = false;
-            save_level(level_id::current());
+            save_level(LevelId::current());
             save_game(false);
         }
     }
@@ -2820,7 +2820,7 @@ static keycode_type _get_next_keycode()
     return keyin;
 }
 
-static void _swing_at_target(coord_def move)
+static void _swing_at_target(Vector2Int move)
 {
     dist target;
     target.target = you.pos() + move;
@@ -2880,7 +2880,7 @@ static void _do_berserk_no_combat_penalty()
     return;
 }
 
-static void _safe_move_player(coord_def move)
+static void _safe_move_player(Vector2Int move)
 {
     if (!i_feel_safe(true)) {
         // Clear out other queued up commands.

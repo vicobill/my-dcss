@@ -52,8 +52,8 @@ static map_section_type _apply_vault_definition(
 static bool _resolve_map(map_def &def);
 
 static bool _map_safe_vault_place(const map_def &map,
-                                  const coord_def &c,
-                                  const coord_def &size);
+                                  const Vector2Int &c,
+                                  const Vector2Int &size);
 
 // Globals: Use unwind_var to modify!
 
@@ -307,7 +307,7 @@ bool resolve_subvault(map_def &map)
     // not be written, then don't mirror. This allows oddly shaped subvaults
     // to be fit correctly into a parent vault that specifies the exact same
     // shape.
-    const coord_def svplace(0, 0);
+    const Vector2Int svplace(0, 0);
 
     // 0 - normal
     // 1 - flip horz
@@ -361,7 +361,7 @@ bool resolve_subvault(map_def &map)
 
 // Given a rectangular region, slides it to fit into the map. size must be
 // smaller than (GXM,GYM).
-static void _fit_region_into_map_bounds(coord_def &pos, const coord_def &size,
+static void _fit_region_into_map_bounds(Vector2Int &pos, const Vector2Int &size,
                                         int margin)
 {
     const int X_1(X_BOUND_1 + margin);
@@ -383,7 +383,7 @@ static void _fit_region_into_map_bounds(coord_def &pos, const coord_def &size,
 }
 
 // Used for placement of vaults.
-static bool _may_overwrite_feature(const coord_def p,
+static bool _may_overwrite_feature(const Vector2Int p,
                                    bool water_ok, bool wall_ok = true)
 {
     // If there's a mask specifying where vaults can be placed, don't
@@ -423,12 +423,12 @@ static bool _marker_is_portal(map_marker* marker)
     return marker && !marker->property("portal").empty();
 }
 
-static bool _is_portal_place(const coord_def &c)
+static bool _is_portal_place(const Vector2Int &c)
 {
     return _marker_is_portal(env.markers.find(c, MAT_LUA_MARKER));
 }
 
-static bool _is_transporter_place(const coord_def &c)
+static bool _is_transporter_place(const Vector2Int &c)
 {
     auto m = env.markers.find(c, MAT_LUA_MARKER);
     return m && (!m->property(TRANSPORTER_NAME_PROP).empty()
@@ -436,8 +436,8 @@ static bool _is_transporter_place(const coord_def &c)
 }
 
 static bool _map_safe_vault_place(const map_def &map,
-                                  const coord_def &c,
-                                  const coord_def &size)
+                                  const Vector2Int &c,
+                                  const Vector2Int &size)
 {
     if (size.zero())
         return true;
@@ -467,8 +467,8 @@ static bool _map_safe_vault_place(const map_def &map,
     const vector<string> &lines = map.map.get_lines();
     for (rectangle_iterator ri(c, c + size - 1); ri; ++ri)
     {
-        const coord_def cp(*ri);
-        const coord_def dp(cp - c);
+        const Vector2Int cp(*ri);
+        const Vector2Int dp(cp - c);
 
         if (lines[dp.y][dp.x] == ' ')
             continue;
@@ -522,7 +522,7 @@ static bool _map_safe_vault_place(const map_def &map,
     return true;
 }
 
-static bool _connected_minivault_place(const coord_def &c,
+static bool _connected_minivault_place(const Vector2Int &c,
                                        const vault_placement &place)
 {
     if (place.size.zero())
@@ -533,7 +533,7 @@ static bool _connected_minivault_place(const coord_def &c,
 
     for (rectangle_iterator ri(c, c + place.size - 1); ri; ++ri)
     {
-        const coord_def &ci(*ri);
+        const Vector2Int &ci(*ri);
 
         if (lines[ci.y - c.y][ci.x - c.x] == ' ')
             continue;
@@ -549,14 +549,14 @@ static bool _connected_minivault_place(const coord_def &c,
     return false;
 }
 
-coord_def find_portal_place(const vault_placement *place, bool check_place)
+Vector2Int find_portal_place(const vault_placement *place, bool check_place)
 {
-    vector<coord_def> candidates;
+    vector<Vector2Int> candidates;
     for (auto marker : env.markers.get_all(MAT_LUA_MARKER))
     {
         if (_marker_is_portal(marker))
         {
-            coord_def v1(marker->pos);
+            Vector2Int v1(marker->pos);
             if ((!check_place
                   || place && map_place_valid(place->map, v1, place->size))
                 && (!place || _connected_minivault_place(v1, *place))
@@ -571,16 +571,16 @@ coord_def find_portal_place(const vault_placement *place, bool check_place)
     if (!candidates.empty())
         return candidates[random2(candidates.size())];
 
-    return coord_def();
+    return Vector2Int();
 }
 
-static coord_def _find_minivault_place(
+static Vector2Int _find_minivault_place(
     const vault_placement &place,
     bool check_place)
 {
     if (place.map.has_tag("replace_portal"))
     {
-        coord_def portal_place = find_portal_place(&place, check_place);
+        Vector2Int portal_place = find_portal_place(&place, check_place);
         if (!portal_place.origin())
             return portal_place;
     }
@@ -593,7 +593,7 @@ static coord_def _find_minivault_place(
     // Find a target area which can be safely overwritten.
     for (int tries = 0; tries < 600; ++tries)
     {
-        coord_def v1;
+        Vector2Int v1;
         v1.x = random_range(margin, GXM - margin - place.size.x);
         v1.y = random_range(margin, GYM - margin - place.size.y);
 
@@ -618,7 +618,7 @@ static coord_def _find_minivault_place(
         }
         return v1;
     }
-    return coord_def(-1, -1);
+    return Vector2Int(-1, -1);
 }
 
 static bool _apply_vault_grid(map_def &def,
@@ -628,9 +628,9 @@ static bool _apply_vault_grid(map_def &def,
     const map_lines &ml = def.map;
     const int orient = def.orient;
 
-    const coord_def size(ml.size());
+    const Vector2Int size(ml.size());
 
-    coord_def start(0, 0);
+    Vector2Int start(0, 0);
 
     if (orient == MAP_SOUTH || orient == MAP_SOUTHEAST
         || orient == MAP_SOUTHWEST)
@@ -769,7 +769,7 @@ mapref_vector find_maps_for_tag(const string &tag,
                                 bool check_used)
 {
     mapref_vector maps;
-    level_id place = level_id::current();
+    LevelId place = LevelId::current();
     unordered_set<string> tag_set = parse_tags(tag);
 
     for (const map_def &mapdef : vdefs)
@@ -807,21 +807,21 @@ public:
         return sel == TAG || place.is_valid();
     }
 
-    static map_selector by_place(const level_id &_place, bool _mini,
+    static map_selector by_place(const LevelId &_place, bool _mini,
                                  maybe_bool _extra)
     {
         return map_selector(map_selector::PLACE, _place, "", _mini, _extra,
                             false);
     }
 
-    static map_selector by_depth(const level_id &_place, bool _mini,
+    static map_selector by_depth(const LevelId &_place, bool _mini,
                                  maybe_bool _extra)
     {
         return map_selector(map_selector::DEPTH, _place, "", _mini, _extra,
                             true);
     }
 
-    static map_selector by_depth_chance(const level_id &_place,
+    static map_selector by_depth_chance(const LevelId &_place,
                                         maybe_bool _extra)
     {
         return map_selector(map_selector::DEPTH_AND_CHANCE, _place, "", false,
@@ -832,7 +832,7 @@ public:
                                bool _check_depth,
                                bool _check_chance,
                                maybe_bool _extra,
-                               const level_id &_place = level_id::current())
+                               const LevelId &_place = LevelId::current())
     {
         map_selector msel = map_selector(map_selector::TAG, _place, _tag,
                                          false, _extra, _check_depth);
@@ -841,7 +841,7 @@ public:
     }
 
 private:
-    map_selector(select_type _typ, const level_id &_pl,
+    map_selector(select_type _typ, const LevelId &_pl,
                  const string &_tag,
                  bool _mini, maybe_bool _extra, bool _check_depth)
         : ignore_chance(false), preserve_dummy(false),
@@ -849,7 +849,7 @@ private:
           mini(_mini), extra(_extra),
           check_depth(_check_depth),
           check_layout((sel == DEPTH || sel == DEPTH_AND_CHANCE)
-                    && place == level_id::current())
+                    && place == LevelId::current())
     {
         if (_typ == PLACE)
             ignore_chance = true;
@@ -861,7 +861,7 @@ public:
     bool ignore_chance;
     bool preserve_dummy;
     const select_type sel;
-    const level_id place;
+    const LevelId place;
     const string tag;
     const bool mini;
     const maybe_bool extra;
@@ -869,7 +869,7 @@ public:
     const bool check_layout;
 };
 
-static bool _overflow_range(level_id place)
+static bool _overflow_range(LevelId place)
 {
     // Intentionally not checked for the minimum, this is to exclude
     // depth selection for overflow temples as mini vaults before the
@@ -1014,7 +1014,7 @@ static vault_indices _eligible_maps_for_selector(const map_selector &sel)
 static const map_def *_random_map_by_selector(const map_selector &sel);
 
 static bool _vault_chance_new(const map_def &map,
-                              const level_id &place,
+                              const LevelId &place,
                               set<string> &chance_tags)
 {
     if (map.chance(place).valid())
@@ -1039,7 +1039,7 @@ class vault_chance_roll_iterator
 {
 public:
     vault_chance_roll_iterator(const mapref_vector &_maps)
-        : place(level_id::current()),
+        : place(LevelId::current()),
           current(_maps.begin()), end(_maps.end())
     {
         find_valid();
@@ -1071,7 +1071,7 @@ private:
     }
 
 private:
-    level_id place;
+    LevelId place;
     mapref_vector::const_iterator current;
     mapref_vector::const_iterator end;
 };
@@ -1158,7 +1158,7 @@ _random_map_in_list(const map_selector &sel,
 
     if (!chosen_map)
     {
-        const level_id &here(level_id::current());
+        const LevelId &here(LevelId::current());
         for (auto map : eligible)
         {
             const int weight = map->weight(here);
@@ -1190,21 +1190,21 @@ static const map_def *_random_map_by_selector(const map_selector &sel)
 }
 
 // Returns a map for which PLACE: matches the given place.
-const map_def *random_map_for_place(const level_id &place, bool minivault,
+const map_def *random_map_for_place(const LevelId &place, bool minivault,
                                     maybe_bool extra)
 {
     return _random_map_by_selector(
         map_selector::by_place(place, minivault, extra));
 }
 
-const map_def *random_map_in_depth(const level_id &place, bool want_minivault,
+const map_def *random_map_in_depth(const LevelId &place, bool want_minivault,
                                    maybe_bool extra)
 {
     return _random_map_by_selector(
         map_selector::by_depth(place, want_minivault, extra));
 }
 
-mapref_vector random_chance_maps_in_depth(const level_id &place,
+mapref_vector random_chance_maps_in_depth(const LevelId &place,
                                           maybe_bool extra)
 {
     map_selector sel = map_selector::by_depth_chance(place, extra);
@@ -1625,7 +1625,7 @@ typedef pair<string, int> weighted_map_name;
 typedef vector<weighted_map_name> weighted_map_names;
 
 static weighted_map_names _find_random_vaults(
-    const level_id &place, bool wantmini)
+    const LevelId &place, bool wantmini)
 {
     weighted_map_names wms;
 
@@ -1663,7 +1663,7 @@ static bool _weighted_map_more_likely(
 }
 
 static void _report_random_vaults(
-    FILE *outf, const level_id &place, bool wantmini)
+    FILE *outf, const LevelId &place, bool wantmini)
 {
     weighted_map_names wms = _find_random_vaults(place, wantmini);
     sort(wms.begin(), wms.end(), _weighted_map_more_likely);
@@ -1690,7 +1690,7 @@ static void _report_random_vaults(
         fprintf(outf, "%s\n", line.c_str());
 }
 
-void mapstat_report_random_maps(FILE *outf, const level_id &place)
+void mapstat_report_random_maps(FILE *outf, const LevelId &place)
 {
     fprintf(outf, "---------------- Mini\n");
     _report_random_vaults(outf, place, true);

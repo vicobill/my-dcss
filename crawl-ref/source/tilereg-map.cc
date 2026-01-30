@@ -122,7 +122,7 @@ void MapRegion::recenter()
     oy = (wy - dy * (m_max_gy - m_min_gy)) / 2;
 }
 
-void MapRegion::set(const coord_def &gc, map_feature f)
+void MapRegion::set(const Vector2Int &gc, map_feature f)
 {
     ASSERT((uint32_t)f <= (unsigned char)~0);
     m_buf[gc.x + gc.y * GXM] = f;
@@ -167,7 +167,7 @@ void MapRegion::update_bounds()
     recenter();
 }
 
-void MapRegion::set_window(const coord_def &start, const coord_def &end)
+void MapRegion::set_window(const Vector2Int &start, const Vector2Int &end)
 {
     m_win_start = start;
     m_win_end   = end;
@@ -215,7 +215,7 @@ int MapRegion::handle_mouse(wm_mouse_event &event)
 
     int cx, cy;
     mouse_pos(event.px, event.py, cx, cy);
-    const coord_def gc(m_min_gx + cx, m_min_gy + cy);
+    const Vector2Int gc(m_min_gx + cx, m_min_gy + cy);
 
     if (!is_far_viewing())
         tiles.place_cursor(CURSOR_MOUSE, gc);

@@ -122,7 +122,7 @@ public:
     }
 private:
     GotoRegion region;
-    coord_def pos;
+    Vector2Int pos;
 };
 
 // Convert letters (and 6 other characters) to control codes. Don't change
@@ -215,8 +215,8 @@ int unmangle_direction_keys(int keyin, KeymapContext keymap,
 void cursorxy(int x, int y)
 {
 #ifdef USE_TILE_LOCAL
-    coord_def ep(x, y);
-    coord_def gc = crawl_view.screen2grid(ep);
+    Vector2Int ep(x, y);
+    Vector2Int gc = crawl_view.screen2grid(ep);
     tiles.place_cursor(CURSOR_MOUSE, gc);
 #endif
 
@@ -265,7 +265,7 @@ static void wrapcprint_skipping(int skiplines, int wrapcol, const string &buf)
     assert_valid_cursor_pos();
 #endif
     const GotoRegion region = get_cursor_region();
-    const coord_def sz = cgetsize(region);
+    const Vector2Int sz = cgetsize(region);
 
     size_t linestart = 0;
     size_t len = buf.length();
@@ -274,7 +274,7 @@ static void wrapcprint_skipping(int skiplines, int wrapcol, const string &buf)
 
     while (linestart < len)
     {
-        const coord_def pos = cgetpos(region);
+        const Vector2Int pos = cgetpos(region);
 
         const int avail = wrapcol - pos.x + 1;
         if (avail > 0)
@@ -468,7 +468,7 @@ void draw_colour::set()
 
 line_reader::line_reader(char *buf, size_t sz, int wrap)
     : buffer(buf), bufsz(sz), history(nullptr), region(GOTO_CRT),
-      start(coord_def(-1,-1)), keyfn(nullptr), wrapcol(wrap),
+      start(Vector2Int(-1,-1)), keyfn(nullptr), wrapcol(wrap),
       mode(EDIT_MODE_INSERT), fg_colour(COLOUR_INHERIT),
       bg_colour(COLOUR_INHERIT),
       cur(nullptr), length(0), pos(-1)
@@ -523,7 +523,7 @@ void line_reader::set_prompt(string p)
     prompt = p;
 }
 
-void line_reader::set_location(coord_def loc)
+void line_reader::set_location(Vector2Int loc)
 {
     start = loc;
 }

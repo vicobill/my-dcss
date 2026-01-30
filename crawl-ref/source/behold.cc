@@ -63,7 +63,7 @@ bool Player::beheld_by(const Monster &mon) const
 
 // Checks whether a beholder keeps you from moving to
 // target, and returns one if it exists.
-Monster* Player::get_beholder(const coord_def &target) const
+Monster* Player::get_beholder(const Vector2Int &target) const
 {
     for (mid_t beh : beholders)
     {

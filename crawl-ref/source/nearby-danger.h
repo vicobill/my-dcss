@@ -14,7 +14,7 @@
 
 using std::vector;
 
-extern const struct coord_def Compass[9];
+extern const struct Vector2Int Compass[9];
 
 bool mons_is_irrelevant(const Monster* mon);
 bool mons_is_always_safe(const Monster *mon);
@@ -64,7 +64,7 @@ struct position_node
     {
     }
 
-    coord_def pos;
+    Vector2Int pos;
     const position_node * last;
 
     int estimate;
@@ -144,12 +144,12 @@ struct simple_connect
 
 struct coord_wrapper
 {
-    coord_wrapper( int (*input) (const coord_def & pos))
+    coord_wrapper( int (*input) (const Vector2Int & pos))
     {
         test = input;
     }
-    int (*test) (const coord_def & pos);
-    int  operator()(const coord_def & pos)
+    int (*test) (const Vector2Int & pos);
+    int  operator()(const Vector2Int & pos)
     {
         return test(pos);
     }
@@ -208,7 +208,7 @@ void search_astar(position_node & start,
 }
 
 template<typename valid_T, typename expand_T>
-void search_astar(const coord_def & start,
+void search_astar(const Vector2Int & start,
                   valid_T & valid_target,
                   expand_T & expand_node,
                   set<position_node> & visited,
@@ -223,7 +223,7 @@ void search_astar(const coord_def & start,
 }
 
 template<typename valid_T, typename cost_T, typename est_T>
-void search_astar(const coord_def & start,
+void search_astar(const Vector2Int & start,
                   valid_T & valid_target,
                   cost_T & connection_cost,
                   est_T & cost_estimate,

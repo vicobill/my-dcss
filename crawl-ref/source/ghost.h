@@ -50,7 +50,7 @@ COMPILE_CHECK(ARRAYSZ(apostle_type_names) == NUM_APOSTLE_TYPES);
 
 int apostle_type_by_name(const string name);
 
-class ghost_demon
+class GhostDemon
 {
 public:
     string name;
@@ -64,20 +64,20 @@ public:
 
     short max_hp, ev, ac, willpower, damage, speed, move_energy;
     bool see_invis, flies;
-    brand_type brand;
-    attack_type att_type;
-    attack_flavour att_flav;
+    EBrandType brand;
+    EAttackType att_type;
+    EAttackFlavour att_flav;
     resists_t resists;
-    enchant_type cloud_ring_ench;
+    EEnchantType cloud_ring_ench;
     int umbra_rad;
     string title;
 
     colour_t colour;
 
-    monster_spells spells;
+    MonsterSpells spells;
 
 public:
-    ghost_demon();
+    GhostDemon();
     bool has_spells() const;
     void reset();
     void barebones_init();
@@ -97,26 +97,26 @@ public:
 
 
 public:
-    static const vector<ghost_demon> find_ghosts(bool include_player=true);
+    static const vector<GhostDemon> find_ghosts(bool include_player=true);
     static bool ghost_eligible();
 
 
 private:
-    static void find_extra_ghosts(vector<ghost_demon> &ghosts);
-    static void find_transiting_ghosts(vector<ghost_demon> &gs);
-    static void announce_ghost(const ghost_demon &g);
+    static void find_extra_ghosts(vector<GhostDemon> &ghosts);
+    static void find_transiting_ghosts(vector<GhostDemon> &gs);
+    static void announce_ghost(const GhostDemon &g);
 
 private:
     void add_spells();
     ESpellType translate_spell(ESpellType playerspell) const;
     void ugly_thing_add_resistance(bool very_ugly,
-                                   attack_flavour u_att_flav);
+                                   EAttackFlavour u_att_flav);
     void set_pan_lord_special_attack();
     void set_pan_lord_cloud_ring();
     void pick_apostle_spells(apostle_type type, int pow);
 };
 
-bool debug_check_ghosts(vector<ghost_demon> &ghosts);
-bool debug_check_ghost(const ghost_demon &ghost);
+bool debug_check_ghosts(vector<GhostDemon> &ghosts);
+bool debug_check_ghost(const GhostDemon &ghost);
 int ghost_level_to_rank(const int xl);
 int ghost_rank_to_level(const int rank);

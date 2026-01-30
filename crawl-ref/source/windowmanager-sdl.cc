@@ -449,7 +449,7 @@ SDLWrapper::~SDLWrapper()
     SDL_Quit();
 }
 
-int SDLWrapper::init(coord_def *m_windowsz)
+int SDLWrapper::init(Vector2Int *m_windowsz)
 {
     // Do SDL initialization
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER) != 0)
@@ -670,7 +670,7 @@ bool SDLWrapper::set_window_icon(const char* icon_name)
 }
 
 #ifdef TARGET_OS_WINDOWS
-void SDLWrapper::set_window_placement(coord_def *m_windowsz)
+void SDLWrapper::set_window_placement(Vector2Int *m_windowsz)
 {
     // We move the window if it overlaps the taskbar.
     const int title_bar = 29; // Title bar
@@ -723,8 +723,8 @@ void SDLWrapper::set_window_placement(coord_def *m_windowsz)
 
 bool SDLWrapper::init_hidpi()
 {
-    coord_def windowsz;
-    coord_def drawablesz;
+    Vector2Int windowsz;
+    Vector2Int drawablesz;
     // window size is in logical pixels
     SDL_GetWindowSize(m_window, &(windowsz.x), &(windowsz.y));
     // drawable size is in device pixels
@@ -732,9 +732,9 @@ bool SDLWrapper::init_hidpi()
     return display_density.update(drawablesz.x, windowsz.x, Options.game_scale);
 }
 
-void SDLWrapper::resize(coord_def &m_windowsz)
+void SDLWrapper::resize(Vector2Int &m_windowsz)
 {
-    coord_def m_drawablesz;
+    Vector2Int m_drawablesz;
     init_hidpi();
     SDL_GL_GetDrawableSize(m_window, &(m_drawablesz.x), &(m_drawablesz.y));
     glmanager->reset_view_for_resize(m_windowsz, m_drawablesz);

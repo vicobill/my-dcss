@@ -127,7 +127,7 @@ void debug_show_builder_logs()
         mpr("This save was not generated on a build that stores logs.");
         return;
     }
-    const string cur_level = level_id::current().describe();
+    const string cur_level = LevelId::current().describe();
     CrawlHashTable &log_table = you.props[DEBUG_BUILDER_LOGS_KEY].get_table();
     if (!log_table.exists(cur_level)
         || log_table[cur_level].get_string().size() == 0)
@@ -143,7 +143,7 @@ void debug_show_builder_logs()
     log_scroller.show();
 }
 
-string debug_coord_str(const coord_def &pos)
+string debug_coord_str(const Vector2Int &pos)
 {
     return make_stringf("(%d, %d)%s", pos.x, pos.y,
                         !in_bounds(pos) ? " <OoB>" : "");

@@ -136,7 +136,7 @@ public:
     /**
      * The brand of this form's unarmed attacks (SPWPN_FREEZING, etc).
      */
-    virtual brand_type get_uc_brand() const { return uc_brand; }
+    virtual EBrandType get_uc_brand() const { return uc_brand; }
 
     virtual string get_uc_attack_name(string default_name) const;
     virtual int slay_bonus(bool /*random*/ = true, int /*skill*/ = -1) const { return 0; }
@@ -148,7 +148,7 @@ public:
     virtual int regen_bonus(int /*skill*/ = -1) const {return 0; }
     virtual int mp_regen_bonus(int /*skill*/ = -1) const {return 0; }
     virtual int max_mp_bonus(int /*skill*/ = -1) const {return 0; }
-    virtual dice_def get_special_damage(bool /*random*/ = true, int /*skill*/ = -1) const;
+    virtual DiceDef get_special_damage(bool /*random*/ = true, int /*skill*/ = -1) const;
 
     // XXX: Werewolf-specific
     virtual int get_werefury_kill_bonus(int /*skill*/ = -1) const { return 0; }
@@ -215,7 +215,7 @@ public:
     const bool changes_substance;
     /// What does this form change the player's holiness to? (MH_NONE if it leaves it unchanged)
     /// Note that vampire is special-cased in player::holiness().
-    const mon_holy_type holiness;
+    const EMonHolyType holiness;
     /// Is this form considered 'bad' (ie: hostile)
     const bool is_badform;
 
@@ -253,7 +253,7 @@ protected:
     const string description;
 
     /// Resistances granted by this form.
-    /** A bitfield holding a union of mon_resist_flags for resists granted
+    /** A bitfield holding a union of EMonResistFlags for resists granted
      * by the form.
      */
     const int resists;
@@ -297,7 +297,7 @@ private:
     const form_capability offhand_punch;
 
     /// See Form::get_uc_brand().
-    const brand_type uc_brand;
+    const EBrandType uc_brand;
     /// the name of the uc 'weapon' in the HUD; "" uses species defaults.
     const string uc_attack;
 
@@ -368,7 +368,7 @@ void clear_form_info_on_exit();
 
 void sphinx_notice_riddle_target(Monster* mon);
 void sphinx_check_riddle();
-dice_def player_airstrike_melee_damage(int open_spaces, int skill = -1);
+DiceDef player_airstrike_melee_damage(int open_spaces, int skill = -1);
 
 void sun_scarab_spawn_ember(bool first_time);
 Monster* get_solar_ember();

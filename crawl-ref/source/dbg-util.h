@@ -22,9 +22,9 @@ struct ItemDef;
 string debug_art_val_str(const ItemDef& item);
 
 class Monster;
-struct coord_def;
+struct Vector2Int;
 
-string debug_coord_str(const coord_def &pos);
+string debug_coord_str(const Vector2Int &pos);
 
 string debug_constriction_string(const Actor *act);
 void debug_dump_constriction(const Actor *act);

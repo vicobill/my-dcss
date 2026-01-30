@@ -1135,7 +1135,7 @@ static int _get_dest_stair_type(EDungeonFeatureType stair_taken,
     return DNGN_FLOOR;
 }
 
-static bool _nonfriendly_nearby(coord_def p)
+static bool _nonfriendly_nearby(Vector2Int p)
 {
     for (monster_near_iterator mi(p); mi; ++mi)
         if (!mi->friendly())
@@ -1148,7 +1148,7 @@ static bool _shaft_safely()
     // Loosely modelled on bring_to_safety(). Perhaps should be unified.
     for (int tries = 0; tries < 1000; ++tries)
     {
-        coord_def pos;
+        Vector2Int pos;
         pos.x = random2(GXM);
         pos.y = random2(GYM);
 
@@ -1169,7 +1169,7 @@ static bool _shaft_safely()
     return false;
 }
 
-static void _place_player_on_stair(int stair_taken, const coord_def& dest_pos,
+static void _place_player_on_stair(int stair_taken, const Vector2Int& dest_pos,
                                    const string &hatch_name)
 
 {
@@ -1197,12 +1197,12 @@ static void _clear_env_map()
 
 static void _grab_follower(Monster* fol)
 {
-    level_id dest = level_id::current();
+    LevelId dest = LevelId::current();
 
     dprf("%s is following to %s.", fol->name(DESC_THE, true).c_str(),
          dest.describe().c_str());
     const bool could_see = you.can_see(*fol);
-    const coord_def old_pos = fol->pos();
+    const Vector2Int old_pos = fol->pos();
     fol->set_transit(dest);
     fol->destroy_inventory();
     monster_cleanup(fol);
@@ -1369,12 +1369,12 @@ static void _do_lost_items()
  * @return Whether the level was popped onto the stack.
  */
 static bool _leave_level(EDungeonFeatureType stair_taken,
-                         const level_id& old_level, coord_def *return_pos)
+                         const LevelId& old_level, Vector2Int *return_pos)
 {
     bool popped = false;
 
     if (!you.level_stack.empty()
-        && you.level_stack.back().id == level_id::current())
+        && you.level_stack.back().id == LevelId::current())
     {
         *return_pos = you.level_stack.back().pos;
         you.level_stack.pop_back();
@@ -1390,7 +1390,7 @@ static bool _leave_level(EDungeonFeatureType stair_taken,
         env.level_state |= LSTATE_DELETED;
     }
 
-    if (is_level_on_stack(level_id::current())
+    if (is_level_on_stack(LevelId::current())
         && !player_in_branch(BRANCH_ABYSS))
     {
         vector<string> stack;
@@ -1402,14 +1402,14 @@ static bool _leave_level(EDungeonFeatureType stair_taken,
             mprf(MSGCH_ERROR, "Error: you smelly wizard, how dare you enter "
                  "the same level (%s) twice! It will be trampled upon return.\n"
                  "The stack has: %s.",
-                 level_id::current().describe().c_str(),
+                 LevelId::current().describe().c_str(),
                  comma_separated_line(stack.begin(), stack.end(),
                                       ", ", ", ").c_str());
         }
         else
         {
             die("Attempt to enter a portal (%s) twice; stack: %s",
-                level_id::current().describe().c_str(),
+                LevelId::current().describe().c_str(),
                 comma_separated_line(stack.begin(), stack.end(),
                                      ", ", ", ").c_str());
         }
@@ -1421,7 +1421,7 @@ static bool _leave_level(EDungeonFeatureType stair_taken,
 static void _place_player_randomly()
 {
     // This copies the logic in the core of you_teleport_now().
-    coord_def newpos;
+    Vector2Int newpos;
     int tries = 500;
     do
     {
@@ -1448,8 +1448,8 @@ static void _place_player_randomly()
  * @param dest_pos      The player's location on the last level.
  */
 static void _place_player(EDungeonFeatureType stair_taken,
-                          const coord_def &return_pos,
-                          const coord_def &dest_pos, const string &hatch_name)
+                          const Vector2Int &return_pos,
+                          const Vector2Int &dest_pos, const string &hatch_name)
 {
     if (player_in_branch(BRANCH_ABYSS))
         you.move_to(ABYSS_CENTRE, MV_INTERNAL);
@@ -1562,14 +1562,14 @@ static void _fixup_visited_from_package()
     CrawlHashTable &visited = you.props[VISITED_LEVELS_KEY].get_table();
     if (visited.size()) // only 0 for upgrades, or before entering D:1
         return;
-    vector<level_id> levels = all_dungeon_ids();
-    for (const level_id &lid : levels)
+    vector<LevelId> levels = all_dungeon_ids();
+    for (const LevelId &lid : levels)
         if (is_existing_level(lid))
             visited[lid.describe()] = true;
 }
 #endif
 
-void Player::set_level_visited(const level_id &level)
+void Player::set_level_visited(const LevelId &level)
 {
     auto &visited = props[VISITED_LEVELS_KEY].get_table();
     visited[level.describe()] = true;
@@ -1583,7 +1583,7 @@ void Player::set_level_visited(const level_id &level)
  * This distinction matters mainly for portal branches, especially ones that can
  * be revisited, e.g. Pan levels and zigs.
  */
-bool Player::level_visited(const level_id &level)
+bool Player::level_visited(const LevelId &level)
 {
     // `is_existing_level` is not reliable after the game end, because the
     // save no longer exists, so we ignore it for printing morgues
@@ -1608,7 +1608,7 @@ static void _generic_level_reset()
 // used to resolve generation order for cases where a single level has multiple
 // portals. This currently should only include portals that can appear at most
 // once.
-static const vector<branch_type> portal_generation_order =
+static const vector<EBranchType> portal_generation_order =
 {
     BRANCH_SEWER,
     BRANCH_OSSUARY,
@@ -1628,8 +1628,8 @@ static const vector<branch_type> portal_generation_order =
 
 void update_portal_entrances()
 {
-    unordered_set<branch_type, std::hash<int>> seen_portals;
-    auto const cur_level = level_id::current();
+    unordered_set<EBranchType, std::hash<int>> seen_portals;
+    auto const cur_level = LevelId::current();
     // add any portals not currently registered
     for (rectangle_iterator ri(0); ri; ++ri)
     {
@@ -1637,7 +1637,7 @@ void update_portal_entrances()
         // excludes pan, hell, abyss.
         if (feat_is_portal_entrance(feat))
         {
-            level_id whither = stair_destination(feat, "", false);
+            LevelId whither = stair_destination(feat, "", false);
             if (whither.branch == BRANCH_ZIGGURAT // not (quite) pregenerated
                 || whither.branch == BRANCH_TROVE // not pregenerated
                 || whither.branch == BRANCH_BAZAAR // multiple bazaars possible
@@ -1649,7 +1649,7 @@ void update_portal_entrances()
             ASSERT(count(portal_generation_order.begin(),
                          portal_generation_order.end(),
                          whither.branch) == 1);
-            if (brentry[whither.branch] != level_id())
+            if (brentry[whither.branch] != LevelId())
             {
                 mprf(MSGCH_ERROR, "Second portal entrance for %s!",
                     whither.describe().c_str());
@@ -1662,14 +1662,14 @@ void update_portal_entrances()
     // and test mode cases.
     for (auto b : portal_generation_order)
         if (!seen_portals.count(b) && brentry[b] == cur_level)
-            brentry[b] = level_id();
+            brentry[b] = LevelId();
 }
 
 void reset_portal_entrances()
 {
     for (auto b : portal_generation_order)
         if (brentry[b].is_valid())
-            brentry[b] = level_id();
+            brentry[b] = LevelId();
 }
 
 /**
@@ -1681,12 +1681,12 @@ void reset_portal_entrances()
 static int _generate_portal_levels()
 {
     // find any portals that branch off of the current level.
-    level_id here = level_id::current();
-    vector<level_id> to_build;
+    LevelId here = LevelId::current();
+    vector<LevelId> to_build;
     for (auto b : portal_generation_order)
         if (brentry[b] == here)
             for (int i = 1; i <= brdepth[b]; i++)
-                to_build.push_back(level_id(b, i));
+                to_build.push_back(LevelId(b, i));
 
     int count = 0;
     for (auto lid : to_build)
@@ -1720,15 +1720,15 @@ static int _generate_portal_levels()
  * false means that either there was a builder error, or the level already
  * exists. This can be checked by looking at whether the save chunk exists.
  */
-bool generate_level(const level_id &l)
+bool generate_level(const LevelId &l)
 {
     const string level_name = l.describe();
     if (you.save->has_chunk(level_name))
         return false;
 
     unwind_var<int> you_depth(you.depth, l.depth);
-    unwind_var<branch_type> you_branch(you.where_are_you, l.branch);
-    unwind_var<coord_def> you_saved_position(you.position);
+    unwind_var<EBranchType> you_branch(you.where_are_you, l.branch);
+    unwind_var<Vector2Int> you_saved_position(you.position);
     you.position.reset();
 
     // simulate a reasonable stair to enter the level with
@@ -1760,7 +1760,7 @@ bool generate_level(const level_id &l)
     if (!builder(true))
         return false;
 
-    auto &vault_list =  you.vault_list[level_id::current()];
+    auto &vault_list =  you.vault_list[LevelId::current()];
 #ifdef DEBUG
     // places where a level can generate multiple times.
     // could add portals to this list for debugging purposes?
@@ -1778,16 +1778,16 @@ bool generate_level(const level_id &l)
 
     // initialize env for a new level
     env.turns_on_level = 0;
-    env.sanctuary_pos  = coord_def(-1, -1);
+    env.sanctuary_pos  = Vector2Int(-1, -1);
     env.sanctuary_time = 0;
     env.markers.init_all(); // init first, activation happens when entering
     show_update_emphasis(); // Clear map knowledge stair emphasis in env.
     update_portal_entrances();
 
     // save the level and associated env state
-    save_level(level_id::current());
+    save_level(LevelId::current());
 
-    const string save_name = level_id::current().describe(); // should be same as level_name...
+    const string save_name = LevelId::current().describe(); // should be same as level_name...
 
     // generate levels for all portals that branch off from here
     int portal_level_count = _generate_portal_levels();
@@ -1824,7 +1824,7 @@ bool generate_level(const level_id &l)
 // rng for other branches anyways.
 //
 // How should this relate to logical_branch_order etc?
-static const vector<branch_type> branch_generation_order =
+static const vector<EBranchType> branch_generation_order =
 {
     BRANCH_TEMPLE,
     BRANCH_DUNGEON,
@@ -1851,7 +1851,7 @@ static const vector<branch_type> branch_generation_order =
     NUM_BRANCHES,
 };
 
-static bool _branch_pregenerates(branch_type b)
+static bool _branch_pregenerates(EBranchType b)
 {
     if (!you.deterministic_levelgen)
         return false;
@@ -1869,7 +1869,7 @@ static bool _branch_pregenerates(branch_type b)
 * If `stopping_point` is not in the generation order, it will be generated on
 * its own.
 *
-* To generate all generatable levels, pass a level_id with NUM_BRANCHES as the
+* To generate all generatable levels, pass a LevelId with NUM_BRANCHES as the
 * branch.
 *
 * @return whether stopping_point generated; if stopping_point is NUM_BRANCHES,
@@ -1877,7 +1877,7 @@ static bool _branch_pregenerates(branch_type b)
 * levels are already generated, so the caller should check whether false is an
 * error case or trivial success (using the save chunk).
 */
-bool pregen_dungeon(const level_id &stopping_point)
+bool pregen_dungeon(const LevelId &stopping_point)
 {
     // TODO: the is_valid() check here doesn't look quite right to me, but so
     // far I can't get it to break anything...
@@ -1892,7 +1892,7 @@ bool pregen_dungeon(const level_id &stopping_point)
             return generate_level(stopping_point);
     }
 
-    vector<level_id> to_generate;
+    vector<LevelId> to_generate;
     bool at_end = false;
     for (auto br : branch_generation_order)
     {
@@ -1916,7 +1916,7 @@ bool pregen_dungeon(const level_id &stopping_point)
         {
             for (int i = 1; i <= brdepth[br]; i++)
             {
-                level_id new_level = level_id(br, i);
+                LevelId new_level = LevelId(br, i);
                 // skip any levels that have already generated.
                 if (you.save->has_chunk(new_level.describe()))
                     continue;
@@ -1951,7 +1951,7 @@ bool pregen_dungeon(const level_id &stopping_point)
         ui::progress_popup progress("Generating dungeon...\n\n", 35);
         progress.advance_progress();
 
-        for (const level_id &new_level : to_generate)
+        for (const LevelId &new_level : to_generate)
         {
             string status = "\nbuilding ";
 
@@ -1997,9 +1997,9 @@ static void _rescue_player_from_wall()
         mprf(MSGCH_ERROR, "Emergency fixup: removing player from wall "
                           "at %d,%d. Please report this as a bug!",
                           you.pos().x, you.pos().y);
-        vector<coord_def> upstairs;
-        vector<coord_def> downstairs;
-        coord_def backup_clear_pos(-1,-1);
+        vector<Vector2Int> upstairs;
+        vector<Vector2Int> downstairs;
+        Vector2Int backup_clear_pos(-1,-1);
         for (distance_iterator di(you.pos()); di; ++di)
         {
             // just find any clear square as a backup for really weird cases.
@@ -2016,7 +2016,7 @@ static void _rescue_player_from_wall()
                     downstairs.push_back(*di);
             }
         }
-        coord_def target = backup_clear_pos;
+        Vector2Int target = backup_clear_pos;
         if (upstairs.size())
             target = upstairs[0];
         else if (downstairs.size())
@@ -2028,7 +2028,7 @@ static void _rescue_player_from_wall()
             // Because it is abyss, it is relatively safe to just move a player
             // to an arbitrary point and let abyss shift take over. (AK starts,
             // the main case, can also escape from the abyss at this point.)
-            const coord_def emergency(1,1);
+            const Vector2Int emergency(1,1);
             env.grid(emergency) = DNGN_FLOOR;
             target = emergency;
         }
@@ -2072,7 +2072,7 @@ static void _fixup_transmuters()
 /// Learn where each transporter on the current level goes.
 static void _learn_transporters()
 {
-    auto li = travel_cache.find_level_info(level_id::current());
+    auto li = travel_cache.find_level_info(LevelId::current());
     for (auto &tp : li->get_transporters())
         li->update_transporter(tp.position, get_transporter_dest(tp.position));
 }
@@ -2085,9 +2085,9 @@ static void _learn_transporters()
  * @return Whether a new level was created.
  */
 bool load_level(EDungeonFeatureType stair_taken, load_mode_type load_mode,
-                const level_id& old_level)
+                const LevelId& old_level)
 {
-    const string level_name = level_id::current().describe();
+    const string level_name = LevelId::current().describe();
     if (!you.save->has_chunk(level_name) && load_mode == LOAD_VISITOR)
         return false;
 
@@ -2100,7 +2100,7 @@ bool load_level(EDungeonFeatureType stair_taken, load_mode_type load_mode,
         _fixup_visited_from_package();
 #endif
 
-    coord_def return_pos; //TODO: initialize to null
+    Vector2Int return_pos; //TODO: initialize to null
 
     string hatch_name = "";
     if (feat_is_escape_hatch(stair_taken))
@@ -2121,7 +2121,7 @@ bool load_level(EDungeonFeatureType stair_taken, load_mode_type load_mode,
 #endif
 
     // Save position for hatches to place a marker on the destination level.
-    coord_def dest_pos = you.pos();
+    Vector2Int dest_pos = you.pos();
 
     _generic_level_reset();
 
@@ -2163,7 +2163,7 @@ bool load_level(EDungeonFeatureType stair_taken, load_mode_type load_mode,
 #endif
 
     // GENERATE new level(s) when the file can't be opened:
-    if (pregen_dungeon(level_id::current()))
+    if (pregen_dungeon(LevelId::current()))
     {
         // sanity check: did the pregenerator leave us on the requested level? If
         // this fails via a bug, and this ASSERT isn't here, something incorrect
@@ -2209,7 +2209,7 @@ bool load_level(EDungeonFeatureType stair_taken, load_mode_type load_mode,
             }
 
             die("Builder failure while generating '%s'!\nLast builder error: '%s'",
-                level_id::current().describe().c_str(),
+                LevelId::current().describe().c_str(),
                 crawl_state.last_builder_error.c_str());
         }
 
@@ -2220,7 +2220,7 @@ bool load_level(EDungeonFeatureType stair_taken, load_mode_type load_mode,
         _redraw_all(); // TODO why is there a redraw call here?
     }
 
-    const bool just_created_level = !you.level_visited(level_id::current());
+    const bool just_created_level = !you.level_visited(LevelId::current());
 
     // Clear map knowledge stair emphasis.
     show_update_emphasis();
@@ -2232,7 +2232,7 @@ bool load_level(EDungeonFeatureType stair_taken, load_mode_type load_mode,
     los_changed();
 
     if (load_mode != LOAD_VISITOR)
-        you.set_level_visited(level_id::current());
+        you.set_level_visited(LevelId::current());
 
     const bool descent_downclimb = crawl_state.game_is_descent()
                                    && feat_stair_direction(stair_taken) == CMD_GO_DOWNSTAIRS
@@ -2331,7 +2331,7 @@ bool load_level(EDungeonFeatureType stair_taken, load_mode_type load_mode,
 
     // Save the created/updated level out to disk:
     if (make_changes)
-        save_level(level_id::current());
+        save_level(LevelId::current());
 
     setup_environment_effects();
 
@@ -2418,7 +2418,7 @@ bool load_level(EDungeonFeatureType stair_taken, load_mode_type load_mode,
         gozag_count_level_gold();
         if (branches[you.where_are_you].branch_flags & brflag::fully_map)
         {
-            magic_mapping(GDM, 100, true, false, false, true, false, coord_def(), true);
+            magic_mapping(GDM, 100, true, false, false, true, false, Vector2Int(), true);
 
             if (player_in_branch(BRANCH_TEMPLE))
                 _learn_transporters();
@@ -2442,7 +2442,7 @@ bool load_level(EDungeonFeatureType stair_taken, load_mode_type load_mode,
     if (load_mode != LOAD_VISITOR)
     {
         dungeon_events.fire_event(
-                        dgn_event(DET_ENTERED_LEVEL, coord_def(), you.time_taken,
+                        dgn_event(DET_ENTERED_LEVEL, Vector2Int(), you.time_taken,
                                   load_mode == LOAD_RESTART_GAME));
     }
 
@@ -2535,7 +2535,7 @@ bool load_level(EDungeonFeatureType stair_taken, load_mode_type load_mode,
     return just_created_level;
 }
 
-void save_level(const level_id& lid)
+void save_level(const LevelId& lid)
 {
     if (you.level_visited(lid))
         travel_cache.get_level_info(lid).update();
@@ -2610,7 +2610,7 @@ static void _save_game_exit()
 
     // Must be exiting -- save level & goodbye!
     if (!you.entering_level)
-        save_level(level_id::current());
+        save_level(LevelId::current());
 
     clrscr();
 
@@ -2661,7 +2661,7 @@ void save_game(bool leave_game, const char *farewellmsg)
         if (crawl_state.unsaved_macros)
             macro_save();
         if (!you.entering_level)
-            save_level(level_id::current());
+            save_level(LevelId::current());
 #endif
         if (!crawl_state.disables[DIS_SAVE_CHECKPOINTS])
         {
@@ -2687,7 +2687,7 @@ void save_game_state()
         save_game(true);
 }
 
-static bool _bones_save_individual_levels(branch_type branch, bool store)
+static bool _bones_save_individual_levels(EBranchType branch, bool store)
 {
     // Only use level-numbered bones files for places where players die a lot.
     // For the permastore, go even coarser (just D and Lair use level numbers).
@@ -2704,10 +2704,10 @@ static bool _bones_save_individual_levels(branch_type branch, bool store)
 
 static string _make_ghost_filename(bool store=false)
 {
-    const level_id lvl = player_in_branch(BRANCH_NECROPOLIS)
+    const LevelId lvl = player_in_branch(BRANCH_NECROPOLIS)
                             ? !you.level_stack.empty() ? you.level_stack.back().id
-                                                       : level_id(BRANCH_DUNGEON, 15)
-                            : level_id::current();
+                                                       : LevelId(BRANCH_DUNGEON, 15)
+                            : LevelId::current();
     const bool with_number = _bones_save_individual_levels(lvl.branch, store);
     // Players die so rarely in hell in practice that it doesn't even make
     // sense to have per-hell bones. (Maybe vestibule should be separate?)
@@ -2935,9 +2935,9 @@ save_version read_ghost_header(reader &inf)
     return version;
 }
 
-vector<ghost_demon> load_bones_file(string ghost_filename, bool backup)
+vector<GhostDemon> load_bones_file(string ghost_filename, bool backup)
 {
-    vector<ghost_demon> result;
+    vector<GhostDemon> result;
 
     if (ghost_filename.empty())
         return result; // no such ghost.
@@ -2983,10 +2983,10 @@ vector<ghost_demon> load_bones_file(string ghost_filename, bool backup)
 }
 
 
-static vector<ghost_demon> _load_ghosts_core(string filename,
+static vector<GhostDemon> _load_ghosts_core(string filename,
                                                         bool backup_on_upgrade)
 {
-    vector<ghost_demon> results;
+    vector<GhostDemon> results;
     try
     {
         results = load_bones_file(filename, backup_on_upgrade);
@@ -3026,9 +3026,9 @@ static vector<ghost_demon> _load_ghosts_core(string filename,
 
 }
 
-static vector<ghost_demon> _load_ephemeral_ghosts()
+static vector<GhostDemon> _load_ephemeral_ghosts()
 {
-    vector<ghost_demon> results;
+    vector<GhostDemon> results;
 
     string ghost_filename = _find_ghost_file();
     if (ghost_filename.empty())
@@ -3047,7 +3047,7 @@ static vector<ghost_demon> _load_ephemeral_ghosts()
     return results;
 }
 
-static vector<ghost_demon> _load_permastore_ghosts(bool backup_on_upgrade=false)
+static vector<GhostDemon> _load_permastore_ghosts(bool backup_on_upgrade=false)
 {
     return _load_ghosts_core(_bones_permastore_file(), backup_on_upgrade);
 }
@@ -3065,7 +3065,7 @@ bool define_ghost_from_bones(Monster& mons)
 
     bool used_permastore = false;
 
-    vector<ghost_demon> loaded_ghosts = _load_ephemeral_ghosts();
+    vector<GhostDemon> loaded_ghosts = _load_ephemeral_ghosts();
     if (loaded_ghosts.empty())
     {
         loaded_ghosts = _load_permastore_ghosts();
@@ -3126,7 +3126,7 @@ bool load_ghosts(int max_ghosts, bool creating_level)
         CMD_WIZARD : crawl_state.prev_cmd);
 #endif
 
-    vector<ghost_demon> loaded_ghosts = _load_ephemeral_ghosts();
+    vector<GhostDemon> loaded_ghosts = _load_ephemeral_ghosts();
 
     _ghost_dprf("Loaded ghost file with %u ghost(s), will attempt to place %d of them",
              (uint32_t)loaded_ghosts.size(), max_ghosts);
@@ -3367,25 +3367,25 @@ bool restore_game(const string& filename)
     }
 }
 
-static void _load_level(const level_id &level)
+static void _load_level(const LevelId &level)
 {
     // Load the given level.
     you.where_are_you = level.branch;
     you.depth =         level.depth;
 
-    load_level(DNGN_STONE_STAIRS_DOWN_I, LOAD_VISITOR, level_id());
+    load_level(DNGN_STONE_STAIRS_DOWN_I, LOAD_VISITOR, LevelId());
 }
 
 // Given a level returns true if the level has been created already
 // in this game. Warning: after a game has ended, there is a phase where the
 // save has been deleted and this check isn't usable, and this is when a moruge
 // is generated.
-bool is_existing_level(const level_id &level)
+bool is_existing_level(const LevelId &level)
 {
     return you.save && you.save->has_chunk(level.describe());
 }
 
-void delete_level(const level_id &level)
+void delete_level(const LevelId &level)
 {
     travel_cache.erase_level_info(level);
     StashTrack.remove_level(level);
@@ -3445,12 +3445,12 @@ no_excursions::~no_excursions()
 // This class provides a way to walk the dungeon with a bit more flexibility
 // than you used to get with apply_to_all_dungeons.
 level_excursion::level_excursion()
-    : original(level_id::current()), ever_changed_levels(false)
+    : original(LevelId::current()), ever_changed_levels(false)
 {
     // could put an excursions allowed check here?
 }
 
-void level_excursion::go_to(const level_id& next)
+void level_excursion::go_to(const LevelId& next)
 {
     // This ASSERT is here because level excursions are often triggered as
     // side effects, e.g. in shopping list code, and we really don't want this
@@ -3462,16 +3462,16 @@ void level_excursion::go_to(const level_id& next)
     // TODO: reimplement with no_excursions?
     ASSERT(!crawl_state.generating_level || original.branch == BRANCH_ABYSS);
 
-    if (level_id::current() != next)
+    if (LevelId::current() != next)
     {
         ASSERT(level_excursions_allowed());
 
-        if (!you.level_visited(level_id::current()))
-            travel_cache.erase_level_info(level_id::current());
+        if (!you.level_visited(LevelId::current()))
+            travel_cache.erase_level_info(LevelId::current());
 
         ever_changed_levels = true;
 
-        save_level(level_id::current());
+        save_level(LevelId::current());
 
         // This must be set before loading a level as it redraws the map knowledge
         // which checks what is currently in view.
@@ -3492,7 +3492,7 @@ void level_excursion::go_to(const level_id& next)
     // I don't trust that excursions to levels you haven't visited during
     // abyss generation won't mess with this when the pregen_dungeon option is
     // set to false, so reset it to the correct value --Wizard Ike
-    you.on_current_level = (level_id::current() == original);
+    you.on_current_level = (LevelId::current() == original);
 }
 
 level_excursion::~level_excursion()
@@ -3785,15 +3785,15 @@ static size_t _ghost_permastore_size()
         return GHOST_PERMASTORE_SIZE * 2;
 }
 
-static vector<ghost_demon> _update_permastore(const vector<ghost_demon> &ghosts)
+static vector<GhostDemon> _update_permastore(const vector<GhostDemon> &ghosts)
 {
     rng::generator rng(rng::SYSTEM_SPECIFIC);
     if (ghosts.empty())
         return ghosts;
 
     // this read is not locked...
-    vector<ghost_demon> permastore = _load_permastore_ghosts();
-    vector<ghost_demon> leftovers;
+    vector<GhostDemon> permastore = _load_permastore_ghosts();
+    vector<GhostDemon> leftovers;
 
     bool rewrite = false;
     uint32_t i = 0;
@@ -3879,7 +3879,7 @@ static vector<ghost_demon> _update_permastore(const vector<ghost_demon> &ghosts)
  *
  * @param force   Forces ghost generation even in otherwise-disallowed levels.
  **/
-void save_ghosts(const vector<ghost_demon> &ghosts, bool force, bool use_store)
+void save_ghosts(const vector<GhostDemon> &ghosts, bool force, bool use_store)
 {
     // n.b. this is not called in the normal course of events for wizmode
     // chars, so for debugging anything to do with deaths in wizmode, you will
@@ -3891,13 +3891,13 @@ void save_ghosts(const vector<ghost_demon> &ghosts, bool force, bool use_store)
         return;
     }
 
-    if (!force && !ghost_demon::ghost_eligible())
+    if (!force && !GhostDemon::ghost_eligible())
     {
         _ghost_dprf("No eligible ghosts.");
         return;
     }
 
-    vector<ghost_demon> leftovers;
+    vector<GhostDemon> leftovers;
     if (use_store)
         leftovers = _update_permastore(ghosts);
     else

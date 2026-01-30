@@ -3,7 +3,7 @@
 class PlaceInfo
 {
 public:
-    branch_type branch;
+    EBranchType branch;
 
     uint32_t num_visits;
     uint32_t levels_seen;
@@ -43,7 +43,7 @@ public:
 class LevelXPInfo
 {
 public:
-    level_id level;
+    LevelId level;
 
     uint32_t non_vault_xp;
     uint32_t non_vault_count;
@@ -52,7 +52,7 @@ public:
 
 public:
     LevelXPInfo();
-    LevelXPInfo(const level_id &level);
+    LevelXPInfo(const LevelId &level);
 
     bool is_global() const;
 

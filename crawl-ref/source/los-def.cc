@@ -13,7 +13,7 @@ los_def::los_def()
 {
 }
 
-los_def::los_def(const coord_def& c, const opacity_func &o,
+los_def::los_def(const Vector2Int& c, const opacity_func &o,
                                      const circle_def &b)
     : show(0), center(c), opc(o.clone()), bds(b)
 {
@@ -35,7 +35,7 @@ los_def& los_def::operator=(const los_def& los)
     return *this;
 }
 
-void los_def::init(const coord_def &c, const opacity_func &o,
+void los_def::init(const Vector2Int &c, const opacity_func &o,
                    const circle_def &b)
 {
     show.init(0);
@@ -54,12 +54,12 @@ void los_def::update()
     losight(show, center, *opc, bds);
 }
 
-void los_def::set_center(const coord_def& c)
+void los_def::set_center(const Vector2Int& c)
 {
     center = c;
 }
 
-coord_def los_def::get_center() const
+Vector2Int los_def::get_center() const
 {
     return center;
 }
@@ -80,13 +80,13 @@ circle_def los_def::get_bounds() const
     return circle_def(center, bds);
 }
 
-bool los_def::in_bounds(const coord_def& p) const
+bool los_def::in_bounds(const Vector2Int& p) const
 {
     return bds.contains(p - center);
 }
 
-bool los_def::see_cell(const coord_def& p) const
+bool los_def::see_cell(const Vector2Int& p) const
 {
-    const coord_def sp = p - center;
+    const Vector2Int sp = p - center;
     return sp.rdist() <= LOS_MAX_RANGE && show(sp);
 }

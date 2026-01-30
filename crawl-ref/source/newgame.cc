@@ -1116,27 +1116,27 @@ static job_group jobs_order[] =
 {
     {
         "Warrior",
-        coord_def(0, 0), 20,
+        Vector2Int(0, 0), 20,
         { JOB_FIGHTER, JOB_GLADIATOR, JOB_MONK, JOB_HUNTER, JOB_BRIGAND }
     },
     {
         "Zealot",
-        coord_def(0, 6), 25,
+        Vector2Int(0, 6), 25,
         { JOB_BERSERKER, JOB_CINDER_ACOLYTE, JOB_CHAOS_KNIGHT }
     },
     {
         "Adventurer",
-        coord_def(1, 0), 20,
+        Vector2Int(1, 0), 20,
         { JOB_ARTIFICER, JOB_SHAPESHIFTER, JOB_WANDERER, JOB_DELVER, }
     },
     {
         "Warrior-mage",
-        coord_def(1, 5), 26,
+        Vector2Int(1, 5), 26,
         { JOB_WARPER, JOB_HEXSLINGER, JOB_ENCHANTER, JOB_REAVER }
     },
     {
         "Mage",
-        coord_def(2, 0), 22,
+        Vector2Int(2, 0), 22,
         { JOB_HEDGE_WIZARD, JOB_CONJURER, JOB_SUMMONER, JOB_NECROMANCER,
           JOB_FORGEWRIGHT, JOB_FIRE_ELEMENTALIST, JOB_ICE_ELEMENTALIST,
           JOB_AIR_ELEMENTALIST, JOB_EARTH_ELEMENTALIST, JOB_ALCHEMIST }
@@ -1273,7 +1273,7 @@ protected:
                                 string item_name,
                                 tile_def item_tile,
                                 bool is_active_item,
-                                coord_def position)
+                                Vector2Int position)
 
     {
         auto label = make_shared<Text>();
@@ -1338,11 +1338,11 @@ protected:
 
         m_main_items->add_button(btn, position.x, position.y);
 
-        if (is_active_item || position == coord_def(0, 1))
+        if (is_active_item || position == Vector2Int(0, 1))
             m_main_items->set_initial_focus(btn.get());
     }
 
-    void _add_group_title(const char* name, coord_def position)
+    void _add_group_title(const char* name, Vector2Int position)
     {
         auto text = make_shared<Text>(formatted_string(name, LIGHTBLUE));
         text->set_margin_for_sdl(7, 0, 7, 32+2+6);
@@ -1542,7 +1542,7 @@ void job_group::attach(const newgame_def& ng, const newgame_def& defaults,
 {
     ng_menu->_add_group_title(name, position);
 
-    coord_def pos(position);
+    Vector2Int pos(position);
 
     for (job_type &job : jobs)
     {
@@ -1590,7 +1590,7 @@ void species_group::attach(const newgame_def& ng, const newgame_def& defaults,
 {
     ng_menu->_add_group_title(name, position);
 
-    coord_def pos(position);
+    Vector2Int pos(position);
 
     for (species_type &this_species : species_list)
     {

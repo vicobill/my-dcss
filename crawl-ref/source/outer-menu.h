@@ -98,7 +98,7 @@ protected:
     shared_ptr<ui::Grid> m_grid;
     shared_ptr<ui::Widget> m_root;
     vector<MenuButton*> m_buttons;
-    vector<pair<formatted_string, coord_def>> m_labels;
+    vector<pair<formatted_string, Vector2Int>> m_labels;
     vector<int> m_description_indexes;
     int m_width;
     int m_height;

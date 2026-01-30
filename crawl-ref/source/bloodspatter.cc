@@ -25,7 +25,7 @@
  *                   after.
  * @return           Whether blood is permitted.
  */
-static bool _allow_bleeding_on_square(const coord_def& where,
+static bool _allow_bleeding_on_square(const Vector2Int& where,
                                       bool to_ignite = false)
 {
     // No bleeding onto sanctuary ground, please.
@@ -55,7 +55,7 @@ static bool _allow_bleeding_on_square(const coord_def& where,
     return true;
 }
 
-bool maybe_bloodify_square(const coord_def& where)
+bool maybe_bloodify_square(const Vector2Int& where)
 {
     if (!_allow_bleeding_on_square(where))
         return false;
@@ -77,7 +77,7 @@ bool maybe_bloodify_square(const coord_def& where)
  * have some blood inscriptions. Only for south facing splats, so you don't
  * have to turn your head to read the inscriptions.
  */
-static void _orient_wall_blood(const coord_def& where, coord_def from,
+static void _orient_wall_blood(const Vector2Int& where, Vector2Int from,
                                bool old_blood)
 {
     if (!feat_is_wall(env.grid(where)))
@@ -86,7 +86,7 @@ static void _orient_wall_blood(const coord_def& where, coord_def from,
     if (from == INVALID_COORD)
         from = where;
 
-    coord_def closer = INVALID_COORD;
+    Vector2Int closer = INVALID_COORD;
     int dist = INT_MAX;
     for (orth_adjacent_iterator ai(where); ai; ++ai)
     {
@@ -108,20 +108,20 @@ static void _orient_wall_blood(const coord_def& where, coord_def from,
         return;
     }
 
-    const coord_def diff = where - closer;
-    if (diff == coord_def(1, 0))
+    const Vector2Int diff = where - closer;
+    if (diff == Vector2Int(1, 0))
         env.pgrid(where) |= FPROP_BLOOD_WEST;
-    else if (diff == coord_def(0, 1))
+    else if (diff == Vector2Int(0, 1))
         env.pgrid(where) |= FPROP_BLOOD_NORTH;
-    else if (diff == coord_def(-1, 0))
+    else if (diff == Vector2Int(-1, 0))
         env.pgrid(where) |= FPROP_BLOOD_EAST;
     else if (old_blood && one_chance_in(10))
         env.pgrid(where) |= FPROP_OLD_BLOOD;
 }
 
-static void _maybe_bloodify_square(const coord_def& where, int amount,
+static void _maybe_bloodify_square(const Vector2Int& where, int amount,
                                    bool spatter = false,
-                                   const coord_def& from = INVALID_COORD,
+                                   const Vector2Int& from = INVALID_COORD,
                                    const bool old_blood = false)
 {
     if (amount < 1)
@@ -162,8 +162,8 @@ static void _maybe_bloodify_square(const coord_def& where, int amount,
 
 // Colour ground (and possibly adjacent squares) red. "damage" depends on damage
 // taken (or hitpoints, if damage higher).
-void bleed_onto_floor(const coord_def& where, EMonsterType montype,
-                      int damage, bool spatter, const coord_def& from,
+void bleed_onto_floor(const Vector2Int& where, EMonsterType montype,
+                      int damage, bool spatter, const Vector2Int& from,
                       const bool old_blood)
 {
     ASSERT_IN_BOUNDS(where);
@@ -182,7 +182,7 @@ void bleed_onto_floor(const coord_def& where, EMonsterType montype,
     _maybe_bloodify_square(where, damage, spatter, from, old_blood);
 }
 
-void blood_spray(const coord_def& origin, EMonsterType montype, int level,
+void blood_spray(const Vector2Int& origin, EMonsterType montype, int level,
                  int max_ranged)
 {
     int tries = 0;
@@ -196,7 +196,7 @@ void blood_spray(const coord_def& origin, EMonsterType montype, int level,
         {
             ++tries;
 
-            coord_def bloody = origin;
+            Vector2Int bloody = origin;
             bloody.x += random_range(-range, range);
             bloody.y += random_range(-range, range);
 
@@ -209,8 +209,8 @@ void blood_spray(const coord_def& origin, EMonsterType montype, int level,
     }
 }
 
-static void _spatter_neighbours(const coord_def& where, int chance,
-                                const coord_def& from = INVALID_COORD)
+static void _spatter_neighbours(const Vector2Int& where, int chance,
+                                const Vector2Int& from = INVALID_COORD)
 {
     for (adjacent_iterator ai(where, false); ai; ++ai)
     {
@@ -246,7 +246,7 @@ void generate_random_blood_spatter_on_level(const map_bitmask *susceptible_area)
 
     for (int i = 0; i < max_cluster; ++i)
     {
-        const coord_def c = random_in_bounds();
+        const Vector2Int c = random_in_bounds();
 
         if (susceptible_area && !(*susceptible_area)(c))
             continue;

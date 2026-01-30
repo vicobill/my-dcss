@@ -20,7 +20,7 @@ struct stash_search_result;
 class Stash
 {
 public:
-    Stash(coord_def pos_ = coord_def());
+    Stash(Vector2Int pos_ = Vector2Int());
     Stash(const Stash &) = default;
     Stash& operator=(const Stash &) = default;
 
@@ -49,7 +49,7 @@ public:
     vector<stash_search_result> matches_search(
         const string &prefix, const base_pattern &search) const;
 
-    void write(FILE *f, coord_def refpos, string place = "",
+    void write(FILE *f, Vector2Int refpos, string place = "",
                bool identify = false) const;
 
     bool empty() const
@@ -66,7 +66,7 @@ private:
 
 private:
     bool visited;      // Is this correct to the best of our knowledge?
-    coord_def pos;
+    Vector2Int pos;
     EDungeonFeatureType feat;
     string feat_desc; // Only for interesting features.
     trap_type trap;
@@ -94,7 +94,7 @@ public:
     void write(FILE *f, bool identify = false) const;
     void show_menu(const level_pos& place) const;
 
-    bool is_at(coord_def other) const { return shop.pos == other; }
+    bool is_at(Vector2Int other) const { return shop.pos == other; }
     bool is_visited() const { return !shop.stock.empty(); }
 
     shop_struct shop;
@@ -171,32 +171,32 @@ class LevelStashes
 public:
     LevelStashes();
 
-    const Stash *find_stash(coord_def c) const;
-    Stash *find_stash(coord_def c);
-    const ShopInfo *find_shop(const coord_def& c) const;
-    ShopInfo &get_shop(const coord_def& c);
+    const Stash *find_stash(Vector2Int c) const;
+    Stash *find_stash(Vector2Int c);
+    const ShopInfo *find_shop(const Vector2Int& c) const;
+    ShopInfo &get_shop(const Vector2Int& c);
 
-    level_id where() const;
+    LevelId where() const;
 
     void get_matching_stashes(const base_pattern &search,
                               vector<stash_search_result> &results) const;
 
     // Update stash at (x,y).
-    bool  update_stash(const coord_def& c);
+    bool  update_stash(const Vector2Int& c);
 
     // Returns true if the square at c contains potentially interesting
     // swag that merits a personal visit (for EXPLORE_GREEDY).
-    bool  needs_visit(const coord_def& c, bool autopickup) const;
-    bool  shop_needs_visit(const coord_def& c) const;
+    bool  needs_visit(const Vector2Int& c, bool autopickup) const;
+    bool  shop_needs_visit(const Vector2Int& c) const;
 
     // Returns true if the items at c are not fully known to the stash-tracker
     // and the items are not all handled by autopickup.
-    bool  needs_stop(const coord_def &c) const;
+    bool  needs_stop(const Vector2Int &c) const;
 
-    void  add_stash(coord_def p);
+    void  add_stash(Vector2Int p);
 
     void  kill_stash(const Stash &s);
-    void  move_stash(const coord_def& from, const coord_def& to);
+    void  move_stash(const Vector2Int& from, const Vector2Int& to);
 
     void  save(writer&) const;
     void  load(reader&);
@@ -209,17 +209,17 @@ public:
 
     bool  is_current() const;
 
-    void  remove_shop(const coord_def& c);
+    void  remove_shop(const Vector2Int& c);
 private:
     void _update_corpses(int rot_time);
     void _update_identification();
     void _waypoint_search(int n, vector<stash_search_result> &results) const;
 
-    typedef map<coord_def, Stash> stashes_t;
+    typedef map<Vector2Int, Stash> stashes_t;
     typedef vector<ShopInfo> shops_t;
 
     // which level
-    level_id m_place;
+    LevelId m_place;
     stashes_t m_stashes;
     shops_t m_shops;
 
@@ -238,14 +238,14 @@ public:
 
     LevelStashes &get_current_level();
     LevelStashes *find_current_level();
-    LevelStashes *find_level(const level_id &pos);
+    LevelStashes *find_level(const LevelId &pos);
 
-    ShopInfo &get_shop(const coord_def& c)
+    ShopInfo &get_shop(const Vector2Int& c)
     {
         return get_current_level().get_shop(c);
     }
 
-    void remove_level(const level_id &which = level_id::current());
+    void remove_level(const LevelId &which = LevelId::current());
 
     void update_corpses();
     void update_identification();
@@ -254,10 +254,10 @@ public:
 
     // Update stash at (x,y) on current level, returning true if a stash was
     // updated.
-    bool update_stash(const coord_def& c);
-    void move_stash(const coord_def& from, const coord_def& to);
+    bool update_stash(const Vector2Int& c);
+    void move_stash(const Vector2Int& from, const Vector2Int& to);
 
-    void add_stash(coord_def p);
+    void add_stash(Vector2Int p);
 
     void save(writer&) const;
     void load(reader&);
@@ -281,7 +281,7 @@ private:
     string stash_search_prompt();
 
 private:
-    typedef map<level_id, LevelStashes> stash_levels_t;
+    typedef map<LevelId, LevelStashes> stash_levels_t;
     stash_levels_t levels;
 
     int last_corpse_update;
@@ -301,12 +301,12 @@ public:
     const ItemDef& operator *() const;
     const ItemDef* operator->() const;
 
-    const level_id  &place();
+    const LevelId  &place();
     const ShopInfo*  shop();
     unsigned         price();
 
 private:
-    level_id        m_place;
+    LevelId        m_place;
     const ItemDef* m_item;
     unsigned        m_price;
     const ShopInfo* m_shop;
@@ -324,11 +324,11 @@ private:
 extern StashTracker StashTrack;
 
 void maybe_update_stashes();
-bool is_stash(const coord_def& c);
-string get_stash_desc(const coord_def& c);
-void describe_stash(const coord_def& c);
+bool is_stash(const Vector2Int& c);
+string get_stash_desc(const Vector2Int& c);
+void describe_stash(const Vector2Int& c);
 
-vector<ItemDef> item_list_in_stash(const coord_def& pos);
+vector<ItemDef> item_list_in_stash(const Vector2Int& pos);
 
 string userdef_annotate_item(const char *s, const ItemDef *item);
 string stash_annotate_item(const char *s, const ItemDef *item);

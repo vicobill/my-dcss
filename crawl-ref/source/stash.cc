@@ -106,13 +106,13 @@ void maybe_update_stashes()
         StashTrack.update_visible_stashes();
 }
 
-bool is_stash(const coord_def& c)
+bool is_stash(const Vector2Int& c)
 {
     LevelStashes *ls = StashTrack.find_current_level();
     return ls && ls->find_stash(c);
 }
 
-string get_stash_desc(const coord_def& c)
+string get_stash_desc(const Vector2Int& c)
 {
     LevelStashes *ls = StashTrack.find_current_level();
     if (ls)
@@ -128,7 +128,7 @@ string get_stash_desc(const coord_def& c)
     return "";
 }
 
-void describe_stash(const coord_def& c)
+void describe_stash(const Vector2Int& c)
 {
     string desc = get_stash_desc(c);
     if (!desc.empty())
@@ -140,7 +140,7 @@ vector<ItemDef> Stash::get_items() const
     return items;
 }
 
-vector<ItemDef> item_list_in_stash(const coord_def& pos)
+vector<ItemDef> item_list_in_stash(const Vector2Int& pos)
 {
     vector<ItemDef> ret;
 
@@ -167,7 +167,7 @@ static void _fully_identify_item(ItemDef *item)
 // Stash
 // ----------------------------------------------------------------------
 
-Stash::Stash(coord_def pos_) : items()
+Stash::Stash(Vector2Int pos_) : items()
 {
     // First, fix what square we're interested in
     if (pos_.origin())
@@ -217,12 +217,12 @@ bool Stash::needs_stop() const
     return false;
 }
 
-static bool _grid_has_perceived_item(const coord_def& pos)
+static bool _grid_has_perceived_item(const Vector2Int& pos)
 {
     return you.visible_igrd(pos) != NON_ITEM;
 }
 
-static bool _grid_is_interesting(const coord_def& pos)
+static bool _grid_is_interesting(const Vector2Int& pos)
 {
     const auto feat = env.grid(pos);
     if (feat_is_staircase(feat)
@@ -463,7 +463,7 @@ void Stash::add_item(ItemDef &item, bool add_to_front)
     it.stash_freshness     = it.freshness;
 }
 
-void Stash::write(FILE *f, coord_def refpos, string place, bool identify) const
+void Stash::write(FILE *f, Vector2Int refpos, string place, bool identify) const
 {
     if (items.empty() && visited)
         return;
@@ -681,28 +681,28 @@ void ShopInfo::write(FILE *f, bool identify) const
 }
 
 LevelStashes::LevelStashes()
-    : m_place(level_id::current()),
+    : m_place(LevelId::current()),
       m_stashes(),
       m_shops()
 {
 }
 
-level_id LevelStashes::where() const
+LevelId LevelStashes::where() const
 {
     return m_place;
 }
 
-Stash *LevelStashes::find_stash(coord_def c)
+Stash *LevelStashes::find_stash(Vector2Int c)
 {
     return map_find(m_stashes, c);
 }
 
-const Stash *LevelStashes::find_stash(coord_def c) const
+const Stash *LevelStashes::find_stash(Vector2Int c) const
 {
     return map_find(m_stashes, c);
 }
 
-const ShopInfo *LevelStashes::find_shop(const coord_def& c) const
+const ShopInfo *LevelStashes::find_shop(const Vector2Int& c) const
 {
     for (const ShopInfo &shop : m_shops)
         if (shop.is_at(c))
@@ -711,13 +711,13 @@ const ShopInfo *LevelStashes::find_shop(const coord_def& c) const
     return nullptr;
 }
 
-bool LevelStashes::shop_needs_visit(const coord_def& c) const
+bool LevelStashes::shop_needs_visit(const Vector2Int& c) const
 {
     const ShopInfo *shop = find_shop(c);
     return shop && !shop->is_visited();
 }
 
-bool LevelStashes::needs_visit(const coord_def& c, bool autopickup) const
+bool LevelStashes::needs_visit(const Vector2Int& c, bool autopickup) const
 {
     const Stash *s = find_stash(c);
     if (s && (s->unvisited()
@@ -728,13 +728,13 @@ bool LevelStashes::needs_visit(const coord_def& c, bool autopickup) const
     return shop_needs_visit(c);
 }
 
-bool LevelStashes::needs_stop(const coord_def &c) const
+bool LevelStashes::needs_stop(const Vector2Int &c) const
 {
     const Stash *s = find_stash(c);
     return s && s->unvisited() && s->needs_stop();
 }
 
-ShopInfo &LevelStashes::get_shop(const coord_def& c)
+ShopInfo &LevelStashes::get_shop(const Vector2Int& c)
 {
     for (ShopInfo &shop : m_shops)
         if (shop.is_at(c))
@@ -748,7 +748,7 @@ ShopInfo &LevelStashes::get_shop(const coord_def& c)
 
 // Updates the stash at p. Returns true if there was a stash at p, false
 // otherwise.
-bool LevelStashes::update_stash(const coord_def& c)
+bool LevelStashes::update_stash(const Vector2Int& c)
 {
     Stash *s = find_stash(c);
     if (!s)
@@ -760,7 +760,7 @@ bool LevelStashes::update_stash(const coord_def& c)
     return true;
 }
 
-void LevelStashes::move_stash(const coord_def& from, const coord_def& to)
+void LevelStashes::move_stash(const Vector2Int& from, const Vector2Int& to)
 {
     ASSERT(from != to);
 
@@ -768,7 +768,7 @@ void LevelStashes::move_stash(const coord_def& from, const coord_def& to)
     if (!s)
         return;
 
-    coord_def old_pos = s->pos;
+    Vector2Int old_pos = s->pos;
     s->pos = to;
     m_stashes[s->pos] = *s;
     m_stashes.erase(old_pos);
@@ -780,7 +780,7 @@ void LevelStashes::kill_stash(const Stash &s)
     m_stashes.erase(s.pos);
 }
 
-void LevelStashes::add_stash(coord_def p)
+void LevelStashes::add_stash(Vector2Int p)
 {
     Stash *s = find_stash(p);
     if (s)
@@ -799,7 +799,7 @@ void LevelStashes::add_stash(coord_def p)
 
 bool LevelStashes::is_current() const
 {
-    return m_place == level_id::current();
+    return m_place == LevelId::current();
 }
 
 string LevelStashes::level_name() const
@@ -947,7 +947,7 @@ void LevelStashes::load(reader& inf)
     }
 }
 
-void LevelStashes::remove_shop(const coord_def& c)
+void LevelStashes::remove_shop(const Vector2Int& c)
 {
     for (unsigned i = 0; i < m_shops.size(); ++i)
         if (m_shops[i].is_at(c))
@@ -959,20 +959,20 @@ void LevelStashes::remove_shop(const coord_def& c)
 
 LevelStashes &StashTracker::get_current_level()
 {
-    return levels[level_id::current()];
+    return levels[LevelId::current()];
 }
 
-LevelStashes *StashTracker::find_level(const level_id &id)
+LevelStashes *StashTracker::find_level(const LevelId &id)
 {
     return map_find(levels, id);
 }
 
 LevelStashes *StashTracker::find_current_level()
 {
-    return find_level(level_id::current());
+    return find_level(LevelId::current());
 }
 
-bool StashTracker::update_stash(const coord_def& c)
+bool StashTracker::update_stash(const Vector2Int& c)
 {
     LevelStashes *lev = find_current_level();
     if (lev)
@@ -985,18 +985,18 @@ bool StashTracker::update_stash(const coord_def& c)
     return false;
 }
 
-void StashTracker::move_stash(const coord_def& from, const coord_def& to)
+void StashTracker::move_stash(const Vector2Int& from, const Vector2Int& to)
 {
     if (LevelStashes *lev = find_current_level())
         lev->move_stash(from, to);
 }
 
-void StashTracker::remove_level(const level_id &place)
+void StashTracker::remove_level(const LevelId &place)
 {
     levels.erase(place);
 }
 
-void StashTracker::add_stash(coord_def p)
+void StashTracker::add_stash(Vector2Int p)
 {
     LevelStashes &current = get_current_level();
     current.add_stash(p);
@@ -1483,7 +1483,7 @@ void StashTracker::get_matching_stashes(
         bool curr_lev)
     const
 {
-    level_id curr = level_id::current();
+    LevelId curr = LevelId::current();
     for (const auto &entry : levels)
     {
         if (curr_lev && curr != entry.first)
@@ -1647,7 +1647,7 @@ bool StashSearchMenu::examine_index(int i)
     {
         ItemDef it = res->item;
         // pass the level as a prop, not very elegant
-        it.props["level_id"].get_string() = res->pos.id.describe();
+        it.props["LevelId"].get_string() = res->pos.id.describe();
         if (!describe_item(it,
             [this](string& desc)
             {
@@ -1711,7 +1711,7 @@ bool StashTracker::display_search_results(
     for (stash_search_result &res : *results)
     {
         ostringstream matchtitle;
-        const bool here = res.pos.id == level_id::current() && res.pos.pos == you.pos();
+        const bool here = res.pos.id == LevelId::current() && res.pos.pos == you.pos();
 
         // handled on first result, show the `here` subtitle if there is
         // an item of some kind here
@@ -1893,7 +1893,7 @@ const ItemDef* ST_ItemIterator::operator->() const
     return m_item;
 }
 
-const level_id &ST_ItemIterator::place()
+const LevelId &ST_ItemIterator::place()
 {
     return m_place;
 }

@@ -92,12 +92,12 @@ static EBeamType _chaos_beam_flavour();
 static string _beam_type_name(EBeamType type);
 int _ench_pow_to_dur(int pow);
 
-tracer_info::tracer_info()
+TracerInfo::TracerInfo()
 {
     reset();
 }
 
-void tracer_info::reset()
+void TracerInfo::reset()
 {
     count = power = 0;
 }
@@ -130,7 +130,7 @@ void Bolt::emit_message(const char* m)
     message_cache.insert(message);
 }
 
-kill_category Bolt::whose_kill() const
+EKillCategory Bolt::whose_kill() const
 {
     if (YOU_KILL(thrower) || source_id == MID_YOU_FAULTLESS)
         return KC_YOU;
@@ -185,7 +185,7 @@ static element_type _ench_beam_to_element(EBeamType flavour)
 // generic).
 static void _ench_animation(EBeamType flavour, const Actor& act, bool force)
 {
-    const coord_def p = act.pos();
+    const Vector2Int p = act.pos();
 
     if (!force && act.is_monster() && !act.visible_to(&you))
         return;
@@ -194,7 +194,7 @@ static void _ench_animation(EBeamType flavour, const Actor& act, bool force)
         return;
 
     const int colour = element_colour(_ench_beam_to_element(flavour), p);
-    const coord_def drawp = grid2view(p);
+    const Vector2Int drawp = grid2view(p);
 
     if (in_los_bounds_v(drawp))
     {
@@ -243,7 +243,7 @@ ESpret zapping(zap_type ztype, int power, Bolt &pbolt,
 }
 
 void fire_partial_player_tracer(zap_type ztype, int power,
-                                player_beam_tracer& tracer,
+                                PlayerBeamTracer& tracer,
                                 Bolt &pbolt, int range)
 {
     // Non-controlleable during confusion.
@@ -287,7 +287,7 @@ bool player_tracer(zap_type ztype, int power, Bolt &pbolt, int range)
     if (you.confused())
         return true;
 
-    player_beam_tracer tracer;
+    PlayerBeamTracer tracer;
     fire_partial_player_tracer(ztype, power, tracer, pbolt, range);
     if (cancel_beam_prompt(pbolt, tracer))
     {
@@ -398,14 +398,14 @@ int zap_to_hit(zap_type z_type, int power, bool is_monster)
     return hit;
 }
 
-dice_def zap_damage(zap_type z_type, int power, bool is_monster, bool random)
+DiceDef zap_damage(zap_type z_type, int power, bool is_monster, bool random)
 {
     const zap_info* zinfo = _seek_zap(z_type);
     if (!zinfo)
-        return dice_def(0,0);
+        return DiceDef(0,0);
     const dam_deducer* dam_calc = is_monster ? zinfo->monster_damage
                                              : zinfo->player_damage;
-    return dam_calc ? (*dam_calc)(power, random) : dice_def(0,0);
+    return dam_calc ? (*dam_calc)(power, random) : DiceDef(0,0);
 }
 
 colour_t zap_colour(zap_type z_type)
@@ -560,12 +560,12 @@ static EBeamType _chaos_beam_flavour()
             10, BEAM_FOUL_FLAME);
 }
 
-dice_def combustion_breath_damage(int pow, bool allow_random)
+DiceDef combustion_breath_damage(int pow, bool allow_random)
 {
     if (allow_random)
-        return dice_def(3, 4 + div_rand_round(pow * 10, 9));
+        return DiceDef(3, 4 + div_rand_round(pow * 10, 9));
     else
-        return dice_def(3, 4 + pow * 10 / 9);
+        return DiceDef(3, 4 + pow * 10 / 9);
 }
 
 static void _copy_affected_counts(Bolt& dest, const Bolt& source) noexcept
@@ -576,7 +576,7 @@ static void _copy_affected_counts(Bolt& dest, const Bolt& source) noexcept
     dest.friends_helped = source.friends_helped;
 }
 
-static void _combustion_breath_explode(Bolt *parent, coord_def pos)
+static void _combustion_breath_explode(Bolt *parent, Vector2Int pos)
 {
     Bolt beam;
 
@@ -621,7 +621,7 @@ void Bolt::initialise_fire()
     {
         ASSERT_IN_BOUNDS(ray.pos());
 
-        if (source == coord_def())
+        if (source == Vector2Int())
             source = ray.pos();
     }
 
@@ -743,7 +743,7 @@ void Bolt::choose_ray()
 }
 
 // Draw the Bolt at p if needed.
-void Bolt::draw(const coord_def& p, bool force_refresh)
+void Bolt::draw(const Vector2Int& p, bool force_refresh)
 {
     if (is_tracer() || is_enchantment() || !you.see_cell(p))
         return;
@@ -753,7 +753,7 @@ void Bolt::draw(const coord_def& p, bool force_refresh)
     // and second, it is hard to do it right with
     // respect to killed monsters, cloud trails, etc.
 
-    const coord_def drawpos = grid2view(p);
+    const Vector2Int drawpos = grid2view(p);
 
     if (!in_los_bounds_v(drawpos))
         return;
@@ -1036,7 +1036,7 @@ void Bolt::affect_wall()
         finish_beam();
 }
 
-coord_def Bolt::pos() const
+Vector2Int Bolt::pos() const
 {
     if (in_explosion_phase || use_target_as_pos)
         return target;
@@ -1046,7 +1046,7 @@ coord_def Bolt::pos() const
 
 // Returns the position of the last actor affected by this beam (or, optionally
 // some specified number of steps before or after).
-coord_def Bolt::get_last_affected_pos(int step)
+Vector2Int Bolt::get_last_affected_pos(int step)
 {
     if (step == 0)
         return last_affected_actor_pos;
@@ -1202,15 +1202,15 @@ void Bolt::fire()
     }
 }
 
-void Bolt::fire(beam_tracer& new_tracer)
+void Bolt::fire(BeamTracer& new_tracer)
 {
-    unwind_var<beam_tracer*> old_tracer(tracer, &new_tracer);
+    unwind_var<BeamTracer*> old_tracer(tracer, &new_tracer);
     fire();
 }
 
-void Bolt::fire_as_ranged_attack(ranged_attack& atk)
+void Bolt::fire_as_ranged_attack(RangedAttack& atk)
 {
-    unwind_var<ranged_attack*> old_atk(ranged_atk, &atk);
+    unwind_var<RangedAttack*> old_atk(ranged_atk, &atk);
     fire();
 }
 
@@ -1837,7 +1837,7 @@ int mons_adjust_flavoured(Monster* mons, Bolt &pbolt, int hurted,
             }
             else
             {
-                mons->add_ench(mon_enchant(ENCH_BOUND, pbolt.agent(),
+                mons->add_ench(MonEnchant(ENCH_BOUND, pbolt.agent(),
                                            random_range(4, 8)));
                 mprf("The bolas warps around %s and binds %s in place!",
                      mons->name(DESC_THE).c_str(),
@@ -1863,7 +1863,7 @@ int mons_adjust_flavoured(Monster* mons, Bolt &pbolt, int hurted,
 
 // XXX: change mons to a reference
 static bool _monster_resists_mass_enchantment(Monster* mons,
-                                              enchant_type wh_enchant,
+                                              EEnchantType wh_enchant,
                                               int pow,
                                               bool* did_msg)
 {
@@ -1930,7 +1930,7 @@ static bool _monster_resists_mass_enchantment(Monster* mons,
 // If m_succumbed is non-nullptr, will be set to the number of monsters that
 // were enchanted. If m_attempted is not nullptr, will be set to the number of
 // monsters that we tried to enchant.
-ESpret mass_enchantment(enchant_type wh_enchant, int pow, bool fail)
+ESpret mass_enchantment(EEnchantType wh_enchant, int pow, bool fail)
 {
     fail_check();
     bool did_msg = false;
@@ -1957,7 +1957,7 @@ ESpret mass_enchantment(enchant_type wh_enchant, int pow, bool fail)
 
         if ((wh_enchant == ENCH_FRENZIED && mi->go_frenzy(&you))
             || (wh_enchant != ENCH_FRENZIED
-                && mi->add_ench(mon_enchant(wh_enchant, &you))))
+                && mi->add_ench(MonEnchant(wh_enchant, &you))))
         {
             // Do messaging.
             const char* msg = nullptr;
@@ -1997,7 +1997,7 @@ void Bolt::apply_bolt_paralysis(Monster* mons)
         obvious_effect = true;
     }
 
-    mons->add_ench(mon_enchant(ENCH_PARALYSIS, agent(), _ench_pow_to_dur(ench_power)));
+    mons->add_ench(MonEnchant(ENCH_PARALYSIS, agent(), _ench_pow_to_dur(ench_power)));
 }
 
 // Petrification works in two stages. First the monster is slowed down in
@@ -2010,7 +2010,7 @@ void Bolt::apply_bolt_petrify(Monster* mons)
     if (mons->petrifying() || mons->petrified())
         return;
 
-    if (mons->add_ench(mon_enchant(ENCH_PETRIFYING, agent())))
+    if (mons->add_ench(MonEnchant(ENCH_PETRIFYING, agent())))
     {
         simple_monster_message(*mons, " begins to petrify.");
         obvious_effect = true;
@@ -2035,7 +2035,7 @@ static bool _curare_hits_monster(Actor *agent, Monster* mons, int bonus_poison)
         simple_monster_message(*mons, mons->has_ench(ENCH_SLOW)
                                          ? " seems to be slow for longer."
                                          : " seems to slow down.");
-        mons->add_ench(mon_enchant(ENCH_SLOW, agent));
+        mons->add_ench(MonEnchant(ENCH_SLOW, agent));
     }
 
     return true;
@@ -2051,9 +2051,9 @@ bool poison_monster(Monster* mons, const Actor *who, int levels,
     if (monster_resists_this_poison(*mons, force))
         return false;
 
-    const mon_enchant old_pois = mons->get_ench(ENCH_POISON);
-    mons->add_ench(mon_enchant(ENCH_POISON, who, 0, levels));
-    const mon_enchant new_pois = mons->get_ench(ENCH_POISON);
+    const MonEnchant old_pois = mons->get_ench(ENCH_POISON);
+    mons->add_ench(MonEnchant(ENCH_POISON, who, 0, levels));
+    const MonEnchant new_pois = mons->get_ench(ENCH_POISON);
 
     // Actually do the poisoning. The order is important here.
     if (new_pois.degree > old_pois.degree
@@ -2119,7 +2119,7 @@ bool sticky_flame_monster(Monster* mons, const Actor *who, int dur, bool verbose
     if (!had_sticky_flame && verbose)
         simple_monster_message(*mons, " is covered in liquid fire!");
 
-    mons->add_ench(mon_enchant(ENCH_STICKY_FLAME, who, dur * BASELINE_DELAY));
+    mons->add_ench(MonEnchant(ENCH_STICKY_FLAME, who, dur * BASELINE_DELAY));
 
     return !had_sticky_flame;
 }
@@ -2190,11 +2190,11 @@ int silver_damages_victim(Actor* victim, int damage, string &dmg_msg)
 //  which tells the monster what it'll hit if it breathes/casts etc.
 //
 //  The output from this tracer function is written into the
-//  tracer_info variables (friend_info and foe_info).
+//  TracerInfo variables (friend_info and foe_info).
 //
 //  Note that beam properties must be set, as the tracer will take them
 //  into account, as well as the monster's intelligence.
-void fire_tracer(const Monster* mons, targeting_tracer& tracer,
+void fire_tracer(const Monster* mons, TargetingTracer& tracer,
                  Bolt &pbolt, bool explode_only, bool explosion_hole)
 {
     // If this ASSERT triggers, your spell's setup code probably is doing
@@ -2236,13 +2236,13 @@ void fire_tracer(const Monster* mons, targeting_tracer& tracer,
         pbolt.fire(tracer);
 }
 
-set<coord_def> create_feat_splash(coord_def center,
+set<Vector2Int> create_feat_splash(Vector2Int center,
                                 int radius,
                                 int number,
                                 int duration,
                                 EDungeonFeatureType new_feat)
 {
-    set<coord_def> splash_coords;
+    set<Vector2Int> splash_coords;
 
     for (distance_iterator di(center, true, false, radius); di && number > 0; ++di)
     {
@@ -2311,7 +2311,7 @@ static void _malign_offering_effect(Actor* victim, const Actor* agent, int damag
         return;
 
     // The victim may die.
-    coord_def c = victim->pos();
+    Vector2Int c = victim->pos();
 
     if (you.see_cell(c) || you.see_cell(agent->pos()))
         mprf("%s life force is offered up.", victim->name(DESC_ITS).c_str());
@@ -2438,7 +2438,7 @@ bool Bolt::is_bouncy(EDungeonFeatureType feat) const
     return false;
 }
 
-cloud_type Bolt::get_cloud_type() const
+ECloudType Bolt::get_cloud_type() const
 {
     if (origin_spell == SPELL_NOXIOUS_CLOUD)
         return CLOUD_MEPHITIC;
@@ -2529,7 +2529,7 @@ static void _waterlog_mon(Monster &mon, int ench_pow)
 
 void Bolt::special_explode()
 {
-    unwind_var<beam_tracer*> old_tracer(special_explosion->tracer, tracer);
+    unwind_var<BeamTracer*> old_tracer(special_explosion->tracer, tracer);
     _copy_affected_counts(*special_explosion, *this);
     special_explosion->in_explosion_phase = false;
     special_explosion->target = pos();
@@ -2579,7 +2579,7 @@ void Bolt::affect_endpoint()
         return;
     }
 
-    const cloud_type cloud = get_cloud_type();
+    const ECloudType cloud = get_cloud_type();
 
     if (is_tracer())
     {
@@ -2608,7 +2608,7 @@ void Bolt::affect_endpoint()
     {
         // Digging can target squares on the map boundary, though it
         // won't remove them of course.
-        const coord_def noise_position = clamp_in_bounds(pos());
+        const Vector2Int noise_position = clamp_in_bounds(pos());
         noisy(loudness, noise_position, source_id);
         noise_generated = true;
     }
@@ -2664,7 +2664,7 @@ void Bolt::affect_endpoint()
         const int num = is_player ? div_rand_round(ench_power * 3, 20) + 3 + random2(7)
                                   : random_range(3, 12, 2);
         const int dur = div_rand_round(ench_power * 4, 3) + 66;
-        set<coord_def> splash_coords = create_feat_splash(pos(), is_player ? 2 : 1, num, dur);
+        set<Vector2Int> splash_coords = create_feat_splash(pos(), is_player ? 2 : 1, num, dur);
         dprf(DIAG_BEAM, "Creating pool at %d,%d with %d tiles of water for %d auts.", pos().x, pos().y, num, dur);
 
         // Waterlog anything at the center, even if a pool wasn't generated there
@@ -2672,7 +2672,7 @@ void Bolt::affect_endpoint()
 
         if (!is_player)
             break;
-        for (const coord_def &coord : splash_coords)
+        for (const Vector2Int &coord : splash_coords)
         {
             Monster* mons = monster_at(coord);
             if (mons)
@@ -2702,7 +2702,7 @@ void Bolt::affect_endpoint()
         if (!act || !act->alive())
             return;
 
-        for (vector<coord_def>::reverse_iterator citr = path_taken.rbegin();
+        for (vector<Vector2Int>::reverse_iterator citr = path_taken.rbegin();
              citr != path_taken.rend(); ++citr)
         {
             if (act->is_habitable(*citr) && (!act->is_player() || !monster_at(*citr))
@@ -2754,7 +2754,7 @@ void Bolt::affect_endpoint()
 
         // Try to place the pile of flesh at the last spot immediately after the
         // last thing it hits (provided that spot is somewhere flesh can go).
-        coord_def p = get_last_affected_pos(1);
+        Vector2Int p = get_last_affected_pos(1);
         if (actor_at(p) || !monster_habitable_grid(MONS_PILE_OF_FLESH, p))
             p = get_last_affected_pos(0);
 
@@ -2771,7 +2771,7 @@ void Bolt::affect_endpoint()
         if (!agent(true) || !agent(true)->alive())
             break;
 
-        coord_def spot;
+        Vector2Int spot;
         int num_found = 0;
         for (fair_adjacent_iterator ai(pos()); ai; ++ai)
         {
@@ -2833,9 +2833,9 @@ void Bolt::affect_endpoint()
     }
 }
 
-void Bolt::affect_endpoint(beam_tracer& new_tracer)
+void Bolt::affect_endpoint(BeamTracer& new_tracer)
 {
-    unwind_var<beam_tracer*> old_tracer(tracer, &new_tracer);
+    unwind_var<BeamTracer*> old_tracer(tracer, &new_tracer);
     affect_endpoint();
 }
 
@@ -2857,7 +2857,7 @@ void Bolt::drop_object()
     //      projectile will end up rewinding relative to the initial target,
     //      not the bullseye one. This is technically incorrect, but probably
     //      too minor to worry about.
-    const coord_def spot = cell_is_solid(pos())
+    const Vector2Int spot = cell_is_solid(pos())
                                 ? path_taken.size() >= 2
                                     ? path_taken[path_taken.size() - 2]
                                     : source
@@ -2957,7 +2957,7 @@ bool Bolt::can_burn_trees() const
     }
 }
 
-bool Bolt::can_affect_wall(const coord_def& p, bool map_knowledge) const
+bool Bolt::can_affect_wall(const Vector2Int& p, bool map_knowledge) const
 {
     EDungeonFeatureType wall = map_knowledge ? env.map_knowledge(p).feat()
                                               : env.grid(p);
@@ -2991,7 +2991,7 @@ void Bolt::affect_place_clouds()
     if (in_explosion_phase)
         affect_place_explosion_clouds();
 
-    const coord_def p = pos();
+    const Vector2Int p = pos();
 
     // Is there already a cloud here?
     if (cloud_struct* cloud = cloud_at(p))
@@ -3115,7 +3115,7 @@ void Bolt::affect_place_clouds()
 
 void Bolt::affect_place_explosion_clouds()
 {
-    const coord_def p = pos();
+    const Vector2Int p = pos();
 
     // First check: fire/cold over water/lava.
     if (env.grid(p) == DNGN_LAVA && flavour == BEAM_COLD
@@ -3127,7 +3127,7 @@ void Bolt::affect_place_explosion_clouds()
 
     if (flavour == BEAM_MEPHITIC)
     {
-        const coord_def center = (aimed_at_feet ? source : ray.pos());
+        const Vector2Int center = (aimed_at_feet ? source : ray.pos());
         if (p == center || x_chance_in_y(125 + ench_power, 225))
         {
             place_cloud(CLOUD_MEPHITIC, p, roll_dice(2,
@@ -3224,7 +3224,7 @@ void Bolt::internal_ouch(int dam)
 // A first step towards to-hit sanity for beams. We're still being
 // very kind to the player, but it should be fairer to monsters than
 // 4.0.
-static int _test_beam_hit(int attack, int defence, defer_rand &r)
+static int _test_beam_hit(int attack, int defence, DeferRand &r)
 {
     if (attack == AUTOMATIC_HIT)
         return true;
@@ -3389,7 +3389,7 @@ bool Bolt::is_big_cloud() const
     return testbits(get_spell_flags(origin_spell), spflag::cloud);
 }
 
-coord_def Bolt::leg_source() const
+Vector2Int Bolt::leg_source() const
 {
     if (bounces > 0 && map_bounds(bounce_pos))
         return bounce_pos;
@@ -3595,7 +3595,7 @@ bool Bolt::misses_player()
     if (!self_targeted())
         practise_being_shot_at();
 
-    defer_rand r;
+    DeferRand r;
 
     const int repel = you.missile_repulsion();
     dodge += repel;
@@ -4172,7 +4172,7 @@ static const vector<pie_effect> pie_effects = {
                 Monster *mons = defender.as_monster();
                 simple_monster_message(*mons,
                         " looks more vulnerable to fire.");
-                mons->add_ench(mon_enchant(ENCH_FIRE_VULN, beam.agent(),
+                mons->add_ench(MonEnchant(ENCH_FIRE_VULN, beam.agent(),
                                            15 + random2(11) * BASELINE_DELAY));
             }
             else
@@ -4209,7 +4209,7 @@ static const vector<pie_effect> pie_effects = {
                 blind_player(random_range(16, 36), ETC_GLITTER);
             else
             {
-                defender.as_monster()->add_ench(mon_enchant(ENCH_BLIND, beam.agent(),
+                defender.as_monster()->add_ench(MonEnchant(ENCH_BLIND, beam.agent(),
                                                 random_range(12, 18) * BASELINE_DELAY));
             }
         },
@@ -4607,7 +4607,7 @@ void Bolt::update_hurt_or_helped(Monster* mon)
     {
         if (nasty_to(mon))
             foes_hurt++;
-        else if (nice_to(monster_info(mon)))
+        else if (nice_to(MonsterInfo(mon)))
         {
             foes_helped++;
             // Accidentally helped a foe.
@@ -4629,7 +4629,7 @@ void Bolt::update_hurt_or_helped(Monster* mon)
             if (!is_tracer() && mon->mid == source_id)
                 xom_is_stimulated(100);
         }
-        else if (nice_to(monster_info(mon)))
+        else if (nice_to(MonsterInfo(mon)))
             friends_helped++;
     }
 }
@@ -4750,7 +4750,7 @@ bool Bolt::check_for_friendly_past_target(Monster* mon)
 
     if (should_stop_at_target && special_explosion)
     {
-        targeting_tracer special_tracer;
+        TargetingTracer special_tracer;
         Bolt special_explosion_copy = *special_explosion;
         special_explosion_copy.tracer = &special_tracer;
         special_explosion_copy.in_explosion_phase = false;
@@ -4789,7 +4789,7 @@ bool Bolt::has_relevant_side_effect(Monster* mon)
     else if (flavour == BEAM_ENSNARE || flavour == BEAM_LIGHT)
         return true;
 
-    const cloud_type cloud = flavour == BEAM_MEPHITIC ? CLOUD_MEPHITIC
+    const ECloudType cloud = flavour == BEAM_MEPHITIC ? CLOUD_MEPHITIC
                                                       : get_cloud_type();
     if (cloud != CLOUD_NONE && !actor_cloud_immune(*mon, cloud))
         return true;
@@ -4939,7 +4939,7 @@ void Bolt::enchantment_affect_monster(Monster* mon)
     // enchant it if it's still here. If the monster did leave the level, set
     // obvious_effect so we don't get "Nothing appears to happen".
     int res_margin = 0;
-    const mon_resist_type ench_result = mon->alive()
+    const EMonResistType ench_result = mon->alive()
                                       ? try_enchant_monster(mon, res_margin)
                                       : (obvious_effect = true, MON_OTHER);
 
@@ -4991,8 +4991,8 @@ void Bolt::enchantment_affect_monster(Monster* mon)
         behaviour_event(mon, ME_ALERT, agent());
 }
 
-static void _add_chain_candidates(const Bolt& beam, coord_def pos,
-                                          set<coord_def> &candidates)
+static void _add_chain_candidates(const Bolt& beam, Vector2Int pos,
+                                          set<Vector2Int> &candidates)
 {
     for (adjacent_iterator ai(pos); ai; ++ai)
     {
@@ -5014,10 +5014,10 @@ static void _add_chain_candidates(const Bolt& beam, coord_def pos,
     }
 }
 
-void fill_chain_targets(const Bolt& beam, coord_def centre,
-                        vector<coord_def> &targs, bool random)
+void fill_chain_targets(const Bolt& beam, Vector2Int centre,
+                        vector<Vector2Int> &targs, bool random)
 {
-    set<coord_def> candidates;
+    set<Vector2Int> candidates;
     _add_chain_candidates(beam, centre, candidates);
     if (candidates.empty())
         return;
@@ -5025,7 +5025,7 @@ void fill_chain_targets(const Bolt& beam, coord_def centre,
     const size_t MAX_CHAIN_BOUNCES = 2;
     if (candidates.size() >= MAX_CHAIN_BOUNCES)
     {
-        for (coord_def candidate : candidates)
+        for (Vector2Int candidate : candidates)
             targs.push_back(candidate);
         if (!random)
             return;
@@ -5036,8 +5036,8 @@ void fill_chain_targets(const Bolt& beam, coord_def centre,
     }
 
     // OK. Can we bounce further out?
-    set<coord_def> scs;
-    for (coord_def candidate : candidates) // only runs once
+    set<Vector2Int> scs;
+    for (Vector2Int candidate : candidates) // only runs once
     {
         targs.push_back(candidate);
         // Ensure adjacent targets show up before later-ring ones.
@@ -5053,17 +5053,17 @@ void fill_chain_targets(const Bolt& beam, coord_def centre,
     // OK, we found some later bounces.
     if (random)
     {
-        vector<coord_def> subcand_array(scs.begin(), scs.end());
+        vector<Vector2Int> subcand_array(scs.begin(), scs.end());
         // Assumes MAX_CHAIN_BOUNCES = 2. Sorry!
         targs.push_back(*random_iterator(subcand_array));
         return;
     }
 
-    for (coord_def sc : scs)
+    for (Vector2Int sc : scs)
         targs.push_back(sc);
 }
 
-void Bolt::handle_enchant_chaining(coord_def centre)
+void Bolt::handle_enchant_chaining(Vector2Int centre)
 {
     // Handle ray bounces
     if (!(origin_spell == SPELL_PETRIFY || origin_spell == SPELL_RIMEBLIGHT)
@@ -5072,14 +5072,14 @@ void Bolt::handle_enchant_chaining(coord_def centre)
         return;
     }
 
-    vector<coord_def> chain_targs;
+    vector<Vector2Int> chain_targs;
     fill_chain_targets(*this, centre, chain_targs, true);
     if (chain_targs.empty())
         return;
 
     // Bounces are at 2/3 power
     unwind_var<int> ep(ench_power, ench_power * 2 / 3);
-    for (coord_def c : chain_targs)
+    for (Vector2Int c : chain_targs)
         affect_actor(actor_at(c));
 }
 
@@ -5104,7 +5104,7 @@ void Bolt::kill_monster(Monster &mon)
     if (mon.mid == source_id && source_name.empty())
         source_name = mon.name(DESC_A, true);
 
-    const coord_def where = mon.pos();
+    const Vector2Int where = mon.pos();
     const EMonsterType species = mons_species(mons_base_type(mon));
     const bool goldify = mons_will_goldify(mon);
 
@@ -5112,7 +5112,7 @@ void Bolt::kill_monster(Monster &mon)
 
     int kindex = actor_to_death_source(agent());
 
-    killer_type ref_killer = thrower;
+    EKillerType ref_killer = thrower;
     if (!YOU_KILL(thrower) && reflector == MID_PLAYER)
     {
         ref_killer = KILL_YOU_MISSILE;
@@ -5149,7 +5149,7 @@ void Bolt::kill_monster(Monster &mon)
         }
 
         const int time_left = random_range(7, 17) * BASELINE_DELAY;
-        mon_enchant temp_en(ENCH_SLOWLY_DYING, nullptr, time_left);
+        MonEnchant temp_en(ENCH_SLOWLY_DYING, nullptr, time_left);
         pillar->add_ench(temp_en);
     }
 }
@@ -5212,7 +5212,7 @@ void Bolt::monster_post_hit(Monster* mon, int dmg)
             const int dur = (5 + random_range(div_rand_round(ench_power, 2),
                                              div_rand_round(ench_power * 3, 4) + 1))
                             * BASELINE_DELAY;
-            mon->add_ench(mon_enchant(ENCH_ANTIMAGIC, agent(), dur));
+            mon->add_ench(MonEnchant(ENCH_ANTIMAGIC, agent(), dur));
         }
     }
 
@@ -5248,7 +5248,7 @@ void Bolt::monster_post_hit(Monster* mon, int dmg)
         if (!mon->has_ench(ENCH_FROZEN))
         {
             simple_monster_message(*mon, " is flash-frozen.");
-            mon->add_ench(mon_enchant(ENCH_FROZEN, agent()));
+            mon->add_ench(MonEnchant(ENCH_FROZEN, agent()));
         }
     }
 
@@ -5261,7 +5261,7 @@ void Bolt::monster_post_hit(Monster* mon, int dmg)
         {
             mprf("%s fire resistance burns away.",
                 mon->name(DESC_ITS).c_str());
-            mon->add_ench(mon_enchant(ENCH_FIRE_VULN, agent(),
+            mon->add_ench(MonEnchant(ENCH_FIRE_VULN, agent(),
                                       dur * BASELINE_DELAY));
         }
     }
@@ -5269,7 +5269,7 @@ void Bolt::monster_post_hit(Monster* mon, int dmg)
     if (origin_spell == SPELL_THROW_BARBS && dmg > 0
         && !(mon->is_insubstantial()))
     {
-        mon->add_ench(mon_enchant(ENCH_BARBS, agent(),
+        mon->add_ench(MonEnchant(ENCH_BARBS, agent(),
                                   random_range(5, 7) * BASELINE_DELAY, 1));
     }
 
@@ -5287,7 +5287,7 @@ void Bolt::monster_post_hit(Monster* mon, int dmg)
         && !mon->stasis())
     {
         simple_monster_message(*mon, " is paralysed.");
-        mon->add_ench(mon_enchant(ENCH_PARALYSIS, agent(), BASELINE_DELAY));
+        mon->add_ench(MonEnchant(ENCH_PARALYSIS, agent(), BASELINE_DELAY));
     }
 
     if (flavour == BEAM_LIGHT
@@ -5295,7 +5295,7 @@ void Bolt::monster_post_hit(Monster* mon, int dmg)
         && !mon->has_ench(ENCH_BLIND))
     {
         const int dur = max(1, div_rand_round(54, mon->get_hit_dice())) * BASELINE_DELAY;
-        auto ench = mon_enchant(ENCH_BLIND, agent(), random_range(dur, dur * 2));
+        auto ench = MonEnchant(ENCH_BLIND, agent(), random_range(dur, dur * 2));
         if (mon->add_ench(ench))
             simple_monster_message(*mon, " is blinded.");
     }
@@ -5306,7 +5306,7 @@ void Bolt::monster_post_hit(Monster* mon, int dmg)
         int dur = random_range(2 + agent()->skill_rdiv(SK_INVOCATIONS, 1, 5),
                                4 + agent()->skill_rdiv(SK_INVOCATIONS, 1, 3))
                                * BASELINE_DELAY;
-        mon->add_ench(mon_enchant(ENCH_MIGHT, agent(), dur));
+        mon->add_ench(MonEnchant(ENCH_MIGHT, agent(), dur));
         mon->speed_increment += 10;
         simple_monster_message(*mon, " is empowered.");
     }
@@ -5314,11 +5314,11 @@ void Bolt::monster_post_hit(Monster* mon, int dmg)
     if (origin_spell == SPELL_GRAVE_CLAW && !mon->has_ench(ENCH_BOUND))
     {
         simple_monster_message(*mon, " is pinned in place!");
-        mon->add_ench(mon_enchant(ENCH_BOUND, agent(), random_range(2, 4) * BASELINE_DELAY));
+        mon->add_ench(MonEnchant(ENCH_BOUND, agent(), random_range(2, 4) * BASELINE_DELAY));
     }
 
     if (origin_spell == SPELL_KINETIC_GRAPNEL && dmg > 0)
-        mon->add_ench(mon_enchant(ENCH_KINETIC_GRAPNEL, agent(), random_range(30, 50)));
+        mon->add_ench(MonEnchant(ENCH_KINETIC_GRAPNEL, agent(), random_range(30, 50)));
 
     // Watery Grave
     if (name == "grasping water" && !mon->is_unbreathing())
@@ -5383,13 +5383,13 @@ void Bolt::pull_actor(Actor *act, int dam)
     const int distance = (act->pos() - source).rdist() - 1;
     ASSERT(distance > 0);
 
-    const coord_def oldpos = act->pos();
+    const Vector2Int oldpos = act->pos();
     ASSERT(ray.pos() == oldpos);
 
-    coord_def newpos = oldpos;
+    Vector2Int newpos = oldpos;
     for (int dist_travelled = 0; dist_travelled < distance; ++dist_travelled)
     {
-        const ray_def oldray(ray);
+        const RayDef oldray(ray);
 
         ray.regress();
 
@@ -5653,7 +5653,7 @@ void Bolt::affect_monster(Monster* mon)
     if (!engulfs && is_blockable() && attempt_block(mon))
         return;
 
-    defer_rand r;
+    DeferRand r;
     const int repel = mon->missile_repulsion();
     int rand_ev = random2(mon->evasion() + repel);
 
@@ -6106,7 +6106,7 @@ bool enchant_monster_invisible(Monster* mon, const string &how)
     return true;
 }
 
-mon_resist_type Bolt::try_enchant_monster(Monster* mon, int &res_margin)
+EMonResistType Bolt::try_enchant_monster(Monster* mon, int &res_margin)
 {
     // Early out if the enchantment is meaningless.
     if (!ench_flavour_affects_monster(agent(), flavour, mon))
@@ -6138,7 +6138,7 @@ mon_resist_type Bolt::try_enchant_monster(Monster* mon, int &res_margin)
     return apply_enchantment_to_monster(mon);
 }
 
-mon_resist_type Bolt::apply_enchantment_to_monster(Monster* mon)
+EMonResistType Bolt::apply_enchantment_to_monster(Monster* mon)
 {
     // Gigantic-switches-R-Us
     switch (flavour)
@@ -6260,7 +6260,7 @@ mon_resist_type Bolt::apply_enchantment_to_monster(Monster* mon)
         if (mon->has_ench(ENCH_CURSE_OF_AGONY))
             mon->del_ench(ENCH_CURSE_OF_AGONY, true, false);
 
-        if (mon->add_ench(mon_enchant(ENCH_CURSE_OF_AGONY, agent(),
+        if (mon->add_ench(MonEnchant(ENCH_CURSE_OF_AGONY, agent(),
                                       random_range(6, 8) * BASELINE_DELAY, 2)))
         {
             obvious_effect = true;
@@ -6432,7 +6432,7 @@ mon_resist_type Bolt::apply_enchantment_to_monster(Monster* mon)
         else
             dur = _ench_pow_to_dur(dur);
 
-        if (mon->add_ench(mon_enchant(ENCH_CONFUSION, agent(), dur)))
+        if (mon->add_ench(MonEnchant(ENCH_CONFUSION, agent(), dur)))
         {
             // FIXME: Put in an exception for things you won't notice
             // becoming confused.
@@ -6463,9 +6463,9 @@ mon_resist_type Bolt::apply_enchantment_to_monster(Monster* mon)
     case BEAM_CHARM:
         if (agent() && agent()->is_monster())
         {
-            enchant_type good = (agent()->wont_attack()) ? ENCH_CHARM
+            EEnchantType good = (agent()->wont_attack()) ? ENCH_CHARM
                                                          : ENCH_HEXED;
-            enchant_type bad  = (agent()->wont_attack()) ? ENCH_HEXED
+            EEnchantType bad  = (agent()->wont_attack()) ? ENCH_HEXED
                                                          : ENCH_CHARM;
 
             const bool could_see = you.can_see(*mon);
@@ -6476,7 +6476,7 @@ mon_resist_type Bolt::apply_enchantment_to_monster(Monster* mon)
             }
             if (simple_monster_message(*mon, " is charmed!"))
                 obvious_effect = true;
-            mon->add_ench(mon_enchant(good, agent()));
+            mon->add_ench(MonEnchant(good, agent()));
             if (!obvious_effect && could_see && !you.can_see(*mon))
                 obvious_effect = true;
             check_lovelessness(*mon);
@@ -6494,7 +6494,7 @@ mon_resist_type Bolt::apply_enchantment_to_monster(Monster* mon)
 
         if (simple_monster_message(*mon, " is charmed."))
             obvious_effect = true;
-        mon->add_ench(mon_enchant(ENCH_CHARM, agent()));
+        mon->add_ench(MonEnchant(ENCH_CHARM, agent()));
         if (you.can_see(*mon))
             obvious_effect = true;
         return MON_AFFECTED;
@@ -6528,7 +6528,7 @@ mon_resist_type Bolt::apply_enchantment_to_monster(Monster* mon)
 
     case BEAM_INNER_FLAME:
         if (!mon->has_ench(ENCH_INNER_FLAME)
-            && mon->add_ench(mon_enchant(ENCH_INNER_FLAME, agent())))
+            && mon->add_ench(MonEnchant(ENCH_INNER_FLAME, agent())))
         {
             if (simple_monster_message(*mon,
                                        (mon->body_size(PSIZE_BODY) > SIZE_LARGE)
@@ -6542,7 +6542,7 @@ mon_resist_type Bolt::apply_enchantment_to_monster(Monster* mon)
 
     case BEAM_DIMENSION_ANCHOR:
         if (!mon->has_ench(ENCH_DIMENSION_ANCHOR)
-            && mon->add_ench(mon_enchant(ENCH_DIMENSION_ANCHOR, agent(),
+            && mon->add_ench(MonEnchant(ENCH_DIMENSION_ANCHOR, agent(),
                                          random_range(20, 30) * BASELINE_DELAY)))
         {
             if (simple_monster_message(*mon, " is firmly anchored in space."))
@@ -6589,7 +6589,7 @@ mon_resist_type Bolt::apply_enchantment_to_monster(Monster* mon)
 
     case BEAM_VIRULENCE:
         if (!mon->has_ench(ENCH_POISON_VULN)
-            && mon->add_ench(mon_enchant(ENCH_POISON_VULN, agent(),
+            && mon->add_ench(MonEnchant(ENCH_POISON_VULN, agent(),
                                          random_range(20, 30) * BASELINE_DELAY)))
         {
             if (simple_monster_message(*mon,
@@ -6612,7 +6612,7 @@ mon_resist_type Bolt::apply_enchantment_to_monster(Monster* mon)
 
     case BEAM_SAP_MAGIC:
         if (!mon->has_ench(ENCH_SAP_MAGIC)
-            && mon->add_ench(mon_enchant(ENCH_SAP_MAGIC, agent())))
+            && mon->add_ench(MonEnchant(ENCH_SAP_MAGIC, agent())))
         {
             if (you.can_see(*mon))
             {
@@ -6661,7 +6661,7 @@ mon_resist_type Bolt::apply_enchantment_to_monster(Monster* mon)
     {
         const int dur = (5 + random2avg(div_rand_round(ench_power,2), 2))
                             * BASELINE_DELAY;
-        mon->add_ench(mon_enchant(ENCH_INFESTATION, &you, dur));
+        mon->add_ench(MonEnchant(ENCH_INFESTATION, &you, dur));
         if (simple_monster_message(*mon, " is infested!"))
             obvious_effect = true;
         return MON_AFFECTED;
@@ -6915,14 +6915,14 @@ void Bolt::refine_for_explosion(const string& explode_msg)
     }
 }
 
-typedef vector< vector<coord_def> > sweep_type;
+typedef vector< vector<Vector2Int> > sweep_type;
 
 static sweep_type _radial_sweep(int r)
 {
     sweep_type result;
 
     // Center first.
-    result.emplace_back(1, coord_def(0,0));
+    result.emplace_back(1, Vector2Int(0,0));
 
     for (int rad = 1; rad <= r; ++rad)
     {
@@ -7037,7 +7037,7 @@ bool Bolt::explode(bool show_more, bool hole_in_the_middle)
 
         // Lee's Rapid Deconstruction can target the tiles on the map
         // boundary.
-        const coord_def noise_position = clamp_in_bounds(pos());
+        const Vector2Int noise_position = clamp_in_bounds(pos());
         bool heard_expl = noisy(loudness, noise_position, source_id);
 
         heard = heard || heard_expl;
@@ -7047,15 +7047,15 @@ bool Bolt::explode(bool show_more, bool hole_in_the_middle)
     }
 
     // Run DFS to determine which cells are influenced
-    explosion_map exp_map;
+    ExplosionMap exp_map;
     exp_map.init(INT_MAX);
     const bool stop_at_walls = (origin_spell != SPELL_LAUNCH_SPORANGIUM);
-    determine_affected_cells(exp_map, coord_def(), 0, r, stop_at_walls, stop_at_walls);
+    determine_affected_cells(exp_map, Vector2Int(), 0, r, stop_at_walls, stop_at_walls);
 
     // We get a bit fancy, drawing all radius 0 effects, then radius
     // 1, radius 2, etc. It looks a bit better that way.
-    const vector< vector<coord_def> > sweep = _radial_sweep(r);
-    const coord_def centre(9,9);
+    const vector< vector<Vector2Int> > sweep = _radial_sweep(r);
+    const Vector2Int centre(9,9);
 
     // Draw pass.
     if (!is_tracer() && animate)
@@ -7063,7 +7063,7 @@ bool Bolt::explode(bool show_more, bool hole_in_the_middle)
         for (const auto &line : sweep)
         {
             bool pass_visible = false;
-            for (const coord_def &delta : line)
+            for (const Vector2Int &delta : line)
             {
                 if (delta.origin() && hole_in_the_middle)
                     continue;
@@ -7082,7 +7082,7 @@ bool Bolt::explode(bool show_more, bool hole_in_the_middle)
     int cells_seen = 0;
     for (const auto &line : sweep)
     {
-        for (const coord_def &delta : line)
+        for (const Vector2Int &delta : line)
         {
             if (delta.origin() && hole_in_the_middle)
                 continue;
@@ -7104,10 +7104,10 @@ bool Bolt::explode(bool show_more, bool hole_in_the_middle)
     return cells_seen > 0;
 }
 
-bool Bolt::explode(beam_tracer& new_tracer, bool show_more,
+bool Bolt::explode(BeamTracer& new_tracer, bool show_more,
                    bool hole_in_the_middle)
 {
-    unwind_var<beam_tracer*> old_tracer(tracer, &new_tracer);
+    unwind_var<BeamTracer*> old_tracer(tracer, &new_tracer);
     return explode(show_more, hole_in_the_middle);
 }
 
@@ -7117,11 +7117,11 @@ bool Bolt::explode(beam_tracer& new_tracer, bool show_more,
  * @param p The cell to draw, in grid coordinates.
  * @return True if the cell was actually drawn.
  */
-bool Bolt::explosion_draw_cell(const coord_def& p)
+bool Bolt::explosion_draw_cell(const Vector2Int& p)
 {
     if (you.see_cell(p))
     {
-        const coord_def drawpos = grid2view(p);
+        const Vector2Int drawpos = grid2view(p);
         // bounds check
         if (in_los_bounds_v(drawpos))
         {
@@ -7146,11 +7146,11 @@ bool Bolt::explosion_draw_cell(const coord_def& p)
     return false;
 }
 
-void Bolt::explosion_affect_cell(const coord_def& p)
+void Bolt::explosion_affect_cell(const Vector2Int& p)
 {
     // pos() = target during an explosion, so restore it after affecting
     // the cell.
-    const coord_def orig_pos = target;
+    const Vector2Int orig_pos = target;
 
     fake_flavour();
     target = p;
@@ -7161,12 +7161,12 @@ void Bolt::explosion_affect_cell(const coord_def& p)
 }
 
 // Uses DFS
-void Bolt::determine_affected_cells(explosion_map& m, const coord_def& delta,
+void Bolt::determine_affected_cells(ExplosionMap& m, const Vector2Int& delta,
                                     int count, int r,
                                     bool stop_at_statues, bool stop_at_walls)
 {
-    const coord_def centre(9,9);
-    const coord_def loc = pos() + delta;
+    const Vector2Int centre(9,9);
+    const Vector2Int loc = pos() + delta;
 
     // A bunch of tests for edge cases.
     if (delta.rdist() > centre.rdist()
@@ -7224,13 +7224,13 @@ void Bolt::determine_affected_cells(explosion_map& m, const coord_def& delta,
     // Now recurse in every direction.
     for (int i = 0; i < 8; ++i)
     {
-        const coord_def new_delta = delta + Compass[i];
+        const Vector2Int new_delta = delta + Compass[i];
 
         if (new_delta.rdist() > centre.rdist())
             continue;
 
         // If we were at a wall, only move to visible squares.
-        coord_def caster_pos = actor_by_mid(source_id) ?
+        Vector2Int caster_pos = actor_by_mid(source_id) ?
                                    actor_by_mid(source_id)->pos() :
                                    you.pos();
 
@@ -7283,7 +7283,7 @@ bool Bolt::nasty_to(const Monster* mon) const
         return true;
 
     // Positive effects.
-    if (nice_to(monster_info(mon)))
+    if (nice_to(MonsterInfo(mon)))
         return false;
 
     switch (flavour)
@@ -7330,7 +7330,7 @@ bool Bolt::nasty_to(const Monster* mon) const
 // Return true if the Bolt is considered nice by mon.
 // This is not the inverse of nasty_to(): the Bolt needs to be
 // actively positive.
-bool Bolt::nice_to(const monster_info& mi) const
+bool Bolt::nice_to(const MonsterInfo& mi) const
 {
     // Polymorphing a (very) ugly thing will mutate it into a different
     // (very) ugly thing.
@@ -7360,7 +7360,7 @@ bool Bolt::nice_to(const monster_info& mi) const
 // TODO: Eventually it'd be nice to have a proper factory for these things
 // (extended from setup_mons_cast() and zapping() which act as limited ones).
 
-killer_type Bolt::killer() const
+EKillerType Bolt::killer() const
 {
     if (flavour == BEAM_BANISH)
         return KILL_BANISHED;
@@ -7437,7 +7437,7 @@ void Bolt::set_agent(const Actor *actor)
  */
 Actor* Bolt::agent(bool ignore_reflection) const
 {
-    killer_type nominal_ktype = thrower;
+    EKillerType nominal_ktype = thrower;
     mid_t nominal_source = source_id;
 
     // If the beam was reflected report a different point of origin
@@ -7677,7 +7677,7 @@ bool Bolt::can_pull(const Actor &act, int dam) const
     return origin_spell == SPELL_HARPOON_SHOT && dam;
 }
 
-ai_action::goodness targeting_tracer::good_to_fire(int foe_ratio) const
+ai_action::goodness TargetingTracer::good_to_fire(int foe_ratio) const
 {
     // Use of foeRatio:
     // The higher this number, the more monsters will _avoid_ collateral
@@ -7755,30 +7755,30 @@ Bolt setup_targeting_beam(const Monster &mons)
     return beem;
 }
 
-bool player_beam_tracer::has_hit_foe() noexcept
+bool PlayerBeamTracer::has_hit_foe() noexcept
 {
     return foe_count != 0;
 }
 
-bool player_beam_tracer::should_stop() noexcept
+bool PlayerBeamTracer::should_stop() noexcept
 {
     return bad_attack_targets.empty() && bad_charm_target == nullptr
            && god_hated_target == nullptr;
 }
 
-void player_beam_tracer::actor_affected(bool friendly_fire, int power) noexcept
+void PlayerBeamTracer::actor_affected(bool friendly_fire, int power) noexcept
 {
     UNUSED(power);
     if (!friendly_fire)
         ++foe_count;
 }
 
-void player_beam_tracer::player_hit(bool /*was_friendly*/) noexcept
+void PlayerBeamTracer::player_hit(bool /*was_friendly*/) noexcept
 {
     hit_self_count++;
 }
 
-void player_beam_tracer::monster_hit(const Bolt& beam, const Monster& mon)
+void PlayerBeamTracer::monster_hit(const Bolt& beam, const Monster& mon)
 {
     if (!you.can_see(mon))
         return;
@@ -7811,16 +7811,16 @@ void player_beam_tracer::monster_hit(const Bolt& beam, const Monster& mon)
     // attempting to charm monsters that might be affected.
     else if (beam.flavour == BEAM_CHARM)
     {
-        monclass_flags_t flags = monster_info(&mon).airborne() ? M_FLIES
+        EMonClassFlags flags = MonsterInfo(&mon).airborne() ? M_FLIES
             : M_NO_FLAGS;
-        resists_t mon_resists = monster_info(&mon).resists();
+        resists_t mon_resists = MonsterInfo(&mon).resists();
         const string reason = stop_summoning_reason(mon_resists, flags);
         if (!reason.empty())
             bad_charm_target = &mon;
     }
 }
 
-void player_beam_tracer::blocked(string message) noexcept
+void PlayerBeamTracer::blocked(string message) noexcept
 {
     blocked_message = std::move(message);
     blocked_count++;
@@ -7828,7 +7828,7 @@ void player_beam_tracer::blocked(string message) noexcept
 
 // Returns true if there is anything this tracer might possibly want to prompt
 // the player about.
-bool player_beam_tracer::has_any_warnings() noexcept
+bool PlayerBeamTracer::has_any_warnings() noexcept
 {
     return blocked_count > 0
             || god_hated_target
@@ -7837,12 +7837,12 @@ bool player_beam_tracer::has_any_warnings() noexcept
             || !bad_attack_targets.empty();
 }
 
-bool targeting_tracer::has_hit_foe() noexcept
+bool TargetingTracer::has_hit_foe() noexcept
 {
     return foe_info.count != 0;
 }
 
-void targeting_tracer::actor_affected(bool friendly_fire, int power) noexcept
+void TargetingTracer::actor_affected(bool friendly_fire, int power) noexcept
 {
     if (friendly_fire)
     {
@@ -7856,7 +7856,7 @@ void targeting_tracer::actor_affected(bool friendly_fire, int power) noexcept
     }
 }
 
-void targeting_tracer::player_hit(bool was_friendly) noexcept
+void TargetingTracer::player_hit(bool was_friendly) noexcept
 {
     if (was_friendly)
         abort_for_player = true;
@@ -7864,13 +7864,13 @@ void targeting_tracer::player_hit(bool was_friendly) noexcept
         hurt_player_count++;
 }
 
-int targeting_tracer::player_hit_count() noexcept
+int TargetingTracer::player_hit_count() noexcept
 {
     return hurt_player_count;
 }
 
 // returns true if the player wishes to cancel firing the Bolt, false otherwise
-bool cancel_beam_prompt(const Bolt& beam, const player_beam_tracer& tracer,
+bool cancel_beam_prompt(const Bolt& beam, const PlayerBeamTracer& tracer,
                         int beams_fired)
 {
     ASSERT(beams_fired >= tracer.blocked_count);
@@ -7892,11 +7892,11 @@ bool cancel_beam_prompt(const Bolt& beam, const player_beam_tracer& tracer,
     if (tracer.bad_charm_target)
     {
         const Monster* mon = tracer.bad_charm_target;
-        monclass_flags_t flags = monster_info(mon).airborne() ? M_FLIES
+        EMonClassFlags flags = MonsterInfo(mon).airborne() ? M_FLIES
                                                               : M_NO_FLAGS;
         const string verb = make_stringf("charm %s",
                                          mon->name(DESC_THE).c_str());
-        if (stop_summoning_prompt(monster_info(mon).resists(), flags, verb))
+        if (stop_summoning_prompt(MonsterInfo(mon).resists(), flags, verb))
             return true;
     }
 
@@ -7969,7 +7969,7 @@ void Bolt::set_is_tracer(bool value) noexcept
         return;
     }
 
-    static beam_tracer default_tracer;
+    static BeamTracer default_tracer;
     tracer = &default_tracer;
 }
 
@@ -8001,7 +8001,7 @@ void Bolt::do_ranged_attack(Actor& targ)
     if (ag->is_player() && !targ.wont_attack() && !targ.is_firewood())
         foes_hurt++;
 
-    ranged_attack attk(ag, &targ, ranged_atk->weapon, use_target_as_pos, agent());
+    RangedAttack attk(ag, &targ, ranged_atk->weapon, use_target_as_pos, agent());
     attk.will_mulch = ranged_atk->will_mulch;
 
     attk.attack();
@@ -8033,7 +8033,7 @@ int apply_willpower_bypass(const Actor& source, int willpower)
     return willpower;
 }
 
-int apply_willpower_bypass(const monster_info& source, int willpower)
+int apply_willpower_bypass(const MonsterInfo& source, int willpower)
 {
     if (source.inv[MSLOT_SHIELD]
         && get_armour_ego_type(*source.inv[MSLOT_SHIELD]) == SPARM_GUILE)

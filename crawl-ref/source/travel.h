@@ -59,7 +59,7 @@ void stop_running(bool clear_delays = true);
 void travel_init_load_level();
 void travel_init_new_level();
 
-uint8_t is_waypoint(const coord_def &p);
+uint8_t is_waypoint(const Vector2Int &p);
 command_type direction_to_command(int x, int y);
 bool is_resting();
 void explore_pickup_event(int did_pickup, int tried_pickup);
@@ -67,19 +67,19 @@ bool feat_is_traversable_now(EDungeonFeatureType feat,
                              bool try_fallback = false,
                              bool assume_flight = false);
 bool feat_is_traversable(EDungeonFeatureType feat, bool try_fallback = false);
-bool is_travelsafe_square(const coord_def& c,
+bool is_travelsafe_square(const Vector2Int& c,
                                   bool ignore_hostile = false,
                                   bool ignore_danger = false,
                                   bool try_fallback = false);
 
-bool is_known_branch_id(branch_type branch);
-bool is_unknown_stair(const coord_def &p);
-bool is_unknown_transporter(const coord_def &p);
+bool is_known_branch_id(EBranchType branch);
+bool is_unknown_stair(const Vector2Int &p);
+bool is_unknown_transporter(const Vector2Int &p);
 
-void fill_travel_point_distance(const coord_def& youpos,
-                     vector<coord_def>* coords = nullptr);
+void fill_travel_point_distance(const Vector2Int& youpos,
+                     vector<Vector2Int>* coords = nullptr);
 
-bool is_stair_exclusion(const coord_def &p);
+bool is_stair_exclusion(const Vector2Int &p);
 
 /* ***********************************************************************
  * Initiates explore - the character runs around the level to map it. Note
@@ -93,14 +93,14 @@ void start_explore(bool grab_items = false, bool skip_autorest = false);
 void do_explore_cmd(bool skip_autorest = false);
 
 struct level_pos;
-class level_id;
+class LevelId;
 
-level_id find_up_level(level_id curr, bool up_branch = false);
-level_id find_down_level(level_id curr);
+LevelId find_up_level(LevelId curr, bool up_branch = false);
+LevelId find_down_level(LevelId curr);
 
 void start_translevel_travel(const level_pos &pos);
 
-void start_travel(const coord_def& p);
+void start_travel(const Vector2Int& p);
 
 command_type travel();
 
@@ -108,11 +108,11 @@ int prevent_travel_to(const string &dungeon_feature_name);
 void reset_travel_terrain();
 
 // Sort dungeon features as appropriate.
-int level_distance(level_id first, level_id second, bool ignore_knowledge = false);
-level_id find_deepest_explored(level_id curr);
-bool branch_entered(branch_type branch);
+int level_distance(LevelId first, LevelId second, bool ignore_knowledge = false);
+LevelId find_deepest_explored(LevelId curr);
+bool branch_entered(EBranchType branch);
 
-bool can_travel_to(const level_id &lid);
+bool can_travel_to(const LevelId &lid);
 bool can_travel_interlevel();
 
 enum translevel_prompt_flags
@@ -165,8 +165,8 @@ class explore_discoveries
 public:
     explore_discoveries();
 
-    void found_feature(const coord_def &pos, EDungeonFeatureType grid);
-    void found_item(const coord_def &pos, const ItemDef &item);
+    void found_feature(const Vector2Int &pos, EDungeonFeatureType grid);
+    void found_item(const Vector2Int &pos, const ItemDef &item);
 
     // Reports discoveries and stops exploration (if necessary).
     bool stop_explore() const;
@@ -205,7 +205,7 @@ private:
     template <class C> void say_any(const C &coll, const char *category) const;
     template <class citer> bool has_duplicates(citer, citer) const;
 
-    string cleaned_feature_description(const coord_def &) const;
+    string cleaned_feature_description(const Vector2Int &) const;
     void add_item(const ItemDef &item);
     void add_stair(const named_thing<int> &stair);
     vector<string> apply_quantities(const vector< named_thing<int> > &v) const;
@@ -224,7 +224,7 @@ public:
     };
 
 public:
-    coord_def position;     // Position of stair
+    Vector2Int position;     // Position of stair
     EDungeonFeatureType grid; // Grid feature of the stair.
     level_pos destination;  // The level and the position on the level this
                             // stair leads to. This may be a guess.
@@ -259,12 +259,12 @@ public:
     };
 
 public:
-    coord_def position;     // Position of transporter
-    coord_def destination;  // The position on the level this transporter leads
+    Vector2Int position;     // Position of transporter
+    Vector2Int destination;  // The position on the level this transporter leads
                             // to.
     transporter_type type;
 
-    transporter_info(const coord_def &p, const coord_def &d,
+    transporter_info(const Vector2Int &p, const Vector2Int &d,
                      transporter_type t)
         : position(p), destination(d), type(t) {
     }
@@ -298,13 +298,13 @@ struct LevelInfo
         return transporters;
     }
 
-    stair_info *get_stair(const coord_def &pos);
-    transporter_info *get_transporter(const coord_def &pos);
+    stair_info *get_stair(const Vector2Int &pos);
+    transporter_info *get_transporter(const Vector2Int &pos);
     bool empty() const;
-    bool know_stair(const coord_def &pos) const;
-    bool know_transporter(const coord_def &pos) const;
-    int get_stair_index(const coord_def &pos) const;
-    int get_transporter_index(const coord_def &pos) const;
+    bool know_stair(const Vector2Int &pos) const;
+    bool know_transporter(const Vector2Int &pos) const;
+    int get_stair_index(const Vector2Int &pos) const;
+    int get_transporter_index(const Vector2Int &pos) const;
 
     void clear_distances();
     void set_level_excludes();
@@ -323,9 +323,9 @@ struct LevelInfo
                                 // current level.
 
     // Updates/creates a StairInfo for the stair at stairpos in grid coordinates
-    void update_stair(const coord_def& stairpos, const level_pos &p,
+    void update_stair(const Vector2Int& stairpos, const level_pos &p,
                       bool guess = false);
-    void update_transporter(const coord_def& transpos, const coord_def &dest);
+    void update_transporter(const Vector2Int& transpos, const Vector2Int &dest);
 
     // Clears all stair info for stairs matching this grid type.
     void clear_stairs(EDungeonFeatureType grid);
@@ -339,11 +339,11 @@ struct LevelInfo
 private:
     // Gets a list of coordinates of all player-known stairs on the current
     // level.
-    static void get_stairs(vector<coord_def> &stairs);
-    static void get_transporters(vector<coord_def> &transporters);
+    static void get_stairs(vector<Vector2Int> &stairs);
+    static void get_transporters(vector<Vector2Int> &transporters);
 
-    void correct_stair_list(const vector<coord_def> &s);
-    void correct_transporter_list(const vector<coord_def> &s);
+    void correct_stair_list(const vector<Vector2Int> &s);
+    void correct_transporter_list(const vector<Vector2Int> &s);
     void update_stair_distances();
     void sync_all_branch_stairs();
     void sync_branch_stairs(const stair_info *si);
@@ -358,12 +358,12 @@ private:
     exclude_set excludes;
 
     vector<short> stair_distances;  // Dist between stairs
-    level_id id;
+    LevelId id;
 
     friend class TravelCache;
 
 private:
-    void create_placeholder_stair(const coord_def &, const level_pos &);
+    void create_placeholder_stair(const Vector2Int &, const level_pos &);
     void resize_stair_distances();
 };
 
@@ -374,31 +374,31 @@ class TravelCache
 public:
     void clear_distances();
 
-    LevelInfo& get_level_info(const level_id &lev)
+    LevelInfo& get_level_info(const LevelId &lev)
     {
         LevelInfo &li = levels[lev];
         li.id = lev;
         return li;
     }
 
-    LevelInfo *find_level_info(const level_id &lev)
+    LevelInfo *find_level_info(const LevelId &lev)
     {
-        map<level_id, LevelInfo>::iterator i = levels.find(lev);
+        map<LevelId, LevelInfo>::iterator i = levels.find(lev);
         return i != levels.end()? &i->second : nullptr;
     }
 
-    void erase_level_info(const level_id& lev)
+    void erase_level_info(const LevelId& lev)
     {
         levels.erase(lev);
     }
 
-    bool know_stair(const coord_def &c);
-    bool know_transporter(const coord_def &c);
-    bool know_level(const level_id &lev) const
+    bool know_stair(const Vector2Int &c);
+    bool know_transporter(const Vector2Int &c);
+    bool know_level(const LevelId &lev) const
     {
         return levels.count(lev);
     }
-    vector<level_id> known_levels() const;
+    vector<LevelId> known_levels() const;
 
     const level_pos &get_waypoint(int number) const
     {
@@ -421,7 +421,7 @@ public:
 
     void update_excludes();
     void update();
-    void update_transporter(const coord_def &c);
+    void update_transporter(const Vector2Int &c);
 
     void save(writer&) const;
     void load(reader&, int minorVersion);
@@ -434,11 +434,11 @@ public:
     void clear_daction_counter(daction_type c);
 
 private:
-    void update_stone_stair(const coord_def &c);
+    void update_stone_stair(const Vector2Int &c);
     void fixup_levels();
 
 private:
-    typedef map<level_id, LevelInfo> travel_levels_map;
+    typedef map<LevelId, LevelInfo> travel_levels_map;
     travel_levels_map levels;
     level_pos waypoints[TRAVEL_WAYPOINT_COUNT];
 };
@@ -456,29 +456,29 @@ public:
     // Finds travel direction or explore target.
     // If fallback_explore is set, will consider temporary obstructions like
     // sealed doors as traversable
-    coord_def pathfind(run_mode_type rt, bool fallback_explore = false);
+    Vector2Int pathfind(run_mode_type rt, bool fallback_explore = false);
 
     // For flood-fills (explore), sets starting (seed) square.
-    void set_floodseed(const coord_def &seed, bool double_flood = false);
+    void set_floodseed(const Vector2Int &seed, bool double_flood = false);
 
     // For regular travel, set starting point (usually the character's current
     // position) and destination.
-    void set_src_dst(const coord_def &src, const coord_def &dst);
+    void set_src_dst(const Vector2Int &src, const Vector2Int &dst);
 
     // Set feature vector to use; if non-nullptr, also sets annotate_map to
     // true.
-    void set_feature_vector(vector<coord_def> *features);
+    void set_feature_vector(vector<Vector2Int> *features);
 
     // Extract features without pathfinding
     void get_features();
 
     // The next square to go to to move towards the travel destination. Return
     // value is undefined if pathfind was not called with RMODE_TRAVEL.
-    const coord_def travel_move() const;
+    const Vector2Int travel_move() const;
 
     // Square to go to for (greedy) explore. Return value is undefined if
     // pathfind was not called with RMODE_EXPLORE or RMODE_EXPLORE_GREEDY.
-    const coord_def explore_target() const;
+    const Vector2Int explore_target() const;
 
     inline void set_ignore_danger()
     {
@@ -489,13 +489,13 @@ public:
     int explore_status();
 
 protected:
-    bool is_greed_inducing_square(const coord_def &c) const;
-    bool path_examine_point(const coord_def &c);
-    virtual bool point_traverse_delay(const coord_def &c);
-    virtual bool path_flood(const coord_def &c, const coord_def &dc);
-    bool square_slows_movement(const coord_def &c);
-    void check_square_greed(const coord_def &c);
-    void good_square(const coord_def &c);
+    bool is_greed_inducing_square(const Vector2Int &c) const;
+    bool path_examine_point(const Vector2Int &c);
+    virtual bool point_traverse_delay(const Vector2Int &c);
+    virtual bool path_flood(const Vector2Int &c, const Vector2Int &dc);
+    bool square_slows_movement(const Vector2Int &c);
+    void check_square_greed(const Vector2Int &c);
+    void good_square(const Vector2Int &c);
 
 protected:
     static const int UNFOUND_DIST  = -30000;
@@ -506,12 +506,12 @@ protected:
 
     // Where pathfinding starts, and the destination. Note that dest is not
     // relevant for explore!
-    coord_def start, dest;
+    Vector2Int start, dest;
 
     // This is the square adjacent to the starting position to move
     // along the shortest path to the destination. Does *not* apply
     // for explore!
-    coord_def next_travel_move;
+    Vector2Int next_travel_move;
 
     // True if flooding outwards from start square for explore.
     bool floodout, double_flood;
@@ -539,7 +539,7 @@ protected:
     bool autopickup;
 
     // Targets for explore and greedy explore.
-    coord_def unexplored_place, greedy_place;
+    Vector2Int unexplored_place, greedy_place;
 
     // How far from player's location unexplored_place and greedy_place are.
     int unexplored_dist, greedy_dist;
@@ -548,12 +548,12 @@ protected:
 
     // For double-floods, the points to restart floodfill from at the end of
     // the first flood.
-    vector<coord_def> reseed_points;
+    vector<Vector2Int> reseed_points;
 
-    vector<coord_def> *features;
+    vector<Vector2Int> *features;
 
     // List of unexplored and unreachable points.
-    set<coord_def> unreachables;
+    set<Vector2Int> unreachables;
 
     travel_distance_col *point_distance;
 
@@ -569,7 +569,7 @@ protected:
 
     // Used by all instances of travel_pathfind. Happily, we do not need to be
     // re-entrant or thread-safe.
-    static FixedVector<coord_def, GXM * GYM> circumference[2];
+    static FixedVector<Vector2Int, GXM * GYM> circumference[2];
 
     // Attempt to path through temporary obstructions (like sealed doors)
     // due to the possibility they are no longer obstructing us
@@ -583,8 +583,8 @@ void do_interlevel_travel();
 // Travel from a mouse click. Take one step if not safe. Attack if adjacent.
 // If force is true, then the player will attack empty squares/open doors.
 #ifdef USE_TILE
-bool click_travel_safe(const coord_def &gc);
-command_type click_travel(const coord_def &gc, bool force_attack,
+bool click_travel_safe(const Vector2Int &gc);
+command_type click_travel(const Vector2Int &gc, bool force_attack,
                           bool force_close_doors);
 #endif
 
@@ -592,6 +592,6 @@ bool check_for_interesting_features();
 void clear_level_target();
 
 void clear_travel_trail();
-int travel_trail_index(const coord_def& gc);
+int travel_trail_index(const Vector2Int& gc);
 
 bool stairs_destination_is_excluded(const stair_info &si);

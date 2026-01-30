@@ -70,12 +70,12 @@
     some randomness. I guess that's a bad idea after all...
 */
 
-typedef deque<coord_def> store_type;
+typedef deque<Vector2Int> store_type;
 
-static coord_def _rndpull(store_type& store, int top)
+static Vector2Int _rndpull(store_type& store, int top)
 {
     if (store.empty())
-        return coord_def();
+        return Vector2Int();
 
     ASSERT(top > 0);
     top = min<int>(top, store.size());
@@ -84,31 +84,31 @@ static coord_def _rndpull(store_type& store, int top)
     // TODO: that ³√size thingy?
 
     top = store.size() - 1 - random2(top);
-    coord_def c = store[top];
+    Vector2Int c = store[top];
     store.erase(store.begin() + top);
     return c;
 }
 
-static inline bool _in_map(map_lines *map, coord_def c)
+static inline bool _in_map(map_lines *map, Vector2Int c)
 {
     return map ? map->in_map(c) : in_bounds(c);
 }
 
-static bool _diggable(map_lines *map, coord_def c)
+static bool _diggable(map_lines *map, Vector2Int c)
 {
     if (map)
         return _in_map(map, c) && (*map)(c) == 'x';
     return env.grid(c) == DNGN_ROCK_WALL && !map_masked(c, MMT_VAULT);
 }
 
-static bool _dug(map_lines *map, coord_def c)
+static bool _dug(map_lines *map, Vector2Int c)
 {
     if (map)
         return _in_map(map, c) && strchr(traversable_glyphs, (*map)(c));
     return env.grid(c) == DNGN_FLOOR;
 }
 
-static void _digcell(map_lines *map, store_type& store, coord_def c)
+static void _digcell(map_lines *map, store_type& store, Vector2Int c)
 {
     ASSERT(_in_map(map, c));
     if (!_diggable(map, c))
@@ -122,7 +122,7 @@ static void _digcell(map_lines *map, store_type& store, coord_def c)
     for (uint32_t d = 8; d > 0; d--)
     {
         int ornd = random2(d);
-        coord_def neigh = c + Compass[order[ornd]];
+        Vector2Int neigh = c + Compass[order[ornd]];
         order[ornd] = order[d - 1];
 
         if (!_in_map(map, neigh) || !_diggable(map, neigh))
@@ -133,14 +133,14 @@ static void _digcell(map_lines *map, store_type& store, coord_def c)
 }
 
 // Count dug out neighbours.
-static int ngb_count(map_lines *map, coord_def c)
+static int ngb_count(map_lines *map, Vector2Int c)
 {
     ASSERT(_in_map(map, c));
 
     int cnt = 0;
     for (uint32_t d = 0; d < 8; d++)
     {
-        coord_def neigh = c + Compass[d];
+        Vector2Int neigh = c + Compass[d];
         if (_dug(map, neigh))
             cnt++;
     }
@@ -148,7 +148,7 @@ static int ngb_count(map_lines *map, coord_def c)
 }
 
 // Count disjoint groups of dug out neighbours.
-static int ngb_groups(map_lines *map, coord_def c)
+static int ngb_groups(map_lines *map, Vector2Int c)
 {
     ASSERT(_in_map(map, c));
 
@@ -182,7 +182,7 @@ static int cellnum_est(int world, int ngb_min, int ngb_max)
     return world / denom[ngb_min + ngb_max];
 }
 
-static bool _is_seed(map_lines *map, coord_def c)
+static bool _is_seed(map_lines *map, Vector2Int c)
 {
     for (adjacent_iterator ai(c); ai; ++ai)
         if (_dug(map, *ai))
@@ -217,8 +217,8 @@ static int _make_seed(map_lines *map, store_type& store)
 
     // No existing seed, pick a point nearest to the center.
 
-    coord_def center(x / cnt, y / cnt);
-    coord_def best;
+    Vector2Int center(x / cnt, y / cnt);
+    Vector2Int best;
     int bdist = INT_MAX;
     for (rectangle_iterator ri = rect; ri; ++ri)
         if (_diggable(map, *ri))
@@ -258,13 +258,13 @@ void delve(map_lines *map, int ngb_min, int ngb_max, int connchance, int cellnum
 
 retry:
     int minseed = delved + 2 * ngb_min;
-    coord_def center = _rndpull(store, 999999);
+    Vector2Int center = _rndpull(store, 999999);
     if (center.origin()) // can't do anything
         return;
     store.push_back(center);
     while (delved < minseed && delved < cellnum)
     {
-        coord_def c = _rndpull(store, top);
+        Vector2Int c = _rndpull(store, top);
         if (c.origin())
             break;
         if (!_diggable(map, c))
@@ -290,7 +290,7 @@ retry:
 
     while (delved < cellnum)
     {
-        coord_def c = _rndpull(store, top);
+        Vector2Int c = _rndpull(store, top);
         if (c.origin())
             break;
         if (!_diggable(map, c))

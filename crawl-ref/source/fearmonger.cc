@@ -54,7 +54,7 @@ bool Player::afraid_of(const Monster* mon) const
 
 // Checks whether a fearmonger keeps you from moving to
 // target, and returns one if it exists.
-Monster* Player::get_fearmonger(const coord_def &target) const
+Monster* Player::get_fearmonger(const Vector2Int &target) const
 {
     for (mid_t monger : fearmongers)
     {

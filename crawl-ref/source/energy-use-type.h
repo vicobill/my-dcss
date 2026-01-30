@@ -1,6 +1,6 @@
 #pragma once
 
-enum energy_use_type
+enum EEnergyUseType
 {
     EUT_MOVE,
     EUT_SWIM,

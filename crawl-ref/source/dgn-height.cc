@@ -18,7 +18,7 @@ void dgn_initialise_heightmap(int height)
         dgn_height_at(*ri) = height;
 }
 
-void dgn_height_set_at(const coord_def &c, int height)
+void dgn_height_set_at(const Vector2Int &c, int height)
 {
     if (env.heightmap)
         dgn_height_at(c) = height;
@@ -29,7 +29,7 @@ int resolve_range(int_range range, int nrolls)
     return random_range(range.first, range.second, nrolls);
 }
 
-void dgn_island_centred_at(const coord_def &c,
+void dgn_island_centred_at(const Vector2Int &c,
                            int n_points,
                            int radius,
                            int_range height_delta_range,
@@ -48,13 +48,13 @@ void dgn_island_centred_at(const coord_def &c,
     for (int i = 0; i < n_points; ++i)
     {
         const int thisrad = random2(1 + radius);
-        const coord_def p = dgn_random_point_from(c, thisrad, border_margin);
+        const Vector2Int p = dgn_random_point_from(c, thisrad, border_margin);
         if (!p.origin())
             dgn_height_at(p) += resolve_range(height_delta_range);
     }
 }
 
-void dgn_smooth_height_at(coord_def c, int radius, int max_height)
+void dgn_smooth_height_at(Vector2Int c, int radius, int max_height)
 {
     if (!in_bounds(c))
         return;
@@ -70,13 +70,13 @@ void dgn_smooth_height_at(coord_def c, int radius, int max_height)
     {
         for (int x = c.x - radius; x <= c.x + radius; ++x)
         {
-            const coord_def p(x, y);
+            const Vector2Int p(x, y);
             if (!in_bounds(p))
                 continue;
             const int nheight = dgn_height_at(p);
             if (max_height != DGN_UNDEFINED_HEIGHT && nheight > max_height)
                 continue;
-            const coord_def off = c - p;
+            const Vector2Int off = c - p;
             const int weight = max_delta - off.abs();
             divisor += weight;
             total += nheight * weight;
@@ -96,10 +96,10 @@ void dgn_smooth_heights(int radius, int npasses)
         for (int y = yspan - 1; y >= 0; --y)
             for (int x = xspan - 1; x >= 0; --x)
             {
-                dgn_smooth_height_at(coord_def(x, y), radius);
-                dgn_smooth_height_at(coord_def(2 * xspan - x - 1, y), radius);
-                dgn_smooth_height_at(coord_def(x, 2 * yspan - y - 1), radius);
-                dgn_smooth_height_at(coord_def(2 * xspan - x - 1,
+                dgn_smooth_height_at(Vector2Int(x, y), radius);
+                dgn_smooth_height_at(Vector2Int(2 * xspan - x - 1, y), radius);
+                dgn_smooth_height_at(Vector2Int(x, 2 * yspan - y - 1), radius);
+                dgn_smooth_height_at(Vector2Int(2 * xspan - x - 1,
                                                2 * yspan - y - 1),
                                      radius);
             }
@@ -115,9 +115,9 @@ void dgn_island_plan::build(int nislands)
         build_island();
 }
 
-coord_def dgn_island_plan::pick_island_spot()
+Vector2Int dgn_island_plan::pick_island_spot()
 {
-    coord_def c;
+    Vector2Int c;
     // Try to find a spot that's not too close to other islands; this
     // is not a guarantee, though.
     for (int i = 0; i < 15; ++i)
@@ -127,9 +127,9 @@ coord_def dgn_island_plan::pick_island_spot()
         c = dgn_random_point_in_margin(level_border_depth * 2);
 
         bool collides = false;
-        for (const coord_def &island : islands)
+        for (const Vector2Int &island : islands)
         {
-            const coord_def dist = island - c;
+            const Vector2Int dist = island - c;
             if (dist.abs() < island_separation_dist2)
             {
                 collides = true;
@@ -145,7 +145,7 @@ coord_def dgn_island_plan::pick_island_spot()
 
 void dgn_island_plan::build_island()
 {
-    const coord_def c = pick_island_spot();
+    const Vector2Int c = pick_island_spot();
     const int npoints = resolve_range(n_island_centre_delta_points);
     const int radius = resolve_range(island_centre_radius_range);
     dgn_island_centred_at(c, npoints,
@@ -159,7 +159,7 @@ void dgn_island_plan::build_island()
     {
         const int addition_offset = resolve_range(aux_centre_offset_range);
 
-        const coord_def offsetC =
+        const Vector2Int offsetC =
             dgn_random_point_from(c, addition_offset, level_border_depth);
         if (!offsetC.origin())
         {
@@ -175,13 +175,13 @@ void dgn_island_plan::build_island()
     }
 }
 
-coord_def dgn_island_plan::pick_and_remove_random_island()
+Vector2Int dgn_island_plan::pick_and_remove_random_island()
 {
     if (islands.empty())
-        return coord_def(0, 0);
+        return Vector2Int(0, 0);
 
     const int lucky_island = random2(islands.size());
-    const coord_def c = islands[lucky_island];
+    const Vector2Int c = islands[lucky_island];
     islands.erase(islands.begin() + lucky_island);
     return c;
 }

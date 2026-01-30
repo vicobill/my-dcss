@@ -2,7 +2,7 @@
 
 #include "tag-version.h"
 
-enum cloud_type
+enum ECloudType
 {
     CLOUD_NONE,
     CLOUD_FIRE,

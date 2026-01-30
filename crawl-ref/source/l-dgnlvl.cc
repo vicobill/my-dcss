@@ -12,7 +12,7 @@
 
 #define BRANCH(br, pos)                                                 \
 const char *branch_name = luaL_checkstring(ls, pos);                \
-branch_type req_branch_type = branch_by_abbrevname(branch_name);    \
+EBranchType req_branch_type = branch_by_abbrevname(branch_name);    \
 if (req_branch_type == NUM_BRANCHES)                                \
 luaL_error(ls, "Expected branch name");                         \
 const Branch &br = branches[req_branch_type]
@@ -32,7 +32,7 @@ BRANCHFN(parent_branch, string,
 
 LUAFN(dgn_br_depth)
 {
-    branch_type brn = you.where_are_you;
+    EBranchType brn = you.where_are_you;
     if (lua_gettop(ls) == 1)
     {
         const char *branch_name = luaL_checkstring(ls, 1);
@@ -45,7 +45,7 @@ LUAFN(dgn_br_depth)
 
 LUAFN(dgn_br_exists)
 {
-    branch_type brn = you.where_are_you;
+    EBranchType brn = you.where_are_you;
     if (lua_gettop(ls) == 1)
     {
         const char *branch_name = luaL_checkstring(ls, 1);
@@ -59,18 +59,18 @@ LUAFN(dgn_br_exists)
                      || brentry[brn].is_valid());
 }
 
-static void _push_level_id(lua_State *ls, const level_id &lid)
+static void _push_level_id(lua_State *ls, const LevelId &lid)
 {
     // [ds] Should really set up a metatable to delete (FIXME).
-    level_id *nlev = static_cast<level_id*>(
-        lua_newuserdata(ls, sizeof(level_id)));
-    new (nlev) level_id(lid);
+    LevelId *nlev = static_cast<LevelId*>(
+        lua_newuserdata(ls, sizeof(LevelId)));
+    new (nlev) LevelId(lid);
 }
 
 LUAFN(dgn_br_entrance)
 {
     const int nargs = lua_gettop(ls);
-    branch_type brn = you.where_are_you;
+    EBranchType brn = you.where_are_you;
     if (nargs == 1)
     {
         const char *branch_name = luaL_checkstring(ls, 1);
@@ -83,14 +83,14 @@ LUAFN(dgn_br_entrance)
     return 1;
 }
 
-level_id dlua_level_id(lua_State *ls, int ndx)
+LevelId dlua_level_id(lua_State *ls, int ndx)
 {
     if (lua_isstring(ls, ndx))
     {
         const char *s = lua_tostring(ls, 1);
         try
         {
-            return level_id::parse_level_id(s);
+            return LevelId::parse_level_id(s);
         }
         catch (const bad_level_id &err)
         {
@@ -99,20 +99,20 @@ level_id dlua_level_id(lua_State *ls, int ndx)
     }
     else if (lua_isuserdata(ls, ndx))
     {
-        const level_id *lid = static_cast<level_id*>(lua_touserdata(ls, ndx));
+        const LevelId *lid = static_cast<LevelId*>(lua_touserdata(ls, ndx));
         return *lid;
     }
 
-    luaL_argerror(ls, ndx, "Expected level_id");
+    luaL_argerror(ls, ndx, "Expected LevelId");
     // Never gets here.
-    return level_id();
+    return LevelId();
 }
 
 LUAFN(dgn_level_id)
 {
     const int nargs = lua_gettop(ls);
     if (!nargs)
-        _push_level_id(ls, level_id::current());
+        _push_level_id(ls, LevelId::current());
     else if (nargs == 1)
         _push_level_id(ls, dlua_level_id(ls, 1));
     return 1;
@@ -120,7 +120,7 @@ LUAFN(dgn_level_id)
 
 LUAFN(dgn_level_name)
 {
-    const level_id lid(dlua_level_id(ls, 1));
+    const LevelId lid(dlua_level_id(ls, 1));
     lua_pushstring(ls, lid.describe().c_str());
     return 1;
 }
@@ -140,7 +140,7 @@ const struct luaL_Reg dgn_level_dlib[] =
 { "br_exists", dgn_br_exists },
 { "br_entrance", dgn_br_entrance },
 
-{ "level_id", dgn_level_id },
+{ "LevelId", dgn_level_id },
 { "level_name", dgn_level_name },
 
 { "zot_orb_type", dgn_zot_orb_type },

@@ -17,7 +17,7 @@
 #include "tag-version.h"
 #include "trap-type.h"
 
-struct monster_info;
+struct MonsterInfo;
 
 // If you add any more description types, remember to also
 // change item_description in externs.h
@@ -58,10 +58,10 @@ bool is_dumpable_artefact(const ItemDef &item);
 string get_item_description(const ItemDef &item,
                             item_description_mode mode = IDM_DEFAULT);
 
-bool describe_feature_wide(const coord_def& pos, bool do_actions=false);
+bool describe_feature_wide(const Vector2Int& pos, bool do_actions=false);
 void describe_feature_type(EDungeonFeatureType feat);
-string get_cloud_desc(cloud_type cloud, bool include_title = true);
-void get_feature_desc(const coord_def &gc, describe_info &inf, bool include_extra = true);
+string get_cloud_desc(ECloudType cloud, bool include_title = true);
+void get_feature_desc(const Vector2Int &gc, describe_info &inf, bool include_extra = true);
 
 command_type describe_item_popup(const ItemDef &item,
                                  function<void (string&)> fixup_desc = nullptr,
@@ -75,17 +75,17 @@ void target_item(ItemDef &item);
 void desc_randart_props(const ItemDef &item, vector<string> &lines);
 string damage_rating(const ItemDef *item, int *rating_value = nullptr);
 
-int describe_monster(const monster_info &mi, const string& footer = "");
+int describe_monster(const MonsterInfo &mi, const string& footer = "");
 
-void get_monster_db_desc(const monster_info &mi, describe_info &inf,
+void get_monster_db_desc(const MonsterInfo &mi, describe_info &inf,
                          bool &has_stat_desc, bool mark_spells=false);
-branch_type serpent_of_hell_branch(EMonsterType m);
+EBranchType serpent_of_hell_branch(EMonsterType m);
 string serpent_of_hell_flavour(EMonsterType m);
 
 string player_spell_desc(ESpellType spell);
 void get_spell_desc(const ESpellType spell, describe_info &inf);
 void describe_spell(ESpellType spelled,
-                    const monster_info *mon_owner = nullptr,
+                    const MonsterInfo *mon_owner = nullptr,
                     const ItemDef* item = nullptr);
 
 void describe_ability(EAbilityType ability);
@@ -95,15 +95,15 @@ void describe_bane(bane_type bane);
 string bane_long_description(bane_type bane, bool ignore_player = false);
 
 string short_ghost_description(const Monster *mon, bool abbrev = false);
-string get_ghost_description(const monster_info &mi, bool concise = false);
+string get_ghost_description(const MonsterInfo &mi, bool concise = false);
 
 string get_skill_description(ESkillType skill, bool need_title = false);
 
 void describe_skill(ESkillType skill);
 
-int hex_chance(const ESpellType spell, const monster_info* mon_owner,
+int hex_chance(const ESpellType spell, const MonsterInfo* mon_owner,
                bool is_wand = false);
-void describe_to_hit(const monster_info& mi, ostringstream &result,
+void describe_to_hit(const MonsterInfo& mi, ostringstream &result,
                      const ItemDef* weapon = nullptr, bool verbose = false,
                      attack *source = nullptr, int distance = 0);
 
@@ -127,7 +127,7 @@ string trap_name(trap_type trap);
 string full_trap_name(trap_type trap);
 int str_to_trap(const string &s);
 
-string extra_cloud_info(cloud_type cloud_type);
+string extra_cloud_info(ECloudType ECloudType);
 
 string desc_resist(int level, int max = 1,
                    bool immune = false, bool allow_spacing = true);
@@ -135,4 +135,4 @@ string desc_resist(int level, int max = 1,
 string player_species_name();
 
 /* Public for testing purposes only: do not use elsewhere. */
-string _monster_habitat_description(const monster_info& mi);
+string _monster_habitat_description(const MonsterInfo& mi);

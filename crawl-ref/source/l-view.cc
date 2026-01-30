@@ -61,7 +61,7 @@ LUAFN(view_cloud_at)
         lua_pushnil(ls);
         return 1;
     }
-    cloud_type c = env.map_knowledge(p).cloud();
+    ECloudType c = env.map_knowledge(p).cloud();
     if (c == CLOUD_NONE)
     {
         lua_pushnil(ls);
@@ -117,7 +117,7 @@ LUAFN(view_is_safe_square)
         PLUARET(boolean, false);
         return 1;
     }
-    cloud_type c = env.map_knowledge(p).cloud();
+    ECloudType c = env.map_knowledge(p).cloud();
     if (c != CLOUD_NONE
         && is_damaging_cloud(c, true,
             YOU_KILL(env.map_knowledge(p).cloudinfo()->killer)))
@@ -174,8 +174,8 @@ LUAFN(view_can_reach)
         PLUARET(boolean, true);
         return 1;
     }
-    const coord_def first_middle(s.x/2,s.y/2);
-    const coord_def second_middle(s.x - s.x/2, s.y - s.y/2);
+    const Vector2Int first_middle(s.x/2,s.y/2);
+    const Vector2Int second_middle(s.x - s.x/2, s.y - s.y/2);
     if (!feat_is_reachable_past(env.grid(player2grid(first_middle)))
         && !feat_is_reachable_past(env.grid(player2grid(second_middle))))
     {
@@ -255,7 +255,7 @@ LUAFN(view_get_map)
     lua_createtable(ls, env.map_knowledge.size(), 0);
     for (rectangle_iterator ri(BOUNDARY_BORDER - 1); ri; ++ri)
     {
-        const coord_def p = *ri;
+        const Vector2Int p = *ri;
         map_cell& cell = env.map_knowledge(p);
         if (!cell.known())
             continue;

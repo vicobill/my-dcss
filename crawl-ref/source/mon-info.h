@@ -16,7 +16,7 @@ using std::vector;
 #define ACTUAL_SPELLCASTER_KEY "actual_spellcaster"
 #define NECROMANCER_KEY "necromancer"
 
-enum monster_info_flags
+enum EMonsterInfoFlags
 {
     MB_STABBABLE,
     MB_MAYBE_STABBABLE,
@@ -271,9 +271,9 @@ enum monster_info_flags
     NUM_MB_FLAGS
 };
 
-struct monster_info_base
+struct MonsterInfoBase
 {
-    coord_def pos;
+    Vector2Int pos;
     FixedBitVector<NUM_MB_FLAGS> mb;
     string mname;
     EMonsterType type;
@@ -288,13 +288,13 @@ struct monster_info_base
     };
     int _colour;
     int ghost_colour;
-    mon_attitude_type attitude;
-    mon_threat_level_type threat;
-    mon_dam_level_type dam;
+    EMonAttitudeType attitude;
+    EMonThreatLevelType threat;
+    EMonDamLevelType dam;
     // TODO: maybe we should store the position instead
     EDungeonFeatureType fire_blocker;
-    mon_holy_type holi;
-    mon_intel_type mintel;
+    EMonHolyType holi;
+    EMonIntelType mintel;
     int hd;
     int ac;
     int ev;
@@ -303,14 +303,14 @@ struct monster_info_base
     int wl;
     int slay;
     resists_t mresists;
-    mon_itemuse_type mitemuse;
+    EMonItemuseType mitemuse;
     int mbase_speed;
-    mon_energy_usage menergy;
+    MonEnergyUsage menergy;
     CrawlHashTable props;
     string constrictor_name;
     vector<string> constricting_name;
-    monster_spells spells;
-    mon_attack_def attack[MAX_NUM_ATTACKS];
+    MonsterSpells spells;
+    MonAttackDef attack[MAX_NUM_ATTACKS];
     bool can_go_frenzy;
     bool can_feel_fear;
     bool sleepwalking;
@@ -325,25 +325,25 @@ struct monster_info_base
 
 // Monster info used by the pane; precomputes some data
 // to help with sorting and rendering.
-struct monster_info : public monster_info_base
+struct MonsterInfo : public MonsterInfoBase
 {
-    static bool less_than(const monster_info& m1,
-                          const monster_info& m2, bool zombified = true,
+    static bool less_than(const MonsterInfo& m1,
+                          const MonsterInfo& m2, bool zombified = true,
                           bool fullname = true);
 
-    static bool less_than_wrapper(const monster_info& m1,
-                                  const monster_info& m2);
+    static bool less_than_wrapper(const MonsterInfo& m1,
+                                  const MonsterInfo& m2);
 
 #define MILEV_ALL 0
 #define MILEV_SKIP_SAFE -1
 #define MILEV_NAME -2
-    monster_info() { client_id = 0; }
-    explicit monster_info(const Monster* m, int level = MILEV_ALL);
-    explicit monster_info(EMonsterType p_type,
+    MonsterInfo() { client_id = 0; }
+    explicit MonsterInfo(const Monster* m, int level = MILEV_ALL);
+    explicit MonsterInfo(EMonsterType p_type,
                           EMonsterType p_base_type = MONS_NO_MONSTER);
 
-    monster_info(const monster_info& mi)
-    : monster_info_base(mi), i_ghost(mi.i_ghost)
+    MonsterInfo(const MonsterInfo& mi)
+    : MonsterInfoBase(mi), i_ghost(mi.i_ghost)
     {
         for (unsigned i = 0; i <= MSLOT_LAST_VISIBLE_SLOT; ++i)
         {
@@ -352,12 +352,12 @@ struct monster_info : public monster_info_base
         }
     }
 
-    monster_info& operator=(const monster_info& p)
+    MonsterInfo& operator=(const MonsterInfo& p)
     {
         if (this != &p)
         {
-            this->~monster_info();
-            new (this) monster_info(p);
+            this->~MonsterInfo();
+            new (this) MonsterInfo(p);
         }
         return *this;
     }
@@ -403,13 +403,13 @@ struct monster_info : public monster_info_base
     string db_name() const;
     bool has_proper_name() const;
     string pluralised_name(bool fullname = true) const;
-    string common_name(description_level_type desc = DESC_PLAIN) const;
-    string proper_name(description_level_type desc = DESC_PLAIN) const;
-    string full_name(description_level_type desc = DESC_PLAIN) const;
+    string common_name(EDescriptionLevelType desc = DESC_PLAIN) const;
+    string proper_name(EDescriptionLevelType desc = DESC_PLAIN) const;
+    string full_name(EDescriptionLevelType desc = DESC_PLAIN) const;
 
     vector<string> attributes() const;
 
-    const char *pronoun(pronoun_type variant) const;
+    const char *pronoun(EPronounType variant) const;
     bool pronoun_plurality() const;
 
     string wounds_description_sentence() const;
@@ -419,7 +419,7 @@ struct monster_info : public monster_info_base
 
     EMonsterType draconian_subspecies() const;
 
-    mon_intel_type intel() const
+    EMonIntelType intel() const
     {
         return mintel;
     }
@@ -429,12 +429,12 @@ struct monster_info : public monster_info_base
         return mresists;
     }
 
-    mon_itemuse_type itemuse() const
+    EMonItemuseType itemuse() const
     {
         return mitemuse;
     }
 
-    int randarts(artefact_prop_type ra_prop) const;
+    int randarts(EArtefactPropType ra_prop) const;
     bool can_see_invisible() const;
     bool nightvision() const;
     int willpower() const;
@@ -496,7 +496,7 @@ struct monster_info : public monster_info_base
     unsigned colour(bool base_colour = false) const;
     void set_colour(int colour);
 
-    bool has_trivial_ench(enchant_type ench) const;
+    bool has_trivial_ench(EEnchantType ench) const;
     bool unravellable() const;
 
     Monster* get_known_summoner() const;
@@ -507,19 +507,19 @@ struct monster_info : public monster_info_base
 protected:
     string _core_name() const;
     string _base_name() const;
-    string _apply_adjusted_description(description_level_type desc, const string& s) const;
+    string _apply_adjusted_description(EDescriptionLevelType desc, const string& s) const;
 };
 
 // Colour should be between -1 and 15 inclusive!
 bool set_monster_list_colour(monster_list_colour_type, int colour);
 void clear_monster_list_colours();
 
-void get_monster_info(vector<monster_info>& mons);
+void get_monster_info(vector<MonsterInfo>& mons);
 
 void mons_to_string_pane(string& desc, int& desc_colour, bool fullname,
-                           const vector<monster_info>& mi, int start,
+                           const vector<MonsterInfo>& mi, int start,
                            int count);
-void mons_conditions_string(string& desc, const vector<monster_info>& mi,
+void mons_conditions_string(string& desc, const vector<MonsterInfo>& mi,
                             int start, int count, bool equipment);
 
-string description_for_ench(enchant_type type);
+string description_for_ench(EEnchantType type);

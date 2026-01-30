@@ -57,7 +57,7 @@ namespace species
     bool is_nonliving(species_type species);
     bool can_swim(species_type species);
     bool likes_water(species_type species);
-    size_type size(species_type species, size_part_type psize = PSIZE_TORSO);
+    size_type size(species_type species, EPartSizeType psize = PSIZE_TORSO);
 
     string walking_verb(species_type sp);
     string walking_title(species_type sp);

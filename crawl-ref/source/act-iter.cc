@@ -5,7 +5,7 @@
 #include "env.h"
 #include "losglobal.h"
 
-actor_near_iterator::actor_near_iterator(coord_def c, los_type los)
+actor_near_iterator::actor_near_iterator(Vector2Int c, los_type los)
     : center(c), _los(los), viewer(nullptr), i(-1), max(env.max_mon_index)
 {
     if (!valid(&you))
@@ -71,7 +71,7 @@ void actor_near_iterator::advance()
 
 //////////////////////////////////////////////////////////////////////////
 
-monster_near_iterator::monster_near_iterator(coord_def c, los_type los)
+monster_near_iterator::monster_near_iterator(Vector2Int c, los_type los)
     : center(c), _los(los), viewer(nullptr), i(0), max(env.max_mon_index)
 {
     if (!valid(&env.mons[0]))

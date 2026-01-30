@@ -118,7 +118,7 @@ PlaceInfo& Player::get_place_info() const
     return get_place_info(where_are_you);
 }
 
-PlaceInfo& Player::get_place_info(branch_type branch) const
+PlaceInfo& Player::get_place_info(EBranchType branch) const
 {
     ASSERT(branch < NUM_BRANCHES);
     return (PlaceInfo&) branch_info[branch];
@@ -133,7 +133,7 @@ void Player::clear_place_info()
     for (int i = BRANCH_DUNGEON; i < NUM_BRANCHES; i++)
     {
         branch_info[i] = PlaceInfo();
-        branch_info[i].branch = static_cast<branch_type>(i);
+        branch_info[i].branch = static_cast<EBranchType>(i);
         branch_info[i].assert_validity();
     }
 }
@@ -167,12 +167,12 @@ vector<PlaceInfo> Player::get_all_place_info(bool visited_only,
 }
 
 LevelXPInfo::LevelXPInfo()
-    : level(level_id(GLOBAL_BRANCH_INFO, -1)), non_vault_xp(0),
+    : level(LevelId(GLOBAL_BRANCH_INFO, -1)), non_vault_xp(0),
       non_vault_count(0), vault_xp(0), vault_count(0)
 {
 }
 
-LevelXPInfo::LevelXPInfo(const level_id &lev)
+LevelXPInfo::LevelXPInfo(const LevelId &lev)
     : level(lev), non_vault_xp(0), non_vault_count(0), vault_xp(0),
       vault_count(0)
 {
@@ -230,10 +230,10 @@ LevelXPInfo LevelXPInfo::operator - (const LevelXPInfo &other) const
 
 LevelXPInfo& Player::get_level_xp_info()
 {
-    return get_level_xp_info(level_id::current());
+    return get_level_xp_info(LevelId::current());
 }
 
-LevelXPInfo& Player::get_level_xp_info(const level_id &lev)
+LevelXPInfo& Player::get_level_xp_info(const LevelId &lev)
 {
     ASSERT(lev.is_valid());
     ASSERT(lev.depth <= brdepth[lev.branch]);
@@ -256,8 +256,8 @@ vector<LevelXPInfo> Player::get_all_xp_info(bool must_have_kills) const
 
         for (int d = 1; d <= brdepth[it->id]; ++d)
         {
-            const auto lev = level_id(it->id, d);
-            map<level_id, LevelXPInfo>::iterator mi
+            const auto lev = LevelId(it->id, d);
+            map<LevelId, LevelXPInfo>::iterator mi
                 = you.level_xp_info.find(lev);
 
             if (mi == you.level_xp_info.end())

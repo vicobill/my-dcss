@@ -54,16 +54,16 @@ public:
     // Fetched/Calculated from the attacker, stored to save execution time
     int             ev_margin;
 
-    // TODO: Expand the implementation of attack_type/attack_flavour to be used
+    // TODO: Expand the implementation of EAttackType/EAttackFlavour to be used
     // by players as well as monsters. It could be a good middle ground for
     // brands and attack types (presently, players don't really have an attack
     // type)
-    attack_type     attk_type;
-    attack_flavour  attk_flavour;
+    EAttackType     attk_type;
+    EAttackFlavour  attk_flavour;
     int             attk_damage;
 
     const ItemDef  *weapon;
-    brand_type      damage_brand;
+    EBrandType      damage_brand;
     ESkillType      wpn_skill;
 
     // If a weapon is an unrandart, its unrandart entry.
@@ -91,11 +91,11 @@ public:
     virtual int post_roll_to_hit_modifiers(int mhit, bool random);
 
     // Exact copies of their melee_attack predecessors
-    string actor_name(const Actor *a, description_level_type desc,
+    string actor_name(const Actor *a, EDescriptionLevelType desc,
                       bool actor_visible);
-    string actor_pronoun(const Actor *a, pronoun_type ptyp, bool actor_visible);
-    string anon_name(description_level_type desc);
-    string anon_pronoun(pronoun_type ptyp);
+    string actor_pronoun(const Actor *a, EPronounType ptyp, bool actor_visible);
+    string anon_name(EDescriptionLevelType desc);
+    string anon_pronoun(EPronounType ptyp);
 
     // TODO: Definitely want to get rid of this, which we can't really do
     // until we refactor the whole pronoun / desc usage from these lowly
@@ -104,7 +104,7 @@ public:
 
 // Private Properties
     string aux_source;
-    kill_method_type kill_type;
+    EKillMethodType kill_type;
 
 // Private Methods
 protected:
@@ -132,7 +132,7 @@ protected:
     int lighting_effects();
     int test_hit(int to_hit, int ev, bool randomise_ev);
     int apply_defender_ac(int damage, int damage_max = 0,
-                          ac_type ac_rule = ac_type::normal) const;
+                          AcType ac_rule = AcType::normal) const;
     // Determine if we're blocking (partially or entirely)
     virtual bool attack_shield_blocked();
     virtual bool ignores_shield()
@@ -153,11 +153,11 @@ protected:
     bool distortion_affects_defender();
     void antimagic_affects_defender(int pow);
     void pain_affects_defender();
-    brand_type random_chaos_brand();
+    EBrandType random_chaos_brand();
     void drain_defender();
     void drain_defender_speed();
     void maybe_trigger_jinxbite();
-    void maybe_trigger_fugue_wail(const coord_def pos);
+    void maybe_trigger_fugue_wail(const Vector2Int pos);
     void maybe_trigger_autodazzler();
 
     bool paragon_defends_player();
@@ -174,12 +174,12 @@ protected:
 
     void stab_message();
 
-    void handle_noise(const coord_def & pos);
+    void handle_noise(const Vector2Int & pos);
 
-    string atk_name(description_level_type desc);
-    string def_name(description_level_type desc);
+    string atk_name(EDescriptionLevelType desc);
+    string def_name(EDescriptionLevelType desc);
 
-    attack_flavour random_chaos_attack_flavour();
+    EAttackFlavour random_chaos_attack_flavour();
     bool apply_poison_damage_brand();
 
     virtual int  player_apply_misc_modifiers(int damage);

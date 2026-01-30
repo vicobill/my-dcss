@@ -33,7 +33,7 @@ static EDungeonFeatureType _pick_pseudorandom_wall(uint64_t val)
 }
 
 ProceduralSample
-ColumnLayout::operator()(const coord_def &p, const uint32_t offset) const
+ColumnLayout::operator()(const Vector2Int &p, const uint32_t offset) const
 {
     int x = abs(p.x) % (_col_width + _col_space);
     int y = abs(p.y) % (_row_width + _row_space);
@@ -47,7 +47,7 @@ ColumnLayout::operator()(const coord_def &p, const uint32_t offset) const
 }
 
 ProceduralSample
-DiamondLayout::operator()(const coord_def &p, const uint32_t offset) const
+DiamondLayout::operator()(const Vector2Int &p, const uint32_t offset) const
 {
     uint8_t halfCell = w + s;
     uint8_t cellSize = halfCell * 2;
@@ -67,7 +67,7 @@ static uint32_t _get_changepoint(const worley::noise_datum &n, const double scal
 }
 
 ProceduralSample
-WorleyLayout::operator()(const coord_def &p, const uint32_t offset) const
+WorleyLayout::operator()(const Vector2Int &p, const uint32_t offset) const
 {
     const double offset_scale = 5000.0;
     double x = p.x / scale;
@@ -82,7 +82,7 @@ WorleyLayout::operator()(const coord_def &p, const uint32_t offset) const
     const uint8_t choice = parity
         ? id % size
         : min(id % size, (id / size) % size);
-    const coord_def pd = p + id;
+    const Vector2Int pd = p + id;
     ProceduralSample sample = (*layouts[(choice + seed) % size])(pd, offset);
 
     return ProceduralSample(p, sample.feat(),
@@ -90,7 +90,7 @@ WorleyLayout::operator()(const coord_def &p, const uint32_t offset) const
 }
 
 ProceduralSample
-ChaosLayout::operator()(const coord_def &p, const uint32_t offset) const
+ChaosLayout::operator()(const Vector2Int &p, const uint32_t offset) const
 {
     uint64_t base = hash3(p.x, p.y, seed);
     uint32_t density = baseDensity + seed % 50 + (seed >> 16) % 60;
@@ -100,7 +100,7 @@ ChaosLayout::operator()(const coord_def &p, const uint32_t offset) const
 }
 
 ProceduralSample
-RoilingChaosLayout::operator()(const coord_def &p, const uint32_t offset) const
+RoilingChaosLayout::operator()(const Vector2Int &p, const uint32_t offset) const
 {
     const double scale = (density - 350) + 4800;
     double x = p.x;
@@ -113,7 +113,7 @@ RoilingChaosLayout::operator()(const coord_def &p, const uint32_t offset) const
 }
 
 ProceduralSample
-WastesLayout::operator()(const coord_def &p, const uint32_t offset) const
+WastesLayout::operator()(const Vector2Int &p, const uint32_t offset) const
 {
     double x = p.x;
     double y = p.y;
@@ -127,7 +127,7 @@ WastesLayout::operator()(const coord_def &p, const uint32_t offset) const
 }
 
 ProceduralSample
-RiverLayout::operator()(const coord_def &p, const uint32_t offset) const
+RiverLayout::operator()(const Vector2Int &p, const uint32_t offset) const
 {
     const double scale = 10000;
     const double scalar = 90.0;
@@ -153,7 +153,7 @@ RiverLayout::operator()(const coord_def &p, const uint32_t offset) const
 }
 
 ProceduralSample
-NewAbyssLayout::operator()(const coord_def &p, const uint32_t offset) const
+NewAbyssLayout::operator()(const Vector2Int &p, const uint32_t offset) const
 {
     const double scale = 1.0 / 3.2;
     uint64_t base = hash3(p.x, p.y, seed);
@@ -238,7 +238,7 @@ EDungeonFeatureType sanitize_feature(EDungeonFeatureType feature, bool strict)
     }
 }
 
-LevelLayout::LevelLayout(level_id id, uint32_t _seed, const ProceduralLayout &_layout) : seed(_seed), layout(_layout)
+LevelLayout::LevelLayout(LevelId id, uint32_t _seed, const ProceduralLayout &_layout) : seed(_seed), layout(_layout)
 {
     if (!is_existing_level(id))
     {
@@ -261,7 +261,7 @@ LevelLayout::LevelLayout(level_id id, uint32_t _seed, const ProceduralLayout &_l
         uint32_t solid_count = 0;
         for (adjacent_iterator ai(*ri); ai; ++ai)
             solid_count += cell_is_solid(*ai);
-        coord_def p = *ri;
+        Vector2Int p = *ri;
         uint64_t base = hash3(p.x, p.y, seed);
         int div = base % 2 ? 12 : 11;
         switch (solid_count)
@@ -285,9 +285,9 @@ LevelLayout::LevelLayout(level_id id, uint32_t _seed, const ProceduralLayout &_l
 }
 
 ProceduralSample
-LevelLayout::operator()(const coord_def &p, const uint32_t offset) const
+LevelLayout::operator()(const Vector2Int &p, const uint32_t offset) const
 {
-    coord_def cp = clip(p);
+    Vector2Int cp = clip(p);
     EDungeonFeatureType feat = grid(cp);
     if (feat == DNGN_UNSEEN)
         return layout(p, offset);
@@ -295,13 +295,13 @@ LevelLayout::operator()(const coord_def &p, const uint32_t offset) const
 }
 
 ProceduralSample
-NoiseLayout::operator()(const coord_def &p, const uint32_t offset) const
+NoiseLayout::operator()(const Vector2Int &p, const uint32_t offset) const
 {
     return ProceduralSample(p, DNGN_FLOOR, offset + 4096);
 }
 
 ProceduralSample
-ForestLayout::operator()(const coord_def &p, const uint32_t offset) const
+ForestLayout::operator()(const Vector2Int &p, const uint32_t offset) const
 {
     EDungeonFeatureType feat = DNGN_FLOOR;
 
@@ -345,7 +345,7 @@ ForestLayout::operator()(const coord_def &p, const uint32_t offset) const
 
 // An expansive underworld containing seas, rivers, lakes, forests, cities, mountains, and perhaps more...
 ProceduralSample
-ClampLayout::operator()(const coord_def &p, const uint32_t offset) const
+ClampLayout::operator()(const Vector2Int &p, const uint32_t offset) const
 {
     uint32_t cycle = offset / clamp;
     uint32_t order = hash3(p.x, p.y, 0xDEADBEEF + cycle);
@@ -359,7 +359,7 @@ ClampLayout::operator()(const coord_def &p, const uint32_t offset) const
 }
 
 ProceduralSample
-UnderworldLayout::operator()(const coord_def &p, const uint32_t offset) const
+UnderworldLayout::operator()(const Vector2Int &p, const uint32_t offset) const
 {
     // Define various environmental functions based on noise. These factors
     // combine to determine what terrain gets drawn at a given coordinate.
@@ -560,7 +560,7 @@ double NoiseLayout::_optimum_range_mid(const double val, const double rstart, co
     return 1.0 - (val - rmax2)/(rend - rmax2);
 }
 
-double ProceduralFunction::operator()(const coord_def &p, const uint32_t offset) const
+double ProceduralFunction::operator()(const Vector2Int &p, const uint32_t offset) const
 {
     return ProceduralFunction::operator()(p.x,p.y,offset);
 }
@@ -570,7 +570,7 @@ double ProceduralFunction::operator()(double, double, double) const
     return 0;
 }
 
-double SimplexFunction::operator()(const coord_def &p, const uint32_t offset) const
+double SimplexFunction::operator()(const Vector2Int &p, const uint32_t offset) const
 {
     return SimplexFunction::operator()(p.x,p.y,offset);
 }
@@ -584,7 +584,7 @@ double SimplexFunction::operator()(double x, double y, double z) const
     return perlin::fBM(hx, hy, hz, octaves) / 2.0 + 0.5;
 }
 
-double WorleyFunction::operator()(const coord_def &p, const uint32_t offset) const
+double WorleyFunction::operator()(const Vector2Int &p, const uint32_t offset) const
 {
     return WorleyFunction::operator()(p.x,p.y,offset);
 }

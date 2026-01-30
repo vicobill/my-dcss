@@ -42,7 +42,7 @@ void MonsterRegion::update()
 
     get_monster_info(m_mon_info);
     sort(m_mon_info.begin(), m_mon_info.end(),
-              monster_info::less_than_wrapper);
+              MonsterInfo::less_than_wrapper);
 
     uint32_t num_mons = min(max_mons, m_mon_info.size());
     for (size_t i = 0; i < num_mons; ++i)
@@ -63,18 +63,18 @@ int MonsterRegion::handle_mouse(wm_mouse_event &event)
         return 0;
     }
 
-    const coord_def cursor(cx, cy);
+    const Vector2Int cursor(cx, cy);
     place_cursor(cursor);
 
     if (mouse_control::current_mode() != MOUSE_MODE_COMMAND)
         return 0;
 
     uint32_t item_idx = cursor_index();
-    const monster_info* mon = get_monster(item_idx);
+    const MonsterInfo* mon = get_monster(item_idx);
     if (!mon)
         return 0;
 
-    const coord_def &gc = mon->pos;
+    const Vector2Int &gc = mon->pos;
     tiles.place_cursor(CURSOR_MOUSE, gc);
 
     if (event.event != wm_mouse_event::PRESS)
@@ -102,7 +102,7 @@ bool MonsterRegion::update_tip_text(string &tip)
         return false;
 
     uint32_t item_idx = cursor_index();
-    const monster_info* mon = get_monster(item_idx);
+    const MonsterInfo* mon = get_monster(item_idx);
     if (!mon)
         return false;
 
@@ -126,11 +126,11 @@ bool MonsterRegion::update_alt_text(string &alt)
         return false;
     }
 
-    const monster_info* mon = get_monster(item_idx);
+    const MonsterInfo* mon = get_monster(item_idx);
     if (!mon)
         return false;
 
-    const coord_def &gc = mon->pos;
+    const Vector2Int &gc = mon->pos;
 
     describe_info inf;
     if (!you.see_cell(gc))
@@ -142,7 +142,7 @@ bool MonsterRegion::update_alt_text(string &alt)
     return true;
 }
 
-const monster_info* MonsterRegion::get_monster(uint32_t idx) const
+const MonsterInfo* MonsterRegion::get_monster(uint32_t idx) const
 {
     if (idx >= m_items.size())
         return nullptr;
@@ -167,10 +167,10 @@ void MonsterRegion::pack_buffers()
             bool cursor = (i < m_items.size()) ?
                 (m_items[i].flag & TILEI_FLAG_CURSOR) : false;
 
-            const monster_info* mon = get_monster(i++);
+            const MonsterInfo* mon = get_monster(i++);
             if (mon)
             {
-                const coord_def gc = mon->pos;
+                const Vector2Int gc = mon->pos;
 
                 if (crawl_view.in_los_bounds_g(gc))
                 {
@@ -213,7 +213,7 @@ void MonsterRegion::draw_tag()
     if (idx == -1)
         return;
 
-    const monster_info* mon = get_monster(idx);
+    const MonsterInfo* mon = get_monster(idx);
     if (!mon)
         return;
 

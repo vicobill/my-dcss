@@ -89,8 +89,8 @@ TilesFramework::TilesFramework() :
       _send_lock(false),
       m_last_ui_state(UI_INIT),
       m_view_loaded(false),
-      m_current_view(coord_def(GXM, GYM)),
-      m_next_view(coord_def(GXM, GYM)),
+      m_current_view(Vector2Int(GXM, GYM)),
+      m_next_view(Vector2Int(GXM, GYM)),
       m_next_view_tl(0, 0),
       m_next_view_br(-1, -1),
       m_need_full_map(true),
@@ -364,7 +364,7 @@ wint_t TilesFramework::_receive_control_message()
     }
 }
 
-static int _handle_cell_target(const coord_def &gc)
+static int _handle_cell_target(const Vector2Int &gc)
 {
     // describe
     if (mouse_control::current_mode() == MOUSE_MODE_TARGET
@@ -377,7 +377,7 @@ static int _handle_cell_target(const coord_def &gc)
     return 0;
 }
 
-static int _handle_cell_click(const coord_def &gc, int button, bool force)
+static int _handle_cell_click(const Vector2Int &gc, int button, bool force)
 {
     // describe
     if ((mouse_control::current_mode() == MOUSE_MODE_COMMAND
@@ -541,7 +541,7 @@ wint_t TilesFramework::_handle_control_message(sockaddr_un addr, string data)
         button.check(JSON_NUMBER);
         // XX force is currently unused
         JsonWrapper force = json_find_member(obj.node, "force");
-        coord_def gc = coord_def((int) x->number_, (int) y->number_) + m_origin;
+        Vector2Int gc = Vector2Int((int) x->number_, (int) y->number_) + m_origin;
 
         c = _handle_cell_click(gc, button->number_,
                         force.node && force->tag == JSON_BOOL && force->bool_);
@@ -552,7 +552,7 @@ wint_t TilesFramework::_handle_control_message(sockaddr_un addr, string data)
         JsonWrapper y = json_find_member(obj.node, "y");
         x.check(JSON_NUMBER);
         y.check(JSON_NUMBER);
-        coord_def gc = coord_def((int) x->number_, (int) y->number_) + m_origin;
+        Vector2Int gc = Vector2Int((int) x->number_, (int) y->number_) + m_origin;
         _handle_cell_target(gc);
         c = CK_REDRAW;
     }
@@ -592,7 +592,7 @@ wint_t TilesFramework::_handle_control_message(sockaddr_un addr, string data)
         int inv_slot = (int) slot->number_;
         if (inv_slot >=0 && inv_slot < ENDOFPACK)
         {
-            quiver::action_cycler tmp;
+            quiver::ActionCycler tmp;
             tmp.set_from_slot(inv_slot);
             if (!tmp.is_empty())
             {
@@ -1099,7 +1099,7 @@ static bool _update_statuses(player_info& c)
 player_info::player_info()
 {
     _state_ever_synced = false;
-    position = coord_def(-1, -1);
+    position = Vector2Int(-1, -1);
 }
 
 /**
@@ -1244,7 +1244,7 @@ void TilesFramework::_send_player(bool force_full)
 
     if (m_origin.equals(-1, -1))
         m_origin = you.position;
-    coord_def pos = you.position - m_origin;
+    Vector2Int pos = you.position - m_origin;
     if (force_full || c.position != pos)
     {
         json_open_object("pos");
@@ -1597,10 +1597,10 @@ void TilesFramework::write_tileidx(tileidx_t t)
         tiles.write_message("[%d,%d]", lo, hi);
 }
 
-void TilesFramework::_send_cell(const coord_def &gc,
+void TilesFramework::_send_cell(const Vector2Int &gc,
                                 const screen_cell_t &current_sc, const screen_cell_t &next_sc,
                                 const map_cell &current_mc, const map_cell &next_mc,
-                                map<uint32_t, coord_def>& new_monster_locs,
+                                map<uint32_t, Vector2Int>& new_monster_locs,
                                 bool force_full)
 {
     if (current_mc.feat() != next_mc.feat())
@@ -1784,7 +1784,7 @@ void TilesFramework::_send_cell(const coord_def &gc,
                 send_doll(last_player_doll, in_water, false);
                 if (player_uses_monster_tile())
                 {
-                    monster_info minfo(MONS_PLAYER, MONS_PLAYER);
+                    MonsterInfo minfo(MONS_PLAYER, MONS_PLAYER);
                     minfo.props[MONSTER_TILE_KEY] =
                         int(last_player_doll.parts[TILEP_PART_BASE]);
                     ItemDef *item;
@@ -1874,7 +1874,7 @@ void TilesFramework::_mcache_ref(bool inc)
     for (int y = 0; y < GYM; y++)
         for (int x = 0; x < GXM; x++)
         {
-            coord_def gc(x, y);
+            Vector2Int gc(x, y);
 
             int fg_idx = m_current_view(gc).tile.fg & TILE_FLAG_MASK;
             if (fg_idx >= TILEP_MCACHE_START)
@@ -1899,7 +1899,7 @@ void TilesFramework::_send_map(bool spectator_only)
 
     unwind_bool no_rentry(_send_lock, true);
 
-    map<uint32_t, coord_def> new_monster_locs;
+    map<uint32_t, Vector2Int> new_monster_locs;
 
     bool force_full = spectator_only || m_need_full_map;
     m_need_full_map = false;
@@ -1940,7 +1940,7 @@ void TilesFramework::_send_map(bool spectator_only)
     default_cell.colour = 7;
     map_cell default_map_cell;
 
-    coord_def last_gc(0, 0);
+    Vector2Int last_gc(0, 0);
     bool send_gc = true;
 
     int flash_colour = you.flash_colour;
@@ -1951,7 +1951,7 @@ void TilesFramework::_send_map(bool spectator_only)
     for (int y = 0; y < GYM; y++)
         for (int x = 0; x < GXM; x++)
         {
-            coord_def gc(x, y);
+            Vector2Int gc(x, y);
 
             if (!is_dirty(gc) && !force_full)
                 continue;
@@ -2025,8 +2025,8 @@ void TilesFramework::_send_map(bool spectator_only)
     m_monster_locs = new_monster_locs;
 }
 
-void TilesFramework::_send_monster(const coord_def &gc, const monster_info* m,
-                                   map<uint32_t, coord_def>& new_monster_locs,
+void TilesFramework::_send_monster(const Vector2Int &gc, const MonsterInfo* m,
+                                   map<uint32_t, Vector2Int>& new_monster_locs,
                                    bool force_full)
 {
     json_open_object("mon");
@@ -2037,7 +2037,7 @@ void TilesFramework::_send_monster(const coord_def &gc, const monster_info* m,
         new_monster_locs[m->client_id] = gc;
     }
 
-    const monster_info* last = nullptr;
+    const MonsterInfo* last = nullptr;
     auto it = m_monster_locs.find(m->client_id);
     if (m->client_id == 0 || it == m_monster_locs.end())
     {
@@ -2092,7 +2092,7 @@ void TilesFramework::_send_monster(const coord_def &gc, const monster_info* m,
 }
 
 void TilesFramework::load_dungeon(const crawl_view_buffer &vbuf,
-                                  const coord_def &gc)
+                                  const Vector2Int &gc)
 {
     if (vbuf.size().equals(0, 0))
         return;
@@ -2109,8 +2109,8 @@ void TilesFramework::load_dungeon(const crawl_view_buffer &vbuf,
             if (x < 0 || x >= GXM || y < 0 || y >= GYM)
                 continue;
 
-            if (!crawl_view.in_viewport_g(coord_def(x, y)))
-                mark_for_redraw(coord_def(x, y));
+            if (!crawl_view.in_viewport_g(Vector2Int(x, y)))
+                mark_for_redraw(Vector2Int(x, y));
         }
 
     // re-cache the map knowledge for the whole map, not just the updated portion
@@ -2118,20 +2118,20 @@ void TilesFramework::load_dungeon(const crawl_view_buffer &vbuf,
     for (int y = 0; y < GYM; y++)
         for (int x = 0; x < GXM; x++)
         {
-            const coord_def cache_gc(x, y);
+            const Vector2Int cache_gc(x, y);
             screen_cell_t *cell = &m_next_view(cache_gc);
             cell->tile.map_knowledge = map_bounds(cache_gc) ? env.map_knowledge(cache_gc) : map_cell();
         }
 
-    m_next_view_tl = view2grid(coord_def(1, 1));
+    m_next_view_tl = view2grid(Vector2Int(1, 1));
     m_next_view_br = view2grid(crawl_view.viewsz);
 
     // Copy vbuf into m_next_view
     for (int y = 0; y < vbuf.size().y; y++)
         for (int x = 0; x < vbuf.size().x; x++)
         {
-            coord_def pos(x+1, y+1);
-            coord_def grid = view2grid(pos);
+            Vector2Int pos(x+1, y+1);
+            Vector2Int grid = view2grid(pos);
 
             if (grid.x < 0 || grid.x >= GXM || grid.y < 0 || grid.y >= GYM)
                 continue;
@@ -2148,12 +2148,12 @@ void TilesFramework::load_dungeon(const crawl_view_buffer &vbuf,
     m_next_gc = gc;
 }
 
-void TilesFramework::load_dungeon(const coord_def &cen)
+void TilesFramework::load_dungeon(const Vector2Int &cen)
 {
-    unwind_var<coord_def> viewp(crawl_view.viewp, cen - crawl_view.viewhalfsz);
-    unwind_var<coord_def> vgrdc(crawl_view.vgrdc, cen);
-    unwind_var<coord_def> vlos1(crawl_view.vlos1);
-    unwind_var<coord_def> vlos2(crawl_view.vlos2);
+    unwind_var<Vector2Int> viewp(crawl_view.viewp, cen - crawl_view.viewhalfsz);
+    unwind_var<Vector2Int> vgrdc(crawl_view.vgrdc, cen);
+    unwind_var<Vector2Int> vlos1(crawl_view.vlos1);
+    unwind_var<Vector2Int> vlos2(crawl_view.vlos2);
 
     m_next_gc = cen;
 
@@ -2322,7 +2322,7 @@ void TilesFramework::redraw()
     m_last_tick_redraw = get_milliseconds();
 }
 
-void TilesFramework::update_minimap(const coord_def& gc)
+void TilesFramework::update_minimap(const Vector2Int& gc)
 {
     if (gc.x < 0 || gc.x >= GXM || gc.y < 0 || gc.y >= GYM)
         return;
@@ -2332,9 +2332,9 @@ void TilesFramework::update_minimap(const coord_def& gc)
 
 void TilesFramework::clear_minimap()
 {
-    m_origin = coord_def(-1, -1);
+    m_origin = Vector2Int(-1, -1);
     // Changing the origin invalidates coordinates on the client side
-    m_current_gc = coord_def(-1, -1);
+    m_current_gc = Vector2Int(-1, -1);
     m_need_full_map = true;
 }
 
@@ -2346,10 +2346,10 @@ void TilesFramework::update_tabs()
 {
 }
 
-void TilesFramework::place_cursor(cursor_type type, const coord_def &gc)
+void TilesFramework::place_cursor(cursor_type type, const Vector2Int &gc)
 {
     // This is mainly copied from DungeonRegion::place_cursor.
-    coord_def result = gc;
+    Vector2Int result = gc;
 
     // If we're only looking for a direction, put the mouse
     // cursor next to the player to let them know that their
@@ -2357,27 +2357,27 @@ void TilesFramework::place_cursor(cursor_type type, const coord_def &gc)
     if (mouse_control::current_mode() == MOUSE_MODE_TARGET_DIR
         && type == CURSOR_MOUSE && gc != INVALID_COORD)
     {
-        coord_def delta = gc - you.pos();
+        Vector2Int delta = gc - you.pos();
 
         int ax = abs(delta.x);
         int ay = abs(delta.y);
 
         result = you.pos();
         if (1000 * ay < 414 * ax)
-            result += (delta.x > 0) ? coord_def(1, 0) : coord_def(-1, 0);
+            result += (delta.x > 0) ? Vector2Int(1, 0) : Vector2Int(-1, 0);
         else if (1000 * ax < 414 * ay)
-            result += (delta.y > 0) ? coord_def(0, 1) : coord_def(0, -1);
+            result += (delta.y > 0) ? Vector2Int(0, 1) : Vector2Int(0, -1);
         else if (delta.x > 0)
-            result += (delta.y > 0) ? coord_def(1, 1) : coord_def(1, -1);
+            result += (delta.y > 0) ? Vector2Int(1, 1) : Vector2Int(1, -1);
         else if (delta.x < 0)
-            result += (delta.y > 0) ? coord_def(-1, 1) : coord_def(-1, -1);
+            result += (delta.y > 0) ? Vector2Int(-1, 1) : Vector2Int(-1, -1);
     }
 
     if (m_cursor[type] != result)
     {
         m_cursor[type] = result;
         if (type == CURSOR_MOUSE)
-            m_last_clicked_grid = coord_def();
+            m_last_clicked_grid = Vector2Int();
 
         // if map is going to be updated, send the cursor after that
         if (type == CURSOR_MAP && m_need_full_map)
@@ -2392,15 +2392,15 @@ void TilesFramework::clear_text_tags(text_tag_type /*type*/)
 }
 
 void TilesFramework::add_text_tag(text_tag_type /*type*/, const string &/*tag*/,
-                                  const coord_def &/*gc*/)
+                                  const Vector2Int &/*gc*/)
 {
 }
 
-void TilesFramework::add_text_tag(text_tag_type /*type*/, const monster_info& /*mon*/)
+void TilesFramework::add_text_tag(text_tag_type /*type*/, const MonsterInfo& /*mon*/)
 {
 }
 
-const coord_def &TilesFramework::get_cursor() const
+const Vector2Int &TilesFramework::get_cursor() const
 {
     return m_cursor[CURSOR_MOUSE];
 }
@@ -2476,29 +2476,29 @@ void TilesFramework::clear_to_end_of_line()
         m_print_area->put_character(' ', m_print_fg, m_print_bg, x, m_print_y);
 }
 
-void TilesFramework::mark_for_redraw(const coord_def& gc)
+void TilesFramework::mark_for_redraw(const Vector2Int& gc)
 {
     mark_dirty(gc);
     m_cells_needing_redraw[gc.y * GXM + gc.x] = true;
 }
 
-void TilesFramework::mark_dirty(const coord_def& gc)
+void TilesFramework::mark_dirty(const Vector2Int& gc)
 {
     m_dirty_cells[gc.y * GXM + gc.x] = true;
 }
 
-void TilesFramework::mark_clean(const coord_def& gc)
+void TilesFramework::mark_clean(const Vector2Int& gc)
 {
     m_cells_needing_redraw[gc.y * GXM + gc.x] = false;
     m_dirty_cells[gc.y * GXM + gc.x] = false;
 }
 
-bool TilesFramework::is_dirty(const coord_def& gc)
+bool TilesFramework::is_dirty(const Vector2Int& gc)
 {
     return m_dirty_cells[gc.y * GXM + gc.x];
 }
 
-bool TilesFramework::cell_needs_redraw(const coord_def& gc)
+bool TilesFramework::cell_needs_redraw(const Vector2Int& gc)
 {
     return m_cells_needing_redraw[gc.y * GXM + gc.x];
 }

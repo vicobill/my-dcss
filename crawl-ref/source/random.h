@@ -19,7 +19,7 @@ namespace rng
     {
     public:
         generator(rng_type g);
-        generator(branch_type b);
+        generator(EBranchType b);
         ~generator();
     private:
         rng_type previous;
@@ -38,7 +38,7 @@ namespace rng
         rng_type previous_main;
     };
 
-    rng_type get_branch_generator(const branch_type b);
+    rng_type get_branch_generator(const EBranchType b);
     CrawlVector generators_to_vector();
     void load_generators(const CrawlVector &v);
     vector<uint64_t> get_states();
@@ -211,19 +211,19 @@ T random_choose_weighted(int cweight, T curr, int nweight, T next, Args... args)
                                      args...);
 }
 
-struct dice_def
+struct DiceDef
 {
     int num;
     int size;
 
-    constexpr dice_def() : num(0), size(0) {}
-    constexpr dice_def(int n, int s) : num(n), size(s) {}
+    constexpr DiceDef() : num(0), size(0) {}
+    constexpr DiceDef(int n, int s) : num(n), size(s) {}
     int roll() const;
 };
 
-constexpr dice_def CONVENIENT_NONZERO_DAMAGE{42, 1};
+constexpr DiceDef CONVENIENT_NONZERO_DAMAGE{42, 1};
 
-dice_def calc_dice(int num_dice, int max_damage, bool random = true);
+DiceDef calc_dice(int num_dice, int max_damage, bool random = true);
 
 template<typename T>
 class power_deducer
@@ -245,15 +245,15 @@ public:
     }
 };
 
-typedef power_deducer<dice_def> dam_deducer;
+typedef power_deducer<DiceDef> dam_deducer;
 
 template<int numdice, int adder, int mult_num, int mult_denom>
 class dicedef_calculator : public dam_deducer
 {
 public:
-    dice_def operator()(int pow, bool /*random*/) const override
+    DiceDef operator()(int pow, bool /*random*/) const override
     {
-        return dice_def(numdice, adder + pow * mult_num / mult_denom);
+        return DiceDef(numdice, adder + pow * mult_num / mult_denom);
     }
 };
 
@@ -261,7 +261,7 @@ template<int numdice, int adder, int mult_num, int mult_denom>
 class calcdice_calculator : public dam_deducer
 {
 public:
-    dice_def operator()(int pow, bool random) const override
+    DiceDef operator()(int pow, bool random) const override
     {
         return calc_dice(numdice, adder + pow * mult_num / mult_denom, random);
     }
@@ -293,12 +293,12 @@ void shuffle_array(T *arr, int n)
 }
 
 /**
- * A defer_rand object represents an infinite tree of random values, allowing
- * for a much more functional approach to randomness. defer_rand values which
+ * A DeferRand object represents an infinite tree of random values, allowing
+ * for a much more functional approach to randomness. DeferRand values which
  * have been used should not be copy-constructed. Querying the same path
  * multiple times will always give the same result.
  *
- * An important property of defer_rand is that, except for rounding,
+ * An important property of DeferRand is that, except for rounding,
  * `float(r.random2(X)) / X == float(r.random2(Y)) / Y` for all `X` and `Y`.
  * In other words:
  *
@@ -316,10 +316,10 @@ void shuffle_array(T *arr, int n)
  * tree has it's own float, so the same method+parameters on different
  * nodes will get different results.
  */
-class defer_rand
+class DeferRand
 {
     vector<uint32_t> bits;
-    map<int, defer_rand> children;
+    map<int, DeferRand> children;
 
     bool x_chance_in_y_contd(int x, int y, int index);
 public:
@@ -333,7 +333,7 @@ public:
     int random_range(int low, int high);
     int random2avg(int max, int rolls);
 
-    defer_rand& operator[] (int i);
+    DeferRand& operator[] (int i);
 };
 
 template<typename Iterator>

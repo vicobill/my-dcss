@@ -159,7 +159,7 @@ static const char *_god_blessing_description(EGodType god)
  * @param colour The colour to flash when the weapon is branded.
  * @returns True if the weapon was successfully branded, false otherwise.
 */
-bool bless_weapon(EGodType god, brand_type brand, colour_t colour)
+bool bless_weapon(EGodType god, EBrandType brand, colour_t colour)
 {
     ASSERT(can_do_capstone_ability(god));
 
@@ -702,7 +702,7 @@ recite_eligibility zin_check_recite_to_single_monster(const Monster *mon,
     if (mon->has_ench(ENCH_RECITE_TIMER))
         return RE_RECITE_TIMER;
 
-    const mon_holy_type holiness = mon->holiness();
+    const EMonHolyType holiness = mon->holiness();
     eligibility.init(0);
 
     // Anti-chaos prayer: Hits things vulnerable to silver, or with chaotic spells/gods.
@@ -781,9 +781,9 @@ bool zin_check_able_to_recite(bool quiet)
     return true;
 }
 
-vector<coord_def> find_recite_targets()
+vector<Vector2Int> find_recite_targets()
 {
-    vector<coord_def> result;
+    vector<Vector2Int> result;
     recite_counts eligibility;
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
     {
@@ -870,7 +870,7 @@ enum class zin_eff
     holy_word,
 };
 
-bool zin_recite_to_single_monster(const coord_def& where)
+bool zin_recite_to_single_monster(const Vector2Int& where)
 {
     // That's a pretty good sanity check, I guess.
     ASSERT(you_worship(GOD_ZIN));
@@ -1073,7 +1073,7 @@ bool zin_recite_to_single_monster(const coord_def& where)
 
     case zin_eff::confuse:
         if (!mon->clarity()
-            && mon->add_ench(mon_enchant(ENCH_CONFUSION, &you,
+            && mon->add_ench(MonEnchant(ENCH_CONFUSION, &you,
                              (degree + random2(spellpower)) * BASELINE_DELAY)))
         {
             if (prayertype == RECITE_HERETIC)
@@ -1085,7 +1085,7 @@ bool zin_recite_to_single_monster(const coord_def& where)
         break;
 
     case zin_eff::paralyse:
-        if (mon->add_ench(mon_enchant(ENCH_PARALYSIS, &you,
+        if (mon->add_ench(MonEnchant(ENCH_PARALYSIS, &you,
                           (degree + random2(spellpower)) * BASELINE_DELAY)))
         {
             simple_monster_message(*mon,
@@ -1108,7 +1108,7 @@ bool zin_recite_to_single_monster(const coord_def& where)
         break;
 
     case zin_eff::blind:
-        if (mon->add_ench(mon_enchant(ENCH_BLIND, &you, INFINITE_DURATION)))
+        if (mon->add_ench(MonEnchant(ENCH_BLIND, &you, INFINITE_DURATION)))
         {
             simple_monster_message(*mon, " is struck blind by the wrath of Zin!");
             affected = true;
@@ -1116,7 +1116,7 @@ bool zin_recite_to_single_monster(const coord_def& where)
         break;
 
     case zin_eff::silver_corona:
-        if (mon->add_ench(mon_enchant(ENCH_SILVER_CORONA, &you,
+        if (mon->add_ench(MonEnchant(ENCH_SILVER_CORONA, &you,
                           (degree + random2(spellpower)) * BASELINE_DELAY)))
         {
             simple_monster_message(*mon, " is limned with silver light.");
@@ -1126,7 +1126,7 @@ bool zin_recite_to_single_monster(const coord_def& where)
 
     case zin_eff::antimagic:
         ASSERT(prayertype == RECITE_HERETIC);
-        if (mon->add_ench(mon_enchant(ENCH_ANTIMAGIC, &you,
+        if (mon->add_ench(MonEnchant(ENCH_ANTIMAGIC, &you,
                           (degree + random2(spellpower)) * BASELINE_DELAY)))
         {
             simple_monster_message(*mon,
@@ -1137,7 +1137,7 @@ bool zin_recite_to_single_monster(const coord_def& where)
         break;
 
     case zin_eff::mute:
-        if (mon->add_ench(mon_enchant(ENCH_MUTE, &you, INFINITE_DURATION)))
+        if (mon->add_ench(MonEnchant(ENCH_MUTE, &you, INFINITE_DURATION)))
         {
             simple_monster_message(*mon, " is struck mute by the wrath of Zin!");
             affected = true;
@@ -1145,7 +1145,7 @@ bool zin_recite_to_single_monster(const coord_def& where)
         break;
 
     case zin_eff::mad:
-        if (mon->add_ench(mon_enchant(ENCH_MAD, &you, INFINITE_DURATION)))
+        if (mon->add_ench(MonEnchant(ENCH_MAD, &you, INFINITE_DURATION)))
         {
             simple_monster_message(*mon, " is driven mad by the wrath of Zin!");
             affected = true;
@@ -1153,7 +1153,7 @@ bool zin_recite_to_single_monster(const coord_def& where)
         break;
 
     case zin_eff::dumb:
-        if (mon->add_ench(mon_enchant(ENCH_DUMB, &you, INFINITE_DURATION)))
+        if (mon->add_ench(MonEnchant(ENCH_DUMB, &you, INFINITE_DURATION)))
         {
             simple_monster_message(*mon, " is left stupefied by the wrath of Zin!");
             affected = true;
@@ -1164,7 +1164,7 @@ bool zin_recite_to_single_monster(const coord_def& where)
         ASSERT(prayertype == RECITE_CHAOTIC);
         {
             Bolt beam;
-            dice_def dam_dice(0, 5 + spellpower/7);  // Dice added below if applicable.
+            DiceDef dam_dice(0, 5 + spellpower/7);  // Dice added below if applicable.
             dam_dice.num = degree;
 
             int damage = dam_dice.roll();
@@ -1208,7 +1208,7 @@ bool zin_recite_to_single_monster(const coord_def& where)
     // Recite time, to prevent monsters from being recited against
     // more than once in a given recite instance.
     if (affected)
-        mon->add_ench(mon_enchant(ENCH_RECITE_TIMER, &you, 40));
+        mon->add_ench(MonEnchant(ENCH_RECITE_TIMER, &you, 40));
 
     // Monsters that have been affected may shout.
     if (affected
@@ -1224,7 +1224,7 @@ bool zin_recite_to_single_monster(const coord_def& where)
 
 static void _zin_saltify(Monster* mon)
 {
-    const coord_def where = mon->pos();
+    const Vector2Int where = mon->pos();
     const EMonsterType pillar_type = mons_species(mons_base_type(*mon));
     const int hd = mon->get_hit_dice();
 
@@ -1245,7 +1245,7 @@ static void _zin_saltify(Monster* mon)
     {
         // Enemies with more HD leave longer-lasting pillars of salt.
         int time_left = (random2(8) + hd) * BASELINE_DELAY;
-        mon_enchant temp_en(ENCH_SLOWLY_DYING, pillar, time_left);
+        MonEnchant temp_en(ENCH_SLOWLY_DYING, pillar, time_left);
         pillar->add_ench(temp_en);
     }
 }
@@ -1277,7 +1277,7 @@ void zin_remove_divine_stamina()
     you.attribute[ATTR_DIVINE_STAMINA] = 0;
 }
 
-ESpret zin_imprison(const coord_def& target, bool fail)
+ESpret zin_imprison(const Vector2Int& target, bool fail)
 {
     Monster* mons = monster_at(target);
     if (mons == nullptr || !you.can_see(*mons))
@@ -1435,7 +1435,7 @@ string yred_cannot_light_torch_reason()
         return "";
 
     CrawlHashTable &levels = you.props[YRED_TORCH_USED_KEY].get_table();
-    if (levels.exists(level_id::current().describe()))
+    if (levels.exists(LevelId::current().describe()))
     {
         return "You have raised the torch once already on this floor."
                " Yredelemnul offers no second chances.";
@@ -1448,7 +1448,7 @@ bool yred_light_the_torch()
 {
     mprf("You lift the black torch aloft and begin your conquest of %s in "
          "Yredelemnul's name!",
-            level_id::current().describe(true, true).c_str());
+            LevelId::current().describe(true, true).c_str());
 
     // Determine number of torch charges based on piety stars.
     // Note: You are given 'hidden' internal torchlight charges even below the
@@ -1458,7 +1458,7 @@ bool yred_light_the_torch()
 
     // Mark the torch as having been used on this level
     you.props[YRED_TORCH_USED_KEY].get_table()
-        [level_id::current().describe()] = true;
+        [LevelId::current().describe()] = true;
 
     // No instant allies at 0*
     if (you.piety() < piety_breakpoint(0))
@@ -1594,7 +1594,7 @@ static bool _is_isolated_soul(Monster* mons)
 
 static void _set_blasphemy_radius(int radius)
 {
-    const coord_def p = you.props[YRED_BLASPHEMY_CENTER_KEY].get_coord();
+    const Vector2Int p = you.props[YRED_BLASPHEMY_CENTER_KEY].get_coord();
 
     for (distance_iterator di(p, false, false, YRED_BLASPEMY_MAX_RADIUS); di; ++di)
         env.pgrid(*di) &= ~FPROP_BLASPHEMY;
@@ -1642,7 +1642,7 @@ void yred_fathomless_shackles_effect(int delay)
         radius = 0;
 
     int total_drained = 0;
-    const coord_def p = you.props[YRED_BLASPHEMY_CENTER_KEY].get_coord();
+    const Vector2Int p = you.props[YRED_BLASPHEMY_CENTER_KEY].get_coord();
     int pow = delay > 0 ? div_rand_round((7 + you.skill_rdiv(SK_INVOCATIONS, 7, 5)) * 5, delay)
                         : 0;
     for (monster_near_iterator mi(p); mi; ++mi)
@@ -1655,7 +1655,7 @@ void yred_fathomless_shackles_effect(int delay)
 
         if (!mi->has_ench(ENCH_BOUND))
         {
-            mi->add_ench(mon_enchant(ENCH_BOUND, &you, INFINITE_DURATION));
+            mi->add_ench(MonEnchant(ENCH_BOUND, &you, INFINITE_DURATION));
             mi->props[YRED_SHACKLES_KEY] = true;
         }
 
@@ -1722,7 +1722,7 @@ void yred_make_bound_soul(Monster* mon, bool force_hostile)
     // remove any active avatars.
     for (int slot = MSLOT_WEAPON; slot <= MSLOT_ALT_WEAPON; slot++)
     {
-        ItemDef *wpn = mon->mslot_item(static_cast<mon_inv_type>(slot));
+        ItemDef *wpn = mon->mslot_item(static_cast<EMonInvType>(slot));
         if (wpn && get_weapon_brand(*wpn) == SPWPN_HOLY_WRATH)
         {
             set_item_ego_type(*wpn, OBJ_WEAPONS, SPWPN_DRAINING);
@@ -1753,8 +1753,8 @@ void yred_make_bound_soul(Monster* mon, bool force_hostile)
     // If the original monster type has melee abilities, make sure
     // its spectral thing has them as well.
     mon->flags |= orig.flags & MF_MELEE_MASK;
-    monster_spells spl = orig.spells;
-    for (const mon_spell_slot &slot : spl)
+    MonsterSpells spl = orig.spells;
+    for (const MonSpellSlot &slot : spl)
         if (!(get_spell_flags(slot.spell) & spflag::holy))
             mon->spells.push_back(slot);
     if (mon->spells.size())
@@ -1851,7 +1851,7 @@ bool fedhas_passthrough(const Monster* target)
                || target->attitude != ATT_HOSTILE);
 }
 
-bool fedhas_passthrough(const monster_info* target)
+bool fedhas_passthrough(const MonsterInfo* target)
 {
     return target
            && fedhas_passthrough_class(target->type)
@@ -1914,7 +1914,7 @@ int slouch_damage(Monster *victim)
                                    jerk_num, jerk_denom);
 }
 
-bool is_slouchable(coord_def where)
+bool is_slouchable(Vector2Int where)
 {
     Monster* mon = monster_at(where);
     if (mon == nullptr || mon->is_stationary() || mon->helpless()
@@ -1934,7 +1934,7 @@ static bool _act_slouchable(const Actor *act)
     return is_slouchable(act->pos());
 }
 
-static int _slouch_monsters(coord_def where)
+static int _slouch_monsters(Vector2Int where)
 {
     if (!is_slouchable(where))
         return 0;
@@ -2019,22 +2019,22 @@ void cheibriados_temporal_distortion()
     mpr("You warp the flow of time around you!");
 }
 
-static coord_def _find_displace_space(const Monster* mon, coord_def start_pos)
+static Vector2Int _find_displace_space(const Monster* mon, Vector2Int start_pos)
 {
-    coord_def pos = start_pos + coord_def(random_range(-30, 30), random_range(-30, 30));
+    Vector2Int pos = start_pos + Vector2Int(random_range(-30, 30), random_range(-30, 30));
 
     int attempts = 0;
     while ((!in_bounds(pos) || !monster_habitable_grid(mon, pos)
            || you.see_cell_no_trans(pos) || actor_at(pos)) && attempts < 100)
     {
-        pos = start_pos + coord_def(random_range(-30, 30), random_range(-30, 30));
+        pos = start_pos + Vector2Int(random_range(-30, 30), random_range(-30, 30));
         ++attempts;
     }
 
     if (attempts < 100)
         return pos;
     else
-        return coord_def();
+        return Vector2Int();
 }
 
 // Move a monster to somewhere in the wider vacinity, not in the player's LoS.
@@ -2044,7 +2044,7 @@ static void _cheibriados_displace_monster(Monster* mon)
     while (attempts < 10)
     {
         // Find a random near-ish spot the monster could be
-        coord_def pos = _find_displace_space(mon, mon->pos());
+        Vector2Int pos = _find_displace_space(mon, mon->pos());
 
         // If we've somehow failed to find a place to displace this to.
         if (pos.origin())
@@ -2642,7 +2642,7 @@ static int _count_orcish_reinforcements()
 static void _place_orcish_reinforcement()
 {
     // Find placement spot
-    coord_def pos;
+    Vector2Int pos;
     int tries_left = 5;
     for (distance_iterator di(you.pos(), true, true, 9); di && tries_left > 0; ++di)
     {
@@ -2826,7 +2826,7 @@ void dithmenos_change_shadow_appearance(Monster& shadow, int dur)
 
     // Change tile to show our shadow is in decoy mode
     shadow.props[MONSTER_TILE_KEY].get_int() = tileidx_player_shadow();
-    shadow.add_ench(mon_enchant(ENCH_CHANGED_APPEARANCE, &you, dur));
+    shadow.add_ench(MonEnchant(ENCH_CHANGED_APPEARANCE, &you, dur));
 #else
     UNUSED(shadow, dur);
 #endif
@@ -2858,7 +2858,7 @@ ESpret dithmenos_shadowslip(bool fail)
 
     you.stop_being_constricted(false, "slip");
 
-    const coord_def shadow_pos = shadow->pos();
+    const Vector2Int shadow_pos = shadow->pos();
 
     mpr("You swap places with your shadow and weave the vestiges of your form into it.");
 
@@ -2890,7 +2890,7 @@ ESpret dithmenos_shadowslip(bool fail)
             // updated to the new shadow.
             if (mi->has_ench(ENCH_MISDIRECTED))
             {
-                mon_enchant en = mi->get_ench(ENCH_MISDIRECTED);
+                MonEnchant en = mi->get_ench(ENCH_MISDIRECTED);
                 en.source = shadow->mid;
                 en.duration = dur;
                 mi->update_ench(en);
@@ -2900,7 +2900,7 @@ ESpret dithmenos_shadowslip(bool fail)
             else if (mi->foe == MHITYOU && mi->behaviour == BEH_SEEK)
             {
                 // Add enchantment and immediately update the monster's target
-                mi->add_ench(mon_enchant(ENCH_MISDIRECTED, shadow, dur));
+                mi->add_ench(MonEnchant(ENCH_MISDIRECTED, shadow, dur));
                 mi->foe = shadow->mindex();
                 mi->behaviour = BEH_SEEK;
 
@@ -2913,7 +2913,7 @@ ESpret dithmenos_shadowslip(bool fail)
 
     // Extend our shadow's life to last at least as long as the misdirection,
     // and give it some additional health.
-    mon_enchant timer = shadow->get_ench(ENCH_SUMMON_TIMER);
+    MonEnchant timer = shadow->get_ench(ENCH_SUMMON_TIMER);
     timer.duration = max(timer.duration, dur);
     shadow->update_ench(timer);
     shadow->max_hit_points += you.skill_rdiv(SK_INVOCATIONS, 5, 2);
@@ -3031,7 +3031,7 @@ static vector<Monster*> _get_marionette_targets()
 static int _dithmenos_marionette_spells_possible(Monster& target)
 {
     vector<ESpellType> mon_spells;
-    for (const mon_spell_slot slot : target.spells)
+    for (const MonSpellSlot slot : target.spells)
     {
         if (valid_marionette_spell(slot.spell))
             mon_spells.push_back(slot.spell);
@@ -3044,8 +3044,8 @@ static int _dithmenos_marionette_spells_possible(Monster& target)
 
     // Save target state, so we can restore after we test.
     const int old_foe = target.foe;
-    const coord_def old_target = target.target;
-    const mon_attitude_type old_attitude = target.attitude;
+    const Vector2Int old_target = target.target;
+    const EMonAttitudeType old_attitude = target.attitude;
     target.attitude = ATT_MARIONETTE;
 
     int valid_count = 0;
@@ -3092,7 +3092,7 @@ string dithmenos_cannot_marionette_reason()
 
         if (!mi->has_ench(ENCH_SHADOWLESS))
         {
-            for (const mon_spell_slot slot : mi->spells)
+            for (const MonSpellSlot slot : mi->spells)
             {
                 if (valid_marionette_spell(slot.spell))
                     return "";
@@ -3106,7 +3106,7 @@ string dithmenos_cannot_marionette_reason()
 ESpret dithmenos_marionette(Monster& target, bool fail)
 {
     vector<ESpellType> mon_spells;
-    for (const mon_spell_slot slot : target.spells)
+    for (const MonSpellSlot slot : target.spells)
     {
         if (valid_marionette_spell(slot.spell))
             mon_spells.push_back(slot.spell);
@@ -3129,7 +3129,7 @@ ESpret dithmenos_marionette(Monster& target, bool fail)
     int num_successful_casts = 0;
 
     const int old_foe = target.foe;
-    const coord_def old_target = target.target;
+    const Vector2Int old_target = target.target;
     const int old_energy = target.speed_increment;
     target.attitude = ATT_MARIONETTE;
     env.final_effect_monster_cache.push_back(target);
@@ -3409,7 +3409,7 @@ bool gozag_setup_call_merchant(bool quiet)
         }
         return false;
     }
-    if (!is_connected_branch(level_id::current().branch))
+    if (!is_connected_branch(LevelId::current().branch))
     {
         if (!quiet)
             mpr("No merchants are willing to come to this location.");
@@ -3680,7 +3680,7 @@ bool gozag_call_merchant()
     return true;
 }
 
-branch_type gozag_fixup_branch(branch_type branch)
+EBranchType gozag_fixup_branch(EBranchType branch)
 {
     if (is_hell_subbranch(branch))
         return BRANCH_VESTIBULE;
@@ -3688,7 +3688,7 @@ branch_type gozag_fixup_branch(branch_type branch)
     return branch;
 }
 
-static const map<branch_type, int> branch_bribability_factor =
+static const map<EBranchType, int> branch_bribability_factor =
 {
     { BRANCH_DUNGEON,     2 },
     { BRANCH_ORC,         2 },
@@ -3735,12 +3735,12 @@ int gozag_type_bribable(EMonsterType type)
     return chance;
 }
 
-bool gozag_branch_bribable(branch_type branch)
+bool gozag_branch_bribable(EBranchType branch)
 {
     return map_find(branch_bribability_factor, gozag_fixup_branch(branch));
 }
 
-void gozag_deduct_bribe(branch_type br, int amount)
+void gozag_deduct_bribe(EBranchType br, int amount)
 {
     if (branch_bribe[br] <= 0)
         return;
@@ -3763,8 +3763,8 @@ bool gozag_check_bribe_branch(bool quiet)
             mprf("You need at least %d gold to offer a bribe.", bribe_amount);
         return false;
     }
-    branch_type branch = you.where_are_you;
-    branch_type branch2 = NUM_BRANCHES;
+    EBranchType branch = you.where_are_you;
+    EBranchType branch2 = NUM_BRANCHES;
     if (feat_is_branch_entrance(env.grid(you.pos())))
     {
         for (branch_iterator it; it; ++it)
@@ -3802,14 +3802,14 @@ bool gozag_bribe_branch()
     const int bribe_amount = GOZAG_BRIBE_AMOUNT;
     ASSERT(you.gold >= bribe_amount);
     bool prompted = false;
-    branch_type branch = gozag_fixup_branch(you.where_are_you);
+    EBranchType branch = gozag_fixup_branch(you.where_are_you);
     if (feat_is_branch_entrance(env.grid(you.pos())))
     {
         for (branch_iterator it; it; ++it)
             if (it->entry_stairs == env.grid(you.pos())
                 && gozag_branch_bribable(it->id))
             {
-                branch_type stair_branch = gozag_fixup_branch(it->id);
+                EBranchType stair_branch = gozag_fixup_branch(it->id);
                 string prompt =
                     make_stringf("Do you want to bribe the denizens of %s?",
                                  stair_branch == BRANCH_VESTIBULE ? "the Hells"
@@ -3864,7 +3864,7 @@ static int _upheaval_radius(int pow)
     return pow / 100 + 1;
 }
 
-static bool _qazlal_affected(coord_def pos)
+static bool _qazlal_affected(Vector2Int pos)
 {
     const Actor *act = actor_at(pos);
 
@@ -3890,7 +3890,7 @@ static int _qazlal_upheaval_power()
     return you.skill(SK_INVOCATIONS, 6);
 }
 
-dice_def qazlal_upheaval_damage(bool allow_random)
+DiceDef qazlal_upheaval_damage(bool allow_random)
 {
     const int pow = _qazlal_upheaval_power();
     if (allow_random)
@@ -3899,7 +3899,7 @@ dice_def qazlal_upheaval_damage(bool allow_random)
         return calc_dice(3, 27 + 2 * pow / 5, false);
 }
 
-ESpret qazlal_upheaval(coord_def target, bool quiet, bool fail, dist *player_target)
+ESpret qazlal_upheaval(Vector2Int target, bool quiet, bool fail, dist *player_target)
 {
     const int pow = _qazlal_upheaval_power();
     const int max_radius = _upheaval_radius(pow);
@@ -3945,9 +3945,9 @@ ESpret qazlal_upheaval(coord_def target, bool quiet, bool fail, dist *player_tar
         tempbeam.flavour   = BEAM_QAZLAL;
         tempbeam.ex_size   = max_radius;
         tempbeam.hit       = AUTOMATIC_HIT;
-        tempbeam.damage    = dice_def(AUTOMATIC_HIT, 1);
+        tempbeam.damage    = DiceDef(AUTOMATIC_HIT, 1);
         tempbeam.thrower   = KILL_YOU;
-        player_beam_tracer tracer;
+        PlayerBeamTracer tracer;
         tempbeam.explode(tracer, false);
         if (cancel_beam_prompt(tempbeam, tracer))
             return ESpret::abort;
@@ -3993,7 +3993,7 @@ ESpret qazlal_upheaval(coord_def target, bool quiet, bool fail, dist *player_tar
             break;
     }
 
-    vector<coord_def> affected;
+    vector<Vector2Int> affected;
     if (_qazlal_affected(beam.target))
         affected.push_back(beam.target);
     for (radius_iterator ri(beam.target, max_radius, C_SQUARE, LOS_SOLID, true);
@@ -4020,7 +4020,7 @@ ESpret qazlal_upheaval(coord_def target, bool quiet, bool fail, dist *player_tar
     // at all -- do the delay per upheaval draw. This will also fully suppress
     // the redraw per tile.
     beam.draw_delay = quiet ? 0 : 25;
-    for (coord_def pos : affected)
+    for (Vector2Int pos : affected)
         beam.draw(pos, false);
 
     // When `quiet`, refresh the view after each complete draw pass. Add a bit
@@ -4039,7 +4039,7 @@ ESpret qazlal_upheaval(coord_def target, bool quiet, bool fail, dist *player_tar
 
     beam.animate = false; // already drawn
 
-    for (coord_def pos : affected)
+    for (Vector2Int pos : affected)
     {
         beam.source = pos;
         beam.target = pos;
@@ -4072,7 +4072,7 @@ ESpret qazlal_upheaval(coord_def target, bool quiet, bool fail, dist *player_tar
     return ESpret::success;
 }
 
-static const map<cloud_type, EMonsterType> elemental_clouds = {
+static const map<ECloudType, EMonsterType> elemental_clouds = {
     { CLOUD_FIRE,           MONS_FIRE_ELEMENTAL },
     { CLOUD_FOREST_FIRE,    MONS_FIRE_ELEMENTAL },
     { CLOUD_COLD,           MONS_WATER_ELEMENTAL },
@@ -4086,9 +4086,9 @@ static const map<cloud_type, EMonsterType> elemental_clouds = {
     { CLOUD_STORM,          MONS_AIR_ELEMENTAL },
 };
 
-vector<coord_def> find_elemental_targets()
+vector<Vector2Int> find_elemental_targets()
 {
-    vector<coord_def> targets;
+    vector<Vector2Int> targets;
     for (radius_iterator ri(you.pos(), LOS_RADIUS, C_SQUARE, true); ri; ++ri)
     {
         const cloud_struct* cloud = cloud_at(*ri);
@@ -4105,7 +4105,7 @@ vector<coord_def> find_elemental_targets()
 
 ESpret qazlal_elemental_force(bool fail)
 {
-    vector<coord_def> targets = find_elemental_targets();
+    vector<Vector2Int> targets = find_elemental_targets();
     if (targets.empty())
     {
         mpr("You can't see any clouds you can empower.");
@@ -4125,7 +4125,7 @@ ESpret qazlal_elemental_force(bool fail)
     int placed = 0;
     for (uint32_t i = 0; placed < count && i < targets.size(); i++)
     {
-        coord_def pos = targets[i];
+        Vector2Int pos = targets[i];
         ASSERT(cloud_at(pos));
         const cloud_struct &cl = *cloud_at(pos);
         mg.behaviour = BEH_FRIENDLY;
@@ -4154,7 +4154,7 @@ ESpret qazlal_elemental_force(bool fail)
 ESpret qazlal_disaster_area(bool fail)
 {
     bool friendlies = false;
-    vector<coord_def> targets;
+    vector<Vector2Int> targets;
     vector<int> weights;
     const int pow = you.skill(SK_INVOCATIONS, 6);
     const int upheaval_radius = _upheaval_radius(pow);
@@ -5316,31 +5316,31 @@ void ru_do_retribution(Monster* mons, int damage)
     {
         mprf(MSGCH_GOD, "You focus your inner power and drain %s's magic in "
                 "retribution!", mons->name(DESC_THE).c_str());
-        mons->add_ench(mon_enchant(ENCH_ANTIMAGIC, act, power+random2(320)));
+        mons->add_ench(MonEnchant(ENCH_ANTIMAGIC, act, power+random2(320)));
     }
     else if (power > 35)
     {
         mprf(MSGCH_GOD, "You focus your inner power and paralyse %s in retribution!",
                 mons->name(DESC_THE).c_str());
-        mons->add_ench(mon_enchant(ENCH_PARALYSIS, act, power+random2(60)));
+        mons->add_ench(MonEnchant(ENCH_PARALYSIS, act, power+random2(60)));
     }
     else if (power > 25)
     {
         mprf(MSGCH_GOD, "You focus your inner power and slow %s in retribution!",
                 mons->name(DESC_THE).c_str());
-        mons->add_ench(mon_enchant(ENCH_SLOW, act, power+random2(100)));
+        mons->add_ench(MonEnchant(ENCH_SLOW, act, power+random2(100)));
     }
     else if (power > 10)
     {
         mprf(MSGCH_GOD, "You focus your inner power and blind %s in retribution!",
                 mons->name(DESC_THE).c_str());
-        mons->add_ench(mon_enchant(ENCH_BLIND, act, power+random2(100)));
+        mons->add_ench(MonEnchant(ENCH_BLIND, act, power+random2(100)));
     }
     else if (power > 0)
     {
         mprf(MSGCH_GOD, "You focus your inner power and illuminate %s in retribution!",
                 mons->name(DESC_THE).c_str());
-        mons->add_ench(mon_enchant(ENCH_CORONA, act, power+random2(150)));
+        mons->add_ench(MonEnchant(ENCH_CORONA, act, power+random2(150)));
     }
 }
 
@@ -5380,15 +5380,15 @@ void ru_draw_out_power()
 }
 
 // Damage scales with XL amd piety.
-dice_def ru_power_leap_damage(bool allow_random)
+DiceDef ru_power_leap_damage(bool allow_random)
 {
     if (allow_random)
     {
-        return dice_def(1 + div_rand_round(you.piety() *
+        return DiceDef(1 + div_rand_round(you.piety() *
             (54 + you.experience_level), 777), 3);
     }
     else
-        return dice_def(1 + you.piety() * (54 + you.experience_level) / 777, 3);
+        return DiceDef(1 + you.piety() * (54 + you.experience_level) / 777, 3);
 }
 
 bool ru_power_leap()
@@ -5534,7 +5534,7 @@ bool ru_power_leap()
             continue;
         ASSERT(mon);
 
-        const dice_def dam = ru_power_leap_damage();
+        const DiceDef dam = ru_power_leap_damage();
 
         mon->hurt((Actor*)&you, dam.roll(),
             BEAM_ENERGY, KILLED_BY_BEAM, "", "", true);
@@ -5543,7 +5543,7 @@ bool ru_power_leap()
     return true;
 }
 
-int cell_has_valid_target(coord_def where)
+int cell_has_valid_target(Vector2Int where)
 {
     Monster* mon = monster_at(where);
     if (mon == nullptr || mons_is_projectile(mon->type) || mon->friendly())
@@ -5559,7 +5559,7 @@ int apocalypse_die_size(bool allow_random)
         return 1 + you.piety() * (54 + you.experience_level) / 584;
 }
 
-static int _apply_apocalypse(coord_def where)
+static int _apply_apocalypse(Vector2Int where)
 {
     if (!cell_has_valid_target(where))
         return 0;
@@ -5568,7 +5568,7 @@ static int _apply_apocalypse(coord_def where)
 
     int duration = 0;
     string message = "";
-    enchant_type enchantment = ENCH_NONE;
+    EEnchantType enchantment = ENCH_NONE;
 
     int effect = random2(4);
     if (mons->is_firewood())
@@ -5615,7 +5615,7 @@ static int _apply_apocalypse(coord_def where)
     if (mons->alive() && enchantment != ENCH_NONE)
     {
         simple_monster_message(*mons, message.c_str());
-        mons->add_ench(mon_enchant(enchantment, &you, duration));
+        mons->add_ench(MonEnchant(enchantment, &you, duration));
     }
     return 1;
 }
@@ -5639,12 +5639,12 @@ bool ru_apocalypse()
     return true;
 }
 
-dice_def uskayaw_stomp_extra_damage(bool allow_random)
+DiceDef uskayaw_stomp_extra_damage(bool allow_random)
 {
     if (allow_random)
-        return dice_def(2, 2 + div_rand_round(you.skill(SK_INVOCATIONS), 2));
+        return DiceDef(2, 2 + div_rand_round(you.skill(SK_INVOCATIONS), 2));
     else
-        return dice_def(2, 2 + you.skill(SK_INVOCATIONS) / 2);
+        return DiceDef(2, 2 + you.skill(SK_INVOCATIONS) / 2);
 }
 
 static bool _get_stomped(Monster& mons)
@@ -5657,7 +5657,7 @@ static bool _get_stomped(Monster& mons)
     // Damage starts at 1/6th of monster current HP, then gets some damage
     // scaling off Invo power.
     int damage = div_rand_round(mons.hit_points, 6);
-    dice_def extra = uskayaw_stomp_extra_damage();
+    DiceDef extra = uskayaw_stomp_extra_damage();
     damage += extra.roll();
 
     mons.hurt(&you, damage, BEAM_ENERGY, KILLED_BY_BEAM, "", "", true);
@@ -6049,7 +6049,7 @@ ESpret hepliaklqana_idealise(bool fail)
  *
  * @return  The chosen target, or the origin if none was chosen.
  */
-static coord_def _get_transference_target()
+static Vector2Int _get_transference_target()
 {
     dist spd;
 
@@ -6068,12 +6068,12 @@ static coord_def _get_transference_target()
     direction(spd, args);
 
     if (!spd.isValid)
-        return coord_def();
+        return Vector2Int();
     return spd.target;
 }
 
 /// Drain any monsters near the destination of Tranference.
-static void _transfer_drain_nearby(coord_def destination)
+static void _transfer_drain_nearby(Vector2Int destination)
 {
     for (adjacent_iterator it(destination); it; ++it)
     {
@@ -6086,7 +6086,7 @@ static void _transfer_drain_nearby(coord_def destination)
         const int degree
             = random_range(1 + you.skill_rdiv(SK_INVOCATIONS, 1, 27),
                            2 + you.skill_rdiv(SK_INVOCATIONS, 4, 27));
-        if (mon->add_ench(mon_enchant(ENCH_DRAINED, &you, dur, degree)))
+        if (mon->add_ench(MonEnchant(ENCH_DRAINED, &you, dur, degree)))
             simple_monster_message(*mon, " is drained by nostalgia.");
     }
 }
@@ -6108,7 +6108,7 @@ ESpret hepliaklqana_transference(bool fail)
         return ESpret::abort;
     }
 
-    coord_def target = _get_transference_target();
+    Vector2Int target = _get_transference_target();
     if (target.origin())
     {
         canned_msg(MSG_OK);
@@ -6142,7 +6142,7 @@ ESpret hepliaklqana_transference(bool fail)
         return ESpret::abort;
     }
 
-    const coord_def destination = ancestor->pos();
+    const Vector2Int destination = ancestor->pos();
     if (victim == &you && !check_moveto(destination, "transfer", false))
         return ESpret::abort;
 
@@ -6280,7 +6280,7 @@ void hepliaklqana_choose_identity()
     _hepliaklqana_choose_gender();
 }
 
-bool wu_jian_can_wall_jump_in_principle(const coord_def& target)
+bool wu_jian_can_wall_jump_in_principle(const Vector2Int& target)
 {
     if (!have_passive(passive_t::wu_jian_wall_jump)
         || !feat_can_wall_jump_against(env.grid(target))
@@ -6291,7 +6291,7 @@ bool wu_jian_can_wall_jump_in_principle(const coord_def& target)
     return true;
 }
 
-bool wu_jian_can_wall_jump(const coord_def& target, string &error_ret)
+bool wu_jian_can_wall_jump(const Vector2Int& target, string &error_ret)
 {
     if (target.distance_from(you.pos()) != 1)
     {
@@ -6362,7 +6362,7 @@ bool wu_jian_can_wall_jump(const coord_def& target, string &error_ret)
  * @param targ the movement target (i.e. the wall being moved against).
  * @return whether the jump culminated.
  */
-bool wu_jian_do_wall_jump(coord_def targ)
+bool wu_jian_do_wall_jump(Vector2Int targ)
 {
     // whether there's space in the first place is checked earlier
     // in wu_jian_can_wall_jump.
@@ -6511,7 +6511,7 @@ bool okawaru_duel_active()
     return false;
 }
 
-ESpret okawaru_duel(const coord_def& target, bool fail)
+ESpret okawaru_duel(const Vector2Int& target, bool fail)
 {
     Monster* mons = monster_at(target);
     if (!mons || !you.can_see(*mons))
@@ -6561,7 +6561,7 @@ ESpret okawaru_duel(const coord_def& target, bool fail)
     mons->props[OKAWARU_DUEL_TARGET_KEY] = true;
     mons->props[OKAWARU_DUEL_CURRENT_KEY] = true;
     mons->stop_being_constricted(true);
-    mons->set_transit(level_id(BRANCH_ARENA));
+    mons->set_transit(LevelId(BRANCH_ARENA));
     mons->destroy_inventory();
     if (mons_is_elven_twin(mons))
         elven_twin_died(mons, false, KILL_YOU, MID_PLAYER);
@@ -6647,9 +6647,9 @@ void okawaru_end_duel(bool kicked_out)
     down_stairs(DNGN_EXIT_ARENA);
 }
 
-vector<coord_def> find_slimeable_walls()
+vector<Vector2Int> find_slimeable_walls()
 {
-    vector<coord_def> walls;
+    vector<Vector2Int> walls;
 
     for (radius_iterator ri(you.pos(), 4, C_SQUARE, LOS_NO_TRANS); ri; ++ri)
     {
@@ -6666,7 +6666,7 @@ vector<coord_def> find_slimeable_walls()
 
 ESpret jiyva_oozemancy(bool fail)
 {
-    vector<coord_def> walls = find_slimeable_walls();
+    vector<Vector2Int> walls = find_slimeable_walls();
 
     if (walls.empty())
     {
@@ -6921,7 +6921,7 @@ static const vector<random_pick_entry<EMonsterType>> _makhleb_servants =
   { 26,  27,  150, SEMI, MONS_HELL_SENTINEL },
 };
 
-static Monster* _find_carnage_target(EMonsterType demon_type, coord_def& demon_spot)
+static Monster* _find_carnage_target(EMonsterType demon_type, Vector2Int& demon_spot)
 {
     // First, find all possible valid enemies
     vector<Monster*> targs;
@@ -6934,7 +6934,7 @@ static Monster* _find_carnage_target(EMonsterType demon_type, coord_def& demon_s
     // demon could appear at.
     for (size_t i = 0; i < targs.size(); ++i)
     {
-        coord_def pos;
+        Vector2Int pos;
         if (find_habitable_spot_near(targs[i]->pos(), demon_type, 1, pos, 0, &you))
         {
             demon_spot = pos;
@@ -6946,7 +6946,7 @@ static Monster* _find_carnage_target(EMonsterType demon_type, coord_def& demon_s
     // at all tiles within *2* spaces of enemies instead.
     for (size_t i = 0; i < targs.size(); ++i)
     {
-        coord_def pos;
+        Vector2Int pos;
         if (find_habitable_spot_near(targs[i]->pos(), demon_type, 2, pos, 0, &you))
         {
             demon_spot = pos;
@@ -7165,7 +7165,7 @@ void makhleb_vessel_of_slaughter()
     damnation.source_id = MID_PLAYER;
     damnation.is_explosion = true;
     damnation.ex_size = 3;
-    damnation.damage = dice_def(3, 7 + you.experience_level);
+    damnation.damage = DiceDef(3, 7 + you.experience_level);
     damnation.source = you.pos();
     damnation.target = you.pos();
     damnation.explode(true, true);
@@ -7214,7 +7214,7 @@ static void _spawn_crucible_demon(bool allow_in_sight)
     monster_picker picker;
     EMonsterType mon_type = picker.pick(_makhleb_torturers, pow, MONS_RED_DEVIL);
 
-    mgen_data mg(mon_type, BEH_HOSTILE, coord_def(-1, -1), MHITNOT,
+    mgen_data mg(mon_type, BEH_HOSTILE, Vector2Int(-1, -1), MHITNOT,
                   MG_FORBID_BANDS, GOD_MAKHLEB);
     mg.extra_flags |= MF_NO_REWARD | MF_HARD_RESET;
 
@@ -7255,7 +7255,7 @@ static void _spawn_crucible_victim(bool near_player_okay = false)
     if (victim_type == MONS_DRACONIAN)
         victim_type = random_draconian_monster_species();
 
-    mgen_data mg(victim_type, BEH_HOSTILE, coord_def(-1, -1), MHITYOU,
+    mgen_data mg(victim_type, BEH_HOSTILE, Vector2Int(-1, -1), MHITYOU,
                   MG_FORBID_BANDS, GOD_NO_GOD);
     mg.extra_flags |= MF_NO_REWARD;
 
@@ -7265,14 +7265,14 @@ static void _spawn_crucible_victim(bool near_player_okay = false)
     if (Monster* victim = mons_place(mg))
     {
         victim->destroy_inventory();
-        victim->add_ench(mon_enchant(ENCH_PARALYSIS, nullptr, INFINITE_DURATION));
+        victim->add_ench(MonEnchant(ENCH_PARALYSIS, nullptr, INFINITE_DURATION));
 
         // Mostly meaningless, but flavorful, signs of torture
-        enchant_type ench = random_choose(ENCH_CORROSION,
+        EEnchantType ench = random_choose(ENCH_CORROSION,
                                           ENCH_BLIND,
                                           ENCH_BARBS,
                                           ENCH_WEAK);
-        victim->add_ench(mon_enchant(ench, nullptr, INFINITE_DURATION));
+        victim->add_ench(MonEnchant(ench, nullptr, INFINITE_DURATION));
 
         victim->hit_points = max(1, random_range(victim->hit_points * 3 / 10,
                                                  victim->hit_points * 8 / 10));
@@ -7353,7 +7353,7 @@ void makhleb_crucible_kill(Monster& victim)
     // Deduct from the player's 'debt' and spawn an exit if they have killed enough.
     if (--you.props[MAKHLEB_CRUCIBLE_DEBT_KEY].get_int() == 0)
     {
-        coord_def pos;
+        Vector2Int pos;
         while (pos.origin() || env.grid(pos) != DNGN_FLOOR
                || grid_distance(you.pos(), pos) < 12)
         {

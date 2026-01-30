@@ -63,7 +63,7 @@ band_type active_monster_band = BAND_NO_BAND;
 
 static vector<int> vault_mon_types;
 static vector<int> vault_mon_bases;
-static vector<level_id> vault_mon_places;
+static vector<LevelId> vault_mon_places;
 static vector<int> vault_mon_weights;
 static vector<bool> vault_mon_bands;
 
@@ -78,21 +78,21 @@ static vector<bool> vault_mon_bands;
 #define BIG_BAND        20
 
 static EMonsterType _band_member(band_type band, int which,
-                                 level_id parent_place, bool allow_ood);
+                                 LevelId parent_place, bool allow_ood);
 static band_type _choose_band(EMonsterType mon_type, int *band_size_p = nullptr,
                               bool *natural_leader_p = nullptr);
 
 static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
-                                   level_id place,
+                                   LevelId place,
                                    bool force_pos = false,
                                    bool dont_place = false);
 static Monster* _place_pghost_aux(const mgen_data &mg, const Monster *leader,
-                                   level_id place,
+                                   LevelId place,
                                    bool force_pos, bool dont_place);
 
 static int _fill_apostle_band(Monster& mons, EMonsterType* band);
 
-bool habitat_is_compatible(habitat_type ht, EDungeonFeatureType feat)
+bool habitat_is_compatible(EHabitatType ht, EDungeonFeatureType feat)
 {
     if ((ht & HT_MALIGN_GATEWAY) && feat == DNGN_MALIGN_GATEWAY)
         return true;
@@ -137,13 +137,13 @@ bool habitat_is_compatible(habitat_type ht, EDungeonFeatureType feat)
 * @return the set of dungeon features that can hold at least one of the
 *         moster types.
 */
-habitat_type habitat_for_any(const vector<EMonsterType>& mon_types)
+EHabitatType habitat_for_any(const vector<EMonsterType>& mon_types)
 {
-    habitat_type features = HT_NONE;
+    EHabitatType features = HT_NONE;
     for (std::size_t i = 0; i < mon_types.size(); ++i)
     {
-        habitat_type feat = mons_class_habitat(mon_types[i]);
-        features = (habitat_type)(features | feat);
+        EHabitatType feat = mons_class_habitat(mon_types[i]);
+        features = (EHabitatType)(features | feat);
     }
     return features;
 }
@@ -172,12 +172,12 @@ bool monster_habitable_feat(EMonsterType mt, EDungeonFeatureType feat)
     return habitat_is_compatible(mons_class_habitat(mt), feat);
 }
 
-bool monster_habitable_grid(const Monster* mon, const coord_def& pos)
+bool monster_habitable_grid(const Monster* mon, const Vector2Int& pos)
 {
     return monster_habitable_feat(mon, env.grid(pos));
 }
 
-bool monster_habitable_grid(EMonsterType mt, const coord_def& pos)
+bool monster_habitable_grid(EMonsterType mt, const Vector2Int& pos)
 {
     return monster_habitable_feat(mt, env.grid(pos));
 }
@@ -187,7 +187,7 @@ bool monster_habitable_grid(EMonsterType mt, const coord_def& pos)
  * spawned inside large areas of wall (and not findable by the player). This
  * checks if the tile is solid there is at least one non-solid adjacent.
  */
-bool has_non_solid_adjacent(coord_def pos)
+bool has_non_solid_adjacent(Vector2Int pos)
 {
     if (!feat_is_solid(env.grid(pos)))
         return true;
@@ -199,7 +199,7 @@ bool has_non_solid_adjacent(coord_def pos)
     return false;
 }
 
-static int _ood_fuzzspan(level_id &place)
+static int _ood_fuzzspan(LevelId &place)
 {
     if (place.branch != BRANCH_DUNGEON || place.depth >= 5)
         return 5;
@@ -214,7 +214,7 @@ static int _ood_fuzzspan(level_id &place)
     return place.depth;
 }
 
-static void _apply_ood(level_id &place)
+static void _apply_ood(LevelId &place)
 {
     // OODs do not apply to any portal vaults, any 1-level branches, Zot and
     // hells. What with newnewabyss?
@@ -227,7 +227,7 @@ static void _apply_ood(level_id &place)
     }
 
 #ifdef DEBUG_DIAGNOSTICS
-    level_id old_place = place;
+    LevelId old_place = place;
 #endif
 
     const int fuzzspan = _ood_fuzzspan(place);
@@ -354,9 +354,9 @@ static bool _is_banded_monster(EMonsterType mt)
 
 // Caller must use !invalid_monster_type to check if the return value
 // is a real monster.
-EMonsterType pick_random_monster(level_id place,
+EMonsterType pick_random_monster(LevelId place,
                                  EMonsterType kind,
-                                 level_id *final_place,
+                                 LevelId *final_place,
                                  bool allow_ood)
 {
     if (crawl_state.game_is_arena())
@@ -403,9 +403,9 @@ bool needs_resolution(EMonsterType mon_type)
 EMonsterType resolve_monster_type(EMonsterType mon_type,
                                   EMonsterType &base_type,
                                   proximity_type proximity,
-                                  coord_def *pos,
+                                  Vector2Int *pos,
                                   unsigned mmask,
-                                  level_id *place,
+                                  LevelId *place,
                                   bool *want_band,
                                   bool allow_ood)
 {
@@ -444,7 +444,7 @@ EMonsterType resolve_monster_type(EMonsterType mon_type,
     else if (_is_random_monster(mon_type))
     {
         // Only use the vault list if the monster comes from this level.
-        if (!vault_mon_types.empty() && *place == level_id::current())
+        if (!vault_mon_types.empty() && *place == LevelId::current())
         {
             int i = 0;
             int tries = 0;
@@ -538,7 +538,7 @@ EMonsterType fixup_zombie_type(const EMonsterType cls,
 
 // Checks if the monster is ok to place at mg_pos.
 static bool _valid_monster_generation_location(const mgen_data &mg,
-                                                const coord_def &mg_pos)
+                                                const Vector2Int &mg_pos)
 {
     if (!in_bounds(mg_pos)
         || monster_at(mg_pos)
@@ -562,7 +562,7 @@ static bool _valid_monster_generation_location(const mgen_data &mg,
     // so if possible.
     if (mg.flags & MG_PREFER_LAND)
     {
-        const habitat_type habitat = mons_class_habitat(montype);
+        const EHabitatType habitat = mons_class_habitat(montype);
         if ((habitat & HT_DRY_LAND) && !feat_has_solid_floor(env.grid(mg_pos)))
             return false;
     }
@@ -647,11 +647,11 @@ Monster* place_monster(mgen_data mg, bool force_pos, bool dont_place)
         return 0;
 
     if (!mg.place.is_valid())
-        mg.place = level_id::current();
+        mg.place = LevelId::current();
 
     const bool allow_ood = !(mg.flags & MG_NO_OOD);
     bool want_band = false;
-    level_id place = mg.place;
+    LevelId place = mg.place;
     mg.cls = resolve_monster_type(mg.cls, mg.base_type, mg.proximity,
                                   &mg.pos, mg.map_mask,
                                   &place, &want_band, allow_ood);
@@ -862,7 +862,7 @@ static void _place_twister_clouds(Monster *mon)
     // Yay for the abj_degree having a huge granularity.
     if (mon->has_ench(ENCH_SUMMON_TIMER))
     {
-        mon_enchant abj = mon->get_ench(ENCH_SUMMON_TIMER);
+        MonEnchant abj = mon->get_ench(ENCH_SUMMON_TIMER);
         mon->lose_ench_duration(abj, abj.duration / 2);
     }
 
@@ -870,7 +870,7 @@ static void _place_twister_clouds(Monster *mon)
 }
 
 static void _place_monster_maybe_override_god(Monster *mon, EMonsterType cls,
-                                              level_id place)
+                                              LevelId place)
 {
     // [ds] Vault defs can request priest monsters of unusual types.
     if (mon->is_priest() && mon->god == GOD_NO_GOD)
@@ -897,10 +897,10 @@ static void _place_monster_maybe_override_god(Monster *mon, EMonsterType cls,
 }
 
 static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
-                                   level_id place,
+                                   LevelId place,
                                    bool force_pos, bool dont_place)
 {
-    coord_def fpos;
+    Vector2Int fpos;
 
     // Some sanity checks.
     if (mons_is_unique(mg.cls) && you.unique_creatures[mg.cls]
@@ -910,7 +910,7 @@ static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
         die("invalid monster to place: %s (%d)", mons_class_name(mg.cls), mg.cls);
     }
 
-    const monsterentry *m_ent = get_monster_data(mg.cls);
+    const MonsterEntry *m_ent = get_monster_data(mg.cls);
 
     Monster* mon = get_free_monster();
     if (!mon)
@@ -1139,7 +1139,7 @@ static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
         mon->add_ench(ENCH_CONFUSION);
 
     if (mons_class_flag(mg.cls, M_WARDED))
-        mon->add_ench(mon_enchant(ENCH_WARDING, mon, INFINITE_DURATION));
+        mon->add_ench(MonEnchant(ENCH_WARDING, mon, INFINITE_DURATION));
 
     if (mg.cls == MONS_SHAPESHIFTER)
         mon->add_ench(ENCH_SHAPESHIFTER);
@@ -1149,14 +1149,14 @@ static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
 
     if (mg.cls == MONS_ABOMINATION_SMALL || mg.cls == MONS_ABOMINATION_LARGE)
     {
-        enchant_type buff = random_choose(ENCH_MIGHT, ENCH_HASTE, ENCH_REGENERATION);
-        mon->add_ench(mon_enchant(buff, mon, INFINITE_DURATION));
+        EEnchantType buff = random_choose(ENCH_MIGHT, ENCH_HASTE, ENCH_REGENERATION);
+        mon->add_ench(MonEnchant(buff, mon, INFINITE_DURATION));
     }
 
     if (mg.cls == MONS_TWISTER || mg.cls == MONS_DIAMOND_OBELISK)
     {
         mon->props[POLAR_VORTEX_KEY].get_int() = you.elapsed_time;
-        mon->add_ench(mon_enchant(ENCH_POLAR_VORTEX, mon, INFINITE_DURATION));
+        mon->add_ench(MonEnchant(ENCH_POLAR_VORTEX, mon, INFINITE_DURATION));
     }
 
     // this MUST follow hd initialization!
@@ -1179,7 +1179,7 @@ static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
     {
         for (int spell : mg.props[CUSTOM_SPELL_LIST_KEY].get_vector())
         {
-            mon_spell_slot slot((ESpellType)spell, 200, MON_SPELL_MAGICAL);
+            MonSpellSlot slot((ESpellType)spell, 200, MON_SPELL_MAGICAL);
             mon->spells.push_back(slot);
         }
         mon->props[CUSTOM_SPELLS_KEY] = true;
@@ -1187,7 +1187,7 @@ static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
 
 
     if (mon->has_spell(SPELL_DEFLECT_MISSILES))
-        mon->add_ench(mon_enchant(ENCH_DEFLECT_MISSILES, mon, INFINITE_DURATION));
+        mon->add_ench(MonEnchant(ENCH_DEFLECT_MISSILES, mon, INFINITE_DURATION));
 
     if (mons_class_flag(mon->type, M_FIRE_RING))
         mon->add_ench(ENCH_RING_OF_FLAMES);
@@ -1314,7 +1314,7 @@ static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
     // Keep random monsters created inside the Orb vault from passively
     // wandering out until the tesseracts are activated.
     bool needs_patrol = false;
-    if (mg.place == level_id(BRANCH_ZOT, 5) && !mg.is_summoned())
+    if (mg.place == LevelId(BRANCH_ZOT, 5) && !mg.is_summoned())
     {
         const vault_placement *vp = dgn_vault_at(mon->pos());
         if (vp && vp->map_name_at(mon->pos()) == "hall_of_Zot")
@@ -1366,7 +1366,7 @@ static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
         }
 
         if (mon->attitude == ATT_HOSTILE && you.has_bane(BANE_HUNTED))
-            mon->add_ench(mon_enchant(ENCH_HAUNTING, &you, INFINITE_DURATION));
+            mon->add_ench(MonEnchant(ENCH_HAUNTING, &you, INFINITE_DURATION));
     }
 
     if ((mg.flags & MG_COPY_PARENT) && mg.summoner && mg.summoner->is_monster())
@@ -1467,7 +1467,7 @@ static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
     if (mon->type == MONS_UGLY_THING
         || mon->type == MONS_VERY_UGLY_THING)
     {
-        ghost_demon ghost;
+        GhostDemon ghost;
         colour_t force_colour;
         if (mg.colour < COLOUR_UNDEF)
             force_colour = COLOUR_UNDEF;
@@ -1480,7 +1480,7 @@ static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
     }
     else if (mons_class_is_animated_weapon(mon->type))
     {
-        ghost_demon ghost;
+        GhostDemon ghost;
         // We can't use monster::weapon here because it wants to look
         // at attack types, which are in the ghost structure we're
         // building.
@@ -1538,10 +1538,10 @@ static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
     if (mg.summoner && mg.summoner->is_player()
         && you.unrand_equipped(UNRAND_JUSTICARS_REGALIA))
     {
-        mon->add_ench(mon_enchant(ENCH_REGENERATION, &you, random_range(300, 500)));
+        mon->add_ench(MonEnchant(ENCH_REGENERATION, &you, random_range(300, 500)));
     }
 
-    mon->origin_level = level_id::current();
+    mon->origin_level = LevelId::current();
 
     if (mg.behaviour > NUM_BEHAVIOURS)
     {
@@ -1576,7 +1576,7 @@ static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
 }
 
 static Monster* _place_pghost_aux(const mgen_data &mg, const Monster *leader,
-                                   level_id place,
+                                   LevelId place,
                                    bool force_pos, bool dont_place)
 {
     // we need to isolate the generation of a pghost from the caller's RNG,
@@ -1589,7 +1589,7 @@ static Monster* _place_pghost_aux(const mgen_data &mg, const Monster *leader,
 
 // Check base monster class against zombie type and position if set.
 static bool _good_zombie(EMonsterType base, EMonsterType cs,
-                         const coord_def& pos)
+                         const Vector2Int& pos)
 {
     // If draugr, monster must have a skeleton.
     if (cs == MONS_DRAUGR && !mons_has_skeleton(base))
@@ -1664,15 +1664,15 @@ static bool _mc_bad_wretch(EMonsterType mon)
  *                  corpses.)
  * @return          A monster type that can be used to fill out the wretch.
  */
-EMonsterType pick_local_wretch(level_id place)
+EMonsterType pick_local_wretch(LevelId place)
 {
-    return pick_local_zombifiable_monster(place, MONS_NO_MONSTER, coord_def(),
+    return pick_local_zombifiable_monster(place, MONS_NO_MONSTER, Vector2Int(),
                                           true);
 }
 
-EMonsterType pick_local_zombifiable_monster(level_id place,
+EMonsterType pick_local_zombifiable_monster(LevelId place,
                                             EMonsterType cs,
-                                            const coord_def& pos,
+                                            const Vector2Int& pos,
                                             bool for_wretch)
 {
     const bool really_in_d = place.branch == BRANCH_DUNGEON;
@@ -1681,7 +1681,7 @@ EMonsterType pick_local_zombifiable_monster(level_id place,
     {
         // Get Zigs something reasonable to work with, if there's no place
         // explicitly defined.
-        place = level_id(BRANCH_DEPTHS, 14 - (27 - place.depth) / 3);
+        place = LevelId(BRANCH_DEPTHS, 14 - (27 - place.depth) / 3);
     }
     else if (cs == MONS_DRAUGR && place.branch == BRANCH_VAULTS)
     {
@@ -1745,9 +1745,9 @@ void define_zombie(Monster* mon, EMonsterType ztype, EMonsterType cs)
 
     // Zombies and such can't cast spells, except they should still be
     // able to make tentacles!
-    monster_spells oldspells = mon->spells;
+    MonsterSpells oldspells = mon->spells;
     mon->spells.clear();
-    for (const mon_spell_slot &slot : oldspells)
+    for (const MonSpellSlot &slot : oldspells)
         if (slot.spell == SPELL_CREATE_TENTACLES)
             mon->spells.push_back(slot);
 
@@ -1802,7 +1802,7 @@ struct band_info
     /// The type of the band; used to determine the type of followers.
     band_type type;
     /// The min & max # of followers; doesn't count the leader.
-    random_var range;
+    RandomVar range;
     /// Should the leader of this band be credited for kills?
     bool natural_leader;
 };
@@ -2124,7 +2124,7 @@ static band_type _choose_band(EMonsterType mon_type, int *band_size_p,
 
         struct band_choice { band_type band; int min; int max; };
         typedef vector<pair<band_choice, int>> band_weights;
-        const static map<branch_type, band_weights> band_pick =
+        const static map<EBranchType, band_weights> band_pick =
         {
             // branch              band             #min #max weight
             { BRANCH_LAIR,   { { { BAND_YAKS,          2, 5 },  3 },
@@ -2759,7 +2759,7 @@ static const map<band_type, vector<member_possibilities>> band_membership = {
  * @return          The type of monster to create
  */
 static EMonsterType _band_member(band_type band, int which,
-                                 level_id parent_place, bool allow_ood)
+                                 LevelId parent_place, bool allow_ood)
 {
     if (band == BAND_NO_BAND)
         return MONS_PROGRAM_BUG;
@@ -2830,7 +2830,7 @@ static EMonsterType _band_member(band_type band, int which,
     case BAND_RANDOM_SINGLE:
     {
         EMonsterType tmptype = MONS_PROGRAM_BUG;
-        coord_def tmppos;
+        Vector2Int tmppos;
         return resolve_monster_type(RANDOM_BANDLESS_MONSTER, tmptype,
                                     PROX_ANYWHERE, &tmppos, 0,
                                     &parent_place, nullptr, allow_ood);
@@ -2950,7 +2950,7 @@ Monster* mons_place(mgen_data mg)
     return creation;
 }
 
-static bool _valid_spot(coord_def pos, bool check_mask=true)
+static bool _valid_spot(Vector2Int pos, bool check_mask=true)
 {
     if (actor_at(pos))
         return false;
@@ -2962,7 +2962,7 @@ static bool _valid_spot(coord_def pos, bool check_mask=true)
 class newmons_square_find : public travel_pathfind
 {
 private:
-    habitat_type habitat_wanted;
+    EHabitatType habitat_wanted;
     int maxdistance;
 
     int best_distance;
@@ -2974,8 +2974,8 @@ public:
     // Terrain that we can't spawn on, but that we can skip through.
     set<EDungeonFeatureType> passable;
 public:
-    newmons_square_find(habitat_type ht_wanted,
-                        const coord_def &pos,
+    newmons_square_find(EHabitatType ht_wanted,
+                        const Vector2Int &pos,
                         int maxdist = 0,
                         bool _levelgen=true)
         :  habitat_wanted(ht_wanted), maxdistance(maxdist),
@@ -2985,13 +2985,13 @@ public:
     }
 
     // This is an overload, not an override!
-    coord_def pathfind()
+    Vector2Int pathfind()
     {
         set_floodseed(start);
         return travel_pathfind::pathfind(RMODE_CONNECTIVITY);
     }
 
-    bool path_flood(const coord_def &/*c*/, const coord_def &dc) override
+    bool path_flood(const Vector2Int &/*c*/, const Vector2Int &dc) override
     {
         if (best_distance && traveled_distance > best_distance)
             return true;
@@ -3020,14 +3020,14 @@ public:
     }
 };
 
-static habitat_type _preferred_habitat(habitat_type ht)
+static EHabitatType _preferred_habitat(EHabitatType ht)
 {
     if (ht & HT_LAND)
         return HT_LAND;
     return ht;
 }
 
-static habitat_type _spawning_monster_habitat(EMonsterType mons_class)
+static EHabitatType _spawning_monster_habitat(EMonsterType mons_class)
 {
     if (_is_random_monster(mons_class))
         return HT_LAND;
@@ -3036,37 +3036,37 @@ static habitat_type _spawning_monster_habitat(EMonsterType mons_class)
 
 // Finds a square for a monster of the given class, pathfinding
 // through only contiguous squares of habitable terrain.
-coord_def find_newmons_square_contiguous(EMonsterType mons_class,
-                                         const coord_def &start,
+Vector2Int find_newmons_square_contiguous(EMonsterType mons_class,
+                                         const Vector2Int &start,
                                          int distance,
                                          bool levelgen)
 {
-    coord_def p;
+    Vector2Int p;
 
-    const habitat_type ht_nonpreferred = _spawning_monster_habitat(mons_class);
-    const habitat_type ht_preferred = _preferred_habitat(ht_nonpreferred);
+    const EHabitatType ht_nonpreferred = _spawning_monster_habitat(mons_class);
+    const EHabitatType ht_preferred = _preferred_habitat(ht_nonpreferred);
 
     newmons_square_find nmpfind(ht_preferred, start, distance, levelgen);
-    const coord_def pp = nmpfind.pathfind();
+    const Vector2Int pp = nmpfind.pathfind();
     p = pp;
 
     if (ht_nonpreferred != ht_preferred && !in_bounds(pp))
     {
         newmons_square_find nmsfind(ht_nonpreferred, start, distance);
-        const coord_def ps = nmsfind.pathfind();
+        const Vector2Int ps = nmsfind.pathfind();
         p = ps;
     }
 
-    return in_bounds(p) ? p : coord_def(-1, -1);
+    return in_bounds(p) ? p : Vector2Int(-1, -1);
 }
 
-coord_def find_newmons_square(EMonsterType mons_class, const coord_def &p,
+Vector2Int find_newmons_square(EMonsterType mons_class, const Vector2Int &p,
                               int preferred_radius, int max_radius,
                               int exclude_radius,
                               const Actor* in_sight_of,
                               bool no_sanctuary)
 {
-    coord_def pos(0, 0);
+    Vector2Int pos(0, 0);
 
     // First search within our preferred radius.
     if (find_habitable_spot_near(p, mons_class, preferred_radius, pos,
@@ -3226,8 +3226,8 @@ Monster* create_monster(mgen_data mg, bool fail_msg)
  *
  * @return Whether a valid spot was found. (If true, empty will be set to this spot)
  */
-bool find_habitable_spot_near(const coord_def& where, EMonsterType mon_type,
-                              int radius, coord_def& result, int exclude_radius,
+bool find_habitable_spot_near(const Vector2Int& where, EMonsterType mon_type,
+                              int radius, Vector2Int& result, int exclude_radius,
                               const Actor* in_sight_of, bool no_sanctuary)
 {
     int good_count = 0;
@@ -3260,14 +3260,14 @@ bool find_habitable_spot_near(const coord_def& where, EMonsterType mon_type,
     return good_count > 0;
 }
 
-bool you_can_see_habitable_spot_near(habitat_type habitat, int max_radius,
+bool you_can_see_habitable_spot_near(EHabitatType habitat, int max_radius,
                                      int exclude_radius)
 {
     return you_can_see_habitable_spot_near(you.pos(), habitat, max_radius,
                                            exclude_radius);
 }
 
-bool you_can_see_habitable_spot_near(coord_def pos, habitat_type habitat,
+bool you_can_see_habitable_spot_near(Vector2Int pos, EHabitatType habitat,
                                      int max_radius, int exclude_radius)
 {
     for (radius_iterator ri(pos, max_radius, C_SQUARE, exclude_radius >= 0);
@@ -3489,7 +3489,7 @@ void set_vault_mon_list(const vector<mons_spec> &list)
             type_vec[i] = spec.type;
             base_vec[i] = spec.monbase;
             band_vec[i] = spec.band;
-            place_vec[i] = level_id();
+            place_vec[i] = LevelId();
         }
         weight_vec[i] = spec.genweight;
     }
@@ -3527,7 +3527,7 @@ static void _get_vault_mon_list(vector<mons_spec> &list)
     {
         EMonsterType type = static_cast<EMonsterType>(type_vec[i].get_int());
         EMonsterType base = static_cast<EMonsterType>(base_vec[i].get_int());
-        level_id    place = place_vec[i];
+        LevelId    place = place_vec[i];
 
         mons_spec spec;
 
@@ -3581,7 +3581,7 @@ void setup_vault_mon_list()
         {
             vault_mon_types[i] = list[i].type;
             vault_mon_bases[i] = list[i].monbase;
-            vault_mon_places[i] = level_id();
+            vault_mon_places[i] = LevelId();
         }
         vault_mon_bands[i] = list[i].band;
         vault_mon_weights[i] = list[i].genweight;

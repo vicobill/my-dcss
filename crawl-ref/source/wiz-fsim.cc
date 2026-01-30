@@ -367,8 +367,8 @@ static void _do_one_fsim_round(Monster &mon, fight_data &fd, bool defend)
     // Re-place the combatants if they e.g. blinked away or were
     // trampled.
 
-    const coord_def start_pos = mon.pos();
-    const coord_def you_start_pos = you.pos();
+    const Vector2Int start_pos = mon.pos();
+    const Vector2Int you_start_pos = you.pos();
 
     unwind_var<int> mon_hp(mon.hit_points, mon.max_hit_points);
     unwind_var<int> mon_heads(mon.num_heads, mon.num_heads);
@@ -392,7 +392,7 @@ static void _do_one_fsim_round(Monster &mon, fight_data &fd, bool defend)
         if (missile != -1 && you.inv[missile].base_type == OBJ_MISSILES
             && !iweap)
         {
-            ranged_attack attk(&you, &mon, &you.inv[missile]);
+            RangedAttack attk(&you, &mon, &you.inv[missile]);
             attk.simu = true;
             attk.attack();
             if (attk.ev_margin >= 0)
@@ -406,7 +406,7 @@ static void _do_one_fsim_round(Monster &mon, fight_data &fd, bool defend)
         else if (iweap && iweap->base_type == OBJ_WEAPONS
                 && is_range_weapon(*iweap))
         {
-            ranged_attack attk(&you, &mon, iweap);
+            RangedAttack attk(&you, &mon, iweap);
             attk.simu = true;
             attk.attack();
             if (attk.ev_margin >= 0)

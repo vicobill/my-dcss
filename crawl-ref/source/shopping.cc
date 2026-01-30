@@ -1581,17 +1581,17 @@ void shop(shop_struct& shop, const level_pos& pos)
     ShopMenu(shop, pos, false).show();
 }
 
-void destroy_shop_at(coord_def p)
+void destroy_shop_at(Vector2Int p)
 {
     if (shop_at(p))
     {
-        unnotice_feature(level_pos(level_id::current(), p));
+        unnotice_feature(level_pos(LevelId::current(), p));
         env.shop.erase(p);
         env.grid(p) = DNGN_ABANDONED_SHOP;
     }
 }
 
-shop_struct *shop_at(const coord_def& where, bool force_lookup)
+shop_struct *shop_at(const Vector2Int& where, bool force_lookup)
 {
     if (env.grid(where) != DNGN_ENTER_SHOP && !force_lookup)
         return nullptr;
@@ -1639,7 +1639,7 @@ string shop_type_name(shop_type type)
     }
 }
 
-static const char *_shop_type_suffix(shop_type type, const coord_def &where)
+static const char *_shop_type_suffix(shop_type type, const Vector2Int &where)
 {
     if (type == SHOP_GENERAL
         || type == SHOP_GENERAL_ANTIQUE
@@ -1850,7 +1850,7 @@ void ShoppingList::del_thing_at_indices(C const &idxs)
     refresh();
 }
 
-void ShoppingList::del_things_from(const level_id &lid)
+void ShoppingList::del_things_from(const LevelId &lid)
 {
     for (uint32_t i = 0; i < list->size(); i++)
     {
@@ -2175,14 +2175,14 @@ void ShoppingList::remove_gozag_shops()
     // We don't want to be iterating over *list when calling
     // gozag_abandon_shops_on_level as it can remove items from it stuffing up
     // the iteration. So gather all the levels first.
-    set<level_id> levels_with_shopping;
+    set<LevelId> levels_with_shopping;
     for (const CrawlHashTable& thing : *list)
     {
         const level_pos place = thing_pos(thing);
         levels_with_shopping.insert(place.id);
     }
 
-    for (level_id level : levels_with_shopping)
+    for (LevelId level : levels_with_shopping)
     {
         le.go_to(level);
         // Alternatively, this could call catchup_dactions. But that might
@@ -2244,7 +2244,7 @@ bool ShoppingList::items_are_same(const ItemDef& item_a,
     return item_name_simple(item_a) == item_name_simple(item_b);
 }
 
-void ShoppingList::move_things(const coord_def &_src, const coord_def &_dst)
+void ShoppingList::move_things(const Vector2Int &_src, const Vector2Int &_dst)
 {
     if (crawl_state.map_stat_gen
         || crawl_state.obj_stat_gen
@@ -2253,8 +2253,8 @@ void ShoppingList::move_things(const coord_def &_src, const coord_def &_dst)
         return; // Shopping list is initialized and unneeded.
     }
 
-    const level_pos src(level_id::current(), _src);
-    const level_pos dst(level_id::current(), _dst);
+    const level_pos src(LevelId::current(), _src);
+    const level_pos dst(LevelId::current(), _dst);
 
     for (CrawlHashTable &thing : *list)
         if (thing_pos(thing) == src)
@@ -2570,8 +2570,8 @@ static bool _compare_shopping_things(const CrawlStoreValue& a,
     const int a_cost = hash_a[SHOPPING_THING_COST_KEY];
     const int b_cost = hash_b[SHOPPING_THING_COST_KEY];
 
-    const level_id id_a = hash_a[SHOPPING_THING_POS_KEY].get_level_pos().id;
-    const level_id id_b = hash_b[SHOPPING_THING_POS_KEY].get_level_pos().id;
+    const LevelId id_a = hash_a[SHOPPING_THING_POS_KEY].get_level_pos().id;
+    const LevelId id_b = hash_b[SHOPPING_THING_POS_KEY].get_level_pos().id;
 
     // Put Bazaar items at the top of the shopping list.
     if (!player_in_branch(BRANCH_BAZAAR) || id_a.branch == id_b.branch)
@@ -2701,7 +2701,7 @@ level_pos ShoppingList::thing_pos(const CrawlHashTable& thing)
 }
 
 string ShoppingList::name_thing(const CrawlHashTable& thing,
-                                description_level_type descrip)
+                                EDescriptionLevelType descrip)
 {
     if (thing_is_item(thing))
     {
@@ -2716,12 +2716,12 @@ string ShoppingList::name_thing(const CrawlHashTable& thing,
 }
 
 string ShoppingList::describe_thing(const CrawlHashTable& thing,
-                                    description_level_type descrip)
+                                    EDescriptionLevelType descrip)
 {
     string desc = name_thing(thing, descrip) + " on ";
 
     const level_pos pos = thing_pos(thing);
-    if (pos.id == level_id::current())
+    if (pos.id == LevelId::current())
         desc += "this level";
     else
         desc += pos.id.describe();

@@ -5,7 +5,7 @@
 #include "ng-init-branches.h"
 
 TEST_CASE( "create_brentry_validity", "[single-file]" ) {
-    FixedVector<level_id, NUM_BRANCHES> candidate_brentry;
+    FixedVector<LevelId, NUM_BRANCHES> candidate_brentry;
     candidate_brentry = create_brentry();
 
 
@@ -22,7 +22,7 @@ TEST_CASE( "create_brentry_validity", "[single-file]" ) {
 }
 
 TEST_CASE( "disable_exactly_one_of_each_lair_branch", "[single-file]" ) {
-    FixedVector<level_id, NUM_BRANCHES> candidate_brentry;
+    FixedVector<LevelId, NUM_BRANCHES> candidate_brentry;
 
     for (int i=0; i < 100; i++)
     {

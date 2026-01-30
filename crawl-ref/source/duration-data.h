@@ -148,7 +148,7 @@ struct decrement_rules
 
 struct duration_def
 {
-    duration_type dur;
+    EDurationType dur;
     int    light_colour; ///< Base colour for status light.
     const char *light_text; ///< Text for the status light.
     const char *short_text; ///< Adjective text for cancellation potion

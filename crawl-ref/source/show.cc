@@ -108,7 +108,7 @@ bool show_type::is_cleanable_monster() const
     return cls == SH_MONSTER && !mons_class_is_stationary(mons);
 }
 
-static void _update_feat_at(const coord_def &gp)
+static void _update_feat_at(const Vector2Int &gp)
 {
     EDungeonFeatureType feat = env.grid(gp);
     unsigned colour = env.grid_colours(gp);
@@ -251,7 +251,7 @@ static show_item_type _item_to_show_code(const ItemDef &item)
     }
 }
 
-void update_item_at(const coord_def &gp, bool wizard)
+void update_item_at(const Vector2Int &gp, bool wizard)
 {
     if (!in_bounds(gp))
         return;
@@ -311,7 +311,7 @@ static int _get_cloud_variety(cloud_struct& cloud)
 
 static void _update_cloud(cloud_struct& cloud)
 {
-    const coord_def gp = cloud.pos;
+    const Vector2Int gp = cloud.pos;
     const int variety = _get_cloud_variety(cloud);
 
     cloud_info ci(cloud.type, get_cloud_colour(cloud), variety, 0, gp,
@@ -362,7 +362,7 @@ static int _hashed_rand(const Monster* mons, uint32_t id, uint32_t die)
 /**
  * Update map knowledge for monsters
  *
- * This function updates the map_knowledge grid with a monster_info if relevant.
+ * This function updates the map_knowledge grid with a MonsterInfo if relevant.
  * If the monster is not currently visible to the player, the map knowledge will
  * be updated with a disturbance if necessary.
  * @param mons  The monster at the relevant location.
@@ -370,12 +370,12 @@ static int _hashed_rand(const Monster* mons, uint32_t id, uint32_t die)
 static void _update_monster(Monster* mons)
 {
     _check_monster_pos(mons);
-    const coord_def gp = mons->pos();
+    const Vector2Int gp = mons->pos();
 
     if (mons->visible_to(&you))
     {
         mons->ensure_has_client_id();
-        monster_info mi(mons);
+        MonsterInfo mi(mons);
         env.map_knowledge(gp).set_monster(mi);
         return;
     }
@@ -441,7 +441,7 @@ static void _update_monster(Monster* mons)
  * @param gp      The location to update.
  * @param layers  The information layers to display.
 **/
-void show_update_at(const coord_def &gp, layers_type layers)
+void show_update_at(const Vector2Int &gp, layers_type layers)
 {
     if (you.see_cell(gp))
         env.map_knowledge(gp).clear_data();
@@ -453,7 +453,7 @@ void show_update_at(const coord_def &gp, layers_type layers)
     force_show_update_at(gp, layers);
 }
 
-void force_show_update_at(const coord_def &gp, layers_type layers)
+void force_show_update_at(const Vector2Int &gp, layers_type layers)
 {
     // The sequence is grid, items, clouds, monsters.
     // XX it actually seems to be grid monsters clouds items??
@@ -500,7 +500,7 @@ void show_update_emphasis()
 {
     // The only thing that can change is that previously unknown
     // stairs are now known. (see is_unknown_stair(), emphasise())
-    LevelInfo& level_info = travel_cache.get_level_info(level_id::current());
+    LevelInfo& level_info = travel_cache.get_level_info(LevelId::current());
     vector<stair_info> stairs = level_info.get_stairs();
     for (const stair_info &stair : stairs)
         if (stair.destination.is_valid())

@@ -29,7 +29,7 @@
 #include "view.h"
 
 // defined in dgn-overview.cc
-extern set<pair<string, level_id> > auto_unique_annotations;
+extern set<pair<string, LevelId> > auto_unique_annotations;
 
 static bool _mon_needs_auto_exclude(const Monster* mon, bool sleepy = false)
 {
@@ -124,12 +124,12 @@ void add_auto_excludes()
     learned_something_new(HINT_AUTO_EXCLUSION);
 }
 
-travel_exclude::travel_exclude(const coord_def &p, int r,
+travel_exclude::travel_exclude(const Vector2Int &p, int r,
                                bool autoexcl, string dsc, bool vaultexcl)
     : pos(p), radius(r),
       uptodate(false), autoex(autoexcl), desc(dsc), vault(vaultexcl)
 {
-    const monster_info *mi = env.map_knowledge(p).monsterinfo();
+    const MonsterInfo *mi = env.map_knowledge(p).monsterinfo();
     if (mi)
     {
         // Don't exclude past glass for stationary monsters.
@@ -146,7 +146,7 @@ travel_exclude::travel_exclude(const coord_def &p, int r,
 // For exclude_map[p] = foo;
 travel_exclude::travel_exclude()
     : pos(-1, -1), radius(-1),
-      los(coord_def(-1, -1), opc_excl, circle_def(-1, C_SQUARE)),
+      los(Vector2Int(-1, -1), opc_excl, circle_def(-1, C_SQUARE)),
       uptodate(false), autoex(false), desc(""), vault(false)
 {
 }
@@ -164,7 +164,7 @@ void travel_exclude::set_los()
     }
 }
 
-bool travel_exclude::affects(const coord_def& p) const
+bool travel_exclude::affects(const Vector2Int& p) const
 {
     if (!uptodate)
     {
@@ -179,7 +179,7 @@ bool travel_exclude::affects(const coord_def& p) const
         return los.see_cell(p);
 }
 
-bool travel_exclude::in_bounds(const coord_def &p) const
+bool travel_exclude::in_bounds(const Vector2Int &p) const
 {
     return radius == 0 && p == pos
            || radius == 1 && (p - pos).rdist() <= 1
@@ -198,7 +198,7 @@ void exclude_set::clear()
     exclude_points.clear();
 }
 
-void exclude_set::erase(const coord_def &p)
+void exclude_set::erase(const Vector2Int &p)
 {
     auto it = exclude_roots.find(p);
 
@@ -217,7 +217,7 @@ void exclude_set::add_exclude(travel_exclude &ex)
     exclude_roots[ex.pos] = ex;
 }
 
-void exclude_set::add_exclude(const coord_def &p, int radius,
+void exclude_set::add_exclude(const Vector2Int &p, int radius,
                               bool autoexcl, string desc,
                               bool vaultexcl)
 {
@@ -268,17 +268,17 @@ void exclude_set::recompute_excluded_points(bool recompute_los)
     }
 }
 
-bool exclude_set::is_excluded(const coord_def &p) const
+bool exclude_set::is_excluded(const Vector2Int &p) const
 {
     return exclude_points.count(p);
 }
 
-bool exclude_set::is_exclude_root(const coord_def &p) const
+bool exclude_set::is_exclude_root(const Vector2Int &p) const
 {
     return exclude_roots.count(p);
 }
 
-travel_exclude* exclude_set::get_exclude_root(const coord_def &p)
+travel_exclude* exclude_set::get_exclude_root(const Vector2Int &p)
 {
     return map_find(exclude_roots, p);
 }
@@ -315,7 +315,7 @@ exclude_set::iterator exclude_set::end()
 
 /////////////////////////////////////////////////////////////////////////
 
-static void _mark_excludes_non_updated(const coord_def &p)
+static void _mark_excludes_non_updated(const Vector2Int &p)
 {
     for (auto &entry : curr_excludes)
     {
@@ -329,7 +329,7 @@ void init_exclusion_los()
     curr_excludes.recompute_excluded_points(true);
 }
 
-static bool _is_gate_that_spreads_exclusion(coord_def c,
+static bool _is_gate_that_spreads_exclusion(Vector2Int c,
                                             EDungeonFeatureType type)
 {
     if (!map_bounds(c))
@@ -349,9 +349,9 @@ static bool _is_gate_that_spreads_exclusion(coord_def c,
     return true;
 }
 
-static void _exclude_gate(const coord_def& p, bool del = false)
+static void _exclude_gate(const Vector2Int& p, bool del = false)
 {
-    set<coord_def> all_doors;
+    set<Vector2Int> all_doors;
     find_connected_identical(p, all_doors, true);
     for (const auto& dc : all_doors)
     {
@@ -362,7 +362,7 @@ static void _exclude_gate(const coord_def& p, bool del = false)
     }
 }
 
-static void _update_gate_exclusions(coord_def c)
+static void _update_gate_exclusions(Vector2Int c)
 {
     const EDungeonFeatureType feat = env.map_knowledge(c).feat();
     if (!feat_is_door(feat))
@@ -376,10 +376,10 @@ static void _update_gate_exclusions(coord_def c)
     if (!prop.empty())
         return;
 
-    if (_is_gate_that_spreads_exclusion(c + coord_def(1, 0), feat)
-        || _is_gate_that_spreads_exclusion(c + coord_def(-1, 0), feat)
-        || _is_gate_that_spreads_exclusion(c + coord_def(0, 1), feat)
-        || _is_gate_that_spreads_exclusion(c + coord_def(0, -1), feat))
+    if (_is_gate_that_spreads_exclusion(c + Vector2Int(1, 0), feat)
+        || _is_gate_that_spreads_exclusion(c + Vector2Int(-1, 0), feat)
+        || _is_gate_that_spreads_exclusion(c + Vector2Int(0, 1), feat)
+        || _is_gate_that_spreads_exclusion(c + Vector2Int(0, -1), feat))
     {
         _exclude_gate(c);
     }
@@ -391,12 +391,12 @@ static void _update_gate_exclusions(coord_def c)
  * Only exclusions that might have one of the changed points
  * in view are updated.
  */
-void update_exclusion_los(vector<coord_def> changed)
+void update_exclusion_los(vector<Vector2Int> changed)
 {
     if (changed.empty())
         return;
 
-    for (coord_def c : changed)
+    for (Vector2Int c : changed)
     {
         _mark_excludes_non_updated(c);
         _update_gate_exclusions(c);
@@ -405,17 +405,17 @@ void update_exclusion_los(vector<coord_def> changed)
     curr_excludes.update_excluded_points(true);
 }
 
-bool is_excluded(const coord_def &p, const exclude_set &exc)
+bool is_excluded(const Vector2Int &p, const exclude_set &exc)
 {
     return exc.is_excluded(p);
 }
 
-bool is_exclude_root(const coord_def &p)
+bool is_exclude_root(const Vector2Int &p)
 {
     return curr_excludes.get_exclude_root(p);
 }
 
-int get_exclusion_radius(const coord_def &p)
+int get_exclusion_radius(const Vector2Int &p)
 {
     if (travel_exclude *exc = curr_excludes.get_exclude_root(p))
     {
@@ -427,7 +427,7 @@ int get_exclusion_radius(const coord_def &p)
     return 0;
 }
 
-string get_exclusion_desc(const coord_def &p)
+string get_exclusion_desc(const Vector2Int &p)
 {
     if (travel_exclude *exc = curr_excludes.get_exclude_root(p))
         return exc->desc;
@@ -436,12 +436,12 @@ string get_exclusion_desc(const coord_def &p)
 
 #ifdef USE_TILE
 // update Gmap for squares surrounding exclude centre
-static void _tile_exclude_gmap_update(const coord_def &p)
+static void _tile_exclude_gmap_update(const Vector2Int &p)
 {
     for (int x = -8; x <= 8; x++)
         for (int y = -8; y <= 8; y++)
         {
-            const coord_def pc(p.x + x, p.y + y);
+            const Vector2Int pc(p.x + x, p.y + y);
             tiles.update_minimap(pc);
         }
 }
@@ -453,7 +453,7 @@ static void _exclude_update()
     travel_cache.update_excludes();
 }
 
-static void _exclude_update(const coord_def &p)
+static void _exclude_update(const Vector2Int &p)
 {
 #ifdef USE_TILE
     _tile_exclude_gmap_update(p);
@@ -499,7 +499,7 @@ void clear_excludes()
 
 // Cycles the radius of an exclusion, including "off" state;
 // may start at 0 < radius < LOS_RADIUS, but won't cycle there.
-void cycle_exclude_radius(const coord_def &p)
+void cycle_exclude_radius(const Vector2Int &p)
 {
     if (travel_exclude *exc = curr_excludes.get_exclude_root(p))
     {
@@ -518,14 +518,14 @@ void cycle_exclude_radius(const coord_def &p)
 }
 
 // Remove a possible exclude.
-void del_exclude(const coord_def &p)
+void del_exclude(const Vector2Int &p)
 {
     curr_excludes.erase(p);
     _exclude_update(p);
 }
 
 // Set or update an exclude.
-void set_exclude(const coord_def &p, int radius, bool autoexcl, bool vaultexcl,
+void set_exclude(const Vector2Int &p, int radius, bool autoexcl, bool vaultexcl,
                  bool defer_updates)
 {
     if (!is_map_persistent())
@@ -581,7 +581,7 @@ void set_exclude(const coord_def &p, int radius, bool autoexcl, bool vaultexcl,
 // If a cell that was placed automatically no longer contains the original
 // monster (or it is invisible), or if the player is no longer vulnerable to a
 // damaging cloud, then remove the exclusion.
-void maybe_remove_autoexclusion(const coord_def &p)
+void maybe_remove_autoexclusion(const Vector2Int &p)
 {
     if (travel_exclude *exc = curr_excludes.get_exclude_root(p))
     {
@@ -620,7 +620,7 @@ string exclude_set::get_exclusion_desc()
 
         // Don't duplicate if there's already an annotation from unique monsters.
         auto ma = auto_unique_annotations.find(make_pair(ex.desc,
-                                                         level_id::current()));
+                                                         LevelId::current()));
         if (ma != auto_unique_annotations.end())
             continue;
 
@@ -717,7 +717,7 @@ void unmarshallExcludes(reader& inf, int minorVersion, exclude_set &excludes)
     {
         for (int i = 0; i < nexcludes; ++i)
         {
-            const coord_def c      = unmarshallCoord(inf);
+            const Vector2Int c      = unmarshallCoord(inf);
             const int radius       = unmarshallShort(inf);
             const bool autoexcl    = unmarshallBoolean(inf);
             const string desc      = unmarshallString(inf);

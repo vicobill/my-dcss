@@ -40,7 +40,7 @@ static EMonsterType _solo_tentacle_to_segment[][2] =
     { MONS_SNAPLASHER_VINE,   MONS_SNAPLASHER_VINE_SEGMENT },
 };
 
-static mgen_data _segment_data(const Monster& head, coord_def pos,
+static mgen_data _segment_data(const Monster& head, Vector2Int pos,
                                EMonsterType type)
 {
     mgen_data mg(type, SAME_ATTITUDE((&head)), pos, head.foe, MG_FORCE_PLACE, head.god);
@@ -301,9 +301,9 @@ static void _establish_connection(Monster* tentacle,
 
 struct tentacle_attack_constraints
 {
-    vector<coord_def> * target_positions;
+    vector<Vector2Int> * target_positions;
 
-    map<coord_def, set<int> > * connection_constraints;
+    map<Vector2Int, set<int> > * connection_constraints;
     Monster *base_monster;
     int max_string_distance;
     int connect_idx[8];
@@ -314,10 +314,10 @@ struct tentacle_attack_constraints
             connect_idx[i] = i;
     }
 
-    int min_dist(const coord_def & pos)
+    int min_dist(const Vector2Int & pos)
     {
         int min = INT_MAX;
-        for (coord_def tpos : *target_positions)
+        for (Vector2Int tpos : *target_positions)
             min = std::min(min, grid_distance(pos, tpos));
         return min;
     }
@@ -413,7 +413,7 @@ struct tentacle_attack_constraints
 
 struct tentacle_connect_constraints
 {
-    map<coord_def, set<int> > * connection_constraints;
+    map<Vector2Int, set<int> > * connection_constraints;
 
     Monster* base_monster;
 
@@ -470,8 +470,8 @@ struct tentacle_connect_constraints
 
 struct target_position
 {
-    coord_def target;
-    bool operator() (const coord_def & pos)
+    Vector2Int target;
+    bool operator() (const Vector2Int & pos)
     {
         return pos == target;
     }
@@ -479,9 +479,9 @@ struct target_position
 
 struct multi_target
 {
-    vector<coord_def> * targets;
+    vector<Vector2Int> * targets;
 
-    bool operator() (const coord_def & pos)
+    bool operator() (const Vector2Int & pos)
     {
         return find(begin(*targets), end(*targets), pos) != end(*targets);
     }
@@ -490,8 +490,8 @@ struct multi_target
 // returns pathfinding success/failure
 static bool _tentacle_pathfind(Monster* tentacle,
                        tentacle_attack_constraints & attack_constraints,
-                       coord_def & new_position,
-                       vector<coord_def> & target_positions,
+                       Vector2Int & new_position,
+                       vector<Vector2Int> & target_positions,
                        int total_length)
 {
     multi_target foe_check { &target_positions };
@@ -542,8 +542,8 @@ static bool _tentacle_pathfind(Monster* tentacle,
     return path_found;
 }
 
-static bool _try_tentacle_connect(const coord_def & new_pos,
-                                  const coord_def & base_position,
+static bool _try_tentacle_connect(const Vector2Int & new_pos,
+                                  const Vector2Int & base_position,
                                   Monster* tentacle,
                                   Monster* head,
                                   tentacle_connect_constraints & connect_costs,
@@ -618,10 +618,10 @@ static void _purge_connectors(Monster* tentacle)
 }
 
 static void _collect_foe_positions(Monster *mons,
-                                   vector<coord_def> &foe_positions,
+                                   vector<Vector2Int> &foe_positions,
                                    function<bool(const Actor *)> sight_check)
 {
-    coord_def foe_pos(-1, -1);
+    Vector2Int foe_pos(-1, -1);
     Actor * foe = mons->get_foe();
     if (foe && sight_check(foe))
     {
@@ -648,8 +648,8 @@ static void _collect_foe_positions(Monster *mons,
 // move_kraken_tentacle should check retract pos, it could potentially
 // give the kraken head's position as a retract pos.
 static int _collect_connection_data(Monster* start_monster,
-               map<coord_def, set<int> > & connection_data,
-               coord_def & retract_pos)
+               map<Vector2Int, set<int> > & connection_data,
+               Vector2Int & retract_pos)
 {
     int current_count = 0;
     Monster* current_mon = start_monster;
@@ -692,12 +692,12 @@ void move_solo_tentacle(Monster* tentacle)
     if (!tentacle || !mons_is_solo_tentacle(mons_base_type(*tentacle)))
         return;
 
-    vector<coord_def> foe_positions;
+    vector<Vector2Int> foe_positions;
 
     bool attack_foe = false;
     bool severed = tentacle->has_ench(ENCH_SEVERED);
 
-    coord_def base_position;
+    Vector2Int base_position;
     if (!tentacle->props.exists(BASE_POSITION_KEY))
         tentacle->props[BASE_POSITION_KEY].get_coord() = tentacle->pos();
 
@@ -715,8 +715,8 @@ void move_solo_tentacle(Monster* tentacle)
         attack_foe = !foe_positions.empty();
     }
 
-    coord_def retract_pos;
-    map<coord_def, set<int> > connection_data;
+    Vector2Int retract_pos;
+    map<Vector2Int, set<int> > connection_data;
 
     int visited_count = _collect_connection_data(tentacle,
                                                  connection_data,
@@ -739,8 +739,8 @@ void move_solo_tentacle(Monster* tentacle)
         }
     }
 
-    coord_def new_pos = tentacle->pos();
-    coord_def old_pos = tentacle->pos();
+    Vector2Int new_pos = tentacle->pos();
+    Vector2Int old_pos = tentacle->pos();
 
     int demonic_max_dist = (tentacle->type == MONS_ELDRITCH_TENTACLE ? 5 : 8);
     tentacle_attack_constraints attack_constraints;
@@ -760,7 +760,7 @@ void move_solo_tentacle(Monster* tentacle)
     //towards the head.
     bool pull_constrictee = false;
     bool shift_constrictee = false;
-    coord_def shift_pos;
+    Vector2Int shift_pos;
     Actor* constrictee = nullptr;
     if (tentacle->is_constricting())
     {
@@ -921,7 +921,7 @@ void move_child_tentacles(Monster* mons)
 
     bool no_foe = false;
 
-    vector<coord_def> foe_positions;
+    vector<Vector2Int> foe_positions;
     _collect_foe_positions(mons, foe_positions,
                            [mons](const Actor *test) -> bool
                            {
@@ -950,12 +950,12 @@ void move_child_tentacles(Monster* mons)
         }
 
         tentacle_connect_constraints connect_costs;
-        map<coord_def, set<int> > connection_data;
+        map<Vector2Int, set<int> > connection_data;
 
         Monster* current_mon = tentacle;
         int current_count = 0;
         bool retract_found = false;
-        coord_def retract_pos(-1, -1);
+        Vector2Int retract_pos(-1, -1);
 
         while (current_mon)
         {
@@ -997,8 +997,8 @@ void move_child_tentacles(Monster* mons)
             continue;
         }
 
-        coord_def new_pos = tentacle->pos();
-        coord_def old_pos = tentacle->pos();
+        Vector2Int new_pos = tentacle->pos();
+        Vector2Int old_pos = tentacle->pos();
         bool path_found = false;
 
         tentacle_attack_constraints attack_constraints;
@@ -1184,7 +1184,7 @@ void mons_create_tentacles(Monster* head)
 
     EMonsterType tent_type = mons_tentacle_child_type(head);
 
-    vector<coord_def> adj_squares;
+    vector<Vector2Int> adj_squares;
 
     // Collect open adjacent squares. Candidate squares must be
     // unoccupied.

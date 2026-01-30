@@ -90,7 +90,7 @@
 #define YRED_SEEN_ZOMBIE_KEY "yred_seen_zombie"
 
 static weapon_type _hepliaklqana_weapon_type(EMonsterType mc, int HD);
-static brand_type _hepliaklqana_weapon_brand(EMonsterType mc, int HD);
+static EBrandType _hepliaklqana_weapon_brand(EMonsterType mc, int HD);
 static armour_type _hepliaklqana_shield_type(EMonsterType mc, int HD);
 static special_armour_type _hepliaklqana_shield_ego(int HD);
 
@@ -1811,7 +1811,7 @@ static string _item_ego_name(EObjectClassType base_type, int brand)
         // reads better than 'flaming'
         const bool terse = brand == SPWPN_FLAMING
                            || brand == SPWPN_ANTIMAGIC;
-        return brand_type_name((brand_type) brand, terse);
+        return brand_type_name((EBrandType) brand, terse);
     }
     case OBJ_ARMOUR:
         // XXX: hack
@@ -1895,7 +1895,7 @@ void upgrade_hepliaklqana_ancestor(bool quiet_force)
             upgrade_hepliaklqana_weapon(ancestor->type, *ancestor->weapon());
 
         const weapon_type wpn = _hepliaklqana_weapon_type(ancestor->type, hd);
-        const brand_type brand = _hepliaklqana_weapon_brand(ancestor->type, hd);
+        const EBrandType brand = _hepliaklqana_weapon_brand(ancestor->type, hd);
         if (wpn != _hepliaklqana_weapon_type(ancestor->type, old_hd)
             && !quiet_force)
         {
@@ -1963,7 +1963,7 @@ static weapon_type _hepliaklqana_weapon_type(EMonsterType mc, int HD)
  * @param HD   The HD of the ancestor in question.
  * @return     An appropriate weapon_type.
  */
-static brand_type _hepliaklqana_weapon_brand(EMonsterType mc, int HD)
+static EBrandType _hepliaklqana_weapon_brand(EMonsterType mc, int HD)
 {
     switch (mc)
     {
@@ -2434,7 +2434,7 @@ static void _handle_piety_gain(int old_piety)
                             "fix_slime_vaults", true);
                 // If we're on Slime:$, pretend we just entered the level
                 // in order to bring down the vault walls.
-                if (level_id::current() == level_id(BRANCH_SLIME,
+                if (LevelId::current() == LevelId(BRANCH_SLIME,
                                                     brdepth[BRANCH_SLIME]))
                 {
                     dungeon_events.fire_event(DET_ENTERED_LEVEL);
@@ -3207,7 +3207,7 @@ void excommunication(bool voluntary, EGodType new_god)
 
     // Evil hack.
     learned_something_new(HINT_EXCOMMUNICATE,
-                          coord_def((int)new_god, old_piety));
+                          Vector2Int((int)new_god, old_piety));
 
     for (EAbilityType abil : get_god_abilities())
         you.skills_to_hide.insert(abil_skill(abil));
@@ -4067,7 +4067,7 @@ static void _choose_ecu_gods(CrawlVector &gods)
 }
 
 /// Returns a list of gods the player might get from the ecu altar at the given position.
-vector<EGodType> get_ecu_gods(coord_def pos)
+vector<EGodType> get_ecu_gods(Vector2Int pos)
 {
     const string key = make_stringf("ecu-%d,%d", pos.x, pos.y);
     CrawlVector &saved_gods = env.properties[key].get_vector();
@@ -4123,7 +4123,7 @@ bool god_hates_killing(EGodType god, const Monster& mon)
         return false;
 
     bool retval = false;
-    const mon_holy_type holiness = mon.holiness();
+    const EMonHolyType holiness = mon.holiness();
 
     if (holiness & MH_HOLY)
         retval = (is_good_god(god));
@@ -4537,7 +4537,7 @@ int get_monster_tension(const Monster& mons, EGodType god)
     if (mons_is_irrelevant(&mons))
         return 0;
 
-    const mon_attitude_type att = mons_attitude(mons);
+    const EMonAttitudeType att = mons_attitude(mons);
 
     if (mons.helpless())
         return 0;

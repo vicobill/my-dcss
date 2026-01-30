@@ -44,8 +44,8 @@ public:
     // render text + background box
     virtual void render_tooltip(uint32_t x, uint32_t y,
                                const formatted_string &text,
-                               const coord_def &min_pos,
-                               const coord_def &max_pos) override;
+                               const Vector2Int &min_pos,
+                               const Vector2Int &max_pos) override;
 
     virtual void render_string(uint32_t x, uint32_t y,
                                const formatted_string &text) override;
@@ -131,7 +131,7 @@ protected:
     int n_subst;
 
     // cached value of the maximum advance from m_advance
-    coord_def m_max_advance;
+    Vector2Int m_max_advance;
 
     // minimum offset (likely negative)
     int m_min_offset;
@@ -140,7 +140,7 @@ protected:
     int m_ascender;
 
     // other font metrics
-    coord_def charsz;
+    Vector2Int charsz;
     uint32_t m_ft_width;
     uint32_t m_ft_height;
     int m_max_width;

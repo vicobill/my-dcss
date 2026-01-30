@@ -24,29 +24,29 @@ namespace quiver
 {
     void reset_state();
 
-    struct action : public enable_shared_from_this<action>
+    struct VAction : public enable_shared_from_this<VAction>
     {
-        action()
+        VAction()
             : target(), default_fire_context(nullptr)
         { };
-        virtual ~action() = default;
+        virtual ~VAction() = default;
         void reset();
         void set_target(const dist &t);
 
-        virtual bool operator==(const action &other) const
+        virtual bool operator==(const VAction &other) const
         {
             // TODO: typeid check?
             return typeid(other) == typeid(*this) && equals(other);
         }
 
         // this is an NVI idiom equality check
-        virtual bool equals(const action &) const
+        virtual bool equals(const VAction &) const
         {
             // `action`s are all the same
             return true;
         }
 
-        bool operator!=(const action &other) const
+        bool operator!=(const VAction &other) const
         {
             return !operator==(other);
         }
@@ -90,10 +90,10 @@ namespace quiver
         virtual void save(CrawlHashTable &save_target) const;
 
         virtual int get_item() const { return -1; };
-        virtual shared_ptr<action> find_replacement() const { return nullptr; }
-        virtual shared_ptr<action> find_next(int dir=1, bool allow_disabled=true, bool loop=false) const;
+        virtual shared_ptr<VAction> find_replacement() const { return nullptr; }
+        virtual shared_ptr<VAction> find_next(int dir=1, bool allow_disabled=true, bool loop=false) const;
 
-        virtual vector<shared_ptr<action>> get_fire_order(bool=true, bool=false) const // valid c++11 syntax!
+        virtual vector<shared_ptr<VAction>> get_fire_order(bool=true, bool=false) const // valid c++11 syntax!
         {
             return { };
         }
@@ -101,74 +101,74 @@ namespace quiver
         virtual int source_hotkey() const;
 
         dist target;
-        const action_cycler *default_fire_context;
+        const ActionCycler *default_fire_context;
     };
 
     bool is_autofight_combat_ability(EAbilityType ability);
     bool is_autofight_combat_spell(ESpellType spell);
 
     bool toss_validate_item(int selected, string *err=nullptr);
-    shared_ptr<action> find_ammo_action();
-    shared_ptr<action> slot_to_action(int slot);
-    shared_ptr<action> spell_to_action(ESpellType spell);
-    shared_ptr<action> ability_to_action(EAbilityType abil);
-    shared_ptr<action> get_primary_action();
-    shared_ptr<action> get_secondary_action();
+    shared_ptr<VAction> find_ammo_action();
+    shared_ptr<VAction> slot_to_action(int slot);
+    shared_ptr<VAction> spell_to_action(ESpellType spell);
+    shared_ptr<VAction> ability_to_action(EAbilityType abil);
+    shared_ptr<VAction> get_primary_action();
+    shared_ptr<VAction> get_secondary_action();
     void set_needs_redraw();
 
     bool anything_to_quiver();
 
     // this is roughly a custom not_null wrapper on shared_ptr<action>
-    struct action_cycler
+    struct ActionCycler
     {
-        action_cycler();
+        ActionCycler();
 
         void save(const string key) const;
         void load(const string key);
 
-        shared_ptr<action> get() const;
-        virtual bool is_empty() const { return *current == action(); }
+        shared_ptr<VAction> get() const;
+        virtual bool is_empty() const { return *current == VAction(); }
         bool spell_is_quivered(ESpellType s) const;
         bool item_is_quivered(const ItemDef &item);
         bool item_is_quivered(int item_slot) const;
 
-        shared_ptr<action> next(int dir = 0, bool allow_disabled=true) const;
+        shared_ptr<VAction> next(int dir = 0, bool allow_disabled=true) const;
 
-        virtual bool set(const shared_ptr<action> n);
-        bool set(const action_cycler &other);
-        bool replace(const shared_ptr<action> new_act);
+        virtual bool set(const shared_ptr<VAction> n);
+        bool set(const ActionCycler &other);
+        bool replace(const shared_ptr<VAction> new_act);
         bool set_from_slot(int slot);
         bool cycle(int dir = 0, bool allow_disabled=true);
         bool clear();
         void on_actions_changed();
         void on_item_pickup(int slot);
         virtual void set_needs_redraw();
-        shared_ptr<action> find_last_valid();
+        shared_ptr<VAction> find_last_valid();
 
         void target();
-        shared_ptr<action> do_target();
+        shared_ptr<VAction> do_target();
         virtual string fire_key_hints() const;
         virtual bool targeter_handles_key(command_type c) const;
     protected:
-        action_cycler(shared_ptr<action> init);
+        ActionCycler(shared_ptr<VAction> init);
 
     private:
-        shared_ptr<action> current;
-        vector<shared_ptr<action>> history;
+        shared_ptr<VAction> current;
+        vector<shared_ptr<VAction>> history;
     };
 
-    void choose(action_cycler &cur_quiver, bool allow_empty=true);
-    bool set_to_quiver(shared_ptr<quiver::action> s, action_cycler &cur_quiver);
+    void choose(ActionCycler &cur_quiver, bool allow_empty=true);
+    bool set_to_quiver(shared_ptr<quiver::VAction> s, ActionCycler &cur_quiver);
     void on_actions_changed();
     void on_weapon_changed();
     void on_item_pickup(int slot);
     void on_newchar();
 
-    // TODO: perhaps this should be rolled into action_cycler?
-    class ammo_history
+    // TODO: perhaps this should be rolled into ActionCycler?
+    class AmmoHistory
     {
     public:
-        ammo_history();
+        AmmoHistory();
 
         // Queries from engine -- don't affect state
         int get_last_ammo() const;

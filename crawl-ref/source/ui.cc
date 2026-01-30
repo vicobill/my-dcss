@@ -162,7 +162,7 @@ public:
     void recv_ui_state_change(const JsonNode *state);
 #endif
 
-    coord_def cursor_pos;
+    Vector2Int cursor_pos;
 
 protected:
     int m_w, m_h;
@@ -3420,14 +3420,14 @@ bool is_available()
  * Show the terminal cursor at the given position on the next redraw.
  * The cursor is only shown if the cursor is enabled. 1-indexed.
  */
-void show_cursor_at(coord_def pos)
+void show_cursor_at(Vector2Int pos)
 {
     ui_root.cursor_pos = pos;
 }
 
 void show_cursor_at(int x, int y)
 {
-    show_cursor_at(coord_def(x, y));
+    show_cursor_at(Vector2Int(x, y));
 }
 
 /**

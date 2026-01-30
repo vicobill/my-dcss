@@ -22,10 +22,10 @@
  *           ------------end(x,y)
  * </pre>
  */
-static bool _AABB_intersection(const coord_def& item_start,
-                              const coord_def& item_end,
-                              const coord_def& aabb_start,
-                              const coord_def& aabb_end)
+static bool _AABB_intersection(const Vector2Int& item_start,
+                              const Vector2Int& item_end,
+                              const Vector2Int& aabb_start,
+                              const Vector2Int& aabb_end)
 {
     // Check for no overlap using equals on purpose to rule out entities
     // that only brush the bounding box
@@ -238,8 +238,8 @@ MenuObject* PrecisionMenu::_find_object_by_direction(const MenuObject* start,
     if (start == nullptr)
         return nullptr;
 
-    coord_def aabb_start(0,0);
-    coord_def aabb_end(0,0);
+    Vector2Int aabb_start(0,0);
+    Vector2Int aabb_end(0,0);
 
     // construct the aabb
     switch (dir)
@@ -411,7 +411,7 @@ void MenuItem::set_height(const int height)
 /**
  * Override this if you use eg funky different sized fonts, tiles etc
  */
-void MenuItem::set_bounds(const coord_def& min_coord, const coord_def& max_coord)
+void MenuItem::set_bounds(const Vector2Int& min_coord, const Vector2Int& max_coord)
 {
 #ifdef USE_TILE_LOCAL
     // these are saved in font dx / dy for mouse to work properly
@@ -431,14 +431,14 @@ void MenuItem::set_bounds(const coord_def& min_coord, const coord_def& max_coord
  * This is handly if you are already working with existing multiplied
  * coordinates and modifying them
  */
-void MenuItem::set_bounds_no_multiply(const coord_def& min_coord,
-                                      const coord_def& max_coord)
+void MenuItem::set_bounds_no_multiply(const Vector2Int& min_coord,
+                                      const Vector2Int& max_coord)
 {
     m_min_coord = min_coord;
     m_max_coord = max_coord;
 }
 
-void MenuItem::move(const coord_def& delta)
+void MenuItem::move(const Vector2Int& delta)
 {
     m_min_coord += delta;
     m_max_coord += delta;
@@ -591,7 +591,7 @@ TextItem::~TextItem()
 /**
  * Rewrap the text if bounds changes
  */
-void TextItem::set_bounds(const coord_def& min_coord, const coord_def& max_coord)
+void TextItem::set_bounds(const Vector2Int& min_coord, const Vector2Int& max_coord)
 {
     MenuItem::set_bounds(min_coord, max_coord);
     _wrap_text();
@@ -601,8 +601,8 @@ void TextItem::set_bounds(const coord_def& min_coord, const coord_def& max_coord
 /**
  * Rewrap the text if bounds changes
  */
-void TextItem::set_bounds_no_multiply(const coord_def& min_coord,
-                                      const coord_def& max_coord)
+void TextItem::set_bounds_no_multiply(const Vector2Int& min_coord,
+                                      const Vector2Int& max_coord)
 {
     MenuItem::set_bounds_no_multiply(min_coord, max_coord);
     _wrap_text();
@@ -775,7 +775,7 @@ edit_result EditableTextItem::edit(const string *custom_prefill,
     unwind_bool dirty(m_dirty, false);
 
     fontbuf_line_reader reader(buf, e_width+1, m_font_buf, 80);
-    reader.set_location(coord_def(m_min_coord.x,
+    reader.set_location(Vector2Int(m_min_coord.x,
                                   m_min_coord.y + get_vertical_offset()));
 #else
     line_reader reader(buf, e_width+1, 80);
@@ -922,7 +922,7 @@ void TextTileItem::add_tile(tile_def tile)
     m_dirty = true;
 }
 
-void TextTileItem::set_bounds(const coord_def &min_coord, const coord_def &max_coord)
+void TextTileItem::set_bounds(const Vector2Int &min_coord, const Vector2Int &max_coord)
 {
     // these are saved in font dx / dy for mouse to work properly
     // remove 1 unit from all the entries because console starts at (1,1)
@@ -987,7 +987,7 @@ void MenuObject::set_height(const int height)
 }
 #endif
 
-void MenuObject::init(const coord_def& min_coord, const coord_def& max_coord,
+void MenuObject::init(const Vector2Int& min_coord, const Vector2Int& max_coord,
                       const string& name)
 {
 #ifdef USE_TILE_LOCAL
@@ -1005,7 +1005,7 @@ void MenuObject::init(const coord_def& min_coord, const coord_def& max_coord,
     m_object_name = name;
 }
 
-bool MenuObject::_is_mouse_in_bounds(const coord_def& pos)
+bool MenuObject::_is_mouse_in_bounds(const Vector2Int& pos)
 {
     // Is the mouse in our bounds?
     if (m_min_coord.x > static_cast<int> (pos.x)
@@ -1018,7 +1018,7 @@ bool MenuObject::_is_mouse_in_bounds(const coord_def& pos)
     return true;
 }
 
-MenuItem* MenuObject::_find_item_by_mouse_coords(const coord_def& pos)
+MenuItem* MenuObject::_find_item_by_mouse_coords(const Vector2Int& pos)
 {
     // Is the mouse even in bounds?
     if (!_is_mouse_in_bounds(pos))
@@ -1243,7 +1243,7 @@ MenuObject::InputReturnValue MenuFreeform::handle_mouse(const wm_mouse_event& me
     if (!m_allow_focus || !m_visible)
         return INPUT_NO_ACTION;
 
-    if (!_is_mouse_in_bounds(coord_def(me.px, me.py)))
+    if (!_is_mouse_in_bounds(Vector2Int(me.px, me.py)))
     {
         if (m_active_item != nullptr)
         {
@@ -1254,7 +1254,7 @@ MenuObject::InputReturnValue MenuFreeform::handle_mouse(const wm_mouse_event& me
             return INPUT_NO_ACTION;
     }
 
-    MenuItem* find_item = _find_item_by_mouse_coords(coord_def(me.px, me.py));
+    MenuItem* find_item = _find_item_by_mouse_coords(Vector2Int(me.px, me.py));
 
     if (find_item && find_item->handle_mouse(me))
         return MenuObject::INPUT_SELECTED; // The object handled the event
@@ -1426,8 +1426,8 @@ MenuItem* MenuFreeform::_find_item_by_direction(const MenuItem* start,
     if (start == nullptr)
         return nullptr;
 
-    coord_def aabb_start(0,0);
-    coord_def aabb_end(0,0);
+    Vector2Int aabb_start(0,0);
+    Vector2Int aabb_end(0,0);
 
     // construct the aabb
     switch (dir)
@@ -1590,8 +1590,8 @@ void BoxMenuHighlighter::_place_items()
         const VColour& c = term_colours[tmp->get_highlight_colour()];
         const VColour bg_colour(c.r, c.g, c.b, 80);
         const VColour line_colour(c.r, c.g, c.b, 127);
-        const coord_def tl = tmp->get_min_coord() + coord_def(1, 1);
-        const coord_def br = tmp->get_max_coord();
+        const Vector2Int tl = tmp->get_min_coord() + Vector2Int(1, 1);
+        const Vector2Int br = tmp->get_max_coord();
         m_line_buf.add_square(tl.x, tl.y, br.x, br.y, line_colour);
         m_shape_buf.add(tl.x, tl.y, br.x, br.y, bg_colour);
     }

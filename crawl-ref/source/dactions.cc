@@ -437,15 +437,15 @@ static void _daction_hog_to_human(Monster *mon, bool in_transit)
     }
     // Keep at same spot. This position is irrelevant if the hog is in transit.
     // See below.
-    const coord_def pos = mon->pos();
+    const Vector2Int pos = mon->pos();
     // Preserve relative HP.
     const float hp
         = (float) mon->hit_points / (float) mon->max_hit_points;
     // Preserve some flags.
-    const monster_flags_t preserve_flags =
+    const EMonsterFlags preserve_flags =
         mon->flags & ~(MF_JUST_SUMMONED | MF_WAS_IN_VIEW);
     // Preserve enchantments.
-    mon_enchant_list enchantments = mon->enchantments;
+    MonEnchantList enchantments = mon->enchantments;
     FixedBitVector<NUM_ENCHANTMENTS> ench_cache = mon->ench_cache;
 
     // Restore original monster.

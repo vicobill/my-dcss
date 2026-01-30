@@ -545,7 +545,7 @@ bool drain_player(int power, bool announce_full, bool ignore_protection, bool qu
     return false;
 }
 
-static void _xom_checks_damage(kill_method_type death_type,
+static void _xom_checks_damage(EKillMethodType death_type,
                                int dam, mid_t death_source)
 {
     if (you_worship(GOD_XOM))
@@ -651,7 +651,7 @@ static void _maybe_inflict_anguish(int dam, mid_t death_source)
     schedule_anguish_fineff(mons, dam);
 }
 
-static void _maybe_spawn_rats(int dam, kill_method_type death_type)
+static void _maybe_spawn_rats(int dam, EKillMethodType death_type)
 {
     if (dam <= 0
         || death_type == KILLED_BY_POISON
@@ -689,7 +689,7 @@ static void _maybe_spawn_rats(int dam, kill_method_type death_type)
     }
 }
 
-static void _maybe_summon_demonic_guardian(int dam, kill_method_type death_type)
+static void _maybe_summon_demonic_guardian(int dam, EKillMethodType death_type)
 {
     if (death_type == KILLED_BY_POISON)
         return;
@@ -753,7 +753,7 @@ void _maybe_blood_hastes_allies()
         {
              flash_tile(application->pos(), BLUE, 0);
              animation_delay(15, true);
-             application->add_ench(mon_enchant(ENCH_HASTE, &you, time * BASELINE_DELAY));
+             application->add_ench(MonEnchant(ENCH_HASTE, &you, time * BASELINE_DELAY));
              affected++;
         }
     }
@@ -762,7 +762,7 @@ void _maybe_blood_hastes_allies()
         mpr("The spilling of your atemporal blood hastes your allies!");
 }
 
-static void _maybe_spawn_monsters(int dam, kill_method_type death_type,
+static void _maybe_spawn_monsters(int dam, EKillMethodType death_type,
                                   mid_t death_source)
 {
     Monster* damager = monster_by_mid(death_source, true);
@@ -885,7 +885,7 @@ static void _maybe_splash_water(int dam)
     if (water == 0)
         return;
 
-    vector<coord_def> spots;
+    vector<Vector2Int> spots;
     for (distance_iterator di(you.pos(), true, false, 3); di; ++di)
     {
         if (you.see_cell_no_trans(*di)
@@ -900,7 +900,7 @@ static void _maybe_splash_water(int dam)
     // randomized. We mostly pick from spots, with a smaller chance to pick from
     // random spots, so that the splash tends to build outward from the player,
     // but slightly unevenly.
-    vector<coord_def> random_spots = spots;
+    vector<Vector2Int> random_spots = spots;
     shuffle_array(random_spots);
 
     water = min(water, (int)spots.size());
@@ -911,7 +911,7 @@ static void _maybe_splash_water(int dam)
     mpr("You splash onto the ground.");
     for (int i = 0; i < water; ++i)
     {
-        const coord_def pos = one_chance_in(3) ? random_spots[i] : spots[i];
+        const Vector2Int pos = one_chance_in(3) ? random_spots[i] : spots[i];
         temp_change_terrain(pos, DNGN_SHALLOW_WATER, random_range(80, 110),
                             TERRAIN_CHANGE_AQUA_FORM, MID_PLAYER);
     }
@@ -1192,13 +1192,13 @@ static void _triumphant_mons_speech(Actor *killer)
         mons_speaks(mon);  // They killed you and they meant to.
 }
 
-static void _god_death_messages(kill_method_type death_type,
+static void _god_death_messages(EKillMethodType death_type,
                                 const Actor *killer)
 {
     const bool left_corpse = death_type != KILLED_BY_DISINT
                              && death_type != KILLED_BY_LAVA;
 
-    const mon_holy_type holi = you.holiness();
+    const EMonHolyType holi = you.holiness();
     const bool was_undead = bool(holi & MH_UNDEAD);
     const bool was_nonliving = bool(holi & MH_NONLIVING);
 
@@ -1267,7 +1267,7 @@ static void _god_death_messages(kill_method_type death_type,
 
 static void _print_endgame_messages(scorefile_entry &se)
 {
-    const kill_method_type death_type = (kill_method_type) se.get_death_type();
+    const EKillMethodType death_type = (EKillMethodType) se.get_death_type();
     const bool non_death = death_type == KILLED_BY_QUITTING
                         || death_type == KILLED_BY_WINNING
                         || death_type == KILLED_BY_LEAVING;
@@ -1300,7 +1300,7 @@ static void _print_endgame_messages(scorefile_entry &se)
  *  @param skip_multipliers Whether to ignore harm/vitrify/etc.
  *  @param skip_awaken Whether this damage will skip waking a sleeping player.
  */
-void ouch(int dam, kill_method_type death_type, mid_t source, const char *aux,
+void ouch(int dam, EKillMethodType death_type, mid_t source, const char *aux,
           bool see_source, const char *death_source_name, bool skip_multipliers,
           bool skip_awaken)
 {
@@ -1600,7 +1600,7 @@ void ouch(int dam, kill_method_type death_type, mid_t source, const char *aux,
             save_game(false);
 
         canned_msg(MSG_YOU_DIE);
-        xom_death_message((kill_method_type) se.get_death_type());
+        xom_death_message((EKillMethodType) se.get_death_type());
         more();
 
         if (death_type != KILLED_BY_ZOT)

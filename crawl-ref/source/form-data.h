@@ -10,7 +10,7 @@ struct form_entry
 {
     // Row 1:
     transformation tran;
-    monster_type equivalent_mons;
+    EMonsterType equivalent_mons;
     const char *short_name;
     const char *long_name;
     const char *wiz_name;
@@ -43,7 +43,7 @@ struct form_entry
     FormScaling unarmed_bonus_dam;
 
     // Row 7:
-    brand_type uc_brand;
+    EBrandType uc_brand;
     int uc_colour;
     const char *uc_attack;
     FormAttackVerbs uc_attack_verbs;
@@ -54,7 +54,7 @@ struct form_entry
     form_capability offhand_punch;
     bool changes_anatomy;
     bool changes_substance;
-    mon_holy_type holiness;
+    EMonHolyType holiness;
 
     // Row 9:
     bool is_badform;

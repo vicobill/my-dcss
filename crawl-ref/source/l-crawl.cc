@@ -265,7 +265,7 @@ static int crawl_c_input_line(lua_State *ls)
  * @function get_target
  */
 LUAFN(crawl_get_target) {
-    coord_def out;
+    Vector2Int out;
 
     if (!get_look_position(&out))
         return 0;
@@ -1005,7 +1005,7 @@ static int crawl_string_compare(lua_State *ls)
  */
 static int _crawl_grammar(lua_State *ls)
 {
-    description_level_type ndesc = DESC_PLAIN;
+    EDescriptionLevelType ndesc = DESC_PLAIN;
     if (lua_isstring(ls, 2))
         ndesc = description_type_by_name(lua_tostring(ls, 2));
     PLUARET(string, thing_do_grammar(ndesc, luaL_checkstring(ls, 1)).c_str()); }
@@ -1806,7 +1806,7 @@ LUAFN(crawl_rng_wrap)
         r = rng::SUB_GENERATOR;
     else
     {
-        branch_type b = NUM_BRANCHES;
+        EBranchType b = NUM_BRANCHES;
         if ((b = branch_by_shortname(rng_name)) == NUM_BRANCHES)
             if ((b = branch_by_abbrevname(rng_name)) == NUM_BRANCHES)
                 luaL_error(ls, "Unknown rng name %s", rng_name.c_str());

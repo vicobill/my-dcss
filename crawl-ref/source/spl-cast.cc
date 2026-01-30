@@ -351,7 +351,7 @@ int list_spells(bool toggle_with_I, bool transient, bool viewing,
 }
 
 // Effects that happen after spells which are otherwise simple zaps.
-static void _apply_post_zap_effect(ESpellType spell, coord_def target)
+static void _apply_post_zap_effect(ESpellType spell, Vector2Int target)
 {
     switch (spell)
     {
@@ -788,7 +788,7 @@ static void _handle_energy_orb(int cost, ESpret cast_result)
                 && !mi->wont_attack() && x_chance_in_y(cost, 9))
             {
                 targs.push_back(*mi);
-                mi->add_ench(mon_enchant(ENCH_ANTIMAGIC, &you, random_range(20, 50)));
+                mi->add_ench(MonEnchant(ENCH_ANTIMAGIC, &you, random_range(20, 50)));
             }
         }
 
@@ -1278,9 +1278,9 @@ static bool _spellcasting_aborted(ESpellType spell, bool fake_spell)
 
 // this is a crude approximation used for the convenience UI Targeter of
 // Dragon's call and Manifold Assault
-static vector<coord_def> _simple_find_all_hostiles()
+static vector<Vector2Int> _simple_find_all_hostiles()
 {
-    vector<coord_def> result;
+    vector<Vector2Int> result;
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
     {
         if (!mons_aligned(&you, *mi)
@@ -1340,7 +1340,7 @@ unique_ptr<Targeter> find_spell_targeter(ESpellType spell, int pow, int range)
         return make_unique<targeter_unravelling>();
     case SPELL_INFESTATION:
         return make_unique<TargeterSmite>(&you, range, 2, 2, true, false, true,
-                                           [](const coord_def& p) -> bool {
+                                           [](const Vector2Int& p) -> bool {
                                               return you.pos() != p; });
     case SPELL_PASSWALL:
         return make_unique<targeter_passwall>(range);
@@ -1471,7 +1471,7 @@ unique_ptr<Targeter> find_spell_targeter(ESpellType spell, int pow, int range)
         const Monster* dog = find_canine_familiar();
         if (!dog)
             return make_unique<targeter_maybe_radius>(&you, LOS_NO_TRANS, 2, 0, 1);
-        vector<coord_def> targ = { dog->pos() };
+        vector<Vector2Int> targ = { dog->pos() };
         return make_unique<targeter_multiposition>(&you, targ);
     }
     case SPELL_SURPRISING_CROCODILE:
@@ -1571,7 +1571,7 @@ unique_ptr<Targeter> find_spell_targeter(ESpellType spell, int pow, int range)
 
     case SPELL_SPIKE_LAUNCHER:
     {
-        vector<coord_def> walls = find_spike_launcher_walls();
+        vector<Vector2Int> walls = find_spike_launcher_walls();
         return make_unique<targeter_multiposition>(&you, walls, walls.size() > 1
                                                                     ? AFF_MAYBE
                                                                     : AFF_YES);
@@ -1644,7 +1644,7 @@ int hex_success_chance(const int wl, int powc, int scale, bool round_up)
 }
 
 // approximates _test_beam_hit in a deterministic fashion.
-static int _to_hit_pct(const monster_info& mi, int acc)
+static int _to_hit_pct(const MonsterInfo& mi, int acc)
 {
     if (acc == AUTOMATIC_HIT)
         return 100;
@@ -1686,7 +1686,7 @@ static int _to_hit_pct(const monster_info& mi, int acc)
     return base_chance;
 }
 
-static vector<string> _desc_hit_chance(const monster_info& mi, int acc)
+static vector<string> _desc_hit_chance(const MonsterInfo& mi, int acc)
 {
     if (!acc)
         return vector<string>{};
@@ -1700,7 +1700,7 @@ static vector<string> _desc_hit_chance(const monster_info& mi, int acc)
     return vector<string>{result.str()};
 }
 
-vector<string> desc_beam_hit_chance(const monster_info& mi, Targeter* hitfunc)
+vector<string> desc_beam_hit_chance(const MonsterInfo& mi, Targeter* hitfunc)
 {
     TargeterBeam* beam_hitf = dynamic_cast<TargeterBeam*>(hitfunc);
     if (!beam_hitf)
@@ -1708,7 +1708,7 @@ vector<string> desc_beam_hit_chance(const monster_info& mi, Targeter* hitfunc)
     return _desc_hit_chance(mi, beam_hitf->beam.hit);
 }
 
-static vector<string> _desc_plasma_hit_chance(const monster_info& mi, int powc)
+static vector<string> _desc_plasma_hit_chance(const MonsterInfo& mi, int powc)
 {
     Bolt beam;
     zappy(spell_to_zap(SPELL_PLASMA_BEAM), powc, false, beam);
@@ -1722,7 +1722,7 @@ static vector<string> _desc_plasma_hit_chance(const monster_info& mi, int powc)
     return vector<string>{make_stringf("2x%s", result.str().c_str())};
 }
 
-static vector<string> _desc_intoxicate_chance(const monster_info& mi,
+static vector<string> _desc_intoxicate_chance(const MonsterInfo& mi,
                                               Targeter* hitfunc, int pow)
 {
     if (hitfunc && !hitfunc->affects_monster(mi))
@@ -1736,7 +1736,7 @@ static vector<string> _desc_intoxicate_chance(const monster_info& mi,
     return vector<string>{make_stringf("chance to confuse: %d%%", conf_pct)};
 }
 
-static vector<string> _desc_englaciate_chance(const monster_info& mi,
+static vector<string> _desc_englaciate_chance(const MonsterInfo& mi,
                                               Targeter* hitfunc, int pow)
 {
     if (hitfunc && !hitfunc->affects_monster(mi))
@@ -1766,7 +1766,7 @@ static vector<string> _desc_englaciate_chance(const monster_info& mi,
     return vector<string>{make_stringf("chance to slow: %d%%", 100 - fail_pct)};
 }
 
-static vector<string> _desc_gloom_chance(const monster_info& mi, int pow)
+static vector<string> _desc_gloom_chance(const MonsterInfo& mi, int pow)
 {
     if (mons_res_blind(mi.type))
         return vector<string>{"not susceptible"};
@@ -1774,13 +1774,13 @@ static vector<string> _desc_gloom_chance(const monster_info& mi, int pow)
     return vector<string>{make_stringf("chance to dazzle: %d%%", gloom_success_chance(pow, mi.hd))};
 }
 
-static vector<string> _desc_airstrike_bonus(const monster_info& mi)
+static vector<string> _desc_airstrike_bonus(const MonsterInfo& mi)
 {
     const int empty_spaces = airstrike_space_around(mi.pos, false);
     return vector<string>{make_stringf("empty space bonus: %d/8", empty_spaces)};
 }
 
-static vector<string> _desc_mercury_weak_chance(const monster_info& mi)
+static vector<string> _desc_mercury_weak_chance(const MonsterInfo& mi)
 {
     if (mi.is(MB_NO_ATTACKS))
         return vector<string>{};
@@ -1795,7 +1795,7 @@ static vector<string> _desc_warp_space_chance(int pow)
                             get_warp_space_chance(pow))};
 }
 
-static vector<string> _desc_meph_chance(const monster_info& mi)
+static vector<string> _desc_meph_chance(const MonsterInfo& mi)
 {
     if (get_resist(mi.resists(), MR_RES_POISON) >= 1 || mi.is(MB_CLARITY))
         return vector<string>{"not susceptible"};
@@ -1806,21 +1806,21 @@ static vector<string> _desc_meph_chance(const monster_info& mi)
     return vector<string>{make_stringf("chance to affect: %d%%", pct_chance)};
 }
 
-static vector<string> _desc_hailstorm_hit_chance(const monster_info& mi, int pow)
+static vector<string> _desc_hailstorm_hit_chance(const MonsterInfo& mi, int pow)
 {
     Bolt beam;
     zappy(ZAP_HAILSTORM, pow, false, beam);
     return _desc_hit_chance(mi, beam.hit);
 }
 
-static vector<string> _desc_momentum_strike_hit_chance(const monster_info& mi, int pow)
+static vector<string> _desc_momentum_strike_hit_chance(const MonsterInfo& mi, int pow)
 {
     Bolt beam;
     zappy(ZAP_MOMENTUM_STRIKE, pow, false, beam);
     return _desc_hit_chance(mi, beam.hit);
 }
 
-static vector<string> _desc_electric_charge_hit_chance(const monster_info& mi)
+static vector<string> _desc_electric_charge_hit_chance(const MonsterInfo& mi)
 {
     melee_attack attk(&you, nullptr);
     attk.charge_pow = 1; // to give the accuracy bonus
@@ -1834,7 +1834,7 @@ static vector<string> _desc_electric_charge_hit_chance(const monster_info& mi)
     return desc;
 }
 
-static vector<string> _desc_insubstantial(const monster_info& mi, string desc)
+static vector<string> _desc_insubstantial(const MonsterInfo& mi, string desc)
 {
     if (mons_class_flag(mi.type, M_INSUBSTANTIAL))
         return vector<string>{desc};
@@ -1842,7 +1842,7 @@ static vector<string> _desc_insubstantial(const monster_info& mi, string desc)
     return vector<string>{};
 }
 
-static vector<string> _desc_vampiric_draining_valid(const monster_info& mi)
+static vector<string> _desc_vampiric_draining_valid(const MonsterInfo& mi)
 {
     if (mi.mb.get(MB_CANT_DRAIN))
         return vector<string>{"not susceptible"};
@@ -1850,7 +1850,7 @@ static vector<string> _desc_vampiric_draining_valid(const monster_info& mi)
     return vector<string>{};
 }
 
-static vector<string> _desc_rimeblight_valid(const monster_info& mi)
+static vector<string> _desc_rimeblight_valid(const MonsterInfo& mi)
 {
     if (mi.is(MB_RIMEBLIGHT))
         return vector<string>{"already infected"};
@@ -1860,7 +1860,7 @@ static vector<string> _desc_rimeblight_valid(const monster_info& mi)
     return vector<string>{};
 }
 
-static vector<string> _desc_dispersal_chance(const monster_info& mi, int pow)
+static vector<string> _desc_dispersal_chance(const MonsterInfo& mi, int pow)
 {
     const int wl = mi.willpower();
     if (mons_class_is_stationary(mi.type))
@@ -1873,7 +1873,7 @@ static vector<string> _desc_dispersal_chance(const monster_info& mi, int pow)
     return vector<string>{make_stringf("chance to teleport: %d%%", success)};
 }
 
-static vector<string> _desc_enfeeble_chance(const monster_info& mi, int pow)
+static vector<string> _desc_enfeeble_chance(const MonsterInfo& mi, int pow)
 {
     vector<string> base_effects;
     vector<string> all_effects;
@@ -1908,7 +1908,7 @@ static string _mon_threat_string(const CrawlStoreValue &mon_store)
 
     int col;
     string desc;
-    monster_info(&dummy).to_string(1, desc, col, true, nullptr, false);
+    MonsterInfo(&dummy).to_string(1, desc, col, true, nullptr, false);
 
     // Ghost demons need their underlying monster name. Without this,
     // we'll get e.g. a specific ugly thing colour based on what the
@@ -1923,7 +1923,7 @@ static string _mon_threat_string(const CrawlStoreValue &mon_store)
 }
 
 // Include success chance in Targeter for spells checking monster WL.
-vector<string> desc_wl_success_chance(const monster_info& mi, int pow,
+vector<string> desc_wl_success_chance(const MonsterInfo& mi, int pow,
                                       Targeter* hitfunc)
 {
     TargeterBeam* beam_hitf = dynamic_cast<TargeterBeam*>(hitfunc);
@@ -1962,7 +1962,7 @@ vector<string> desc_wl_success_chance(const monster_info& mi, int pow,
     return descs;
 }
 
-static vector<string> _desc_beckoning_valid(const monster_info& mi)
+static vector<string> _desc_beckoning_valid(const MonsterInfo& mi)
 {
     if (!can_beckon(mi))
         return vector<string>{"not susceptible"};
@@ -2087,7 +2087,7 @@ desc_filter targeter_addl_desc(ESpellType spell, int powc, spell_flags flags,
  * @param spell  The spell being cast.
  * @return       The displayed string.
  **/
-string target_spell_desc(const monster_info& mi, ESpellType spell)
+string target_spell_desc(const MonsterInfo& mi, ESpellType spell)
 {
     int powc = calc_spell_power(spell);
     const int range = spell_range(spell, &you);
@@ -2279,7 +2279,7 @@ ESpret your_spells(ESpellType spell, int powc, bool actual_spell,
 
         if (spell == SPELL_BOMBARD)
         {
-            const coord_def back = you.stumble_pos(target->target);
+            const Vector2Int back = you.stumble_pos(target->target);
             if (!back.origin()
                 && back != you.pos()
                 && !check_moveto(back, "potentially stumble back", false))
@@ -2349,7 +2349,7 @@ ESpret your_spells(ESpellType spell, int powc, bool actual_spell,
 
     dprf("Spell #%d, power=%d", spell, powc);
 
-    const coord_def orig_target_pos = beam.target;
+    const Vector2Int orig_target_pos = beam.target;
 
     ESpret cast_result = _do_cast(spell, powc, *target, beam, god,
                                  force_failure || fail, actual_spell);
@@ -2450,7 +2450,7 @@ static ESpret _do_cast(ESpellType spell, int powc, const dist& spd,
         return ESpret::none;
     }
 
-    const coord_def target = spd.isTarget ? beam.target : you.pos() + spd.delta;
+    const Vector2Int target = spd.isTarget ? beam.target : you.pos() + spd.delta;
     if (spell == SPELL_FREEZE)
     {
         if (!adjacent(you.pos(), target))
@@ -3107,10 +3107,10 @@ static string _wizard_spell_power_numeric_string(ESpellType spell)
 #endif
 
 // TODO: deduplicate with the same-named function in describe-spells.cc
-static dice_def _spell_damage(ESpellType spell, int power)
+static DiceDef _spell_damage(ESpellType spell, int power)
 {
     if (power < 0)
-        return dice_def(0,0);
+        return DiceDef(0,0);
     switch (spell)
     {
         case SPELL_FULMINANT_PRISM:
@@ -3160,7 +3160,7 @@ static dice_def _spell_damage(ESpellType spell, int power)
     }
     const zap_type zap = spell_to_zap(spell);
     if (zap == NUM_ZAPS)
-        return dice_def(0,0);
+        return DiceDef(0,0);
     return zap_damage(zap, power, false, false);
 }
 
@@ -3176,7 +3176,7 @@ string spell_max_damage_string(ESpellType spell)
     {
         // Fortress Blast's damage scales with AC, not spellpower, and thus
         // exceeds the normal spellpower cap.
-        dice_def dmg = zap_damage(ZAP_FORTRESS_BLAST, 200, false);
+        DiceDef dmg = zap_damage(ZAP_FORTRESS_BLAST, 200, false);
         return make_stringf("%dd%d", dmg.num, dmg.size);
     }
     default:
@@ -3220,16 +3220,16 @@ string spell_damage_string(ESpellType spell, bool evoked, int pow, bool terse)
             return describe_rimeblight_damage(pow, terse);
         case SPELL_HOARFROST_CANNONADE:
         {
-            dice_def shot_dam = hoarfrost_cannonade_damage(pow, false);
-            dice_def finale_dam = hoarfrost_cannonade_damage(pow, true);
+            DiceDef shot_dam = hoarfrost_cannonade_damage(pow, false);
+            DiceDef finale_dam = hoarfrost_cannonade_damage(pow, true);
 
             return make_stringf("%dd%d/%dd%d",
                 shot_dam.num, shot_dam.size, finale_dam.num, finale_dam.size);
         }
         case SPELL_RENDING_BLADE:
         {
-            dice_def dmg_mp = rending_blade_damage(pow, true);
-            dice_def dmg = rending_blade_damage(pow, false);
+            DiceDef dmg_mp = rending_blade_damage(pow, true);
+            DiceDef dmg = rending_blade_damage(pow, false);
             const int bonus = dmg_mp.size - dmg.size;
             if (bonus > 0)
                 return make_stringf("%dd(%d+%d*)", dmg.num, dmg.size, bonus);
@@ -3239,7 +3239,7 @@ string spell_damage_string(ESpellType spell, bool evoked, int pow, bool terse)
         default:
             break;
     }
-    const dice_def dam = _spell_damage(spell, pow);
+    const DiceDef dam = _spell_damage(spell, pow);
     if (dam.num == 0 || dam.size == 0)
         return "";
     string mult = "";

@@ -6,12 +6,12 @@
 #pragma once
 
 bool check_next_floor_warning();
-void maybe_destroy_shaft(const coord_def &p);
-level_id stair_destination(EDungeonFeatureType feat, const string &dst,
+void maybe_destroy_shaft(const Vector2Int &p);
+LevelId stair_destination(EDungeonFeatureType feat, const string &dst,
                            bool for_real = false);
-level_id stair_destination(coord_def pos, bool for_real = false);
+LevelId stair_destination(Vector2Int pos, bool for_real = false);
 void floor_transition(EDungeonFeatureType how,
-                      const EDungeonFeatureType whence, level_id whither,
+                      const EDungeonFeatureType whence, LevelId whither,
                       bool forced, bool going_up = false, bool shaft = false,
                       bool update_travel_cache = true);
 void take_stairs(EDungeonFeatureType force_stair = DNGN_UNSEEN,
@@ -23,4 +23,4 @@ void up_stairs(EDungeonFeatureType force_stair = DNGN_UNSEEN, bool update_travel
 void new_level(bool restore = false);
 void leaving_level_now(EDungeonFeatureType stair_used);
 void rise_through_ceiling();
-level_id level_above();
+LevelId level_above();

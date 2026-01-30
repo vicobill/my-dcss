@@ -108,7 +108,7 @@ CrawlStoreValue::CrawlStoreValue(const char* _val)
     get_string() = _val;
 }
 
-CrawlStoreValue::CrawlStoreValue(const coord_def &_val)
+CrawlStoreValue::CrawlStoreValue(const Vector2Int &_val)
     : type(SV_COORD), flags(SFLAG_UNSET)
 {
     val.ptr = nullptr;
@@ -136,7 +136,7 @@ CrawlStoreValue::CrawlStoreValue(const CrawlVector &_val)
     get_vector() = _val;
 }
 
-CrawlStoreValue::CrawlStoreValue(const level_id &_val)
+CrawlStoreValue::CrawlStoreValue(const LevelId &_val)
     : type(SV_LEV_ID), flags(SFLAG_UNSET)
 {
     val.ptr = nullptr;
@@ -215,7 +215,7 @@ void CrawlStoreValue::unset(bool force)
 
     case SV_COORD:
     {
-        coord_def* coord = static_cast<coord_def*>(val.ptr);
+        Vector2Int* coord = static_cast<Vector2Int*>(val.ptr);
         delete coord;
         val.ptr = nullptr;
         break;
@@ -247,7 +247,7 @@ void CrawlStoreValue::unset(bool force)
 
     case SV_LEV_ID:
     {
-        level_id* id = static_cast<level_id*>(val.ptr);
+        LevelId* id = static_cast<LevelId*>(val.ptr);
         delete id;
         val.ptr = nullptr;
         break;
@@ -316,7 +316,7 @@ CrawlStoreValue &CrawlStoreValue::operator = (const CrawlStoreValue &other)
         break;
 
     case SV_COORD:
-        DELETE_PTR(coord_def);
+        DELETE_PTR(Vector2Int);
         break;
 
     case SV_ITEM:
@@ -332,7 +332,7 @@ CrawlStoreValue &CrawlStoreValue::operator = (const CrawlStoreValue &other)
         break;
 
     case SV_LEV_ID:
-        DELETE_PTR(level_id);
+        DELETE_PTR(LevelId);
         break;
 
      case SV_LEV_POS:
@@ -360,7 +360,7 @@ CrawlStoreValue &CrawlStoreValue::operator = (const CrawlStoreValue &other)
         break;
 
     case SV_COORD:
-        COPY_PTR(coord_def);
+        COPY_PTR(Vector2Int);
         break;
 
     case SV_ITEM:
@@ -376,7 +376,7 @@ CrawlStoreValue &CrawlStoreValue::operator = (const CrawlStoreValue &other)
         break;
 
     case SV_LEV_ID:
-        COPY_PTR(level_id);
+        COPY_PTR(LevelId);
         break;
 
     case SV_LEV_POS:
@@ -483,7 +483,7 @@ void CrawlStoreValue::write(writer &th) const
 
     case SV_COORD:
     {
-        coord_def* coord = static_cast<coord_def*>(val.ptr);
+        Vector2Int* coord = static_cast<Vector2Int*>(val.ptr);
         marshallCoord(th, *coord);
         break;
     }
@@ -511,7 +511,7 @@ void CrawlStoreValue::write(writer &th) const
 
     case SV_LEV_ID:
     {
-        level_id* id = static_cast<level_id*>(val.ptr);
+        LevelId* id = static_cast<LevelId*>(val.ptr);
         id->save(th);
         break;
     }
@@ -599,8 +599,8 @@ void CrawlStoreValue::read(reader &th)
 
     case SV_COORD:
     {
-        const coord_def coord = unmarshallCoord(th);
-        val.ptr = (void*) new coord_def(coord);
+        const Vector2Int coord = unmarshallCoord(th);
+        val.ptr = (void*) new Vector2Int(coord);
 
         break;
     }
@@ -634,7 +634,7 @@ void CrawlStoreValue::read(reader &th)
 
     case SV_LEV_ID:
     {
-        level_id* id = new level_id();
+        LevelId* id = new LevelId();
         id->load(th);
         val.ptr = (void*) id;
 
@@ -816,9 +816,9 @@ string &CrawlStoreValue::get_string()
     GET_VAL_PTR(SV_STR, string*, new string(""));
 }
 
-coord_def &CrawlStoreValue::get_coord()
+Vector2Int &CrawlStoreValue::get_coord()
 {
-    GET_VAL_PTR(SV_COORD, coord_def*, new coord_def());
+    GET_VAL_PTR(SV_COORD, Vector2Int*, new Vector2Int());
 }
 
 ItemDef &CrawlStoreValue::get_item()
@@ -836,9 +836,9 @@ CrawlVector &CrawlStoreValue::get_vector()
     GET_VAL_PTR(SV_VEC, CrawlVector*, new CrawlVector());
 }
 
-level_id &CrawlStoreValue::get_level_id()
+LevelId &CrawlStoreValue::get_level_id()
 {
-    GET_VAL_PTR(SV_LEV_ID, level_id*, new level_id());
+    GET_VAL_PTR(SV_LEV_ID, LevelId*, new LevelId());
 }
 
 level_pos &CrawlStoreValue::get_level_pos()
@@ -904,10 +904,10 @@ string CrawlStoreValue::get_string() const
     return *((string*)val.ptr);
 }
 
-coord_def CrawlStoreValue::get_coord() const
+Vector2Int CrawlStoreValue::get_coord() const
 {
     GET_CONST_SETUP(SV_COORD);
-    return *((coord_def*)val.ptr);
+    return *((Vector2Int*)val.ptr);
 }
 
 const ItemDef& CrawlStoreValue::get_item() const
@@ -934,10 +934,10 @@ const Monster& CrawlStoreValue::get_monster() const
     return *((Monster*)val.ptr);
 }
 
-level_id CrawlStoreValue::get_level_id() const
+LevelId CrawlStoreValue::get_level_id() const
 {
     GET_CONST_SETUP(SV_LEV_ID);
-    return *((level_id*)val.ptr);
+    return *((LevelId*)val.ptr);
 }
 
 level_pos CrawlStoreValue::get_level_pos() const
@@ -955,11 +955,11 @@ CrawlStoreValue::operator float&()                 { return get_float();      }
 CrawlStoreValue::operator int&()                   { return get_int();        }
 CrawlStoreValue::operator int64_t&()               { return get_int64();      }
 CrawlStoreValue::operator string&()                { return get_string();     }
-CrawlStoreValue::operator coord_def&()             { return get_coord();      }
+CrawlStoreValue::operator Vector2Int&()             { return get_coord();      }
 CrawlStoreValue::operator CrawlHashTable&()        { return get_table();      }
 CrawlStoreValue::operator CrawlVector&()           { return get_vector();     }
 CrawlStoreValue::operator ItemDef&()              { return get_item();       }
-CrawlStoreValue::operator level_id&()              { return get_level_id();   }
+CrawlStoreValue::operator LevelId&()              { return get_level_id();   }
 CrawlStoreValue::operator level_pos&()             { return get_level_pos();  }
 CrawlStoreValue::operator Monster& ()              { return get_monster();    }
 CrawlStoreValue::operator dlua_chunk&()            { return get_lua(); }
@@ -1027,12 +1027,12 @@ CrawlStoreValue::operator string() const
     return get_string();
 }
 
-CrawlStoreValue::operator coord_def() const
+CrawlStoreValue::operator Vector2Int() const
 {
     return get_coord();
 }
 
-CrawlStoreValue::operator level_id() const
+CrawlStoreValue::operator LevelId() const
 {
     return get_level_id();
 }
@@ -1092,7 +1092,7 @@ CrawlStoreValue &CrawlStoreValue::operator = (const char* _val)
     return *this;
 }
 
-CrawlStoreValue &CrawlStoreValue::operator = (const coord_def &_val)
+CrawlStoreValue &CrawlStoreValue::operator = (const Vector2Int &_val)
 {
     get_coord() = _val;
     return *this;
@@ -1116,7 +1116,7 @@ CrawlStoreValue &CrawlStoreValue::operator = (const ItemDef &_val)
     return *this;
 }
 
-CrawlStoreValue &CrawlStoreValue::operator = (const level_id &_val)
+CrawlStoreValue &CrawlStoreValue::operator = (const LevelId &_val)
 {
     get_level_id() = _val;
     return *this;

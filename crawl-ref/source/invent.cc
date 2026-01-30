@@ -206,7 +206,7 @@ string InvEntry::_get_text_preface() const
 
     if (InvEntry::show_coordinates && in_bounds(item->pos))
     {
-        const coord_def relpos = item->pos - you.pos();
+        const Vector2Int relpos = item->pos - you.pos();
         tstr << "(" << relpos.x << ", " << -relpos.y << ")" << " ";
     }
 
@@ -678,11 +678,11 @@ bool get_tiles_for_item(const ItemDef &item, vector<tile_def>& tileset, bool sho
     else
     {
         // Do we want to display the floor type or is that too distracting?
-        const coord_def c = item.held_by_monster()
+        const Vector2Int c = item.held_by_monster()
             ? item.holding_monster()->pos()
             : item.pos;
         tileidx_t ch = 0;
-        if (c != coord_def() && show_background && item.link != ITEM_IN_SHOP)
+        if (c != Vector2Int() && show_background && item.link != ITEM_IN_SHOP)
         {
             ch = tileidx_feature(c);
             tileset.emplace_back(ch);

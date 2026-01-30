@@ -8,4 +8,4 @@
 
 string dgn_set_default_depth(const string &s);
 void dgn_reset_default_depth();
-bool in_show_bounds(const coord_def &c);
+bool in_show_bounds(const Vector2Int &c);

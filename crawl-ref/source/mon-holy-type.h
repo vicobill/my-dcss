@@ -13,6 +13,6 @@ enum mon_holy_type_flags
     MH_PLANT             = 1<<5,
     MH_LAST = MH_PLANT,
 };
-DEF_BITFIELD(mon_holy_type, mon_holy_type_flags, 5);
-COMPILE_CHECK(mon_holy_type::exponent(mon_holy_type::last_exponent)
+DEF_BITFIELD(EMonHolyType, mon_holy_type_flags, 5);
+COMPILE_CHECK(EMonHolyType::exponent(EMonHolyType::last_exponent)
                                             == mon_holy_type_flags::MH_LAST);

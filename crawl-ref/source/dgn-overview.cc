@@ -29,7 +29,7 @@
 #include "religion.h"
 #include "scroller.h"
 #include "stairs.h"
-#include "store.h" //for level_id()
+#include "store.h" //for LevelId()
 #include "stringutil.h"
 #include "tag-version.h"
 #include "terrain.h"
@@ -52,13 +52,13 @@ enum annotation_menu_commands
     ID_CANCEL   = -102,
 };
 
-typedef map<branch_type, set<level_id> > stair_map_type;
+typedef map<EBranchType, set<LevelId> > stair_map_type;
 typedef map<level_pos, shop_type> shop_map_type;
 typedef map<level_pos, EGodType> altar_map_type;
-typedef map<level_pos, branch_type> portal_map_type;
+typedef map<level_pos, EBranchType> portal_map_type;
 typedef map<level_pos, string> portal_note_map_type;
-typedef map<level_id, string> annotation_map_type;
-typedef pair<string, level_id> monster_annotation;
+typedef map<LevelId, string> annotation_map_type;
+typedef pair<string, LevelId> monster_annotation;
 
 stair_map_type stair_level;
 shop_map_type shops_present;
@@ -72,10 +72,10 @@ annotation_map_type level_uniques;
 // ghosts with the same name, combo, and XL on the same level.
 set<monster_annotation> auto_unique_annotations;
 
-static void _seen_altar(EGodType god, const coord_def& pos);
-static void _seen_staircase(const coord_def& pos);
-static void _seen_shop(const coord_def& pos);
-static void _seen_portal(EDungeonFeatureType feat, const coord_def& pos);
+static void _seen_altar(EGodType god, const Vector2Int& pos);
+static void _seen_staircase(const Vector2Int& pos);
+static void _seen_shop(const Vector2Int& pos);
+static void _seen_portal(EDungeonFeatureType feat, const Vector2Int& pos);
 static void _process_command(const char keypress);
 
 static string _get_branches(bool display);
@@ -85,7 +85,7 @@ static string _get_portals();
 static string _get_notes(bool display);
 static string _print_altars_for_gods(const vector<EGodType>& gods,
                                      bool print_unseen, bool display);
-static const string _get_coloured_level_annotation(level_id li);
+static const string _get_coloured_level_annotation(LevelId li);
 
 void overview_clear()
 {
@@ -100,7 +100,7 @@ void overview_clear()
     auto_unique_annotations.clear();
 }
 
-void seen_notable_thing(EDungeonFeatureType which_thing, const coord_def& pos)
+void seen_notable_thing(EDungeonFeatureType which_thing, const Vector2Int& pos)
 {
     // Don't record in temporary terrain
     if (!player_in_connected_branch())
@@ -126,7 +126,7 @@ void seen_notable_thing(EDungeonFeatureType which_thing, const coord_def& pos)
     }
 }
 
-bool move_notable_thing(const coord_def& orig, const coord_def& dest)
+bool move_notable_thing(const Vector2Int& orig, const Vector2Int& dest)
 {
     ASSERT_IN_BOUNDS(orig);
     ASSERT_IN_BOUNDS(dest);
@@ -136,8 +136,8 @@ bool move_notable_thing(const coord_def& orig, const coord_def& dest)
     if (!is_notable_terrain(env.grid(orig)))
         return false;
 
-    level_pos pos1(level_id::current(), orig);
-    level_pos pos2(level_id::current(), dest);
+    level_pos pos1(LevelId::current(), orig);
+    level_pos pos2(LevelId::current(), dest);
 
     if (shops_present.count(pos1))
         shops_present[pos2]         = shops_present[pos1];
@@ -153,7 +153,7 @@ bool move_notable_thing(const coord_def& orig, const coord_def& dest)
     return true;
 }
 
-static string coloured_branch(branch_type br)
+static string coloured_branch(EBranchType br)
 {
     if (br < 0 || br >= NUM_BRANCHES)
         return "<lightred>Buggy buglands</lightred>";
@@ -179,7 +179,7 @@ static string shoptype_to_string(shop_type s)
     }
 }
 
-bool overview_knows_portal(branch_type portal)
+bool overview_knows_portal(EBranchType portal)
 {
     for (const auto &entry : portals_present)
         if (entry.second == portal)
@@ -204,7 +204,7 @@ int overview_knows_num_portals(EDungeonFeatureType portal)
 static string _portals_description_string()
 {
     string disp;
-    level_id    last_id;
+    LevelId    last_id;
     for (branch_iterator it; it; ++it)
     {
         last_id.depth = 10000;
@@ -286,7 +286,7 @@ static string _get_seen_branches(bool display)
 
     for (branch_iterator it; it; ++it)
     {
-        const branch_type branch = it->id;
+        const EBranchType branch = it->id;
 
         if (branch == BRANCH_ZIGGURAT)
             continue;
@@ -296,7 +296,7 @@ static string _get_seen_branches(bool display)
         {
             // having an entry for branch that is an empty set means a branch
             // that no longer has any stairs.
-            level_id lid(branch, 0);
+            LevelId lid(branch, 0);
             lid = find_deepest_explored(lid);
             const int bzot = bezotting_level_in(branch);
             const bool show_zot = lid.depth > 0 && !zot_immune()
@@ -383,7 +383,7 @@ static string _get_unseen_branches()
         if (it->id < BRANCH_FIRST_NON_DUNGEON)
             continue;
 
-        const branch_type branch = it->id;
+        const EBranchType branch = it->id;
         if (!connected_branch_can_exist(branch))
             continue;
 
@@ -395,7 +395,7 @@ static string _get_unseen_branches()
 
         if (!stair_level.count(branch))
         {
-            const branch_type parent = it->parent_branch;
+            const EBranchType parent = it->parent_branch;
             // Root branches.
             if (parent == NUM_BRANCHES)
                 continue;
@@ -423,7 +423,7 @@ static string _get_unseen_branches()
             }
             else
             {
-                level_id lid(parent, 0);
+                LevelId lid(parent, 0);
                 lid = find_deepest_explored(lid);
                 if (lid.depth >= it->mindepth)
                 {
@@ -580,7 +580,7 @@ static string _print_altars_for_gods(const vector<EGodType>& gods,
 static string _get_shops(bool display)
 {
     string disp;
-    level_id last_id;
+    LevelId last_id;
 
     if (!shops_present.empty())
     {
@@ -656,7 +656,7 @@ static string _get_notes(bool display)
     for (branch_iterator it; it; ++it)
         for (int d = 1; d <= brdepth[it->id]; ++d)
         {
-            level_id i(it->id, d);
+            LevelId i(it->id, d);
             if (!get_level_annotation(i).empty())
                 disp += _get_coloured_level_annotation(i) + "\n";
         }
@@ -694,10 +694,10 @@ static void _unnotice_stair(const level_pos &pos)
     for (branch_iterator it; it; ++it)
         if (it->entry_stairs == feat)
         {
-            const branch_type br = it->id;
+            const EBranchType br = it->id;
             if (stair_level.count(br))
             {
-                stair_level[br].erase(level_id::current());
+                stair_level[br].erase(LevelId::current());
                 if (stair_level[br].empty())
                     stair_level.erase(br);
                 return;
@@ -769,7 +769,7 @@ static void _process_command(const char keypress)
     }
 }
 
-static void _seen_staircase(const coord_def& pos)
+static void _seen_staircase(const Vector2Int& pos)
 {
     // Only handles stairs, not gates or arches
     // Don't worry about:
@@ -778,35 +778,35 @@ static void _seen_staircase(const coord_def& pos)
 
     // If the branch has already been entered, then the new entry is obviously
     // a mimic, don't add it.
-    const branch_type branch = get_branch_at(pos);
+    const EBranchType branch = get_branch_at(pos);
     if (!branch_entered(branch))
-        stair_level[branch].insert(level_id::current());
+        stair_level[branch].insert(LevelId::current());
 }
 
 // If player has seen an altar; record it.
-static void _seen_altar(EGodType god, const coord_def& pos)
+static void _seen_altar(EGodType god, const Vector2Int& pos)
 {
     // Can't record in Abyss or Pan.
     if (!player_in_connected_branch())
         return;
 
-    level_pos where(level_id::current(), pos);
+    level_pos where(LevelId::current(), pos);
     altars_present[where] = god;
 }
 
-static void _seen_shop(const coord_def& pos)
+static void _seen_shop(const Vector2Int& pos)
 {
-    shops_present[level_pos(level_id::current(), pos)] = shop_at(pos)->type;
+    shops_present[level_pos(LevelId::current(), pos)] = shop_at(pos)->type;
 }
 
-static void _seen_portal(EDungeonFeatureType which_thing, const coord_def& pos)
+static void _seen_portal(EDungeonFeatureType which_thing, const Vector2Int& pos)
 {
     if (feat_is_portal_entrance(which_thing)
         || which_thing == DNGN_ENTER_ABYSS
         || which_thing == DNGN_ENTER_PANDEMONIUM
         || which_thing == DNGN_ENTER_HELL)
     {
-        level_pos where(level_id::current(), pos);
+        level_pos where(LevelId::current(), pos);
         portals_present[where] = stair_destination(pos).branch;
         portal_notes[where] =
             env.markers.property_at(pos, MAT_ANY, "overview_note");
@@ -844,7 +844,7 @@ static const char *_get_tracked_feature_key(EDungeonFeatureType feat)
 static void _update_tracked_feature_annot(EDungeonFeatureType feat,
                                           int old_num)
 {
-    const level_id li = level_id::current();
+    const LevelId li = LevelId::current();
     const char *feat_key = _get_tracked_feature_key(feat);
     const int new_num = env.properties[feat_key];
     const char *feat_desc = get_feature_def(feat).name;
@@ -912,7 +912,7 @@ void explored_tracked_feature(EDungeonFeatureType feat)
     _update_tracked_feature_annot(feat, env.properties[feat_key].get_int()--);
 }
 
-void enter_branch(branch_type branch, level_id from)
+void enter_branch(EBranchType branch, LevelId from)
 {
     // this will ensure that branch is in stair_level either way
     // TODO: track stair levels for portal branches somehow?
@@ -924,7 +924,7 @@ void enter_branch(branch_type branch, level_id from)
 }
 
 // Add an annotation on a level if we corrupt with Lugonu's ability
-void mark_corrupted_level(level_id li)
+void mark_corrupted_level(LevelId li)
 {
     if (!level_annotations[li].empty())
         level_annotations[li] += ", ";
@@ -933,7 +933,7 @@ void mark_corrupted_level(level_id li)
 
 ////////////////////////////////////////////////////////////////////////
 
-static void _update_unique_annotation(level_id level)
+static void _update_unique_annotation(LevelId level)
 {
     string note = "";
     string sep = ", ";
@@ -978,7 +978,7 @@ static string unique_name(Monster* mons)
     return name;
 }
 
-void set_unique_annotation(Monster* mons, const level_id level)
+void set_unique_annotation(Monster* mons, const LevelId level)
 {
     if (!mons_is_or_was_unique(*mons)
         && mons->type != MONS_PLAYER_GHOST
@@ -1000,7 +1000,7 @@ void remove_unique_annotation(Monster* mons)
 {
     if (mons->is_illusion()) // Fake monsters don't clear real annotations
         return;
-    set<level_id> affected_levels;
+    set<LevelId> affected_levels;
     string name = unique_name(mons);
     for (auto i = auto_unique_annotations.begin();
          i != auto_unique_annotations.end();)
@@ -1009,7 +1009,7 @@ void remove_unique_annotation(Monster* mons)
         // (e.g. following you on stairs): there may be a different ghost with
         // the same unique_name elsewhere.
         if ((mons->type != MONS_PLAYER_GHOST
-             || i->second == level_id::current()
+             || i->second == LevelId::current()
              || you.can_see(*mons) && testbits(mons->flags, MF_TAKING_STAIRS))
             && i->first == name)
         {
@@ -1024,7 +1024,7 @@ void remove_unique_annotation(Monster* mons)
         _update_unique_annotation(lvl);
 }
 
-void set_level_exclusion_annotation(string str, level_id li)
+void set_level_exclusion_annotation(string str, LevelId li)
 {
     if (str.empty())
     {
@@ -1035,12 +1035,12 @@ void set_level_exclusion_annotation(string str, level_id li)
     level_exclusions[li] = str;
 }
 
-void clear_level_exclusion_annotation(level_id li)
+void clear_level_exclusion_annotation(LevelId li)
 {
     level_exclusions.erase(li);
 }
 
-string get_level_annotation(level_id li, bool skip_excl, bool skip_uniq,
+string get_level_annotation(LevelId li, bool skip_excl, bool skip_uniq,
                             bool use_colour, int colour)
 {
     string note = "";
@@ -1067,21 +1067,21 @@ string get_level_annotation(level_id li, bool skip_excl, bool skip_uniq,
     return note;
 }
 
-static const string _get_coloured_level_annotation(level_id li)
+static const string _get_coloured_level_annotation(LevelId li)
 {
     string place = "<yellow>" + li.describe() + "</yellow>";
     int col = level_annotation_has("!", li) ? LIGHTRED : WHITE;
     return place + " " + get_level_annotation(li, false, false, true, col);
 }
 
-bool level_annotation_has(string find, level_id li)
+bool level_annotation_has(string find, LevelId li)
 {
     string str = get_level_annotation(li);
 
     return str.find(find) != string::npos;
 }
 
-void clear_level_annotations(level_id li)
+void clear_level_annotations(LevelId li)
 {
     level_annotations.erase(li);
 
@@ -1117,7 +1117,7 @@ void unmarshallUniqueAnnotations(reader& inf)
     for (int i = 0; i < num_notes; ++i)
     {
         string name = unmarshallString(inf);
-        level_id level;
+        LevelId level;
         level.load(inf);
         auto_unique_annotations.insert(make_pair(name, level));
     }
@@ -1129,7 +1129,7 @@ void unmarshallUniqueAnnotations(reader& inf)
  * @param br A connected branch.
  * @returns True if the branch can exist, false otherwise.
 */
-bool connected_branch_can_exist(branch_type br)
+bool connected_branch_can_exist(EBranchType br)
 {
     if (br == BRANCH_SPIDER && stair_level.count(BRANCH_SNAKE)
         || br == BRANCH_SNAKE && stair_level.count(BRANCH_SPIDER)
@@ -1147,12 +1147,12 @@ bool connected_branch_can_exist(branch_type br)
  * (D) Dungeon        (T) Temple         (L) Lair           etc.
  * at most 4 branches on 1 line
 */
-static void _show_dungeon_overview(vector<branch_type> brs)
+static void _show_dungeon_overview(vector<EBranchType> brs)
 {
     clear_messages();
     int linec = 0;
     string line;
-    for (branch_type br : brs)
+    for (EBranchType br : brs)
     {
         if (linec == 4)
         {
@@ -1171,10 +1171,10 @@ static void _show_dungeon_overview(vector<branch_type> brs)
     return;
 }
 
-static int _prompt_annotate_branch(level_id lid)
+static int _prompt_annotate_branch(LevelId lid)
 {
     // these 3 lines make a vector containing all shown branches.
-    vector<branch_type> brs;
+    vector<EBranchType> brs;
     for (branch_iterator it; it; ++it)
         if (is_known_branch_id(it->id))
             brs.push_back(it->id);
@@ -1203,14 +1203,14 @@ static int _prompt_annotate_branch(level_id lid)
             return ID_DOWN;
         case CONTROL('P'):
             {
-                const branch_type parent = parent_branch(lid.branch);
+                const EBranchType parent = parent_branch(lid.branch);
                 if (parent < NUM_BRANCHES)
                     return parent;
             }
             break;
         default:
             // Is this a branch hotkey?
-            for (branch_type br : brs)
+            for (EBranchType br : brs)
             {
                 if (toupper_safe(keyin) == branches[br].travel_shortcut)
                     return br;
@@ -1223,7 +1223,7 @@ static int _prompt_annotate_branch(level_id lid)
 
 void do_annotate()
 {
-    const level_id lid  = level_id::current();
+    const LevelId lid  = LevelId::current();
     const int branch = _prompt_annotate_branch(lid);
 
     if (branch < 0)
@@ -1239,8 +1239,8 @@ void do_annotate()
             annotate_level(lid);
             return;
         case ID_UP:
-            // level_id() is the error value of find_up_level(lid)
-            if (find_up_level(lid) == level_id())
+            // LevelId() is the error value of find_up_level(lid)
+            if (find_up_level(lid) == LevelId())
                 mpr("There is no level above you.");
             else
                 annotate_level(find_up_level(lid));
@@ -1269,15 +1269,15 @@ void do_annotate()
     }
     if (depth > 0 && depth <= max_depth)
     {
-        const branch_type br = branch_type(branch);
-        annotate_level(level_id(br, depth));
+        const EBranchType br = EBranchType(branch);
+        annotate_level(LevelId(br, depth));
     }
     else
         mpr("That's not a valid depth.");
     }
 }
 
-void annotate_level(level_id li)
+void annotate_level(LevelId li)
 {
     const string old = get_level_annotation(li, true, true);
     if (!old.empty())

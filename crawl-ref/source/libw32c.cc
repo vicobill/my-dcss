@@ -808,7 +808,7 @@ static int vk_translate(WORD VirtCode, WCHAR c, DWORD cKeys)
 
 static int w32_proc_mouse_event(const MOUSE_EVENT_RECORD &mer)
 {
-    const coord_def pos(mer.dwMousePosition.X + 1, mer.dwMousePosition.Y + 1);
+    const Vector2Int pos(mer.dwMousePosition.X + 1, mer.dwMousePosition.Y + 1);
     crawl_view.mousep = pos;
 
     if (!crawl_state.mouse_enabled)
@@ -939,7 +939,7 @@ void delay(uint32_t ms)
 void puttext(int x1, int y1, const crawl_view_buffer &vbuf)
 {
     const screen_cell_t *cell = vbuf;
-    const coord_def size = vbuf.size();
+    const Vector2Int size = vbuf.size();
     for (int y = 0; y < size.y; ++y)
     {
         cgotoxy(x1, y1 + y);

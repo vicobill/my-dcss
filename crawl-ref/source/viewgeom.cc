@@ -37,7 +37,7 @@ static void _increment(int& lvalue, int delta, int max_value)
 class _layout
 {
 public:
-    _layout(coord_def termsz_, coord_def hudsz_) :
+    _layout(Vector2Int termsz_, Vector2Int hudsz_) :
         termp(1,1),    termsz(termsz_),
         viewp(-1,-1),  viewsz(VIEW_MIN_WIDTH, VIEW_MIN_HEIGHT),
         hudp(-1,-1),   hudsz(hudsz_),
@@ -73,12 +73,12 @@ public:
 #endif
     }
 public:
-    const coord_def termp, termsz;
-    coord_def viewp, viewsz;
-    coord_def hudp;
-    const coord_def hudsz;
-    coord_def msgp, msgsz;
-    coord_def mlistp, mlistsz;
+    const Vector2Int termp, termsz;
+    Vector2Int viewp, viewsz;
+    Vector2Int hudp;
+    const Vector2Int hudsz;
+    Vector2Int msgp, msgsz;
+    Vector2Int mlistp, mlistsz;
     int hud_gutter;
     bool valid;
 };
@@ -91,7 +91,7 @@ public:
 class _inline_layout : public _layout
 {
 public:
-    _inline_layout(coord_def termsz_, coord_def hudsz_) :
+    _inline_layout(Vector2Int termsz_, Vector2Int hudsz_) :
         _layout(termsz_, hudsz_)
     {
         valid = _init();
@@ -134,15 +134,15 @@ public:
         if (Options.messages_at_top)
         {
             msgp = termp;
-            viewp = termp + coord_def(0, msgsz.y);
+            viewp = termp + Vector2Int(0, msgsz.y);
         }
         else
         {
             viewp  = termp;
-            msgp   = termp + coord_def(0, max(viewsz.y, hudsz.y+mlistsz.y));
+            msgp   = termp + Vector2Int(0, max(viewsz.y, hudsz.y+mlistsz.y));
         }
-        hudp   = viewp + coord_def(viewsz.x+hud_gutter, 0);
-        mlistp = hudp  + coord_def(0, hudsz.y);
+        hudp   = viewp + Vector2Int(viewsz.x+hud_gutter, 0);
+        mlistp = hudp  + Vector2Int(0, hudsz.y);
 
         _assert_validity();
         return true;
@@ -168,7 +168,7 @@ public:
 class _mlist_col_layout : public _layout
 {
 public:
-    _mlist_col_layout(coord_def termsz_, coord_def hudsz_)
+    _mlist_col_layout(Vector2Int termsz_, Vector2Int hudsz_)
         : _layout(termsz_, hudsz_)
     { valid = _init(); }
     bool _init()
@@ -205,9 +205,9 @@ public:
 
         // Finish off by doing the positions.
         mlistp = termp;
-        viewp  = mlistp+ coord_def(mlistsz.x+MLIST_GUTTER, 0);
-        msgp   = termp + coord_def(0, viewsz.y);
-        hudp   = viewp + coord_def(viewsz.x+hud_gutter, 0);
+        viewp  = mlistp+ Vector2Int(mlistsz.x+MLIST_GUTTER, 0);
+        msgp   = termp + Vector2Int(0, viewsz.y);
+        hudp   = viewp + Vector2Int(viewsz.x+hud_gutter, 0);
 
         _assert_validity();
         return true;
@@ -234,7 +234,7 @@ crawl_view_buffer::crawl_view_buffer()
     , m_buffer(nullptr)
 {
 }
-crawl_view_buffer::crawl_view_buffer(const coord_def &sz)
+crawl_view_buffer::crawl_view_buffer(const Vector2Int &sz)
     : m_size(0, 0)
     , m_buffer(nullptr)
 {
@@ -246,7 +246,7 @@ crawl_view_buffer::~crawl_view_buffer()
     delete [] m_buffer;
 }
 
-void crawl_view_buffer::resize(const coord_def &sz)
+void crawl_view_buffer::resize(const Vector2Int &sz)
 {
     delete [] m_buffer;
     m_size = sz;
@@ -285,7 +285,7 @@ void crawl_view_buffer::clear()
 {
     delete [] m_buffer;
     m_buffer = nullptr;
-    m_size = coord_def(0,0);
+    m_size = Vector2Int(0,0);
 }
 
 // ----------------------------------------------------------------------
@@ -311,15 +311,15 @@ void crawl_view_geometry::init_view()
         set_player_at(you.pos(), true);
     else
     {
-        coord_def yplace(dgn_find_feature_marker(DNGN_ESCAPE_HATCH_UP));
+        Vector2Int yplace(dgn_find_feature_marker(DNGN_ESCAPE_HATCH_UP));
         crawl_view.set_player_at(yplace);
     }
 }
 
-void crawl_view_geometry::shift_player_to(const coord_def &c)
+void crawl_view_geometry::shift_player_to(const Vector2Int &c)
 {
     // Preserve vgrdc offset after moving.
-    const coord_def offset = crawl_view.vgrdc - last_player_pos;
+    const Vector2Int offset = crawl_view.vgrdc - last_player_pos;
     crawl_view.vgrdc = offset + c;
     last_player_pos = c;
 
@@ -329,13 +329,13 @@ void crawl_view_geometry::shift_player_to(const coord_def &c)
     ASSERT(last_player_pos == c);
 }
 
-void crawl_view_geometry::set_player_at(const coord_def &c, bool centre)
+void crawl_view_geometry::set_player_at(const Vector2Int &c, bool centre)
 {
     if (centre)
         vgrdc = c;
     else
     {
-        const coord_def oldc = vgrdc;
+        const Vector2Int oldc = vgrdc;
         const int xmarg = Options.scroll_margin_x + LOS_RADIUS <= viewhalfsz.x
                             ? Options.scroll_margin_x
                             : viewhalfsz.x - LOS_RADIUS;
@@ -366,15 +366,15 @@ void crawl_view_geometry::set_player_at(const coord_def &c, bool centre)
             && (c - last_player_pos).abs() == 2
             && (vgrdc - oldc).abs() == 1)
         {
-            const coord_def dp = c - last_player_pos;
-            const coord_def dc = vgrdc - oldc;
+            const Vector2Int dp = c - last_player_pos;
+            const Vector2Int dc = vgrdc - oldc;
             if ((dc.x == dp.x) != (dc.y == dp.y))
                 vgrdc = oldc + dp;
         }
     }
 
-    glos1 = c - coord_def(LOS_RADIUS, LOS_RADIUS);
-    glos2 = c + coord_def(LOS_RADIUS, LOS_RADIUS);
+    glos1 = c - Vector2Int(LOS_RADIUS, LOS_RADIUS);
+    glos2 = c + Vector2Int(LOS_RADIUS, LOS_RADIUS);
 
     calc_vlos();
 
@@ -383,7 +383,7 @@ void crawl_view_geometry::set_player_at(const coord_def &c, bool centre)
 
 void crawl_view_geometry::init_geometry()
 {
-    termsz = coord_def(get_number_of_cols(), get_number_of_lines());
+    termsz = Vector2Int(get_number_of_cols(), get_number_of_lines());
 
     // currently, webtiles has weird interactions with this logic (I think
     // because of extra resize calls). But this is basically safe because
@@ -394,7 +394,7 @@ void crawl_view_geometry::init_geometry()
     termsz.x = max(termsz.x, MIN_COLS);
     termsz.y = max(termsz.y, MIN_LINES);
 #endif
-    hudsz  = coord_def(HUD_WIDTH, HUD_HEIGHT);
+    hudsz  = Vector2Int(HUD_WIDTH, HUD_HEIGHT);
 
     const _inline_layout lay_inline(termsz, hudsz);
     const _mlist_col_layout lay_mlist(termsz, hudsz);

@@ -33,14 +33,14 @@
 
 #define notify_fail(x) (why_not = (x), false)
 
-static string _wallmsg(coord_def c)
+static string _wallmsg(Vector2Int c)
 {
     ASSERT(map_bounds(c)); // there'd be an information leak
     const char *wall = feat_type_name(env.grid(c));
     return "There is " + article_a(wall) + " there.";
 }
 
-bool Targeter::set_aim(coord_def a)
+bool Targeter::set_aim(Vector2Int a)
 {
     // This matches a condition in direction_chooser::move_is_ok().
     if (agent && !can_affect_unseen() &&
@@ -53,7 +53,7 @@ bool Targeter::set_aim(coord_def a)
     return true;
 }
 
-bool Targeter::preferred_aim(coord_def)
+bool Targeter::preferred_aim(Vector2Int)
 {
     return false;
 }
@@ -73,7 +73,7 @@ bool Targeter::can_affect_walls()
     return false;
 }
 
-bool Targeter::anyone_there(coord_def loc)
+bool Targeter::anyone_there(Vector2Int loc)
 {
     if (!map_bounds(loc))
         return false;
@@ -82,7 +82,7 @@ bool Targeter::anyone_there(coord_def loc)
     return actor_at(loc);
 }
 
-bool Targeter::affects_monster(const monster_info& /*mon*/)
+bool Targeter::affects_monster(const MonsterInfo& /*mon*/)
 {
     return true;
 }
@@ -141,20 +141,20 @@ targeter_charge::targeter_charge(const Actor *act, int r)
     obeys_mesmerise = true; // override superclass constructor
 }
 
-bool targeter_charge::valid_aim(coord_def a)
+bool targeter_charge::valid_aim(Vector2Int a)
 {
     string msg;
 
-    coord_def landing = get_electric_charge_landing_spot(*agent, a, &msg);
+    Vector2Int landing = get_electric_charge_landing_spot(*agent, a, &msg);
     if (landing.origin())
         return notify_fail(msg);
 
     return true;
 }
 
-bool targeter_charge::set_aim(coord_def a)
+bool targeter_charge::set_aim(Vector2Int a)
 {
-    ray_def ray;
+    RayDef ray;
     if (!find_ray(agent->pos(), a, ray, opc_solid))
         return false;
 
@@ -168,10 +168,10 @@ bool targeter_charge::set_aim(coord_def a)
     return true;
 }
 
-aff_type targeter_charge::is_affected(coord_def loc)
+aff_type targeter_charge::is_affected(Vector2Int loc)
 {
     bool in_path = false;
-    for (coord_def a : path_taken)
+    for (Vector2Int a : path_taken)
     {
         if (a == loc)
         {
@@ -213,7 +213,7 @@ TargeterBeam::TargeterBeam(const Actor *act, int r, zap_type zap,
     penetrates_targets = beam.pierce;
 }
 
-bool TargeterBeam::set_aim(coord_def a)
+bool TargeterBeam::set_aim(Vector2Int a)
 {
     if (!Targeter::set_aim(a))
         return false;
@@ -236,14 +236,14 @@ void TargeterBeam::set_explosion_aim(Bolt tempbeam)
     set_explosion_target(tempbeam);
     tempbeam.use_target_as_pos = true;
     exp_map_min.init(INT_MAX);
-    tempbeam.determine_affected_cells(exp_map_min, coord_def(), 0,
+    tempbeam.determine_affected_cells(exp_map_min, Vector2Int(), 0,
                                       min_expl_rad, true, true);
     if (max_expl_rad == min_expl_rad)
         exp_map_max = exp_map_min;
     else
     {
         exp_map_max.init(INT_MAX);
-        tempbeam.determine_affected_cells(exp_map_max, coord_def(), 0,
+        tempbeam.determine_affected_cells(exp_map_max, Vector2Int(), 0,
                                           max_expl_rad, true, true);
     }
 }
@@ -266,7 +266,7 @@ void TargeterBeam::set_explosion_target(Bolt &tempbeam)
     }
 }
 
-bool TargeterBeam::valid_aim(coord_def a)
+bool TargeterBeam::valid_aim(Vector2Int a)
 {
     if (a != origin && !can_affect_unseen() &&
             !cell_see_cell(origin, a, LOS_NO_TRANS))
@@ -286,11 +286,11 @@ bool TargeterBeam::can_affect_outside_range()
     return max_expl_rad > 0;
 }
 
-aff_type TargeterBeam::is_affected(coord_def loc)
+aff_type TargeterBeam::is_affected(Vector2Int loc)
 {
     bool on_path = false;
     int visit_count = 0;
-    coord_def c;
+    Vector2Int c;
     aff_type current = AFF_YES;
     for (auto pc : path_taken)
     {
@@ -337,7 +337,7 @@ aff_type TargeterBeam::is_affected(coord_def loc)
                             || (!can_affect_walls() && anyone_there(loc));
             if (!cell_is_solid(loc) || aff_wall)
             {
-                coord_def centre(9,9);
+                Vector2Int centre(9,9);
                 if (exp_map_min(loc - c + centre) < INT_MAX)
                 {
                     return (!cell_is_solid(loc) || aff_wall)
@@ -356,7 +356,7 @@ aff_type TargeterBeam::is_affected(coord_def loc)
                               AFF_MULTIPLE;
 }
 
-bool TargeterBeam::affects_monster(const monster_info& mon)
+bool TargeterBeam::affects_monster(const MonsterInfo& mon)
 {
     //XXX: this is a disgusting hack that probably leaks information!
     //     Bolt::is_harmless (and transitively, Bolt::nasty_to) should
@@ -391,12 +391,12 @@ targeter_view::targeter_view()
     origin = aim = you.pos();
 }
 
-bool targeter_view::valid_aim(coord_def /*a*/)
+bool targeter_view::valid_aim(Vector2Int /*a*/)
 {
     return true; // don't reveal map bounds
 }
 
-aff_type targeter_view::is_affected(coord_def loc)
+aff_type targeter_view::is_affected(Vector2Int loc)
 {
     if (loc == aim)
         return AFF_YES;
@@ -408,7 +408,7 @@ TargeterSmite::TargeterSmite(const Actor* act, int ran,
                                  int exp_min, int exp_max,
                                  bool harmless_to_player,
                                  bool wall_ok, bool monster_ok,
-                                 bool (*affects_pos_func)(const coord_def &)):
+                                 bool (*affects_pos_func)(const Vector2Int &)):
     exp_range_min(exp_min), exp_range_max(exp_max), range(ran),
     cannot_harm_player(harmless_to_player), affects_walls(wall_ok),
     can_target_monsters(monster_ok),
@@ -422,7 +422,7 @@ TargeterSmite::TargeterSmite(const Actor* act, int ran,
     origin = aim = act->pos();
 }
 
-bool TargeterSmite::valid_aim(coord_def a)
+bool TargeterSmite::valid_aim(Vector2Int a)
 {
     if (a != origin && !cell_see_cell(origin, a, LOS_NO_TRANS))
     {
@@ -448,7 +448,7 @@ bool TargeterSmite::valid_aim(coord_def a)
     return true;
 }
 
-bool TargeterSmite::set_aim(coord_def a)
+bool TargeterSmite::set_aim(Vector2Int a)
 {
     if (!Targeter::set_aim(a))
         return false;
@@ -459,14 +459,14 @@ bool TargeterSmite::set_aim(coord_def a)
         beam.target = a;
         beam.use_target_as_pos = true;
         exp_map_min.init(INT_MAX);
-        beam.determine_affected_cells(exp_map_min, coord_def(), 0,
+        beam.determine_affected_cells(exp_map_min, Vector2Int(), 0,
                                       exp_range_min, true, true);
         if (exp_range_min == exp_range_max)
             exp_map_max = exp_map_min;
         else
         {
             exp_map_max.init(INT_MAX);
-            beam.determine_affected_cells(exp_map_max, coord_def(), 0,
+            beam.determine_affected_cells(exp_map_max, Vector2Int(), 0,
                     exp_range_max, true, true);
         }
     }
@@ -489,7 +489,7 @@ bool TargeterSmite::harmful_to_player()
     return !cannot_harm_player;
 }
 
-aff_type TargeterSmite::is_affected(coord_def loc)
+aff_type TargeterSmite::is_affected(Vector2Int loc)
 {
     if (!valid_aim(aim))
         return AFF_NO;
@@ -505,7 +505,7 @@ aff_type TargeterSmite::is_affected(coord_def loc)
 
     if ((loc - aim).rdist() > 9)
         return AFF_NO;
-    coord_def centre(9,9);
+    Vector2Int centre(9,9);
     if (exp_map_min(loc - aim + centre) < INT_MAX)
         return AFF_YES;
     if (exp_map_max(loc - aim + centre) < INT_MAX)
@@ -519,12 +519,12 @@ targeter_walljump::targeter_walljump() :
 {
 }
 
-bool targeter_walljump::valid_aim(coord_def a)
+bool targeter_walljump::valid_aim(Vector2Int a)
 {
     return wu_jian_can_wall_jump(a, why_not);
 }
 
-aff_type targeter_walljump::is_affected(coord_def loc)
+aff_type targeter_walljump::is_affected(Vector2Int loc)
 {
     if (!valid_aim(aim))
         return AFF_NO;
@@ -547,7 +547,7 @@ targeter_passwall::targeter_passwall(int max_range) :
 {
 }
 
-bool targeter_passwall::valid_aim(coord_def a)
+bool targeter_passwall::valid_aim(Vector2Int a)
 {
     // Don't allow casting with 0 LOS
     if (!you.see_cell(a))
@@ -560,7 +560,7 @@ bool targeter_passwall::valid_aim(coord_def a)
     return true;
 }
 
-bool targeter_passwall::set_aim(coord_def a)
+bool targeter_passwall::set_aim(Vector2Int a)
 {
     if (!you.see_cell(a))
         return false;
@@ -568,7 +568,7 @@ bool targeter_passwall::set_aim(coord_def a)
     return true;
 }
 
-aff_type targeter_passwall::is_affected(coord_def loc)
+aff_type targeter_passwall::is_affected(Vector2Int loc)
 {
     if (!cur_path)
         return AFF_NO;
@@ -589,7 +589,7 @@ bool targeter_passwall::can_affect_unseen()
     return true;
 }
 
-bool targeter_passwall::affects_monster(const monster_info& /*mon*/)
+bool targeter_passwall::affects_monster(const MonsterInfo& /*mon*/)
 {
     return false;
 }
@@ -599,7 +599,7 @@ targeter_dig::targeter_dig(int max_range) :
 {
 }
 
-bool targeter_dig::valid_aim(coord_def a)
+bool targeter_dig::valid_aim(Vector2Int a)
 {
     if (a == origin)
         return notify_fail("Please select a direction to dig.");
@@ -636,7 +636,7 @@ bool targeter_dig::can_affect_unseen()
     return true;
 }
 
-bool targeter_dig::affects_monster(const monster_info& /*mon*/)
+bool targeter_dig::affects_monster(const MonsterInfo& /*mon*/)
 {
     return false;
 }
@@ -646,7 +646,7 @@ bool targeter_dig::can_affect_walls()
     return true;
 }
 
-aff_type targeter_dig::is_affected(coord_def loc)
+aff_type targeter_dig::is_affected(Vector2Int loc)
 {
     aff_type current = AFF_YES;
     bool hit_barrier = false;
@@ -683,7 +683,7 @@ targeter_transference::targeter_transference(const Actor* act, int aoe) :
 {
 }
 
-bool targeter_transference::valid_aim(coord_def a)
+bool targeter_transference::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;
@@ -705,7 +705,7 @@ bool targeter_transference::valid_aim(coord_def a)
     return true;
 }
 
-bool targeter_transference::affects_monster(const monster_info& mon)
+bool targeter_transference::affects_monster(const MonsterInfo& mon)
 {
     return !mons_is_hepliaklqana_ancestor(mon.type)
             && !mons_class_is_stationary(mon.type)
@@ -716,7 +716,7 @@ targeter_permafrost::targeter_permafrost(const Actor &act) :
     TargeterSmite(&act)
 {
     possible_centres = permafrost_targets(act, false);
-    for (coord_def t : possible_centres)
+    for (Vector2Int t : possible_centres)
     {
         targets.insert(t);
         for (adjacent_iterator ai(t); ai; ++ai)
@@ -726,7 +726,7 @@ targeter_permafrost::targeter_permafrost(const Actor &act) :
     single_target = possible_centres.size() <= 1;
 }
 
-aff_type targeter_permafrost::is_affected(coord_def loc)
+aff_type targeter_permafrost::is_affected(Vector2Int loc)
 {
     if (targets.count(loc))
     {
@@ -742,7 +742,7 @@ targeter_inner_flame::targeter_inner_flame(const Actor* act, int r) :
 {
 }
 
-bool targeter_inner_flame::valid_aim(coord_def a)
+bool targeter_inner_flame::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;
@@ -758,7 +758,7 @@ targeter_simulacrum::targeter_simulacrum(const Actor* act, int r) :
 {
 }
 
-bool targeter_simulacrum::valid_aim(coord_def a)
+bool targeter_simulacrum::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;
@@ -781,16 +781,16 @@ targeter_unravelling::targeter_unravelling()
  * @return      Whether, to the player's knowledge, there's a valid target for
  *              Violent Unravelling at the given coordinate.
  */
-static bool _unravelling_explodes_at(const coord_def c)
+static bool _unravelling_explodes_at(const Vector2Int c)
 {
     if (you.pos() == c && player_is_debuffable())
         return true;
 
-    const monster_info* mi = env.map_knowledge(c).monsterinfo();
+    const MonsterInfo* mi = env.map_knowledge(c).monsterinfo();
     return mi && mi->unravellable();
 }
 
-bool targeter_unravelling::valid_aim(coord_def a)
+bool targeter_unravelling::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;
@@ -811,7 +811,7 @@ bool targeter_unravelling::valid_aim(coord_def a)
     return true;
 }
 
-bool targeter_unravelling::set_aim(coord_def a)
+bool targeter_unravelling::set_aim(Vector2Int a)
 {
     if (!Targeter::set_aim(a))
         return false;
@@ -831,7 +831,7 @@ bool targeter_unravelling::set_aim(coord_def a)
     beam.target = a;
     beam.use_target_as_pos = true;
     exp_map_min.init(INT_MAX);
-    beam.determine_affected_cells(exp_map_min, coord_def(), 0,
+    beam.determine_affected_cells(exp_map_min, Vector2Int(), 0,
                                   exp_range_min, true, true);
     exp_map_max = exp_map_min;
 
@@ -844,7 +844,7 @@ targeter_airstrike::targeter_airstrike()
     origin = aim = you.pos();
 }
 
-aff_type targeter_airstrike::is_affected(coord_def loc)
+aff_type targeter_airstrike::is_affected(Vector2Int loc)
 {
     if (loc == aim)
     {
@@ -872,7 +872,7 @@ aff_type targeter_airstrike::is_affected(coord_def loc)
 
 }
 
-bool targeter_airstrike::valid_aim(coord_def a)
+bool targeter_airstrike::valid_aim(Vector2Int a)
 {
     // XXX: copied from TargeterBeam :(
     if (a != origin && !cell_see_cell(origin, a, LOS_NO_TRANS))
@@ -888,7 +888,7 @@ targeter_passage::targeter_passage(int _range)
     : TargeterSmite(&you, _range)
 { }
 
-aff_type targeter_passage::is_affected(coord_def loc)
+aff_type targeter_passage::is_affected(Vector2Int loc)
 {
     if (!valid_aim(aim))
         return AFF_NO;
@@ -914,7 +914,7 @@ targeter_fragment::targeter_fragment(const Actor* act, int power, int ran) :
 {
 }
 
-bool targeter_fragment::valid_aim(coord_def a)
+bool targeter_fragment::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;
@@ -926,7 +926,7 @@ bool targeter_fragment::valid_aim(coord_def a)
     return true;
 }
 
-bool targeter_fragment::set_aim(coord_def a)
+bool targeter_fragment::set_aim(Vector2Int a)
 {
     if (!Targeter::set_aim(a))
         return false;
@@ -947,7 +947,7 @@ bool targeter_fragment::set_aim(coord_def a)
 
     tempbeam.use_target_as_pos = true;
     exp_map_min.init(INT_MAX);
-    tempbeam.determine_affected_cells(exp_map_min, coord_def(), 0,
+    tempbeam.determine_affected_cells(exp_map_min, Vector2Int(), 0,
             exp_range_min, true, true);
 
     // Min and max ranges are always identical.
@@ -964,7 +964,7 @@ targeter_reach::targeter_reach(const Actor* act, int ran) :
     origin = aim = act->pos();
 }
 
-bool targeter_reach::valid_aim(coord_def a)
+bool targeter_reach::valid_aim(Vector2Int a)
 {
     if (!cell_see_cell(origin, a, LOS_DEFAULT))
         return notify_fail("You cannot see that place.");
@@ -979,7 +979,7 @@ bool targeter_reach::valid_aim(coord_def a)
     return true;
 }
 
-aff_type targeter_reach::is_affected(coord_def loc)
+aff_type targeter_reach::is_affected(Vector2Int loc)
 {
     if (!valid_aim(loc))
         return AFF_NO;
@@ -998,7 +998,7 @@ aff_type targeter_reach::is_affected(coord_def loc)
     return AFF_NO;
 }
 
-targeter_cleave::targeter_cleave(const Actor* act, coord_def target, int rng)
+targeter_cleave::targeter_cleave(const Actor* act, Vector2Int target, int rng)
 {
     ASSERT(act);
     agent = act;
@@ -1007,15 +1007,15 @@ targeter_cleave::targeter_cleave(const Actor* act, coord_def target, int rng)
     set_aim(target);
 }
 
-bool targeter_cleave::valid_aim(coord_def a)
+bool targeter_cleave::valid_aim(Vector2Int a)
 {
-    const coord_def delta = a - origin;
+    const Vector2Int delta = a - origin;
     if (delta.rdist() > range)
         return notify_fail("Your weapon can't reach that far!");
     if (range == 2)
     {
-        const coord_def first_middle(origin + delta / 2);
-        const coord_def second_middle(a - delta / 2);
+        const Vector2Int first_middle(origin + delta / 2);
+        const Vector2Int second_middle(a - delta / 2);
         if (!feat_is_reachable_past(env.grid(first_middle))
              && !feat_is_reachable_past(env.grid(second_middle)))
         {
@@ -1026,7 +1026,7 @@ bool targeter_cleave::valid_aim(coord_def a)
 }
 
 
-bool targeter_cleave::set_aim(coord_def target)
+bool targeter_cleave::set_aim(Vector2Int target)
 {
     aim = target;
     targets.clear();
@@ -1042,12 +1042,12 @@ bool targeter_cleave::set_aim(coord_def target)
     return true;
 }
 
-aff_type targeter_cleave::is_affected(coord_def loc)
+aff_type targeter_cleave::is_affected(Vector2Int loc)
 {
     return targets.count(loc) ? AFF_YES : AFF_NO;
 }
 
-targeter_cloud::targeter_cloud(const Actor* act, cloud_type ct, int r,
+targeter_cloud::targeter_cloud(const Actor* act, ECloudType ct, int r,
                                int count_min, int count_max) :
     ctype(ct), range(r), cnt_min(count_min), cnt_max(count_max)
 {
@@ -1059,7 +1059,7 @@ targeter_cloud::targeter_cloud(const Actor* act, cloud_type ct, int r,
         origin = aim = act->pos();
 }
 
-static bool _cloudable(coord_def loc, cloud_type ctype, const Actor *agent)
+static bool _cloudable(Vector2Int loc, ECloudType ctype, const Actor *agent)
 {
     const cloud_struct *cloud = cloud_at(loc);
     return in_bounds(loc)
@@ -1069,7 +1069,7 @@ static bool _cloudable(coord_def loc, cloud_type ctype, const Actor *agent)
            && (!agent || agent->see_cell_no_trans(loc));
 }
 
-bool targeter_cloud::valid_aim(coord_def a)
+bool targeter_cloud::valid_aim(Vector2Int a)
 {
     if (agent && (origin - a).rdist() > range)
         return notify_fail("Out of range.");
@@ -1100,7 +1100,7 @@ bool targeter_cloud::valid_aim(coord_def a)
     return true;
 }
 
-bool targeter_cloud::set_aim(coord_def a)
+bool targeter_cloud::set_aim(Vector2Int a)
 {
     if (!Targeter::set_aim(a))
         return false;
@@ -1116,7 +1116,7 @@ bool targeter_cloud::set_aim(coord_def a)
     {
         placed += queue[d1].size();
 
-        for (coord_def c : queue[d1])
+        for (Vector2Int c : queue[d1])
         {
             for (adjacent_iterator ai(c); ai; ++ai)
                 if (_cloudable(*ai, ctype, agent) && !seen.count(*ai))
@@ -1140,7 +1140,7 @@ bool targeter_cloud::can_affect_outside_range()
     return true;
 }
 
-aff_type targeter_cloud::is_affected(coord_def loc)
+aff_type targeter_cloud::is_affected(Vector2Int loc)
 {
     if (!valid_aim(aim))
         return AFF_NO;
@@ -1164,10 +1164,10 @@ targeter_splash::targeter_splash(const Actor *act, int r, int pow)
 {
 }
 
-aff_type targeter_splash::is_affected(coord_def loc)
+aff_type targeter_splash::is_affected(Vector2Int loc)
 {
     bool on_path = false;
-    coord_def c;
+    Vector2Int c;
     for (auto pc : path_taken)
     {
         if (cell_is_invalid_target(pc))
@@ -1219,7 +1219,7 @@ TargeterRadius::TargeterRadius(const Actor *act, los_type _los,
     ASSERT(range_max >= range);
 }
 
-bool TargeterRadius::valid_aim(coord_def a)
+bool TargeterRadius::valid_aim(Vector2Int a)
 {
     if ((a - origin).rdist() > range_max || (a - origin).rdist() < range_min)
         return notify_fail("Out of range.");
@@ -1231,7 +1231,7 @@ bool TargeterRadius::valid_aim(coord_def a)
     return true;
 }
 
-aff_type TargeterRadius::is_affected(coord_def loc)
+aff_type TargeterRadius::is_affected(Vector2Int loc)
 {
     if ((loc - origin).rdist() > range_max
         || (loc - origin).rdist() < range_min)
@@ -1252,7 +1252,7 @@ targeter_flame_wave::targeter_flame_wave(int _range)
     : TargeterRadius(&you, LOS_NO_TRANS, _range, 0, 1)
 { }
 
-aff_type targeter_flame_wave::is_affected(coord_def loc)
+aff_type targeter_flame_wave::is_affected(Vector2Int loc)
 {
     const aff_type base_aff = TargeterRadius::is_affected(loc);
     if (base_aff == AFF_NO)
@@ -1267,7 +1267,7 @@ targeter_siphon_essence::targeter_siphon_essence()
     : TargeterRadius(&you, LOS_NO_TRANS, 2, 0, 1)
 { }
 
-aff_type targeter_siphon_essence::is_affected(coord_def loc)
+aff_type targeter_siphon_essence::is_affected(Vector2Int loc)
 {
     const aff_type base_aff = TargeterRadius::is_affected(loc);
     if (base_aff == AFF_NO)
@@ -1280,7 +1280,7 @@ aff_type targeter_siphon_essence::is_affected(coord_def loc)
     return AFF_YES;
 }
 
-aff_type targeter_shatter::is_affected(coord_def loc)
+aff_type targeter_shatter::is_affected(Vector2Int loc)
 {
     if (loc == origin)
         return AFF_NO; // Shatter doesn't affect the caster.
@@ -1299,7 +1299,7 @@ aff_type targeter_shatter::is_affected(coord_def loc)
         return AFF_NO;
     }
 
-    const dice_def dam = shatter_damage(200, mons);
+    const DiceDef dam = shatter_damage(200, mons);
     const int dice = dam.num;
     if (dice == DEFAULT_SHATTER_DICE)
         return AFF_YES;
@@ -1309,7 +1309,7 @@ aff_type targeter_shatter::is_affected(coord_def loc)
 }
 
 targeter_thunderbolt::targeter_thunderbolt(const Actor *act, int r,
-                                             coord_def _prev)
+                                             Vector2Int _prev)
 {
     ASSERT(act);
     agent = act;
@@ -1320,7 +1320,7 @@ targeter_thunderbolt::targeter_thunderbolt(const Actor *act, int r,
     range = r;
 }
 
-bool targeter_thunderbolt::valid_aim(coord_def a)
+bool targeter_thunderbolt::valid_aim(Vector2Int a)
 {
     if (a != origin && !cell_see_cell(origin, a, LOS_NO_TRANS))
     {
@@ -1334,20 +1334,20 @@ bool targeter_thunderbolt::valid_aim(coord_def a)
     return true;
 }
 
-static void _make_ray(ray_def &ray, coord_def a, coord_def b)
+static void _make_ray(RayDef &ray, Vector2Int a, Vector2Int b)
 {
     // Like beams, we need to allow picking the "better" ray if one is blocked
     // by a wall.
     if (!find_ray(a, b, ray, opc_solid_see))
-        ray = ray_def(geom::ray(a.x + 0.5, a.y + 0.5, b.x - a.x, b.y - a.y));
+        ray = RayDef(geom::ray(a.x + 0.5, a.y + 0.5, b.x - a.x, b.y - a.y));
 }
 
-static bool left_of(coord_def a, coord_def b)
+static bool left_of(Vector2Int a, Vector2Int b)
 {
     return a.x * b.y > a.y * b.x;
 }
 
-bool targeter_thunderbolt::set_aim(coord_def a)
+bool targeter_thunderbolt::set_aim(Vector2Int a)
 {
     aim = a;
     zapped.clear();
@@ -1357,8 +1357,8 @@ bool targeter_thunderbolt::set_aim(coord_def a)
 
     arc_length.init(0);
 
-    ray_def ray;
-    coord_def p; // ray.pos() does lots of processing, cache it
+    RayDef ray;
+    Vector2Int p; // ray.pos() does lots of processing, cache it
 
     // For consistency with beams, we need to
     _make_ray(ray, origin, aim);
@@ -1388,8 +1388,8 @@ bool targeter_thunderbolt::set_aim(coord_def a)
         ray.advance();
     }
 
-    coord_def a1 = prev - origin;
-    coord_def a2 = aim - origin;
+    Vector2Int a1 = prev - origin;
+    Vector2Int a2 = aim - origin;
     if (left_of(a2, a1))
         swap(a1, a2);
 
@@ -1398,7 +1398,7 @@ bool targeter_thunderbolt::set_aim(coord_def a)
         {
             if (max(abs(x), abs(y)) > range)
                 continue;
-            coord_def r(x, y);
+            Vector2Int r(x, y);
             if (left_of(a1, r) && left_of(r, a2))
             {
                 (p = r) += origin;
@@ -1414,7 +1414,7 @@ bool targeter_thunderbolt::set_aim(coord_def a)
     return true;
 }
 
-aff_type targeter_thunderbolt::is_affected(coord_def loc)
+aff_type targeter_thunderbolt::is_affected(Vector2Int loc)
 {
     if (loc == aim)
         return zapped[loc] ? AFF_YES : AFF_TRACER;
@@ -1425,7 +1425,7 @@ aff_type targeter_thunderbolt::is_affected(coord_def loc)
     return zapped[loc];
 }
 
-aff_type targeter_refrig::is_affected(coord_def loc)
+aff_type targeter_refrig::is_affected(Vector2Int loc)
 {
     if (!TargeterRadius::is_affected(loc))
         return AFF_NO;
@@ -1452,7 +1452,7 @@ targeter_cone::targeter_cone(const Actor *act, int r)
     range = r;
 }
 
-bool targeter_cone::valid_aim(coord_def a)
+bool targeter_cone::valid_aim(Vector2Int a)
 {
     if (a != origin && !cell_see_cell(origin, a, LOS_NO_TRANS))
     {
@@ -1466,13 +1466,13 @@ bool targeter_cone::valid_aim(coord_def a)
     return true;
 }
 
-static bool left_of_eq(coord_def a, coord_def b)
+static bool left_of_eq(Vector2Int a, Vector2Int b)
 {
     return a.x * b.y >= a.y * b.x;
 }
 
 // Ripped off from targeter_thunderbolt::set_aim.
-bool targeter_cone::set_aim(coord_def a)
+bool targeter_cone::set_aim(Vector2Int a)
 {
     aim = a;
     zapped.clear();
@@ -1482,18 +1482,18 @@ bool targeter_cone::set_aim(coord_def a)
     if (a == origin)
         return false;
 
-    const coord_def delta = a - origin;
+    const Vector2Int delta = a - origin;
     const double arc = PI/4;
-    coord_def l, r;
+    Vector2Int l, r;
     l.x = origin.x + (cos(-arc) * delta.x - sin(-arc) * delta.y + 0.5);
     l.y = origin.y + (sin(-arc) * delta.x + cos(-arc) * delta.y + 0.5);
     r.x = origin.x + (cos( arc) * delta.x - sin( arc) * delta.y + 0.5);
     r.y = origin.y + (sin( arc) * delta.x + cos( arc) * delta.y + 0.5);
 
-    coord_def p;
+    Vector2Int p;
 
-    coord_def a1 = l - origin;
-    coord_def a2 = r - origin;
+    Vector2Int a1 = l - origin;
+    Vector2Int a2 = r - origin;
     if (left_of(a2, a1))
         swap(a1, a2);
 
@@ -1502,7 +1502,7 @@ bool targeter_cone::set_aim(coord_def a)
         {
             if (max(abs(x), abs(y)) > range)
                 continue;
-            coord_def q(x, y);
+            Vector2Int q(x, y);
             if (left_of_eq(a1, q) && left_of_eq(q, a2))
             {
                 (p = q) += origin;
@@ -1523,7 +1523,7 @@ bool targeter_cone::set_aim(coord_def a)
     return true;
 }
 
-aff_type targeter_cone::is_affected(coord_def loc)
+aff_type targeter_cone::is_affected(Vector2Int loc)
 {
     if (loc == aim)
         return zapped[loc] ? AFF_YES : AFF_TRACER;
@@ -1542,7 +1542,7 @@ targeter_monster_sequence::targeter_monster_sequence(const Actor *act, int pow, 
     beam.pierce = true;
 }
 
-bool targeter_monster_sequence::set_aim(coord_def a)
+bool targeter_monster_sequence::set_aim(Vector2Int a)
 {
     if (!TargeterBeam::set_aim(a))
         return false;
@@ -1565,7 +1565,7 @@ bool targeter_monster_sequence::set_aim(coord_def a)
             passed_through_mons = true;
             tempbeam.use_target_as_pos = true;
             exp_map.init(INT_MAX);
-            tempbeam.determine_affected_cells(exp_map, coord_def(), 0,
+            tempbeam.determine_affected_cells(exp_map, Vector2Int(), 0,
                                               0, true, true);
         }
         else
@@ -1575,7 +1575,7 @@ bool targeter_monster_sequence::set_aim(coord_def a)
     return passed_through_mons;
 }
 
-bool targeter_monster_sequence::valid_aim(coord_def a)
+bool targeter_monster_sequence::valid_aim(Vector2Int a)
 {
     if (!TargeterBeam::set_aim(a))
         return false;
@@ -1599,7 +1599,7 @@ bool targeter_monster_sequence::valid_aim(coord_def a)
     return passed_through_mons;
 }
 
-aff_type targeter_monster_sequence::is_affected(coord_def loc)
+aff_type targeter_monster_sequence::is_affected(Vector2Int loc)
 {
     bool on_path = false;
     for (auto c : path_taken)
@@ -1612,7 +1612,7 @@ aff_type targeter_monster_sequence::is_affected(coord_def loc)
             && !beam.ignores_monster(monster_at(c))
             && (loc - c).rdist() <= 9)
         {
-            coord_def centre(9,9);
+            Vector2Int centre(9,9);
             if (exp_map(loc - c + centre) < INT_MAX
                 && !cell_is_solid(loc))
             {
@@ -1630,7 +1630,7 @@ targeter_overgrow::targeter_overgrow()
     origin = you.pos();
 }
 
-bool targeter_overgrow::overgrow_affects_pos(const coord_def &p)
+bool targeter_overgrow::overgrow_affects_pos(const Vector2Int &p)
 {
     if (!in_bounds(p))
         return false;
@@ -1653,7 +1653,7 @@ bool targeter_overgrow::overgrow_affects_pos(const coord_def &p)
         || (feat_is_wall(feat) && !feat_is_permarock(feat));
 }
 
-aff_type targeter_overgrow::is_affected(coord_def loc)
+aff_type targeter_overgrow::is_affected(Vector2Int loc)
 {
     if (affected_positions.count(loc))
         return AFF_YES;
@@ -1661,7 +1661,7 @@ aff_type targeter_overgrow::is_affected(coord_def loc)
     return AFF_NO;
 }
 
-bool targeter_overgrow::valid_aim(coord_def a)
+bool targeter_overgrow::valid_aim(Vector2Int a)
 {
     if (a != origin && !cell_see_cell(origin, a, LOS_NO_TRANS))
     {
@@ -1676,7 +1676,7 @@ bool targeter_overgrow::valid_aim(coord_def a)
     return true;
 }
 
-bool targeter_overgrow::set_aim(coord_def a)
+bool targeter_overgrow::set_aim(Vector2Int a)
 {
     affected_positions.clear();
 
@@ -1698,7 +1698,7 @@ bool targeter_overgrow::set_aim(coord_def a)
 }
 
 targeter_multiposition::targeter_multiposition(const Actor *a,
-            vector<coord_def> seeds, aff_type _positive)
+            vector<Vector2Int> seeds, aff_type _positive)
     : Targeter(), positive(_positive)
 {
     agent = a;
@@ -1723,13 +1723,13 @@ targeter_multiposition::targeter_multiposition(const Actor *a,
 // sigh, necessary to allow empty initializer lists with the above two
 // constructors
 targeter_multiposition::targeter_multiposition(const Actor *a,
-            initializer_list<coord_def> seeds, aff_type _positive)
-    : targeter_multiposition(a, vector<coord_def>(seeds.begin(), seeds.end()),
+            initializer_list<Vector2Int> seeds, aff_type _positive)
+    : targeter_multiposition(a, vector<Vector2Int>(seeds.begin(), seeds.end()),
          _positive)
 {
 }
 
-aff_type targeter_multiposition::is_affected(coord_def loc)
+aff_type targeter_multiposition::is_affected(Vector2Int loc)
 {
     if ((cell_is_solid(loc) && !can_affect_walls() && !anyone_there(loc))
         || !cell_see_cell(agent->pos(), loc, LOS_NO_TRANS))
@@ -1747,7 +1747,7 @@ targeter_scorch::targeter_scorch(const Actor &a, int _range, bool affect_invis)
       range(_range)
 { }
 
-bool targeter_scorch::valid_aim(coord_def a)
+bool targeter_scorch::valid_aim(Vector2Int a)
 {
     if ((a - origin).rdist() > range)
         return notify_fail("Out of range.");
@@ -1756,9 +1756,9 @@ bool targeter_scorch::valid_aim(coord_def a)
 
 targeter_chain_lightning::targeter_chain_lightning()
 {
-    vector<coord_def> target_set = chain_lightning_targets();
+    vector<Vector2Int> target_set = chain_lightning_targets();
     int min_dist = 999;
-    for (coord_def pos : target_set)
+    for (Vector2Int pos : target_set)
     {
         potential_victims.insert(pos);
         const int dist = grid_distance(pos, you.pos());
@@ -1766,7 +1766,7 @@ targeter_chain_lightning::targeter_chain_lightning()
             min_dist = dist;
     }
 
-    for (coord_def pos : target_set)
+    for (Vector2Int pos : target_set)
     {
         const int dist = grid_distance(pos, you.pos());
         if (dist && dist <= min_dist)
@@ -1774,7 +1774,7 @@ targeter_chain_lightning::targeter_chain_lightning()
     }
 }
 
-aff_type targeter_chain_lightning::is_affected(coord_def loc)
+aff_type targeter_chain_lightning::is_affected(Vector2Int loc)
 {
     if (closest_victims.find(loc) != closest_victims.end())
         return AFF_YES;
@@ -1790,10 +1790,10 @@ targeter_maxwells_coupling::targeter_maxwells_coupling()
         positive = AFF_YES;
 }
 
-targeter_multifireball::targeter_multifireball(const Actor *a, vector<coord_def> seeds)
+targeter_multifireball::targeter_multifireball(const Actor *a, vector<Vector2Int> seeds)
     : targeter_multiposition(a, seeds)
 {
-    vector <coord_def> bursts;
+    vector <Vector2Int> bursts;
     for (auto &c : seeds)
     {
         if (affected_positions.count(c)) // did the parent constructor like this pos?
@@ -1810,7 +1810,7 @@ targeter_multifireball::targeter_multifireball(const Actor *a, vector<coord_def>
     }
 }
 
-targeter_walls::targeter_walls(const Actor *a, vector<coord_def> seeds)
+targeter_walls::targeter_walls(const Actor *a, vector<Vector2Int> seeds)
     : targeter_multiposition(a, seeds)
 {
     for (auto &c : seeds)
@@ -1822,7 +1822,7 @@ targeter_walls::targeter_walls(const Actor *a, vector<coord_def> seeds)
     }
 }
 
-aff_type targeter_walls::is_affected(coord_def loc)
+aff_type targeter_walls::is_affected(Vector2Int loc)
 {
     if (!affected_positions.count(loc)
         || !cell_see_cell(agent->pos(), loc, LOS_NO_TRANS))
@@ -1834,7 +1834,7 @@ aff_type targeter_walls::is_affected(coord_def loc)
 }
 
 // note: starburst is not in spell_to_zap
-targeter_starburst_beam::targeter_starburst_beam(const Actor *a, int _range, int pow, const coord_def &offset)
+targeter_starburst_beam::targeter_starburst_beam(const Actor *a, int _range, int pow, const Vector2Int &offset)
     : TargeterBeam(a, _range, ZAP_BOLT_OF_FIRE, pow, 0, 0)
 {
     set_aim(a->pos() + offset);
@@ -1845,21 +1845,21 @@ targeter_starburst::targeter_starburst(const Actor *a, int range, int pow)
 {
     agent = a ? a : &you;
     // XX code duplication with cast_starburst
-    const vector<coord_def> offsets = { coord_def(range, 0),
-                                        coord_def(range, range),
-                                        coord_def(0, range),
-                                        coord_def(-range, range),
-                                        coord_def(-range, 0),
-                                        coord_def(-range, -range),
-                                        coord_def(0, -range),
-                                        coord_def(range, -range) };
+    const vector<Vector2Int> offsets = { Vector2Int(range, 0),
+                                        Vector2Int(range, range),
+                                        Vector2Int(0, range),
+                                        Vector2Int(-range, range),
+                                        Vector2Int(-range, 0),
+                                        Vector2Int(-range, -range),
+                                        Vector2Int(0, -range),
+                                        Vector2Int(range, -range) };
 
     // extremely brute force...
     for (auto &o : offsets)
         beams.push_back(targeter_starburst_beam(agent, range, pow, o));
 }
 
-aff_type targeter_starburst::is_affected(coord_def loc)
+aff_type targeter_starburst::is_affected(Vector2Int loc)
 {
     for (auto &t : beams)
         if (auto r = t.is_affected(loc))
@@ -1889,7 +1889,7 @@ targeter_multimonster::targeter_multimonster(const Actor *a)
     agent = a;
 }
 
-aff_type targeter_multimonster::is_affected(coord_def loc)
+aff_type targeter_multimonster::is_affected(Vector2Int loc)
 {
     if (!cell_see_cell(agent->pos(), loc, LOS_NO_TRANS))
         return AFF_NO;
@@ -1898,7 +1898,7 @@ aff_type targeter_multimonster::is_affected(coord_def loc)
         return AFF_YES;
 
     // Any special checks from our inheritors
-    const monster_info *mon = env.map_knowledge(loc).monsterinfo();
+    const MonsterInfo *mon = env.map_knowledge(loc).monsterinfo();
     return (mon && affects_monster(*mon)) ? AFF_YES : AFF_NO;
 }
 
@@ -1907,7 +1907,7 @@ targeter_drain_life::targeter_drain_life()
 {
 }
 
-bool targeter_drain_life::affects_monster(const monster_info& mon)
+bool targeter_drain_life::affects_monster(const MonsterInfo& mon)
 {
     return get_resist(mon.resists(), MR_RES_NEG) < 3
            && !mons_atts_aligned(agent->temp_attitude(), mon.attitude);
@@ -1918,7 +1918,7 @@ targeter_discord::targeter_discord()
 {
 }
 
-bool targeter_discord::affects_monster(const monster_info& mon)
+bool targeter_discord::affects_monster(const MonsterInfo& mon)
 {
     return mon.willpower() != WILL_INVULN && mon.can_go_frenzy;
 }
@@ -1928,7 +1928,7 @@ targeter_englaciate::targeter_englaciate()
 {
 }
 
-bool targeter_englaciate::affects_monster(const monster_info& mon)
+bool targeter_englaciate::affects_monster(const MonsterInfo& mon)
 {
     return get_resist(mon.resists(), MR_RES_COLD) <= 0
            && !mons_class_is_peripheral(mon.type);
@@ -1939,7 +1939,7 @@ targeter_fear::targeter_fear()
 {
 }
 
-bool targeter_fear::affects_monster(const monster_info& mon)
+bool targeter_fear::affects_monster(const MonsterInfo& mon)
 {
     return mon.willpower() != WILL_INVULN
            && mon.can_feel_fear
@@ -1951,7 +1951,7 @@ targeter_intoxicate::targeter_intoxicate()
 {
 }
 
-bool targeter_intoxicate::affects_monster(const monster_info& mon)
+bool targeter_intoxicate::affects_monster(const MonsterInfo& mon)
 {
     return !(mon.mintel < I_HUMAN
              || get_resist(mon.resists(), MR_RES_POISON) >= 3);
@@ -1962,7 +1962,7 @@ targeter_anguish::targeter_anguish()
 {
 }
 
-bool targeter_anguish::affects_monster(const monster_info& mon)
+bool targeter_anguish::affects_monster(const MonsterInfo& mon)
 {
     return mon.mintel > I_BRAINLESS
         && mon.willpower() != WILL_INVULN
@@ -1975,17 +1975,17 @@ targeter_poisonous_vapours::targeter_poisonous_vapours(const Actor* act, int r)
 {
 }
 
-bool targeter_poisonous_vapours::affects_monster(const monster_info& mon)
+bool targeter_poisonous_vapours::affects_monster(const MonsterInfo& mon)
 {
     return get_resist(mon.resists(), MR_RES_POISON) <= 0;
 }
 
-bool targeter_poisonous_vapours::valid_aim(coord_def a)
+bool targeter_poisonous_vapours::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;
 
-    const monster_info *mon = env.map_knowledge(a).monsterinfo();
+    const MonsterInfo *mon = env.map_knowledge(a).monsterinfo();
     if (mon && !affects_monster(*mon))
     {
         return notify_fail(mon->full_name(DESC_THE) + " cannot be affected by "
@@ -2000,7 +2000,7 @@ targeter_boulder::targeter_boulder(const Actor* caster, int boulder_hp)
 {
 }
 
-bool targeter_boulder::set_aim(coord_def a)
+bool targeter_boulder::set_aim(Vector2Int a)
 {
     if (!Targeter::set_aim(a))
         return false;
@@ -2055,7 +2055,7 @@ bool targeter_boulder::set_aim(coord_def a)
     return true;
 }
 
-bool targeter_boulder::valid_aim(coord_def a)
+bool targeter_boulder::valid_aim(Vector2Int a)
 {
     if (!in_bounds(a))
         return false;
@@ -2063,17 +2063,17 @@ bool targeter_boulder::valid_aim(coord_def a)
     if (a == agent->pos())
         return notify_fail("There's a thick-headed creature in the way.");
 
-    const coord_def delta = a - agent->pos();
+    const Vector2Int delta = a - agent->pos();
     if (delta.x && delta.y && abs(delta.x) != abs(delta.y))
         return notify_fail("You can only roll a boulder in a compass direction.");
 
-    ray_def ray;
+    RayDef ray;
     if (!find_ray(agent->pos(), a, ray, opc_solid))
         return notify_fail("There's something in the way.");
     if (!ray.advance())
         return notify_fail("You cannot conjure a boulder there.");
 
-    const coord_def start = ray.pos();
+    const Vector2Int start = ray.pos();
     Actor* act = actor_at(start);
     if (feat_is_solid(env.grid(start)) || (act && you.can_see(*act)))
         return notify_fail("You cannot conjure a boulder in an occupied space.");
@@ -2083,7 +2083,7 @@ bool targeter_boulder::valid_aim(coord_def a)
     return true;
 }
 
-aff_type targeter_boulder::is_affected(coord_def loc)
+aff_type targeter_boulder::is_affected(Vector2Int loc)
 {
     if (boulder_sim.count(loc))
         return boulder_sim[loc];
@@ -2096,7 +2096,7 @@ targeter_chain::targeter_chain(const Actor* caster, int r, zap_type ztype)
 {
 }
 
-bool targeter_chain::set_aim(coord_def a)
+bool targeter_chain::set_aim(Vector2Int a)
 {
     if (!Targeter::set_aim(a))
         return false;
@@ -2111,18 +2111,18 @@ bool targeter_chain::set_aim(coord_def a)
 
     chain_targ.clear();
 
-    const coord_def pos = path_taken[path_taken.size() - 1];
+    const Vector2Int pos = path_taken[path_taken.size() - 1];
     Monster* targ = monster_at(pos);
     if (!targ || !agent->can_see(*targ))
         return true;
 
-    vector<coord_def> chain_targs;
+    vector<Vector2Int> chain_targs;
     fill_chain_targets(tempbeam, pos, chain_targs, false);
     chain_targ.insert(chain_targs.begin(), chain_targs.end());
     return true;
 }
 
-aff_type targeter_chain::is_affected(coord_def loc)
+aff_type targeter_chain::is_affected(Vector2Int loc)
 {
     for (auto pc : path_taken)
     {
@@ -2145,7 +2145,7 @@ TargeterBindSoul::TargeterBindSoul() :
 {
 }
 
-bool TargeterBindSoul::valid_aim(coord_def a)
+bool TargeterBindSoul::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;
@@ -2183,7 +2183,7 @@ targeter_explosive_beam::targeter_explosive_beam(const Actor *act,
 {
 }
 
-bool targeter_explosive_beam::set_aim(coord_def a)
+bool targeter_explosive_beam::set_aim(Vector2Int a)
 {
     if (!TargeterBeam::set_aim(a))
         return false;
@@ -2200,7 +2200,7 @@ bool targeter_explosive_beam::set_aim(coord_def a)
         {
             tempbeam.use_target_as_pos = true;
             exp_map.init(INT_MAX);
-            tempbeam.determine_affected_cells(exp_map, coord_def(), 0,
+            tempbeam.determine_affected_cells(exp_map, Vector2Int(), 0,
                                               1, true, true);
         }
     }
@@ -2208,7 +2208,7 @@ bool targeter_explosive_beam::set_aim(coord_def a)
     return true;
 }
 
-aff_type targeter_explosive_beam::is_affected(coord_def loc)
+aff_type targeter_explosive_beam::is_affected(Vector2Int loc)
 {
     // First check the main beam path
     for (auto c : path_taken)
@@ -2227,7 +2227,7 @@ aff_type targeter_explosive_beam::is_affected(coord_def loc)
                  && !beam.ignores_monster(monster_at(c))))
             && (loc - c).rdist() <= 9)
         {
-            coord_def centre(9,9);
+            Vector2Int centre(9,9);
             if (exp_map(loc - c + centre) < INT_MAX
                 && !cell_is_solid(loc))
             {
@@ -2244,7 +2244,7 @@ targeter_galvanic::targeter_galvanic(const Actor *act, int pow, int r) :
 {
 }
 
-bool targeter_galvanic::set_aim(coord_def a)
+bool targeter_galvanic::set_aim(Vector2Int a)
 {
     jolt_targets.clear();
 
@@ -2254,7 +2254,7 @@ bool targeter_galvanic::set_aim(coord_def a)
     Bolt tempbeam = beam;
     tempbeam.target = origin;
 
-    const coord_def pos = path_taken[path_taken.size() - 1];
+    const Vector2Int pos = path_taken[path_taken.size() - 1];
     Monster* targ = monster_at(pos);
     if (!targ || !agent->can_see(*targ))
         return true;
@@ -2264,12 +2264,12 @@ bool targeter_galvanic::set_aim(coord_def a)
     return true;
 }
 
-aff_type targeter_galvanic::is_affected(coord_def loc)
+aff_type targeter_galvanic::is_affected(Vector2Int loc)
 {
     if (TargeterBeam::is_affected(loc) == AFF_YES)
         return AFF_YES;
 
-    for (coord_def pos : jolt_targets)
+    for (Vector2Int pos : jolt_targets)
     {
         if (pos == loc)
             return AFF_YES;
@@ -2283,7 +2283,7 @@ targeter_gavotte::targeter_gavotte(const Actor* caster)
 {
 }
 
-bool targeter_gavotte::set_aim(coord_def a)
+bool targeter_gavotte::set_aim(Vector2Int a)
 {
     if (!Targeter::set_aim(a))
         return false;
@@ -2309,7 +2309,7 @@ bool targeter_gavotte::set_aim(coord_def a)
     return true;
 }
 
-bool targeter_gavotte::valid_aim(coord_def a)
+bool targeter_gavotte::valid_aim(Vector2Int a)
 {
     if (!TargeterBeam::valid_aim(a))
         return false;
@@ -2321,16 +2321,16 @@ bool targeter_gavotte::valid_aim(coord_def a)
         return notify_fail("Gravity is already pointing downward.");
 
     // make sure it's a true cardinal
-    const coord_def delta = a - agent->pos();
+    const Vector2Int delta = a - agent->pos();
     if (delta.x && delta.y && abs(delta.x) != abs(delta.y))
         return notify_fail("You can only reorient gravity in a cardinal direction.");
 
     return true;
 }
 
-aff_type targeter_gavotte::is_affected(coord_def loc)
+aff_type targeter_gavotte::is_affected(Vector2Int loc)
 {
-    for (coord_def pos : affected_monsters)
+    for (Vector2Int pos : affected_monsters)
         if (pos == loc)
             return AFF_YES;
 
@@ -2346,7 +2346,7 @@ targeter_magnavolt::targeter_magnavolt(const Actor* act, int _range) :
 {
 }
 
-bool targeter_magnavolt::valid_aim(coord_def a)
+bool targeter_magnavolt::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;
@@ -2357,12 +2357,12 @@ bool targeter_magnavolt::valid_aim(coord_def a)
     return true;
 }
 
-bool targeter_magnavolt::preferred_aim(coord_def a)
+bool targeter_magnavolt::preferred_aim(Vector2Int a)
 {
     return !monster_at(a)->has_ench(ENCH_MAGNETISED);
 }
 
-bool targeter_magnavolt::set_aim(coord_def a)
+bool targeter_magnavolt::set_aim(Vector2Int a)
 {
     beam_targets.clear();
     beam_paths.clear();
@@ -2377,15 +2377,15 @@ bool targeter_magnavolt::set_aim(coord_def a)
     return true;
 }
 
-aff_type targeter_magnavolt::is_affected(coord_def loc)
+aff_type targeter_magnavolt::is_affected(Vector2Int loc)
 {
-    for (coord_def pos : beam_targets)
+    for (Vector2Int pos : beam_targets)
     {
         if (loc == pos)
             return AFF_YES;
     }
 
-    for (coord_def pos : beam_paths)
+    for (Vector2Int pos : beam_paths)
     {
         if (loc == pos)
             return AFF_MAYBE;
@@ -2405,7 +2405,7 @@ bool targeter_mortar::can_affect_unseen()
     return true;
 }
 
-bool targeter_mortar::affects_monster(const monster_info& /*mon*/)
+bool targeter_mortar::affects_monster(const MonsterInfo& /*mon*/)
 {
     return false;
 }
@@ -2415,7 +2415,7 @@ bool targeter_mortar::can_affect_walls()
     return true;
 }
 
-bool targeter_mortar::valid_aim(coord_def a)
+bool targeter_mortar::valid_aim(Vector2Int a)
 {
     if (!in_bounds(a))
         return notify_fail("Out of range.");
@@ -2423,7 +2423,7 @@ bool targeter_mortar::valid_aim(coord_def a)
         return TargeterBeam::valid_aim(a);
 }
 
-aff_type targeter_mortar::is_affected(coord_def loc)
+aff_type targeter_mortar::is_affected(Vector2Int loc)
 {
     aff_type current = AFF_YES;
     bool hit_barrier = false;
@@ -2462,7 +2462,7 @@ TargeterSlouch::TargeterSlouch()
 {
 }
 
-aff_type TargeterSlouch::is_affected(coord_def loc)
+aff_type TargeterSlouch::is_affected(Vector2Int loc)
 {
     if (TargeterRadius::is_affected(loc) == AFF_NO)
         return AFF_NO;
@@ -2481,7 +2481,7 @@ TargeterMarionette::TargeterMarionette() :
 {
 }
 
-bool TargeterMarionette::valid_aim(coord_def a)
+bool TargeterMarionette::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;
@@ -2507,7 +2507,7 @@ targeter_putrefaction::targeter_putrefaction(int r) :
 {
 }
 
-bool targeter_putrefaction::valid_aim(coord_def a)
+bool targeter_putrefaction::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;
@@ -2533,7 +2533,7 @@ targeter_soul_splinter::targeter_soul_splinter(const Actor* caster, int r)
 {
 }
 
-bool targeter_soul_splinter::affects_monster(const monster_info& mon)
+bool targeter_soul_splinter::affects_monster(const MonsterInfo& mon)
 {
     if (!TargeterBeam::affects_monster(mon))
         return false;
@@ -2565,7 +2565,7 @@ targeter_surprising_crocodile::targeter_surprising_crocodile(const Actor* caster
 {
 }
 
-bool targeter_surprising_crocodile::valid_aim(coord_def a)
+bool targeter_surprising_crocodile::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;
@@ -2577,13 +2577,13 @@ bool targeter_surprising_crocodile::valid_aim(coord_def a)
     return true;
 }
 
-bool targeter_surprising_crocodile::set_aim(coord_def a)
+bool targeter_surprising_crocodile::set_aim(Vector2Int a)
 {
     landing_spots.clear();
     if (!TargeterSmite::set_aim(a) || !valid_aim(a))
         return false;
 
-    const coord_def drag_shift = -(a - agent->pos()).sgn();
+    const Vector2Int drag_shift = -(a - agent->pos()).sgn();
     landing_spots.push_back(agent->pos() + drag_shift);
 
     if (surprising_crocodile_can_drag(*agent, a, false))
@@ -2592,9 +2592,9 @@ bool targeter_surprising_crocodile::set_aim(coord_def a)
     return true;
 }
 
-aff_type targeter_surprising_crocodile::is_affected(coord_def loc)
+aff_type targeter_surprising_crocodile::is_affected(Vector2Int loc)
 {
-    for (coord_def spot : landing_spots)
+    for (Vector2Int spot : landing_spots)
         if (spot == loc)
             return AFF_YES;
 
@@ -2606,7 +2606,7 @@ targeter_wall_arc::targeter_wall_arc(const Actor* caster, int count)
 {
 }
 
-bool targeter_wall_arc::set_aim(coord_def a)
+bool targeter_wall_arc::set_aim(Vector2Int a)
 {
     spots.clear();
     if (!TargeterSmite::set_aim(a) || !valid_aim(a) || a == agent->pos())
@@ -2617,9 +2617,9 @@ bool targeter_wall_arc::set_aim(coord_def a)
     return true;
 }
 
-aff_type targeter_wall_arc::is_affected(coord_def loc)
+aff_type targeter_wall_arc::is_affected(Vector2Int loc)
 {
-    for (coord_def spot : spots)
+    for (Vector2Int spot : spots)
         if (spot == loc)
             return AFF_YES;
 
@@ -2631,7 +2631,7 @@ targeter_tempering::targeter_tempering() :
 {
 }
 
-bool targeter_tempering::valid_aim(coord_def a)
+bool targeter_tempering::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;
@@ -2649,7 +2649,7 @@ bool targeter_tempering::valid_aim(coord_def a)
     return true;
 }
 
-bool targeter_tempering::preferred_aim(coord_def a)
+bool targeter_tempering::preferred_aim(Vector2Int a)
 {
     // Look for at least one visible hostile monster next to this target.
     for (adjacent_iterator ai(a); ai; ++ai)
@@ -2678,12 +2678,12 @@ targeter_piledriver::targeter_piledriver()
         piledriver_lengths[i] = piledriver_path_distance(you.pos() + Compass[i], false);
 }
 
-bool targeter_piledriver::valid_aim(coord_def a)
+bool targeter_piledriver::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;
 
-    coord_def delta = (a - you.pos());
+    Vector2Int delta = (a - you.pos());
     for (int i = 0; i < 8; ++i)
     {
         if (Compass[i] == delta)
@@ -2698,11 +2698,11 @@ bool targeter_piledriver::valid_aim(coord_def a)
     return false;
 }
 
-bool targeter_piledriver::set_aim(coord_def a)
+bool targeter_piledriver::set_aim(Vector2Int a)
 {
     spots.clear();
 
-    coord_def delta = (a - you.pos());
+    Vector2Int delta = (a - you.pos());
     for (int i = 0; i < 8; ++i)
     {
         if (Compass[i] == delta)
@@ -2715,9 +2715,9 @@ bool targeter_piledriver::set_aim(coord_def a)
     return true;
 }
 
-aff_type targeter_piledriver::is_affected(coord_def loc)
+aff_type targeter_piledriver::is_affected(Vector2Int loc)
 {
-    for (coord_def p : spots)
+    for (Vector2Int p : spots)
         if (loc == p)
             return AFF_YES;
 
@@ -2729,12 +2729,12 @@ targeter_teleport_other::targeter_teleport_other(const Actor* act, int r) :
 {
 }
 
-bool targeter_teleport_other::valid_aim(coord_def a)
+bool targeter_teleport_other::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;
 
-    const monster_info* mi = env.map_knowledge(a).monsterinfo();
+    const MonsterInfo* mi = env.map_knowledge(a).monsterinfo();
 
     if (!mi)
         return false;
@@ -2748,10 +2748,10 @@ bool targeter_teleport_other::valid_aim(coord_def a)
     return true;
 }
 
-bool targeter_teleport_other::preferred_aim(coord_def a)
+bool targeter_teleport_other::preferred_aim(Vector2Int a)
 {
     // Prefer not to target monsters which are already teleporting.
-    const monster_info* mi = env.map_knowledge(a).monsterinfo();
+    const MonsterInfo* mi = env.map_knowledge(a).monsterinfo();
 
     if (!mi)
         return false;
@@ -2764,7 +2764,7 @@ targeter_malign_gateway::targeter_malign_gateway(Actor& caster)
     agent = &caster;
 }
 
-aff_type targeter_malign_gateway::is_affected(coord_def loc)
+aff_type targeter_malign_gateway::is_affected(Vector2Int loc)
 {
     if (is_gateway_target(*agent, loc))
         return AFF_MAYBE;
@@ -2777,7 +2777,7 @@ targeter_watery_grave::targeter_watery_grave()
 {
 }
 
-aff_type targeter_watery_grave::is_affected(coord_def loc)
+aff_type targeter_watery_grave::is_affected(Vector2Int loc)
 {
     if (!TargeterRadius::is_affected(loc))
         return AFF_NO;
@@ -2793,7 +2793,7 @@ targeter_bestial_takedown::targeter_bestial_takedown()
 {
 }
 
-bool targeter_bestial_takedown::valid_aim(coord_def a)
+bool targeter_bestial_takedown::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;
@@ -2812,19 +2812,19 @@ bool targeter_bestial_takedown::valid_aim(coord_def a)
     return notify_fail("You must target an enemy who is afraid.");
 }
 
-bool targeter_bestial_takedown::set_aim(coord_def a)
+bool targeter_bestial_takedown::set_aim(Vector2Int a)
 {
     landing_spots = get_bestial_landing_spots(a);
 
     return true;
 }
 
-aff_type targeter_bestial_takedown::is_affected(coord_def loc)
+aff_type targeter_bestial_takedown::is_affected(Vector2Int loc)
 {
     if (loc == aim)
         return AFF_YES;
 
-    for (coord_def p : landing_spots)
+    for (Vector2Int p : landing_spots)
         if (loc == p)
             return AFF_LANDING;
 
@@ -2836,7 +2836,7 @@ targeter_paragon_deploy::targeter_paragon_deploy(int _range)
 {
 }
 
-bool targeter_paragon_deploy::valid_aim(coord_def a)
+bool targeter_paragon_deploy::valid_aim(Vector2Int a)
 {
     if (!TargeterSmite::valid_aim(a))
         return false;

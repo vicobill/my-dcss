@@ -7,4 +7,4 @@
 
 #include "coord-def.h"
 
-coord_def prompt_compass_direction();
+Vector2Int prompt_compass_direction();

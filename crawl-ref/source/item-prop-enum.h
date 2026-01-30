@@ -129,7 +129,7 @@ const int SP_FORBID_BRAND = -1;
 const int SUNDERING_THRESHOLD = 5;
 
 // Be sure to update _debug_acquirement_stats and _str_to_ego to match.
-enum brand_type // ItemDef.special
+enum EBrandType // ItemDef.special
 {
     SPWPN_FORBID_BRAND = -1,
     SPWPN_NORMAL,
@@ -415,7 +415,7 @@ enum rune_type
     NUM_RUNE_TYPES
 };
 
-// Order roughly matches branch_type.
+// Order roughly matches EBranchType.
 enum gem_type
 {
     GEM_DUNGEON,
@@ -758,7 +758,7 @@ enum weapon_property_type
     PWPN_ACQ_WEIGHT,
 };
 
-enum vorpal_damage_type
+enum EVorpalDamageType
 {
     // These are the types of damage a weapon can do. You can set more
     // than one of these.

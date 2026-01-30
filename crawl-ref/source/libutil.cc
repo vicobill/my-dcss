@@ -64,7 +64,7 @@ int isqrt_ceil(int x)
     return isqrt(x - 1) + 1;
 }
 
-description_level_type description_type_by_name(const char *desc)
+EDescriptionLevelType description_type_by_name(const char *desc)
 {
     if (!desc)
         return DESC_PLAIN;
@@ -352,7 +352,7 @@ string colour_string(string in, int col)
 
 
 #ifndef USE_TILE_LOCAL
-static coord_def _cgettopleft(GotoRegion region)
+static Vector2Int _cgettopleft(GotoRegion region)
 {
     switch (region)
     {
@@ -370,15 +370,15 @@ static coord_def _cgettopleft(GotoRegion region)
     }
 }
 
-coord_def cgetpos(GotoRegion region)
+Vector2Int cgetpos(GotoRegion region)
 {
-    const coord_def where = coord_def(wherex(), wherey());
-    return where - _cgettopleft(region) + coord_def(1, 1);
+    const Vector2Int where = Vector2Int(wherex(), wherey());
+    return where - _cgettopleft(region) + Vector2Int(1, 1);
 }
 
 bool valid_cursor_pos(int x, int y, GotoRegion region)
 {
-    const coord_def sz = cgetsize(region);
+    const Vector2Int sz = cgetsize(region);
     return x >= 1 && y >= 1 && x <= sz.x && y <= sz.y;
 }
 
@@ -387,7 +387,7 @@ static GotoRegion _find_correct_region()
     for (int r = GOTO_MSG; r < GOTO_MLIST; r++)
     {
         GotoRegion region(static_cast<GotoRegion>(r));
-        coord_def pos(cgetpos(region));
+        Vector2Int pos(cgetpos(region));
         if (valid_cursor_pos(pos.x, pos.y, region))
             return region;
     }
@@ -399,7 +399,7 @@ static GotoRegion _find_correct_region()
 void assert_valid_cursor_pos()
 {
     GotoRegion region(get_cursor_region());
-    coord_def pos(cgetpos(region));
+    Vector2Int pos(cgetpos(region));
     ASSERTM(valid_cursor_pos(pos.x, pos.y, region),
         "invalid cursor position %d,%d in region %d, should be %d,%d in region %d",
         pos.x, pos.y, region, cgetpos(_find_correct_region()).x,
@@ -413,7 +413,7 @@ void cgotoxy(int x, int y, GotoRegion region)
 #if defined(ASSERTS)
     if (!valid_cursor_pos(x, y, region))
     {
-        const coord_def sz = cgetsize(region);
+        const Vector2Int sz = cgetsize(region);
         // dprf in case it's not safe
         dprf("screen write out of bounds in region %d (old: %d): (%d,%d) into (%d,%d)",
              (int) region, (int) _current_region, x, y, sz.x, sz.y);
@@ -424,7 +424,7 @@ void cgotoxy(int x, int y, GotoRegion region)
     }
 #endif
 
-    const coord_def tl = _cgettopleft(region);
+    const Vector2Int tl = _cgettopleft(region);
     _current_region = region;
     gotoxy_sys(tl.x + x - 1, tl.y + y - 1);
 
@@ -456,7 +456,7 @@ void clrscr()
 
 #endif // !USE_TILE_LOCAL
 
-coord_def cgetsize(GotoRegion region)
+Vector2Int cgetsize(GotoRegion region)
 {
     switch (region)
     {

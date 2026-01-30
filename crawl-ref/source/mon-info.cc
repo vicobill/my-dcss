@@ -57,7 +57,7 @@
 #define NIGHTVISION_KEY "nightvision"
 
 /// Simple 1:1 mappings between monster enchantments & info flags.
-static map<enchant_type, monster_info_flags> trivial_ench_mb_mappings = {
+static map<EEnchantType, EMonsterInfoFlags> trivial_ench_mb_mappings = {
     { ENCH_BERSERK,         MB_BERSERK },
     { ENCH_CORONA,          MB_GLOWING },
     { ENCH_SILVER_CORONA,   MB_GLOWING },
@@ -154,7 +154,7 @@ static map<enchant_type, monster_info_flags> trivial_ench_mb_mappings = {
     { ENCH_DIMINISHED_SPELLS, MB_DIMINISHED_SPELLS },
 };
 
-static monster_info_flags ench_to_mb(const Monster& mons, enchant_type ench)
+static EMonsterInfoFlags ench_to_mb(const Monster& mons, EEnchantType ench)
 {
     // Suppress silly-looking combinations, even if they're
     // internally valid.
@@ -172,7 +172,7 @@ static monster_info_flags ench_to_mb(const Monster& mons, enchant_type ench)
     if (ench == ENCH_CONFUSION && mons_class_flag(mons.type, M_CONFUSED))
         return NUM_MB_FLAGS;
 
-    const monster_info_flags *flag = map_find(trivial_ench_mb_mappings, ench);
+    const EMonsterInfoFlags *flag = map_find(trivial_ench_mb_mappings, ench);
     if (flag)
         return *flag;
 
@@ -218,7 +218,7 @@ static monster_info_flags ench_to_mb(const Monster& mons, enchant_type ench)
     }
 }
 
-static bool _blocked_ray(const coord_def &where,
+static bool _blocked_ray(const Vector2Int &where,
                          EDungeonFeatureType* feat = nullptr)
 {
     if (exists_ray(you.pos(), where, opc_solid_see)
@@ -267,7 +267,7 @@ static int quantise(int value, int stepsize)
     return value + stepsize - value % stepsize;
 }
 
-static void _translate_tentacle_ref(monster_info& mi, const Monster* m,
+static void _translate_tentacle_ref(MonsterInfo& mi, const Monster* m,
                                     const string &key)
 {
     if (!m->props.exists(key))
@@ -276,7 +276,7 @@ static void _translate_tentacle_ref(monster_info& mi, const Monster* m,
     const Monster* other = monster_by_mid(m->props[key].get_int());
     if (other)
     {
-        coord_def h_pos = other->pos();
+        Vector2Int h_pos = other->pos();
         // If the tentacle and the other segment are no longer adjacent
         // (distortion etc.), just treat them as not connected.
         if (adjacent(m->pos(), h_pos)
@@ -287,8 +287,8 @@ static void _translate_tentacle_ref(monster_info& mi, const Monster* m,
     }
 }
 
-/// is the given monster_info a hydra, zombie hydra, lerny, etc?
-bool monster_info::has_hydra_multi_attack() const
+/// is the given MonsterInfo a hydra, zombie hydra, lerny, etc?
+bool MonsterInfo::has_hydra_multi_attack() const
 {
     return mons_genus(type) == MONS_HYDRA
            || mons_genus(base_type) == MONS_HYDRA
@@ -296,11 +296,11 @@ bool monster_info::has_hydra_multi_attack() const
            || base_type == MONS_SLYMDRA;
 }
 
-monster_info::monster_info(EMonsterType p_type, EMonsterType p_base_type)
+MonsterInfo::MonsterInfo(EMonsterType p_type, EMonsterType p_base_type)
 {
     mb.reset();
     attitude = ATT_HOSTILE;
-    pos = coord_def(0, 0);
+    pos = Vector2Int(0, 0);
 
     type = p_type;
 
@@ -414,14 +414,14 @@ monster_info::monster_info(EMonsterType p_type, EMonsterType p_base_type)
     last_seen_at_turn = -1;
 }
 
-static description_level_type _article_for(const Actor* a)
+static EDescriptionLevelType _article_for(const Actor* a)
 {
     // Player gets DESC_A, but that doesn't really matter.
     const Monster * const m = a->as_monster();
     return m && m->friendly() ? DESC_YOUR : DESC_A;
 }
 
-monster_info::monster_info(const Monster* m, int milev)
+MonsterInfo::MonsterInfo(const Monster* m, int milev)
 {
     ASSERT(m); // TODO: change to const monster &mon
     mb.reset();
@@ -661,7 +661,7 @@ monster_info::monster_info(const Monster* m, int milev)
 
     for (auto &entry : m->enchantments)
     {
-        monster_info_flags flag = ench_to_mb(*m, entry.first);
+        EMonsterInfoFlags flag = ench_to_mb(*m, entry.first);
         if (flag != NUM_MB_FLAGS)
             mb.set(flag);
     }
@@ -701,7 +701,7 @@ monster_info::monster_info(const Monster* m, int milev)
     if (mons_is_pghost(type))
     {
         ASSERT(m->ghost);
-        ghost_demon& ghost = *m->ghost;
+        GhostDemon& ghost = *m->ghost;
         i_ghost.species = ghost.species;
         if (species::is_draconian(i_ghost.species) && ghost.xl < 7)
             i_ghost.species = SP_BASE_DRACONIAN;
@@ -888,7 +888,7 @@ monster_info::monster_info(const Monster* m, int milev)
 }
 
 /// Player-known max HP information for a monster: "about 55", "243".
-int monster_info::get_known_max_hp() const
+int MonsterInfo::get_known_max_hp() const
 {
     if (props.exists(KNOWN_MAX_HP_KEY))
         return props[KNOWN_MAX_HP_KEY].get_int();
@@ -916,7 +916,7 @@ int monster_info::get_known_max_hp() const
 }
 
 /// Player-known max HP information for a monster: "about 55", "243".
-string monster_info::get_max_hp_desc() const
+string MonsterInfo::get_max_hp_desc() const
 {
     int hp = get_known_max_hp();
     if (props.exists(KNOWN_MAX_HP_KEY))
@@ -932,7 +932,7 @@ string monster_info::get_max_hp_desc() const
 }
 
 /// HP regenerated every (scale) turns.
-int monster_info::regen_rate(int scale) const
+int MonsterInfo::regen_rate(int scale) const
 {
     int rate = 0;
     if (!can_regenerate() || is(MB_SICK) /* ? */)
@@ -959,7 +959,7 @@ int monster_info::regen_rate(int scale) const
 /**
  * Calculate some defender-specific effects on an attacker's to-hit.
  */
-int monster_info::lighting_modifiers() const
+int MonsterInfo::lighting_modifiers() const
 {
     int mod = 0;
     if (backlit)
@@ -996,7 +996,7 @@ static string _mutant_beast_facet(int facet)
 }
 
 
-string monster_info::db_name() const
+string MonsterInfo::db_name() const
 {
     if (type == MONS_DANCING_WEAPON && inv[MSLOT_WEAPON])
         return inv[MSLOT_WEAPON]->name(DESC_DBNAME, false, false, false, false);
@@ -1007,7 +1007,7 @@ string monster_info::db_name() const
     return get_monster_data(type)->name;
 }
 
-string monster_info::_core_name() const
+string MonsterInfo::_core_name() const
 {
     EMonsterType nametype = type;
 
@@ -1117,7 +1117,7 @@ string monster_info::_core_name() const
     return s;
 }
 
-string monster_info::_apply_adjusted_description(description_level_type desc,
+string MonsterInfo::_apply_adjusted_description(EDescriptionLevelType desc,
                                                  const string& s) const
 {
     if (desc == DESC_ITS)
@@ -1132,7 +1132,7 @@ string monster_info::_apply_adjusted_description(description_level_type desc,
     return apply_description(desc, s);
 }
 
-string monster_info::common_name(description_level_type desc) const
+string MonsterInfo::common_name(EDescriptionLevelType desc) const
 {
     const string core = _core_name();
     const bool nocore = mons_class_is_zombified(type)
@@ -1247,7 +1247,7 @@ string monster_info::common_name(description_level_type desc) const
     return s;
 }
 
-bool monster_info::has_proper_name() const
+bool MonsterInfo::has_proper_name() const
 {
     // Some ghost demon monsters (Pan lords, player ghosts, and player
     // illusions) have name overrides.
@@ -1258,7 +1258,7 @@ bool monster_info::has_proper_name() const
             && !is(MB_NAME_REPLACE) && !is(MB_NAME_ADJECTIVE) && !is(MB_NAME_SUFFIX);
 }
 
-string monster_info::proper_name(description_level_type desc) const
+string MonsterInfo::proper_name(EDescriptionLevelType desc) const
 {
     if (has_proper_name())
     {
@@ -1271,7 +1271,7 @@ string monster_info::proper_name(description_level_type desc) const
         return common_name(desc);
 }
 
-string monster_info::full_name(description_level_type desc) const
+string MonsterInfo::full_name(EDescriptionLevelType desc) const
 {
     if (desc == DESC_NONE)
         return "";
@@ -1289,14 +1289,14 @@ string monster_info::full_name(description_level_type desc) const
 
 // Needed because gcc 4.3 sort does not like comparison functions that take
 // more than 2 arguments.
-bool monster_info::less_than_wrapper(const monster_info& m1,
-                                     const monster_info& m2)
+bool MonsterInfo::less_than_wrapper(const MonsterInfo& m1,
+                                     const MonsterInfo& m2)
 {
-    return monster_info::less_than(m1, m2, true);
+    return MonsterInfo::less_than(m1, m2, true);
 }
 
 // Sort monsters by (in that order):    attitude, difficulty, type, brand
-bool monster_info::less_than(const monster_info& m1, const monster_info& m2,
+bool MonsterInfo::less_than(const MonsterInfo& m1, const MonsterInfo& m2,
                              bool zombified, bool fullname)
 {
     // This awkward ordering (checking m2 before m1) is required to satisfy
@@ -1385,16 +1385,16 @@ bool monster_info::less_than(const monster_info& m1, const monster_info& m2,
     return false;
 }
 
-static string _verbose_info(const monster_info& mi)
+static string _verbose_info(const MonsterInfo& mi)
 {
     string desc= "";
-    vector<monster_info> miv;
+    vector<MonsterInfo> miv;
     miv.push_back(mi);
     mons_conditions_string(desc, miv, 0, 1, false);
     return desc;
 }
 
-string monster_info::pluralised_name(bool fullname) const
+string MonsterInfo::pluralised_name(bool fullname) const
 {
     // Don't pluralise uniques, ever. Multiple copies of the same unique
     // are unlikely in the dungeon currently, but quite common in the
@@ -1418,7 +1418,7 @@ string monster_info::pluralised_name(bool fullname) const
         return pluralise_monster(common_name());
 }
 
-void monster_info::to_string(int count, string& desc, int& desc_colour,
+void MonsterInfo::to_string(int count, string& desc, int& desc_colour,
                              bool fullname, const char *adj,
                              bool verbose) const
 {
@@ -1490,7 +1490,7 @@ void monster_info::to_string(int count, string& desc, int& desc_colour,
     desc = out.str();
 }
 
-static bool _hide_moninfo_flag(monster_info_flags f)
+static bool _hide_moninfo_flag(EMonsterInfoFlags f)
 {
     if (crawl_state.game_is_arena() &&
         (f == MB_DISTRACTED || f == MB_CANT_SEE_YOU))
@@ -1501,7 +1501,7 @@ static bool _hide_moninfo_flag(monster_info_flags f)
     return false;
 }
 
-vector<string> monster_info::attributes() const
+vector<string> MonsterInfo::attributes() const
 {
     vector<string> v;
     for (auto& name : monster_info_flag_names)
@@ -1531,7 +1531,7 @@ vector<string> monster_info::attributes() const
     return v;
 }
 
-string monster_info::wounds_description_sentence() const
+string MonsterInfo::wounds_description_sentence() const
 {
     const string wounds = wounds_description();
     if (wounds.empty())
@@ -1544,7 +1544,7 @@ string monster_info::wounds_description_sentence() const
     }
 }
 
-string monster_info::wounds_description(bool use_colour) const
+string MonsterInfo::wounds_description(bool use_colour) const
 {
     if (dam == MDAM_OKAY)
         return "";
@@ -1558,7 +1558,7 @@ string monster_info::wounds_description(bool use_colour) const
     return desc;
 }
 
-string monster_info::constriction_description() const
+string MonsterInfo::constriction_description() const
 {
     string cinfo = "";
     bool bymsg = false;
@@ -1581,7 +1581,7 @@ string monster_info::constriction_description() const
     return cinfo;
 }
 
-int monster_info::randarts(artefact_prop_type ra_prop) const
+int MonsterInfo::randarts(EArtefactPropType ra_prop) const
 {
     int ret = 0;
 
@@ -1613,27 +1613,27 @@ int monster_info::randarts(artefact_prop_type ra_prop) const
 }
 
 /**
- * Can the monster described by this monster_info see invisible creatures?
+ * Can the monster described by this MonsterInfo see invisible creatures?
  */
-bool monster_info::can_see_invisible() const
+bool MonsterInfo::can_see_invisible() const
 {
     return is(MB_SEE_INVIS);
 }
 
 /**
- * Does the monster described by this monster_info ignore umbra acc penalties?
+ * Does the monster described by this MonsterInfo ignore umbra acc penalties?
  */
-bool monster_info::nightvision() const
+bool MonsterInfo::nightvision() const
 {
     return props.exists(NIGHTVISION_KEY);
 }
 
-int monster_info::willpower() const
+int MonsterInfo::willpower() const
 {
     return wl;
 }
 
-int monster_info::slaying() const
+int MonsterInfo::slaying() const
 {
     return slay;
 }
@@ -1649,14 +1649,14 @@ static bool _add_energy_desc(int energy, string name, int speed, vector<string> 
     return true;
 }
 
-string monster_info::speed_description() const
+string MonsterInfo::speed_description() const
 {
     const int speed = base_speed();
     if (!speed) // something weird - let's not touch it
         return "";
 
     const bool unusual_speed = speed != 10;
-    const mon_energy_usage default_energy = DEFAULT_ENERGY;
+    const MonEnergyUsage default_energy = DEFAULT_ENERGY;
     const bool unusual_energy = !(menergy == default_energy);
     const int travel_delay = menergy.move * 10 / speed;
     const int player_travel_delay = player_movement_speed(false, false);
@@ -1699,26 +1699,26 @@ string monster_info::speed_description() const
     return result.str();
 }
 
-bool monster_info::wields_two_weapons() const
+bool MonsterInfo::wields_two_weapons() const
 {
     return is(MB_TWO_WEAPONS);
 }
 
-bool monster_info::can_regenerate() const
+bool MonsterInfo::can_regenerate() const
 {
     return !is(MB_NO_REGEN);
 }
 
-int monster_info::reach_range(bool items) const
+int MonsterInfo::reach_range(bool items) const
 {
-    const monsterentry *e = get_monster_data(mons_class_is_zombified(type)
+    const MonsterEntry *e = get_monster_data(mons_class_is_zombified(type)
                                              ? base_type : type);
     ASSERT(e);
     int range = 1;
 
     for (int i = 0; i < MAX_NUM_ATTACKS; ++i)
     {
-        const attack_flavour fl = e->attack[i].flavour;
+        const EAttackFlavour fl = e->attack[i].flavour;
         if (fl == AF_RIFT)
             range = 3;
         else if (flavour_has_reach(fl))
@@ -1735,7 +1735,7 @@ int monster_info::reach_range(bool items) const
     return range;
 }
 
-size_type monster_info::body_size() const
+size_type MonsterInfo::body_size() const
 {
     const size_type class_size = mons_class_body_size(base_type);
 
@@ -1753,7 +1753,7 @@ size_type monster_info::body_size() const
     return class_size;
 }
 
-bool monster_info::net_immune() const
+bool MonsterInfo::net_immune() const
 {
     // nets go right through (but weapons don't..?)
     return mons_class_flag(type, M_INSUBSTANTIAL)
@@ -1766,7 +1766,7 @@ bool monster_info::net_immune() const
            && mons_class_is_stationary(base_type);
 }
 
-bool monster_info::net_escape_capable() const
+bool MonsterInfo::net_escape_capable() const
 {
     for (const auto& spell : get_unique_spells(*this))
         if (is_monster_net_escape_spell(spell.spell))
@@ -1775,18 +1775,18 @@ bool monster_info::net_escape_capable() const
     return false;
 }
 
-bool monster_info::helpless() const
+bool MonsterInfo::helpless() const
 {
     return is(MB_PARALYSED) || is(MB_PETRIFIED);
 }
 
-bool monster_info::asleep() const
+bool MonsterInfo::asleep() const
 {
     // BEH_SLEEP becomes either of these flags
     return is(MB_DORMANT) || is(MB_SLEEPING);
 }
 
-bool monster_info::incapacitated() const
+bool MonsterInfo::incapacitated() const
 {
     // Duplicates actor::incapacitated
     return helpless()
@@ -1795,18 +1795,18 @@ bool monster_info::incapacitated() const
             || is(MB_CAUGHT);
 }
 
-bool monster_info::airborne() const
+bool MonsterInfo::airborne() const
 {
     return is(MB_AIRBORNE);
 }
 
-bool monster_info::fellow_slime() const {
+bool MonsterInfo::fellow_slime() const {
     return attitude == ATT_GOOD_NEUTRAL
         && have_passive(passive_t::neutral_slimes)
         && mons_class_is_slime(type);
 }
 
-vector<string> monster_info::get_unusual_items() const
+vector<string> MonsterInfo::get_unusual_items() const
 {
     vector<string> names;
     for (uint32_t i = 0; i <= MSLOT_LAST_VISIBLE_SLOT; ++i)
@@ -1821,14 +1821,14 @@ vector<string> monster_info::get_unusual_items() const
     return names;
 }
 
-bool monster_info::has_unusual_items() const
+bool MonsterInfo::has_unusual_items() const
 {
     return attitude == ATT_HOSTILE && !get_unusual_items().empty();
 }
 
 // Only checks for spells from preset monster spellbooks.
 // Use monster.h's has_spells for knowing a monster has spells
-bool monster_info::has_spells() const
+bool MonsterInfo::has_spells() const
 {
     // Some monsters have a special book but may not have any spells anyways.
     if (props.exists(CUSTOM_SPELLS_KEY))
@@ -1858,14 +1858,14 @@ bool monster_info::has_spells() const
     return true;
 }
 
-bool monster_info::antimagic_susceptible() const
+bool MonsterInfo::antimagic_susceptible() const
 {
     return has_spells()
        && !get_unique_spells(*this, MON_SPELL_ANTIMAGIC_MASK).empty();
 }
 
 /// What hd does this monster cast spells with? May vary from actual HD.
-int monster_info::spell_hd(ESpellType spell) const
+int MonsterInfo::spell_hd(ESpellType spell) const
 {
     UNUSED(spell);
     if (!props.exists(SPELL_HD_KEY))
@@ -1874,7 +1874,7 @@ int monster_info::spell_hd(ESpellType spell) const
 }
 
 /// What spell does this monster know because of the wand it's holding (if any)?
-ESpellType monster_info::get_wand_spell() const
+ESpellType MonsterInfo::get_wand_spell() const
 {
     if (itemuse() < MONUSE_STARTING_EQUIPMENT)
         return SPELL_NO_SPELL;
@@ -1890,7 +1890,7 @@ ESpellType monster_info::get_wand_spell() const
     return spell_in_wand(wandtyp);
 }
 
-unsigned monster_info::colour(bool base_colour) const
+unsigned MonsterInfo::colour(bool base_colour) const
 {
     if (!base_colour && Options.mon_glyph_overrides.count(type)
         && Options.mon_glyph_overrides[type].col)
@@ -1906,7 +1906,7 @@ unsigned monster_info::colour(bool base_colour) const
     }
 }
 
-void monster_info::set_colour(int col)
+void MonsterInfo::set_colour(int col)
 {
     ASSERT_RANGE(col, -1, NUM_COLOURS);
     _colour = col;
@@ -1918,15 +1918,15 @@ void monster_info::set_colour(int col)
  *
  * Only handles trivially mapped MBs.
  */
-bool monster_info::has_trivial_ench(enchant_type ench) const
+bool MonsterInfo::has_trivial_ench(EEnchantType ench) const
 {
-    monster_info_flags *flag = map_find(trivial_ench_mb_mappings, ench);
+    EMonsterInfoFlags *flag = map_find(trivial_ench_mb_mappings, ench);
     return flag && is(*flag);
 }
 
 // Can this monster be affected by Yara's Violent Unravelling, to the best of
 // the player's knowledge?
-bool monster_info::unravellable() const
+bool MonsterInfo::unravellable() const
 {
     if (is(MB_ABJURABLE))
         return true;
@@ -1940,11 +1940,11 @@ bool monster_info::unravellable() const
 
     return any_of(begin(dispellable_enchantments),
                   end(dispellable_enchantments),
-                  [this](enchant_type ench) -> bool
+                  [this](EEnchantType ench) -> bool
                   { return this->has_trivial_ench(ench); });
 }
 
-void get_monster_info(vector<monster_info>& mons)
+void get_monster_info(vector<MonsterInfo>& mons)
 {
     vector<Monster* > visible;
     if (crawl_state.game_is_arena())
@@ -1963,18 +1963,18 @@ void get_monster_info(vector<monster_info>& mons)
             mons.emplace_back(mon);
         }
     }
-    sort(mons.begin(), mons.end(), monster_info::less_than_wrapper);
+    sort(mons.begin(), mons.end(), MonsterInfo::less_than_wrapper);
 }
 
 void mons_to_string_pane(string& desc, int& desc_colour, bool fullname,
-                         const vector<monster_info>& mi, int start,
+                         const vector<MonsterInfo>& mi, int start,
                          int count)
 {
     mi[start].to_string(count, desc, desc_colour, fullname, nullptr, false);
     mons_conditions_string(desc, mi, start, count, true);
 }
 
-static bool _has_polearm(const monster_info& mi)
+static bool _has_polearm(const MonsterInfo& mi)
 {
     if (mi.itemuse() >= MONUSE_STARTING_EQUIPMENT)
     {
@@ -1992,7 +1992,7 @@ static bool _has_polearm(const monster_info& mi)
         return mi.type == MONS_DANCING_WEAPON && mi.reach_range() >= 2;
 }
 
-static bool _has_launcher(const monster_info& mi)
+static bool _has_launcher(const MonsterInfo& mi)
 {
     if (mi.itemuse() < MONUSE_STARTING_EQUIPMENT)
         return false;
@@ -2008,7 +2008,7 @@ static bool _has_launcher(const monster_info& mi)
     return false;
 }
 
-static bool _has_missile(const monster_info& mi)
+static bool _has_missile(const MonsterInfo& mi)
 {
     if (mi.itemuse() >= MONUSE_STARTING_EQUIPMENT)
     {
@@ -2019,18 +2019,18 @@ static bool _has_missile(const monster_info& mi)
     else
         return false;
 }
-static bool _has_wand(const monster_info& mi)
+static bool _has_wand(const MonsterInfo& mi)
 {
      if (mi.itemuse() >= MONUSE_STARTING_EQUIPMENT)
          return mi.inv[MSLOT_WAND].get();
      return false;
 }
 
-static bool _has_attack_flavour(const monster_info& mi, attack_flavour af)
+static bool _has_attack_flavour(const MonsterInfo& mi, EAttackFlavour af)
 {
     for (int i = 0; i < MAX_NUM_ATTACKS; ++i)
     {
-        const mon_attack_def &attack = mi.attack[i];
+        const MonAttackDef &attack = mi.attack[i];
         if (attack.flavour == af)
             return true;
     }
@@ -2048,7 +2048,7 @@ static string _condition_string(int num, int count,
         return make_stringf("%d %s", num, word.c_str());
 }
 
-void mons_conditions_string(string& desc, const vector<monster_info>& mi,
+void mons_conditions_string(string& desc, const vector<MonsterInfo>& mi,
                             int start, int count, bool equipment)
 {
     vector<string> conditions;
@@ -2164,14 +2164,14 @@ void mons_conditions_string(string& desc, const vector<monster_info>& mi,
          + join_strings(conditions.begin(), conditions.end(), ", ") + ")";
 }
 
-EMonsterType monster_info::draconian_subspecies() const
+EMonsterType MonsterInfo::draconian_subspecies() const
 {
     if (type == MONS_PLAYER_ILLUSION && mons_genus(type) == MONS_DRACONIAN)
         return species::to_mons_species(i_ghost.species);
     return ::draconian_subspecies(type, base_type);
 }
 
-const char *monster_info::pronoun(pronoun_type variant) const
+const char *MonsterInfo::pronoun(EPronounType variant) const
 {
     if (props.exists(MON_GENDER_KEY))
     {
@@ -2181,7 +2181,7 @@ const char *monster_info::pronoun(pronoun_type variant) const
     return mons_pronoun(type, variant, true);
 }
 
-bool monster_info::pronoun_plurality() const
+bool MonsterInfo::pronoun_plurality() const
 {
     if (props.exists(MON_GENDER_KEY))
         return props[MON_GENDER_KEY].get_int() == GENDER_NEUTRAL;
@@ -2189,9 +2189,9 @@ bool monster_info::pronoun_plurality() const
     return mons_class_gender(type) == GENDER_NEUTRAL;
 }
 
-string description_for_ench(enchant_type type)
+string description_for_ench(EEnchantType type)
 {
-    const monster_info_flags *flag = map_find(trivial_ench_mb_mappings, type);
+    const EMonsterInfoFlags *flag = map_find(trivial_ench_mb_mappings, type);
     if (!flag)
         return "";
 
@@ -2202,7 +2202,7 @@ string description_for_ench(enchant_type type)
     return "";
 }
 
-Monster* monster_info::get_known_summoner() const
+Monster* MonsterInfo::get_known_summoner() const
 {
     Monster* summoner = monster_by_mid(summoner_id);
 
@@ -2219,12 +2219,12 @@ Monster* monster_info::get_known_summoner() const
 }
 
 
-bool monster_info::is_stationary() const
+bool MonsterInfo::is_stationary() const
 {
     return mons_class_is_stationary(type);
 }
 
-int monster_info::perception() const
+int MonsterInfo::perception() const
 {
     if (is(MB_CANT_SEE_YOU) || is(MB_BLIND))
         return 5;

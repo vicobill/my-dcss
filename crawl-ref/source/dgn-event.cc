@@ -23,32 +23,32 @@ void dgn_event_dispatcher::clear()
             grid_triggers[x][y].reset(nullptr);
 }
 
-void dgn_event_dispatcher::clear_listeners_at(const coord_def &pos)
+void dgn_event_dispatcher::clear_listeners_at(const Vector2Int &pos)
 {
     grid_triggers[pos.x][pos.y].reset(nullptr);
 }
 
 void dgn_event_dispatcher::move_listeners(
-    const coord_def &from, const coord_def &to)
+    const Vector2Int &from, const Vector2Int &to)
 {
     // Any existing listeners at to will be discarded. YHBW.
     grid_triggers[to.x][to.y] = std::move(grid_triggers[from.x][from.y]);
 }
 
-bool dgn_event_dispatcher::has_listeners_at(const coord_def &pos) const
+bool dgn_event_dispatcher::has_listeners_at(const Vector2Int &pos) const
 {
     return grid_triggers[pos.x][pos.y].get();
 }
 
 bool dgn_event_dispatcher::fire_vetoable_position_event(
-    dgn_event_type et, const coord_def &pos)
+    dgn_event_type et, const Vector2Int &pos)
 {
     const dgn_event event(et, pos);
     return fire_vetoable_position_event(event, pos);
 }
 
 bool dgn_event_dispatcher::fire_vetoable_position_event(
-    const dgn_event &et, const coord_def &pos)
+    const dgn_event &et, const Vector2Int &pos)
 {
     dgn_square_alarm *alarm = grid_triggers[pos.x][pos.y].get();
     if (alarm && (alarm->eventmask & et.type))
@@ -62,14 +62,14 @@ bool dgn_event_dispatcher::fire_vetoable_position_event(
 }
 
 void dgn_event_dispatcher::fire_position_event(
-    dgn_event_type event, const coord_def &pos)
+    dgn_event_type event, const Vector2Int &pos)
 {
     const dgn_event et(event, pos);
     fire_position_event(et, pos);
 }
 
 void dgn_event_dispatcher::fire_position_event(
-    const dgn_event &et, const coord_def &pos)
+    const dgn_event &et, const Vector2Int &pos)
 {
     dgn_square_alarm *alarm = grid_triggers[pos.x][pos.y].get();
     if (alarm && (alarm->eventmask & et.type))
@@ -103,7 +103,7 @@ void dgn_event_dispatcher::fire_event(dgn_event_type et)
 
 void dgn_event_dispatcher::register_listener(unsigned mask,
                                              dgn_event_listener *listener,
-                                             const coord_def &pos)
+                                             const Vector2Int &pos)
 {
     if (in_bounds(pos))
         register_listener_at(mask, pos, listener);
@@ -123,7 +123,7 @@ void dgn_event_dispatcher::register_listener(unsigned mask,
 }
 
 void dgn_event_dispatcher::register_listener_at(unsigned mask,
-                                                const coord_def &c,
+                                                const Vector2Int &c,
                                                 dgn_event_listener *listener)
 {
     if (!grid_triggers[c.x][c.y].get())
@@ -139,7 +139,7 @@ void dgn_event_dispatcher::register_listener_at(unsigned mask,
 }
 
 void dgn_event_dispatcher::remove_listener(dgn_event_listener *listener,
-                                           const coord_def &pos)
+                                           const Vector2Int &pos)
 {
     if (in_bounds(pos))
         remove_listener_at(pos, listener);
@@ -156,7 +156,7 @@ void dgn_event_dispatcher::remove_listener(dgn_event_listener *listener,
     }
 }
 
-void dgn_event_dispatcher::remove_listener_at(const coord_def &pos,
+void dgn_event_dispatcher::remove_listener_at(const Vector2Int &pos,
                                               dgn_event_listener *listener)
 {
     if (dgn_square_alarm *alarm = grid_triggers[pos.x][pos.y].get())

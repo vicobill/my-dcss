@@ -935,7 +935,7 @@ void pack_doll_buf(SubmergedTileBuffer& buf, const dolls_data &doll,
     tile_draw_info dinfo[mcache_entry::MAX_INFO_COUNT];
     if (player_uses_monster_tile())
     {
-        monster_info minfo(MONS_PLAYER, MONS_PLAYER);
+        MonsterInfo minfo(MONS_PLAYER, MONS_PLAYER);
         minfo.props[MONSTER_TILE_KEY] = int(doll.parts[TILEP_PART_BASE]);
         ItemDef *item;
         if (const ItemDef* eq = you.equipment.get_first_slot_item(SLOT_WEAPON))

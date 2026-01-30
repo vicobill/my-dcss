@@ -10,7 +10,7 @@
 class actor_near_iterator
 {
 public:
-    actor_near_iterator(coord_def c, los_type los = LOS_DEFAULT);
+    actor_near_iterator(Vector2Int c, los_type los = LOS_DEFAULT);
     actor_near_iterator(const Actor* a, los_type los = LOS_DEFAULT);
 
     operator bool() const;
@@ -20,7 +20,7 @@ public:
     actor_near_iterator operator++(int);
 
 protected:
-    const coord_def center;
+    const Vector2Int center;
     los_type _los;
     const Actor* viewer;
     int i;
@@ -33,7 +33,7 @@ protected:
 class monster_near_iterator
 {
 public:
-    monster_near_iterator(coord_def c, los_type los = LOS_DEFAULT);
+    monster_near_iterator(Vector2Int c, los_type los = LOS_DEFAULT);
     monster_near_iterator(const Actor* a, los_type los = LOS_DEFAULT);
 
     operator bool() const;
@@ -47,7 +47,7 @@ public:
     monster_near_iterator end();
 
 protected:
-    const coord_def center;
+    const Vector2Int center;
     los_type _los;
     const Actor* viewer;
     int i;
@@ -79,13 +79,13 @@ protected:
 // Compare two actors, sorting farthest to nearest from {pos}
 struct far_to_near_sorter
 {
-    coord_def pos;
+    Vector2Int pos;
     bool operator()(const Actor* a, const Actor* b);
 };
 
 // Compare two actors, sorting nearest to farthest from {pos}
 struct near_to_far_sorter
 {
-    coord_def pos;
+    Vector2Int pos;
     bool operator()(const Actor* a, const Actor* b);
 };

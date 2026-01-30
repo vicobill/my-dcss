@@ -35,7 +35,7 @@ public:
     void disable_tab(int idx);
     int find_tab(string tab_name) const;
 
-    void set_small_layout(bool use_small_layout, const coord_def &windowsz);
+    void set_small_layout(bool use_small_layout, const Vector2Int &windowsz);
     void toggle_tab_icons();
 
     virtual void update() override;

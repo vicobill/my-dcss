@@ -1850,7 +1850,7 @@ void prompt_inscribe_item()
 bool has_drunken_brawl_targets()
 {
     list<Actor*> targets;
-    get_cleave_targets(you, coord_def(), targets, -1, true);
+    get_cleave_targets(you, Vector2Int(), targets, -1, true);
     return !targets.empty();
 }
 
@@ -1860,7 +1860,7 @@ bool oni_drunken_swing()
 {
     // Use the same logic for target-picking that cleaving does
     list<Actor*> targets;
-    get_cleave_targets(you, coord_def(), targets, -1, true);
+    get_cleave_targets(you, Vector2Int(), targets, -1, true);
 
     // Test that we have at least one valid non-prompting attack
     bool valid_swing = false;
@@ -2061,14 +2061,14 @@ bool god_hates_brand(const int brand)
 
 static void _rebrand_weapon(ItemDef& wpn)
 {
-    const brand_type old_brand = get_weapon_brand(wpn);
+    const EBrandType old_brand = get_weapon_brand(wpn);
     if (old_brand == SPWPN_SPECTRAL)
     {
         Monster* spect = find_spectral_weapon(wpn);
         if (spect)
             end_spectral_weapon(spect, false);
     }
-    brand_type new_brand = old_brand;
+    EBrandType new_brand = old_brand;
 
     // now try and find an appropriate brand
     while (old_brand == new_brand || god_hates_brand(new_brand))
@@ -2610,7 +2610,7 @@ static bool _scroll_will_harm(const scroll_type scr, const Actor &m)
         && could_harm(&you, &m);
 }
 
-static vector<string> _desc_finite_wl(const monster_info& mi)
+static vector<string> _desc_finite_wl(const MonsterInfo& mi)
 {
     vector<string> r;
     const int wl = mi.willpower();
@@ -2621,7 +2621,7 @@ static vector<string> _desc_finite_wl(const monster_info& mi)
     return r;
 }
 
-static vector<string> _desc_res_torment(const monster_info& mi)
+static vector<string> _desc_res_torment(const MonsterInfo& mi)
 {
     if (mi.resists() & (MR_RES_TORMENT))
         return { "not susceptible" };
@@ -2635,7 +2635,7 @@ public:
     targeter_finite_will() : targeter_multimonster(&you)
     { }
 
-    bool affects_monster(const monster_info& mon)
+    bool affects_monster(const MonsterInfo& mon)
     {
         return mon.willpower() != WILL_INVULN;
     }
@@ -2647,7 +2647,7 @@ public:
     targeter_torment() : targeter_multimonster(&you)
     { }
 
-    bool affects_monster(const monster_info& mon)
+    bool affects_monster(const MonsterInfo& mon)
     {
         // TODO: if this is ever used for the pain card it will need an
         // override for the player in `is_affected`
@@ -2659,14 +2659,14 @@ class targeter_poison_scroll : public TargeterRadius
 {
 public:
     targeter_poison_scroll();
-    aff_type is_affected(coord_def loc) override;
+    aff_type is_affected(Vector2Int loc) override;
 };
 
 targeter_poison_scroll::targeter_poison_scroll()
     : TargeterRadius(&you, LOS_NO_TRANS)
 { }
 
-aff_type targeter_poison_scroll::is_affected(coord_def loc)
+aff_type targeter_poison_scroll::is_affected(Vector2Int loc)
 {
     const aff_type base_aff = TargeterRadius::is_affected(loc);
     if (base_aff == AFF_NO)
@@ -2812,7 +2812,7 @@ bool scroll_hostile_check(scroll_type which_scroll)
 
         if (which_scroll == SCR_POISON)
         {
-            monster_info mi(mon);
+            MonsterInfo mi(mon);
             if (get_resist(mi.mresists, MR_RES_POISON) <= 0)
                 return true;
         }
@@ -2952,7 +2952,7 @@ bool read(ItemDef* scroll, dist *target)
 
     const bool is_loud = you.has_mutation(MUT_BOOMING_VOICE)
                          && there_are_monsters_nearby(true, true, false);
-    const coord_def original_pos = you.pos();
+    const Vector2Int original_pos = you.pos();
 
     // For cancellable scrolls leave printing this message to their
     // respective functions.
@@ -3086,7 +3086,7 @@ bool read(ItemDef* scroll, dist *target)
             if (have_passive(passive_t::neutral_slimes) && mons_is_slime(**mi))
                 continue;
 
-            if (mi->add_ench(mon_enchant(ENCH_INNER_FLAME, &you)))
+            if (mi->add_ench(MonEnchant(ENCH_INNER_FLAME, &you)))
                 had_effect = true;
         }
 
@@ -3282,7 +3282,7 @@ class targeter_invisibility : public targeter_multimonster
 {
 public:
     targeter_invisibility();
-    bool affects_monster(const monster_info& mon) override;
+    bool affects_monster(const MonsterInfo& mon) override;
 };
 
 targeter_invisibility::targeter_invisibility()
@@ -3290,12 +3290,12 @@ targeter_invisibility::targeter_invisibility()
 {
 }
 
-bool targeter_invisibility::affects_monster(const monster_info& mon)
+bool targeter_invisibility::affects_monster(const MonsterInfo& mon)
 {
     return !mon.is(MB_FIREWOOD) && !mon.can_see_invisible();
 }
 
-static vector<string> _desc_see_invis(const monster_info& mi)
+static vector<string> _desc_see_invis(const MonsterInfo& mi)
 {
     vector<string> r;
     if (mi.can_see_invisible())

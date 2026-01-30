@@ -274,7 +274,7 @@ void OuterMenu::add_label(shared_ptr<Text> label, int x, int y)
     ASSERT(x >= 0 && x < m_width);
     ASSERT(y >= 0 && y < m_height);
     ASSERT(m_buttons[y*m_width + x] == nullptr);
-    m_labels.emplace_back(label->get_text(), coord_def(x, y));
+    m_labels.emplace_back(label->get_text(), Vector2Int(x, y));
     m_grid->add_child(std::move(label), x, y);
 }
 

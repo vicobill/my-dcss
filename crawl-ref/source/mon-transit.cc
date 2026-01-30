@@ -59,7 +59,7 @@ static void _cull_lost_mons(m_transit_list &mlist, int how_many)
  * @param lid    The level.
  * @returns      The monster transit list.
  **/
-m_transit_list *get_transit_list(const level_id &lid)
+m_transit_list *get_transit_list(const LevelId &lid)
 {
     return map_find(the_lost_ones, lid);
 }
@@ -69,7 +69,7 @@ m_transit_list *get_transit_list(const level_id &lid)
  * @param lid    The level.
  * @param m      The monster to add.
  **/
-void add_monster_to_transit(const level_id &lid, const Monster& m)
+void add_monster_to_transit(const LevelId &lid, const Monster& m)
 {
     ASSERT(m.alive());
 
@@ -93,7 +93,7 @@ void add_monster_to_transit(const level_id &lid, const Monster& m)
  * @param lid    The level.
  * @param mid    The mid_t of the monster to remove.
  **/
-void remove_monster_from_transit(const level_id &lid, mid_t mid)
+void remove_monster_from_transit(const LevelId &lid, mid_t mid)
 {
     m_transit_list &mlist = the_lost_ones[lid];
 
@@ -131,8 +131,8 @@ static void _handle_monster_leashing(Monster& mon, bool using_stairs)
 
     // When pulling monsters out of portals (or the Abyss), consider the level
     // the player exited to be their new home.
-    if (!is_connected_branch(mon.origin_level) && is_connected_branch(level_id::current()))
-        mon.origin_level = level_id::current();
+    if (!is_connected_branch(mon.origin_level) && is_connected_branch(LevelId::current()))
+        mon.origin_level = LevelId::current();
 }
 
 static void _level_place_followers(m_transit_list &m)
@@ -148,7 +148,7 @@ static void _level_place_followers(m_transit_list &m)
             if (mon->mons.is_divine_companion())
             {
                 move_companion_to(monster_by_mid(mon->mons.mid),
-                                                 level_id::current());
+                                                 LevelId::current());
             }
 
             // Now that the monster is onlevel, we can safely apply traps to it.
@@ -164,7 +164,7 @@ static void _level_place_followers(m_transit_list &m)
 
 static void _place_lost_ones(void (*placefn)(m_transit_list &ml))
 {
-    level_id c = level_id::current();
+    LevelId c = LevelId::current();
     if (c.branch == BRANCH_ABYSS)
     {
         c.depth = 1; // All monsters transiting to abyss are placed in Abyss:1.
@@ -193,7 +193,7 @@ static void _place_oka_duel_target(Monster* mons)
     // placement distance, so place enemies closer to them.
     const int min_dist = min((int)you.current_vision, 3);
     int seen = 0;
-    coord_def targ;
+    Vector2Int targ;
     for (radius_iterator ri(you.pos(), LOS_NO_TRANS); ri; ++ri)
     {
         if (cell_is_solid(*ri) || (env.pgrid(*ri) & FPROP_NO_TELE_INTO))
@@ -430,7 +430,7 @@ void follower::read_from_prop(CrawlVector& vec)
 }
 
 static bool _mons_can_follow_player_from(const Monster &mons,
-                                         const coord_def from,
+                                         const Vector2Int from,
                                          bool within_level = false)
 {
     if (!mons.alive()
@@ -471,7 +471,7 @@ static bool _mons_can_follow_player_from(const Monster &mons,
 }
 
 // Tag any monster following the player
-static bool _tag_follower_at(const coord_def &pos, const coord_def &from)
+static bool _tag_follower_at(const Vector2Int &pos, const Vector2Int &from)
 {
     if (!in_bounds(pos) || pos == from)
         return false;
@@ -503,9 +503,9 @@ static bool _tag_follower_at(const coord_def &pos, const coord_def &from)
  *                   destination, returning true if the actor was (or will be)
  *                   moved.
  **/
-void handle_followers(const coord_def &from,
-                      bool (*handler)(const coord_def &pos,
-                                      const coord_def &from))
+void handle_followers(const Vector2Int &from,
+                      bool (*handler)(const Vector2Int &pos,
+                                      const Vector2Int &from))
 {
     int n_followers = 18;
     for (radius_iterator ri(from, 3, C_SQUARE, LOS_NO_TRANS, true); ri; ++ri)
@@ -536,7 +536,7 @@ void untag_followers()
         mons.flags &= ~MF_TAKING_STAIRS;
 }
 
-static bool _transport_follower_at(const coord_def &pos, const coord_def &from)
+static bool _transport_follower_at(const Vector2Int &pos, const Vector2Int &from)
 {
     if (!in_bounds(pos) || pos == from)
         return false;
@@ -571,13 +571,13 @@ static bool _transport_follower_at(const coord_def &pos, const coord_def &from)
  *
  * @param from    The position from where you transported.
  **/
-void transport_followers_from(const coord_def &from)
+void transport_followers_from(const Vector2Int &from)
 {
     handle_followers(from, _transport_follower_at);
 }
 
 // Is a monster too far away from its original level?
-bool far_from_origin(bool used_stairs, level_id origin, level_id current)
+bool far_from_origin(bool used_stairs, LevelId origin, LevelId current)
 {
     // Monsters will chase forever if you have the orb
     if (player_on_orb_run())

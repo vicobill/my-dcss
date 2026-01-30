@@ -82,18 +82,18 @@ time_t file_modtime(const string &file);
 time_t file_modtime(FILE *f);
 vector<string> get_title_files();
 
-class level_id;
+class LevelId;
 
 void trackers_init_new_level();
 
 void update_portal_entrances();
 void reset_portal_entrances();
-bool generate_level(const level_id &l);
-bool pregen_dungeon(const level_id &stopping_point);
+bool generate_level(const LevelId &l);
+bool pregen_dungeon(const LevelId &stopping_point);
 bool load_level(EDungeonFeatureType stair_taken, load_mode_type load_mode,
-                const level_id& old_level);
-void delete_level(const level_id &level);
-void save_level(const level_id& lid);
+                const LevelId& old_level);
+void delete_level(const LevelId &level);
+void save_level(const LevelId& lid);
 
 void save_game(bool leave_game, const char *bye = nullptr);
 
@@ -106,12 +106,12 @@ save_version get_save_version(reader &file);
 bool save_exists(const string& filename);
 bool restore_game(const string& filename);
 
-bool is_existing_level(const level_id &level);
+bool is_existing_level(const LevelId &level);
 
 class level_excursion
 {
 protected:
-    level_id original;
+    LevelId original;
     bool ever_changed_levels;
     bool allow_unvisited;
 
@@ -119,7 +119,7 @@ public:
     level_excursion();
     ~level_excursion();
 
-    void go_to(const level_id &level);
+    void go_to(const LevelId &level);
 };
 
 bool level_excursions_allowed();
@@ -132,11 +132,11 @@ public:
     ~no_excursions();
 };
 
-void save_ghosts(const vector<ghost_demon> &ghosts, bool force = false,
+void save_ghosts(const vector<GhostDemon> &ghosts, bool force = false,
                                                     bool use_store = true);
 bool load_ghosts(int max_ghosts, bool creating_level);
 bool define_ghost_from_bones(Monster& mons);
-vector<ghost_demon> load_bones_file(string ghost_filename, bool backup=false);
+vector<GhostDemon> load_bones_file(string ghost_filename, bool backup=false);
 void write_ghost_version(writer &outf);
 save_version read_ghost_header(reader &inf);
 

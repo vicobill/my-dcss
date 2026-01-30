@@ -13,8 +13,8 @@
 #include "los.h"
 #include "random.h"
 
-rectangle_iterator::rectangle_iterator(const coord_def& corner1,
-                                        const coord_def& corner2)
+rectangle_iterator::rectangle_iterator(const Vector2Int& corner1,
+                                        const Vector2Int& corner2)
 {
     topleft.x = min(corner1.x, corner2.x);
     topleft.y = min(corner1.y, corner2.y); // not really necessary
@@ -23,7 +23,7 @@ rectangle_iterator::rectangle_iterator(const coord_def& corner1,
     current = topleft;
 }
 
-rectangle_iterator::rectangle_iterator(const coord_def& center, int halfside,
+rectangle_iterator::rectangle_iterator(const Vector2Int& center, int halfside,
                                        bool clip_to_map)
 {
     topleft.x = center.x - halfside;
@@ -58,12 +58,12 @@ rectangle_iterator::operator bool() const
     return current.y <= bottomright.y;
 }
 
-coord_def rectangle_iterator::operator *() const
+Vector2Int rectangle_iterator::operator *() const
 {
     return current;
 }
 
-const coord_def* rectangle_iterator::operator->() const
+const Vector2Int* rectangle_iterator::operator->() const
 {
     return &current;
 }
@@ -84,8 +84,8 @@ void rectangle_iterator::operator++(int)
     ++(*this);
 }
 
-random_rectangle_iterator::random_rectangle_iterator(const coord_def& corner1,
-                                                     const coord_def& corner2)
+random_rectangle_iterator::random_rectangle_iterator(const Vector2Int& corner1,
+                                                     const Vector2Int& corner2)
 {
     int left   = min(corner1.x, corner2.x);
     int right  = max(corner1.x, corner2.x);
@@ -132,7 +132,7 @@ random_rectangle_iterator::operator bool() const
     return !remaining.empty();
 }
 
-coord_def random_rectangle_iterator::operator *() const
+Vector2Int random_rectangle_iterator::operator *() const
 {
     if (remaining.empty())
         return top_left;
@@ -140,7 +140,7 @@ coord_def random_rectangle_iterator::operator *() const
         return remaining[current];
 }
 
-const coord_def* random_rectangle_iterator::operator->() const
+const Vector2Int* random_rectangle_iterator::operator->() const
 {
     if (remaining.empty())
         return &top_left;
@@ -167,7 +167,7 @@ void random_rectangle_iterator::operator++(int)
 /*
  *  radius iterator
  */
-radius_iterator::radius_iterator(const coord_def _center, int r,
+radius_iterator::radius_iterator(const Vector2Int _center, int r,
                                  circle_type ctype,
                                  bool _exclude_center)
     : state(RI_START),
@@ -188,7 +188,7 @@ radius_iterator::radius_iterator(const coord_def _center, int r,
         ++(*this);
 }
 
-radius_iterator::radius_iterator(const coord_def _center,
+radius_iterator::radius_iterator(const Vector2Int _center,
                                  los_type _los,
                                  bool _exclude_center)
     : state(RI_START),
@@ -203,7 +203,7 @@ radius_iterator::radius_iterator(const coord_def _center,
         ++(*this);
 }
 
-radius_iterator::radius_iterator(const coord_def _center,
+radius_iterator::radius_iterator(const Vector2Int _center,
                                  int r,
                                  circle_type ctype,
                                  los_type _los,
@@ -231,12 +231,12 @@ radius_iterator::operator bool() const
     return state;
 }
 
-coord_def radius_iterator::operator *() const
+Vector2Int radius_iterator::operator *() const
 {
     return current;
 }
 
-const coord_def* radius_iterator::operator->() const
+const Vector2Int* radius_iterator::operator->() const
 {
     return &current;
 }
@@ -318,19 +318,19 @@ void vision_iterator::operator++(int)
 /*
  *  adjacent iterator
  */
-extern const struct coord_def Compass[9];
+extern const struct Vector2Int Compass[9];
 
 adjacent_iterator::operator bool() const
 {
     return i >= 0;
 }
 
-coord_def adjacent_iterator::operator *() const
+Vector2Int adjacent_iterator::operator *() const
 {
     return val;
 }
 
-const coord_def* adjacent_iterator::operator->() const
+const Vector2Int* adjacent_iterator::operator->() const
 {
     return &val;
 }
@@ -353,7 +353,7 @@ void adjacent_iterator::operator++(int)
 /*
  *  spiral iterator
  */
-distance_iterator::distance_iterator(const coord_def& _center, bool _fair,
+distance_iterator::distance_iterator(const Vector2Int& _center, bool _fair,
                                  bool exclude_center, int _max_radius) :
     center(_center), current(_center), r(0), max_radius(_max_radius),
     threshold(0), icur(0), iend(0), fair(_fair)
@@ -380,7 +380,7 @@ bool distance_iterator::advance()
         if (icur == iend)
         {
             // Advance to the next radius.
-            vector<coord_def> *tmp = vcur;
+            vector<Vector2Int> *tmp = vcur;
             vcur = vnear;
             vnear = vfar;
             vfar = tmp;
@@ -403,7 +403,7 @@ bool distance_iterator::advance()
             threshold = r+1;
         }
 
-        coord_def d = (*vcur)[icur];
+        Vector2Int d = (*vcur)[icur];
         if (in_bounds(current = center + d))
         {
             ASSERT(d.x || d.y);
@@ -431,7 +431,7 @@ bool distance_iterator::advance()
     }
 }
 
-void distance_iterator::push_neigh(coord_def d, int dx, int dy)
+void distance_iterator::push_neigh(Vector2Int d, int dx, int dy)
 {
     d.x += dx;
     d.y += dy;
@@ -443,12 +443,12 @@ distance_iterator::operator bool() const
     return in_bounds(current) && r <= max_radius;
 }
 
-coord_def distance_iterator::operator *() const
+Vector2Int distance_iterator::operator *() const
 {
     return current;
 }
 
-const coord_def* distance_iterator::operator->() const
+const Vector2Int* distance_iterator::operator->() const
 {
     return &current;
 }
@@ -483,16 +483,16 @@ static std::uint_fast8_t _get_number_at_index(std::uint_fast32_t numbers,
     return (numbers >> (index << 2)) & 15;
 }
 
-static coord_def _unpack_coord(coord_def center, std::uint_fast32_t packed) noexcept
+static Vector2Int _unpack_coord(Vector2Int center, std::uint_fast32_t packed) noexcept
 {
     int x = packed & 3;
     x -= 1;
     int y = (packed >> 2) & 3;
     y -= 1;
-    return center + coord_def(x, y);
+    return center + Vector2Int(x, y);
 }
 
-fair_adjacent_iterator::fair_adjacent_iterator(coord_def _center) :
+fair_adjacent_iterator::fair_adjacent_iterator(Vector2Int _center) :
     center(_center)
 {
     remaining_count = 0;
@@ -523,7 +523,7 @@ fair_adjacent_iterator::operator bool() const noexcept
     return remaining_count != 0;
 }
 
-coord_def fair_adjacent_iterator::operator *() const noexcept
+Vector2Int fair_adjacent_iterator::operator *() const noexcept
 {
     return _unpack_coord(center, remaining);
 }
@@ -550,9 +550,9 @@ void fair_adjacent_iterator::operator++(int)
 /* regression tests */
 /********************/
 #ifdef DEBUG_TESTS
-static void _test_ai(const coord_def c, bool exc, size_t expected)
+static void _test_ai(const Vector2Int c, bool exc, size_t expected)
 {
-    set<coord_def> seen;
+    set<Vector2Int> seen;
 
     for (adjacent_iterator ai(c, exc); ai; ++ai)
     {
@@ -583,7 +583,7 @@ void coordit_tests()
     #define BBOX 32
     int los_radius = get_los_radius();
     ASSERT(los_radius < BC - 2);
-    coord_def center(BC, BC);
+    Vector2Int center(BC, BC);
 
     FixedBitArray<BBOX, BBOX> seen;
 
@@ -602,18 +602,18 @@ void coordit_tests()
             for (int y = 0; y < BBOX; y++)
             {
                 bool in = sqr(x - BC) + sqr(y - BC) <= r;
-                if (seen(coord_def(x, y)) != in)
+                if (seen(Vector2Int(x, y)) != in)
                 {
                     die("radius_iterator(C%d) mismatch at %d,%d: %d != %d",
-                        r, x, y, seen(coord_def(x, y)), in);
+                        r, x, y, seen(Vector2Int(x, y)), in);
                 }
             }
     }
 
-    for (radius_iterator ri(coord_def(2, 2), 5, C_ROUND); ri; ++ri)
+    for (radius_iterator ri(Vector2Int(2, 2), 5, C_ROUND); ri; ++ri)
         if (!map_bounds(*ri))
             die("radius_iterator(R5) out of bounds at %d, %d", ri->x, ri->y);
-    for (radius_iterator ri(coord_def(GXM - 1, GYM - 1), 7, C_ROUND); ri; ++ri)
+    for (radius_iterator ri(Vector2Int(GXM - 1, GYM - 1), 7, C_ROUND); ri; ++ri)
         if (!map_bounds(*ri))
             die("radius_iterator(R7) out of bounds at %d, %d", ri->x, ri->y);
 
@@ -635,20 +635,20 @@ void coordit_tests()
         for (int y = 0; y < BBOX; y++)
         {
             bool in = max(abs(x - BC), abs(y - BC)) <= BC - 1;
-            if (seen(coord_def(x, y)) != in)
+            if (seen(Vector2Int(x, y)) != in)
             {
                 die("distance_iterator mismatch at %d,%d: %d != %d",
-                    x, y, seen(coord_def(x, y)), in);
+                    x, y, seen(Vector2Int(x, y)), in);
             }
         }
 
     _test_ai(center, false, 9);
     _test_ai(center, true, 8);
-    _test_ai(coord_def(3, 0), false, 6);
-    _test_ai(coord_def(3, 0), true, 5);
-    _test_ai(coord_def(0, 0), false, 4);
-    _test_ai(coord_def(0, 0), true, 3);
-    _test_ai(coord_def(GXM, GYM), false, 1);
-    _test_ai(coord_def(GXM, GYM), true, 1);
+    _test_ai(Vector2Int(3, 0), false, 6);
+    _test_ai(Vector2Int(3, 0), true, 5);
+    _test_ai(Vector2Int(0, 0), false, 4);
+    _test_ai(Vector2Int(0, 0), true, 3);
+    _test_ai(Vector2Int(GXM, GYM), false, 1);
+    _test_ai(Vector2Int(GXM, GYM), true, 1);
 }
 #endif

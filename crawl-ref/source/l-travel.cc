@@ -23,10 +23,10 @@
  */
 LUAFN(l_set_exclude)
 {
-    coord_def s;
+    Vector2Int s;
     s.x = luaL_safe_checkint(ls, 1);
     s.y = luaL_safe_checkint(ls, 2);
-    const coord_def p = player2grid(s);
+    const Vector2Int p = player2grid(s);
     if (!in_known_map_bounds(p))
         return luaL_error(ls, "Coordinates out of bounds: (%d, %d)", s.x, s.y);
     // XXX: dedup w/_get_full_exclusion_radius()?
@@ -45,10 +45,10 @@ LUAFN(l_set_exclude)
  */
 LUAFN(l_del_exclude)
 {
-    coord_def s;
+    Vector2Int s;
     s.x = luaL_safe_checkint(ls, 1);
     s.y = luaL_safe_checkint(ls, 2);
-    const coord_def p = player2grid(s);
+    const Vector2Int p = player2grid(s);
     if (!in_known_map_bounds(p))
         return luaL_error(ls, "Coordinates out of bounds: (%d, %d)", s.x, s.y);
     del_exclude(p);
@@ -64,10 +64,10 @@ LUAFN(l_del_exclude)
  */
 LUAFN(l_is_excluded)
 {
-    coord_def s;
+    Vector2Int s;
     s.x = luaL_safe_checkint(ls, 1);
     s.y = luaL_safe_checkint(ls, 2);
-    const coord_def p = player2grid(s);
+    const Vector2Int p = player2grid(s);
     if (!in_known_map_bounds(p))
         return luaL_error(ls, "Coordinates out of bounds: (%d, %d)", s.x, s.y);
     PLUARET(boolean, is_excluded(p));
@@ -112,7 +112,7 @@ LUAFN(l_feature_is_solid)
 LUAFN(l_find_deepest_explored)
 {
     const string &branch = luaL_checkstring(ls, 1);
-    const level_id lid(branch_by_abbrevname(branch), 1);
+    const LevelId lid(branch_by_abbrevname(branch), 1);
     if (lid.branch == NUM_BRANCHES)
         luaL_error(ls, "Bad branch name: '%s'", branch.c_str());
     if (!is_known_branch_id(lid.branch))
@@ -131,9 +131,9 @@ LUAFN(l_waypoint_delta)
     if (waynum < 0 || waynum >= TRAVEL_WAYPOINT_COUNT)
         return luaL_error(ls, "Bad waypoint number: %d", waynum);
     const level_pos waypoint = travel_cache.get_waypoint(waynum);
-    if (waypoint.id != level_id::current())
+    if (waypoint.id != LevelId::current())
         return 0;
-    coord_def delta = you.pos() - waypoint.pos;
+    Vector2Int delta = you.pos() - waypoint.pos;
     lua_pushinteger(ls, delta.x);
     lua_pushinteger(ls, delta.y);
     return 2;
@@ -151,10 +151,10 @@ LUAFN(l_set_waypoint)
     int waynum = luaL_safe_checkint(ls, 1);
     if (waynum < 0 || waynum >= TRAVEL_WAYPOINT_COUNT)
         return luaL_error(ls, "Bad waypoint number: %d", waynum);
-    coord_def s;
+    Vector2Int s;
     s.x = luaL_safe_checkint(ls, 2);
     s.y = luaL_safe_checkint(ls, 3);
-    const coord_def p = player2grid(s);
+    const Vector2Int p = player2grid(s);
     if (!in_known_map_bounds(p))
         return luaL_error(ls, "Coordinates out of bounds: (%d, %d)", s.x, s.y);
     travel_cache.set_waypoint(waynum, p.x, p.y);
@@ -180,10 +180,10 @@ static int l_clear_travel_trail(lua_State*)
  */
 LUAFN(l_set_travel_trail)
 {
-    coord_def s;
+    Vector2Int s;
     s.x = luaL_safe_checkint(ls, 1);
     s.y = luaL_safe_checkint(ls, 2);
-    const coord_def p = player2grid(s);
+    const Vector2Int p = player2grid(s);
     if (!in_known_map_bounds(p))
         return luaL_error(ls, "Coordinates out of bounds: (%d, %d)", s.x, s.y);
     env.travel_trail.push_back(p);

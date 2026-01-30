@@ -179,7 +179,7 @@ ESpret cast_fugue_of_the_fallen(int pow, bool fail)
     return ESpret::success;
 }
 
-void do_fugue_wail(const coord_def pos)
+void do_fugue_wail(const Vector2Int pos)
 {
     // Do burst of negative energy damage around the spot that was hit by an
     // attack with max fugue stacks. Hit anything which isn't friendly and

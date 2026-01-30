@@ -57,9 +57,9 @@ static int _dungeon_branch_depth(uint8_t branch)
     return brdepth[branch];
 }
 
-static bool _is_noteworthy_dlevel(level_id place)
+static bool _is_noteworthy_dlevel(LevelId place)
 {
-    branch_type branch = place.branch;
+    EBranchType branch = place.branch;
     int lev = place.depth;
 
     // Entering the Abyss is noted a different way, since we care mostly about
@@ -523,7 +523,7 @@ void Note::load(reader& inf)
     turn = unmarshallInt(inf);
 #if TAG_MAJOR_VERSION == 34
     if (inf.getMinorVersion() < TAG_MINOR_PLACE_UNPACK)
-        place = level_id::from_packed_place(unmarshallShort(inf));
+        place = LevelId::from_packed_place(unmarshallShort(inf));
     else
 #endif
     place.load(inf);

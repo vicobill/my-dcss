@@ -65,12 +65,12 @@ namespace rng
         _generator = g;
     }
 
-    rng_type get_branch_generator(const branch_type b)
+    rng_type get_branch_generator(const EBranchType b)
     {
         return static_cast<rng_type>(rng::LEVELGEN + static_cast<int>(b));
     }
 
-    generator::generator(branch_type b) : previous(_generator)
+    generator::generator(EBranchType b) : previous(_generator)
     {
         _generator = get_branch_generator(b);
     }
@@ -281,14 +281,14 @@ int roll_dice(int num, int size)
     return ret;
 }
 
-int dice_def::roll() const
+int DiceDef::roll() const
 {
     return roll_dice(num, size);
 }
 
-dice_def calc_dice(int num_dice, int max_damage, bool random)
+DiceDef calc_dice(int num_dice, int max_damage, bool random)
 {
-    dice_def ret(num_dice, 0);
+    DiceDef ret(num_dice, 0);
 
     if (num_dice <= 1)
     {
@@ -458,7 +458,7 @@ bool decimal_chance(double chance)
 
 // This is used when the front-end randomness is inconclusive. There are
 // never more than two possibilities, which simplifies things.
-bool defer_rand::x_chance_in_y_contd(int x, int y, int index)
+bool DeferRand::x_chance_in_y_contd(int x, int y, int index)
 {
     if (x <= 0)
         return false;
@@ -486,7 +486,7 @@ bool defer_rand::x_chance_in_y_contd(int x, int y, int index)
     } while (1);
 }
 
-int defer_rand::random2(int maxp1)
+int DeferRand::random2(int maxp1)
 {
     if (maxp1 <= 1)
         return 0;
@@ -511,18 +511,18 @@ int defer_rand::random2(int maxp1)
          ? val1 : val2;
 }
 
-defer_rand& defer_rand::operator[](int i)
+DeferRand& DeferRand::operator[](int i)
 {
     return children[i];
 }
 
-int defer_rand::random_range(int low, int high)
+int DeferRand::random_range(int low, int high)
 {
     ASSERT(low <= high);
     return low + random2(high - low + 1);
 }
 
-int defer_rand::random2avg(int max, int rolls)
+int DeferRand::random2avg(int max, int rolls)
 {
     int sum = (*this)[0].random2(max);
 

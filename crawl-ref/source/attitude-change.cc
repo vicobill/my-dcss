@@ -31,7 +31,7 @@
 // temporarily.
 void mons_att_changed(Monster* mon)
 {
-    const mon_attitude_type att = mon->temp_attitude();
+    const EMonAttitudeType att = mon->temp_attitude();
     const EMonsterType mc = mons_base_type(*mon);
 
     if (mons_is_tentacle_head(mc)
@@ -323,7 +323,7 @@ void gozag_set_bribe(Monster* traitor)
 
 void gozag_check_bribe(Monster* traitor)
 {
-    branch_type branch = gozag_fixup_branch(you.where_are_you);
+    EBranchType branch = gozag_fixup_branch(you.where_are_you);
 
     if (branch_bribe[branch] == 0)
         return; // Do nothing if branch isn't currently bribed.
@@ -337,7 +337,7 @@ void gozag_check_bribe(Monster* traitor)
     if (traitor->props.exists(FRIENDLY_BRIBE_KEY))
     {
         traitor->props.erase(FRIENDLY_BRIBE_KEY);
-        traitor->add_ench(mon_enchant(ENCH_FRIENDLY_BRIBED, nullptr,
+        traitor->add_ench(MonEnchant(ENCH_FRIENDLY_BRIBED, nullptr,
                                       INFINITE_DURATION));
         msg = getSpeakString(traitor->name(DESC_DBNAME, true)
                              + " Gozag permabribe");

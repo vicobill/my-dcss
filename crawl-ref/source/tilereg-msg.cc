@@ -65,8 +65,8 @@ void MessageRegion::render()
 
     if (!m_overlay && !m_alt_text.empty())
     {
-        coord_def min_pos(sx, sy);
-        coord_def max_pos(ex, ey);
+        Vector2Int min_pos(sx, sy);
+        Vector2Int max_pos(ex, ey);
         // these hover strings never use the last line
         formatted_string text = m_font->split(formatted_string::parse_string(m_alt_text),
                 ex-sx-2*ox, ey-sy-2*oy-m_font->char_height());

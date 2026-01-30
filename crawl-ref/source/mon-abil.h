@@ -31,12 +31,12 @@ void draconian_change_colour(Monster* drac);
 void boris_covet_orb(Monster* boris);
 
 bool ugly_thing_mutate(Monster& ugly, bool force = true);
-bool slime_creature_polymorph(Monster& slime, poly_power_type power = PPT_SAME);
+bool slime_creature_polymorph(Monster& slime, EPolyPowerType power = PPT_SAME);
 void merge_ench_durations(Monster& initial, Monster& merge_to, bool usehd = false);
-bool slymdra_polymorph(Monster& slimedra, poly_power_type power = PPT_SAME);
+bool slymdra_polymorph(Monster& slimedra, EPolyPowerType power = PPT_SAME);
 void slymdra_scale_hp(Monster& slymdra);
 
-bool lost_soul_revive(Monster& mons, killer_type killer);
+bool lost_soul_revive(Monster& mons, EKillerType killer);
 
 void treant_release_fauna(Monster& mons);
 void check_grasping_roots(Actor& act, bool quiet = false);

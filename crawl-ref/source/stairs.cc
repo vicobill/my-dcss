@@ -62,10 +62,10 @@
 #include "xom.h"
 #include "zot.h" // bezotted
 
-static string _annotation_exclusion_warning(level_id next_level_id)
+static string _annotation_exclusion_warning(LevelId next_level_id)
 {
     if (level_annotation_has("!", next_level_id)
-        && next_level_id != level_id::current()
+        && next_level_id != LevelId::current()
         && is_connected_branch(next_level_id))
     {
         crawl_state.level_annotation_shown = true;
@@ -88,7 +88,7 @@ static string _target_exclusion_warning()
     if (!feat_is_travelable_stair(env.grid(you.pos())))
         return "";
 
-    LevelInfo *li = travel_cache.find_level_info(level_id::current());
+    LevelInfo *li = travel_cache.find_level_info(LevelId::current());
     if (!li)
         return "";
 
@@ -102,7 +102,7 @@ static string _target_exclusion_warning()
     return "";
 }
 
-static string _bezotting_warning(branch_type branch)
+static string _bezotting_warning(EBranchType branch)
 {
     if (branch == you.where_are_you || !bezotted_in(branch))
         return "";
@@ -114,7 +114,7 @@ static string _bezotting_warning(branch_type branch)
 
 bool check_next_floor_warning()
 {
-    level_id  next_level_id = level_id::get_next_level_id(you.pos());
+    LevelId  next_level_id = LevelId::get_next_level_id(you.pos());
 
     crawl_state.level_annotation_shown = false;
     const string annotation_warning = _annotation_exclusion_warning(next_level_id);
@@ -144,7 +144,7 @@ bool check_next_floor_warning()
     return true;
 }
 
-void maybe_destroy_shaft(const coord_def &p)
+void maybe_destroy_shaft(const Vector2Int &p)
 {
     trap_def* trap = trap_at(p);
     if (trap && trap->type == TRAP_SHAFT)
@@ -160,7 +160,7 @@ static void _player_change_level_reset()
     you.prev_grd_targ.reset();
 }
 
-static void _player_change_level(level_id lev)
+static void _player_change_level(LevelId lev)
 {
     you.depth         = lev.depth;
     you.where_are_you = lev.branch;
@@ -211,7 +211,7 @@ static bool _stair_moves_pre(EDungeonFeatureType stair)
 }
 
 static void _climb_message(EDungeonFeatureType stair, bool going_up,
-                           branch_type old_branch)
+                           EBranchType old_branch)
 {
     if (!is_connected_branch(old_branch))
         return;
@@ -292,7 +292,7 @@ void leaving_level_now(EDungeonFeatureType stair_used)
     if (stair_used == DNGN_EXIT_ABYSS)
     {
 #ifdef DEBUG
-        auto &vault_list =  you.vault_list[level_id::current()];
+        auto &vault_list =  you.vault_list[LevelId::current()];
         vault_list.push_back("[exit]");
 #endif
         clear_abyssal_rune_knowledge();
@@ -309,8 +309,8 @@ void leaving_level_now(EDungeonFeatureType stair_used)
         mi->flags &= ~MF_SENSED;
 }
 
-static void _update_travel_cache(const level_id& old_level,
-                                 const coord_def& stair_pos)
+static void _update_travel_cache(const LevelId& old_level,
+                                 const Vector2Int& stair_pos)
 {
     // If the old level is gone, nothing to save.
     if (!you.save || !you.save->has_chunk(old_level.describe()))
@@ -318,7 +318,7 @@ static void _update_travel_cache(const level_id& old_level,
 
     // Update stair information for the stairs we just ascended, and the
     // down stairs we're currently on.
-    level_id  new_level_id    = level_id::current();
+    LevelId  new_level_id    = LevelId::current();
 
     if (can_travel_interlevel())
     {
@@ -476,7 +476,7 @@ static void _maybe_use_runes(EDungeonFeatureType ftype)
     switch (ftype)
     {
     case DNGN_ENTER_ZOT:
-        if (!you.level_visited(level_id(BRANCH_ZOT, 1)) && !crawl_state.game_is_descent())
+        if (!you.level_visited(LevelId(BRANCH_ZOT, 1)) && !crawl_state.game_is_descent())
             _rune_effect(ftype);
         break;
     case DNGN_EXIT_VAULTS:
@@ -606,13 +606,13 @@ static void _new_level_amuses_xom(EDungeonFeatureType feat,
  *                    But note the special case when failing to climb stairs
  *                    when attempting to leave the dungeon, depth = 1.
  */
-static level_id _travel_destination(const EDungeonFeatureType how,
+static LevelId _travel_destination(const EDungeonFeatureType how,
                                     bool forced, bool going_up,
                                     bool known_shaft)
 {
     const bool shaft = known_shaft || how == DNGN_TRAP_SHAFT;
-    level_id shaft_dest;
-    level_id dest;
+    LevelId shaft_dest;
+    LevelId dest;
     if (shaft)
     {
         if (!is_valid_shaft_level(false))
@@ -662,7 +662,7 @@ static level_id _travel_destination(const EDungeonFeatureType how,
 
     if (shaft)
     {
-        if (shaft_dest == level_id::current())
+        if (shaft_dest == LevelId::current())
         {
             if (known_shaft)
             {
@@ -711,7 +711,7 @@ static level_id _travel_destination(const EDungeonFeatureType how,
  * @param going_up  True if the player is trying to go up stairs.
  * @return          True if the level transition should happen.
  */
-static bool _level_transition_moves_player(level_id dest,
+static bool _level_transition_moves_player(LevelId dest,
                                            EDungeonFeatureType feat,
                                            bool going_up)
 {
@@ -723,33 +723,33 @@ static bool _level_transition_moves_player(level_id dest,
     return dest.is_valid() != trying_to_exit;
 }
 
-level_id level_above()
+LevelId level_above()
 {
     if (crawl_state.game_is_sprint())
-        return level_id();
+        return LevelId();
     // can't re-enter old zig floors; they get regenerated
     if (player_in_branch(BRANCH_ZIGGURAT))
-        return level_id();
+        return LevelId();
     if (you.depth > 1)
-        return level_id(you.where_are_you, you.depth - 1);
+        return LevelId(you.where_are_you, you.depth - 1);
     if (!is_connected_branch(you.where_are_you))
-        return level_id(); // no rocketing out of the abyss, portals, pan...
-    const level_id entry = brentry[you.where_are_you];
+        return LevelId(); // no rocketing out of the abyss, portals, pan...
+    const LevelId entry = brentry[you.where_are_you];
     if (entry.is_valid())
         return entry;
-    return level_id();
+    return LevelId();
 }
 
 void rise_through_ceiling()
 {
-    const level_id whither = level_above();
+    const LevelId whither = level_above();
     if (you.where_are_you == BRANCH_DUNGEON
         && you.depth == 1
         && player_has_orb())
     {
         mpr("With a burst of heat and light, you rocket upward!");
         floor_transition(DNGN_EXIT_DUNGEON, DNGN_EXIT_DUNGEON,
-                         level_id(BRANCH_DUNGEON, 0), true, true, false, false);
+                         LevelId(BRANCH_DUNGEON, 0), true, true, false, false);
     }
     if (!whither.is_valid())
     {
@@ -783,11 +783,11 @@ void rise_through_ceiling()
  * @param shaft Is the player going down a shaft?
  */
 void floor_transition(EDungeonFeatureType how,
-                      const EDungeonFeatureType whence, level_id whither,
+                      const EDungeonFeatureType whence, LevelId whither,
                       bool forced, bool going_up, bool shaft,
                       bool update_travel_cache)
 {
-    const level_id old_level = level_id::current();
+    const LevelId old_level = LevelId::current();
 
     // Clean up fake blood.
     heal_flayed_effect(&you, true, true);
@@ -879,7 +879,7 @@ void floor_transition(EDungeonFeatureType how,
         old_level_info.update();
     }
 
-    const coord_def stair_pos = you.pos();
+    const Vector2Int stair_pos = you.pos();
 
     if (how == DNGN_EXIT_DUNGEON)
     {
@@ -989,7 +989,7 @@ void floor_transition(EDungeonFeatureType how,
     // Did we enter a different branch?
     if (!player_in_branch(old_level.branch))
     {
-        const branch_type branch = you.where_are_you;
+        const EBranchType branch = you.where_are_you;
         if (branch_entered(branch))
             mprf("Welcome back to %s!", branches[branch].longname);
         else if (how == branches[branch].entry_stairs)
@@ -1036,7 +1036,7 @@ void floor_transition(EDungeonFeatureType how,
         if (branch == BRANCH_ARENA)
             okawaru_duel_healing();
 
-        const set<branch_type> boring_branch_exits = {
+        const set<EBranchType> boring_branch_exits = {
             BRANCH_TEMPLE,
             BRANCH_BAZAAR,
             BRANCH_TROVE
@@ -1152,7 +1152,7 @@ void take_stairs(EDungeonFeatureType force_stair, bool going_up,
     // Latter case is falling down a shaft.
     const bool shaft = known_shaft || force_stair == DNGN_TRAP_SHAFT;
 
-    level_id whither = _travel_destination(how, bool(force_stair), going_up,
+    LevelId whither = _travel_destination(how, bool(force_stair), going_up,
                                            known_shaft);
 
     if (!_level_transition_moves_player(whither, old_feat, going_up))
@@ -1174,7 +1174,7 @@ void up_stairs(EDungeonFeatureType force_stair, bool update_travel_cache)
 // Find the other end of the stair or portal at location pos on the current
 // level. for_real is true if we are actually traversing the feature rather
 // than merely asking what is on the other side.
-level_id stair_destination(coord_def pos, bool for_real)
+LevelId stair_destination(Vector2Int pos, bool for_real)
 {
     return stair_destination(orig_terrain(pos),
                              env.markers.property_at(pos, MAT_ANY, "dst"),
@@ -1186,7 +1186,7 @@ level_id stair_destination(coord_def pos, bool for_real)
 // portal vault entrance (and is ignored for other types of features), and
 // for_real is true if we are actually traversing the feature rather than
 // merely asking what is on the other side.
-level_id stair_destination(EDungeonFeatureType feat, const string &dst,
+LevelId stair_destination(EDungeonFeatureType feat, const string &dst,
                            bool for_real)
 {
 #if TAG_MAJOR_VERSION == 34
@@ -1199,12 +1199,12 @@ level_id stair_destination(EDungeonFeatureType feat, const string &dst,
         && parent_branch(you.where_are_you) < NUM_BRANCHES
         && feat != DNGN_EXIT_ZIGGURAT)
     {
-        level_id lev = brentry[you.where_are_you];
+        LevelId lev = brentry[you.where_are_you];
         if (!lev.is_valid())
         {
             // Wizmode, the branch wasn't generated this game.
             // Pick the middle of the range instead.
-            lev = level_id(branches[you.where_are_you].parent_branch,
+            lev = LevelId(branches[you.where_are_you].parent_branch,
                            (branches[you.where_are_you].mindepth
                             + branches[you.where_are_you].maxdepth) / 2);
             ASSERT(lev.is_valid());
@@ -1225,10 +1225,10 @@ level_id stair_destination(EDungeonFeatureType feat, const string &dst,
         if (you.depth <= 1)
         {
             if (you.wizard && !for_real)
-                return level_id();
+                return LevelId();
             die("upstairs from top of a branch");
         }
-        return level_id(you.where_are_you, you.depth - 1);
+        return LevelId(you.where_are_you, you.depth - 1);
 
     case DNGN_EXIT_HELL:
         // If set, it would be found as a branch exit.
@@ -1239,7 +1239,7 @@ level_id stair_destination(EDungeonFeatureType feat, const string &dst,
                 mprf(MSGCH_ERROR, "Error: no Hell exit level, how in the "
                                   "Vestibule did you get here? Let's go to D:1.");
             }
-            return level_id(BRANCH_DUNGEON, 1);
+            return LevelId(BRANCH_DUNGEON, 1);
         }
         else
             die("hell exit without return destination");
@@ -1253,16 +1253,16 @@ level_id stair_destination(EDungeonFeatureType feat, const string &dst,
     case DNGN_STONE_STAIRS_DOWN_III:
     {
         ASSERT(!at_branch_bottom());
-        level_id lev = level_id::current();
+        LevelId lev = LevelId::current();
         lev.depth++;
         return lev;
     }
 
     case DNGN_TRANSIT_PANDEMONIUM:
-        return level_id(BRANCH_PANDEMONIUM);
+        return LevelId(BRANCH_PANDEMONIUM);
 
     case DNGN_EXIT_THROUGH_ABYSS:
-        return level_id(BRANCH_ABYSS);
+        return LevelId(BRANCH_ABYSS);
 
 #if TAG_MAJOR_VERSION == 34
     case DNGN_ENTER_PORTAL_VAULT:
@@ -1271,11 +1271,11 @@ level_id stair_destination(EDungeonFeatureType feat, const string &dst,
             if (for_real)
                 die("portal without a destination");
             else
-                return level_id();
+                return LevelId();
         }
         try
         {
-            return level_id::parse_level_id(dst);
+            return LevelId::parse_level_id(dst);
         }
         catch (const bad_level_id &err)
         {
@@ -1285,19 +1285,19 @@ level_id stair_destination(EDungeonFeatureType feat, const string &dst,
 
     case DNGN_ENTER_HELL:
         if (for_real)
-            brentry[BRANCH_VESTIBULE] = level_id::current();
-        return level_id(BRANCH_VESTIBULE);
+            brentry[BRANCH_VESTIBULE] = LevelId::current();
+        return LevelId(BRANCH_VESTIBULE);
 
     case DNGN_EXIT_DIS:
     case DNGN_EXIT_GEHENNA:
     case DNGN_EXIT_COCYTUS:
     case DNGN_EXIT_TARTARUS:
-        return level_id(BRANCH_VESTIBULE);
+        return LevelId(BRANCH_VESTIBULE);
 
     case DNGN_EXIT_ABYSS:
 #if TAG_MAJOR_VERSION == 34
         if (you.char_class == JOB_ABYSSAL_KNIGHT && you.level_stack.empty())
-            return level_id(BRANCH_DUNGEON, 1);
+            return LevelId(BRANCH_DUNGEON, 1);
 
         // For a short while after 1e4f93a, it was possible to become eternally
         // stuck in the Abyss via Duel. Attempt to fix up any such cases.
@@ -1315,10 +1315,10 @@ level_id stair_destination(EDungeonFeatureType feat, const string &dst,
                     mprf(MSGCH_ERROR, "Error: no return path. You did create "
                          "the exit manually, didn't you? Let's go to D:1.");
                 }
-                return level_id(BRANCH_DUNGEON, 1);
+                return LevelId(BRANCH_DUNGEON, 1);
             }
             die("no return path from a portal (%s)",
-                level_id::current().describe().c_str());
+                LevelId::current().describe().c_str());
         }
         return you.level_stack.back().id;
     case DNGN_ENTER_ABYSS:
@@ -1332,10 +1332,10 @@ level_id stair_destination(EDungeonFeatureType feat, const string &dst,
     for (branch_iterator it; it; ++it)
     {
         if (it->entry_stairs == feat)
-            return level_id(it->id);
+            return LevelId(it->id);
     }
 
-    return level_id();
+    return LevelId();
 }
 
 void down_stairs(EDungeonFeatureType force_stair, bool force_known_shaft, bool update_travel_cache)
@@ -1347,7 +1347,7 @@ static void _update_level_state()
 {
     env.level_state = 0;
 
-    vector<coord_def> golub = find_golubria_on_level();
+    vector<Vector2Int> golub = find_golubria_on_level();
     if (!golub.empty())
         env.level_state |= LSTATE_GOLUBRIA;
 
@@ -1394,7 +1394,7 @@ static void _update_level_state()
 #endif
     }
 
-    env.orb_pos = coord_def();
+    env.orb_pos = Vector2Int();
     if (ItemDef* orb = find_floor_item(OBJ_ORBS, ORB_ZOT))
         env.orb_pos = orb->pos;
     else if (player_has_orb() || you.unrand_equipped(UNRAND_CHARLATANS_ORB))

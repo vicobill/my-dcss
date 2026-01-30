@@ -18,5 +18,5 @@ bool find_merfolk_avatar_water_target(Monster* mon);
 bool mons_path_to_nearest_level_exit(Monster* mon);
 bool pacified_leave_level(Monster* mon);
 
-bool can_go_straight(const Monster* mon, const coord_def& p1,
-                     const coord_def& p2);
+bool can_go_straight(const Monster* mon, const Vector2Int& p1,
+                     const Vector2Int& p2);

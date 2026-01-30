@@ -19,8 +19,8 @@ string screenshot();
 
 colour_t viewmap_flash_colour();
 bool view_update();
-void view_update_at(const coord_def &pos);
-void redraw_view_at(coord_def pos);
+void view_update_at(const Vector2Int &pos);
+void redraw_view_at(Vector2Int pos);
 class Targeter;
 
 static inline void scaled_delay(uint32_t ms)
@@ -53,7 +53,7 @@ public:
     {
         UNUSED(frame);
     }
-    virtual coord_def cell_cb(const coord_def &pos, int &colour) = 0;
+    virtual Vector2Int cell_cb(const Vector2Int &pos, int &colour) = 0;
 
     int frames;
     int frame_delay;
@@ -74,13 +74,13 @@ public:
 };
 
 #ifdef USE_TILE
-void view_add_tile_overlay(const coord_def &gc, tileidx_t tile);
+void view_add_tile_overlay(const Vector2Int &gc, tileidx_t tile);
 #endif
-void view_add_glyph_overlay(const coord_def &gc, cglyph_t glyph);
+void view_add_glyph_overlay(const Vector2Int &gc, cglyph_t glyph);
 
-void flash_tile(coord_def p, colour_t colour = WHITE, int delay = 50,
+void flash_tile(Vector2Int p, colour_t colour = WHITE, int delay = 50,
                 tileidx_t tile = 0);
-void draw_ring_animation(const coord_def& center, int radius, colour_t colour,
+void draw_ring_animation(const Vector2Int& center, int radius, colour_t colour,
                          colour_t colour_alt = BLACK, bool outward = false,
                          int delay = 50, tileidx_t tile = 0);
 
@@ -90,7 +90,7 @@ void run_animation(animation_type anim, use_animation_type type,
                    bool cleanup = true);
 void viewwindow(bool show_updates = true, bool tiles_only = false,
                 animation *a = nullptr, view_renderer *renderer = nullptr);
-void draw_cell(screen_cell_t *cell, const coord_def &gc,
+void draw_cell(screen_cell_t *cell, const Vector2Int &gc,
                bool anim_updates, int flash_colour);
 
 void toggle_show_terrain();

@@ -7,12 +7,12 @@
 
 struct cloud_struct
 {
-    coord_def     pos;
-    cloud_type    type;
+    Vector2Int     pos;
+    ECloudType    type;
     int           decay;
     uint8_t       spread_rate;
-    kill_category whose;
-    killer_type   killer;
+    EKillCategory whose;
+    EKillerType   killer;
     mid_t         source;
     int           excl_rad;
 
@@ -21,23 +21,23 @@ struct cloud_struct
                      excl_rad(-1)
     {
     }
-    cloud_struct(coord_def p, cloud_type c, int d, int spread, kill_category kc,
-                 killer_type kt, mid_t src, int excl);
+    cloud_struct(Vector2Int p, ECloudType c, int d, int spread, EKillCategory kc,
+                 EKillerType kt, mid_t src, int excl);
 
     bool defined() const { return type != CLOUD_NONE; }
     bool temporary() const { return excl_rad == -1; }
     int exclusion_radius() const { return excl_rad; }
 
     Actor *agent() const;
-    void set_whose(kill_category _whose);
-    void set_killer(killer_type _killer);
+    void set_whose(EKillCategory _whose);
+    void set_killer(EKillerType _killer);
 
     string cloud_name(bool terse = false) const;
     void announce_actor_engulfed(const Actor *engulfee,
                                  bool beneficial = false) const;
 
-    static kill_category killer_to_whose(killer_type killer);
-    static killer_type   whose_to_killer(kill_category whose);
+    static EKillCategory killer_to_whose(EKillerType killer);
+    static EKillerType   whose_to_killer(EKillCategory whose);
 };
 
 enum cloud_tile_variation
@@ -60,51 +60,51 @@ struct cloud_tile_info
 #define BLASTMOTE_POWER_KEY "blastspark_power"
 #define BLASTMOTE_IMMUNE_KEY "blastmote_immune"
 
-cloud_struct* cloud_at(coord_def pos);
+cloud_struct* cloud_at(Vector2Int pos);
 
-cloud_type cloud_type_at(const coord_def &pos);
-bool cloud_is_yours_at(const coord_def &pos);
+ECloudType cloud_type_at(const Vector2Int &pos);
+bool cloud_is_yours_at(const Vector2Int &pos);
 
 void delete_all_clouds();
-void delete_cloud(coord_def p);
+void delete_cloud(Vector2Int p);
 void remove_vortex_clouds(mid_t whose);
-void move_cloud(coord_def src, coord_def newpos);
-void swap_clouds(coord_def p1, coord_def p2);
+void move_cloud(Vector2Int src, Vector2Int newpos);
+void swap_clouds(Vector2Int p1, Vector2Int p2);
 
-coord_def random_walk(coord_def start, int dist);
+Vector2Int random_walk(Vector2Int start, int dist);
 
-bool cloud_is_stronger(cloud_type ct, const cloud_struct& cloud);
-bool place_cloud(cloud_type cl_type, const coord_def& ctarget,
+bool cloud_is_stronger(ECloudType ct, const cloud_struct& cloud);
+bool place_cloud(ECloudType cl_type, const Vector2Int& ctarget,
                  int cl_range, const Actor *agent,
                  int spread_rate = -1, int excl_rad = -1,
                  bool do_conducts = true);
 
 void manage_clouds();
 void run_cloud_spreaders(int dur);
-string desc_cloud_damage(cloud_type cl_type, bool vs_player);
+string desc_cloud_damage(ECloudType cl_type, bool vs_player);
 void actor_apply_cloud(Actor *act);
 bool actor_cloud_immune(const Actor &act, const cloud_struct &cloud);
-bool actor_cloud_immune(const Actor &act, cloud_type type);
-bool mons_avoids_cloud(const Monster* mons, coord_def pos,
+bool actor_cloud_immune(const Actor &act, ECloudType type);
+bool mons_avoids_cloud(const Monster* mons, Vector2Int pos,
                        bool placement = false);
 
 colour_t get_cloud_colour(const cloud_struct &cloud);
-coord_def get_cloud_originator(const coord_def& pos);
+Vector2Int get_cloud_originator(const Vector2Int& pos);
 
-bool is_damaging_cloud(cloud_type type, bool temp = false, bool yours = false);
-bool cloud_damages_over_time(cloud_type type, bool temp = false, bool yours = false);
-bool is_harmless_cloud(cloud_type type);
-bool is_opaque_cloud(cloud_type ctype);
-string cloud_type_name(cloud_type type, bool terse = true);
-cloud_type random_smoke_type();
-cloud_type cloud_name_to_type(const string &name);
-const cloud_tile_info& cloud_type_tile_info(cloud_type type);
-bool cloud_is_removed(cloud_type type);
+bool is_damaging_cloud(ECloudType type, bool temp = false, bool yours = false);
+bool cloud_damages_over_time(ECloudType type, bool temp = false, bool yours = false);
+bool is_harmless_cloud(ECloudType type);
+bool is_opaque_cloud(ECloudType ctype);
+string cloud_type_name(ECloudType type, bool terse = true);
+ECloudType random_smoke_type();
+ECloudType cloud_name_to_type(const string &name);
+const cloud_tile_info& cloud_type_tile_info(ECloudType type);
+bool cloud_is_removed(ECloudType type);
 
 void start_still_winds();
 void end_still_winds();
-void surround_actor_with_cloud(const Actor* a, cloud_type cloud);
+void surround_actor_with_cloud(const Actor* a, ECloudType cloud);
 
 bool chaos_affects_actor(Actor* victim, Actor* source);
 
-bool get_vortex_phase(const coord_def& loc);
+bool get_vortex_phase(const Vector2Int& loc);

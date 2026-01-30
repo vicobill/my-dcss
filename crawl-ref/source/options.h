@@ -557,7 +557,7 @@ public:
 
     vector<text_pattern> unusual_monster_items; // which monster items to
                                                 // highlight as unusual
-    vector<pair<brand_type, int>> vulnerable_brand_warning; // Monster brands to hilight the monster
+    vector<pair<EBrandType, int>> vulnerable_brand_warning; // Monster brands to hilight the monster
                                                 // as having, below a given XL, while vulnerable
 
     int         hp_warning;      // percentage hp for danger warning
@@ -655,7 +655,7 @@ public:
     FixedVector<bool, NUM_MONSTERS> monster_alert;    // Whether to force_more on first seeing each monster type
     bool monster_alert_uniques;                       // Whether to force_more on first seeing any unique
     bool monster_alert_unusual;                       // Whether to force_more on first seeing any monster it unusual items
-    mon_threat_level_type monster_alert_min_threat;   // What is the minimum threat level to warn on?
+    EMonThreatLevelType monster_alert_min_threat;   // What is the minimum threat level to warn on?
 
     bool        pickup_thrown;  // Pickup thrown missiles
     int         travel_delay;   // How long to pause between travel moves
@@ -737,7 +737,7 @@ public:
     // Which temporary statuses and cooldowns to wait for before exploring.
     vector<string> explore_auto_rest_status_option;
     // Processed into these automatically:
-    vector<duration_type> explore_auto_rest_status;
+    vector<EDurationType> explore_auto_rest_status;
     bool        explore_auto_rest_contam;
 
     bool        travel_key_stop;   // Travel stops on keypress.

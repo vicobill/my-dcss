@@ -78,14 +78,14 @@ class dgn_region
 {
 public:
     // pos is top-left corner.
-    coord_def pos, size;
+    Vector2Int pos, size;
 
     dgn_region(int left, int top, int width, int height)
         : pos(left, top), size(width, height)
     {
     }
 
-    dgn_region(const coord_def &_pos, const coord_def &_size)
+    dgn_region(const Vector2Int &_pos, const Vector2Int &_size)
         : pos(_pos), size(_size)
     {
     }
@@ -94,20 +94,20 @@ public:
     {
     }
 
-    coord_def end() const
+    Vector2Int end() const
     {
-        return pos + size - coord_def(1, 1);
+        return pos + size - Vector2Int(1, 1);
     }
 
-    coord_def random_edge_point() const;
-    coord_def random_point() const;
+    Vector2Int random_edge_point() const;
+    Vector2Int random_point() const;
 
     static dgn_region absolute(int left, int top, int right, int bottom)
     {
         return dgn_region(left, top, right - left + 1, bottom - top + 1);
     }
 
-    static dgn_region absolute(const coord_def &c1, const coord_def &c2)
+    static dgn_region absolute(const Vector2Int &c1, const Vector2Int &c2)
     {
         return dgn_region(c1.x, c1.y, c2.x, c2.y);
     }
@@ -117,7 +117,7 @@ public:
         return val >= low && val <= high;
     }
 
-    bool contains(const coord_def &p) const
+    bool contains(const Vector2Int &p) const
     {
         return contains(p.x, p.y);
     }
@@ -128,7 +128,7 @@ public:
                && yp >= pos.y && yp < pos.y + size.y;
     }
 
-    bool fully_contains(const coord_def &p) const
+    bool fully_contains(const Vector2Int &p) const
     {
         return p.x > pos.x && p.x < pos.x + size.x - 1
                && p.y > pos.y && p.y < pos.y + size.y - 1;
@@ -144,12 +144,12 @@ public:
 struct vault_placement
 {
 public:
-    coord_def pos;
-    coord_def size;
+    Vector2Int pos;
+    Vector2Int size;
 
     map_section_type orient;
     map_def map;
-    vector<coord_def> exits;
+    vector<Vector2Int> exits;
 
     // The PC has seen at least one square of this vault.
     bool seen;
@@ -158,12 +158,12 @@ public:
     vault_placement();
     void reset();
     void apply_grid();
-    void draw_at(const coord_def &c);
+    void draw_at(const Vector2Int &c);
     int connect(bool spotty = false) const;
-    string map_name_at(const coord_def &c) const;
-    EDungeonFeatureType feature_at(const coord_def &c);
-    bool is_exit(const coord_def &c) const;
-    bool is_space(const coord_def &c) const;
+    string map_name_at(const Vector2Int &c) const;
+    EDungeonFeatureType feature_at(const Vector2Int &c);
+    bool is_exit(const Vector2Int &c) const;
+    bool is_space(const Vector2Int &c) const;
 };
 
 class vault_place_iterator
@@ -171,15 +171,15 @@ class vault_place_iterator
 public:
     vault_place_iterator(const vault_placement &vp);
     operator bool () const;
-    coord_def operator * () const;
-    coord_def vault_pos() const;
-    const coord_def *operator -> () const;
+    Vector2Int operator * () const;
+    Vector2Int vault_pos() const;
+    const Vector2Int *operator -> () const;
     vault_place_iterator &operator ++ ();
     vault_place_iterator operator ++ (int);
 private:
     const vault_placement &vault_place;
-    coord_def pos;
-    coord_def tl, br;
+    Vector2Int pos;
+    Vector2Int tl, br;
 };
 
 class unwind_vault_placement_mask
@@ -213,57 +213,57 @@ void dgn_erase_unused_vault_placements();
 void dgn_reset_player_data();
 
 double dgn_degrees_to_radians(int degrees);
-bool dgn_has_adjacent_feat(coord_def c, EDungeonFeatureType feat);
-coord_def dgn_random_point_in_margin(int margin);
-coord_def dgn_random_point_from(const coord_def &c, int radius, int margin = 1);
-coord_def dgn_find_feature_marker(EDungeonFeatureType feat);
+bool dgn_has_adjacent_feat(Vector2Int c, EDungeonFeatureType feat);
+Vector2Int dgn_random_point_in_margin(int margin);
+Vector2Int dgn_random_point_from(const Vector2Int &c, int radius, int margin = 1);
+Vector2Int dgn_find_feature_marker(EDungeonFeatureType feat);
 
 // Generate 3 stone stairs in both directions.
 void dgn_place_stone_stairs(bool maybe_place_hatches = false);
 
-void dgn_set_grid_colour_at(const coord_def &c, int colour);
+void dgn_set_grid_colour_at(const Vector2Int &c, int colour);
 
 const vault_placement *dgn_place_map(const map_def *map,
                                      bool check_collision,
                                      bool make_no_exits,
-                                     const coord_def &pos = INVALID_COORD);
+                                     const Vector2Int &pos = INVALID_COORD);
 
 const vault_placement *dgn_safe_place_map(const map_def *map,
                                           bool check_collision,
                                           bool make_no_exits,
-                                          const coord_def &pos = INVALID_COORD);
+                                          const Vector2Int &pos = INVALID_COORD);
 
 void dgn_record_veto(const dgn_veto_exception &e);
 
 void level_clear_vault_memory();
 void run_map_epilogues();
 
-void place_specific_trap(const coord_def& where, trap_type trap_spec, int charges = 0);
+void place_specific_trap(const Vector2Int& where, trap_type trap_spec, int charges = 0);
 
 struct shop_spec;
-void place_spec_shop(const coord_def& where, shop_type force_type);
-void place_spec_shop(const coord_def& where, shop_spec &spec, int shop_level = 0);
+void place_spec_shop(const Vector2Int& where, shop_type force_type);
+void place_spec_shop(const Vector2Int& where, shop_spec &spec, int shop_level = 0);
 int greed_for_shop_type(shop_type shop, int level_number);
 EObjectClassType item_in_shop(shop_type shop_type);
 bool seen_destroy_feat(EDungeonFeatureType old_feat);
-bool map_masked(const coord_def &c, unsigned mask);
-coord_def dgn_find_nearby_stair(EDungeonFeatureType stair_to_find,
-                                coord_def base_pos, bool find_closest,
+bool map_masked(const Vector2Int &c, unsigned mask);
+Vector2Int dgn_find_nearby_stair(EDungeonFeatureType stair_to_find,
+                                Vector2Int base_pos, bool find_closest,
                                 string hatch_name = "");
 
 class mons_spec;
-Monster *dgn_place_monster(mons_spec &mspec, coord_def where,
+Monster *dgn_place_monster(mons_spec &mspec, Vector2Int where,
                            bool force_pos = false, bool generate_awake = false,
                            bool patrolling = false);
 int dgn_place_item(const item_spec &spec,
-                   const coord_def &where,
+                   const Vector2Int &where,
                    int level = INVALID_ABSDEPTH);
 
 class item_list;
 void dgn_place_multiple_items(item_list &list,
-                              const coord_def& where);
+                              const Vector2Int& where);
 
-void dgn_set_branch_epilogue(branch_type br, string callback_name);
+void dgn_set_branch_epilogue(EBranchType br, string callback_name);
 
 void dgn_reset_level(bool enable_random_maps = true);
 
@@ -276,7 +276,7 @@ int dgn_count_disconnected_zones(
 
 int dgn_count_tele_zones(bool choose_stairless);
 
-void dgn_replace_area(const coord_def& p1, const coord_def& p2,
+void dgn_replace_area(const Vector2Int& p1, const Vector2Int& p2,
                       EDungeonFeatureType replace,
                       EDungeonFeatureType feature,
                       unsigned mmask = 0, bool needs_update = false);
@@ -285,32 +285,32 @@ void dgn_replace_area(int sx, int sy, int ex, int ey,
                       EDungeonFeatureType feature,
                       unsigned mmask = 0, bool needs_update = false);
 
-vault_placement *dgn_vault_at(coord_def gp);
-void dgn_seen_vault_at(coord_def gp);
+vault_placement *dgn_vault_at(Vector2Int gp);
+void dgn_seen_vault_at(Vector2Int gp);
 vault_placement *dgn_find_layout();
 
 string dump_vault_maps();
 
-bool dgn_square_travel_ok(const coord_def &c);
+bool dgn_square_travel_ok(const Vector2Int &c);
 
 // Resets travel_point_distance!
-vector<coord_def> dgn_join_the_dots_pathfind(const coord_def &from,
-                                             const coord_def &to,
+vector<Vector2Int> dgn_join_the_dots_pathfind(const Vector2Int &from,
+                                             const Vector2Int &to,
                                              uint32_t mapmask);
 
-bool join_the_dots(const coord_def &from, const coord_def &to,
+bool join_the_dots(const Vector2Int &from, const Vector2Int &to,
                    unsigned mmask,
                    bool (*overwritable)(EDungeonFeatureType) = nullptr);
 int count_feature_in_box(int x0, int y0, int x1, int y1,
                          EDungeonFeatureType feat);
-bool door_vetoed(const coord_def pos);
+bool door_vetoed(const Vector2Int pos);
 
 void fixup_misplaced_items();
 
-void dgn_place_transporter(const coord_def &pos, const coord_def &dest);
+void dgn_place_transporter(const Vector2Int &pos, const Vector2Int &dest);
 bool dgn_make_transporters_from_markers();
 
 int starting_absdepth();
-bool in_descent_parent(branch_type branch);
+bool in_descent_parent(EBranchType branch);
 
 int concretize_item_level(int spec_level, int dgn_level = INVALID_ABSDEPTH);

@@ -313,7 +313,7 @@ int attack::calc_to_hit(bool random)
  * Takes into account actor visibility/invisibility and the type of description
  * to be used (capitalization, possessiveness, etc.)
  */
-string attack::actor_name(const Actor *a, description_level_type desc,
+string attack::actor_name(const Actor *a, EDescriptionLevelType desc,
                           bool actor_visible)
 {
     return actor_visible ? a->name(desc) : anon_name(desc);
@@ -323,7 +323,7 @@ string attack::actor_name(const Actor *a, description_level_type desc,
  *
  * Takes into account actor visibility
  */
-string attack::actor_pronoun(const Actor *a, pronoun_type pron,
+string attack::actor_pronoun(const Actor *a, EPronounType pron,
                              bool actor_visible)
 {
     return actor_visible ? a->pronoun(pron) : anon_pronoun(pron);
@@ -334,7 +334,7 @@ string attack::actor_pronoun(const Actor *a, pronoun_type pron,
  * Given the actor visible or invisible, returns the
  * appropriate possessive pronoun.
  */
-string attack::anon_name(description_level_type desc)
+string attack::anon_name(EDescriptionLevelType desc)
 {
     switch (desc)
     {
@@ -356,7 +356,7 @@ string attack::anon_name(description_level_type desc)
  * Given invisibility (whether out of LOS or just invisible), returns the
  * appropriate possessive, inflexive, capitalised pronoun.
  */
-string attack::anon_pronoun(pronoun_type pron)
+string attack::anon_pronoun(EPronounType pron)
 {
     return decline_pronoun(GENDER_NEUTER, pron);
 }
@@ -393,7 +393,7 @@ void attack::init_attack(int attack_number)
 
     if (attacker->is_monster())
     {
-        mon_attack_def mon_attk = mons_attack_spec(*attacker->as_monster(),
+        MonAttackDef mon_attk = mons_attack_spec(*attacker->as_monster(),
                                                    attack_number,
                                                    false);
 
@@ -539,8 +539,8 @@ void attack::pain_affects_defender()
 
 struct chaos_attack_type
 {
-    attack_flavour flavour;
-    brand_type brand;
+    EAttackFlavour flavour;
+    EBrandType brand;
     int chance;
     function<bool(const Actor& def)> valid;
 };
@@ -574,9 +574,9 @@ static const vector<chaos_attack_type> chaos_types = {
       [](const Actor &d) { return d.res_foul_flame() < 3; } },
 };
 
-brand_type attack::random_chaos_brand()
+EBrandType attack::random_chaos_brand()
 {
-    vector<pair<brand_type, int>> weights;
+    vector<pair<EBrandType, int>> weights;
     for (const chaos_attack_type &choice : chaos_types)
         if (!choice.valid || choice.valid(*defender))
         {
@@ -590,7 +590,7 @@ brand_type attack::random_chaos_brand()
 
     ASSERT(!weights.empty());
 
-    brand_type brand = *random_choose_weighted(weights);
+    EBrandType brand = *random_choose_weighted(weights);
 
 #ifdef NOTE_DEBUG_CHAOS_BRAND
     string brand_name = "CHAOS brand: ";
@@ -617,9 +617,9 @@ brand_type attack::random_chaos_brand()
     return brand;
 }
 
-attack_flavour attack::random_chaos_attack_flavour()
+EAttackFlavour attack::random_chaos_attack_flavour()
 {
-    vector<pair<attack_flavour, int>> weights;
+    vector<pair<EAttackFlavour, int>> weights;
     for (const chaos_attack_type &choice : chaos_types)
         if (!choice.valid || choice.valid(*defender))
         {
@@ -777,7 +777,7 @@ void attack::stab_message()
  *
  * Helper method to easily access the attacker's name
  */
-string attack::atk_name(description_level_type desc)
+string attack::atk_name(EDescriptionLevelType desc)
 {
     return actor_name(attacker, desc, attacker_visible);
 }
@@ -786,7 +786,7 @@ string attack::atk_name(description_level_type desc)
  *
  * Helper method to easily access the defender's name
  */
-string attack::def_name(description_level_type desc)
+string attack::def_name(EDescriptionLevelType desc)
 {
     return actor_name(defender, desc, defender_visible);
 }
@@ -1543,7 +1543,7 @@ void attack::player_stab_check()
         count_action(CACT_STAB, orig_st);
 }
 
-void attack::handle_noise(const coord_def & pos)
+void attack::handle_noise(const Vector2Int & pos)
 {
     // Successful stabs make no noise.
     if (stab_attempt)
@@ -1585,7 +1585,7 @@ void attack::maybe_trigger_jinxbite()
         schedule_jinxbite_fineff(defender);
 }
 
-void attack::maybe_trigger_fugue_wail(const coord_def pos)
+void attack::maybe_trigger_fugue_wail(const Vector2Int pos)
 {
     if (attacker->is_player() && you.duration[DUR_FUGUE]
         && (you.props[FUGUE_KEY].get_int() == FUGUE_MAX_STACKS))
@@ -1609,7 +1609,7 @@ void attack::maybe_trigger_autodazzler()
         proj.draw_delay = 5;
         proj.attitude = ATT_FRIENDLY;
         proj.thrower = KILL_YOU_MISSILE;
-        targeting_tracer tracer;
+        TargetingTracer tracer;
 
         // Make sure the beam path is clear
         proj.fire(tracer);

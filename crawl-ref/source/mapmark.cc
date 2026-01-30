@@ -55,7 +55,7 @@ map_marker::marker_parser map_marker::parsers[NUM_MAP_MARKER_TYPES] =
     nullptr
 };
 
-map_marker::map_marker(map_marker_type t, const coord_def &p)
+map_marker::map_marker(map_marker_type t, const Vector2Int &p)
     : pos(p), type(t)
 {
 }
@@ -115,7 +115,7 @@ map_marker *map_marker::parse_marker(const string &s, const string &ctx)
 // map_feature_marker
 
 map_feature_marker::map_feature_marker(
-    const coord_def &p,
+    const Vector2Int &p,
     EDungeonFeatureType _feat)
     : map_marker(MAT_FEATURE, p), feat(_feat)
 {
@@ -164,7 +164,7 @@ map_marker *map_feature_marker::parse(const string &s, const string &)
         throw bad_map_marker_f("Bad feature marker: %s (unknown feature '%s')",
                                s.c_str(), raw.c_str());
     }
-    return new map_feature_marker(coord_def(0, 0), ft);
+    return new map_feature_marker(Vector2Int(0, 0), ft);
 }
 
 string map_feature_marker::debug_describe() const
@@ -176,12 +176,12 @@ string map_feature_marker::debug_describe() const
 // map_lua_marker
 
 map_lua_marker::map_lua_marker()
-    : map_marker(MAT_LUA_MARKER, coord_def()), initialised(false)
+    : map_marker(MAT_LUA_MARKER, Vector2Int()), initialised(false)
 {
 }
 
 map_lua_marker::map_lua_marker(const lua_datum &fn)
-    : map_marker(MAT_LUA_MARKER, coord_def())
+    : map_marker(MAT_LUA_MARKER, Vector2Int())
 {
     lua_stack_cleaner clean(dlua);
     fn.push();
@@ -193,7 +193,7 @@ map_lua_marker::map_lua_marker(const lua_datum &fn)
 
 map_lua_marker::map_lua_marker(const string &s, const string &,
                                bool mapdef_marker)
-    : map_marker(MAT_LUA_MARKER, coord_def()), initialised(false)
+    : map_marker(MAT_LUA_MARKER, Vector2Int()), initialised(false)
 {
     lua_stack_cleaner clean(dlua);
     if (mapdef_marker)
@@ -460,7 +460,7 @@ map_marker *map_lua_marker::parse(const string &s, const string &ctx)
 //////////////////////////////////////////////////////////////////////////
 // map_corruption_marker
 
-map_corruption_marker::map_corruption_marker(const coord_def &p,
+map_corruption_marker::map_corruption_marker(const Vector2Int &p,
                                              int dur)
     : map_marker(MAT_CORRUPTION_NEXUS, p), duration(dur)
 {
@@ -500,7 +500,7 @@ string map_corruption_marker::debug_describe() const
 // map_feature_marker
 
 map_wiz_props_marker::map_wiz_props_marker(
-    const coord_def &p)
+    const Vector2Int &p)
     : map_marker(MAT_WIZ_PROPS, p)
 {
 }
@@ -576,7 +576,7 @@ string map_wiz_props_marker::debug_describe() const
 //////////////////////////////////////////////////////////////////////////
 // map_tomb_marker
 
-map_tomb_marker::map_tomb_marker(const coord_def &p,
+map_tomb_marker::map_tomb_marker(const Vector2Int &p,
                                  int dur, int src, int targ)
     : map_marker(MAT_TOMB, p), duration(dur), source(src), target(targ)
 {
@@ -621,7 +621,7 @@ string map_tomb_marker::debug_describe() const
 //////////////////////////////////////////////////////////////////////////
 // map_malign_gateway_marker
 
-map_malign_gateway_marker::map_malign_gateway_marker(const coord_def &p,
+map_malign_gateway_marker::map_malign_gateway_marker(const Vector2Int &p,
                                  int dur, bool ip, string sum, beh_type b,
                                  EGodType gd, int pow)
     : map_marker(MAT_MALIGN, p), duration(dur), is_player(ip), monster_summoned(false),
@@ -679,9 +679,9 @@ string map_malign_gateway_marker::debug_describe() const
 //////////////////////////////////////////////////////////////////////////
 // map_phoenix_marker
 
-map_phoenix_marker::map_phoenix_marker(const coord_def& p,
-                    int dur, int mnum, beh_type bh, mon_attitude_type at,
-                    EGodType gd, coord_def cp)
+map_phoenix_marker::map_phoenix_marker(const Vector2Int& p,
+                    int dur, int mnum, beh_type bh, EMonAttitudeType at,
+                    EGodType gd, Vector2Int cp)
     : map_marker(MAT_PHOENIX, p), duration(dur), mon_num(mnum),
             behaviour(bh), attitude(at), god(gd), corpse_pos(cp)
 {
@@ -705,7 +705,7 @@ void map_phoenix_marker::read(reader &in)
     duration = unmarshallShort(in);
     mon_num = unmarshallShort(in);
     behaviour = static_cast<beh_type>(unmarshallUByte(in));
-    attitude = static_cast<mon_attitude_type>(unmarshallUByte(in));
+    attitude = static_cast<EMonAttitudeType>(unmarshallUByte(in));
     god       = static_cast<EGodType>(unmarshallByte(in));
     corpse_pos = unmarshallCoord(in);
 }
@@ -732,7 +732,7 @@ string map_phoenix_marker::debug_describe() const
 ////////////////////////////////////////////////////////////////////////////
 // map_door_seal_marker
 
-map_door_seal_marker::map_door_seal_marker(const coord_def& p,
+map_door_seal_marker::map_door_seal_marker(const Vector2Int& p,
                     int dur, int mnum, EDungeonFeatureType oldfeat)
     : map_marker(MAT_DOOR_SEAL, p), duration(dur), mon_num(mnum),
         old_feature(oldfeat)
@@ -778,7 +778,7 @@ string map_door_seal_marker::debug_describe() const
 ////////////////////////////////////////////////////////////////////////////
 // map_terrain_change_marker
 
-map_terrain_change_marker::map_terrain_change_marker (const coord_def& p,
+map_terrain_change_marker::map_terrain_change_marker (const Vector2Int& p,
                     EDungeonFeatureType oldfeat, EDungeonFeatureType newfeat,
                     uint16_t flv_oldfeat, uint16_t flv_oldfeat_idx,
                     int dur, terrain_change_type ctype, int mnum, int oldcol)
@@ -854,7 +854,7 @@ string map_terrain_change_marker::debug_describe() const
                         old_feature, new_feature, duration);
 }
 
-bool map_terrain_change_marker::any_at(coord_def pos, function<bool(map_terrain_change_marker&)> predicate)
+bool map_terrain_change_marker::any_at(Vector2Int pos, function<bool(map_terrain_change_marker&)> predicate)
 {
     for (map_marker *marker : env.markers.get_markers_at(pos))
         if (marker->get_type() == MAT_TERRAIN_CHANGE)
@@ -869,8 +869,8 @@ bool map_terrain_change_marker::any_at(coord_def pos, function<bool(map_terrain_
 ////////////////////////////////////////////////////////////////////////////
 // map_cloud_spreader_marker
 
-map_cloud_spreader_marker::map_cloud_spreader_marker(const coord_def &p,
-                              cloud_type cloud, int spd, int amt,
+map_cloud_spreader_marker::map_cloud_spreader_marker(const Vector2Int &p,
+                              ECloudType cloud, int spd, int amt,
                               int max_radius, int dur, Actor* agent)
 : map_marker(MAT_CLOUD_SPREADER, p), ctype(cloud), speed(spd),
   remaining(amt), max_rad(max_radius), duration(dur), speed_increment(0)
@@ -907,14 +907,14 @@ void map_cloud_spreader_marker::read(reader &in)
 {
     map_marker::read(in);
 
-    ctype = static_cast<cloud_type>(unmarshallByte(in));
+    ctype = static_cast<ECloudType>(unmarshallByte(in));
     speed = unmarshallShort(in);
     duration = unmarshallShort(in);
     max_rad = unmarshallByte(in);
     remaining = unmarshallShort(in);
     speed_increment = unmarshallShort(in);
     agent_mid = static_cast<mid_t>(unmarshallInt(in));
-    kcat = static_cast<kill_category>(unmarshallByte(in));
+    kcat = static_cast<EKillCategory>(unmarshallByte(in));
 }
 
 map_marker *map_cloud_spreader_marker::read(reader &in, map_marker_type)
@@ -943,9 +943,9 @@ string map_cloud_spreader_marker::debug_describe() const
 // map_position_marker
 
 map_position_marker::map_position_marker(
-    const coord_def &p,
+    const Vector2Int &p,
     EDungeonFeatureType _feat,
-    const coord_def _dest)
+    const Vector2Int _dest)
     : map_marker(MAT_POSITION, p), feat(_feat), dest(_dest)
 {
 }
@@ -1072,7 +1072,7 @@ void map_markers::activate_all(bool verbose)
     have_inactive_markers = false;
 }
 
-void map_markers::activate_markers_at(coord_def p)
+void map_markers::activate_markers_at(Vector2Int p)
 {
     for (map_marker *activatee : get_markers_at(p))
         activatee->activate();
@@ -1117,7 +1117,7 @@ void map_markers::remove(map_marker *marker)
     check_empty();
 }
 
-void map_markers::remove_markers_at(const coord_def &c,
+void map_markers::remove_markers_at(const Vector2Int &c,
                                     map_marker_type type)
 {
     auto els = markers.equal_range(c);
@@ -1133,7 +1133,7 @@ void map_markers::remove_markers_at(const coord_def &c,
     check_empty();
 }
 
-map_marker *map_markers::find(const coord_def &c, map_marker_type type)
+map_marker *map_markers::find(const Vector2Int &c, map_marker_type type)
 {
     auto els = markers.equal_range(c);
     for (auto i = els.first; i != els.second; ++i)
@@ -1151,7 +1151,7 @@ map_marker *map_markers::find(map_marker_type type)
     return nullptr;
 }
 
-void map_markers::move(const coord_def &from, const coord_def &to)
+void map_markers::move(const Vector2Int &from, const Vector2Int &to)
 {
     unwind_bool inactive(have_inactive_markers);
     auto els = markers.equal_range(from);
@@ -1171,7 +1171,7 @@ void map_markers::move(const coord_def &from, const coord_def &to)
     }
 }
 
-void map_markers::move_marker(map_marker *marker, const coord_def &to)
+void map_markers::move_marker(map_marker *marker, const Vector2Int &to)
 {
     unwind_bool inactive(have_inactive_markers);
     unlink_marker(marker);
@@ -1206,7 +1206,7 @@ vector<map_marker*> map_markers::get_all(const string &key, const string &val)
     return rmarkers;
 }
 
-vector<map_marker*> map_markers::get_markers_at(const coord_def &c)
+vector<map_marker*> map_markers::get_markers_at(const Vector2Int &c)
 {
     auto els = markers.equal_range(c);
     vector<map_marker*> rmarkers;
@@ -1215,7 +1215,7 @@ vector<map_marker*> map_markers::get_markers_at(const coord_def &c)
     return rmarkers;
 }
 
-string map_markers::property_at(const coord_def &c, map_marker_type type,
+string map_markers::property_at(const Vector2Int &c, map_marker_type type,
                                 const string &key)
 {
     UNUSED(type);
@@ -1287,24 +1287,24 @@ bool marker_vetoes_operation(const char *op)
     return env.markers.property_at(you.pos(), MAT_ANY, op) == "veto";
 }
 
-coord_def find_marker_position_by_prop(const string &prop,
+Vector2Int find_marker_position_by_prop(const string &prop,
                                        const string &expected)
 {
-    const vector<coord_def> markers =
+    const vector<Vector2Int> markers =
         find_marker_positions_by_prop(prop, expected, 1);
     if (markers.empty())
     {
-        const coord_def nowhere(-1, -1);
+        const Vector2Int nowhere(-1, -1);
         return nowhere;
     }
     return markers[0];
 }
 
-vector<coord_def> find_marker_positions_by_prop(const string &prop,
+vector<Vector2Int> find_marker_positions_by_prop(const string &prop,
                                                 const string &expected,
                                                 unsigned maxresults)
 {
-    vector<coord_def> marker_positions;
+    vector<Vector2Int> marker_positions;
     for (rectangle_iterator i(0, 0); i; ++i)
     {
         const string value = env.markers.property_at(*i, MAT_ANY, prop);
@@ -1342,7 +1342,7 @@ vector<map_marker*> find_markers_by_prop(const string &prop,
 ///////////////////////////////////////////////////////////////////
 
 // Safely remove all markers and dungeon listeners at the given square.
-void remove_markers_and_listeners_at(coord_def p)
+void remove_markers_and_listeners_at(Vector2Int p)
 {
     // Look for Lua markers on this square that are listening for
     // non-positional events, (such as bazaar portals listening for
@@ -1370,7 +1370,7 @@ void remove_markers_and_listeners_at(coord_def p)
  * @param feat    The type of feature for which we want a position marker.
  * @returns       The position marker if one exists, otherwise nullptr.
  **/
-map_position_marker *get_position_marker_at(const coord_def &pos,
+map_position_marker *get_position_marker_at(const Vector2Int &pos,
                                             EDungeonFeatureType feat)
 {
     for (map_marker *m : env.markers.get_markers_at(pos))
@@ -1399,13 +1399,13 @@ map_position_marker *get_position_marker_at(const coord_def &pos,
  * @returns       The destination of the transporter. This will be
  *                INVALID_COORD if no valid destination exists.
  **/
-coord_def get_transporter_dest(const coord_def &pos)
+Vector2Int get_transporter_dest(const Vector2Int &pos)
 {
     ASSERT(env.grid(pos) == DNGN_TRANSPORTER);
 
     map_position_marker *marker
         = get_position_marker_at(pos, DNGN_TRANSPORTER);
-    coord_def dest = INVALID_COORD;
+    Vector2Int dest = INVALID_COORD;
 
     if (marker)
         dest = marker->dest;

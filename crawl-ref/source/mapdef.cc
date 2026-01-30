@@ -217,8 +217,8 @@ subvault_place::subvault_place()
 {
 }
 
-subvault_place::subvault_place(const coord_def &_tl,
-                               const coord_def &_br,
+subvault_place::subvault_place(const Vector2Int &_tl,
+                               const Vector2Int &_br,
                                const map_def &_subvault)
     : tl(_tl), br(_br), subvault(new map_def(_subvault))
 {
@@ -248,7 +248,7 @@ void subvault_place::set_subvault(const map_def &_subvault)
 // level_range
 //
 
-level_range::level_range(branch_type br, int s, int d)
+level_range::level_range(EBranchType br, int s, int d)
     : branch(br), shallowest(), deepest(), deny(false)
 {
     set(s, d);
@@ -270,7 +270,7 @@ void level_range::write(writer& outf) const
 
 void level_range::read(reader& inf)
 {
-    branch     = static_cast<branch_type>(unmarshallShort(inf));
+    branch     = static_cast<EBranchType>(unmarshallShort(inf));
     shallowest = unmarshallShort(inf);
     deepest    = unmarshallShort(inf);
     deny       = unmarshallBoolean(inf);
@@ -428,7 +428,7 @@ void level_range::reset()
     branch  = NUM_BRANCHES;
 }
 
-bool level_range::matches(const level_id &lid) const
+bool level_range::matches(const LevelId &lid) const
 {
     if (branch == NUM_BRANCHES)
         return matches(absdungeon_depth(lid.branch, lid.depth));
@@ -499,17 +499,17 @@ rectangle_iterator map_lines::get_iter() const
     ASSERT(width() > 0);
     ASSERT(height() > 0);
 
-    coord_def tl(0, 0);
-    coord_def br(width() - 1, height() - 1);
+    Vector2Int tl(0, 0);
+    Vector2Int br(width() - 1, height() - 1);
     return rectangle_iterator(tl, br);
 }
 
-char map_lines::operator () (const coord_def &c) const
+char map_lines::operator () (const Vector2Int &c) const
 {
     return lines[c.y][c.x];
 }
 
-char& map_lines::operator () (const coord_def &c)
+char& map_lines::operator () (const Vector2Int &c)
 {
     return lines[c.y][c.x];
 }
@@ -524,12 +524,12 @@ char& map_lines::operator () (int x, int y)
     return lines[y][x];
 }
 
-bool map_lines::in_bounds(const coord_def &c) const
+bool map_lines::in_bounds(const Vector2Int &c) const
 {
     return c.x >= 0 && c.y >= 0 && c.x < width() && c.y < height();
 }
 
-bool map_lines::in_map(const coord_def &c) const
+bool map_lines::in_map(const Vector2Int &c) const
 {
     return in_bounds(c) && lines[c.y][c.x] != ' ';
 }
@@ -591,7 +591,7 @@ string map_lines::add_lua_marker(const string &key, const lua_datum &function)
     return "";
 }
 
-void map_lines::apply_markers(const coord_def &c)
+void map_lines::apply_markers(const Vector2Int &c)
 {
     for (map_marker *marker : markers)
     {
@@ -603,7 +603,7 @@ void map_lines::apply_markers(const coord_def &c)
     markers.clear();
 }
 
-void map_lines::apply_grid_overlay(const coord_def &c, bool is_layout)
+void map_lines::apply_grid_overlay(const Vector2Int &c, bool is_layout)
 {
     if (!overlay)
         return;
@@ -611,7 +611,7 @@ void map_lines::apply_grid_overlay(const coord_def &c, bool is_layout)
     for (int y = height() - 1; y >= 0; --y)
         for (int x = width() - 1; x >= 0; --x)
         {
-            coord_def gc(c.x + x, c.y + y);
+            Vector2Int gc(c.x + x, c.y + y);
             if (is_layout && map_masked(gc, MMT_VAULT))
                 continue;
 
@@ -687,7 +687,7 @@ void map_lines::apply_grid_overlay(const coord_def &c, bool is_layout)
         }
 }
 
-void map_lines::apply_overlays(const coord_def &c, bool is_layout)
+void map_lines::apply_overlays(const Vector2Int &c, bool is_layout)
 {
     apply_markers(c);
     apply_grid_overlay(c, is_layout);
@@ -1087,9 +1087,9 @@ void map_lines::extend(int min_width, int min_height, char fill)
     }
 }
 
-coord_def map_lines::size() const
+Vector2Int map_lines::size() const
 {
-    return coord_def(width(), height());
+    return Vector2Int(width(), height());
 }
 
 int map_lines::glyph(int x, int y) const
@@ -1097,7 +1097,7 @@ int map_lines::glyph(int x, int y) const
     return lines[y][x];
 }
 
-int map_lines::glyph(const coord_def &c) const
+int map_lines::glyph(const Vector2Int &c) const
 {
     return glyph(c.x, c.y);
 }
@@ -1208,8 +1208,8 @@ void map_lines::overlay_fheights(fheight_spec &spec)
 }
 
 void map_lines::fill_mask_matrix(const string &glyphs,
-                                 const coord_def &tl,
-                                 const coord_def &br,
+                                 const Vector2Int &tl,
+                                 const Vector2Int &br,
                                  Matrix<bool> &flags)
 {
     ASSERT(tl.x >= 0);
@@ -1228,8 +1228,8 @@ void map_lines::fill_mask_matrix(const string &glyphs,
         }
 }
 
-map_corner_t map_lines::merge_subvault(const coord_def &mtl,
-                                       const coord_def &mbr,
+map_corner_t map_lines::merge_subvault(const Vector2Int &mtl,
+                                       const Vector2Int &mbr,
                                        const Matrix<bool> &mask,
                                        const map_def &vmap)
 {
@@ -1237,8 +1237,8 @@ map_corner_t map_lines::merge_subvault(const coord_def &mtl,
 
     // If vault is bigger than the mask region (mtl, mbr), then it gets
     // randomly centered. (vtl, vbr) stores the vault's region.
-    coord_def vtl = mtl;
-    coord_def vbr = mbr;
+    Vector2Int vtl = mtl;
+    Vector2Int vbr = mbr;
 
     int width_diff = (mbr.x - mtl.x + 1) - vlines.width();
     int height_diff = (mbr.y - mtl.y + 1) - vlines.height();
@@ -1261,7 +1261,7 @@ map_corner_t map_lines::merge_subvault(const coord_def &mtl,
         if (mm->pos.x >= vtl.x && mm->pos.x <= vbr.x
             && mm->pos.y >= vtl.y && mm->pos.y <= vbr.y)
         {
-            const coord_def maskc = mm->pos - mtl;
+            const Vector2Int maskc = mm->pos - mtl;
             if (!mask(maskc.x, maskc.y))
                 continue;
 
@@ -1275,8 +1275,8 @@ map_corner_t map_lines::merge_subvault(const coord_def &mtl,
     // Copy markers and update locations.
     for (map_marker *mm : vlines.markers)
     {
-        coord_def mapc = mm->pos + vtl;
-        coord_def maskc = mapc - mtl;
+        Vector2Int mapc = mm->pos + vtl;
+        Vector2Int maskc = mapc - mtl;
 
         if (!mask(maskc.x, maskc.y))
             continue;
@@ -1319,7 +1319,7 @@ map_corner_t map_lines::merge_subvault(const coord_def &mtl,
 
             int vx = x - vtl.x;
             int vy = y - vtl.y;
-            coord_def vc(vx, vy);
+            Vector2Int vc(vx, vy);
 
             char c = vlines(vc);
             if (c == ' ')
@@ -1471,7 +1471,7 @@ void map_lines::overlay_tiles(tile_spec &spec)
 
 void map_lines::nsubst(nsubst_spec &spec)
 {
-    vector<coord_def> positions;
+    vector<Vector2Int> positions;
     for (int y = 0, ysize = lines.size(); y < ysize; ++y)
     {
         string::size_type pos = 0;
@@ -1490,7 +1490,7 @@ void map_lines::nsubst(nsubst_spec &spec)
     }
 }
 
-int map_lines::apply_nsubst(vector<coord_def> &pos, int start, int nsub,
+int map_lines::apply_nsubst(vector<Vector2Int> &pos, int start, int nsub,
                             subst_spec &spec)
 {
     if (nsub == -1)
@@ -1500,7 +1500,7 @@ int map_lines::apply_nsubst(vector<coord_def> &pos, int start, int nsub,
     for (int i = start; i < end; ++i)
     {
         const int val = spec.value();
-        const coord_def &c = pos[i];
+        const Vector2Int &c = pos[i];
         lines[c.y][c.x] = val;
         ++substituted;
     }
@@ -1633,11 +1633,11 @@ void map_lines::hmirror_marker(map_marker *marker, int)
 
 void map_lines::rotate_marker(map_marker *marker, int clockwise)
 {
-    const coord_def c = marker->pos;
+    const Vector2Int c = marker->pos;
     if (clockwise)
-        marker->pos = coord_def(width() - 1 - c.y, c.x);
+        marker->pos = Vector2Int(width() - 1 - c.y, c.x);
     else
-        marker->pos = coord_def(c.y, height() - 1 - c.x);
+        marker->pos = Vector2Int(c.y, height() - 1 - c.x);
 }
 
 void map_lines::vmirror_markers()
@@ -1706,7 +1706,7 @@ const keyed_mapspec *map_lines::mapspec_for_key(int key) const
     return map_find(keyspecs, key);
 }
 
-keyed_mapspec *map_lines::mapspec_at(const coord_def &c)
+keyed_mapspec *map_lines::mapspec_at(const Vector2Int &c)
 {
     int key = (*this)(c);
 
@@ -1726,7 +1726,7 @@ keyed_mapspec *map_lines::mapspec_at(const coord_def &c)
     return mapspec_for_key(key);
 }
 
-const keyed_mapspec *map_lines::mapspec_at(const coord_def &c) const
+const keyed_mapspec *map_lines::mapspec_at(const Vector2Int &c) const
 {
     int key = (*this)(c);
 
@@ -1799,14 +1799,14 @@ string map_lines::add_key_mask(const string &s)
                          &keyed_mapspec::copy_mask);
 }
 
-vector<coord_def> map_lines::find_glyph(int gly) const
+vector<Vector2Int> map_lines::find_glyph(int gly) const
 {
-    vector<coord_def> points;
+    vector<Vector2Int> points;
     for (int y = height() - 1; y >= 0; --y)
     {
         for (int x = width() - 1; x >= 0; --x)
         {
-            const coord_def c(x, y);
+            const Vector2Int c(x, y);
             if ((*this)(c) == gly)
                 points.push_back(c);
         }
@@ -1814,14 +1814,14 @@ vector<coord_def> map_lines::find_glyph(int gly) const
     return points;
 }
 
-vector<coord_def> map_lines::find_glyph(const string &glyphs) const
+vector<Vector2Int> map_lines::find_glyph(const string &glyphs) const
 {
-    vector<coord_def> points;
+    vector<Vector2Int> points;
     for (int y = height() - 1; y >= 0; --y)
     {
         for (int x = width() - 1; x >= 0; --x)
         {
-            const coord_def c(x, y);
+            const Vector2Int c(x, y);
             if (glyphs.find((*this)(c)) != string::npos)
                 points.push_back(c);
         }
@@ -1829,40 +1829,40 @@ vector<coord_def> map_lines::find_glyph(const string &glyphs) const
     return points;
 }
 
-coord_def map_lines::find_first_glyph(int gly) const
+Vector2Int map_lines::find_first_glyph(int gly) const
 {
     for (int y = 0, h = height(); y < h; ++y)
     {
         string::size_type pos = lines[y].find(gly);
         if (pos != string::npos)
-            return coord_def(pos, y);
+            return Vector2Int(pos, y);
     }
 
-    return coord_def(-1, -1);
+    return Vector2Int(-1, -1);
 }
 
-coord_def map_lines::find_first_glyph(const string &glyphs) const
+Vector2Int map_lines::find_first_glyph(const string &glyphs) const
 {
     for (int y = 0, h = height(); y < h; ++y)
     {
         string::size_type pos = lines[y].find_first_of(glyphs);
         if (pos != string::npos)
-            return coord_def(pos, y);
+            return Vector2Int(pos, y);
     }
-    return coord_def(-1, -1);
+    return Vector2Int(-1, -1);
 }
 
-bool map_lines::find_bounds(int gly, coord_def &tl, coord_def &br) const
+bool map_lines::find_bounds(int gly, Vector2Int &tl, Vector2Int &br) const
 {
-    tl = coord_def(width(), height());
-    br = coord_def(-1, -1);
+    tl = Vector2Int(width(), height());
+    br = Vector2Int(-1, -1);
 
     if (width() == 0 || height() == 0)
         return false;
 
     for (rectangle_iterator ri(get_iter()); ri; ++ri)
     {
-        const coord_def mc = *ri;
+        const Vector2Int mc = *ri;
         if ((*this)(mc) != gly)
             continue;
 
@@ -1875,10 +1875,10 @@ bool map_lines::find_bounds(int gly, coord_def &tl, coord_def &br) const
     return br.x >= 0;
 }
 
-bool map_lines::find_bounds(const char *str, coord_def &tl, coord_def &br) const
+bool map_lines::find_bounds(const char *str, Vector2Int &tl, Vector2Int &br) const
 {
-    tl = coord_def(width(), height());
-    br = coord_def(-1, -1);
+    tl = Vector2Int(width(), height());
+    br = Vector2Int(-1, -1);
 
     if (width() == 0 || height() == 0)
         return false;
@@ -1886,7 +1886,7 @@ bool map_lines::find_bounds(const char *str, coord_def &tl, coord_def &br) const
     for (rectangle_iterator ri(get_iter()); ri; ++ri)
     {
         ASSERT(ri);
-        const coord_def &mc = *ri;
+        const Vector2Int &mc = *ri;
         const size_t len = strlen(str);
         for (size_t i = 0; i < len; ++i)
         {
@@ -1904,15 +1904,15 @@ bool map_lines::find_bounds(const char *str, coord_def &tl, coord_def &br) const
     return br.x >= 0;
 }
 
-bool map_lines::fill_zone(travel_distance_grid_t &tpd, const coord_def &start,
-                          const coord_def &tl, const coord_def &br, int zone,
+bool map_lines::fill_zone(travel_distance_grid_t &tpd, const Vector2Int &start,
+                          const Vector2Int &tl, const Vector2Int &br, int zone,
                           const char *wanted, const char *passable) const
 {
     // This is the map_lines equivalent of _dgn_fill_zone.
     // It's unfortunately extremely similar, but not close enough to combine.
 
     bool ret = false;
-    list<coord_def> points[2];
+    list<Vector2Int> points[2];
     int cur = 0;
 
     for (points[cur].push_back(start); !points[cur].empty();)
@@ -1929,7 +1929,7 @@ bool map_lines::fill_zone(travel_distance_grid_t &tpd, const coord_def &start,
                     if (!xi && !yi)
                         continue;
 
-                    const coord_def cp(c.x + xi, c.y + yi);
+                    const Vector2Int cp(c.x + xi, c.y + yi);
                     if (cp.x < tl.x || cp.x > br.x
                         || cp.y < tl.y || cp.y > br.y
                         || !in_bounds(cp) || tpd[cp.x][cp.y]
@@ -1949,7 +1949,7 @@ bool map_lines::fill_zone(travel_distance_grid_t &tpd, const coord_def &start,
     return ret;
 }
 
-int map_lines::count_feature_in_box(const coord_def &tl, const coord_def &br,
+int map_lines::count_feature_in_box(const Vector2Int &tl, const Vector2Int &br,
                                     const char *feat) const
 {
     int result = 0;
@@ -2072,21 +2072,21 @@ map_lines::iterator::operator bool() const
     return p.y < maplines.height();
 }
 
-coord_def map_lines::iterator::operator *() const
+Vector2Int map_lines::iterator::operator *() const
 {
     return p;
 }
 
-coord_def map_lines::iterator::operator ++ ()
+Vector2Int map_lines::iterator::operator ++ ()
 {
     p.x++;
     advance();
     return **this;
 }
 
-coord_def map_lines::iterator::operator ++ (int)
+Vector2Int map_lines::iterator::operator ++ (int)
 {
-    coord_def here(**this);
+    Vector2Int here(**this);
     ++*this;
     return here;
 }
@@ -2170,7 +2170,7 @@ depth_ranges depth_ranges::parse_depth_ranges(const string &depth_range_string)
     return ranges;
 }
 
-bool depth_ranges::is_usable_in(const level_id &lid) const
+bool depth_ranges::is_usable_in(const LevelId &lid) const
 {
     bool any_matched = false;
     for (const level_range &lr : depths)
@@ -2343,17 +2343,17 @@ int map_def::monster_array_glyph_to_slot(int gly)
     return gly - '1';
 }
 
-bool map_def::in_map(const coord_def &c) const
+bool map_def::in_map(const Vector2Int &c) const
 {
     return map.in_map(c);
 }
 
-int map_def::glyph_at(const coord_def &c) const
+int map_def::glyph_at(const Vector2Int &c) const
 {
     return map(c);
 }
 
-string map_def::name_at(const coord_def &c) const
+string map_def::name_at(const Vector2Int &c) const
 {
     vector<string> names;
     names.push_back(name);
@@ -2427,12 +2427,12 @@ void map_def::read_full(reader& inf)
     epilogue.read(inf);
 }
 
-int map_def::weight(const level_id &lid) const
+int map_def::weight(const LevelId &lid) const
 {
     return _weight.depth_value(lid);
 }
 
-map_chance map_def::chance(const level_id &lid) const
+map_chance map_def::chance(const LevelId &lid) const
 {
     return _chance.depth_value(lid);
 }
@@ -2489,17 +2489,17 @@ void map_def::load()
     index_only = false;
 }
 
-vector<coord_def> map_def::find_glyph(int glyph) const
+vector<Vector2Int> map_def::find_glyph(int glyph) const
 {
     return map.find_glyph(glyph);
 }
 
-coord_def map_def::find_first_glyph(int glyph) const
+Vector2Int map_def::find_first_glyph(int glyph) const
 {
     return map.find_first_glyph(glyph);
 }
 
-coord_def map_def::find_first_glyph(const string &s) const
+Vector2Int map_def::find_first_glyph(const string &s) const
 {
     return map.find_first_glyph(s);
 }
@@ -2749,7 +2749,7 @@ string map_def::rewrite_chunk_errors(const string &s) const
 
 string map_def::validate_temple_map()
 {
-    vector<coord_def> altars = find_glyph('B');
+    vector<Vector2Int> altars = find_glyph('B');
 
     if (has_tag_prefix("temple_overflow_"))
     {
@@ -2780,7 +2780,7 @@ string map_def::validate_temple_map()
 
     // TODO: check for substitutions and shuffles
 
-    vector<coord_def> b_glyphs = map.find_glyph('B');
+    vector<Vector2Int> b_glyphs = map.find_glyph('B');
     for (auto c : b_glyphs)
     {
         const keyed_mapspec *spec = map.mapspec_at(c);
@@ -2830,11 +2830,11 @@ bool map_def::has_exit() const
     for (int y = 0, cheight = map.height(); y < cheight; ++y)
         for (int x = 0, cwidth = map.width(); x < cwidth; ++x)
         {
-            if (!map.in_map(coord_def(x, y)))
+            if (!map.in_map(Vector2Int(x, y)))
                 continue;
             const char glyph = map.glyph(x, y);
             EDungeonFeatureType feat =
-                map_feature_at(&dup, coord_def(x, y), -1);
+                map_feature_at(&dup, Vector2Int(x, y), -1);
             // If we have a stair, assume the vault can be disconnected.
             if (feat_is_stair(feat) && !feat_is_escape_hatch(feat))
                 return true;
@@ -2845,7 +2845,7 @@ bool map_def::has_exit() const
             {
                 if (x == 0 || x == cwidth - 1 || y == 0 || y == cheight - 1)
                     return true;
-                for (orth_adjacent_iterator ai(coord_def(x, y)); ai; ++ai)
+                for (orth_adjacent_iterator ai(Vector2Int(x, y)); ai; ++ai)
                     if (!map.in_map(*ai))
                         return true;
             }
@@ -2869,7 +2869,7 @@ string map_def::validate_map_def()
     if (!has_depth() && !lc_default_depths.empty())
         depths.add_depths(lc_default_depths);
 
-    if (place.is_usable_in(level_id(BRANCH_TEMPLE))
+    if (place.is_usable_in(LevelId(BRANCH_TEMPLE))
         || has_tag_prefix("temple_overflow_"))
     {
         err = validate_temple_map();
@@ -2990,7 +2990,7 @@ string map_def::validate_map_def()
     return validate_map_placeable();
 }
 
-bool map_def::is_usable_in(const level_id &lid) const
+bool map_def::is_usable_in(const LevelId &lid) const
 {
     return depths.is_usable_in(lid);
 }
@@ -3042,8 +3042,8 @@ bool map_def::is_extra_vault() const
  #endif
     if (cache_extra_post_overflow)
     {
-        return level_id::current().branch != BRANCH_DUNGEON
-               || level_id::current().depth > 10;
+        return LevelId::current().branch != BRANCH_DUNGEON
+               || LevelId::current().depth > 10;
     }
     return cache_extra;
 }
@@ -3054,7 +3054,7 @@ bool map_def::is_extra_vault() const
 // it's also eligible for north/south docking, and if the height >
 // GYM*2/3, it's eligible for east/west docking. Although docking is
 // similar to setting the orientation, it doesn't affect 'orient'.
-coord_def map_def::float_dock()
+Vector2Int map_def::float_dock()
 {
     const map_section_type orients[] =
         { MAP_NORTH, MAP_SOUTH, MAP_EAST, MAP_WEST,
@@ -3072,7 +3072,7 @@ coord_def map_def::float_dock()
     }
 
     if (which_orient == MAP_NONE || which_orient == MAP_FLOAT)
-        return coord_def(-1, -1);
+        return Vector2Int(-1, -1);
 
     dprf(DIAG_DNGN, "Docking floating vault to %s",
          map_section_name(which_orient));
@@ -3080,38 +3080,38 @@ coord_def map_def::float_dock()
     return dock_pos(which_orient);
 }
 
-coord_def map_def::dock_pos(map_section_type norient) const
+Vector2Int map_def::dock_pos(map_section_type norient) const
 {
     const int minborder = 6;
 
     switch (norient)
     {
     case MAP_NORTH:
-        return coord_def((GXM - map.width()) / 2, minborder);
+        return Vector2Int((GXM - map.width()) / 2, minborder);
     case MAP_SOUTH:
-        return coord_def((GXM - map.width()) / 2,
+        return Vector2Int((GXM - map.width()) / 2,
                           GYM - minborder - map.height());
     case MAP_EAST:
-        return coord_def(GXM - minborder - map.width(),
+        return Vector2Int(GXM - minborder - map.width(),
                           (GYM - map.height()) / 2);
     case MAP_WEST:
-        return coord_def(minborder,
+        return Vector2Int(minborder,
                           (GYM - map.height()) / 2);
     case MAP_NORTHEAST:
-        return coord_def(GXM - minborder - map.width(), minborder);
+        return Vector2Int(GXM - minborder - map.width(), minborder);
     case MAP_NORTHWEST:
-        return coord_def(minborder, minborder);
+        return Vector2Int(minborder, minborder);
     case MAP_SOUTHEAST:
-        return coord_def(GXM - minborder - map.width(),
+        return Vector2Int(GXM - minborder - map.width(),
                           GYM - minborder - map.height());
     case MAP_SOUTHWEST:
-        return coord_def(minborder,
+        return Vector2Int(minborder,
                           GYM - minborder - map.height());
     case MAP_CENTRE:
-        return coord_def((GXM - map.width())  / 2,
+        return Vector2Int((GXM - map.width())  / 2,
                          (GYM - map.height()) / 2);
     default:
-        return coord_def(-1, -1);
+        return Vector2Int(-1, -1);
     }
 }
 
@@ -3128,7 +3128,7 @@ bool map_def::can_dock(map_section_type norient) const
     }
 }
 
-coord_def map_def::float_random_place() const
+Vector2Int map_def::float_random_place() const
 {
     // Try to leave enough around the float for roomification.
     int minhborder = MAPGEN_BORDER + 11,
@@ -3140,7 +3140,7 @@ coord_def map_def::float_random_place() const
     if (GYM - 2 * minvborder < map.height())
         minvborder = (GYM - map.height()) / 2 - 1;
 
-    coord_def result;
+    Vector2Int result;
     result.x = random_range(minhborder, GXM - minhborder - map.width());
     result.y = random_range(minvborder, GYM - minvborder - map.height());
     return result;
@@ -3156,10 +3156,10 @@ point_vector map_def::anchor_points() const
     return points;
 }
 
-coord_def map_def::float_aligned_place() const
+Vector2Int map_def::float_aligned_place() const
 {
     const point_vector our_anchors = anchor_points();
-    const coord_def fail(-1, -1);
+    const Vector2Int fail(-1, -1);
 
     dprf(DIAG_DNGN, "Aligning floating vault with %u points vs %u"
                     " reference points",
@@ -3171,7 +3171,7 @@ coord_def map_def::float_aligned_place() const
         return fail;
 
     // Align first point of both vectors, then check that the others match.
-    const coord_def pos = map_anchor_points[0] - our_anchors[0];
+    const Vector2Int pos = map_anchor_points[0] - our_anchors[0];
 
     for (int i = 1, psize = map_anchor_points.size(); i < psize; ++i)
         if (pos + our_anchors[i] != map_anchor_points[i])
@@ -3185,11 +3185,11 @@ coord_def map_def::float_aligned_place() const
     return pos;
 }
 
-coord_def map_def::float_place()
+Vector2Int map_def::float_place()
 {
     ASSERT(orient == MAP_FLOAT);
 
-    coord_def pos(-1, -1);
+    Vector2Int pos(-1, -1);
 
     if (!map_anchor_points.empty())
         pos = float_aligned_place();
@@ -3227,8 +3227,8 @@ void map_def::hmirror()
     for (subvault_place &sv : subvault_places)
     {
 
-        coord_def old_tl = sv.tl;
-        coord_def old_br = sv.br;
+        Vector2Int old_tl = sv.tl;
+        Vector2Int old_br = sv.br;
         sv.tl.x = map.width() - 1 - old_br.x;
         sv.br.x = map.width() - 1 - old_tl.x;
 
@@ -3258,8 +3258,8 @@ void map_def::vmirror()
 
     for (subvault_place& sv : subvault_places)
     {
-        coord_def old_tl = sv.tl;
-        coord_def old_br = sv.br;
+        Vector2Int old_tl = sv.tl;
+        Vector2Int old_br = sv.br;
         sv.tl.y = map.height() - 1 - old_br.y;
         sv.br.y = map.height() - 1 - old_tl.y;
 
@@ -3304,20 +3304,20 @@ void map_def::rotate(bool clock)
 
         for (subvault_place& sv : subvault_places)
         {
-            coord_def p1, p2;
+            Vector2Int p1, p2;
             if (clock) //Clockwise
             {
-                p1 = coord_def(map.width() - 1 - sv.tl.y, sv.tl.x);
-                p2 = coord_def(map.width() - 1 - sv.br.y, sv.br.x);
+                p1 = Vector2Int(map.width() - 1 - sv.tl.y, sv.tl.x);
+                p2 = Vector2Int(map.width() - 1 - sv.br.y, sv.br.x);
             }
             else
             {
-                p1 = coord_def(sv.tl.y, map.height() - 1 - sv.tl.x);
-                p2 = coord_def(sv.br.y, map.height() - 1 - sv.br.x);
+                p1 = Vector2Int(sv.tl.y, map.height() - 1 - sv.tl.x);
+                p2 = Vector2Int(sv.br.y, map.height() - 1 - sv.br.x);
             }
 
-            sv.tl = coord_def(min(p1.x, p2.x), min(p1.y, p2.y));
-            sv.br = coord_def(max(p1.x, p2.x), max(p1.y, p2.y));
+            sv.tl = Vector2Int(min(p1.x, p2.x), min(p1.y, p2.y));
+            sv.br = Vector2Int(max(p1.x, p2.x), max(p1.y, p2.y));
 
             sv.subvault->map.rotate(clock);
         }
@@ -3426,12 +3426,12 @@ string map_def::tags_string() const
     return join_strings(sorted_tags.begin(), sorted_tags.end());
 }
 
-keyed_mapspec *map_def::mapspec_at(const coord_def &c)
+keyed_mapspec *map_def::mapspec_at(const Vector2Int &c)
 {
     return map.mapspec_at(c);
 }
 
-const keyed_mapspec *map_def::mapspec_at(const coord_def &c) const
+const keyed_mapspec *map_def::mapspec_at(const Vector2Int &c) const
 {
     return map.mapspec_at(c);
 }
@@ -3506,7 +3506,7 @@ static void _reset_subvault_stack(const int reg_stack)
 string map_def::apply_subvault(string_spec &spec)
 {
     // Find bounding box for key glyphs
-    coord_def tl, br;
+    Vector2Int tl, br;
     if (!map.find_bounds(spec.key.c_str(), tl, br))
     {
         // No glyphs, so do nothing.
@@ -3599,7 +3599,7 @@ void map_def::apply_subvault_mask()
 
     for (rectangle_iterator ri(map.get_iter()); ri; ++ri)
     {
-        const coord_def mc = *ri;
+        const Vector2Int mc = *ri;
         if (subvault_cell_valid(mc))
             map(mc) = '.';
         else
@@ -3607,7 +3607,7 @@ void map_def::apply_subvault_mask()
     }
 }
 
-bool map_def::subvault_cell_valid(const coord_def &c) const
+bool map_def::subvault_cell_valid(const Vector2Int &c) const
 {
     if (!svmask)
         return false;
@@ -3637,7 +3637,7 @@ int map_def::subvault_height() const
     return svmask->height();
 }
 
-int map_def::subvault_mismatch_count(const coord_def &offset) const
+int map_def::subvault_mismatch_count(const Vector2Int &offset) const
 {
     int count = 0;
     if (!is_subvault())
@@ -3646,9 +3646,9 @@ int map_def::subvault_mismatch_count(const coord_def &offset) const
     for (rectangle_iterator ri(map.get_iter()); ri; ++ri)
     {
         // Coordinate in the subvault
-        const coord_def sc = *ri;
+        const Vector2Int sc = *ri;
         // Coordinate in the mask
-        const coord_def mc = sc + offset;
+        const Vector2Int mc = sc + offset;
 
         bool valid_subvault_cell = (map(sc) != ' ');
         bool valid_mask = (*svmask)(mc.x, mc.y);
@@ -3740,7 +3740,7 @@ void mons_list::parse_mons_spells(mons_spec &spec, vector<string> &spells)
 
     for (const string &slotspec : spells)
     {
-        monster_spells cur_spells;
+        MonsterSpells cur_spells;
 
         const vector<string> spell_names(split_string(";", slotspec));
 
@@ -3820,7 +3820,7 @@ void mons_list::parse_mons_spells(mons_spec &spec, vector<string> &spells)
     }
 }
 
-mon_enchant mons_list::parse_ench(string &ench_str, bool perm)
+MonEnchant mons_list::parse_ench(string &ench_str, bool perm)
 {
     vector<string> ep = split_string(":", ench_str);
     if (ep.size() > static_cast<size_t>(perm ? 2 : 3))
@@ -3828,14 +3828,14 @@ mon_enchant mons_list::parse_ench(string &ench_str, bool perm)
         error = make_stringf("bad %sench specifier: \"%s\"",
                              perm ? "perm_" : "",
                              ench_str.c_str());
-        return mon_enchant();
+        return MonEnchant();
     }
 
-    enchant_type et = name_to_ench(ep[0].c_str());
+    EEnchantType et = name_to_ench(ep[0].c_str());
     if (et == ENCH_NONE)
     {
         error = make_stringf("unknown ench: \"%s\"", ep[0].c_str());
-        return mon_enchant();
+        return MonEnchant();
     }
 
     int deg = 0, dur = perm ? INFINITE_DURATION : 0;
@@ -3844,16 +3844,16 @@ mon_enchant mons_list::parse_ench(string &ench_str, bool perm)
         {
             error = make_stringf("invalid dur in ench specifier \"%s\"",
                                  ench_str.c_str());
-            return mon_enchant();
+            return MonEnchant();
         }
     if (ep.size() > 2 && !ep[2].empty())
         if (!parse_int(ep[2].c_str(), deg))
         {
             error = make_stringf("invalid deg in ench specifier \"%s\"",
                                  ench_str.c_str());
-            return mon_enchant();
+            return MonEnchant();
         }
-    return mon_enchant(et, nullptr, dur, deg);
+    return MonEnchant(et, nullptr, dur, deg);
 }
 
 mons_list::mons_spec_slot mons_list::parse_mons_spec(string spec)
@@ -3969,7 +3969,7 @@ mons_list::mons_spec_slot mons_list::parse_mons_spec(string spec)
         {
             try
             {
-                mspec.place = level_id::parse_level_id(place);
+                mspec.place = LevelId::parse_level_id(place);
             }
             catch (const bad_level_id &err)
             {
@@ -4356,8 +4356,8 @@ static EMonsterType _fixup_mon_type(EMonsterType orig)
         orig = MONS_PROGRAM_BUG;
 
     EMonsterType dummy_mons = MONS_PROGRAM_BUG;
-    coord_def dummy_pos;
-    level_id place = level_id::current();
+    Vector2Int dummy_pos;
+    LevelId place = LevelId::current();
     return resolve_monster_type(orig, dummy_mons, PROX_ANYWHERE, &dummy_pos, 0,
                                 &place);
 }
@@ -5271,7 +5271,7 @@ bool item_list::parse_single_spec(item_spec& result, string s)
     {
         try
         {
-            result.place = level_id::parse_level_id(place);
+            result.place = LevelId::parse_level_id(place);
         }
         catch (const bad_level_id &err)
         {
@@ -6016,13 +6016,13 @@ string string_spec::get_property()
 
 string map_marker_spec::apply_transform(map_lines &map)
 {
-    vector<coord_def> positions = map.find_glyph(key);
+    vector<Vector2Int> positions = map.find_glyph(key);
 
     // Markers with no key are not an error.
     if (positions.empty())
         return "";
 
-    for (coord_def p : positions)
+    for (Vector2Int p : positions)
     {
         try
         {

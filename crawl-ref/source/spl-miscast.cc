@@ -78,11 +78,11 @@ static void _ouch(Actor& target, Actor * source, miscast_source_info mc_info, in
 
     beem.flavour = flavour;
     beem.source_name = cause;
-    beem.damage = dice_def(1, dam);
+    beem.damage = DiceDef(1, dam);
 
     if (target.is_monster())
     {
-        killer_type kt = KILL_NONE;
+        EKillerType kt = KILL_NONE;
 
         if (source && source->is_player())
             kt           = KILL_YOU_MISSILE;
@@ -121,7 +121,7 @@ static void _ouch(Actor& target, Actor * source, miscast_source_info mc_info, in
     {
         dam = check_your_resists(dam, flavour, cause, &beem);
 
-        kill_method_type method;
+        EKillMethodType method;
 
         if (mc_info.source == miscast_source::spell)
             method = KILLED_BY_WILD_MAGIC;
@@ -241,7 +241,7 @@ static const map<spschool, miscast_datum> miscast_effects = {
                 {
                     // TODO: monster version? something else?
                      target.as_monster()->add_ench(
-                         mon_enchant(ENCH_DIMENSION_ANCHOR,
+                         MonEnchant(ENCH_DIMENSION_ANCHOR,
                                      source, dam * BASELINE_DELAY));
                 }
             }

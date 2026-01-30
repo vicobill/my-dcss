@@ -46,7 +46,7 @@ private:
 };
 
 void cursorxy(int x, int y);
-static inline void cursorxy(const coord_def& p) { cursorxy(p.x, p.y); }
+static inline void cursorxy(const Vector2Int& p) { cursorxy(p.x, p.y); }
 
 // Converts a key to a direction key, converting keypad and other sequences
 // to vi key sequences (shifted/control key directions are also handled). Non
@@ -85,7 +85,7 @@ template<int> static int cancellable_get_line_autohist_temp(char *buf, int len)
 
 struct c_mouse_event
 {
-    coord_def pos;
+    Vector2Int pos;
     int       bstate;
 
     enum button_state_type
@@ -106,7 +106,7 @@ struct c_mouse_event
     {
     }
 
-    c_mouse_event(const coord_def &c, int state = 0) : pos(c), bstate(state)
+    c_mouse_event(const Vector2Int &c, int state = 0) : pos(c), bstate(state)
     {
     }
 
@@ -375,7 +375,7 @@ public:
     edit_mode get_edit_mode();
 
     void set_colour(COLOURS fg, COLOURS bg);
-    void set_location(coord_def loc);
+    void set_location(Vector2Int loc);
 
     string get_prompt();
     void set_prompt(string p);
@@ -406,7 +406,7 @@ protected:
     size_t          bufsz;
     input_history   *history;
     GotoRegion      region;
-    coord_def       start;
+    Vector2Int       start;
     keyproc         keyfn;
     int             wrapcol;
     edit_mode       mode;

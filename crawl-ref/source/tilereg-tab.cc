@@ -418,7 +418,7 @@ int TabbedRegion::find_tab(string tab_name) const
     return -1;
 }
 
-void TabbedRegion::set_small_layout(bool use_small_layout, const coord_def &windowsz)
+void TabbedRegion::set_small_layout(bool use_small_layout, const Vector2Int &windowsz)
 {
     if (m_use_small_layout != use_small_layout)
     {

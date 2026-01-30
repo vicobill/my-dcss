@@ -19,7 +19,7 @@ enum opacity_type
 class opacity_func
 {
 public:
-    virtual opacity_type operator()(const coord_def& p) const = 0;
+    virtual opacity_type operator()(const Vector2Int& p) const = 0;
     virtual ~opacity_func() {}
     virtual opacity_func* clone() const = 0;
 };
@@ -36,7 +36,7 @@ class opacity_default : public opacity_func
 public:
     CLONE(opacity_default)
 
-    opacity_type operator()(const coord_def& p) const override;
+    opacity_type operator()(const Vector2Int& p) const override;
 };
 extern const opacity_default opc_default;
 
@@ -47,7 +47,7 @@ class opacity_fullyopaque : public opacity_func
 public:
     CLONE(opacity_fullyopaque)
 
-    opacity_type operator()(const coord_def& p) const override;
+    opacity_type operator()(const Vector2Int& p) const override;
 };
 extern const opacity_fullyopaque opc_fullyopaque;
 
@@ -59,7 +59,7 @@ class opacity_no_trans : public opacity_func
 public:
     CLONE(opacity_no_trans)
 
-    opacity_type operator()(const coord_def& p) const override;
+    opacity_type operator()(const Vector2Int& p) const override;
 };
 extern const opacity_no_trans opc_no_trans;
 
@@ -70,7 +70,7 @@ class opacity_fully_no_trans : public opacity_func
 public:
     CLONE(opacity_fully_no_trans)
 
-    opacity_type operator()(const coord_def& p) const override;
+    opacity_type operator()(const Vector2Int& p) const override;
 };
 extern const opacity_fully_no_trans opc_fully_no_trans;
 
@@ -82,7 +82,7 @@ class opacity_immob : public opacity_func
 public:
     CLONE(opacity_immob)
 
-    opacity_type operator()(const coord_def& p) const override;
+    opacity_type operator()(const Vector2Int& p) const override;
 };
 extern const opacity_immob opc_immob;
 
@@ -97,7 +97,7 @@ public:
         return new opacity_mons_immob(mon);
     }
 
-    opacity_type operator()(const coord_def& p) const override;
+    opacity_type operator()(const Vector2Int& p) const override;
 private:
     const Monster* mon;
 };
@@ -108,7 +108,7 @@ class opacity_solid : public opacity_func
 public:
     CLONE(opacity_solid)
 
-    opacity_type operator()(const coord_def& p) const override;
+    opacity_type operator()(const Vector2Int& p) const override;
 };
 extern const opacity_solid opc_solid;
 
@@ -118,7 +118,7 @@ class opacity_solid_see : public opacity_func
 public:
     CLONE(opacity_solid_see)
 
-    opacity_type operator()(const coord_def& p) const override;
+    opacity_type operator()(const Vector2Int& p) const override;
 };
 extern const opacity_solid_see opc_solid_see;
 
@@ -133,7 +133,7 @@ public:
 
     CLONE(opacity_monmove)
 
-    opacity_type operator()(const coord_def& p) const override;
+    opacity_type operator()(const Vector2Int& p) const override;
 private:
     const Monster& mon;
 };
@@ -145,7 +145,7 @@ class opacity_no_actor : public opacity_func
 public:
     CLONE(opacity_no_actor)
 
-    opacity_type operator()(const coord_def& p) const override;
+    opacity_type operator()(const Vector2Int& p) const override;
 };
 extern const opacity_no_actor opc_no_actor;
 
@@ -156,7 +156,7 @@ class opacity_excl : public opacity_func
 public:
     CLONE(opacity_excl)
 
-    opacity_type operator()(const coord_def& p) const override;
+    opacity_type operator()(const Vector2Int& p) const override;
 };
 extern const opacity_excl opc_excl;
 
@@ -172,7 +172,7 @@ public:
 
     // Whether the translated coordinate lies within the map
     // (including boundary) and within the LOS area
-    virtual bool los_bounds(const coord_def& p) const = 0;
+    virtual bool los_bounds(const Vector2Int& p) const = 0;
 
-    virtual opacity_type opacity(const coord_def& p) const = 0;
+    virtual opacity_type opacity(const Vector2Int& p) const = 0;
 };

@@ -47,15 +47,15 @@ class dgn_event
 {
 public:
     dgn_event_type type;
-    coord_def      place;
+    Vector2Int      place;
     int            elapsed_ticks;
     int            arg1, arg2;
-    coord_def      dest;
+    Vector2Int      dest;
 
 public:
-    dgn_event(dgn_event_type t, const coord_def &p = coord_def(),
+    dgn_event(dgn_event_type t, const Vector2Int &p = Vector2Int(),
               int ticks = you.time_taken, int a1 = 0, int a2 = 0,
-              const coord_def &d = coord_def())
+              const Vector2Int &d = Vector2Int())
         : type(t), place(p), elapsed_ticks(ticks), arg1(a1),
           arg2(a2), dest(d)
     {
@@ -101,31 +101,31 @@ public:
     }
 
     void clear();
-    void clear_listeners_at(const coord_def &pos);
-    bool has_listeners_at(const coord_def &pos) const;
+    void clear_listeners_at(const Vector2Int &pos);
+    bool has_listeners_at(const Vector2Int &pos) const;
     bool is_registered_listener(const dgn_event_listener *listener) const;
-    void move_listeners(const coord_def &from, const coord_def &to);
+    void move_listeners(const Vector2Int &from, const Vector2Int &to);
 
     // Returns false if the event is vetoed.
     bool fire_vetoable_position_event(const dgn_event &e,
-                                      const coord_def &pos);
+                                      const Vector2Int &pos);
 
     bool fire_vetoable_position_event(dgn_event_type et,
-                                      const coord_def &pos);
+                                      const Vector2Int &pos);
 
-    void fire_position_event(dgn_event_type et, const coord_def &pos);
-    void fire_position_event(const dgn_event &e, const coord_def &pos);
+    void fire_position_event(dgn_event_type et, const Vector2Int &pos);
+    void fire_position_event(const dgn_event &e, const Vector2Int &pos);
     void fire_event(dgn_event_type et);
     void fire_event(const dgn_event &e);
 
     void register_listener(unsigned evmask, dgn_event_listener *,
-                           const coord_def &pos = coord_def());
+                           const Vector2Int &pos = Vector2Int());
     void remove_listener(dgn_event_listener *,
-                         const coord_def &pos = coord_def());
+                         const Vector2Int &pos = Vector2Int());
 private:
-    void register_listener_at(unsigned mask, const coord_def &pos,
+    void register_listener_at(unsigned mask, const Vector2Int &pos,
                               dgn_event_listener *l);
-    void remove_listener_at(const coord_def &pos, dgn_event_listener *l);
+    void remove_listener_at(const Vector2Int &pos, dgn_event_listener *l);
 
 private:
     unsigned global_event_mask;

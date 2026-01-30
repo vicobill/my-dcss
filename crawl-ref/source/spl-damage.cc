@@ -133,7 +133,7 @@ ESpret cast_fire_storm(int pow, Bolt &beam, bool fail)
 
     Bolt tempbeam = beam;
     tempbeam.ex_size = (pow > 0) ? 3 : 2;
-    player_beam_tracer tracer;
+    PlayerBeamTracer tracer;
     tempbeam.explode(tracer, false);
     if (cancel_beam_prompt(tempbeam, tracer))
         return ESpret::abort;
@@ -170,7 +170,7 @@ bool cast_smitey_damnation(int pow, Bolt &beam)
     beam.damage            = calc_dice(6, 30 + pow);
     beam.attitude          = ATT_FRIENDLY;
 
-    player_beam_tracer tracer;
+    PlayerBeamTracer tracer;
     beam.explode(tracer, false);
     if (cancel_beam_prompt(beam, tracer))
         return false;
@@ -185,7 +185,7 @@ bool cast_smitey_damnation(int pow, Bolt &beam)
 
 struct arc_victim
 {
-    coord_def source;
+    Vector2Int source;
     Actor *victim;
 };
 
@@ -250,21 +250,21 @@ static void _chain_lightning_to(const Actor &caster, int power,
 
 // Assuming the player casts Chain Lightning, who *might* get hit?
 // Doesn't include monsters the player can't see.
-vector<coord_def> chain_lightning_targets()
+vector<Vector2Int> chain_lightning_targets()
 {
-    vector<coord_def> targets;
+    vector<Vector2Int> targets;
     Actor *seed = _find_closest_target(you, LOS_RADIUS, true);
     if (!seed)
         return targets;
 
     set<Actor*> seen;
-    vector<coord_def> to_check;
+    vector<Vector2Int> to_check;
     seen.insert(seed);
     to_check.push_back(seed->pos());
     targets.push_back(seed->pos());
     while (!to_check.empty())
     {
-        const coord_def arc_source = to_check.back();
+        const Vector2Int arc_source = to_check.back();
         to_check.pop_back();
         for (distance_iterator di(arc_source, true, true, ARC_DIST); di; ++di)
         {
@@ -348,7 +348,7 @@ ESpret cast_chain_spell(ESpellType spell_cast, int pow,
         beam.source_name = mons->name(DESC_PLAIN, true);
 
     bool first = true;
-    coord_def source, target;
+    Vector2Int source, target;
 
     for (source = caster->pos(); pow > 0;
          pow -= 8 + random2(13), source = target)
@@ -393,7 +393,7 @@ ESpret cast_chain_spell(ESpellType spell_cast, int pow,
             }
 
             // check for actors along the arc path
-            ray_def ray;
+            RayDef ray;
             if (!find_ray(source, mi->pos(), ray, opc_solid))
                 continue;
 
@@ -599,7 +599,7 @@ static int _los_spell_damage_actor(const Actor* agent, Actor &target,
         }
         else if (hurted)
         {
-            kill_method_type ktype = KILLED_BY_BEAM;
+            EKillMethodType ktype = KILLED_BY_BEAM;
             if (beam.origin_spell == SPELL_DRAIN_LIFE)
                 ktype = KILLED_BY_DRAINING;
             else if (beam.origin_spell == SPELL_OZOCUBUS_REFRIGERATION)
@@ -629,7 +629,7 @@ static int _los_spell_damage_actor(const Actor* agent, Actor &target,
  * Returns the number of allied monsters adjacent to the given position which
  * other monsters can huddle against. (Reducing damage taken from Refrigeration.)
  */
-int adjacent_huddlers(coord_def pos, bool only_in_sight)
+int adjacent_huddlers(Vector2Int pos, bool only_in_sight)
 {
     int adj_count = 0;
     for (adjacent_iterator ai(pos); ai; ++ai)
@@ -696,7 +696,7 @@ static ESpret _cast_los_attack_spell(ESpellType spell, int pow,
     Bolt beam;
     zappy(zap, pow, mons, beam);
     beam.source_id = agent ? agent->mid : MID_NOBODY;
-    targeting_tracer tracer;
+    TargetingTracer tracer;
     beam.foe_ratio = 80;
 
     const char *player_msg = nullptr, *global_msg = nullptr,
@@ -916,7 +916,7 @@ ESpret cast_freeze(int pow, Monster* mons, bool fail)
 
 // For airstrike purposes, how much empty space is there around
 // the given target?
-int airstrike_space_around(coord_def target, bool count_unseen)
+int airstrike_space_around(Vector2Int target, bool count_unseen)
 {
     int empty_space = 0;
     for (adjacent_iterator ai(target); ai; ++ai)
@@ -960,7 +960,7 @@ string airstrike_intensity_display(int empty_space, tileidx_t& tile)
     }
 }
 
-ESpret cast_airstrike(int pow, coord_def target, bool fail)
+ESpret cast_airstrike(int pow, Vector2Int target, bool fail)
 {
     if (cell_is_invalid_target(target))
     {
@@ -989,7 +989,7 @@ ESpret cast_airstrike(int pow, coord_def target, bool fail)
 
     const int empty_space = airstrike_space_around(target, true);
 
-    dice_def to_roll = base_airstrike_damage(pow, true);
+    DiceDef to_roll = base_airstrike_damage(pow, true);
     to_roll.size += empty_space * AIRSTRIKE_PER_SPACE_BONUS;
     int hurted = to_roll.roll();
 #ifdef DEBUG_DIAGNOSTICS
@@ -1014,25 +1014,25 @@ ESpret cast_airstrike(int pow, coord_def target, bool fail)
 
 // maximum damage before accounting for empty space
 // used for damage display
-dice_def base_airstrike_damage(int pow, bool random)
+DiceDef base_airstrike_damage(int pow, bool random)
 {
     if (random)
-        return dice_def(2, div_rand_round(pow, 14));
-    return dice_def(2, (pow + 13) / 14);
+        return DiceDef(2, div_rand_round(pow, 14));
+    return DiceDef(2, (pow + 13) / 14);
 }
 
-string describe_player_airstrike_dam(dice_def dice)
+string describe_player_airstrike_dam(DiceDef dice)
 {
     return make_stringf("%dd(%d-%d)", dice.num, dice.size,
                         dice.size + MAX_AIRSTRIKE_BONUS);
 }
 
-string describe_resonance_strike_dam(dice_def dice)
+string describe_resonance_strike_dam(DiceDef dice)
 {
     return make_stringf("(%d-%d)d%d", dice.num, dice.num + 4, dice.size);
 }
 
-ESpret cast_momentum_strike(int pow, coord_def target, bool fail)
+ESpret cast_momentum_strike(int pow, Vector2Int target, bool fail)
 {
     if (cell_is_invalid_target(target))
     {
@@ -1073,12 +1073,12 @@ ESpret cast_momentum_strike(int pow, coord_def target, bool fail)
 }
 
 static ai_action::goodness _fire_permafrost_at(const Actor &agent, int pow,
-                                               coord_def target, bool is_tracer)
+                                               Vector2Int target, bool is_tracer)
 {
     const bool mon = agent.is_monster();
 
     Bolt beam;
-    targeting_tracer tracer;
+    TargetingTracer tracer;
     beam.set_is_tracer(is_tracer);
     beam.set_agent(&agent);
     beam.attitude     = mon ? mons_attitude(*agent.as_monster()) : ATT_FRIENDLY;
@@ -1106,7 +1106,7 @@ static ai_action::goodness _fire_permafrost_at(const Actor &agent, int pow,
 
 bool mons_should_fire_permafrost(int pow, const Actor &agent)
 {
-    set<coord_def> targets = permafrost_targets(agent, false);
+    set<Vector2Int> targets = permafrost_targets(agent, false);
     bool ever_good = false;
     for (auto target : targets)
     {
@@ -1119,20 +1119,20 @@ bool mons_should_fire_permafrost(int pow, const Actor &agent)
     return ever_good;
 }
 
-set<coord_def> permafrost_targets(const Actor &caster, bool actual)
+set<Vector2Int> permafrost_targets(const Actor &caster, bool actual)
 {
-    set<coord_def> targets;
+    set<Vector2Int> targets;
 
     const int range = spell_range(SPELL_PERMAFROST_ERUPTION, &caster);
-    vector<coord_def> all_hostiles = find_near_hostiles(range, actual, caster);
+    vector<Vector2Int> all_hostiles = find_near_hostiles(range, actual, caster);
     if (all_hostiles.empty())
         return targets;
 
-    set<coord_def> hostile_locs(all_hostiles.begin(), all_hostiles.end());
+    set<Vector2Int> hostile_locs(all_hostiles.begin(), all_hostiles.end());
     int best_foes = 0;
-    const coord_def src = caster.pos();
+    const Vector2Int src = caster.pos();
 
-    for (coord_def t : all_hostiles)
+    for (Vector2Int t : all_hostiles)
     {
         if (grid_distance(t, src) < 2) // don't blow up the caster
             continue;
@@ -1156,11 +1156,11 @@ set<coord_def> permafrost_targets(const Actor &caster, bool actual)
 
 ESpret cast_permafrost_eruption(Actor &caster, int pow, bool fail)
 {
-    set<coord_def> maybe_targets = permafrost_targets(caster, true);
+    set<Vector2Int> maybe_targets = permafrost_targets(caster, true);
     if (caster.is_player())
     {
-        set<coord_def> maybe_victims(maybe_targets.begin(), maybe_targets.end());
-        for (coord_def t : maybe_targets)
+        set<Vector2Int> maybe_victims(maybe_targets.begin(), maybe_targets.end());
+        for (Vector2Int t : maybe_targets)
             for (adjacent_iterator ai(t); ai; ++ai)
                 if (caster.see_cell(*ai)
                     && monster_at(*ai) && monster_at(*ai)->res_cold() < 3)
@@ -1168,7 +1168,7 @@ ESpret cast_permafrost_eruption(Actor &caster, int pow, bool fail)
                     maybe_victims.insert(*ai);
                 }
 
-        vector<coord_def> mvv(maybe_victims.begin(), maybe_victims.end());
+        vector<Vector2Int> mvv(maybe_victims.begin(), maybe_victims.end());
         if (warn_about_bad_targets(SPELL_PERMAFROST_ERUPTION, mvv))
             return ESpret::abort;
     }
@@ -1182,7 +1182,7 @@ ESpret cast_permafrost_eruption(Actor &caster, int pow, bool fail)
     }
 
 
-    const coord_def targ = *random_iterator(maybe_targets);
+    const Vector2Int targ = *random_iterator(maybe_targets);
     mpr("Bitter cold erupts, blasting rock from the ceiling!");
 
     _fire_permafrost_at(caster, pow, targ, false);
@@ -1190,9 +1190,9 @@ ESpret cast_permafrost_eruption(Actor &caster, int pow, bool fail)
     return ESpret::success;
 }
 
-dice_def base_fragmentation_damage(int pow, bool random)
+DiceDef base_fragmentation_damage(int pow, bool random)
 {
-    return dice_def(3, random ? 4 + div_rand_round(pow, 5)
+    return DiceDef(3, random ? 4 + div_rand_round(pow, 5)
                               : 4 + pow / 5);
 }
 
@@ -1328,7 +1328,7 @@ static bool _init_frag_monster(frag_effect &effect, const Monster &mon)
     // Petrifying or petrified monsters can be exploded.
     if (mon.petrified() || mon.petrifying())
     {
-        monster_info minfo(&mon);
+        MonsterInfo minfo(&mon);
         effect.name       = "blast of petrified fragments";
         effect.colour     = minfo.colour();
         return true;
@@ -1396,7 +1396,7 @@ static const map<EDungeonFeatureType, feature_frag> fraggable_terrain = {
 // Deconstruction explosion for the given target. Return true iff the target
 // can be deconstructed.
 static bool _init_frag_grid(frag_effect &effect,
-                            coord_def target, const char **what)
+                            Vector2Int target, const char **what)
 {
     const EDungeonFeatureType grid = env.grid(target);
 
@@ -1429,7 +1429,7 @@ static bool _init_frag_grid(frag_effect &effect,
 // Initializes the provided frag_effect with the appropriate Lee's Rapid
 // Deconstruction explosion for the given target.
 static bool _init_frag_effect(frag_effect &effect, const Actor &caster,
-                              coord_def target, const char **what)
+                              Vector2Int target, const char **what)
 {
     if (target == you.pos() && _init_frag_player(effect))
     {
@@ -1449,7 +1449,7 @@ static bool _init_frag_effect(frag_effect &effect, const Actor &caster,
 }
 
 bool setup_fragmentation_beam(Bolt &beam, int pow, const Actor *caster,
-                              const coord_def target, bool quiet,
+                              const Vector2Int target, bool quiet,
                               const char **what, bool &hole)
 {
     beam.glyph        = dchar_glyph(DCHAR_FIRED_BURST);
@@ -1508,7 +1508,7 @@ bool setup_fragmentation_beam(Bolt &beam, int pow, const Actor *caster,
 }
 
 ESpret cast_fragmentation(int pow, const Actor *caster,
-                              const coord_def target, bool fail)
+                              const Vector2Int target, bool fail)
 {
     bool hole                = true;
     const char *what         = nullptr;
@@ -1527,7 +1527,7 @@ ESpret cast_fragmentation(int pow, const Actor *caster,
         bool temp;
         setup_fragmentation_beam(tempbeam, pow, caster, target, true, nullptr,
                                  temp);
-        player_beam_tracer tracer;
+        PlayerBeamTracer tracer;
         tempbeam.explode(tracer, false);
         if (cancel_beam_prompt(tempbeam, tracer))
             return ESpret::abort;
@@ -1602,20 +1602,20 @@ static int _shatter_mon_dice(const Monster *mon)
         return DEFAULT_SHATTER_DICE;
 }
 
-dice_def shatter_damage(int pow, Monster *mon, bool random)
+DiceDef shatter_damage(int pow, Monster *mon, bool random)
 {
-    return dice_def(_shatter_mon_dice(mon), random ? 5 + div_rand_round(pow, 3)
+    return DiceDef(_shatter_mon_dice(mon), random ? 5 + div_rand_round(pow, 3)
                                                    : 5 + pow / 3);
 }
 
-static int _shatter_monsters(coord_def where, int pow, Actor *agent)
+static int _shatter_monsters(Vector2Int where, int pow, Actor *agent)
 {
     Monster* mon = monster_at(where);
 
     if (!mon || !mon->alive() || mon == agent || !could_harm(agent, mon))
         return 0;
 
-    const dice_def dam_dice = shatter_damage(pow, mon);
+    const DiceDef dam_dice = shatter_damage(pow, mon);
     int damage = max(0, dam_dice.roll() - random2(1 + mon->armour_class()));
 
     if (agent->is_player())
@@ -1644,7 +1644,7 @@ static const map<EDungeonFeatureType, int> terrain_shatter_chances = {
 
 // Returns a percentage chance of the given wall being shattered by the given
 // agent casting Shatter, where 100 is guaranteed.
-int terrain_shatter_chance(coord_def where, const Actor &agent)
+int terrain_shatter_chance(Vector2Int where, const Actor &agent)
 {
     // if not in-bounds then we can't really shatter it -- bwr
     if (!in_bounds(where))
@@ -1669,7 +1669,7 @@ int terrain_shatter_chance(coord_def where, const Actor &agent)
     return feat_chance->second;
 }
 
-static int _shatter_walls(coord_def where, Actor *agent)
+static int _shatter_walls(Vector2Int where, Actor *agent)
 {
     const int chance = terrain_shatter_chance(where, *agent);
 
@@ -1749,7 +1749,7 @@ static int _shatter_player(int pow, Actor *wielder, bool devastator = false)
     if (wielder->is_player())
         return 0;
 
-    dice_def dam_dice(_shatter_player_dice(), 5 + pow / 3);
+    DiceDef dam_dice(_shatter_player_dice(), 5 + pow / 3);
 
     int damage = max(0, dam_dice.roll() - random2(you.armour_class()));
 
@@ -1831,7 +1831,7 @@ bool mons_shatter(Monster* caster, bool actual)
     return foes > 0; // doesn't matter if actual
 }
 
-void shillelagh(Actor *wielder, coord_def where, int pow)
+void shillelagh(Actor *wielder, Vector2Int where, int pow)
 {
     Bolt beam;
     beam.name = "shillelagh";
@@ -1883,14 +1883,14 @@ void shillelagh(Actor *wielder, coord_def where, int pow)
         _shatter_player(pow, wielder, true);
 }
 
-dice_def scorch_damage(int pow, bool random)
+DiceDef scorch_damage(int pow, bool random)
 {
     if (random)
     {
         const int max_dam = 10 + div_rand_round(pow, 6);
         return calc_dice(2, max_dam);
     }
-    return dice_def(2, (10 + pow / 6) / 2);
+    return DiceDef(2, (10 + pow / 6) / 2);
 }
 
 ESpret cast_scorch(const Actor& agent, int pow, bool fail)
@@ -1916,7 +1916,7 @@ ESpret cast_scorch(const Actor& agent, int pow, bool fail)
 
     mprf("Flames lash %s%s.", targ->name(DESC_THE).c_str(),
          post_ac_dam ? "" : " but do no damage");
-    const coord_def p = targ->pos();
+    const Vector2Int p = targ->pos();
     noisy(spell_effect_noise(SPELL_SCORCH), p);
 
     Bolt beam;
@@ -1956,7 +1956,7 @@ ESpret cast_scorch(const Actor& agent, int pow, bool fail)
                 mprf("%s fire resistance burns away.",
                     mon->name(DESC_ITS).c_str());
             }
-            mon->add_ench(mon_enchant(ENCH_FIRE_VULN, &agent, dur * BASELINE_DELAY));
+            mon->add_ench(MonEnchant(ENCH_FIRE_VULN, &agent, dur * BASELINE_DELAY));
         }
         else
         {
@@ -1970,9 +1970,9 @@ ESpret cast_scorch(const Actor& agent, int pow, bool fail)
 }
 
 /// Scorch's target selection (see targeter_scorch)
-vector<coord_def> find_near_hostiles(int range, bool affect_invis, const Actor& agent)
+vector<Vector2Int> find_near_hostiles(int range, bool affect_invis, const Actor& agent)
 {
-    vector<coord_def> hostiles;
+    vector<Vector2Int> hostiles;
     for (radius_iterator ri(agent.pos(), range, C_SQUARE, LOS_NO_TRANS); ri; ++ri)
     {
         Actor *act = actor_at(*ri);
@@ -1987,7 +1987,7 @@ vector<coord_def> find_near_hostiles(int range, bool affect_invis, const Actor& 
     return hostiles;
 }
 
-dice_def irradiate_damage(int pow, bool random)
+DiceDef irradiate_damage(int pow, bool random)
 {
     const int dice = 3;
     const int max_dam = 35 + (random ? div_rand_round(pow, 2) : pow / 2);
@@ -2001,7 +2001,7 @@ dice_def irradiate_damage(int pow, bool random)
  * @param pow       The power with which the spell is being cast.
  * @param agent     The agent (player or monster) doing the irradiating.
  */
-static int _irradiate_cell(coord_def where, int pow, const Actor &agent)
+static int _irradiate_cell(Vector2Int where, int pow, const Actor &agent)
 {
     Actor *act = actor_at(where);
     if (!act || !act->alive() || !could_harm(&agent, act))
@@ -2009,7 +2009,7 @@ static int _irradiate_cell(coord_def where, int pow, const Actor &agent)
 
     const bool hitting_player = act->is_player();
 
-    const dice_def dam_dice = irradiate_damage(pow);
+    const DiceDef dam_dice = irradiate_damage(pow);
     const int base_dam = dam_dice.roll();
     const int dam = act->apply_ac(base_dam);
 
@@ -2084,7 +2084,7 @@ ESpret cast_irradiate(int powc, Actor &caster, bool fail)
     beam.hit = AUTOMATIC_HIT;
     beam.explode(true, true);
 
-    apply_random_around_square([powc, &caster] (coord_def where) {
+    apply_random_around_square([powc, &caster] (Vector2Int where) {
         return _irradiate_cell(where, powc, caster);
     }, caster.pos(), true, 8);
 
@@ -2096,7 +2096,7 @@ ESpret cast_irradiate(int powc, Actor &caster, bool fail)
 // How much work can we consider we'll have done by igniting a cloud here?
 // Considers a cloud under a susceptible ally bad, a cloud under a a susceptible
 // enemy good, and other clouds relatively unimportant.
-static int _ignite_tracer_cloud_value(coord_def where, Actor *agent)
+static int _ignite_tracer_cloud_value(Vector2Int where, Actor *agent)
 {
     Actor* act = actor_at(where);
     if (act)
@@ -2128,7 +2128,7 @@ static int _ignite_tracer_cloud_value(coord_def where, Actor *agent)
  *                  If it's not a tracer, return 1 if a flame cloud is created
  *                  and 0 otherwise.
  */
-static int _ignite_poison_bog(coord_def where, int pow, Actor *agent)
+static int _ignite_poison_bog(Vector2Int where, int pow, Actor *agent)
 {
     const bool tracer = (pow == -1);  // Only testing damage, not dealing it
 
@@ -2166,7 +2166,7 @@ static int _ignite_poison_bog(coord_def where, int pow, Actor *agent)
  *                  If it's not a tracer, return 1 if a flame cloud is created
  *                  and 0 otherwise.
  */
-static int _ignite_poison_clouds(coord_def where, int pow, Actor *agent)
+static int _ignite_poison_clouds(Vector2Int where, int pow, Actor *agent)
 {
     const bool tracer = (pow == -1);  // Only testing damage, not dealing it
 
@@ -2207,7 +2207,7 @@ static int _ignite_poison_clouds(coord_def where, int pow, Actor *agent)
  *                  If it's not a tracer, return 1 if damage is caused & 0
  *                  otherwise.
  */
-static int _ignite_poison_monsters(coord_def where, int pow, Actor *agent)
+static int _ignite_poison_monsters(Vector2Int where, int pow, Actor *agent)
 {
     Bolt beam;
     beam.flavour = BEAM_FIRE;   // This is dumb, only used for adjust!
@@ -2225,12 +2225,12 @@ static int _ignite_poison_monsters(coord_def where, int pow, Actor *agent)
         return 0;
 
     // how poisoned is the victim?
-    const mon_enchant ench = mon->get_ench(ENCH_POISON);
+    const MonEnchant ench = mon->get_ench(ENCH_POISON);
     const int pois_str = ench.ench == ENCH_NONE ? 0 : ench.degree;
 
     // poison currently does roughly 6 damage per degree (over its duration)
     // do roughly 2x to 3x that much, scaling with spellpower
-    const dice_def dam_dice(pois_str * 2, 12 + div_rand_round(pow * 6, 100));
+    const DiceDef dam_dice(pois_str * 2, 12 + div_rand_round(pow * 6, 100));
 
     const int base_dam = dam_dice.roll();
     const int damage = mons_adjust_flavoured(mon, beam, base_dam, false);
@@ -2289,7 +2289,7 @@ static int _ignite_poison_monsters(coord_def where, int pow, Actor *agent)
  *                  otherwise.
  */
 
-static int _ignite_poison_player(coord_def where, int pow, Actor *agent)
+static int _ignite_poison_player(Vector2Int where, int pow, Actor *agent)
 {
     if (agent->is_player() || where != you.pos())
         return 0;
@@ -2338,7 +2338,7 @@ static int _ignite_poison_player(coord_def where, int pow, Actor *agent)
  * @param  where    The cell in question.
  * @return          1 if there's potential harm, 0 otherwise.
  */
-static int _ignite_ally_harm(const coord_def &where)
+static int _ignite_ally_harm(const Vector2Int &where)
 {
     if (where == you.pos())
         return 0; // you're not your own ally!
@@ -2359,7 +2359,7 @@ static int _ignite_ally_harm(const coord_def &where)
  * @param  agent    The caster.
  * @return          1 if there's potential harm, 0 otherwise.
  */
-static int _ignite_enemy_harm(const coord_def &where, Actor* agent)
+static int _ignite_enemy_harm(const Vector2Int &where, Actor* agent)
 {
     return (_ignite_poison_clouds(where, -1, agent) > 0)   ? 1 :
            (_ignite_poison_monsters(where, -1, agent) > 0) ? 1 :
@@ -2407,7 +2407,7 @@ static bool maybe_abort_ignite()
  * @param agent     Who's casting
  * @return          If this cell will be affected
  */
-bool ignite_poison_affects_cell(const coord_def where, Actor* agent)
+bool ignite_poison_affects_cell(const Vector2Int where, Actor* agent)
 {
     return _ignite_poison_clouds(where, -1, agent)
          + _ignite_poison_monsters(where, -1, agent)
@@ -2425,7 +2425,7 @@ bool ignite_poison_affects_cell(const coord_def where, Actor* agent)
 */
 int ignite_poison_net_work(Actor* agent)
 {
-    return apply_area_visible([agent] (coord_def where) {
+    return apply_area_visible([agent] (Vector2Int where) {
         return _ignite_poison_clouds(where, -1, agent)
              + _ignite_poison_monsters(where, -1, agent)
              + _ignite_poison_player(where, -1, agent)
@@ -2455,7 +2455,7 @@ ESpret cast_ignite_poison(Actor* agent, int pow, bool fail, bool tracer)
     if (tracer)
     {
         // Count how many enemies may be harmed by the casting.
-        const int harmed = apply_area_visible([agent] (coord_def where) {
+        const int harmed = apply_area_visible([agent] (Vector2Int where) {
             return _ignite_enemy_harm(where, agent);
         }, agent->pos());
 
@@ -2480,7 +2480,7 @@ ESpret cast_ignite_poison(Actor* agent, int pow, bool fail, bool tracer)
 
     // this could conceivably cause crashes if the player dies midway through
     // maybe split it up...?
-    apply_area_visible([pow, agent] (coord_def where) {
+    apply_area_visible([pow, agent] (Vector2Int where) {
         _ignite_poison_clouds(where, pow, agent);
         _ignite_poison_monsters(where, pow, agent);
         _ignite_poison_bog(where, pow, agent);
@@ -2497,7 +2497,7 @@ ESpret cast_ignite_poison(Actor* agent, int pow, bool fail, bool tracer)
 
 // Explode at a square for shaped explosion effects like ignition
 static void _explosion_square(const Actor */*agent*/, Bolt beam,
-                coord_def square, bool center, ESpellType spell)
+                Vector2Int square, bool center, ESpellType spell)
 {
     // HACK: bypass visual effect
     beam.target = square;
@@ -2518,12 +2518,12 @@ static void _setup_visual_ignition_beam(const Actor *agent, Bolt &beam)
     beam.is_explosion   = true;
 }
 
-vector<coord_def> get_ignition_blast_sources(const Actor *agent, bool tracer)
+vector<Vector2Int> get_ignition_blast_sources(const Actor *agent, bool tracer)
 {
     // Ignition affects squares that had hostile monsters on them at the time
     // of casting. This way nothing bad happens when monsters die halfway
     // through the spell.
-    vector<coord_def> blast_sources;
+    vector<Vector2Int> blast_sources;
     if (!agent)
         return blast_sources;
 
@@ -2553,7 +2553,7 @@ ESpret cast_ignition(const Actor *agent, int pow, bool fail)
     // Ignition affects squares that had hostile monsters on them at the time
     // of casting. This way nothing bad happens when monsters die halfway
     // through the spell.
-    vector<coord_def> blast_sources = get_ignition_blast_sources(agent);
+    vector<Vector2Int> blast_sources = get_ignition_blast_sources(agent);
 
     if (blast_sources.empty())
     {
@@ -2563,7 +2563,7 @@ ESpret cast_ignition(const Actor *agent, int pow, bool fail)
 
         mpr("The air bursts into flame!");
 
-    vector<coord_def> blast_adjacents;
+    vector<Vector2Int> blast_adjacents;
 
     // Used to draw explosion cells
     Bolt beam_visual;
@@ -2582,7 +2582,7 @@ ESpret cast_ignition(const Actor *agent, int pow, bool fail)
 #endif
 
     // Fake "shaped" radius 1 explosions (skipping squares with friends).
-    for (coord_def pos : blast_sources)
+    for (Vector2Int pos : blast_sources)
     {
         for (adjacent_iterator ai(pos); ai; ++ai)
         {
@@ -2616,9 +2616,9 @@ ESpret cast_ignition(const Actor *agent, int pow, bool fail)
         animation_delay(50, true);
 
     // Real explosions on each individual square.
-    for (coord_def pos : blast_sources)
+    for (Vector2Int pos : blast_sources)
         _explosion_square(agent, beam_actual, pos, true, SPELL_IGNITION);
-    for (coord_def pos : blast_adjacents)
+    for (Vector2Int pos : blast_adjacents)
         _explosion_square(agent, beam_actual, pos, false, SPELL_IGNITION);
 
     return ESpret::success;
@@ -2626,7 +2626,7 @@ ESpret cast_ignition(const Actor *agent, int pow, bool fail)
 
 static const int DISCHARGE_POWER_DIV = 12;
 
-static int _discharge_monsters(const coord_def &where, int pow,
+static int _discharge_monsters(const Vector2Int &where, int pow,
                                const Actor &agent, int remaining)
 {
     Actor* victim = actor_at(where);
@@ -2701,7 +2701,7 @@ static int _discharge_monsters(const coord_def &where, int pow,
     if (remaining > 0)
     {
         damage += apply_random_around_square([pow, &agent, remaining]
-                                            (coord_def where2) {
+                                            (Vector2Int where2) {
             return _discharge_monsters(where2, pow, agent, remaining - 1);
         }, where, true, 1);
     }
@@ -2715,7 +2715,7 @@ static int _discharge_monsters(const coord_def &where, int pow,
     return damage;
 }
 
-static void _collect_discharge_targets(coord_def where,
+static void _collect_discharge_targets(Vector2Int where,
                                        vector<const Actor *> &exclude,
                                        bool exclude_center)
 {
@@ -2741,7 +2741,7 @@ static void _collect_discharge_targets(coord_def where,
     }
 }
 
-bool safe_discharge(coord_def where, bool check_only, bool exclude_center,
+bool safe_discharge(Vector2Int where, bool check_only, bool exclude_center,
                     bool arc_blade)
 {
     vector<const Actor *> exclude;
@@ -2760,7 +2760,7 @@ bool safe_discharge(coord_def where, bool check_only, bool exclude_center,
     }
     else
     {
-        vector<coord_def> targs;
+        vector<Vector2Int> targs;
         for (const Actor* act : exclude)
             targs.push_back(act->pos());
 
@@ -2792,7 +2792,7 @@ static void _discharge_message(int dam)
     }
 }
 
-void discharge_at_location(int pow, const Actor &agent, coord_def location)
+void discharge_at_location(int pow, const Actor &agent, Vector2Int location)
 {
     const int arc_length = 1 + random2(2 + div_rand_round(pow, 25));
     const int dam = _discharge_monsters(location, pow, agent, arc_length);
@@ -2808,7 +2808,7 @@ ESpret cast_discharge(int pow, const Actor &agent, bool fail, bool prompt)
 
     const int num_targs = 1 + random2(2 + div_rand_round(pow, 25));
     const int dam =
-        apply_random_around_square([pow, &agent](coord_def target) {
+        apply_random_around_square([pow, &agent](Vector2Int target) {
         return _discharge_monsters(target, pow, agent,
             1 + random2(2 + div_rand_round(pow, 25)));
     }, agent.pos(), true, num_targs);
@@ -2825,25 +2825,25 @@ int discharge_max_damage(int pow)
            + (pow + DISCHARGE_POWER_DIV - 1) / DISCHARGE_POWER_DIV;
 }
 
-dice_def arcjolt_damage(int pow, bool random)
+DiceDef arcjolt_damage(int pow, bool random)
 {
-    return dice_def(1, random ? 10 + div_rand_round(pow, 2) : 10 + pow / 2);
+    return DiceDef(1, random ? 10 + div_rand_round(pow, 2) : 10 + pow / 2);
 }
 
-static vector<coord_def> _get_chain_targets(const Actor &agent,
-                                            vector<coord_def>& seed_points, bool actual,
+static vector<Vector2Int> _get_chain_targets(const Actor &agent,
+                                            vector<Vector2Int>& seed_points, bool actual,
                                             bool skip_allies = false)
 {
-    set<coord_def> seen;
-    vector<coord_def> targets;
+    set<Vector2Int> seen;
+    vector<Vector2Int> targets;
 
     for (auto point : seed_points)
         seen.insert(point);
 
     while (!seed_points.empty())
     {
-        vector<coord_def> next_frontier;
-        for (coord_def p : seed_points)
+        vector<Vector2Int> next_frontier;
+        for (Vector2Int p : seed_points)
         {
             Actor* act = actor_at(p);
             const bool seen_act = act && (actual || agent.can_see(*act));
@@ -2876,7 +2876,7 @@ static vector<coord_def> _get_chain_targets(const Actor &agent,
     return targets;
 }
 
-static void _do_chain_jolt(const Actor& agent, vector<coord_def>& targets, dice_def damage)
+static void _do_chain_jolt(const Actor& agent, vector<Vector2Int>& targets, DiceDef damage)
 {
     Bolt beam;
     beam.flavour = BEAM_ELECTRICITY;
@@ -2888,11 +2888,11 @@ static void _do_chain_jolt(const Actor& agent, vector<coord_def>& targets, dice_
     // Do the full animation first, so it doesn't get interrupted mid-way by messages
     if (Options.use_animations & UA_BEAM)
     {
-        for (coord_def t : targets)
+        for (Vector2Int t : targets)
                 beam.draw(t);
     }
 
-    for (coord_def t : targets)
+    for (Vector2Int t : targets)
     {
         Actor *act = actor_at(t);
         if (!act || !act->alive()) // may have died midway through casting
@@ -2934,17 +2934,17 @@ static void _do_chain_jolt(const Actor& agent, vector<coord_def>& targets, dice_
         animation_delay(100, Options.reduce_animations);
 }
 
-vector<coord_def> galvanic_targets(const Actor &agent, coord_def pos, bool actual)
+vector<Vector2Int> galvanic_targets(const Actor &agent, Vector2Int pos, bool actual)
 {
-    vector<coord_def> to_check;
+    vector<Vector2Int> to_check;
     to_check.push_back(pos);
 
     return _get_chain_targets(agent, to_check, actual);
 }
 
-vector<coord_def> arcjolt_targets(const Actor &agent, bool actual)
+vector<Vector2Int> arcjolt_targets(const Actor &agent, bool actual)
 {
-    vector<coord_def> to_check;
+    vector<Vector2Int> to_check;
     to_check.push_back(agent.pos());
 
     const int range = spell_range(SPELL_ARCJOLT, &agent);
@@ -2982,15 +2982,15 @@ ESpret cast_arcjolt(int pow, const Actor &agent, bool fail)
     return ESpret::success;
 }
 
-void do_galvanic_jolt(const Actor& agent, coord_def pos, dice_def damage)
+void do_galvanic_jolt(const Actor& agent, Vector2Int pos, DiceDef damage)
 {
     auto targets = galvanic_targets(agent, pos, true);
     _do_chain_jolt(agent, targets, damage);
 }
 
-void do_eel_melee_jolt(coord_def pos)
+void do_eel_melee_jolt(Vector2Int pos)
 {
-    vector<coord_def> targets;
+    vector<Vector2Int> targets;
     targets.push_back(pos);
 
     targets = _get_chain_targets(you, targets, true, true);
@@ -3002,7 +3002,7 @@ void do_eel_arcjolt()
 {
     mprf("Your %s violently discharge electricity!", you.hand_name(true).c_str());
 
-    vector<coord_def> to_check;
+    vector<Vector2Int> to_check;
     to_check.push_back(you.pos());
 
     for (radius_iterator ri(you.pos(), 2, C_SQUARE, LOS_NO_TRANS, true); ri; ++ri)
@@ -3010,7 +3010,7 @@ void do_eel_arcjolt()
 
     to_check = _get_chain_targets(you, to_check, true);
 
-    dice_def dmg = get_form()->get_special_damage();
+    DiceDef dmg = get_form()->get_special_damage();
     dmg.size *= 2;
     _do_chain_jolt(you, to_check, dmg);
 }
@@ -3026,14 +3026,14 @@ static bool _plasma_targetable(const Actor &agent, Monster &m, bool actual)
     return actual || agent.can_see(m);
 }
 
-vector<coord_def> plasma_beam_paths(coord_def source, const vector<coord_def> &targets)
+vector<Vector2Int> plasma_beam_paths(Vector2Int source, const vector<Vector2Int> &targets)
 {
-    set<coord_def> intermediates;
-    for (coord_def c : targets)
+    set<Vector2Int> intermediates;
+    for (Vector2Int c : targets)
     {
         // any monster along the path could get hit, so we need to add them
         // for Targeter warnings
-        ray_def ray;
+        RayDef ray;
         if (!find_ray(source, c, ray, opc_solid))
             continue;
 
@@ -3046,19 +3046,19 @@ vector<coord_def> plasma_beam_paths(coord_def source, const vector<coord_def> &t
         }
     }
 
-    vector<coord_def> paths;
-    for (coord_def c : intermediates)
+    vector<Vector2Int> paths;
+    for (Vector2Int c : intermediates)
         paths.push_back(c);
     return paths;
 }
 
-vector<coord_def> plasma_beam_targets(const Actor &agent, int pow, bool actual)
+vector<Vector2Int> plasma_beam_targets(const Actor &agent, int pow, bool actual)
 {
     const int range = spell_range(SPELL_PLASMA_BEAM, &agent, pow);
     int maxdist = 0;
     vector<Actor*> target_actors;
-    vector <coord_def> targets;
-    coord_def source = agent.pos();
+    vector <Vector2Int> targets;
+    Vector2Int source = agent.pos();
 
     // find the "actual" range of the spell
     for (monster_near_iterator mi(source, LOS_SOLID_SEE); mi; ++mi)
@@ -3107,7 +3107,7 @@ vector<coord_def> plasma_beam_targets(const Actor &agent, int pow, bool actual)
 }
 
 static ai_action::goodness _fire_plasma_beam_at(const Actor &agent, int pow,
-                                                coord_def target, bool is_tracer)
+                                                Vector2Int target, bool is_tracer)
 {
     int range = grid_distance(agent.pos(), target);
     const bool mon = agent.is_monster();
@@ -3123,7 +3123,7 @@ static ai_action::goodness _fire_plasma_beam_at(const Actor &agent, int pow,
     beam.origin_spell = SPELL_PLASMA_BEAM;
     beam.draw_delay   = 5;
     beam.foe_ratio    = 80; // default
-    targeting_tracer tracer;
+    TargetingTracer tracer;
     zappy(ZAP_PLASMA_LIGHTNING, pow, mon, beam);
     if (is_tracer)
         beam.fire(tracer);
@@ -3145,7 +3145,7 @@ static ai_action::goodness _fire_plasma_beam_at(const Actor &agent, int pow,
 
 bool mons_should_fire_plasma(int pow, const Actor &agent)
 {
-    vector<coord_def> targets = plasma_beam_targets(agent, pow, false);
+    vector<Vector2Int> targets = plasma_beam_targets(agent, pow, false);
     bool ever_good = false;
     for (auto target : targets)
     {
@@ -3162,7 +3162,7 @@ ESpret cast_plasma_beam(int pow, const Actor &agent, bool fail)
 {
     if (agent.is_player())
     {
-        vector<coord_def> known_targs = plasma_beam_targets(agent, pow, false);
+        vector<Vector2Int> known_targs = plasma_beam_targets(agent, pow, false);
         if (warn_about_bad_targets(SPELL_PLASMA_BEAM,
                                     plasma_beam_paths(you.pos(), known_targs),
             [](const Monster& m) { return m.res_fire() == 3 && m.res_elec() == 3 ;}))
@@ -3173,7 +3173,7 @@ ESpret cast_plasma_beam(int pow, const Actor &agent, bool fail)
 
     fail_check();
 
-    vector<coord_def> targets = plasma_beam_targets(agent, pow, true);
+    vector<Vector2Int> targets = plasma_beam_targets(agent, pow, true);
 
     if (targets.empty())
     {
@@ -3260,10 +3260,10 @@ ESpret cast_golden_breath(Bolt& beam, int power, bool fail)
     return ESpret::success;
 }
 
-coord_def get_thunderbolt_last_aim(Actor *caster)
+Vector2Int get_thunderbolt_last_aim(Actor *caster)
 {
     const int &last_turn = caster->props[THUNDERBOLT_LAST_KEY].get_int();
-    const coord_def &last_aim = caster->props[THUNDERBOLT_AIM_KEY].get_coord();
+    const Vector2Int &last_aim = caster->props[THUNDERBOLT_AIM_KEY].get_coord();
 
     // check against you.pos() in case the player has moved instantaneously,
     // via mesmerise, wjc, etc. In principle, this should probably also
@@ -3271,19 +3271,19 @@ coord_def get_thunderbolt_last_aim(Actor *caster)
     if (last_turn && last_turn + 1 == you.num_turns && last_aim != you.pos())
         return last_aim;
     else
-        return coord_def();
+        return Vector2Int();
 }
 
-static void _set_thunderbolt_last_aim(Actor *caster, coord_def aim)
+static void _set_thunderbolt_last_aim(Actor *caster, Vector2Int aim)
 {
     int &last_turn = caster->props[THUNDERBOLT_LAST_KEY].get_int();
-    coord_def &last_aim = caster->props[THUNDERBOLT_AIM_KEY].get_coord();
+    Vector2Int &last_aim = caster->props[THUNDERBOLT_AIM_KEY].get_coord();
 
     last_turn = you.num_turns;
     last_aim = aim;
 }
 
-dice_def thunderbolt_damage(int power, int arc)
+DiceDef thunderbolt_damage(int power, int arc)
 {
     const int &charges = you.props[THUNDERBOLT_CHARGES_KEY].get_int();
     ASSERT(charges <= LIGHTNING_MAX_CHARGE);
@@ -3296,15 +3296,15 @@ dice_def thunderbolt_damage(int power, int arc)
         (spell_mana(SPELL_THUNDERBOLT, false) + charge_boost)
             * LIGHTNING_CHARGE_MULT,
         LIGHTNING_CHARGE_MULT);
-    return dice_def(dice, div_rand_round(45 + power / 4, arc + 2));
+    return DiceDef(dice, div_rand_round(45 + power / 4, arc + 2));
 }
 
-ESpret cast_thunderbolt(Actor *caster, int pow, coord_def aim, bool fail)
+ESpret cast_thunderbolt(Actor *caster, int pow, Vector2Int aim, bool fail)
 {
     int &charges = caster->props[THUNDERBOLT_CHARGES_KEY].get_int();
     ASSERT(charges <= LIGHTNING_MAX_CHARGE);
 
-    coord_def prev = get_thunderbolt_last_aim(caster);
+    Vector2Int prev = get_thunderbolt_last_aim(caster);
     if (!in_bounds(prev))
         charges = 0;
 
@@ -3385,7 +3385,7 @@ ESpret cast_thunderbolt(Actor *caster, int pow, coord_def aim, bool fail)
 // future movement meaningfully.)
 Actor* forest_near_enemy(const Actor *mon)
 {
-    const coord_def pos = mon->pos();
+    const Vector2Int pos = mon->pos();
 
     for (radius_iterator ri(pos, LOS_NO_TRANS); ri; ++ri)
     {
@@ -3402,7 +3402,7 @@ Actor* forest_near_enemy(const Actor *mon)
 }
 
 // Print a message only if you can see any affected trees.
-void forest_message(const coord_def pos, const string &msg, msg_channel_type ch)
+void forest_message(const Vector2Int pos, const string &msg, msg_channel_type ch)
 {
     for (radius_iterator ri(pos, LOS_DEFAULT); ri; ++ri)
         if (feat_is_tree(env.grid(*ri))
@@ -3415,7 +3415,7 @@ void forest_message(const coord_def pos, const string &msg, msg_channel_type ch)
 
 void forest_damage(const Actor *mon)
 {
-    const coord_def pos = mon->pos();
+    const Vector2Int pos = mon->pos();
     const int hd = mon->get_hit_dice();
 
     if (one_chance_in(4))
@@ -3537,7 +3537,7 @@ ESpret cast_toxic_radiance(Actor *agent, int pow, bool fail, bool tracer)
         simple_monster_message(*mon_agent,
                                " begins to radiate toxic energy.");
 
-        mon_agent->add_ench(mon_enchant(ENCH_TOXIC_RADIANCE, mon_agent,
+        mon_agent->add_ench(MonEnchant(ENCH_TOXIC_RADIANCE, mon_agent,
                                         (4 + random2avg(pow/15, 2)) * BASELINE_DELAY));
         toxic_radiance_effect(agent, 10);
 
@@ -3633,7 +3633,7 @@ void toxic_radiance_effect(Actor* agent, int mult, bool on_cast)
     }
 }
 
-static void _setup_unravelling(Bolt &beam, int pow, coord_def target)
+static void _setup_unravelling(Bolt &beam, int pow, Vector2Int target)
 {
     zappy(ZAP_UNRAVELLING, pow, false, beam);
     beam.set_agent(&you);
@@ -3642,7 +3642,7 @@ static void _setup_unravelling(Bolt &beam, int pow, coord_def target)
     beam.ex_size = 1;
 }
 
-ESpret cast_unravelling(coord_def target, int pow, bool fail)
+ESpret cast_unravelling(Vector2Int target, int pow, bool fail)
 {
     if (cell_is_invalid_target(target))
     {
@@ -3697,7 +3697,7 @@ ESpret cast_unravelling(coord_def target, int pow, bool fail)
     return ESpret::success;
 }
 
-// XXX: this should take a monster_info.
+// XXX: this should take a MonsterInfo.
 string mons_inner_flame_immune_reason(const Monster *mons)
 {
     if (!mons || !you.can_see(*mons))
@@ -3718,7 +3718,7 @@ string mons_inner_flame_immune_reason(const Monster *mons)
     return "";
 }
 
-ESpret cast_inner_flame(coord_def target, int pow, bool fail)
+ESpret cast_inner_flame(Vector2Int target, int pow, bool fail)
 {
     if (cell_is_invalid_target(target))
     {
@@ -3747,15 +3747,15 @@ int get_mercury_weaken_chance(int victim_hd)
     return max(0, 100 - max(0, victim_hd - 4) * 12);
 }
 
-dice_def poisonous_vapours_damage(int pow, bool random)
+DiceDef poisonous_vapours_damage(int pow, bool random)
 {
     if (random)
-        return dice_def(1, 1 + div_rand_round(pow, 8));
+        return DiceDef(1, 1 + div_rand_round(pow, 8));
     else
-        return dice_def(1, 1 + pow / 8);
+        return DiceDef(1, 1 + pow / 8);
 }
 
-ESpret cast_poisonous_vapours(const Actor& agent, int pow, const coord_def target, bool fail)
+ESpret cast_poisonous_vapours(const Actor& agent, int pow, const Vector2Int target, bool fail)
 {
     Actor* act = actor_at(target);
     if (agent.is_player() && act && you.can_see(*act) && act->res_poison() <= 0
@@ -3804,7 +3804,7 @@ static bool _prep_flame_wave(Bolt &beam, int pow, int lvl, bool skip_tracer = fa
     if (!skip_tracer)
     {
         Bolt tracer_beam = beam;
-        player_beam_tracer tracer;
+        PlayerBeamTracer tracer;
         tracer_beam.explode(tracer, false, true);
         return !cancel_beam_prompt(tracer_beam, tracer);
     }
@@ -3889,7 +3889,7 @@ ESpret cast_searing_ray(Actor& agent, int pow, Bolt &beam, bool fail)
     else
     {
         int dur = min(3 + pow / 60, 5);
-        mon_enchant ench(ENCH_CHANNEL_SEARING_RAY, &agent, dur);
+        MonEnchant ench(ENCH_CHANNEL_SEARING_RAY, &agent, dur);
         agent.as_monster()->add_ench(ench);
     }
 
@@ -3932,7 +3932,7 @@ bool handle_searing_ray(Actor& agent, int turn)
     // it do something else.
     if (agent.is_monster())
     {
-        targeting_tracer tracer;
+        TargetingTracer tracer;
         fire_tracer(agent.as_monster(), tracer, beam);
         if (!mons_should_fire(beam, tracer))
         {
@@ -3963,7 +3963,7 @@ bool handle_searing_ray(Actor& agent, int turn)
     {
         Monster* mons = agent.as_monster();
 
-        mon_enchant me = mons->get_ench(ENCH_CHANNEL_SEARING_RAY);
+        MonEnchant me = mons->get_ench(ENCH_CHANNEL_SEARING_RAY);
         mons->lose_ench_duration(me, 1);
         if (!mons->has_ench(ENCH_CHANNEL_SEARING_RAY))
             simple_monster_message(*mons, " finishes channelling their searing ray.");
@@ -3972,13 +3972,13 @@ bool handle_searing_ray(Actor& agent, int turn)
     return true;
 }
 
-dice_def glaciate_damage(int pow, int eff_range)
+DiceDef glaciate_damage(int pow, int eff_range)
 {
     // At or within range 3, this is equivalent to the old Ice Storm damage.
     return calc_dice(10, (54 + 3 * pow / 2) / eff_range);
 }
 
-ESpret cast_glaciate(Actor *caster, int pow, coord_def aim)
+ESpret cast_glaciate(Actor *caster, int pow, Vector2Int aim)
 {
     const int range = spell_range(SPELL_GLACIATE, caster, pow);
     targeter_cone hitfunc(caster, range);
@@ -4061,14 +4061,14 @@ ESpret cast_starburst(int pow, bool fail, bool is_tracer)
 {
     int range = spell_range(SPELL_STARBURST, &you);
 
-    vector<coord_def> offsets = { coord_def(range, 0),
-                                coord_def(range, range),
-                                coord_def(0, range),
-                                coord_def(-range, range),
-                                coord_def(-range, 0),
-                                coord_def(-range, -range),
-                                coord_def(0, -range),
-                                coord_def(range, -range) };
+    vector<Vector2Int> offsets = { Vector2Int(range, 0),
+                                Vector2Int(range, range),
+                                Vector2Int(0, range),
+                                Vector2Int(-range, range),
+                                Vector2Int(-range, 0),
+                                Vector2Int(-range, -range),
+                                Vector2Int(0, -range),
+                                Vector2Int(range, -range) };
 
     Bolt beam;
     beam.range        = range;
@@ -4082,8 +4082,8 @@ ESpret cast_starburst(int pow, bool fail, bool is_tracer)
 
     if (is_tracer)
     {
-        targeting_tracer tracer;
-        for (const coord_def & offset : offsets)
+        TargetingTracer tracer;
+        for (const Vector2Int & offset : offsets)
         {
             beam.target = you.pos() + offset;
             beam.fire(tracer);
@@ -4094,8 +4094,8 @@ ESpret cast_starburst(int pow, bool fail, bool is_tracer)
         return ESpret::abort;
     }
 
-    player_beam_tracer tracer;
-    for (const coord_def & offset : offsets)
+    PlayerBeamTracer tracer;
+    for (const Vector2Int & offset : offsets)
     {
         beam.target = you.pos() + offset;
         fire_partial_player_tracer(ZAP_BOLT_OF_FIRE, pow, tracer, beam);
@@ -4118,9 +4118,9 @@ ESpret cast_starburst(int pow, bool fail, bool is_tracer)
 }
 
 
-dice_def jinxbite_damage(int pow, bool random)
+DiceDef jinxbite_damage(int pow, bool random)
 {
-    return dice_def(2, random ? 2 + div_rand_round(pow, 25) : 2 + pow / 25);
+    return DiceDef(2, random ? 2 + div_rand_round(pow, 25) : 2 + pow / 25);
 }
 
 static string _get_jinxsprite_message(const Monster& victim)
@@ -4199,7 +4199,7 @@ void attempt_jinxbite_hit(Actor& victim)
 
     Monster* mons = victim.as_monster();
     const int drain_dur = random_range(3 * BASELINE_DELAY, 5 * BASELINE_DELAY);
-    mons->add_ench(mon_enchant(ENCH_DRAINED, &you, drain_dur, 2));
+    mons->add_ench(MonEnchant(ENCH_DRAINED, &you, drain_dur, 2));
 
     if (you.can_see(victim))
     {
@@ -4258,7 +4258,7 @@ void seeker_attack(Monster& seeker, Actor& target)
  * @param pow       The power with which the spell is being cast.
  * @param agent     The agent (player or monster) doing the hailstorming.
  */
-static void _hailstorm_cell(coord_def where, int pow, Actor *agent)
+static void _hailstorm_cell(Vector2Int where, int pow, Actor *agent)
 {
     Bolt beam;
     zappy(ZAP_HAILSTORM, pow, agent->is_monster(), beam);
@@ -4330,7 +4330,7 @@ ESpret cast_hailstorm(int pow, bool fail, bool tracer)
     return ESpret::success;
 }
 
-static void _imb_actor(Actor * act, int pow, coord_def source)
+static void _imb_actor(Actor * act, int pow, Vector2Int source)
 {
     Bolt beam;
     zappy(ZAP_MYSTIC_BLAST, pow, false, beam);
@@ -4366,7 +4366,7 @@ ESpret cast_imb(int pow, bool fail)
 
     vector<Actor *> act_list;
     // knock back into dispersal could move the player, so save the current pos
-    coord_def source = you.pos();
+    Vector2Int source = you.pos();
 
     for (actor_near_iterator ai(source, LOS_SOLID_SEE); ai; ++ai)
     {
@@ -4386,9 +4386,9 @@ ESpret cast_imb(int pow, bool fail)
     return ESpret::success;
 }
 
-dice_def toxic_bog_damage()
+DiceDef toxic_bog_damage()
 {
-    return dice_def(4, 6);
+    return DiceDef(4, 6);
 }
 
 void actor_apply_toxic_bog(Actor * act)
@@ -4475,9 +4475,9 @@ void actor_apply_toxic_bog(Actor * act)
     }
 }
 
-vector<coord_def> find_ramparts_walls()
+vector<Vector2Int> find_ramparts_walls()
 {
-    vector<coord_def> wall_locs;
+    vector<Vector2Int> wall_locs;
     for (radius_iterator ri(you.pos(),
             spell_range(SPELL_FROZEN_RAMPARTS, &you), C_SQUARE,
                                                       LOS_NO_TRANS, true);
@@ -4501,7 +4501,7 @@ vector<coord_def> find_ramparts_walls()
 */
 ESpret cast_frozen_ramparts(int pow, bool fail)
 {
-    vector<coord_def> wall_locs = find_ramparts_walls();
+    vector<Vector2Int> wall_locs = find_ramparts_walls();
 
     if (wall_locs.empty())
     {
@@ -4548,12 +4548,12 @@ void end_frozen_ramparts()
     env.level_state &= ~LSTATE_ICY_WALL;
 }
 
-dice_def ramparts_damage(int pow, bool random)
+DiceDef ramparts_damage(int pow, bool random)
 {
     int size = 1 + pow * 3 / 10;
     if (random)
         size = 1 + div_rand_round(pow * 3, 10);
-    return dice_def(1, size);
+    return DiceDef(1, size);
 }
 
 static bool _maxwells_target_check(const Monster &m)
@@ -4655,7 +4655,7 @@ static void _discharge_maxwells_coupling()
     // XX the messaging and corpse logic here would be better handled in
     // monster_die, so that various special cases (e.g. dancing weapons in
     // the abyss) can get clear but non-redundant handling
-    const coord_def pos = mon->pos();
+    const Vector2Int pos = mon->pos();
     const bool goldify = mons_will_goldify(*mon);
     if (goldify)
         simple_monster_message(*mon, " vaporises and condenses as gold!");
@@ -4689,9 +4689,9 @@ void handle_maxwells_coupling()
     mpr("You feel charge building up...");
 }
 
-vector<coord_def> find_bog_locations(const coord_def &center)
+vector<Vector2Int> find_bog_locations(const Vector2Int &center)
 {
-    vector<coord_def> bog_locs;
+    vector<Vector2Int> bog_locs;
     const int radius = spell_range(SPELL_NOXIOUS_BOG, &you);
 
     for (radius_iterator ri(center, radius, C_SQUARE, LOS_NO_TRANS); ri; ri++)
@@ -4717,7 +4717,7 @@ vector<coord_def> find_bog_locations(const coord_def &center)
 }
 ESpret cast_noxious_bog(int pow, bool fail)
 {
-    vector <coord_def> bog_locs = find_bog_locations(you.pos());
+    vector <Vector2Int> bog_locs = find_bog_locations(you.pos());
     if (bog_locs.empty())
     {
         mpr("There are no places for you to create a bog.");
@@ -4750,11 +4750,11 @@ bool siphon_essence_affects(const Monster &m)
         && !m.is_peripheral();
 }
 
-dice_def boulder_damage(int pow, bool random)
+DiceDef boulder_damage(int pow, bool random)
 {
     if (random)
-        return dice_def(2, 4 + div_rand_round(pow, 10));
-    return dice_def(2, 4 + pow / 10);
+        return DiceDef(2, 4 + div_rand_round(pow, 10));
+    return DiceDef(2, 4 + pow / 10);
 }
 
 void do_boulder_impact(Monster& boulder, Actor& victim, bool quiet)
@@ -4780,9 +4780,9 @@ void do_boulder_impact(Monster& boulder, Actor& victim, bool quiet)
         _player_hurt_monster(*victim.as_monster(), dam, BEAM_MISSILE);
 }
 
-dice_def electrolunge_damage(int pow)
+DiceDef electrolunge_damage(int pow)
 {
-    return dice_def(2, pow / 6);
+    return DiceDef(2, pow / 6);
 }
 
 int get_warp_space_chance(int pow)
@@ -4790,19 +4790,19 @@ int get_warp_space_chance(int pow)
     return min(90, 35 + pow);
 }
 
-dice_def default_collision_damage(int pow, bool random)
+DiceDef default_collision_damage(int pow, bool random)
 {
-    return dice_def(2, random ? 1 + div_rand_round(pow, 10) : 1 + pow / 10);
+    return DiceDef(2, random ? 1 + div_rand_round(pow, 10) : 1 + pow / 10);
 }
 
-string describe_collision_dam(dice_def dice)
+string describe_collision_dam(DiceDef dice)
 {
     return make_stringf("%dd%d / collision", dice.num, dice.size);
 }
 
-vector<coord_def> get_magnavolt_targets()
+vector<Vector2Int> get_magnavolt_targets()
 {
-    vector<coord_def> targets;
+    vector<Vector2Int> targets;
     for (radius_iterator ri(you.pos(), LOS_RADIUS, C_SQUARE, LOS_NO_TRANS); ri; ++ri)
     {
         // Don't zap at ourselves, even if we're standing in a cloud
@@ -4822,12 +4822,12 @@ vector<coord_def> get_magnavolt_targets()
     return targets;
 }
 
-vector<coord_def> get_magnavolt_beam_paths(vector<coord_def>& targets)
+vector<Vector2Int> get_magnavolt_beam_paths(vector<Vector2Int>& targets)
 {
-    vector<coord_def> paths;
-    for (coord_def target : targets)
+    vector<Vector2Int> paths;
+    for (Vector2Int target : targets)
     {
-        ray_def ray;
+        RayDef ray;
         if (find_ray(you.pos(), target, ray, opc_solid))
         {
             while (ray.advance() && ray.pos() != target)
@@ -4838,15 +4838,15 @@ vector<coord_def> get_magnavolt_beam_paths(vector<coord_def>& targets)
     return paths;
 }
 
-ESpret cast_magnavolt(coord_def target, int pow, bool fail)
+ESpret cast_magnavolt(Vector2Int target, int pow, bool fail)
 {
     // Calculate paths for all existing magnetized enemies and the one we plan
     // to magnetize now.
-    vector<coord_def> targets = get_magnavolt_targets();
+    vector<Vector2Int> targets = get_magnavolt_targets();
     // Add the new target only if it isn't already here, or we'll zap it twice.
     if (find(targets.begin(), targets.end(), target) == targets.end())
         targets.push_back(target);
-    vector<coord_def> paths = get_magnavolt_beam_paths(targets);
+    vector<Vector2Int> paths = get_magnavolt_beam_paths(targets);
 
     if (warn_about_bad_targets(SPELL_MAGNAVOLT, paths,
             [](const Monster& m) { return m.res_elec() == 3 ;}))
@@ -4862,7 +4862,7 @@ ESpret cast_magnavolt(coord_def target, int pow, bool fail)
     if (!mon->has_ench(ENCH_MAGNETISED))
         mprf("Magnetic shrapnel attaches itself to %s.", mon->name(DESC_THE).c_str());
 
-    mon->add_ench(mon_enchant(ENCH_MAGNETISED, &you, random_range(5, 8) * BASELINE_DELAY));
+    mon->add_ench(MonEnchant(ENCH_MAGNETISED, &you, random_range(5, 8) * BASELINE_DELAY));
 
     // Then zap all magnetized enemies.
     mpr("Electricity arcs towards the magnetite!");
@@ -4944,16 +4944,16 @@ static vector<pair<EBeamType, int>> reaction_effects =
     { BEAM_PETRIFY, 10 },
 };
 
-static void _show_fusillade_explosion(map<coord_def, EBeamType>& hit_map,
-                                      vector<coord_def>& exp_map,
-                                      coord_def center, bool quick_anim)
+static void _show_fusillade_explosion(map<Vector2Int, EBeamType>& hit_map,
+                                      vector<Vector2Int>& exp_map,
+                                      Vector2Int center, bool quick_anim)
 {
     if (!(Options.use_animations & UA_BEAM))
         return;
 
     for (uint32_t j = 0; j < exp_map.size(); ++j)
     {
-        const coord_def pos = exp_map[j];
+        const Vector2Int pos = exp_map[j];
         if (you.see_cell(pos))
         {
             colour_t colour = concoction_colour[hit_map[pos]];
@@ -5013,9 +5013,9 @@ static void _do_fusillade_hit(Monster* mon, int power, EBeamType flavour)
     }
 }
 
-static void _calc_fusillade_explosion(coord_def center, EBeamType flavour,
-                                      map<coord_def, EBeamType>& hit_map,
-                                      vector<coord_def>& exp_map,
+static void _calc_fusillade_explosion(Vector2Int center, EBeamType flavour,
+                                      map<Vector2Int, EBeamType>& hit_map,
+                                      vector<Vector2Int>& exp_map,
                                       bool quick_anim = false)
 {
     for (adjacent_iterator ai(center, false); ai; ++ai)
@@ -5057,8 +5057,8 @@ void fire_fusillade()
 
     int pow = you.props[FUSILLADE_POWER_KEY].get_int();
 
-    map<coord_def, EBeamType> hit_map; // Map of which flavour to apply on which tile
-    vector<coord_def> exp_map[3];      // Individual explosions, for animation
+    map<Vector2Int, EBeamType> hit_map; // Map of which flavour to apply on which tile
+    vector<Vector2Int> exp_map[3];      // Individual explosions, for animation
 
     // Determine which monsters we're hitting
     vector<Monster*> targs;
@@ -5091,7 +5091,7 @@ void fire_fusillade()
     // If we still have shots left, aim them at random empty spaces
     if (num_shots > 0)
     {
-        vector<coord_def> empty_spot;
+        vector<Vector2Int> empty_spot;
         for (radius_iterator ri(you.pos(), LOS_NO_TRANS); ri; ++ri)
         {
             if (grid_distance(you.pos(), *ri) > 1 && !feat_is_solid(env.grid(*ri))
@@ -5115,7 +5115,7 @@ void fire_fusillade()
         animation_delay(quick_anim ? 50 : 100, false);
 
     // Finally, actually apply damage to enemies
-    map<coord_def, EBeamType>::iterator it;
+    map<Vector2Int, EBeamType>::iterator it;
     for (it = hit_map.begin(); it != hit_map.end(); it++)
     {
         Monster* mon = monster_at(it->first);
@@ -5129,7 +5129,7 @@ void fire_fusillade()
         mprf(MSGCH_DURATION, "Your rain of reagents ends.");
 }
 
-ESpret cast_grave_claw(Actor& caster, coord_def targ, int pow, bool fail)
+ESpret cast_grave_claw(Actor& caster, Vector2Int targ, int pow, bool fail)
 {
     Actor* act = actor_at(targ);
 
@@ -5248,7 +5248,7 @@ void unleash_fortress_blast(Actor& caster)
 }
 
 // For UI purposes. Non-random.
-dice_def fortress_blast_damage(int AC, bool is_monster)
+DiceDef fortress_blast_damage(int AC, bool is_monster)
 {
     int power = min(200, (int)pow(AC, 1.343) * 2 / 3);
     return zap_damage(ZAP_FORTRESS_BLAST, power, is_monster, false);
@@ -5263,7 +5263,7 @@ static int _catalyst_weapon_power(const ItemDef* wpn, bool random)
     return random ? div_rand_round(wpn_dam * 9, 5) : wpn_dam * 9 / 5;
 }
 
-dice_def detonation_catalyst_damage(int pow, bool real, const ItemDef* wpn)
+DiceDef detonation_catalyst_damage(int pow, bool real, const ItemDef* wpn)
 {
     int wpn_dam = 0;
     int power_factor = real ? div_rand_round(pow, 10) : pow / 10;
@@ -5291,9 +5291,9 @@ dice_def detonation_catalyst_damage(int pow, bool real, const ItemDef* wpn)
     return calc_dice(2, wpn_dam, real);
 }
 
-void do_catalyst_explosion(coord_def center, const ItemDef* wpn)
+void do_catalyst_explosion(Vector2Int center, const ItemDef* wpn)
 {
-    vector<coord_def> blast_targets;
+    vector<Vector2Int> blast_targets;
 
     int pow = calc_spell_power(SPELL_DETONATION_CATALYST);
 
@@ -5340,6 +5340,6 @@ void do_catalyst_explosion(coord_def center, const ItemDef* wpn)
         if (Options.use_animations & UA_BEAM)
             animation_delay(50, true);
 
-    for (coord_def pos : blast_targets)
+    for (Vector2Int pos : blast_targets)
         _explosion_square(&you, beam_actual, pos, pos == center, SPELL_DETONATION_CATALYST);
 }

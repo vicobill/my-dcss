@@ -96,25 +96,25 @@
 #include "unwind.h"
 #include "version.h"
 
-vector<ghost_demon> global_ghosts; // only for reading/writing
+vector<GhostDemon> global_ghosts; // only for reading/writing
 
 #if TAG_MAJOR_VERSION == 34
 #define ORIGINAL_BRAND_KEY "orig brand"
 #endif
 
 // defined in dgn-overview.cc
-extern map<branch_type, set<level_id> > stair_level;
+extern map<EBranchType, set<LevelId> > stair_level;
 extern map<level_pos, shop_type> shops_present;
 extern map<level_pos, EGodType> altars_present;
-extern map<level_pos, branch_type> portals_present;
+extern map<level_pos, EBranchType> portals_present;
 extern map<level_pos, string> portal_notes;
-extern map<level_id, string> level_annotations;
-extern map<level_id, string> level_exclusions;
-extern map<level_id, string> level_uniques;
-extern set<pair<string, level_id> > auto_unique_annotations;
+extern map<LevelId, string> level_annotations;
+extern map<LevelId, string> level_exclusions;
+extern map<LevelId, string> level_uniques;
+extern set<pair<string, LevelId> > auto_unique_annotations;
 
 // defined in abyss.cc
-extern abyss_state abyssal_state;
+extern AbyssState abyssal_state;
 
 reader::reader(const string &_read_filename, int minorVersion)
     : _filename(_read_filename), _chunk(0), _pbuf(nullptr), _read_offset(0),
@@ -333,16 +333,16 @@ static void _tag_read_level_tiles(reader &th);
 static void _regenerate_tile_flavour();
 static void _draw_tiles();
 
-static void _tag_construct_ghost(writer &th, vector<ghost_demon> &);
-static vector<ghost_demon> _tag_read_ghost(reader &th);
+static void _tag_construct_ghost(writer &th, vector<GhostDemon> &);
+static vector<GhostDemon> _tag_read_ghost(reader &th);
 
-static void _marshallGhost(writer &th, const ghost_demon &ghost);
-static ghost_demon _unmarshallGhost(reader &th);
+static void _marshallGhost(writer &th, const GhostDemon &ghost);
+static GhostDemon _unmarshallGhost(reader &th);
 
-static void _marshallSpells(writer &, const monster_spells &);
+static void _marshallSpells(writer &, const MonsterSpells &);
 
-static void _marshallMonsterInfo (writer &, const monster_info &);
-static void _unmarshallMonsterInfo (reader &, monster_info &mi);
+static void _marshallMonsterInfo (writer &, const MonsterInfo &);
+static void _unmarshallMonsterInfo (reader &, MonsterInfo &mi);
 
 template<typename T, typename T_iter, typename T_marshal>
 static void _marshall_iterator(writer &th, T_iter beg, T_iter end,
@@ -582,17 +582,17 @@ static void unmarshall_container(reader &th, T_container &container,
         (container.*inserter)(unmarshal(th));
 }
 
-static uint16_t _pack(const level_id& id)
+static uint16_t _pack(const LevelId& id)
 {
     return (static_cast<int>(id.branch) << 8) | (id.depth & 0xFF);
 }
 
-void marshall_level_id(writer& th, const level_id& id)
+void marshall_level_id(writer& th, const LevelId& id)
 {
     marshallShort(th, _pack(id));
 }
 
-static void _marshall_level_id_set(writer& th, const set<level_id>& id)
+static void _marshall_level_id_set(writer& th, const set<LevelId>& id)
 {
     marshallSet(th, id, marshall_level_id);
 }
@@ -637,31 +637,31 @@ static T unmarshall_int_as(reader& th)
 }
 
 #if TAG_MAJOR_VERSION == 34
-level_id level_id::from_packed_place(uint16_t place)
+LevelId LevelId::from_packed_place(uint16_t place)
 #else
-static level_id _unpack(uint16_t place)
+static LevelId _unpack(uint16_t place)
 #endif
 {
-    level_id id;
+    LevelId id;
 
-    id.branch     = static_cast<branch_type>((place >> 8) & 0xFF);
+    id.branch     = static_cast<EBranchType>((place >> 8) & 0xFF);
     id.depth      = (int8_t)(place & 0xFF);
 
     return id;
 }
 
-level_id unmarshall_level_id(reader& th)
+LevelId unmarshall_level_id(reader& th)
 {
 #if TAG_MAJOR_VERSION == 34
-    return level_id::from_packed_place(unmarshallShort(th));
+    return LevelId::from_packed_place(unmarshallShort(th));
 #else
     return _unpack(unmarshallShort(th));
 #endif
 }
 
-static set<level_id> _unmarshall_level_id_set(reader& th)
+static set<LevelId> _unmarshall_level_id_set(reader& th)
 {
-    set<level_id> id;
+    set<LevelId> id;
     unmarshallSet(th, id, unmarshall_level_id);
     return id;
 }
@@ -675,15 +675,15 @@ static level_pos _unmarshall_level_pos(reader& th)
     return lpos;
 }
 
-void marshallCoord(writer &th, const coord_def &c)
+void marshallCoord(writer &th, const Vector2Int &c)
 {
     marshallInt(th, c.x);
     marshallInt(th, c.y);
 }
 
-coord_def unmarshallCoord(reader &th)
+Vector2Int unmarshallCoord(reader &th)
 {
-    coord_def c;
+    Vector2Int c;
 #if TAG_MAJOR_VERSION == 34
     if (th.getMinorVersion() >= TAG_MINOR_COORD_SERIALIZER
         && th.getMinorVersion() != TAG_MINOR_0_11)
@@ -769,7 +769,7 @@ static void _unmarshall_constriction(reader &th, Actor *who)
                 who->constricted_type = CONSTRICT_BVC;
 
                 // Convert duration over to the new standardised constriction ench
-                mon_enchant ench = mon->get_ench(ENCH_VILE_CLUTCH_OLD);
+                MonEnchant ench = mon->get_ench(ENCH_VILE_CLUTCH_OLD);
                 ench.ench = ENCH_CONSTRICTED;
                 mon->add_ench(ench);
                 mon->del_ench(ENCH_VILE_CLUTCH_OLD);
@@ -1186,7 +1186,7 @@ static EDungeonFeatureType unmarshallFeatureType_Info(reader &th)
 #endif
 
 #if TAG_MAJOR_VERSION == 34
-static void _ensure_entry(branch_type br)
+static void _ensure_entry(EBranchType br)
 {
     EDungeonFeatureType entry = branches[br].entry_stairs;
     for (rectangle_iterator ri(1); ri; ++ri)
@@ -1208,10 +1208,10 @@ static void _ensure_entry(branch_type br)
                 }
             die("no floor to place a branch entrance");
         }
-    die("no upstairs on %s???", level_id::current().describe().c_str());
+    die("no upstairs on %s???", LevelId::current().describe().c_str());
 }
 
-static void _ensure_exit(branch_type br)
+static void _ensure_exit(EBranchType br)
 {
     EDungeonFeatureType exit = branches[br].exit_stairs;
 
@@ -1236,7 +1236,7 @@ static void _ensure_exit(branch_type br)
                 }
             die("no floor to place a branch exit");
         }
-    die("no downstairs on %s???", level_id::current().describe().c_str());
+    die("no downstairs on %s???", LevelId::current().describe().c_str());
 }
 
 static void _add_missing_branches()
@@ -1244,7 +1244,7 @@ static void _add_missing_branches()
     if (crawl_state.game_is_descent())
         return;
 
-    const level_id lc = level_id::current();
+    const LevelId lc = LevelId::current();
 
     // Could do all just in case, but this seems safer:
     if (brentry[BRANCH_VAULTS] == lc)
@@ -1253,11 +1253,11 @@ static void _add_missing_branches()
         _ensure_entry(BRANCH_ZOT);
     // TODO: centralize these numbers
     // crosscheck with check_map_validity when changing
-    if (lc == level_id(BRANCH_DEPTHS, 1) || lc == level_id(BRANCH_DUNGEON, 21))
+    if (lc == LevelId(BRANCH_DEPTHS, 1) || lc == LevelId(BRANCH_DUNGEON, 21))
         _ensure_entry(BRANCH_VESTIBULE);
-    if (lc == level_id(BRANCH_DEPTHS, 2) || lc == level_id(BRANCH_DUNGEON, 24))
+    if (lc == LevelId(BRANCH_DEPTHS, 2) || lc == LevelId(BRANCH_DUNGEON, 24))
         _ensure_entry(BRANCH_PANDEMONIUM);
-    if (lc == level_id(BRANCH_DEPTHS, 3) || lc == level_id(BRANCH_DUNGEON, 25))
+    if (lc == LevelId(BRANCH_DEPTHS, 3) || lc == LevelId(BRANCH_DUNGEON, 25))
         _ensure_entry(BRANCH_ABYSS);
     if (player_in_branch(BRANCH_VESTIBULE))
     {
@@ -1584,7 +1584,7 @@ void tag_read(reader &inf, tag_type tag_id)
         // validity on a reload.
         if (!player_in_branch(BRANCH_ABYSS) && !crawl_state.game_is_descent())
         {
-            unwind_var<coord_def> you_pos(you.position, coord_def());
+            unwind_var<Vector2Int> you_pos(you.position, Vector2Int());
             check_map_validity();
         }
         _tag_read_level_tiles(th);
@@ -1610,7 +1610,7 @@ void tag_read(reader &inf, tag_type tag_id)
             for (auto& entry : env.shop)
             {
                 // Shop items were heaped up at this cell.
-                for (stack_iterator si(coord_def(0, entry.second.num+5)); si; ++si)
+                for (stack_iterator si(Vector2Int(0, entry.second.num+5)); si; ++si)
                 {
                     entry.second.stock.push_back(*si);
                     dec_mitm_item_quantity(si.index(), si->quantity);
@@ -1955,7 +1955,7 @@ static void _tag_construct_you(writer &th)
 
 #if TAG_MAJOR_VERSION == 34
     if (abyssal_state.level.branch == BRANCH_DWARF || !abyssal_state.level.is_valid())
-        abyssal_state.level = level_id(static_cast<branch_type>(BRANCH_DUNGEON), 19);
+        abyssal_state.level = LevelId(static_cast<EBranchType>(BRANCH_DUNGEON), 19);
 #endif
 
     _marshall_constriction(th, &you);
@@ -2198,13 +2198,13 @@ static void _tag_construct_you_dungeon(writer &th)
     marshallInt(th, root_branch);
 
     marshallMap(th, stair_level,
-                _marshall_as_int<branch_type>, _marshall_level_id_set);
+                _marshall_as_int<EBranchType>, _marshall_level_id_set);
     marshallMap(th, shops_present,
                 _marshall_level_pos, _marshall_as_int<shop_type>);
     marshallMap(th, altars_present,
                 _marshall_level_pos, _marshall_as_int<EGodType>);
     marshallMap(th, portals_present,
-                _marshall_level_pos, _marshall_as_int<branch_type>);
+                _marshall_level_pos, _marshall_as_int<EBranchType>);
     marshallMap(th, portal_notes,
                 _marshall_level_pos, marshallString);
     marshallMap(th, level_annotations,
@@ -2949,10 +2949,10 @@ static void _fixup_species_mutations(EMutationType mut)
 // Copy action counts from one action to another, possibly modifying the
 // sub-action in the process. Retain any counts which were already against the
 // "new" action.
-static void _move_action_count(caction_type old_action, caction_type new_action,
+static void _move_action_count(CactionType old_action, CactionType new_action,
                                int old_subtype, int new_subtype)
 {
-    pair<caction_type, int> oldkey(old_action, caction_compound(old_subtype)),
+    pair<CactionType, int> oldkey(old_action, caction_compound(old_subtype)),
         newkey(new_action, caction_compound(new_subtype));
     if (!you.action_count.count(oldkey))
         return;
@@ -3018,7 +3018,7 @@ static void _tag_read_you(reader &th)
     you.pet_target        = unmarshallShort(th);
 
     you.max_level         = unmarshallByte(th);
-    you.where_are_you     = static_cast<branch_type>(unmarshallUByte(th));
+    you.where_are_you     = static_cast<EBranchType>(unmarshallUByte(th));
     ASSERT(you.where_are_you < NUM_BRANCHES);
     you.depth             = unmarshallByte(th);
     ASSERT(you.depth > 0);
@@ -3240,7 +3240,7 @@ static void _tag_read_you(reader &th)
     const int y = unmarshallShort(th);
     // SIGHUP during Step from Time/etc is ok.
     ASSERT(!x && !y || in_bounds(x, y));
-    you.move_to(coord_def(x, y), MV_INTERNAL);
+    you.move_to(Vector2Int(x, y), MV_INTERNAL);
 
 #if TAG_MAJOR_VERSION == 34
     if (th.getMinorVersion() < TAG_MINOR_WEIGHTLESS)
@@ -4221,9 +4221,9 @@ static void _tag_read_you(reader &th)
     if (th.getMinorVersion() < TAG_MINOR_BRANCH_ENTRY)
     {
         int depth = unmarshallByte(th);
-        branch_type br = static_cast<branch_type>(unmarshallByte(th));
+        EBranchType br = static_cast<EBranchType>(unmarshallByte(th));
         ASSERT(br < NUM_BRANCHES);
-        brentry[BRANCH_VESTIBULE] = level_id(br, depth);
+        brentry[BRANCH_VESTIBULE] = LevelId(br, depth);
     }
 #endif
 
@@ -4431,7 +4431,7 @@ static void _tag_read_you(reader &th)
     count = unmarshallShort(th);
     for (int i = 0; i < count; i++)
     {
-        caction_type caction = (caction_type)unmarshallShort(th);
+        CactionType caction = (CactionType)unmarshallShort(th);
         int subtype = unmarshallInt(th);
 #if TAG_MAJOR_VERSION == 34
         if ((th.getMinorVersion() < TAG_MINOR_ACTION_THROW
@@ -5142,7 +5142,7 @@ static void _tag_read_you_items(reader &th)
 #if TAG_MAJOR_VERSION == 34
     if (th.getMinorVersion() < TAG_MINOR_MOSTLY_REMOVE_AMMO)
     {
-        quiver::action_cycler ac;
+        quiver::ActionCycler ac;
         ac.load(QUIVER_LAUNCHER_SAVE_KEY);
     }
 
@@ -5234,9 +5234,9 @@ static PlaceInfo unmarshallPlaceInfo(reader &th)
     // at the time NUM_BRANCHES was one above BRANCH_DEPTHS, so we check that
     if (th.getMinorVersion() < TAG_MINOR_GLOBAL_BR_INFO && br == BRANCH_DEPTHS+1)
         br = GLOBAL_BRANCH_INFO;
-    place_info.branch      = static_cast<branch_type>(br);
+    place_info.branch      = static_cast<EBranchType>(br);
 #else
-    place_info.branch      = static_cast<branch_type>(unmarshallInt(th));
+    place_info.branch      = static_cast<EBranchType>(unmarshallInt(th));
 #endif
 
     place_info.num_visits  = unmarshallInt(th);
@@ -5299,7 +5299,7 @@ static LevelXPInfo unmarshallLevelXPInfo(reader &th)
 }
 
 #if TAG_MAJOR_VERSION == 34
-static branch_type old_entries[] =
+static EBranchType old_entries[] =
 {
     /* D */      NUM_BRANCHES,
     /* Temple */ BRANCH_DUNGEON,
@@ -5357,7 +5357,7 @@ static void _tag_read_you_dungeon(reader &th)
         {
             int depth = unmarshallInt(th);
             if (j != BRANCH_VESTIBULE)
-                brentry[j] = level_id(old_entries[j], depth);
+                brentry[j] = LevelId(old_entries[j], depth);
         }
         else
 #endif
@@ -5370,7 +5370,7 @@ static void _tag_read_you_dungeon(reader &th)
         // Have to check this in case of old saves with 6-floor Depths.
         if (th.getMinorVersion() < TAG_MINOR_ZOT_ENTRY_FIXUP
             && j == BRANCH_ZOT
-            && brentry[j] == level_id(BRANCH_DEPTHS, 5))
+            && brentry[j] == LevelId(BRANCH_DEPTHS, 5))
         {
             brentry[j].depth = branches[j].mindepth;
         }
@@ -5384,7 +5384,7 @@ static void _tag_read_you_dungeon(reader &th)
     for (int j = count; j < NUM_BRANCHES; ++j)
     {
         brdepth[j] = branches[j].numlevels;
-        brentry[j] = level_id(branches[j].parent_branch, branches[j].mindepth);
+        brentry[j] = LevelId(branches[j].parent_branch, branches[j].mindepth);
         branch_bribe[j] = 0;
         branch_uniq_map_tags[j].clear();
     }
@@ -5399,7 +5399,7 @@ static void _tag_read_you_dungeon(reader &th)
     ASSERT(you.depth <= brdepth[you.where_are_you]);
 
     // Root of the dungeon; usually BRANCH_DUNGEON.
-    root_branch = static_cast<branch_type>(unmarshallInt(th));
+    root_branch = static_cast<EBranchType>(unmarshallInt(th));
 #if TAG_MAJOR_VERSION == 34
     if (th.getMinorVersion() < TAG_MINOR_BRANCH_ENTRY)
     {
@@ -5410,14 +5410,14 @@ static void _tag_read_you_dungeon(reader &th)
 #endif
 
     unmarshallMap(th, stair_level,
-                  unmarshall_int_as<branch_type>,
+                  unmarshall_int_as<EBranchType>,
                   _unmarshall_level_id_set);
     unmarshallMap(th, shops_present,
                   _unmarshall_level_pos, unmarshall_int_as<shop_type>);
     unmarshallMap(th, altars_present,
                   _unmarshall_level_pos, unmarshall_int_as<EGodType>);
     unmarshallMap(th, portals_present,
-                  _unmarshall_level_pos, unmarshall_int_as<branch_type>);
+                  _unmarshall_level_pos, unmarshall_int_as<EBranchType>);
     unmarshallMap(th, portal_notes,
                   _unmarshall_level_pos, unmarshallString);
     unmarshallMap(th, level_annotations,
@@ -5458,7 +5458,7 @@ static void _tag_read_you_dungeon(reader &th)
             // order (used by get_all_place_info) has not changed since the
             // save except at the end.
 
-            const branch_type branch_to_fix = places[i].branch;
+            const EBranchType branch_to_fix = places[i].branch;
             mprf(MSGCH_ERROR,
                 "Save file has uninitialized PlaceInfo for branch %s",
                 branches[places[i].branch].shortname);
@@ -5826,9 +5826,9 @@ void unmarshallItem(reader &th, ItemDef &item)
         if (packed == 0)
             item.orig_place.clear();
         else if (packed == 0xFFFF)
-            item.orig_place = level_id(BRANCH_DUNGEON, 0);
+            item.orig_place = LevelId(BRANCH_DUNGEON, 0);
         else
-            item.orig_place = level_id::from_packed_place(packed);
+            item.orig_place = LevelId::from_packed_place(packed);
     }
     else
 #endif
@@ -6514,14 +6514,14 @@ void unmarshallMapCell(reader &th, map_cell& cell)
     if (flags & MAP_SERIALIZE_CLOUD)
     {
         cloud_info ci;
-        ci.type = (cloud_type)unmarshallUnsigned(th);
+        ci.type = (ECloudType)unmarshallUnsigned(th);
         unmarshallUnsigned(th, ci.colour);
         unmarshallUnsigned(th, ci.variety);
         ci.tile = unmarshallShort(th);
 #if TAG_MAJOR_VERSION == 34
         if (th.getMinorVersion() >= TAG_MINOR_CLOUD_OWNER)
 #endif
-        ci.killer = static_cast<killer_type>(unmarshallUByte(th));
+        ci.killer = static_cast<EKillerType>(unmarshallUByte(th));
         cell.set_cloud(ci);
     }
 
@@ -6534,7 +6534,7 @@ void unmarshallMapCell(reader &th, map_cell& cell)
 
     if (flags & MAP_SERIALIZE_MONSTER)
     {
-        monster_info mi;
+        MonsterInfo mi;
         _unmarshallMonsterInfo(th, mi);
         cell.set_monster(mi);
     }
@@ -6562,7 +6562,7 @@ static void _tag_construct_level_items(writer &th)
         marshallItem(th, env.item[i]);
 }
 
-static void marshall_mon_enchant(writer &th, const mon_enchant &me)
+static void marshall_mon_enchant(writer &th, const MonEnchant &me)
 {
     marshallShort(th, me.ench);
     marshallShort(th, me.degree);
@@ -6573,18 +6573,18 @@ static void marshall_mon_enchant(writer &th, const mon_enchant &me)
     marshallByte(th, me.ench_is_aura);
 }
 
-static mon_enchant unmarshall_mon_enchant(reader &th)
+static MonEnchant unmarshall_mon_enchant(reader &th)
 {
-    mon_enchant me;
-    me.ench        = static_cast<enchant_type>(unmarshallShort(th));
+    MonEnchant me;
+    me.ench        = static_cast<EEnchantType>(unmarshallShort(th));
     me.degree      = unmarshallShort(th);
-    me.who         = static_cast<kill_category>(unmarshallShort(th));
+    me.who         = static_cast<EKillCategory>(unmarshallShort(th));
     me.source      = unmarshallInt(th);
     me.duration    = unmarshallShort(th);
     me.maxduration = unmarshallShort(th);
 #if TAG_MAJOR_VERSION == 34
     if (th.getMinorVersion() >= TAG_MINOR_MON_AURA_REFACTORING)
-        me.ench_is_aura = static_cast<ench_aura_type>(unmarshallByte(th));
+        me.ench_is_aura = static_cast<EnchAuraType>(unmarshallByte(th));
 
     if (th.getMinorVersion() < TAG_MINOR_NO_FAKE_ABJ
         && me.ench == ENCH_FAKE_ABJURATION || me.ench == ENCH_SHORT_LIVED)
@@ -6642,7 +6642,7 @@ void marshallMonster(writer &th, const Monster& m)
     marshallByte(th, help);
 
     marshallShort(th, m.travel_path.size());
-    for (coord_def pos : m.travel_path)
+    for (Vector2Int pos : m.travel_path)
         marshallCoord(th, pos);
 
     marshallUnsigned(th, m.flags.flags);
@@ -6688,24 +6688,24 @@ void marshallMonster(writer &th, const Monster& m)
     m.props.write(th);
 }
 
-static void _marshall_mi_attack(writer &th, const mon_attack_def &attk)
+static void _marshall_mi_attack(writer &th, const MonAttackDef &attk)
 {
     marshallInt(th, attk.type);
     marshallInt(th, attk.flavour);
     marshallInt(th, attk.damage);
 }
 
-static mon_attack_def _unmarshall_mi_attack(reader &th)
+static MonAttackDef _unmarshall_mi_attack(reader &th)
 {
-    mon_attack_def attk;
-    attk.type = static_cast<attack_type>(unmarshallInt(th));
-    attk.flavour = static_cast<attack_flavour>(unmarshallInt(th));
+    MonAttackDef attk;
+    attk.type = static_cast<EAttackType>(unmarshallInt(th));
+    attk.flavour = static_cast<EAttackFlavour>(unmarshallInt(th));
     attk.damage = unmarshallInt(th);
 
     return attk;
 }
 
-void _marshallMonsterInfo(writer &th, const monster_info& mi)
+void _marshallMonsterInfo(writer &th, const MonsterInfo& mi)
 {
     _marshallFixedBitVector<NUM_MB_FLAGS>(th, mi.mb);
     marshallString(th, mi.mname);
@@ -6762,7 +6762,7 @@ void _marshallMonsterInfo(writer &th, const monster_info& mi)
     mi.props.write(th);
 }
 
-void _unmarshallMonsterInfo(reader &th, monster_info& mi)
+void _unmarshallMonsterInfo(reader &th, MonsterInfo& mi)
 {
     _unmarshallFixedBitVector<NUM_MB_FLAGS>(th, mi.mb);
     mi.mname = unmarshallString(th);
@@ -6910,7 +6910,7 @@ void _unmarshallMonsterInfo(reader &th, monster_info& mi)
             mi.type = MONS_SPECTRAL_WEAPON;
             break;
         default:
-            die("Unexpected monster_info with type %d and speed %d",
+            die("Unexpected MonsterInfo with type %d and speed %d",
                 mi.type, mi.base_speed());
         }
     }
@@ -7228,7 +7228,7 @@ static void _tag_read_level(reader &th)
 
     env.map_seen.reset();
 #if TAG_MAJOR_VERSION == 34
-    vector<coord_def> transporters;
+    vector<Vector2Int> transporters;
 #endif
     for (int i = 0; i < gx; i++)
         for (int j = 0; j < gy; j++)
@@ -7240,14 +7240,14 @@ static void _tag_read_level(reader &th)
 #if TAG_MAJOR_VERSION == 34
             // Save these for potential destination clean up.
             if (env.grid[i][j] == DNGN_TRANSPORTER)
-                transporters.push_back(coord_def(i, j));
+                transporters.push_back(Vector2Int(i, j));
 #endif
             unmarshallMapCell(th, env.map_knowledge[i][j]);
             // Fixup positions
             if (env.map_knowledge[i][j].monsterinfo())
-                env.map_knowledge[i][j].monsterinfo()->pos = coord_def(i, j);
+                env.map_knowledge[i][j].monsterinfo()->pos = Vector2Int(i, j);
             if (env.map_knowledge[i][j].cloudinfo())
-                env.map_knowledge[i][j].cloudinfo()->pos = coord_def(i, j);
+                env.map_knowledge[i][j].cloudinfo()->pos = Vector2Int(i, j);
 
             env.map_knowledge[i][j].flags &= ~MAP_VISIBLE_FLAG;
             if (env.map_knowledge[i][j].seen())
@@ -7298,7 +7298,7 @@ static void _tag_read_level(reader &th)
     cloud_struct cloud;
     for (int i = 0; i < num_clouds; i++)
     {
-        cloud.type  = static_cast<cloud_type>(unmarshallByte(th));
+        cloud.type  = static_cast<ECloudType>(unmarshallByte(th));
 #if TAG_MAJOR_VERSION == 34
         // old system marshalled empty clouds this way
         if (cloud.type == CLOUD_NONE)
@@ -7311,8 +7311,8 @@ static void _tag_read_level(reader &th)
         ASSERT_IN_BOUNDS(cloud.pos);
         cloud.decay = unmarshallShort(th);
         cloud.spread_rate = unmarshallUByte(th);
-        cloud.whose = static_cast<kill_category>(unmarshallUByte(th));
-        cloud.killer = static_cast<killer_type>(unmarshallUByte(th));
+        cloud.whose = static_cast<EKillCategory>(unmarshallUByte(th));
+        cloud.killer = static_cast<EKillerType>(unmarshallUByte(th));
         cloud.source = unmarshallInt(th);
 #if TAG_MAJOR_VERSION == 34
         if (th.getMinorVersion() < TAG_MINOR_DECUSTOM_CLOUDS)
@@ -7368,7 +7368,7 @@ static void _tag_read_level(reader &th)
             if (env.grid(tr) != DNGN_TRANSPORTER)
                 continue;
 
-            const coord_def dest = get_transporter_dest(tr);
+            const Vector2Int dest = get_transporter_dest(tr);
             if (dest != INVALID_COORD)
                 env.grid(dest) = DNGN_TRANSPORTER_LANDING;
         }
@@ -7421,9 +7421,9 @@ static void _tag_read_level(reader &th)
             for (size_t i = 0; i < size; i++)
             {
                 if (type_vec[i].get_int() == -1)
-                   place_vec[i] = level_id::from_packed_place(base_vec[i].get_int());
+                   place_vec[i] = LevelId::from_packed_place(base_vec[i].get_int());
                 else
-                   place_vec[i] = level_id();
+                   place_vec[i] = LevelId();
             }
         }
     }
@@ -7556,7 +7556,7 @@ static void _tag_read_level_items(reader &th)
     for (int i = 0; i < GXM; i++)
         for (int j = 0; j < GYM; j++)
         {
-            coord_def pos(i, j);
+            Vector2Int pos(i, j);
             if (feat_is_trap(env.grid(pos)) && !map_find(env.trap, pos))
                 env.grid(pos) = DNGN_FLOOR;
         }
@@ -7627,7 +7627,7 @@ void unmarshallMonster(reader &th, Monster& m)
         }
         else
 #endif
-    m.xp_tracking     = static_cast<xp_tracking_type>(unmarshallUByte(th));
+    m.xp_tracking     = static_cast<EXpTrackingType>(unmarshallUByte(th));
 #if TAG_MAJOR_VERSION == 34
     }
     // Don't track monsters generated before TAG_MINOR_LEVEL_XP_INFO.
@@ -7655,7 +7655,7 @@ void unmarshallMonster(reader &th, Monster& m)
     m.behaviour       = static_cast<beh_type>(unmarshallUByte(th));
     int x             = unmarshallByte(th);
     int y             = unmarshallByte(th);
-    m.set_position(coord_def(x,y));
+    m.set_position(Vector2Int(x,y));
     m.target.x        = unmarshallByte(th);
     m.target.y        = unmarshallByte(th);
 
@@ -7663,7 +7663,7 @@ void unmarshallMonster(reader &th, Monster& m)
     m.patrol_point    = unmarshallCoord(th);
 
     int help = unmarshallByte(th);
-    m.travel_target = static_cast<montravel_target_type>(help);
+    m.travel_target = static_cast<EMonTravelTargetType>(help);
 
     const int len = unmarshallShort(th);
     for (int i = 0; i < len; ++i)
@@ -7680,7 +7680,7 @@ void unmarshallMonster(reader &th, Monster& m)
     const int nenchs = unmarshallShort(th);
     for (int i = 0; i < nenchs; ++i)
     {
-        mon_enchant me = unmarshall_mon_enchant(th);
+        MonEnchant me = unmarshall_mon_enchant(th);
         m.enchantments[me.ench] = me;
         m.ench_cache.set(me.ench, true);
     }
@@ -7726,9 +7726,9 @@ void unmarshallMonster(reader &th, Monster& m)
 #endif
                          );
 #if TAG_MAJOR_VERSION == 34
-    monster_spells oldspells = m.spells;
+    MonsterSpells oldspells = m.spells;
     m.spells.clear();
-    for (mon_spell_slot &slot : oldspells)
+    for (MonSpellSlot &slot : oldspells)
     {
         if (th.getMinorVersion() < TAG_MINOR_MORE_GHOST_MAGIC)
             slot.spell = _fixup_positional_monster_spell(slot.spell);
@@ -7810,7 +7810,7 @@ void unmarshallMonster(reader &th, Monster& m)
     }
 
     m.god      = static_cast<EGodType>(unmarshallByte(th));
-    m.attitude = static_cast<mon_attitude_type>(unmarshallByte(th));
+    m.attitude = static_cast<EMonAttitudeType>(unmarshallByte(th));
 #if TAG_MAJOR_VERSION == 34
     if (th.getMinorVersion() < TAG_MINOR_CUT_STRICT_NEUTRAL
         && m.attitude == ATT_OLD_STRICT_NEUTRAL)
@@ -7837,7 +7837,7 @@ void unmarshallMonster(reader &th, Monster& m)
     if (th.getMinorVersion() < TAG_MINOR_UNSEEN_MONSTER)
     {
         m.revealed_this_turn = false;
-        m.revealed_at_pos = coord_def(0, 0);
+        m.revealed_at_pos = Vector2Int(0, 0);
     }
     else
     {
@@ -7847,7 +7847,7 @@ void unmarshallMonster(reader &th, Monster& m)
 #if TAG_MAJOR_VERSION == 34
     }
     if (th.getMinorVersion() < TAG_MINOR_TRACK_ORIGIN_LEVEL)
-        m.origin_level = level_id::current();
+        m.origin_level = LevelId::current();
     else
     {
 #endif
@@ -7862,7 +7862,7 @@ void unmarshallMonster(reader &th, Monster& m)
 
     // MONS_SPECTRAL_WEAPON was inserted into the wrong place
     // (0.13-a0-1964-g2fab1c1, merged into trunk in 0.13-a0-1981-g9e80fb2),
-    // and then had a ghost_demon structure added (0.13-a0-2055-g6cfaa00).
+    // and then had a GhostDemon structure added (0.13-a0-2055-g6cfaa00).
     // Neither event had an associated tag, but both were between the
     // same two adjacent tags.
     if (th.getMinorVersion() < TAG_MINOR_CANARIES
@@ -7898,9 +7898,9 @@ void unmarshallMonster(reader &th, Monster& m)
     }
 
     // Spectral weapons became speed 30 in the commit immediately preceding
-    // the one that added the ghost_demon. Since the commits were in the
+    // the one that added the GhostDemon. Since the commits were in the
     // same batch, no one should have saves where the speed is 30 and the
-    // spectral weapon didn't have a ghost_demon, or where the speed is
+    // spectral weapon didn't have a GhostDemon, or where the speed is
     // 25 and it did.
     if (th.getMinorVersion() < TAG_MINOR_CANARIES
         && m.type == MONS_SPECTRAL_WEAPON
@@ -8100,7 +8100,7 @@ void unmarshallMonster(reader &th, Monster& m)
     // with the original attitude stored in a prop.
     if (m.props.exists("old_attitude"))
     {
-        m.attitude = static_cast<mon_attitude_type>(
+        m.attitude = static_cast<EMonAttitudeType>(
                                         m.props["old_attitude"].get_short());
         m.props.erase("old_attitude");
     }
@@ -8128,7 +8128,7 @@ void unmarshallMonster(reader &th, Monster& m)
         m.props.clear();
     }
 
-    // If an upgrade synthesizes ghost_demon, please mark it in "parts" above.
+    // If an upgrade synthesizes GhostDemon, please mark it in "parts" above.
     ASSERT(parts & MP_GHOST_DEMON || !mons_is_ghost_demon(m.type));
 }
 
@@ -8196,7 +8196,7 @@ static void _tag_read_level_monsters(reader &th)
         {
             dprf("Killed elsewhere companion %s(%d) on %s",
                     m.name(DESC_PLAIN, true).c_str(), m.mid,
-                    level_id::current().describe(false, true).c_str());
+                    LevelId::current().describe(false, true).c_str());
             monster_die(m, KILL_RESET, -1, true);
             // avoid "mid cache bogosity" if there's an unhandled clone bug
             if (dup_m && dup_m->alive())
@@ -8396,7 +8396,7 @@ static void _regenerate_tile_flavour()
         }
     }
 
-    for (rectangle_iterator ri(coord_def(0, 0), coord_def(GXM-1, GYM-1));
+    for (rectangle_iterator ri(Vector2Int(0, 0), Vector2Int(GXM-1, GYM-1));
          ri; ++ri)
     {
         tile_flavour &flv = tile_env.flv(*ri);
@@ -8437,7 +8437,7 @@ static void _regenerate_tile_flavour()
 static void _draw_tiles()
 {
 #ifdef USE_TILE
-    for (rectangle_iterator ri(coord_def(0, 0), coord_def(GXM-1, GYM-1));
+    for (rectangle_iterator ri(Vector2Int(0, 0), Vector2Int(GXM-1, GYM-1));
          ri; ++ri)
     {
         tile_draw_map_cell(*ri);
@@ -8446,7 +8446,7 @@ static void _draw_tiles()
 }
 // ------------------------------- ghost tags ---------------------------- //
 
-static void _marshallSpells(writer &th, const monster_spells &spells)
+static void _marshallSpells(writer &th, const MonsterSpells &spells)
 {
     const uint8_t spellsize = spells.size();
     marshallByte(th, spellsize);
@@ -8461,7 +8461,7 @@ static void _marshallSpells(writer &th, const monster_spells &spells)
 #if TAG_MAJOR_VERSION == 34
 static const uint8_t NUM_MONSTER_SPELL_SLOTS = 6;
 
-static void _fixup_spells(monster_spells &spells, int hd)
+static void _fixup_spells(MonsterSpells &spells, int hd)
 {
     for (auto& slot : spells)
         slot.flags |= MON_SPELL_WIZARD;
@@ -8474,7 +8474,7 @@ static void _fixup_spells(monster_spells &spells, int hd)
 }
 #endif
 
-void unmarshallSpells(reader &th, monster_spells &spells
+void unmarshallSpells(reader &th, MonsterSpells &spells
 #if TAG_MAJOR_VERSION == 34
                              , unsigned hd
 #endif
@@ -8535,7 +8535,7 @@ void unmarshallSpells(reader &th, monster_spells &spells
     for (const auto &slot : spells)
         total_given_freq += slot.freq;
 
-    erase_if(spells, [](const mon_spell_slot &t) {
+    erase_if(spells, [](const MonSpellSlot &t) {
         return t.spell == SPELL_NO_SPELL;
     });
 
@@ -8552,7 +8552,7 @@ void unmarshallSpells(reader &th, monster_spells &spells
     normalize_spell_freq(spells, total_given_freq);
 }
 
-static void _marshallGhost(writer &th, const ghost_demon &ghost)
+static void _marshallGhost(writer &th, const GhostDemon &ghost)
 {
     // save compat changes with minor tags here must be added to bones_minor_tags
     marshallString(th, ghost.name);
@@ -8583,10 +8583,10 @@ static void _marshallGhost(writer &th, const ghost_demon &ghost)
     _marshallSpells(th, ghost.spells);
 }
 
-static ghost_demon _unmarshallGhost(reader &th)
+static GhostDemon _unmarshallGhost(reader &th)
 {
     // save compat changes with minor tags here must be added to bones_minor_tags
-    ghost_demon ghost;
+    GhostDemon ghost;
 
     ghost.name             = unmarshallString(th);
     ghost.species          = static_cast<species_type>(unmarshallShort(th));
@@ -8635,9 +8635,9 @@ static ghost_demon _unmarshallGhost(reader &th)
 #endif
 
     ghost.see_invis        = unmarshallByte(th);
-    ghost.brand            = static_cast<brand_type>(unmarshallShort(th));
-    ghost.att_type = static_cast<attack_type>(unmarshallShort(th));
-    ghost.att_flav = static_cast<attack_flavour>(unmarshallShort(th));
+    ghost.brand            = static_cast<EBrandType>(unmarshallShort(th));
+    ghost.att_type = static_cast<EAttackType>(unmarshallShort(th));
+    ghost.att_flav = static_cast<EAttackFlavour>(unmarshallShort(th));
     ghost.resists          = unmarshallInt(th);
 #if TAG_MAJOR_VERSION == 34
     if (ghost.resists & MR_OLD_RES_ACID)
@@ -8676,9 +8676,9 @@ static ghost_demon _unmarshallGhost(reader &th)
                     );
 
 #if TAG_MAJOR_VERSION == 34
-    monster_spells oldspells = ghost.spells;
+    MonsterSpells oldspells = ghost.spells;
     ghost.spells.clear();
-    for (mon_spell_slot &slot : oldspells)
+    for (MonSpellSlot &slot : oldspells)
     {
         if (th.getMinorVersion() < TAG_MINOR_GHOST_MAGIC)
             slot.spell = _fixup_positional_monster_spell(slot.spell);
@@ -8697,18 +8697,18 @@ static ghost_demon _unmarshallGhost(reader &th)
     return ghost;
 }
 
-static void _tag_construct_ghost(writer &th, vector<ghost_demon> &ghosts)
+static void _tag_construct_ghost(writer &th, vector<GhostDemon> &ghosts)
 {
     // How many ghosts?
     marshallShort(th, ghosts.size());
 
-    for (const ghost_demon &ghost : ghosts)
+    for (const GhostDemon &ghost : ghosts)
         _marshallGhost(th, ghost);
 }
 
-static vector<ghost_demon> _tag_read_ghost(reader &th)
+static vector<GhostDemon> _tag_read_ghost(reader &th)
 {
-    vector<ghost_demon> result;
+    vector<GhostDemon> result;
     int nghosts = unmarshallShort(th);
 
     if (nghosts < 1 || nghosts > MAX_GHOSTS)
@@ -8723,14 +8723,14 @@ static vector<ghost_demon> _tag_read_ghost(reader &th)
     return result;
 }
 
-vector<ghost_demon> tag_read_ghosts(reader &th)
+vector<GhostDemon> tag_read_ghosts(reader &th)
 {
     global_ghosts.clear();
     tag_read(th, TAG_GHOST);
     return global_ghosts; // should use copy semantics?
 }
 
-void tag_write_ghosts(writer &th, const vector<ghost_demon> &ghosts)
+void tag_write_ghosts(writer &th, const vector<GhostDemon> &ghosts)
 {
     global_ghosts = ghosts;
     tag_write(TAG_GHOST, th);

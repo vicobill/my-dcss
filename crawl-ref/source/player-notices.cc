@@ -64,7 +64,7 @@ static bool _check_monster_alert(const Monster& mon)
          || Options.monster_alert_uniques && mons_is_unique(mon.type)
          || Options.monster_alert_min_threat < MTHRT_UNDEF
             && mons_threat_level(mon) >= Options.monster_alert_min_threat
-         || Options.monster_alert_unusual && monster_info(&mon).has_unusual_items())
+         || Options.monster_alert_unusual && MonsterInfo(&mon).has_unusual_items())
         && !mon.is_firewood() && !mons_att_wont_attack(mon.attitude))
     {
         // If the player encountered this by moving, make sure to actually
@@ -187,7 +187,7 @@ static void _genus_factoring(map<const string, details> &types,
     types[name] = {mon, name, num, true};
 }
 
-static bool _is_mon_equipment_worth_listing(const monster_info &mi, bool any_weapon)
+static bool _is_mon_equipment_worth_listing(const MonsterInfo &mi, bool any_weapon)
 {
     for (uint32_t i = 0; i <= MSLOT_LAST_VISIBLE_SLOT; ++i)
     {
@@ -205,7 +205,7 @@ static bool _is_mon_equipment_worth_listing(const monster_info &mi, bool any_wea
     return false;
 }
 
-/// Return whether or not monster_info::_core_name() describes the inventory
+/// Return whether or not MonsterInfo::_core_name() describes the inventory
 /// for the monster "mon".
 static bool _does_core_name_include_inventory(const Monster *mon)
 {
@@ -221,7 +221,7 @@ static void _monster_headsup(const vector<Monster*> &monsters,
     int listed = 0;
     for (const Monster* mon : monsters)
     {
-        monster_info mi(mon);
+        MonsterInfo mi(mon);
         if (!_is_mon_equipment_worth_listing(mi, monsters.size() == 1))
             continue;
 
@@ -328,10 +328,10 @@ static string _describe_monsters_from_species(const vector<details> &species)
                 if (!title.empty())
                     return title;
 
-                // Use monster_info to get the monster's full name, so we get
+                // Use MonsterInfo to get the monster's full name, so we get
                 // proper articles for all named monsters as well as proper
                 // types for all zombified uniques.
-                monster_info mi(det.mon);
+                MonsterInfo mi(det.mon);
                 return mi.full_name(DESC_A);
             }
             else if (det.count > 1 && det.genus)

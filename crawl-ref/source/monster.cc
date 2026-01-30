@@ -102,13 +102,13 @@ Monster::Monster()
 
     clear_constricted();
     revealed_this_turn = false;
-    revealed_at_pos = coord_def(0, 0);
-    origin_level = level_id();
+    revealed_at_pos = Vector2Int(0, 0);
+    origin_level = LevelId();
 
     clear_deferred_move();
 }
 
-// Empty destructor to keep unique_ptr happy with incomplete ghost_demon type.
+// Empty destructor to keep unique_ptr happy with incomplete GhostDemon type.
 Monster::~Monster()
 {
 }
@@ -155,8 +155,8 @@ void Monster::reset()
     foe_memory      = 0;
     god             = GOD_NO_GOD;
     revealed_this_turn = false;
-    revealed_at_pos = coord_def(0, 0);
-    origin_level    = level_id();
+    revealed_at_pos = Vector2Int(0, 0);
+    origin_level    = LevelId();
 
     mons_remove_from_grid(*this);
     target.reset();
@@ -219,7 +219,7 @@ void Monster::init_with(const Monster& mon)
     origin_level      = mon.origin_level;
 
     if (mon.ghost)
-        ghost.reset(new ghost_demon(*mon.ghost));
+        ghost.reset(new GhostDemon(*mon.ghost));
     else
         ghost.reset(nullptr);
 }
@@ -242,7 +242,7 @@ void Monster::ensure_has_client_id()
         client_id = ++last_client_id;
 }
 
-mon_attitude_type Monster::temp_attitude() const
+EMonAttitudeType Monster::temp_attitude() const
 {
     // This takes priority over everything.
     if (attitude == ATT_MARIONETTE)
@@ -287,7 +287,7 @@ bool Monster::swimming(bool energy_cost) const
         return false;
 
     const EDungeonFeatureType grid = env.grid(pos());
-    const habitat_type habitat = mons_habitat(*this);
+    const EHabitatType habitat = mons_habitat(*this);
 
     if ((energy_cost || (habitat & HT_DEEP_WATER)) && feat_is_water(grid))
         return true;
@@ -301,7 +301,7 @@ bool Monster::swimming(bool energy_cost) const
     return false;
 }
 
-bool Monster::extra_balanced_at(const coord_def p) const
+bool Monster::extra_balanced_at(const Vector2Int p) const
 {
     const EDungeonFeatureType grid = env.grid(p);
     return grid == DNGN_SHALLOW_WATER
@@ -324,7 +324,7 @@ bool Monster::extra_balanced() const
  * @param p Coordinates of position to check.
  * @return Whether the monster would be floundering at p.
  */
-bool Monster::floundering_at(const coord_def p) const
+bool Monster::floundering_at(const Vector2Int p) const
 {
     const EDungeonFeatureType grid = env.grid(p);
     return (liquefied(p)
@@ -351,7 +351,7 @@ bool Monster::is_habitable_feat(EDungeonFeatureType feat) const
     return monster_habitable_feat(this, feat);
 }
 
-bool Monster::is_habitable(const coord_def &_pos) const
+bool Monster::is_habitable(const Vector2Int &_pos) const
 {
     return monster_habitable_grid(this, _pos);
 }
@@ -361,18 +361,18 @@ bool Monster::can_drown() const
     return !is_unbreathing();
 }
 
-size_type Monster::body_size(size_part_type /* psize */, bool /* base */) const
+size_type Monster::body_size(EPartSizeType /* psize */, bool /* base */) const
 {
-    monster_info mi(this, MILEV_NAME);
+    MonsterInfo mi(this, MILEV_NAME);
     return mi.body_size();
 }
 
 /**
- * Returns brand information from an associated ghost_demon, if any.
+ * Returns brand information from an associated GhostDemon, if any.
  * Used for player ghosts, illusions, and pan lords. Safe to call if `ghost`
  * is not set; will just return SPWPN_NORMAL for this case.
  */
-brand_type Monster::ghost_brand() const
+EBrandType Monster::ghost_brand() const
 {
     if (!ghost || !(type == MONS_PANDEMONIUM_LORD || mons_is_pghost(type)))
         return SPWPN_NORMAL;
@@ -380,7 +380,7 @@ brand_type Monster::ghost_brand() const
 }
 
 /**
- * Is there a ghost_demon associated with this monster that has a brand set?
+ * Is there a GhostDemon associated with this monster that has a brand set?
  * Used for player ghosts, illusions, and pan lords. Safe to call if `ghost`
  * is not set.
  */
@@ -390,7 +390,7 @@ bool Monster::has_ghost_brand() const
 }
 
 /**
- * Is there a ghost_demon associated with this monster that has an umbra radius
+ * Is there a GhostDemon associated with this monster that has an umbra radius
  * set? Used for player ghosts, illusions, and pan lords. Safe to call if
  * `ghost` is not set; will just return -1 for this case.
  */
@@ -401,18 +401,18 @@ int Monster::ghost_umbra_radius() const
     return ghost->umbra_rad;
 }
 
-brand_type Monster::damage_brand(int which_attack) const
+EBrandType Monster::damage_brand(int which_attack) const
 {
     const ItemDef *mweap = weapon(which_attack);
 
     if (!mweap)
         return ghost_brand();
 
-    return !is_range_weapon(*mweap) ? static_cast<brand_type>(get_weapon_brand(*mweap))
+    return !is_range_weapon(*mweap) ? static_cast<EBrandType>(get_weapon_brand(*mweap))
                                     : SPWPN_NORMAL;
 }
 
-vorpal_damage_type Monster::damage_type(int which_attack) const
+EVorpalDamageType Monster::damage_type(int which_attack) const
 {
     const ItemDef *mweap = weapon(which_attack);
 
@@ -420,7 +420,7 @@ vorpal_damage_type Monster::damage_type(int which_attack) const
     {
         if (mons_species() == MONS_EXECUTIONER)
             return DVORP_CHOPPING; // lore: whirling scythe blades
-        const mon_attack_def atk = mons_attack_spec(*this, which_attack);
+        const MonAttackDef atk = mons_attack_spec(*this, which_attack);
         return (atk.type == AT_CLAW)          ? DVORP_CLAWING :
                (atk.type == AT_TENTACLE_SLAP) ? DVORP_TENTACLE
                                               : DVORP_CRUSHING;
@@ -436,17 +436,17 @@ vorpal_damage_type Monster::damage_type(int which_attack) const
  * @return            The time taken by an attack with the monster's weapon
  *                    and the given projectile, in aut.
  */
-random_var Monster::attack_delay(const ItemDef *projectile) const
+RandomVar Monster::attack_delay(const ItemDef *projectile) const
 {
     const ItemDef* weap = weapon();
     if (!weap || (projectile && is_throwable(this, *projectile)))
-        return random_var(10);
+        return RandomVar(10);
 
-    random_var delay(weapon_adjust_delay(*weap, 10));
+    RandomVar delay(weapon_adjust_delay(*weap, 10));
     return delay;
 }
 
-random_var Monster::melee_attack_delay() const
+RandomVar Monster::melee_attack_delay() const
 {
     // Clumsy bashing doesn't really exist for monsters....
     return attack_delay();
@@ -456,7 +456,7 @@ int Monster::has_claws(bool /*allow_tran*/) const
 {
     for (int i = 0; i < MAX_NUM_ATTACKS; i++)
     {
-        const mon_attack_def atk = mons_attack_spec(*this, i);
+        const MonAttackDef atk = mons_attack_spec(*this, i);
         if (atk.type == AT_CLAW)
         {
             // Some better criteria would be better.
@@ -493,7 +493,7 @@ static int _mons_offhand_weapon_index(const Monster* m)
 
 ItemDef *Monster::weapon(int which_attack) const
 {
-    const mon_attack_def attk = mons_attack_spec(*this, which_attack);
+    const MonAttackDef attk = mons_attack_spec(*this, which_attack);
     if (attk.type != AT_HIT && attk.type != AT_WEAP_ONLY)
         return nullptr;
 
@@ -643,14 +643,14 @@ bool Monster::is_silenced() const
                 && !res_water_drowning();
 }
 
-bool Monster::search_slots(function<bool (const mon_spell_slot &)> func) const
+bool Monster::search_slots(function<bool (const MonSpellSlot &)> func) const
 {
     return any_of(begin(spells), end(spells), func);
 }
 
 bool Monster::search_spells(function<bool (ESpellType)> func) const
 {
-    return search_slots([&] (const mon_spell_slot &s)
+    return search_slots([&] (const MonSpellSlot &s)
                         { return func(s.spell); });
 }
 
@@ -953,7 +953,7 @@ bool Monster::do_unequip_effects(ItemDef &item, bool msg, bool force)
     return true;
 }
 
-bool Monster::unequip(mon_inv_type slot, bool msg, bool force)
+bool Monster::unequip(EMonInvType slot, bool msg, bool force)
 {
     ItemDef* item = mslot_item(slot);
     if (!item)
@@ -994,7 +994,7 @@ void Monster::pickup_message(const ItemDef &item)
                                     : item.name(DESC_A).c_str());
 }
 
-bool Monster::pickup(ItemDef &item, mon_inv_type slot, bool msg)
+bool Monster::pickup(ItemDef &item, EMonInvType slot, bool msg)
 {
     ASSERT(item.defined());
 
@@ -1123,7 +1123,7 @@ bool Monster::pickup(ItemDef &item, mon_inv_type slot, bool msg)
     return true;
 }
 
-bool Monster::drop_item(mon_inv_type eslot, bool msg)
+bool Monster::drop_item(EMonInvType eslot, bool msg)
 {
     int item_index = inv[eslot];
     if (item_index == NON_ITEM)
@@ -1193,7 +1193,7 @@ bool Monster::pickup_launcher(ItemDef &launch, bool msg, bool force)
     const int mdam_rating = mons_weapon_damage_rating(launch);
     for (int i = MSLOT_WEAPON; i <= MSLOT_ALT_WEAPON; ++i)
     {
-        auto slot = static_cast<mon_inv_type>(i);
+        auto slot = static_cast<EMonInvType>(i);
         const ItemDef *old_weapon = mslot_item(slot);
         if (!old_weapon)
             return pickup(launch, slot, msg);
@@ -1357,7 +1357,7 @@ bool Monster::pickup_melee_weapon(ItemDef &item, bool msg)
 
     const int new_wpn_dam = mons_weapon_damage_rating(item)
                             + _ego_damage_bonus(item);
-    mon_inv_type eslot = NUM_MONSTER_SLOTS;
+    EMonInvType eslot = NUM_MONSTER_SLOTS;
     ItemDef *weap;
 
     // Monsters have two weapon slots, one of which can be a ranged, and
@@ -1367,7 +1367,7 @@ bool Monster::pickup_melee_weapon(ItemDef &item, bool msg)
 
     for (int i = MSLOT_WEAPON; i <= MSLOT_ALT_WEAPON; ++i)
     {
-        auto slot = static_cast<mon_inv_type>(i);
+        auto slot = static_cast<EMonInvType>(i);
         weap = mslot_item(slot);
 
         if (!weap)
@@ -1702,7 +1702,7 @@ bool Monster::pickup_armour(ItemDef &item, bool msg, bool force)
     if (!force && slot != SLOT_BODY_ARMOUR && slot != SLOT_OFFHAND)
         return false;
 
-    const mon_inv_type mslot = equip_slot_to_mslot(slot);
+    const EMonInvType mslot = equip_slot_to_mslot(slot);
     if (mslot == NUM_MONSTER_SLOTS)
         return false;
 
@@ -1792,7 +1792,7 @@ bool Monster::pickup_jewellery(ItemDef &item, bool msg, bool force)
 
     EEquipmentSlot eq = SLOT_RING;
 
-    const mon_inv_type mslot = equip_slot_to_mslot(eq);
+    const EMonInvType mslot = equip_slot_to_mslot(eq);
     if (mslot == NUM_MONSTER_SLOTS)
         return false;
 
@@ -1989,7 +1989,7 @@ void Monster::swap_weapons(maybe_bool maybe_msg)
     // Monsters can swap weapons really fast. :-)
     if ((weap || alt) && speed_increment >= 2)
     {
-        if (const monsterentry *entry = find_monsterentry())
+        if (const MonsterEntry *entry = find_monsterentry())
             speed_increment -= div_rand_round(entry->energy_usage.attack, 5);
     }
 }
@@ -2011,7 +2011,7 @@ void Monster::wield_melee_weapon(maybe_bool msg)
     }
 }
 
-ItemDef *Monster::mslot_item(mon_inv_type mslot) const
+ItemDef *Monster::mslot_item(EMonInvType mslot) const
 {
     const int mi = (mslot == NUM_MONSTER_SLOTS) ? NON_ITEM : inv[mslot];
     return mi == NON_ITEM ? nullptr : &env.item[mi];
@@ -2020,7 +2020,7 @@ ItemDef *Monster::mslot_item(mon_inv_type mslot) const
 bool Monster::unrand_equipped(int unrand_index, bool /*include_melded*/) const
 {
     const unrandart_entry* entry = get_unrand_entry(unrand_index);
-    const mon_inv_type mslot = equip_slot_to_mslot(get_item_slot(entry->base_type, entry->sub_type));
+    const EMonInvType mslot = equip_slot_to_mslot(get_item_slot(entry->base_type, entry->sub_type));
     const ItemDef *item = mslot_item(mslot);
 
     return item && is_unrandom_artefact(*item, unrand_index);
@@ -2028,7 +2028,7 @@ bool Monster::unrand_equipped(int unrand_index, bool /*include_melded*/) const
 
 ItemDef *Monster::shield() const
 {
-    ItemDef *shield = mslot_item(MSLOT_SHIELD);
+    ItemDef *shield = mslot_item(EMonInvType::MSLOT_SHIELD);
 
     if (shield && is_shield(*shield))
         return shield;
@@ -2037,12 +2037,12 @@ ItemDef *Monster::shield() const
 
 ItemDef *Monster::offhand_item() const
 {
-    return mslot_item(MSLOT_SHIELD);
+    return mslot_item(EMonInvType::MSLOT_SHIELD);
 }
 
 ItemDef* Monster::body_armour() const
 {
-    return mslot_item(MSLOT_ARMOUR);
+    return mslot_item(EMonInvType::MSLOT_ARMOUR);
 }
 
 /**
@@ -2119,7 +2119,7 @@ static string _invalid_monster_str(EMonsterType type)
     return str;
 }
 
-static string _mon_special_name(const Monster& mon, description_level_type desc,
+static string _mon_special_name(const Monster& mon, EDescriptionLevelType desc,
                                 bool force_seen)
 {
     if (desc == DESC_NONE)
@@ -2148,21 +2148,21 @@ static string _mon_special_name(const Monster& mon, description_level_type desc,
 
     if (desc == DESC_DBNAME)
     {
-        monster_info mi(&mon, MILEV_NAME);
+        MonsterInfo mi(&mon, MILEV_NAME);
         return mi.db_name();
     }
 
     return "";
 }
 
-string Monster::name(description_level_type desc, bool force_vis,
+string Monster::name(EDescriptionLevelType desc, bool force_vis,
                      bool force_article) const
 {
     string s = _mon_special_name(*this, desc, force_vis);
     if (!s.empty() || desc == DESC_NONE)
         return s;
 
-    monster_info mi(this, MILEV_NAME);
+    MonsterInfo mi(this, MILEV_NAME);
     // i.e. to produce "the Maras" instead of just "Maras"
     if (force_article)
         mi.mb.set(MB_NAME_UNQUALIFIED, false);
@@ -2177,27 +2177,27 @@ string Monster::name(description_level_type desc, bool force_vis,
     ;
 }
 
-string Monster::base_name(description_level_type desc, bool force_vis) const
+string Monster::base_name(EDescriptionLevelType desc, bool force_vis) const
 {
     string s = _mon_special_name(*this, desc, force_vis);
     if (!s.empty() || desc == DESC_NONE)
         return s;
 
-    monster_info mi(this, MILEV_NAME);
+    MonsterInfo mi(this, MILEV_NAME);
     return mi.common_name(desc);
 }
 
-string Monster::full_name(description_level_type desc) const
+string Monster::full_name(EDescriptionLevelType desc) const
 {
     string s = _mon_special_name(*this, desc, true);
     if (!s.empty() || desc == DESC_NONE)
         return s;
 
-    monster_info mi(this, MILEV_NAME);
+    MonsterInfo mi(this, MILEV_NAME);
     return mi.full_name(desc);
 }
 
-string Monster::pronoun(pronoun_type pro, bool force_visible) const
+string Monster::pronoun(EPronounType pro, bool force_visible) const
 {
     const bool seen = force_visible || you.can_see(*this);
     if (seen && props.exists(MON_GENDER_KEY))
@@ -2484,7 +2484,7 @@ string Monster::foot_name(bool plural, bool *can_plural) const
 
 string Monster::arm_name(bool plural, bool *can_plural) const
 {
-    mon_body_shape shape = get_mon_shape(*this);
+    EMonBodyShape shape = get_mon_shape(*this);
 
     if (!mon_shape_is_humanoid(shape))
         return hand_name(plural, can_plural);
@@ -2544,7 +2544,7 @@ string Monster::blood_name() const
     if (has_blood())
         return "blood";
 
-    mon_holy_type holi = holiness();
+    EMonHolyType holi = holiness();
     if (holi & (MH_DEMONIC | MH_HOLY))
         return "ichor";
     else if (holi & MH_PLANT && mons_genus(type) != MONS_FUNGUS)
@@ -2599,7 +2599,7 @@ void Monster::set_hit_dice(int new_hit_dice)
     }
 }
 
-void Monster::set_position(const coord_def &c)
+void Monster::set_position(const Vector2Int &c)
 {
     if (mons_is_projectile(*this))
     {
@@ -2658,7 +2658,7 @@ bool Monster::go_frenzy(Actor *source)
 
     const int duration = 16 + random2avg(13, 2);
 
-    add_ench(mon_enchant(ENCH_FRENZIED, source, duration * BASELINE_DELAY));
+    add_ench(MonEnchant(ENCH_FRENZIED, source, duration * BASELINE_DELAY));
 
     mons_att_changed(this);
 
@@ -2731,7 +2731,7 @@ void Monster::expose_to_element(EBeamType flavour, int strength,
 
 void Monster::banish(const Actor *agent, const string &, bool force)
 {
-    coord_def old_pos = pos();
+    Vector2Int old_pos = pos();
 
     if (mons_is_projectile(type))
         return;
@@ -2800,10 +2800,10 @@ bool Monster::has_spell(ESpellType spell) const
     return search_spells([=] (ESpellType sp) { return sp == spell; } );
 }
 
-mon_spell_slot_flags Monster::spell_slot_flags(ESpellType spell) const
+EMonSpellSlotFlags Monster::spell_slot_flags(ESpellType spell) const
 {
-    mon_spell_slot_flags slot_flags;
-    for (const mon_spell_slot &slot : spells)
+    EMonSpellSlotFlags slot_flags;
+    for (const MonSpellSlot &slot : spells)
         if (slot.spell == spell)
             slot_flags |= slot.flags;
 
@@ -2812,7 +2812,7 @@ mon_spell_slot_flags Monster::spell_slot_flags(ESpellType spell) const
 
 bool Monster::immune_to_silence() const
 {
-    for (const mon_spell_slot &slot : spells)
+    for (const MonSpellSlot &slot : spells)
         if (slot.flags & MON_SPELL_SILENCE_MASK)
             return false;
     return true;
@@ -2865,7 +2865,7 @@ int Monster::constriction_damage(constrict_type typ) const
     case CONSTRICT_MELEE:
         for (int i = 0; i < MAX_NUM_ATTACKS; ++i)
         {
-            const mon_attack_def attack = mons_attack_spec(*this, i);
+            const MonAttackDef attack = mons_attack_spec(*this, i);
             if (attack.type == AT_CONSTRICT)
                 return random_range(attack.damage, attack.damage * 2);
         }
@@ -2891,7 +2891,7 @@ bool Monster::confused() const
     return mons_is_confused(*this);
 }
 
-static bool _you_responsible_for_ench(mon_enchant me)
+static bool _you_responsible_for_ench(MonEnchant me)
 {
     return me.who == KC_YOU
         || me.who == KC_FRIENDLY && !crawl_state.game_is_arena();
@@ -2902,8 +2902,8 @@ bool Monster::confused_by_you() const
     if (mons_class_flag(type, M_CONFUSED))
         return false;
 
-    const mon_enchant me = get_ench(ENCH_CONFUSION);
-    const mon_enchant me2 = get_ench(ENCH_MAD);
+    const MonEnchant me = get_ench(ENCH_CONFUSION);
+    const MonEnchant me2 = get_ench(ENCH_MAD);
 
     return (me.ench == ENCH_CONFUSION && _you_responsible_for_ench(me))
            || (me2.ench == ENCH_MAD && _you_responsible_for_ench(me2));
@@ -2984,7 +2984,7 @@ bool Monster::liquefied_ground() const
 }
 
 // in units of 1/25 hp/turn
-// Please update monster_info::regen_rate if you change this.
+// Please update MonsterInfo::regen_rate if you change this.
 int Monster::natural_regen_rate() const
 {
     // A HD divider ranging from 3 (at 1 HD) to 1 (at 8 HD).
@@ -3012,7 +3012,7 @@ bool Monster::friendly() const
 
 bool Monster::neutral() const
 {
-    const mon_attitude_type att = temp_attitude();
+    const EMonAttitudeType att = temp_attitude();
     return att == ATT_NEUTRAL || att == ATT_GOOD_NEUTRAL;
 }
 
@@ -3320,7 +3320,7 @@ int Monster::evasion(bool ignore_temporary, const Actor* /*act*/) const
     // account for armour
     for (int slot = MSLOT_ARMOUR; slot <= MSLOT_SHIELD; slot++)
     {
-        const ItemDef* armour = mslot_item(static_cast<mon_inv_type>(slot));
+        const ItemDef* armour = mslot_item(static_cast<EMonInvType>(slot));
         if (armour)
             ev += property(*armour, PARM_EVASION) / 60;
     }
@@ -3404,7 +3404,7 @@ void Monster::suicide(int hp_target)
     hit_points = hp_target;
 }
 
-mon_holy_type Monster::holiness(bool /*temp*/, bool /*incl_form*/) const
+EMonHolyType Monster::holiness(bool /*temp*/, bool /*incl_form*/) const
 {
     // zombie kraken tentacles
     if (testbits(flags, MF_FAKE_UNDEAD))
@@ -3415,7 +3415,7 @@ mon_holy_type Monster::holiness(bool /*temp*/, bool /*incl_form*/) const
 
 bool Monster::undead_or_demonic(bool /*temp*/) const
 {
-    const mon_holy_type holi = holiness();
+    const EMonHolyType holi = holiness();
 
     return bool(holi & (MH_UNDEAD | MH_DEMONIC));
 }
@@ -3750,7 +3750,7 @@ int Monster::res_elec() const
 
 bool Monster::res_water_drowning() const
 {
-    habitat_type hab = mons_habitat(*this, true);
+    EHabitatType hab = mons_habitat(*this, true);
     bool lives_in_deep_water = (hab & HT_DEEP_WATER) == HT_DEEP_WATER;
     return is_unbreathing() || (lives_in_deep_water
         // XXX: Ugly hack to let apostles walk on water instead of through it
@@ -4041,14 +4041,14 @@ bool Monster::no_tele(bool /*blinking*/, bool /*temp*/) const
 
 bool Monster::antimagic_susceptible() const
 {
-    return search_slots([] (const mon_spell_slot& slot)
+    return search_slots([] (const MonSpellSlot& slot)
                         { return bool(slot.flags & MON_SPELL_ANTIMAGIC_MASK); });
 }
 
 bool Monster::airborne() const
 {
     // For dancing weapons, this function can get called before their
-    // ghost_demon is created, so check for a nullptr ghost. -cao
+    // GhostDemon is created, so check for a nullptr ghost. -cao
     return monster_inherently_flies(*this)
            || scan_artefacts(ARTP_FLY) > 0
            || mslot_item(MSLOT_ARMOUR)
@@ -4175,7 +4175,7 @@ bool Monster::drain(const Actor *agent, bool quiet, int /*pow*/)
         if (res_negative_energy())
             dur /= (res_negative_energy() * 2);
 
-        const mon_enchant drain_ench = mon_enchant(ENCH_DRAINED, agent, dur, 1);
+        const MonEnchant drain_ench = MonEnchant(ENCH_DRAINED, agent, dur, 1);
         add_ench(drain_ench);
     }
 
@@ -4204,9 +4204,9 @@ bool Monster::corrode(const Actor* source, const char* corrosion_msg, int amount
 
     // XXX: Make rust cloud corrosion wear off more quickly
     if (amount == 1)
-        add_ench(mon_enchant(ENCH_CORROSION, source, random_range(15, 25)));
+        add_ench(MonEnchant(ENCH_CORROSION, source, random_range(15, 25)));
     else
-        add_ench(mon_enchant(ENCH_CORROSION, source));
+        add_ench(MonEnchant(ENCH_CORROSION, source));
     return true;
 }
 
@@ -4236,7 +4236,7 @@ void Monster::splash_with_acid(Actor* evildoer)
 }
 
 int Monster::hurt(const Actor *agent, int amount, EBeamType flavour,
-                   kill_method_type kill_type, string /*source*/,
+                   EKillMethodType kill_type, string /*source*/,
                    string /*aux*/, bool cleanup_dead, bool attacker_effects)
 {
     // Nothing can be injured while simulating monster movements.
@@ -4421,7 +4421,7 @@ int Monster::hurt(const Actor *agent, int amount, EBeamType flavour,
         if (mons_is_fragile(*this) && !has_ench(ENCH_SLOWLY_DYING))
         {
             // Die in 3-5 turns.
-            this->add_ench(mon_enchant(ENCH_SLOWLY_DYING, nullptr,
+            this->add_ench(MonEnchant(ENCH_SLOWLY_DYING, nullptr,
                                        30 + random2(20)));
             if (you.can_see(*this))
             {
@@ -4484,7 +4484,7 @@ bool Monster::vex(const Actor *who, int duration, string /* source */,
         simple_monster_message(*this, special_message.c_str());
     else
         simple_monster_message(*this, " is overwhelmed by frustration!");
-    add_ench(mon_enchant(ENCH_VEXED, who, duration * BASELINE_DELAY));
+    add_ench(MonEnchant(ENCH_VEXED, who, duration * BASELINE_DELAY));
 
     return true;
 }
@@ -4494,9 +4494,9 @@ void Monster::slow_down(Actor *atk, int strength)
     enchant_actor_with_flavour(this, atk, BEAM_SLOW, strength);
 }
 
-void Monster::set_ghost(const ghost_demon &g)
+void Monster::set_ghost(const GhostDemon &g)
 {
-    ghost.reset(new ghost_demon(g));
+    ghost.reset(new GhostDemon(g));
 
     if (!ghost->name.empty())
         mname = ghost->name;
@@ -4587,7 +4587,7 @@ void Monster::uglything_mutate(colour_t force_colour)
  * @param where       The square to be checked for dangerous traps.
  * @return            Whether the monster will willingly enter the square.
  */
-bool Monster::is_trap_safe(const coord_def& where) const
+bool Monster::is_trap_safe(const Vector2Int& where) const
 {
     const trap_def *ptrap = trap_at(where);
     if (!ptrap)
@@ -4615,13 +4615,13 @@ bool Monster::is_trap_safe(const coord_def& where) const
     return !crawl_state.game_is_arena() || trap.type != TRAP_ZOT;
 }
 
-bool Monster::is_cloud_safe(const coord_def &place) const
+bool Monster::is_cloud_safe(const Vector2Int &place) const
 {
     return !mons_avoids_cloud(this, place);
 }
 
-bool Monster::check_set_valid_home(const coord_def &place,
-                                    coord_def &chosen,
+bool Monster::check_set_valid_home(const Vector2Int &place,
+                                    Vector2Int &chosen,
                                     int &nvalid) const
 {
     if (!in_bounds(place))
@@ -4643,7 +4643,7 @@ bool Monster::check_set_valid_home(const coord_def &place,
 }
 
 
-bool Monster::is_location_safe(const coord_def &place)
+bool Monster::is_location_safe(const Vector2Int &place)
 {
     if (!monster_habitable_grid(this, place))
         return false;
@@ -4677,19 +4677,19 @@ void Monster::set_originating_map(const string &map_name)
 
 #define MAX_PLACE_NEAR_DIST 8
 
-bool Monster::find_home_near_place(const coord_def &c)
+bool Monster::find_home_near_place(const Vector2Int &c)
 {
     int last_dist = -1;
-    coord_def place(-1, -1);
+    Vector2Int place(-1, -1);
     int nvalid = 0;
     SquareArray<int, MAX_PLACE_NEAR_DIST> dist(-1);
-    queue<coord_def> q;
+    queue<Vector2Int> q;
 
     q.push(c);
-    dist(coord_def()) = 0;
+    dist(Vector2Int()) = 0;
     while (!q.empty())
     {
-        coord_def p = q.front();
+        Vector2Int p = q.front();
         q.pop();
         if (dist(p - c) >= last_dist && nvalid)
         {
@@ -4732,7 +4732,7 @@ bool Monster::find_home_near_player()
 
 bool Monster::find_home_anywhere()
 {
-    coord_def place(-1, -1);
+    Vector2Int place(-1, -1);
     int nvalid = 0;
     for (int tries = 0; tries < 600; ++tries)
         if (check_set_valid_home(random_in_bounds(), place, nvalid))
@@ -4781,7 +4781,7 @@ bool Monster::needs_abyss_transit() const
         && type != MONS_ORC_APOSTLE;
 }
 
-void Monster::set_transit(const level_id &dest)
+void Monster::set_transit(const LevelId &dest)
 {
     add_monster_to_transit(dest, *this);
     if (you.can_see(*this))
@@ -4833,7 +4833,7 @@ bool Monster::is_priest() const
     if (flags & MF_PRIEST)
         return true;
 
-    return search_slots([] (const mon_spell_slot& slot)
+    return search_slots([] (const MonSpellSlot& slot)
                         { return bool(slot.flags & MON_SPELL_PRIEST); });
 }
 
@@ -4849,7 +4849,7 @@ bool Monster::is_archer() const
 
 bool Monster::is_actual_spellcaster() const
 {
-    return search_slots([] (const mon_spell_slot& slot)
+    return search_slots([] (const MonSpellSlot& slot)
                         { return bool(slot.flags & MON_SPELL_WIZARD); } );
 }
 
@@ -4877,7 +4877,7 @@ void Monster::scale_hp(int num, int den)
         hit_points = max_hit_points;
 }
 
-kill_category Monster::kill_alignment() const
+EKillCategory Monster::kill_alignment() const
 {
     if (mid == MID_YOU_FAULTLESS)
         return KC_YOU;
@@ -4895,7 +4895,7 @@ bool Monster::sicken(int amount)
         mprf("%s looks sick.", name(DESC_THE).c_str());
     }
 
-    add_ench(mon_enchant(ENCH_SICK, nullptr, amount * BASELINE_DELAY));
+    add_ench(MonEnchant(ENCH_SICK, nullptr, amount * BASELINE_DELAY));
 
     return true;
 }
@@ -4984,7 +4984,7 @@ bool Monster::needs_berserk(bool check_spells, bool ignore_distance) const
 
     if (check_spells)
     {
-        for (const mon_spell_slot &slot : spells)
+        for (const MonSpellSlot &slot : spells)
         {
             // Don't count natural abilities for this purpose.
             if (slot.flags & MON_SPELL_NATURAL)
@@ -5081,7 +5081,7 @@ bool Monster::can_mutate() const
         return true;
     }
 
-    const mon_holy_type holi = holiness();
+    const EMonHolyType holi = holiness();
 
     return !(holi & (MH_UNDEAD | MH_NONLIVING));
 }
@@ -5147,7 +5147,7 @@ bool Monster::can_burrow() const
            && (type == MONS_DISSOLUTION || behaviour != BEH_WANDER);
 }
 
-bool Monster::can_burrow_through(const coord_def& pos) const
+bool Monster::can_burrow_through(const Vector2Int& pos) const
 {
     const EDungeonFeatureType feat = env.grid(pos);
     if (!can_burrow() || !feat_is_diggable(feat)
@@ -5165,7 +5165,7 @@ bool Monster::can_burrow_through(const coord_def& pos) const
            || monster_habitable_feat(this, orig_feat);
 }
 
-bool Monster::can_flatten_tree_at(const coord_def& pos) const
+bool Monster::can_flatten_tree_at(const Vector2Int& pos) const
 {
     if (mons_base_type(*this) != MONS_LERNAEAN_HYDRA)
         return false;
@@ -5216,7 +5216,7 @@ bool Monster::malmutate(const Actor* source, const string& /*reason*/)
     }
 
     simple_monster_message(*this, " twists and deforms.");
-    add_ench(mon_enchant(ENCH_WRETCHED, source));
+    add_ench(MonEnchant(ENCH_WRETCHED, source));
     return true;
 }
 
@@ -5225,7 +5225,7 @@ bool Monster::polymorph(int /* dur */)
     return polymorph();
 }
 
-bool Monster::polymorph(poly_power_type power)
+bool Monster::polymorph(EPolyPowerType power)
 {
     if (!can_polymorph())
         return false;
@@ -5273,10 +5273,10 @@ bool Monster::doom(int amount)
         if (you.can_see(*this))
             mprf("Doom befalls %s.", name(DESC_THE).c_str());
 
-        enchant_type ench = random_choose(ENCH_SLOW, ENCH_VITRIFIED, ENCH_WEAK, ENCH_BLIND, ENCH_DRAINED);
+        EEnchantType ench = random_choose(ENCH_SLOW, ENCH_VITRIFIED, ENCH_WEAK, ENCH_BLIND, ENCH_DRAINED);
 
         // High degree specifically for Draining
-        add_ench(mon_enchant(ench, nullptr, random_range(1000, 2000), 7));
+        add_ench(MonEnchant(ench, nullptr, random_range(1000, 2000), 7));
     }
 
     return false;
@@ -5364,7 +5364,7 @@ void Monster::drain_action_energy()
         speed_increment = ENERGY_THRESHOLD - roll_dice(1, 10);
 }
 
-void Monster::check_redraw(const coord_def &old) const
+void Monster::check_redraw(const Vector2Int &old) const
 {
     if (!crawl_state.io_inited)
         return;
@@ -5407,7 +5407,7 @@ void Monster::self_destruct()
  * @return True if the monster was actually moved (which should happen in all cases
  *         where the destination was not occupied by another actor). *
  */
-bool Monster::move_to(const coord_def& newpos, EMovementType mvflags, bool defer_finalisation)
+bool Monster::move_to(const Vector2Int& newpos, EMovementType mvflags, bool defer_finalisation)
 {
     const Actor* a = actor_at(newpos);
     if (a
@@ -5512,7 +5512,7 @@ void Monster::finalise_movement(const Actor* to_blame)
     }
 
     // Possibly calculate blame information if we're about to drop a monster in lava.
-    killer_type killer = KILL_NONE;
+    EKillerType killer = KILL_NONE;
     int killernum = -1;
     if (to_blame)
     {
@@ -5553,10 +5553,10 @@ void Monster::finalise_movement(const Actor* to_blame)
         // Apply barbs damage
         if (has_ench(ENCH_BARBS))
         {
-            mon_enchant barbs = get_ench(ENCH_BARBS);
+            MonEnchant barbs = get_ench(ENCH_BARBS);
 
             // Save these first because hurt() might kill the monster.
-            const coord_def _pos = pos();
+            const Vector2Int _pos = pos();
             const EMonsterType typ = type;
             hurt(monster_by_mid(barbs.source), roll_dice(2, barbs.degree * 2 + 2));
             bleed_onto_floor(_pos, typ, 2, false);
@@ -5573,7 +5573,7 @@ void Monster::finalise_movement(const Actor* to_blame)
         // And then shake off sticky flame
         if (has_ench(ENCH_STICKY_FLAME))
         {
-            mon_enchant flame = get_ench(ENCH_STICKY_FLAME);
+            MonEnchant flame = get_ench(ENCH_STICKY_FLAME);
 
             flame.duration -= 50;
             if (flame.duration <= 0)
@@ -5639,8 +5639,8 @@ void Monster::finalise_movement(const Actor* to_blame)
  */
 bool Monster::swap_with(Monster* other, EMovementType mvflags, bool defer_finalisation)
 {
-    const coord_def old_pos = pos();
-    const coord_def new_pos = other->pos();
+    const Vector2Int old_pos = pos();
+    const Vector2Int new_pos = other->pos();
 
     if (!can_pass_through(new_pos)
         || !other->can_pass_through(old_pos))
@@ -5690,9 +5690,9 @@ bool Monster::do_shaft()
         return false;
     }
 
-    level_id lev = shaft_dest();
+    LevelId lev = shaft_dest();
 
-    if (lev == level_id::current())
+    if (lev == LevelId::current())
         return false;
 
     // If a pacified monster is leaving the level via a shaft trap, and
@@ -5731,7 +5731,7 @@ void Monster::put_to_sleep(Actor* attacker, int duration, bool hibernate)
     // automatically, either - ie: mimicking natural monster sleep behaviour.
     // (Used by Step From Time.)
     if (duration > 0)
-        add_ench(mon_enchant(ENCH_DEEP_SLEEP, attacker, duration));
+        add_ench(MonEnchant(ENCH_DEEP_SLEEP, attacker, duration));
 }
 
 void Monster::weaken(const Actor *attacker, int pow)
@@ -5745,7 +5745,7 @@ void Monster::weaken(const Actor *attacker, int pow)
     else
         simple_monster_message(*this, " looks even weaker.");
 
-    add_ench(mon_enchant(ENCH_WEAK, attacker,
+    add_ench(MonEnchant(ENCH_WEAK, attacker,
                          (pow + random2(pow + 3)) * BASELINE_DELAY));
 }
 
@@ -5759,7 +5759,7 @@ void Monster::diminish(const Actor *attacker, int pow)
     else
         mprf("%s spells grow weaker yet longer.", name(DESC_ITS).c_str());
 
-    add_ench(mon_enchant(ENCH_DIMINISHED_SPELLS, attacker,
+    add_ench(MonEnchant(ENCH_DIMINISHED_SPELLS, attacker,
                          (pow + random2(pow + 3)) * BASELINE_DELAY));
 }
 
@@ -5772,7 +5772,7 @@ bool Monster::strip_willpower(Actor *attacker, int dur, bool quiet)
     if (!quiet && !has_ench(ENCH_LOWERED_WL) && you.can_see(*this))
         mprf("%s willpower is stripped away!", name(DESC_ITS).c_str());
 
-    mon_enchant lowered_wl(ENCH_LOWERED_WL, attacker, dur * BASELINE_DELAY);
+    MonEnchant lowered_wl(ENCH_LOWERED_WL, attacker, dur * BASELINE_DELAY);
     return add_ench(lowered_wl);
 }
 
@@ -5788,7 +5788,7 @@ bool Monster::drain_magic(Actor *attacker, int pow)
     if (!dur)
         return false;
 
-    add_ench(mon_enchant(ENCH_ANTIMAGIC, attacker, dur));
+    add_ench(MonEnchant(ENCH_ANTIMAGIC, attacker, dur));
     if (you.can_see(*this))
         mprf("%s magic leaks into the air.", name(DESC_ITS).c_str());
 
@@ -5801,14 +5801,14 @@ void Monster::daze(int duration)
     // the turn it is applied.
     if (has_ench(ENCH_DAZED))
     {
-        mon_enchant ench = get_ench(ENCH_DAZED);
+        MonEnchant ench = get_ench(ENCH_DAZED);
         ench.duration += (duration * BASELINE_DELAY);
         ench.degree = you.elapsed_time_at_last_input;
         update_ench(ench);
     }
     else
     {
-        add_ench(mon_enchant(ENCH_DAZED, nullptr, duration * BASELINE_DELAY,
+        add_ench(MonEnchant(ENCH_DAZED, nullptr, duration * BASELINE_DELAY,
                              you.elapsed_time_at_last_input));
     }
 }
@@ -5823,7 +5823,7 @@ void Monster::vitrify(const Actor *attacker, int duration, bool quiet)
             mprf("%s becomes as fragile as glass!", name(DESC_THE).c_str());
     }
 
-    add_ench(mon_enchant(ENCH_VITRIFIED, attacker, duration * BASELINE_DELAY));
+    add_ench(MonEnchant(ENCH_VITRIFIED, attacker, duration * BASELINE_DELAY));
 }
 
 bool Monster::floodify(const Actor* attacker, int duration, const char* substance)
@@ -5831,7 +5831,7 @@ bool Monster::floodify(const Actor* attacker, int duration, const char* substanc
     if (res_water_drowning() || duration <= 0 || has_ench(ENCH_FLOODED))
         return false;
 
-    add_ench(mon_enchant(ENCH_FLOODED, attacker, duration));
+    add_ench(MonEnchant(ENCH_FLOODED, attacker, duration));
     props[WATER_HOLD_SUBSTANCE_KEY].get_string() = substance;
 
     if (you.can_see(*this))
@@ -5862,7 +5862,7 @@ int Monster::beam_resists(Bolt &beam, int hurted, bool doEffects, string /*sourc
     return mons_adjust_flavoured(this, beam, hurted, doEffects);
 }
 
-const monsterentry *Monster::find_monsterentry() const
+const MonsterEntry *Monster::find_monsterentry() const
 {
     return (type == MONS_NO_MONSTER || type == MONS_PROGRAM_BUG) ? nullptr
                                                     : get_monster_data(type);
@@ -5894,12 +5894,12 @@ int Monster::player_speed_energy() const
     return div_rand_round(speed * pmove, 100);
 }
 
-int Monster::action_energy(energy_use_type et) const
+int Monster::action_energy(EEnergyUseType et) const
 {
     if (!find_monsterentry())
         return 10;
 
-    const mon_energy_usage &mu = mons_energy(*this);
+    const MonEnergyUsage &mu = mons_energy(*this);
     int move_cost = 0;
     switch (et)
     {
@@ -5944,7 +5944,7 @@ int Monster::action_energy(energy_use_type et) const
     return max(move_cost, 1);
 }
 
-int Monster::energy_cost(energy_use_type et, int div, int mult) const
+int Monster::energy_cost(EEnergyUseType et, int div, int mult) const
 {
     int energy_loss  = div_round_up(mult * action_energy(et), div);
     if (has_ench(ENCH_PETRIFYING))
@@ -5959,13 +5959,13 @@ int Monster::energy_cost(energy_use_type et, int div, int mult) const
     return energy_loss;
 }
 
-void Monster::lose_energy(energy_use_type et, int div, int mult)
+void Monster::lose_energy(EEnergyUseType et, int div, int mult)
 {
     speed_increment -= energy_cost(et, div, mult);
 }
 
 void Monster::react_to_damage(const Actor *oppressor, int damage,
-                               EBeamType flavour, kill_method_type ktype)
+                               EBeamType flavour, EKillMethodType ktype)
 {
     // Don't discharge on small amounts of damage (this helps avoid
     // continuously shocking when poisoned or sticky flamed)
@@ -6040,7 +6040,7 @@ void Monster::react_to_damage(const Actor *oppressor, int damage,
     else if (type == MONS_STAR_JELLY & !has_ench(ENCH_DIMINISHED_SPELLS)
              && mons_get_damage_level(*this) >= MDAM_SEVERELY_DAMAGED)
     {
-        add_ench(mon_enchant(ENCH_DIMINISHED_SPELLS, this, random_range(500, 650)));
+        add_ench(MonEnchant(ENCH_DIMINISHED_SPELLS, this, random_range(500, 650)));
         schedule_stardust_fineff(this, 150, 3, true);
     }
 
@@ -6060,7 +6060,7 @@ void Monster::react_to_damage(const Actor *oppressor, int damage,
     if (!mons_is_tentacle_or_tentacle_segment(type)
         && has_ench(ENCH_INNER_FLAME) && oppressor && damage)
     {
-        mon_enchant i_f = get_ench(ENCH_INNER_FLAME);
+        MonEnchant i_f = get_ench(ENCH_INNER_FLAME);
         if (you.see_cell(pos()))
             mprf("Flame seeps out of %s.", name(DESC_THE).c_str());
         place_cloud(CLOUD_FIRE, pos(), 3, actor_by_mid(i_f.source));
@@ -6097,7 +6097,7 @@ void Monster::react_to_damage(const Actor *oppressor, int damage,
             EMonsterType dead_mon     = MONS_PROGRAM_BUG;
             int old_hp                = hit_points;
             auto old_flags            = flags;
-            mon_enchant_list old_ench = enchantments;
+            MonEnchantList old_ench = enchantments;
             FixedBitVector<NUM_ENCHANTMENTS> old_ench_cache = ench_cache;
             int8_t old_ench_countdown = ench_countdown;
             string old_name = mname;
@@ -6176,7 +6176,7 @@ void Monster::react_to_damage(const Actor *oppressor, int damage,
     {
         int old_hp                = hit_points;
         auto old_flags            = flags;
-        mon_enchant_list old_ench = enchantments;
+        MonEnchantList old_ench = enchantments;
         FixedBitVector<NUM_ENCHANTMENTS> old_ench_cache = ench_cache;
         int8_t old_ench_countdown = ench_countdown;
         string old_name = mname;
@@ -6227,7 +6227,7 @@ int Monster::reach_range(bool include_weapon) const
 
     for (int i = 0; i < MAX_NUM_ATTACKS; ++i)
     {
-        const mon_attack_def attk(mons_attack_spec(*this, i));
+        const MonAttackDef attk(mons_attack_spec(*this, i));
         if (flavour_has_reach(attk.flavour) && attk.damage)
         {
             if (attk.flavour == AF_RIFT)
@@ -6267,7 +6267,7 @@ void Monster::steal_item_from_player()
     if (pacified())
         return;
 
-    mon_inv_type mslot = NUM_MONSTER_SLOTS;
+    EMonInvType mslot = NUM_MONSTER_SLOTS;
     int steal_what  = -1;
     int total_value = 0;
     for (int m = 0; m < ENDOFPACK; ++m)
@@ -6290,7 +6290,7 @@ void Monster::steal_item_from_player()
             if (delay->is_being_used(you.inv[m]))
                 continue;
 
-        mon_inv_type monslot = item_to_mslot(you.inv[m]);
+        EMonInvType monslot = item_to_mslot(you.inv[m]);
         if (monslot == NUM_MONSTER_SLOTS)
             continue;
 
@@ -6407,11 +6407,11 @@ void Monster::steal_item_from_player()
  * "Give" a monster an item from the player's inventory.
  *
  * @param steal_what The slot in your inventory of the item.
- * @param mslot Which mon_inv_type to put the item in
+ * @param mslot Which EMonInvType to put the item in
  *
  * @returns new_item the new item, now in the monster's inventory.
  */
-ItemDef* Monster::take_item(int steal_what, mon_inv_type mslot,
+ItemDef* Monster::take_item(int steal_what, EMonInvType mslot,
                              bool is_stolen)
 {
     // Create new item.
@@ -6614,7 +6614,7 @@ bool Monster::stasis() const
 bool Monster::cloud_immune(bool items) const
 {
     // Cloud Mage is also checked for in (so stay in sync with)
-    // monster_info::monster_info(EMonsterType, EMonsterType).
+    // MonsterInfo::MonsterInfo(EMonsterType, EMonsterType).
     return type == MONS_CLOUD_MAGE || Actor::cloud_immune(items);
 }
 
@@ -6844,7 +6844,7 @@ int Monster::threat_range(bool include_lof_requiring, bool include_lof_ignoring)
     else if (!include_lof_requiring && include_lof_ignoring)
         needs_lof = false;
 
-    for (const mon_spell_slot &slot : spells)
+    for (const MonSpellSlot &slot : spells)
     {
         if (is_offensive_spell(slot.spell, needs_lof))
         {

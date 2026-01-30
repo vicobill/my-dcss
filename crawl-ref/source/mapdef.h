@@ -48,7 +48,7 @@
 void tag_profile_out();
 #endif
 
-class mon_enchant;
+class MonEnchant;
 extern const char *traversable_glyphs;
 
 // Invalid heightmap height.
@@ -92,7 +92,7 @@ enum map_section_type                  // see maps.cc and dungeon.cc {dlb}
 
 struct raw_range
 {
-    branch_type branch;
+    EBranchType branch;
     int shallowest, deepest;
     bool deny;
 };
@@ -100,14 +100,14 @@ struct raw_range
 struct level_range
 {
 public:
-    branch_type branch;
+    EBranchType branch;
     int shallowest, deepest;
     bool deny;
 
 public:
     level_range(const raw_range &range);
     /// @throws bad_level_id if d < s and d != -1.
-    level_range(branch_type br = BRANCH_DUNGEON, int s = -1, int d = -1);
+    level_range(EBranchType br = BRANCH_DUNGEON, int s = -1, int d = -1);
 
     /// @throws bad_level_id if d < s and d != -1.
     void set(int s, int d = -1);
@@ -115,7 +115,7 @@ public:
     void set(const string &branch, int s, int d);
 
     void reset();
-    bool matches(const level_id &) const;
+    bool matches(const LevelId &) const;
     bool matches(int depth) const;
 
     void write(writer&) const;
@@ -323,7 +323,7 @@ public:
     map_string_list strlist;
 };
 
-typedef pair<coord_def, coord_def> map_corner_t;
+typedef pair<Vector2Int, Vector2Int> map_corner_t;
 class map_def;
 class rectangle_iterator;
 struct keyed_mapspec;
@@ -335,15 +335,15 @@ public:
     public:
         iterator(map_lines &ml, const string &key);
         operator bool () const;
-        coord_def operator ++ ();
-        coord_def operator ++ (int);
-        coord_def operator * () const;
+        Vector2Int operator ++ ();
+        Vector2Int operator ++ (int);
+        Vector2Int operator * () const;
     private:
         void advance();
     private:
         map_lines &maplines;
         string key;
-        coord_def p;
+        Vector2Int p;
     };
 
 public:
@@ -353,7 +353,7 @@ public:
 
     map_lines &operator = (const map_lines &);
 
-    bool in_map(const coord_def &pos) const;
+    bool in_map(const Vector2Int &pos) const;
 
     void add_line(const string &s);
     string add_nsubst(const string &st);
@@ -372,25 +372,25 @@ public:
     string add_rocktile(const string &s);
     string add_spec_tile(const string &s);
 
-    vector<coord_def> find_glyph(const string &glyphs) const;
-    vector<coord_def> find_glyph(int glyph) const;
-    coord_def find_first_glyph(int glyph) const;
-    coord_def find_first_glyph(const string &glyphs) const;
+    vector<Vector2Int> find_glyph(const string &glyphs) const;
+    vector<Vector2Int> find_glyph(int glyph) const;
+    Vector2Int find_first_glyph(int glyph) const;
+    Vector2Int find_first_glyph(const string &glyphs) const;
 
     // Find rectangular bounds (inclusive) for uses of the glyph in the map.
     // Returns false if glyph could not be found.
-    bool find_bounds(int glyph, coord_def &tl, coord_def &br) const;
+    bool find_bounds(int glyph, Vector2Int &tl, Vector2Int &br) const;
     // Same as above, but for any of the glyphs in glyph_str.
-    bool find_bounds(const char *glyph_str, coord_def &tl, coord_def &br) const;
+    bool find_bounds(const char *glyph_str, Vector2Int &tl, Vector2Int &br) const;
 
     void set_orientation(const string &s);
 
     int width() const;
     int height() const;
-    coord_def size() const;
+    Vector2Int size() const;
 
     int glyph(int x, int y) const;
-    int glyph(const coord_def &) const;
+    int glyph(const Vector2Int &) const;
     bool is_solid(int gly) const;
 
     bool solid_borders(map_section_type border);
@@ -409,44 +409,44 @@ public:
     string add_feature_marker(const string &desc);
     string add_lua_marker(const string &key, const lua_datum &fn);
 
-    void apply_markers(const coord_def &pos);
-    void apply_grid_overlay(const coord_def &pos, bool is_layout);
-    void apply_overlays(const coord_def &pos, bool is_layout);
+    void apply_markers(const Vector2Int &pos);
+    void apply_grid_overlay(const Vector2Int &pos, bool is_layout);
+    void apply_overlays(const Vector2Int &pos, bool is_layout);
 
     const vector<string> &get_lines() const;
     vector<string> &get_lines();
 
     rectangle_iterator get_iter() const;
-    char operator () (const coord_def &c) const;
-    char& operator () (const coord_def &c);
+    char operator () (const Vector2Int &c) const;
+    char& operator () (const Vector2Int &c);
     char operator () (int x, int y) const;
     char& operator () (int x, int y);
 
-    const keyed_mapspec *mapspec_at(const coord_def &c) const;
-    keyed_mapspec *mapspec_at(const coord_def &c);
+    const keyed_mapspec *mapspec_at(const Vector2Int &c) const;
+    keyed_mapspec *mapspec_at(const Vector2Int &c);
 
     string add_key_item(const string &s);
     string add_key_mons(const string &s);
     string add_key_feat(const string &s);
     string add_key_mask(const string &s);
 
-    bool in_bounds(const coord_def &c) const;
+    bool in_bounds(const Vector2Int &c) const;
 
     // Extend map dimensions with glyph 'fill' to minimum width and height.
     void extend(int min_width, int min_height, char fill);
 
-    bool fill_zone(travel_distance_grid_t &tpd, const coord_def &start,
-                   const coord_def &tl, const coord_def &br, int zone,
+    bool fill_zone(travel_distance_grid_t &tpd, const Vector2Int &start,
+                   const Vector2Int &tl, const Vector2Int &br, int zone,
                    const char *wanted, const char *passable) const;
 
-    int count_feature_in_box(const coord_def &tl, const coord_def &br,
+    int count_feature_in_box(const Vector2Int &tl, const Vector2Int &br,
                              const char *feat) const;
 
-    void fill_mask_matrix(const string &glyphs, const coord_def &tl,
-                          const coord_def &br, Matrix<bool> &flags);
+    void fill_mask_matrix(const string &glyphs, const Vector2Int &tl,
+                          const Vector2Int &br, Matrix<bool> &flags);
 
     // Merge vault onto the tl/br subregion, where mask is true.
-    map_corner_t merge_subvault(const coord_def &tl, const coord_def &br,
+    map_corner_t merge_subvault(const Vector2Int &tl, const Vector2Int &br,
                                 const Matrix<bool> &mask, const map_def &vault);
 private:
     void init_from(const map_lines &map);
@@ -483,7 +483,7 @@ private:
     string clean_shuffle(string s);
     string check_clear(string &s);
     string parse_nsubst_spec(const string &s, subst_spec &spec);
-    int apply_nsubst(vector<coord_def> &pos, int start, int nsub,
+    int apply_nsubst(vector<Vector2Int> &pos, int start, int nsub,
                      subst_spec &spec);
     string parse_glyph_replacements(string s, glyph_replacements_t &gly);
 
@@ -570,7 +570,7 @@ public:
     int item_special;
     int qty;
     int acquirement_source;
-    level_id place;
+    LevelId place;
 
     // Specifically for storing information about randart spell books.
     CrawlHashTable props;
@@ -649,9 +649,9 @@ class mons_spec
 {
 public:
     EMonsterType type;
-    level_id place;
+    LevelId place;
     EMonsterType monbase;     // Base monster for zombies and dracs.
-    mon_attitude_type attitude;
+    EMonAttitudeType attitude;
     int quantity;             // Number of monsters (usually 1).
     int genweight;
     bool generate_awake;
@@ -674,9 +674,9 @@ public:
     string non_actor_summoner;
 
     bool explicit_spells;
-    vector<monster_spells> spells;
-    monster_flags_t extra_monster_flags;
-    vector<mon_enchant> ench;
+    vector<MonsterSpells> spells;
+    EMonsterFlags extra_monster_flags;
+    vector<MonEnchant> ench;
 
     EMonsterType initial_shifter;
 
@@ -747,7 +747,7 @@ private:
                                     EMonsterType zomb) const;
     mons_spec_slot parse_mons_spec(string spec);
     void parse_mons_spells(mons_spec &slot, vector<string> &spells);
-    mon_enchant parse_ench(string &ench_str, bool perm);
+    MonEnchant parse_ench(string &ench_str, bool perm);
     mons_spec pick_monster(mons_spec_slot &slot);
 
 private:
@@ -932,7 +932,7 @@ private:
 };
 
 EDungeonFeatureType map_feature_at(map_def *map,
-                                    const coord_def &c,
+                                    const Vector2Int &c,
                                     int rawfeat);
 
 struct map_file_place
@@ -977,7 +977,7 @@ public:
     void write(writer &) const;
     void clear() { depths.clear(); }
     bool empty() const { return depths.empty(); }
-    bool is_usable_in(const level_id &lid) const;
+    bool is_usable_in(const LevelId &lid) const;
     void add_depth(const level_range &range) { depths.push_back(range); }
     void add_depths(const depth_ranges &other_ranges);
     string describe() const;
@@ -995,7 +995,7 @@ struct depth_range_X
           depth_thing(thing)
     {
     }
-    bool is_usable_in(const level_id &lid) const
+    bool is_usable_in(const LevelId &lid) const
     {
         return depths.is_usable_in(lid);
     }
@@ -1042,7 +1042,7 @@ public:
     {
         depth_range_Xs.push_back(depth_range_X<X>(depth_range_string, thing));
     }
-    X depth_value(const level_id &lid) const
+    X depth_value(const LevelId &lid) const
     {
         typename depth_range_X_v::const_iterator i = depth_range_Xs.begin();
         for ( ; i != depth_range_Xs.end(); ++i)
@@ -1076,11 +1076,11 @@ public:
 // Position of a subvault inside its parent.
 struct subvault_place
 {
-    coord_def tl, br;
+    Vector2Int tl, br;
     unique_ptr<map_def> subvault;
 
     subvault_place();
-    subvault_place(const coord_def &_tl, const coord_def &_br,
+    subvault_place(const Vector2Int &_tl, const Vector2Int &_br,
                    const map_def &_subvault);
     subvault_place(const subvault_place &place);
     subvault_place &operator = (const subvault_place &place);
@@ -1183,7 +1183,7 @@ private:
 public:
     map_def();
 
-    string name_at(const coord_def &pos) const;
+    string name_at(const Vector2Int &pos) const;
     string desc_or_name() const;
 
     string describe() const;
@@ -1194,17 +1194,17 @@ public:
     void load();
     void strip();
 
-    int weight(const level_id &lid) const;
-    map_chance chance(const level_id &lid) const;
+    int weight(const LevelId &lid) const;
+    map_chance chance(const LevelId &lid) const;
 
-    bool in_map(const coord_def &p) const;
+    bool in_map(const Vector2Int &p) const;
     bool map_already_used() const;
 
-    coord_def size() const { return coord_def(map.width(), map.height()); }
+    Vector2Int size() const { return Vector2Int(map.width(), map.height()); }
 
-    vector<coord_def> find_glyph(int glyph) const;
-    coord_def find_first_glyph(int glyph) const;
-    coord_def find_first_glyph(const string &glyphs) const;
+    vector<Vector2Int> find_glyph(int glyph) const;
+    Vector2Int find_first_glyph(int glyph) const;
+    Vector2Int find_first_glyph(const string &glyphs) const;
 
     void write_index(writer&) const;
     void write_full(writer&) const;
@@ -1240,23 +1240,23 @@ public:
     void normalise();
     void fixup();
 
-    bool is_usable_in(const level_id &lid) const;
+    bool is_usable_in(const LevelId &lid) const;
 
-    const keyed_mapspec *mapspec_at(const coord_def &c) const;
-    keyed_mapspec *mapspec_at(const coord_def &c);
+    const keyed_mapspec *mapspec_at(const Vector2Int &c) const;
+    keyed_mapspec *mapspec_at(const Vector2Int &c);
 
     bool has_depth() const;
     void add_depth(const level_range &depth);
     void add_depths(const depth_ranges &depth);
 
     bool can_dock(map_section_type) const;
-    coord_def dock_pos(map_section_type) const;
-    coord_def float_dock();
-    coord_def float_place();
-    coord_def float_aligned_place() const;
-    coord_def float_random_place() const;
+    Vector2Int dock_pos(map_section_type) const;
+    Vector2Int float_dock();
+    Vector2Int float_place();
+    Vector2Int float_aligned_place() const;
+    Vector2Int float_random_place() const;
 
-    vector<coord_def> anchor_points() const;
+    vector<Vector2Int> anchor_points() const;
 
     bool is_minivault() const;
     bool is_overwritable_layout() const;
@@ -1297,18 +1297,18 @@ public:
     vector<string> get_shuffle_strings() const;
     vector<string> get_subst_strings() const;
 
-    int glyph_at(const coord_def &c) const;
+    int glyph_at(const Vector2Int &c) const;
 
     // Subvault functions.
     string subvault_from_tagstring(const string &s);
     bool is_subvault() const;
     void apply_subvault_mask();
-    bool subvault_cell_valid(const coord_def &c) const;
+    bool subvault_cell_valid(const Vector2Int &c) const;
     int subvault_width() const;
     int subvault_height() const;
     // Returns the number of cells in the subvault map that
     // will not get copied to parent vault at a given placement.
-    int subvault_mismatch_count(const coord_def &place) const;
+    int subvault_mismatch_count(const Vector2Int &place) const;
 
 public:
     struct map_feature_finder
@@ -1317,7 +1317,7 @@ public:
         map_feature_finder(map_def &map_) : map(map_) { }
         // This may actually modify the underlying map by fixing KFEAT:
         // feature slots, but that's fine by us.
-        EDungeonFeatureType operator () (const coord_def &c) const
+        EDungeonFeatureType operator () (const Vector2Int &c) const
         {
             return map_feature_at(&map, c, -1);
         }
@@ -1327,7 +1327,7 @@ public:
     {
         map_def &map;
         map_bounds_check(map_def &map_) : map(map_) { }
-        bool operator () (const coord_def &c) const
+        bool operator () (const Vector2Int &c) const
         {
             return c.x >= 0 && c.x < map.map.width()
                    && c.y >= 0 && c.y < map.map.height();

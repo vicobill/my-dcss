@@ -120,7 +120,7 @@ bool mons_is_safe(const Monster* mon, const bool want_move,
                            || mons_is_irrelevant(mon)));
 
     // If is_safe is true, ch_mon_is_safe will always immediately return true
-    // anyway, so let's skip constructing another monster_info and handling lua
+    // anyway, so let's skip constructing another MonsterInfo and handling lua
     // dispatch entirely in that case.
     if (consider_user_options && !is_safe)
     {
@@ -234,7 +234,7 @@ bool i_feel_safe(bool announce, bool want_move, bool just_monsters,
         // check clouds
         if (in_bounds(you.pos()))
         {
-            const cloud_type type = cloud_type_at(you.pos());
+            const ECloudType type = cloud_type_at(you.pos());
 
             // Temporary immunity allows travelling through a cloud but not
             // resting in it.
@@ -349,7 +349,7 @@ bool there_are_monsters_nearby(bool dangerous_only, bool require_visible,
 // General threat = sum_of_logexpervalues_of_nearby_unfriendly_monsters.
 // Highest threat = highest_logexpervalue_of_nearby_unfriendly_monsters.
 static void _monster_threat_values(double *general, double *highest,
-                                   bool *invis, coord_def pos = you.pos())
+                                   bool *invis, Vector2Int pos = you.pos())
 {
     *invis = false;
 
@@ -398,7 +398,7 @@ bool bring_to_safety()
         return true;
     }
 
-    coord_def best_pos, pos;
+    Vector2Int best_pos, pos;
     double min_threat = DBL_MAX;
     int tries = 0;
 

@@ -99,7 +99,7 @@ void wizard_create_spec_monster_name()
         fixup_zombie_type(static_cast<EMonsterType>(mspec.type),
                           mspec.monbase);
 
-    coord_def place = find_newmons_square(type, you.pos(), 2, you.current_vision);
+    Vector2Int place = find_newmons_square(type, you.pos(), 2, you.current_vision);
     if (!in_bounds(place))
     {
         // Try again with habitat HT_LAND.
@@ -236,7 +236,7 @@ void debug_list_monsters()
     }
 }
 
-static string _habitat_debug_name(habitat_type ht)
+static string _habitat_debug_name(EHabitatType ht)
 {
     string result;
     if (ht & HT_DRY_LAND)
@@ -263,7 +263,7 @@ static string _habitat_debug_name(habitat_type ht)
 void debug_stethoscope(int mon)
 {
     dist stth;
-    coord_def stethpos;
+    Vector2Int stethpos;
 
     int i;
 
@@ -385,7 +385,7 @@ void debug_stethoscope(int mon)
          mons.describe_props().c_str());
 
     ostringstream spl;
-    const monster_spells &hspell_pass = mons.spells;
+    const MonsterSpells &hspell_pass = mons.spells;
     bool found_spell = false;
     for (uint32_t k = 0; k < hspell_pass.size(); ++k)
     {
@@ -402,7 +402,7 @@ void debug_stethoscope(int mon)
             spl << spell_title(hspell_pass[k].spell);
 
         spl << "." << (int)hspell_pass[k].freq;
-        for (const auto flag : mon_spell_slot_flags::range())
+        for (const auto flag : EMonSpellSlotFlags::range())
         {
             if (!(hspell_pass[k].flags & flag))
                 continue;
@@ -449,7 +449,7 @@ void debug_stethoscope(int mon)
     if (mons_is_ghost_demon(mons.type))
     {
         ASSERT(mons.ghost);
-        const ghost_demon &ghost = *mons.ghost;
+        const GhostDemon &ghost = *mons.ghost;
         mprf(MSGCH_DIAGNOSTICS, "Ghost damage: %d; brand: %d; att_type: %d; "
                                 "att_flav: %d",
              ghost.damage, ghost.brand, ghost.att_type, ghost.att_flav);
@@ -462,7 +462,7 @@ void wizard_detect_creatures()
     int count = 0;
     for (monster_iterator mi; mi; ++mi)
     {
-        env.map_knowledge(mi->pos()).set_monster(monster_info(*mi));
+        env.map_knowledge(mi->pos()).set_monster(MonsterInfo(*mi));
         env.map_knowledge(mi->pos()).set_detected_monster(mi->type);
 #ifdef USE_TILE
         tiles.update_minimap(mi->pos());
@@ -567,7 +567,7 @@ void wizard_apply_monster_blessing(Monster* mon)
 
 void wizard_give_monster_item(Monster* mon)
 {
-    mon_itemuse_type item_use = mons_itemuse(*mon);
+    EMonItemuseType item_use = mons_itemuse(*mon);
     if (item_use < MONUSE_STARTING_EQUIPMENT)
     {
         mpr("That type of monster can't use any items.");
@@ -588,7 +588,7 @@ void wizard_give_monster_item(Monster* mon)
         return;
     }
 
-    mon_inv_type mon_slot = item_to_mslot(item);
+    EMonInvType mon_slot = item_to_mslot(item);
 
     if (mon_slot == NUM_MONSTER_SLOTS)
     {
@@ -606,7 +606,7 @@ void wizard_give_monster_item(Monster* mon)
         mpr("Error: monster failed to take item.");
 }
 
-static void _move_player(const coord_def& where)
+static void _move_player(const Vector2Int& where)
 {
     if (!you.can_pass_through_feat(env.grid(where)))
     {
@@ -619,7 +619,7 @@ static void _move_player(const coord_def& where)
         maybe_shift_abyss_around_player();
 }
 
-static void _move_monster(const coord_def& where, int idx1)
+static void _move_monster(const Vector2Int& where, int idx1)
 {
     dist moves;
     direction_chooser_args args;
@@ -651,7 +651,7 @@ static void _move_monster(const coord_def& where, int idx1)
         mon1->flags &= ~(MF_WAS_IN_VIEW | MF_SEEN | MF_SENSED);
 }
 
-void wizard_move_player_or_monster(const coord_def& where)
+void wizard_move_player_or_monster(const Vector2Int& where)
 {
     crawl_state.cancel_cmd_again();
     crawl_state.cancel_cmd_repeat();
@@ -812,7 +812,7 @@ void debug_pathfind(int idx)
 #ifndef USE_TILE_LOCAL
     more();
 #endif
-    coord_def dest;
+    Vector2Int dest;
     level_pos ldest;
     bool chose = show_map(ldest, false, false);
     dest = ldest.pos;
@@ -831,15 +831,15 @@ void debug_pathfind(int idx)
     bool success = mp.init_pathfind(&mon, dest, true, true);
     if (success)
     {
-        vector<coord_def> path = mp.backtrack();
+        vector<Vector2Int> path = mp.backtrack();
         env.travel_trail = path;
 #ifdef USE_TILE_WEB
-        for (coord_def pos : env.travel_trail)
+        for (Vector2Int pos : env.travel_trail)
             tiles.update_minimap(pos);
 #endif
         string path_str;
         mpr("Here's the shortest path: ");
-        for (coord_def pos : path)
+        for (Vector2Int pos : path)
             path_str += make_stringf("(%d, %d)  ", pos.x, pos.y);
         mpr(path_str);
         mprf("-> path length: %u", (uint32_t)path.size());
@@ -849,7 +849,7 @@ void debug_pathfind(int idx)
         path_str = "";
         mpr("");
         mpr("And here are the needed waypoints: ");
-        for (coord_def pos : path)
+        for (Vector2Int pos : path)
             path_str += make_stringf("(%d, %d)  ", pos.x, pos.y);
         mpr(path_str);
         mprf("-> #waypoints: %u", (uint32_t)path.size());
@@ -1017,9 +1017,9 @@ void debug_ghosts()
     const char c = toalower(getchm());
 
     if (c == 'c')
-        save_ghosts(ghost_demon::find_ghosts(), true, true);
+        save_ghosts(GhostDemon::find_ghosts(), true, true);
     else if (c == 't')
-        save_ghosts(ghost_demon::find_ghosts(), true, false);
+        save_ghosts(GhostDemon::find_ghosts(), true, false);
     else if (c == 'l')
         load_ghosts(MAX_GHOSTS, false);
     else

@@ -16,7 +16,7 @@ class formatted_string;
 class writer;
 class reader;
 
-struct monster_info;
+struct MonsterInfo;
 
 enum hints_types
 {
@@ -163,7 +163,7 @@ void hints_gained_new_skill(ESkillType skill);
 void hints_monster_seen(const Monster& mon);
 void hints_first_item(const ItemDef& item);
 void learned_something_new(hints_event_type seen_what,
-                           coord_def gc = coord_def());
+                           Vector2Int gc = Vector2Int());
 formatted_string hints_abilities_info();
 string hints_skills_info();
 string hints_skill_training_info();
@@ -178,9 +178,9 @@ string hints_describe_item(const ItemDef &item);
 bool hints_pos_interesting(int x, int y);
 string hints_describe_pos(int x, int y);
 bool hints_monster_interesting(const Monster* mons);
-string hints_describe_monster(const monster_info& mi, bool has_stat_desc);
+string hints_describe_monster(const MonsterInfo& mi, bool has_stat_desc);
 
-void hints_observe_cell(const coord_def& gc);
+void hints_observe_cell(const Vector2Int& gc);
 
 struct hints_state
 {

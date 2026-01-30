@@ -9,7 +9,7 @@
 #include "beh-type.h"
 #include "enum.h"
 #include "god-type.h"
-#include "item-prop-enum.h" // brand_type
+#include "item-prop-enum.h" // EBrandType
 #include "los-type.h"
 #include "mutation-type.h"
 #include "random.h"
@@ -99,20 +99,20 @@ typedef FixedVector<int, NUM_RECITE_TYPES> recite_counts;
 
 int capstone_piety_rank(EGodType god);
 bool can_do_capstone_ability(EGodType god);
-bool bless_weapon(EGodType god, brand_type brand, colour_t colour);
+bool bless_weapon(EGodType god, EBrandType brand, colour_t colour);
 bool zin_donate_gold();
 string zin_recite_text(const int seed, const int prayertype, int step);
 bool zin_check_able_to_recite(bool quiet = false);
-vector<coord_def> find_recite_targets();
+vector<Vector2Int> find_recite_targets();
 recite_eligibility zin_check_recite_to_single_monster(const Monster *mon,
                                                   recite_counts &eligibility,
                                                   bool quiet = false);
 int zin_check_recite_to_monsters(bool quiet = false);
-bool zin_recite_to_single_monster(const coord_def& where);
+bool zin_recite_to_single_monster(const Vector2Int& where);
 int zin_recite_power();
 bool zin_vitalisation();
 void zin_remove_divine_stamina();
-ESpret zin_imprison(const coord_def& target, bool fail);
+ESpret zin_imprison(const Vector2Int& target, bool fail);
 void zin_sanctuary();
 
 void tso_divine_shield();
@@ -144,16 +144,16 @@ bool kiku_gift_capstone_spells();
 
 bool fedhas_passthrough_class(const EMonsterType mc);
 bool fedhas_passthrough(const Monster* target);
-bool fedhas_passthrough(const monster_info* target);
+bool fedhas_passthrough(const MonsterInfo* target);
 
 void lugonu_bend_space();
 
 void cheibriados_time_bend(int pow);
 void cheibriados_temporal_distortion();
-int slouch_damage_for_speed(int mon_speed = 10, int mon_energy_usage = 10,
+int slouch_damage_for_speed(int mon_speed = 10, int MonEnergyUsage = 10,
                             int jerk_num = 1, int jerk_denom = 1);
 int slouch_damage(Monster *victim);
-bool is_slouchable(coord_def where);
+bool is_slouchable(Vector2Int where);
 ESpret cheibriados_slouch(bool fail);
 void cheibriados_time_step(int pow);
 
@@ -191,17 +191,17 @@ bool gozag_potion_petition();
 int gozag_price_for_shop(bool max = false);
 bool gozag_setup_call_merchant(bool quiet = false);
 bool gozag_call_merchant();
-branch_type gozag_fixup_branch(branch_type branch);
+EBranchType gozag_fixup_branch(EBranchType branch);
 int gozag_type_bribable(EMonsterType type);
-bool gozag_branch_bribable(branch_type branch);
-void gozag_deduct_bribe(branch_type br, int amount);
+bool gozag_branch_bribable(EBranchType branch);
+void gozag_deduct_bribe(EBranchType br, int amount);
 bool gozag_check_bribe_branch(bool quiet = false);
 bool gozag_bribe_branch();
 
-dice_def qazlal_upheaval_damage(bool allow_random = true);
-ESpret qazlal_upheaval(coord_def target, bool quiet = false,
+DiceDef qazlal_upheaval_damage(bool allow_random = true);
+ESpret qazlal_upheaval(Vector2Int target, bool quiet = false,
                            bool fail = false, dist *player_target=nullptr);
-vector<coord_def> find_elemental_targets();
+vector<Vector2Int> find_elemental_targets();
 ESpret qazlal_elemental_force(bool fail);
 ESpret qazlal_disaster_area(bool fail);
 
@@ -217,14 +217,14 @@ void ru_reset_sacrifice_timer(bool clear_timer = false,
 bool will_ru_retaliate();
 void ru_do_retribution(Monster* mons, int damage);
 void ru_draw_out_power();
-dice_def ru_power_leap_damage(bool allow_random = true);
+DiceDef ru_power_leap_damage(bool allow_random = true);
 bool ru_power_leap();
-int cell_has_valid_target(coord_def where);
+int cell_has_valid_target(Vector2Int where);
 int apocalypse_die_size(bool allow_random = true);
 bool ru_apocalypse();
 string ru_sacrifice_vector(EAbilityType sac);
 
-dice_def uskayaw_stomp_extra_damage(bool allow_random = true);
+DiceDef uskayaw_stomp_extra_damage(bool allow_random = true);
 bool uskayaw_stomp();
 bool uskayaw_line_pass();
 ESpret uskayaw_grand_finale(bool fail);
@@ -234,20 +234,20 @@ ESpret hepliaklqana_idealise(bool fail);
 ESpret hepliaklqana_transference(bool fail);
 void hepliaklqana_choose_identity();
 
-bool wu_jian_can_wall_jump_in_principle(const coord_def& target);
-bool wu_jian_can_wall_jump(const coord_def& target, string &error_ret);
-bool wu_jian_do_wall_jump(coord_def targ);
+bool wu_jian_can_wall_jump_in_principle(const Vector2Int& target);
+bool wu_jian_can_wall_jump(const Vector2Int& target, string &error_ret);
+bool wu_jian_do_wall_jump(Vector2Int targ);
 ESpret wu_jian_wall_jump_ability();
 void wu_jian_heavenly_storm();
 
 bool okawaru_duel_active();
-ESpret okawaru_duel(const coord_def& target, bool fail);
+ESpret okawaru_duel(const Vector2Int& target, bool fail);
 void okawaru_duel_healing();
 void okawaru_end_duel(bool kicked_out = false);
 void okawaru_remove_heroism();
 void okawaru_remove_finesse();
 
-vector<coord_def> find_slimeable_walls();
+vector<Vector2Int> find_slimeable_walls();
 ESpret jiyva_oozemancy(bool fail);
 void jiyva_end_oozemancy();
 

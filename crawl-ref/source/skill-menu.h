@@ -71,7 +71,7 @@ public:
     static menu_letter2 m_letter;
 
     SkillMenuEntry() {};
-    SkillMenuEntry(coord_def coord);
+    SkillMenuEntry(Vector2Int coord);
     int get_id();
     TextItem* get_name_item() const;
     ESkillType get_skill() const;
@@ -144,7 +144,7 @@ public:
     void set_flag(int flag);
     void toggle_flag(int flag);
 
-    void add_item(TextItem* item, const int size, coord_def &coord);
+    void add_item(TextItem* item, const int size, Vector2Int &coord);
     void cancel_help();
     bool exit(bool just_reset = false);
 #ifdef USE_TILE_LOCAL
@@ -169,9 +169,9 @@ private:
     BoxMenuHighlighter*  m_highlighter;
 
     int m_flags;
-    coord_def m_min_coord;
-    coord_def m_max_coord;
-    coord_def m_pos;
+    Vector2Int m_min_coord;
+    Vector2Int m_max_coord;
+    Vector2Int m_pos;
 #ifdef USE_TILE_LOCAL
     int line_height;
 #endif

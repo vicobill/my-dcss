@@ -30,7 +30,7 @@ int silence_max_range(int pow);
 ESpret cast_silence(int pow, bool fail = false);
 
 ESpret cast_fugue_of_the_fallen(int pow, bool fail);
-void do_fugue_wail(const coord_def pos);
+void do_fugue_wail(const Vector2Int pos);
 
 int liquefaction_max_range(int pow);
 ESpret cast_liquefaction(int pow, bool fail);

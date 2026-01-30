@@ -9,11 +9,11 @@
 
 using std::vector;
 
-struct dice_def;
+struct DiceDef;
 
 string manual_skill_names(bool short_text=false);
 
-void wind_blast(Actor* agent, int pow, coord_def target);
+void wind_blast(Actor* agent, int pow, Vector2Int target);
 
 string cannot_evoke_item_reason(const ItemDef *item=nullptr,
                                 bool temp=true, bool ident=true);
@@ -26,11 +26,11 @@ void zap_wand(int slot = -1, dist *target=nullptr);
 
 int tremorstone_count(int pow);
 
-string target_evoke_desc(const monster_info& mi, const ItemDef& item);
+string target_evoke_desc(const MonsterInfo& mi, const ItemDef& item);
 string evoke_damage_string(const ItemDef& item);
 string evoke_noise_string(const ItemDef& item);
 
-dice_def pyromania_damage(bool random = true, bool max = false);
+DiceDef pyromania_damage(bool random = true, bool max = false);
 int pyromania_trigger_chance(bool max = false);
 int mesmerism_orb_radius(bool max = false);
 int stardust_orb_max(bool max = false);

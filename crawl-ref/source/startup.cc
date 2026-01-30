@@ -289,7 +289,7 @@ static void _post_init(bool newc)
         if (Options.pregen_dungeon == level_gen_type::full
             && crawl_state.game_has_random_floors())
         {
-            pregen_dungeon(level_id(NUM_BRANCHES, -1));
+            pregen_dungeon(LevelId(NUM_BRANCHES, -1));
         }
 
         you.entering_level = false;
@@ -300,8 +300,8 @@ static void _post_init(bool newc)
             set_shafted();
     }
 
-    // XXX: Any invalid level_id should do.
-    level_id old_level;
+    // XXX: Any invalid LevelId should do.
+    LevelId old_level;
     old_level.branch = NUM_BRANCHES;
 
 #ifdef USE_TILE_WEB

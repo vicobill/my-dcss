@@ -35,11 +35,11 @@ struct demon_data
 class mcache_monster : public mcache_entry
 {
 public:
-    mcache_monster(const monster_info& mon);
+    mcache_monster(const MonsterInfo& mon);
 
     virtual int info(tile_draw_info *dinfo) const override;
 
-    static bool valid(const monster_info& mon);
+    static bool valid(const MonsterInfo& mon);
 
     static bool get_weapon_offset(tileidx_t mon_tile, int *ofs_x, int *ofs_y);
     static bool get_shield_offset(tileidx_t mon_tile, int *ofs_x, int *ofs_y);
@@ -54,11 +54,11 @@ protected:
 class mcache_draco : public mcache_entry
 {
 public:
-    mcache_draco(const monster_info& mon);
+    mcache_draco(const MonsterInfo& mon);
 
     virtual int info(tile_draw_info *dinfo) const override;
 
-    static bool valid(const monster_info& mon);
+    static bool valid(const MonsterInfo& mon);
 
 protected:
     tileidx_t m_mon_tile;
@@ -70,11 +70,11 @@ protected:
 class mcache_mbeast : public mcache_entry
 {
 public:
-    mcache_mbeast(const monster_info& mon);
+    mcache_mbeast(const MonsterInfo& mon);
 
     virtual int info(tile_draw_info *dinfo) const override;
 
-    static bool valid(const monster_info& mon);
+    static bool valid(const MonsterInfo& mon);
 
 protected:
     vector<tileidx_t> layers;
@@ -83,11 +83,11 @@ protected:
 class mcache_ghost : public mcache_entry
 {
 public:
-    mcache_ghost(const monster_info& mon);
+    mcache_ghost(const MonsterInfo& mon);
 
     virtual const dolls_data *doll() const override;
 
-    static bool valid(const monster_info& mon);
+    static bool valid(const MonsterInfo& mon);
 
     virtual bool transparent() const override;
 
@@ -98,11 +98,11 @@ protected:
 class mcache_demon : public mcache_entry
 {
 public:
-    mcache_demon(const monster_info& minf);
+    mcache_demon(const MonsterInfo& minf);
 
     virtual int info(tile_draw_info *dinfo) const override;
 
-    static bool valid(const monster_info& mon);
+    static bool valid(const MonsterInfo& mon);
 
 protected:
     demon_data m_demon;
@@ -111,11 +111,11 @@ protected:
 class mcache_armour : public mcache_entry
 {
 public:
-    mcache_armour(const monster_info& minf);
+    mcache_armour(const MonsterInfo& minf);
 
     virtual int info(tile_draw_info *dinfo) const override;
 
-    static bool valid(const monster_info& mon);
+    static bool valid(const MonsterInfo& mon);
 
 protected:
     tileidx_t m_mon_tile;
@@ -155,7 +155,7 @@ mcache_manager::~mcache_manager()
     clear_all();
 }
 
-uint32_t mcache_manager::register_monster(const monster_info& minf)
+uint32_t mcache_manager::register_monster(const MonsterInfo& minf)
 {
     // TODO enne - is it worth it to search against all mcache entries?
     // TODO enne - pool mcache types to avoid too much alloc/dealloc?
@@ -238,7 +238,7 @@ mcache_entry *mcache_manager::get(tileidx_t tile)
 /////////////////////////////////////////////////////////////////////////////
 // mcache_monster
 
-mcache_monster::mcache_monster(const monster_info& mon)
+mcache_monster::mcache_monster(const MonsterInfo& mon)
 {
     ASSERT(mcache_monster::valid(mon));
 
@@ -1466,7 +1466,7 @@ int mcache_monster::info(tile_draw_info *dinfo) const
     return count;
 }
 
-bool mcache_monster::valid(const monster_info& mon)
+bool mcache_monster::valid(const MonsterInfo& mon)
 {
     tileidx_t mon_tile = tileidx_monster(mon) & TILE_FLAG_MASK;
 
@@ -1490,7 +1490,7 @@ bool mcache_monster::valid(const monster_info& mon)
 /////////////////////////////////////////////////////////////////////////////
 // mcache_draco
 
-mcache_draco::mcache_draco(const monster_info& mon)
+mcache_draco::mcache_draco(const MonsterInfo& mon)
 {
     ASSERT(mcache_draco::valid(mon));
 
@@ -1517,7 +1517,7 @@ int mcache_draco::info(tile_draw_info *dinfo) const
     return i;
 }
 
-bool mcache_draco::valid(const monster_info& mon)
+bool mcache_draco::valid(const MonsterInfo& mon)
 {
     return mons_is_draconian(mon.type);
 }
@@ -1525,7 +1525,7 @@ bool mcache_draco::valid(const monster_info& mon)
 /////////////////////////////////////////////////////////////////////////////
 // mcache_ghost
 
-mcache_ghost::mcache_ghost(const monster_info& mon)
+mcache_ghost::mcache_ghost(const MonsterInfo& mon)
 {
     ASSERT(mcache_ghost::valid(mon));
 
@@ -1666,7 +1666,7 @@ const dolls_data *mcache_ghost::doll() const
     return &m_doll;
 }
 
-bool mcache_ghost::valid(const monster_info& mon)
+bool mcache_ghost::valid(const MonsterInfo& mon)
 {
     return mons_is_pghost(mon.type);
 }
@@ -1678,7 +1678,7 @@ bool mcache_ghost::transparent() const
 
 /////////////////////////////////////////////////////////////////////////////
 // mcache_armour
-mcache_armour::mcache_armour(const monster_info& mon)
+mcache_armour::mcache_armour(const MonsterInfo& mon)
 {
     ASSERT(mcache_armour::valid(mon));
 
@@ -1700,7 +1700,7 @@ int mcache_armour::info(tile_draw_info *dinfo) const
     return count;
 }
 
-bool mcache_armour::valid(const monster_info& mon)
+bool mcache_armour::valid(const MonsterInfo& mon)
 {
     return mon.type == MONS_ARMOUR_ECHO;
 }
@@ -1708,7 +1708,7 @@ bool mcache_armour::valid(const monster_info& mon)
 /////////////////////////////////////////////////////////////////////////////
 // mcache_demon
 
-mcache_demon::mcache_demon(const monster_info& minf)
+mcache_demon::mcache_demon(const MonsterInfo& minf)
 {
     ASSERT(mcache_demon::valid(minf));
 
@@ -1751,7 +1751,7 @@ int mcache_demon::info(tile_draw_info *dinfo) const
     }
 }
 
-bool mcache_demon::valid(const monster_info& mon)
+bool mcache_demon::valid(const MonsterInfo& mon)
 {
     return mon.type == MONS_PANDEMONIUM_LORD;
 }
@@ -1759,7 +1759,7 @@ bool mcache_demon::valid(const monster_info& mon)
 /////////////////////////////////////////////////////////////////////////////
 // mcache_mbeast
 
-mcache_mbeast::mcache_mbeast(const monster_info& minf)
+mcache_mbeast::mcache_mbeast(const MonsterInfo& minf)
 {
     ASSERT(mcache_mbeast::valid(minf));
 
@@ -1802,7 +1802,7 @@ int mcache_mbeast::info(tile_draw_info *dinfo) const
     return layers.size();
 }
 
-bool mcache_mbeast::valid(const monster_info& mon)
+bool mcache_mbeast::valid(const MonsterInfo& mon)
 {
     return mon.type == MONS_MUTANT_BEAST;
 }

@@ -14,7 +14,7 @@ class Monster;
 #define RIMEBLIGHT_TICKS_KEY "rimeblight_ticks"
 #define RIMEBLIGHT_DEATH_KEY "death_by_rimeblight"
 
-int englaciate(coord_def where, int pow, Actor *agent);
+int englaciate(Vector2Int where, int pow, Actor *agent);
 ESpret cast_englaciation(int pow, bool fail);
 bool corona_monster(Monster* mons, const Actor* source);
 
@@ -27,14 +27,14 @@ ESpret cast_vile_clutch(int pow, Bolt &beam, bool fail);
 bool start_ranged_constriction(Actor& caster, Actor& target, int duration,
                                constrict_type type);
 
-dice_def rimeblight_dot_damage(int pow, bool random = true);
+DiceDef rimeblight_dot_damage(int pow, bool random = true);
 string describe_rimeblight_damage(int pow, bool terse);
-void do_rimeblight_explosion(coord_def pos, int power, int size);
+void do_rimeblight_explosion(Vector2Int pos, int power, int size);
 bool maybe_spread_rimeblight(Monster& victim, int power);
 bool apply_rimeblight(Monster& victim, int power, bool quiet = false);
 void tick_rimeblight(Monster& victim);
 
-ESpret cast_sign_of_ruin(Actor& caster, coord_def target, int duration, bool check_only = false);
+ESpret cast_sign_of_ruin(Actor& caster, Vector2Int target, int duration, bool check_only = false);
 
 ESpret cast_percussive_tempering(const Actor& caster, Monster& target, int power, bool fail);
 bool is_valid_tempering_target(const Monster& mon, const Actor& caster,

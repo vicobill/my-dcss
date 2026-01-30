@@ -36,7 +36,7 @@ struct counted_monster_list
     void add(const Monster* mons);
     int count() const;
     bool empty() const { return list.empty(); }
-    string describe(description_level_type desc = DESC_THE) const;
+    string describe(EDescriptionLevelType desc = DESC_THE) const;
 };
 
 struct attacked_monster_list

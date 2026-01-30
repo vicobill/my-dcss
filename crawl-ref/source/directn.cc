@@ -73,23 +73,23 @@
 #ifdef WIZARD
 static void _wizard_make_friendly(Monster* m);
 #endif
-static dist _look_around_target(const coord_def &whence);
-static void _describe_oos_feature(const coord_def& where);
-static string _get_cloud_desc(const coord_def& where);
+static dist _look_around_target(const Vector2Int &whence);
+static void _describe_oos_feature(const Vector2Int& where);
+static string _get_cloud_desc(const Vector2Int& where);
 
-static bool _blocked_ray(const coord_def &where);
+static bool _blocked_ray(const Vector2Int &where);
 static bool _want_target_monster(const Monster *mon, targ_mode_type mode,
                                  Targeter* hitfunc);
 
-typedef function<bool (const coord_def& where)> target_checker;
+typedef function<bool (const Vector2Int& where)> target_checker;
 
 static int  _targeting_cmd_to_compass(command_type command);
-static void _describe_oos_square(const coord_def& where);
+static void _describe_oos_square(const Vector2Int& where);
 static void _extend_move_to_edge(dist &moves);
-static vector<string> _get_monster_desc_vector(const monster_info& mi);
+static vector<string> _get_monster_desc_vector(const MonsterInfo& mi);
 
 #ifdef DEBUG_DIAGNOSTICS
-static void _debug_describe_feature_at(const coord_def &where);
+static void _debug_describe_feature_at(const Vector2Int &where);
 #endif
 
 #ifdef WIZARD
@@ -98,7 +98,7 @@ static void _wizard_make_friendly(Monster* m)
     if (m == nullptr)
         return;
 
-    mon_attitude_type att = m->attitude;
+    EMonAttitudeType att = m->attitude;
 
     // Propogate attitude change up to the ultimate head, if this is a tentacle.
     m = &get_tentacle_head(get_tentacle_head(*m));
@@ -313,7 +313,7 @@ void direction_chooser::describe_cell() const
     print_key_hints();
     if (Options.monster_item_view_coordinates)
     {
-        const coord_def relpos = target() - you.pos();
+        const Vector2Int relpos = target() - you.pos();
         string location_str = make_stringf("Location (%d, %d)", relpos.x, -relpos.y);
         mprf(MSGCH_PLAIN, "%s", location_str.c_str());
     }
@@ -343,7 +343,7 @@ void direction_chooser::describe_cell() const
     flush_prev_message();
 }
 
-static cglyph_t _get_ray_glyph(const coord_def& pos, int colour, int glych,
+static cglyph_t _get_ray_glyph(const Vector2Int& pos, int colour, int glych,
                                int mcol)
 {
     if (const Monster* mons = monster_at(pos))
@@ -387,7 +387,7 @@ static bool _mon_exposed(const Monster* mon)
     return _mon_exposed_in_water(mon) || _mon_exposed_in_cloud(mon);
 }
 
-static bool _is_target_in_range(const coord_def& where, int range, Targeter *hitfunc)
+static bool _is_target_in_range(const Vector2Int& where, int range, Targeter *hitfunc)
 {
     if (hitfunc)
         return hitfunc->valid_aim(where);
@@ -511,9 +511,9 @@ namespace
     };
 }
 
-static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
+static Vector2Int _full_describe_menu(vector<MonsterInfo> const &list_mons,
                                      vector<ItemDef *> const &list_items,
-                                     vector<coord_def> const &list_features,
+                                     vector<Vector2Int> const &list_features,
                                      string selectverb,
                                      bool examine_only = false,
                                      bool full_view = false,
@@ -576,7 +576,7 @@ static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
     if (!list_mons.empty())
     {
         desc_menu.add_entry(new MenuEntry("Monsters", MEL_SUBTITLE));
-        for (const monster_info &mi : list_mons)
+        for (const MonsterInfo &mi : list_mons)
         {
             // List monsters in the form
             // (A) An angel (neutral), wielding a glowing long sword
@@ -599,7 +599,7 @@ static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
 
             if (Options.monster_item_view_coordinates)
             {
-                const coord_def relpos = mi.pos - you.pos();
+                const Vector2Int relpos = mi.pos - you.pos();
                 str = make_stringf("(%d, %d) %s", relpos.x, -relpos.y,
                                    str.c_str());
             }
@@ -663,7 +663,7 @@ static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
     if (!list_features.empty())
     {
         desc_menu.add_entry(new MenuEntry("Features", MEL_SUBTITLE));
-        for (const coord_def &c : list_features)
+        for (const Vector2Int &c : list_features)
         {
             ostringstream desc;
 #ifndef USE_TILE_LOCAL
@@ -676,7 +676,7 @@ static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
 #endif
             if (Options.monster_item_view_coordinates)
             {
-                const coord_def relpos = c - you.pos();
+                const Vector2Int relpos = c - you.pos();
                 desc << "(" << relpos.x << ", " << -relpos.y << ") ";
             }
 
@@ -696,24 +696,24 @@ static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
     // e'x'amine description. Toggle with '!' to return the coordinates to
     // the caller so that it may perform the promised selectverb
 
-    coord_def target(-1, -1);
+    Vector2Int target(-1, -1);
 
     // XX code duplication
     desc_menu.on_examine = [&target](const MenuEntry& sel)
     {
-        target = coord_def(-1, -1);
+        target = Vector2Int(-1, -1);
         // HACK: quantity == 1: monsters, quantity == 2: items
         // TODO: fix this, maybe better to just use dynamic cast?
         const int quant = sel.quantity;
         if (quant == 1)
         {
             // Get selected monster.
-            const monster_info* m = static_cast<monster_info* >(sel.data);
+            const MonsterInfo* m = static_cast<MonsterInfo* >(sel.data);
             ASSERT(m);
 
 #ifdef USE_TILE
             // Highlight selected monster on the screen.
-            const coord_def gc(m->pos);
+            const Vector2Int gc(m->pos);
             tiles.place_cursor(CURSOR_TUTORIAL, gc);
             const string &desc = get_cell_mouseover_tag(gc);
             tiles.clear_text_tags(TAG_TUTORIAL);
@@ -735,7 +735,7 @@ static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
             ASSERT(i);
             if (!describe_item(*i))
             {
-                target = coord_def(-1, -1);
+                target = Vector2Int(-1, -1);
                 return false;
             }
         }
@@ -746,7 +746,7 @@ static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
             const int num = quant - 3;
             const int y = num % 100;
             const int x = (num - y)/100;
-            coord_def c(x,y);
+            Vector2Int c(x,y);
 
             describe_feature_wide(c, true);
         }
@@ -755,17 +755,17 @@ static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
 
     desc_menu.on_single_selection = [&target](const MenuEntry& sel)
     {
-        target = coord_def(-1, -1);
+        target = Vector2Int(-1, -1);
         // HACK: quantity == 1: monsters, quantity == 2: items
         const int quant = sel.quantity;
         if (quant == 1)
         {
             // Get selected monster.
-            monster_info* m = static_cast<monster_info* >(sel.data);
+            MonsterInfo* m = static_cast<MonsterInfo* >(sel.data);
 
 #ifdef USE_TILE
             // Highlight selected monster on the screen.
-            const coord_def gc(m->pos);
+            const Vector2Int gc(m->pos);
             tiles.place_cursor(CURSOR_TUTORIAL, gc);
             const string &desc = get_cell_mouseover_tag(gc);
             tiles.clear_text_tags(TAG_TUTORIAL);
@@ -784,7 +784,7 @@ static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
             const int num = quant - 3;
             const int y = num % 100;
             const int x = (num - y)/100;
-            coord_def c(x,y);
+            Vector2Int c(x,y);
 
             target = c;
         }
@@ -835,7 +835,7 @@ static void _get_nearby_items(vector<ItemDef *> &list_items,
     }
 }
 
-static void _get_nearby_features(vector<coord_def> &list_features,
+static void _get_nearby_features(vector<Vector2Int> &list_features,
                           bool need_path, int range, Targeter *hitfunc)
 {
     vector <text_pattern> &filters = Options.monster_item_view_features;
@@ -879,10 +879,10 @@ static void _get_nearby_features(vector<coord_def> &list_features,
 // TODO: Allow sorting of items lists.
 void full_describe_view()
 {
-    vector<monster_info> list_mons;
+    vector<MonsterInfo> list_mons;
     vector<ItemDef *> list_items;
-    vector<coord_def> list_features;
-    // Get monsters via the monster_info, sorted by difficulty.
+    vector<Vector2Int> list_features;
+    // Get monsters via the MonsterInfo, sorted by difficulty.
     get_monster_info(list_mons);
     _get_nearby_items(list_items, false, get_los_radius(), nullptr);
     _get_nearby_features(list_features, false, get_los_radius(), nullptr);
@@ -893,17 +893,17 @@ void full_describe_view()
         return;
     }
 
-    coord_def target = _full_describe_menu(list_mons, list_items,
+    Vector2Int target = _full_describe_menu(list_mons, list_items,
                                            list_features, "target/travel",
                                            false, true);
 
     // need to do this after the menu has been closed on console,
     // since do_look_around() runs its own loop
-    if (target != coord_def(-1, -1))
+    if (target != Vector2Int(-1, -1))
         do_look_around(target);
 }
 
-void do_look_around(const coord_def &whence)
+void do_look_around(const Vector2Int &whence)
 {
     dist lmove = _look_around_target(you.pos() + whence);
     if (lmove.isValid && lmove.isTarget && !lmove.isCancel
@@ -913,7 +913,7 @@ void do_look_around(const coord_def &whence)
     }
 }
 
-bool get_look_position(coord_def *c)
+bool get_look_position(Vector2Int *c)
 {
     dist lmove = _look_around_target(you.pos());
     if (lmove.isCancel)
@@ -922,7 +922,7 @@ bool get_look_position(coord_def *c)
     return true;
 }
 
-static dist _look_around_target(const coord_def &whence)
+static dist _look_around_target(const Vector2Int &whence)
 {
     dist lmove;   // Will be initialised by direction().
     direction_chooser_args args;
@@ -1042,7 +1042,7 @@ bool direction_chooser::move_is_ok() const
 }
 
 // Assuming the target is in view, is line-of-fire blocked?
-static bool _blocked_ray(const coord_def &where)
+static bool _blocked_ray(const Vector2Int &where)
 {
     return !exists_ray(you.pos(), where, opc_solid_see);
 }
@@ -1056,14 +1056,14 @@ static bool _blocked_ray(const coord_def &where)
 // allies). If that is not possible, returns the 'best' position found,
 // priotizing (in order): can affect the monster, doesn't harm the player, and
 // finally doesn't harm allies.
-coord_def direction_chooser::find_acceptable_aim(const Monster* focus)
+Vector2Int direction_chooser::find_acceptable_aim(const Monster* focus)
 {
     if (!hitfunc)
-        return coord_def();
+        return Vector2Int();
 
     const aff_type desired_aff = try_multizap ? AFF_MULTIPLE : AFF_YES;
 
-    coord_def best_pos;
+    Vector2Int best_pos;
     aff_type best_player_aff = harmful_to_player ? AFF_NO : AFF_YES;
     aff_type best_target_aff = AFF_NO;
     aff_type best_friend_aff = valid_friends.empty() ? AFF_NO : AFF_YES;
@@ -1133,7 +1133,7 @@ coord_def direction_chooser::find_acceptable_aim(const Monster* focus)
     else if (!hitfunc || hitfunc->valid_aim(focus->pos()))
         return focus->pos();
     else
-        return coord_def();
+        return Vector2Int();
 }
 
 // Find all items on the ground nearby that the player should be able to
@@ -1153,7 +1153,7 @@ void direction_chooser::fill_object_cycle_points()
             cycle_pos.push_back(*ri);
     }
 
-    sort(cycle_pos.begin(), cycle_pos.end(), [](const coord_def& a, const coord_def& b)
+    sort(cycle_pos.begin(), cycle_pos.end(), [](const Vector2Int& a, const Vector2Int& b)
     {
         return grid_distance(a, you.pos())
                < grid_distance(b, you.pos());
@@ -1194,7 +1194,7 @@ void direction_chooser::calculate_target_info()
             }
         }
         if (mi->friendly() && could_harm(&you, *mi)
-            && (!hitfunc || hitfunc->affects_monster(monster_info(*mi))))
+            && (!hitfunc || hitfunc->affects_monster(MonsterInfo(*mi))))
         {
             valid_friends.push_back(*mi);
         }
@@ -1215,19 +1215,19 @@ void direction_chooser::calculate_target_info()
         else if (!Options.simple_targeting && hitfunc
                  && ((in_range && !can_aim) || check_past_range))
         {
-            coord_def pos = find_acceptable_aim(foe);
+            Vector2Int pos = find_acceptable_aim(foe);
             if (!pos.origin())
                 cycle_pos.push_back(pos);
         }
     }
 
     // Sort found targets from near to far (from the player).
-    sort(cycle_pos.begin(), cycle_pos.end(), [](const coord_def& a, const coord_def& b)
+    sort(cycle_pos.begin(), cycle_pos.end(), [](const Vector2Int& a, const Vector2Int& b)
     {
         return grid_distance(a, you.pos())
                < grid_distance(b, you.pos());
     });
-    sort(preferred_targs.begin(), preferred_targs.end(), [](const coord_def& a, const coord_def& b)
+    sort(preferred_targs.begin(), preferred_targs.end(), [](const Vector2Int& a, const Vector2Int& b)
     {
         return grid_distance(a, you.pos())
                < grid_distance(b, you.pos());
@@ -1236,7 +1236,7 @@ void direction_chooser::calculate_target_info()
     cycle_index = -1;
 }
 
-coord_def direction_chooser::find_default_target()
+Vector2Int direction_chooser::find_default_target()
 {
     if (mode == TARG_NON_ACTOR || just_looking
         || (cycle_pos.empty() && mode != TARG_HOSTILE_OR_EMPTY))
@@ -1250,7 +1250,7 @@ coord_def direction_chooser::find_default_target()
     return find_default_monster_target();
 }
 
-coord_def direction_chooser::find_default_monster_target()
+Vector2Int direction_chooser::find_default_monster_target()
 {
     // If there are preferred targets, pick one of those.
     if (!preferred_targs.empty())
@@ -1274,7 +1274,7 @@ coord_def direction_chooser::find_default_monster_target()
 
             // Possibly adjust our aim at this monster to avoid hitting
             // ourselves (or to try to double-zap it).
-            coord_def pos = find_acceptable_aim(targ);
+            Vector2Int pos = find_acceptable_aim(targ);
             if (!pos.origin())
                 return pos;
 
@@ -1285,7 +1285,7 @@ coord_def direction_chooser::find_default_monster_target()
     }
 
     // Otherwise, try aiming at the nearest target position found for this action.
-    coord_def pos;
+    Vector2Int pos;
     if (!cycle_pos.empty())
         pos = cycle_pos[0];
 
@@ -1315,11 +1315,11 @@ coord_def direction_chooser::find_default_monster_target()
         return you.pos();
 }
 
-coord_def direction_chooser::find_default_object_target()
+Vector2Int direction_chooser::find_default_object_target()
 {
     // Prefer an item that is marked for autopicked over other objects, but
     // fall back on the nearest object if there aren't any.
-    for (coord_def pos : cycle_pos)
+    for (Vector2Int pos : cycle_pos)
     {
         const ItemDef * const item = top_item_at(pos);
         if (item_needs_autopickup(*item))
@@ -1329,12 +1329,12 @@ coord_def direction_chooser::find_default_object_target()
     return cycle_pos[0];
 }
 
-const coord_def& direction_chooser::target() const
+const Vector2Int& direction_chooser::target() const
 {
     return moves.target;
 }
 
-void direction_chooser::set_target(const coord_def& new_target)
+void direction_chooser::set_target(const Vector2Int& new_target)
 {
     moves.target = new_target;
 }
@@ -1371,7 +1371,7 @@ static colour_t _colour_aff_type(aff_type aff, bool target)
         die("unhandled aff %d", aff);
 }
 
-static void _draw_ray_cell(screen_cell_t& cell, coord_def p, bool on_target,
+static void _draw_ray_cell(screen_cell_t& cell, Vector2Int p, bool on_target,
                            aff_type aff)
 {
 #ifdef USE_TILE
@@ -1428,13 +1428,13 @@ void direction_chooser::draw_beam(crawl_view_buffer &vbuf)
     ASSERT(you.see_cell(target()));
 
     // Work with a copy in order not to mangle anything.
-    ray_def ray = beam;
+    RayDef ray = beam;
 
     // Draw the new ray with magenta '*'s, not including your square
     // or the target square. Out-of-range cells get grey '*'s instead.
     for (; ray.pos() != target(); ray.advance())
     {
-        const coord_def p = ray.pos();
+        const Vector2Int p = ray.pos();
         ASSERT(you.see_cell(p));
 
         if (p == you.pos())
@@ -1460,7 +1460,7 @@ void direction_chooser::draw_beam(crawl_view_buffer &vbuf)
 #endif
 }
 
-bool direction_chooser::in_range(const coord_def& p) const
+bool direction_chooser::in_range(const Vector2Int& p) const
 {
     if (!behaviour->targeted())
         return true;
@@ -1540,7 +1540,7 @@ void direction_chooser::fill_feature_cycle_points(char feature_class)
     {
         for (int ix = 0; ix < crawl_view.viewsz.x; ++ix)
         {
-            const coord_def p = view2grid(coord_def(ix, iy));
+            const Vector2Int p = view2grid(Vector2Int(ix, iy));
 
             if (map_bounds(p)
                 &&  (you.see_cell(p) || env.map_knowledge(p).seen())
@@ -1552,7 +1552,7 @@ void direction_chooser::fill_feature_cycle_points(char feature_class)
     }
 
     // Sort from near to far.
-    sort(feature_cycle_pos.begin(), feature_cycle_pos.end(), [](const coord_def& a, const coord_def& b)
+    sort(feature_cycle_pos.begin(), feature_cycle_pos.end(), [](const Vector2Int& a, const Vector2Int& b)
     {
         return grid_distance(a, you.pos())
                < grid_distance(b, you.pos());
@@ -1738,7 +1738,7 @@ void direction_chooser::print_target_description(bool &did_cloud) const
     }
 }
 
-static string _cell_interesting_terrain_description(const coord_def& pos)
+static string _cell_interesting_terrain_description(const Vector2Int& pos)
 {
     const EDungeonFeatureType feature = env.grid(pos);
 
@@ -1753,7 +1753,7 @@ static string _cell_interesting_terrain_description(const coord_def& pos)
     }
 }
 
-static string _cell_cloud_description(const coord_def& pos)
+static string _cell_cloud_description(const Vector2Int& pos)
 {
     if (cloud_struct* cloud = cloud_at(pos))
         return cloud->cloud_name(true);
@@ -1768,12 +1768,12 @@ static void _append_container(C1& container_base, const C2& container_append)
                           container_append.begin(), container_append.end());
 }
 
-static string _cell_sanctuary_description(const coord_def& pos)
+static string _cell_sanctuary_description(const Vector2Int& pos)
 {
     return is_sanctuary(pos) ? "sanctuary" : "";
 }
 
-static string _cell_silence_description(const coord_def& pos)
+static string _cell_silence_description(const Vector2Int& pos)
 {
     return silenced(pos) ? "silenced" : "";
 }
@@ -1802,7 +1802,7 @@ void direction_chooser::print_target_monster_description(bool &did_cloud) const
     }
 }
 
-static vector<string> _cell_description_suffixes(const coord_def& pos)
+static vector<string> _cell_description_suffixes(const Vector2Int& pos)
 {
     vector<string> suffixes;
     // Things which describe the cell.
@@ -1814,7 +1814,7 @@ static vector<string> _cell_description_suffixes(const coord_def& pos)
     return suffixes;
 }
 
-static vector<string> _monster_description_suffixes(const monster_info& mi,
+static vector<string> _monster_description_suffixes(const MonsterInfo& mi,
                                                     targeting_behaviour* behavior = nullptr)
 {
     vector<string> suffixes;
@@ -1832,7 +1832,7 @@ static vector<string> _monster_description_suffixes(const monster_info& mi,
 
 // Returns the list of all descriptors that would be appended to the monster's
 // name if viewed with x. (eg: "strong, inner flame")
-vector<string> get_monster_status_descriptors(const monster_info& mi)
+vector<string> get_monster_status_descriptors(const MonsterInfo& mi)
 {
     vector<string> suffixes;
     _append_container(suffixes, _cell_description_suffixes(mi.pos));
@@ -1840,7 +1840,7 @@ vector<string> get_monster_status_descriptors(const monster_info& mi)
     return suffixes;
 }
 
-string cell_monster_description(const coord_def& pos, bool include_areas, targeting_behaviour* behavior)
+string cell_monster_description(const Vector2Int& pos, bool include_areas, targeting_behaviour* behavior)
 {
     // Do we see anything?
     const Monster* mon = monster_at(pos);
@@ -1860,7 +1860,7 @@ string cell_monster_description(const coord_def& pos, bool include_areas, target
         _append_container(suffixes, _cell_description_suffixes(pos));
     if (visible)
     {
-        monster_info mi(mon);
+        MonsterInfo mi(mon);
         // Only describe the monster if you can actually see it.
         _append_container(suffixes, _monster_description_suffixes(mi, behavior));
         text = get_monster_equipment_desc(mi);
@@ -1893,7 +1893,7 @@ void direction_chooser::print_target_object_description() const
          menu_colour_item_name(*item, DESC_A).c_str());
 }
 
-string cell_items_description(const coord_def& pos)
+string cell_items_description(const Vector2Int& pos)
 {
     if (!in_bounds(pos))
         return "";
@@ -1918,7 +1918,7 @@ void direction_chooser::print_items_description() const
     mprf(MSGCH_FLOOR_ITEMS, "%s", items.c_str());
 }
 
-string cell_floor_description(const coord_def& pos, bool boring_too)
+string cell_floor_description(const Vector2Int& pos, bool boring_too)
 {
     const EDungeonFeatureType feat = env.grid(pos);
     if (!boring_too && feat == DNGN_FLOOR)
@@ -1944,7 +1944,7 @@ void direction_chooser::print_floor_description(bool boring_too) const
 }
 
 // Get a brief of monster, items, and features in a given cell.
-string get_square_desc(const coord_def &pos)
+string get_square_desc(const Vector2Int &pos)
 {
     ostringstream out;
 
@@ -1984,7 +1984,7 @@ void direction_chooser::reinitialize_move_flags()
 }
 
 // Returns true if we've completed targeting.
-bool direction_chooser::select_compass_direction(const coord_def& delta)
+bool direction_chooser::select_compass_direction(const Vector2Int& delta)
 {
     if (restricts == DIR_NONE)
     {
@@ -2037,7 +2037,7 @@ void direction_chooser::handle_movement_key(command_type key_command,
     const int compass_idx = _targeting_cmd_to_compass(key_command);
     if (compass_idx != -1)
     {
-        const coord_def& delta = Compass[compass_idx];
+        const Vector2Int& delta = Compass[compass_idx];
         const bool unshifted = (shift_direction(key_command) != key_command);
         if (unshifted)
             set_target(target() + delta);
@@ -2217,12 +2217,12 @@ void direction_chooser::do_redraws()
     }
 }
 
-coord_def direction_chooser::find_summoner()
+Vector2Int direction_chooser::find_summoner()
 {
     const auto *mon = monster_at(target());
     if (mon && mon->is_summoned() && you.can_see(*mon))
     {
-        monster_info mi(mon);
+        MonsterInfo mi(mon);
         const Monster *summ = mi.get_known_summoner();
         if (summ)
             return summ->pos();
@@ -2232,7 +2232,7 @@ coord_def direction_chooser::find_summoner()
 
 void direction_chooser::highlight_summoner(crawl_view_buffer &vbuf)
 {
-    const coord_def summ_loc = find_summoner();
+    const Vector2Int summ_loc = find_summoner();
     if (summ_loc == INVALID_COORD)
         return;
 
@@ -2248,7 +2248,7 @@ void direction_chooser::highlight_summoner(crawl_view_buffer &vbuf)
 bool direction_chooser::tiles_update_target()
 {
 #ifdef USE_TILE
-    const coord_def& gc = tiles.get_cursor();
+    const Vector2Int& gc = tiles.get_cursor();
     if (gc != NO_CURSOR && map_bounds(gc))
     {
         set_target(gc);
@@ -2268,16 +2268,16 @@ void direction_chooser::move_to_you()
 
 void direction_chooser::full_describe()
 {
-    vector <monster_info> list_mons;
+    vector <MonsterInfo> list_mons;
     vector<ItemDef *> list_items;
-    vector<coord_def> list_features;
+    vector<Vector2Int> list_features;
 
     vector <Monster *> nearby_mons = get_nearby_monsters(true, false, false,
                                                          false, true, true,
                                                          range);
     for (auto m : nearby_mons)
         if (_want_target_monster(m, mode, hitfunc))
-            list_mons.push_back(monster_info(m));
+            list_mons.push_back(MonsterInfo(m));
 
     if (targets_objects() || just_looking)
         _get_nearby_items(list_items, needs_path, range, hitfunc);
@@ -2292,11 +2292,11 @@ void direction_chooser::full_describe()
         return;
     }
 
-    const coord_def choice =
+    const Vector2Int choice =
         _full_describe_menu(list_mons, list_items, list_features,
                             just_looking ? "target/travel" : "target");
 
-    if (choice != coord_def(-1, -1))
+    if (choice != Vector2Int(-1, -1))
         set_target(choice);
     need_all_redraw = true;
 }
@@ -2588,7 +2588,7 @@ public:
     }
 
 #ifdef USE_TILE
-    bool mouse_select(const coord_def &gc)
+    bool mouse_select(const Vector2Int &gc)
     {
         // in principle this doesn't need a coordinate -- it should already be
         // set by mouse move. But I'm a bit worried about latency / sync issues
@@ -2602,7 +2602,7 @@ public:
         return false;
     }
 
-    bool mouse_move(const coord_def &gc)
+    bool mouse_move(const Vector2Int &gc)
     {
         if (map_bounds(gc) && m_dc.in_range(gc))
         {
@@ -2616,12 +2616,12 @@ public:
 
 private:
     direction_chooser& m_dc;
-    coord_def old_target;
+    Vector2Int old_target;
     bool m_is_alive = true;
 };
 
 #ifdef USE_TILE
-bool targeting_mouse_select(const coord_def &gc)
+bool targeting_mouse_select(const Vector2Int &gc)
 {
     auto l = ui::top_layout();
     if (auto view = dynamic_cast<UIDirectionChooserView *>(l.get()))
@@ -2629,7 +2629,7 @@ bool targeting_mouse_select(const coord_def &gc)
     return false;
 }
 
-bool targeting_mouse_move(const coord_def &gc)
+bool targeting_mouse_move(const Vector2Int &gc)
 {
     auto l = ui::top_layout();
     if (auto view = dynamic_cast<UIDirectionChooserView *>(l.get()))
@@ -2733,7 +2733,7 @@ bool direction_chooser::choose_direction()
 
 #ifdef USE_TILE
 // Get a short string to display over a hilighted cell when moving the mouse around.
-string get_cell_mouseover_tag(const coord_def &gc)
+string get_cell_mouseover_tag(const Vector2Int &gc)
 {
     string desc = "";
     const char *unseen_desc = "[unseen terrain]";
@@ -2769,17 +2769,17 @@ string get_cell_mouseover_tag(const coord_def &gc)
 // Show a description of the only thing on a square, or a selection menu with
 // visible things on the square if there are many. For x-v and similar contexts.
 // Used for both in- and out-of-los cells.
-bool full_describe_square(const coord_def &c, bool cleanup)
+bool full_describe_square(const Vector2Int &c, bool cleanup)
 {
     if (!map_bounds(c))
         return false;
-    vector<monster_info> list_mons;
+    vector<MonsterInfo> list_mons;
     vector<ItemDef *> list_items;
-    vector<coord_def> list_features;
+    vector<Vector2Int> list_features;
     int quantity = 0;
     bool action_taken = false;
 
-    const monster_info *mi = env.map_knowledge(c).monsterinfo();
+    const MonsterInfo *mi = env.map_knowledge(c).monsterinfo();
     const EDungeonFeatureType feat = env.map_knowledge(c).feat();
 
     // warning: we use pointers to the elements of this vector past here for
@@ -2816,11 +2816,11 @@ bool full_describe_square(const coord_def &c, bool cleanup)
 
     if (quantity > 1)
     {
-        const coord_def describe_result =
+        const Vector2Int describe_result =
             _full_describe_menu(list_mons, list_items, list_features, "", true,
                     false, you.see_cell(c) ? "What do you want to examine?"
                                            : "What do you want to remember?");
-        if (describe_result != coord_def(-1, -1))
+        if (describe_result != Vector2Int(-1, -1))
             return true; // something happened, we want to exit
     }
     else if (quantity == 1)
@@ -2873,7 +2873,7 @@ static void _extend_move_to_edge(dist &moves)
 // there's a stash on the square, announces the top item and number
 // of items, otherwise, if there's a stair that's in the travel
 // cache and noted in the Dungeon (O)verview, names the stair.
-static void _describe_oos_square(const coord_def& where)
+static void _describe_oos_square(const Vector2Int& where)
 {
     mprf(MSGCH_EXAMINE_FILTER, "You can't see that place.");
 
@@ -2901,7 +2901,7 @@ static bool _want_target_monster(const Monster *mon, targ_mode_type mode,
     if (!mons_is_threatening(*mon) && mode != TARG_FRIEND)
         return false;
 
-    if (hitfunc && !hitfunc->affects_monster(monster_info(mon)))
+    if (hitfunc && !hitfunc->affects_monster(MonsterInfo(mon)))
         return false;
     switch (mode)
     {
@@ -2932,7 +2932,7 @@ static bool _want_target_monster(const Monster *mon, targ_mode_type mode,
     die("Unknown targeting mode!");
 }
 
-static void _describe_oos_feature(const coord_def& where)
+static void _describe_oos_feature(const Vector2Int& where)
 {
     if (!env.map_knowledge(where).seen())
         return;
@@ -3084,7 +3084,7 @@ void _walk_on_decor(EDungeonFeatureType new_grid)
 }
 
 static string _base_feature_desc(EDungeonFeatureType grid, trap_type trap,
-                                 level_id place = level_id::current())
+                                 LevelId place = LevelId::current())
 {
     if (feat_is_trap(grid) && trap != NUM_TRAPS)
         return full_trap_name(trap);
@@ -3116,8 +3116,8 @@ static string _base_feature_desc(EDungeonFeatureType grid, trap_type trap,
 
 string feature_description(EDungeonFeatureType grid, trap_type trap,
                            const string & cover_desc,
-                           description_level_type dtype,
-                           level_id place)
+                           EDescriptionLevelType dtype,
+                           LevelId place)
 {
     string desc = _base_feature_desc(grid, trap, place);
     desc += cover_desc;
@@ -3132,7 +3132,7 @@ string feature_description(EDungeonFeatureType grid, trap_type trap,
     return thing_do_grammar(dtype, desc, ignore_case);
 }
 
-string raw_feature_description(const coord_def &where)
+string raw_feature_description(const Vector2Int &where)
 {
     EDungeonFeatureType feat = env.grid(where);
 
@@ -3150,8 +3150,8 @@ string raw_feature_description(const coord_def &where)
     return _base_feature_desc(feat, get_trap_type(where));
 }
 
-string feature_description_at(const coord_def& where, bool covering,
-                              description_level_type dtype)
+string feature_description_at(const Vector2Int& where, bool covering,
+                              EDescriptionLevelType dtype)
 {
     EDungeonFeatureType grid = env.map_knowledge(where).feat();
     trap_type trap = env.map_knowledge(where).trap();
@@ -3210,7 +3210,7 @@ string feature_description_at(const coord_def& where, bool covering,
             env.markers.property_at(where, MAT_ANY,
                                     "door_description_veto");
 
-        set<coord_def> all_door;
+        set<Vector2Int> all_door;
         find_connected_identical(where, all_door);
         const char *adj, *noun;
         get_door_description(all_door.size(), &adj, &noun);
@@ -3289,7 +3289,7 @@ string feature_description_at(const coord_def& where, bool covering,
     }
 }
 
-static string _describe_monster_weapon(const monster_info& mi)
+static string _describe_monster_weapon(const MonsterInfo& mi)
 {
     string desc = "";
     string name1, name2;
@@ -3315,7 +3315,7 @@ static string _describe_monster_weapon(const monster_info& mi)
     if (mi.props.exists(SPECIAL_WEAPON_KEY))
     {
         name1 = article_a(ghost_brand_name(
-            (brand_type) mi.props[SPECIAL_WEAPON_KEY].get_int(), mi.type));
+            (EBrandType) mi.props[SPECIAL_WEAPON_KEY].get_int(), mi.type));
     }
 
     if (name1.empty())
@@ -3342,9 +3342,9 @@ static string _describe_monster_weapon(const monster_info& mi)
 }
 
 #ifdef DEBUG_DIAGNOSTICS
-static string _stair_destination_description(const coord_def &pos)
+static string _stair_destination_description(const Vector2Int &pos)
 {
-    if (LevelInfo *linf = travel_cache.find_level_info(level_id::current()))
+    if (LevelInfo *linf = travel_cache.find_level_info(LevelId::current()))
     {
         const stair_info *si = linf->get_stair(pos);
         if (si)
@@ -3356,7 +3356,7 @@ static string _stair_destination_description(const coord_def &pos)
 }
 #endif
 
-static vector<string> _get_monster_behaviour_vector(const monster_info& mi)
+static vector<string> _get_monster_behaviour_vector(const MonsterInfo& mi)
 {
     vector<string> descs;
 
@@ -3374,7 +3374,7 @@ static vector<string> _get_monster_behaviour_vector(const monster_info& mi)
 }
 
 // FIXME: this duplicates _get_monster_desc(). Unite them.
-static vector<string> _get_monster_desc_vector(const monster_info& mi)
+static vector<string> _get_monster_desc_vector(const MonsterInfo& mi)
 {
     vector<string> descs;
 
@@ -3439,9 +3439,9 @@ static vector<string> _get_monster_desc_vector(const monster_info& mi)
 // This method is called in two cases:
 // a) Monsters coming into view: "You encounter an ogre. It is wielding ..."
 // b) Monster description via 'x': "An ogre, wielding a club, and wearing ..."
-string get_monster_equipment_desc(const monster_info& mi,
+string get_monster_equipment_desc(const MonsterInfo& mi,
                                   mons_equip_desc_level_type level,
-                                  description_level_type mondtype,
+                                  EDescriptionLevelType mondtype,
                                   bool print_attitude)
 {
     string desc = "";
@@ -3588,7 +3588,7 @@ string get_monster_equipment_desc(const monster_info& mi,
     return desc + item_description;
 }
 
-static string _get_cloud_desc(const coord_def& where)
+static string _get_cloud_desc(const Vector2Int& where)
 {
     ostringstream out;
     vector<string> areas;
@@ -3633,7 +3633,7 @@ static string _get_cloud_desc(const coord_def& where)
 }
 
 #ifdef DEBUG_DIAGNOSTICS
-static void _debug_describe_feature_at(const coord_def &where)
+static void _debug_describe_feature_at(const Vector2Int &where)
 {
     const string feature_desc = feature_description_at(where, true);
     string marker;
@@ -3655,7 +3655,7 @@ static void _debug_describe_feature_at(const coord_def &where)
     if (map_index != INVALID_MAP_INDEX)
     {
         const vault_placement &vp(*env.level_vaults[map_index]);
-        const coord_def br = vp.pos + vp.size - 1;
+        const Vector2Int br = vp.pos + vp.size - 1;
         vault = make_stringf(" [Vault: %s (%d,%d)-(%d,%d) (%dx%d)]",
                              vp.map_name_at(where).c_str(),
                              vp.pos.x, vp.pos.y,
@@ -3706,7 +3706,7 @@ command_type targeting_behaviour::get_command(int key)
     return cmd;
 }
 
-vector<string> targeting_behaviour::get_monster_desc(const monster_info& mi)
+vector<string> targeting_behaviour::get_monster_desc(const MonsterInfo& mi)
 {
     vector<string> descs;
     if (get_desc_func)

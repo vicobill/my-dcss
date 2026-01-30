@@ -14,7 +14,7 @@
 
 // TODO: Unify this and a player_equivalent (if applicable)
 // and move into attack.h
-enum attack_type
+enum EAttackType
 {
     AT_NONE,
     AT_HIT,         // Including weapon attacks.
@@ -58,7 +58,7 @@ enum attack_type
 
 // When adding an attack flavour, give it a short description in
 // _describe_attack_flavour() in describe.cc.
-enum attack_flavour
+enum EAttackFlavour
 {
     AF_PLAIN,
     AF_ACID,
@@ -168,7 +168,7 @@ enum attack_flavour
 // as the second parameter of mgen_data::set_summoned().
 //
 // Negative values since spells are non-negative.
-enum mon_summon_type
+enum EMonSummonType
 {
     MON_SUMM_CLONE = -10000, // Cloned from another monster
     MON_SUMM_ANIMATE, // Item/feature/substance which was animated
@@ -198,14 +198,14 @@ enum mon_summon_type
 
 #include "mon-flags.h"
 
-enum mon_intel_type             // Must be in increasing intelligence order
+enum EMonIntelType             // Must be in increasing intelligence order
 {
     I_BRAINLESS = 0,
     I_ANIMAL,
     I_HUMAN,
 };
 
-enum habitat_type
+enum EHabitatType
 {
 
     HT_NONE = 0,
@@ -227,7 +227,7 @@ enum habitat_type
 };
 
 // order of these is important:
-enum mon_itemuse_type
+enum EMonItemuseType
 {
     MONUSE_NOTHING,
     MONUSE_OPEN_DOORS,
@@ -240,7 +240,7 @@ enum mon_itemuse_type
 typedef uint32_t resists_t;
 #define mrd(res, lev) (resists_t)((res) * ((lev) & 7))
 
-enum mon_resist_flags
+enum EMonResistFlags
 {
     MR_NO_FLAGS          = 0,
 
@@ -275,7 +275,7 @@ enum mon_resist_flags
 #endif
 };
 
-const mon_resist_flags ALL_MON_RESISTS[] = {
+const EMonResistFlags ALL_MON_RESISTS[] = {
     MR_RES_ELEC,
     MR_RES_POISON,
     MR_RES_FIRE,
@@ -289,7 +289,7 @@ const mon_resist_flags ALL_MON_RESISTS[] = {
     MR_RES_STEAM,
 };
 
-enum shout_type
+enum EShoutType
 {
     S_SILENT,               // silent
     S_SHOUT,                // shout
@@ -332,7 +332,7 @@ enum shout_type
     S_RANDOM
 };
 
-enum zombie_size_type
+enum EZombieSizeType
 {
     Z_NOZOMBIE = 0,
     Z_SMALL,
@@ -344,7 +344,7 @@ enum zombie_size_type
  * mon-data.h, the monster's shape affects various casting and melee attack
  * messages.
  */
-enum mon_body_shape
+enum EMonBodyShape
 {
     MON_SHAPE_BUGGY,
     MON_SHAPE_HUMANOID,

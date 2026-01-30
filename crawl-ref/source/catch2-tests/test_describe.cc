@@ -12,7 +12,7 @@ TEST_CASE("_monster_habitat_description outputs correct descriptions", "[single-
 
     SECTION("Amphibious monsters append correct string")
     {
-        const auto info = monster_info(MONS_FRILLED_LIZARD, MONS_FRILLED_LIZARD);
+        const auto info = MonsterInfo(MONS_FRILLED_LIZARD, MONS_FRILLED_LIZARD);
 
         const string habitat_info = _monster_habitat_description(info);
 
@@ -21,7 +21,7 @@ TEST_CASE("_monster_habitat_description outputs correct descriptions", "[single-
 
     SECTION("Lava monsters output correct string")
     {
-        const auto info = monster_info(MONS_SALAMANDER, MONS_SALAMANDER);
+        const auto info = MonsterInfo(MONS_SALAMANDER, MONS_SALAMANDER);
 
         const string habitat_info = _monster_habitat_description(info);
 
@@ -30,7 +30,7 @@ TEST_CASE("_monster_habitat_description outputs correct descriptions", "[single-
 
     SECTION("Monsters with other pronouns output correct string")
     {
-        const auto info = monster_info(MONS_CEREBOV, MONS_CEREBOV);
+        const auto info = MonsterInfo(MONS_CEREBOV, MONS_CEREBOV);
 
         const string habitat_info = _monster_habitat_description(info);
 
@@ -39,7 +39,7 @@ TEST_CASE("_monster_habitat_description outputs correct descriptions", "[single-
 
     SECTION("Other monsters output nothing")
     {
-        const auto info = monster_info(MONS_KOBOLD, MONS_KOBOLD);
+        const auto info = MonsterInfo(MONS_KOBOLD, MONS_KOBOLD);
 
         const string habitat_info = _monster_habitat_description(info);
 

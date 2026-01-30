@@ -6,7 +6,7 @@
 #include "libutil.h"
 #include "los.h"
 
-bool rect_def::contains(const coord_def& p) const
+bool rect_def::contains(const Vector2Int& p) const
 {
     return p.x >= min.x && p.x <= max.x && p.y >= min.y && p.y <= max.y;
 }
@@ -27,13 +27,13 @@ rectangle_iterator rect_def::iter() const
 }
 
 circle_def::circle_def()
-    : global_los_radius(true), check_bounds(false), origin(coord_def(0,0))
+    : global_los_radius(true), check_bounds(false), origin(Vector2Int(0,0))
 {
     // Set up bounding box and shape.
     init(LOS_RADIUS, C_SQUARE);
 }
 
-circle_def::circle_def(const coord_def& origin_, const circle_def& bds)
+circle_def::circle_def(const Vector2Int& origin_, const circle_def& bds)
     : global_los_radius(bds.global_los_radius), check_bounds(true),
       origin(origin_),
       radius(bds.radius), radius_sq(bds.radius_sq), is_square(bds.is_square)
@@ -43,12 +43,12 @@ circle_def::circle_def(const coord_def& origin_, const circle_def& bds)
 }
 
 circle_def::circle_def(int param, circle_type ctype)
-    : global_los_radius(false), check_bounds(false), origin(coord_def(0,0))
+    : global_los_radius(false), check_bounds(false), origin(Vector2Int(0,0))
 {
     init(param, ctype);
 }
 
-circle_def::circle_def(const coord_def &origin_, int param,
+circle_def::circle_def(const Vector2Int &origin_, int param,
                        circle_type ctype)
     : global_los_radius(false), check_bounds(true), origin(origin_)
 {
@@ -83,8 +83,8 @@ void circle_def::init(int param, circle_type ctype)
 
 void circle_def::init_bbox()
 {
-    bbox = rect_def(origin - coord_def(radius, radius),
-                    origin + coord_def(radius, radius));
+    bbox = rect_def(origin - Vector2Int(radius, radius),
+                    origin + Vector2Int(radius, radius));
     if (check_bounds)
         bbox = bbox.intersect(RECT_MAP_BOUNDS);
 }
@@ -94,12 +94,12 @@ const rect_def& circle_def::get_bbox() const
     return bbox;
 }
 
-const coord_def& circle_def::get_center() const
+const Vector2Int& circle_def::get_center() const
 {
     return origin;
 }
 
-bool circle_def::contains(const coord_def &p) const
+bool circle_def::contains(const Vector2Int &p) const
 {
     if (!bbox.contains(p))
         return false;

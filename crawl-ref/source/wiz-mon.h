@@ -16,11 +16,11 @@ void debug_miscast(int target);
 void debug_ghosts();
 
 class Monster;
-struct coord_def;
+struct Vector2Int;
 
 void wizard_apply_monster_blessing(Monster* mon);
 void wizard_give_monster_item(Monster* mon);
-void wizard_move_player_or_monster(const coord_def& where);
+void wizard_move_player_or_monster(const Vector2Int& where);
 void wizard_make_monster_summoned(Monster* mon);
 void wizard_polymorph_monster(Monster* mon);
 void debug_make_monster_shout(Monster* mon);

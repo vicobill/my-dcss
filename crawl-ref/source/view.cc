@@ -59,8 +59,8 @@ string screenshot()
         for (int x = 0; x < crawl_view.viewsz.x; x++)
         {
             // in grid coords
-            const coord_def gc = view2grid(crawl_view.viewp +
-                                     coord_def(x, y));
+            const Vector2Int gc = view2grid(crawl_view.viewp +
+                                     Vector2Int(x, y));
             char32_t ch =
                   (!map_bounds(gc))             ? ' ' :
                   (gc == you.pos())             ? mons_char(you.symbol)
@@ -120,7 +120,7 @@ colour_t viewmap_flash_colour()
 }
 
 #ifndef USE_TILE_LOCAL
-static void _redraw_console_at(coord_def pos)
+static void _redraw_console_at(Vector2Int pos)
 {
     if (pos == you.pos())
         return;
@@ -139,7 +139,7 @@ static void _redraw_console_at(coord_def pos)
             ? real_colour(flash_colour, pos)
             : g.col;
 
-    const coord_def vp = grid2view(pos);
+    const Vector2Int vp = grid2view(pos);
     // Don't draw off-screen.
     if (crawl_view.in_viewport_v(vp))
     {
@@ -155,7 +155,7 @@ static void _redraw_console_at(coord_def pos)
 
 // Updates one square of the view area. Should only be called for square
 // in LOS.
-void view_update_at(const coord_def &pos)
+void view_update_at(const Vector2Int &pos)
 {
     show_update_at(pos);
 #ifdef USE_TILE
@@ -169,7 +169,7 @@ void view_update_at(const coord_def &pos)
 #endif
 }
 
-void redraw_view_at(coord_def pos)
+void redraw_view_at(Vector2Int pos)
 {
 #ifdef USE_TILE
     tile_draw_map_cell(pos);
@@ -257,7 +257,7 @@ DEF_BITFIELD(update_flags, update_flag);
 
 // Do various updates when the player sees a cell. Returns whether
 // exclusion LOS might have been affected.
-static update_flags player_view_update_at(const coord_def &gc)
+static update_flags player_view_update_at(const Vector2Int &gc)
 {
     maybe_remove_autoexclusion(gc);
     update_flags ret;
@@ -329,7 +329,7 @@ static void player_view_update()
         return;
     }
 
-    vector<coord_def> update_excludes;
+    vector<Vector2Int> update_excludes;
     bool need_update = false;
 
     for (vision_iterator ri(you); ri; ++ri)
@@ -357,7 +357,7 @@ static void _draw_out_of_bounds(screen_cell_t *cell)
 #endif
 }
 
-static void _draw_outside_los(screen_cell_t *cell, const coord_def &gc)
+static void _draw_outside_los(screen_cell_t *cell, const Vector2Int &gc)
 {
     // Outside the env.show area.
     cglyph_t g = get_cell_glyph(gc);
@@ -374,7 +374,7 @@ static void _draw_outside_los(screen_cell_t *cell, const coord_def &gc)
 }
 
 static void _draw_player(screen_cell_t *cell,
-                         const coord_def &gc,
+                         const Vector2Int &gc,
                          bool anim_updates)
 {
     // Player overrides everything in cell.
@@ -407,7 +407,7 @@ static void _draw_player(screen_cell_t *cell,
 }
 
 static void _draw_los(screen_cell_t *cell,
-                      const coord_def &gc,
+                      const Vector2Int &gc,
                       bool anim_updates)
 {
     cglyph_t g = get_cell_glyph(gc);
@@ -434,18 +434,18 @@ public:
 
     void init_frame(int /*frame*/) override
     {
-        offset = coord_def();
+        offset = Vector2Int();
         offset.x = random2(3) - 1;
         offset.y = random2(3) - 1;
     }
 
-    coord_def cell_cb(const coord_def &pos, int &/*colour*/) override
+    Vector2Int cell_cb(const Vector2Int &pos, int &/*colour*/) override
     {
         return pos + offset;
     }
 
 private:
-    coord_def offset;
+    Vector2Int offset;
 };
 
 class banish_animation: public animation
@@ -472,7 +472,7 @@ public:
         remaining = false;
     }
 
-    coord_def cell_cb(const coord_def &pos, int &/*colour*/) override
+    Vector2Int cell_cb(const Vector2Int &pos, int &/*colour*/) override
     {
         if (pos == you.pos())
             return pos;
@@ -480,13 +480,13 @@ public:
         if (bool *found = map_find(hidden, pos))
         {
             if (*found)
-                return coord_def(-1, -1);
+                return Vector2Int(-1, -1);
         }
 
         if (!random2(10 - current_frame))
         {
             hidden.insert(make_pair(pos, true));
-            return coord_def(-1, -1);
+            return Vector2Int(-1, -1);
         }
 
         remaining = true;
@@ -494,7 +494,7 @@ public:
     }
 
     bool remaining;
-    map<coord_def, bool> hidden;
+    map<Vector2Int, bool> hidden;
     int current_frame;
 };
 
@@ -510,9 +510,9 @@ public:
         frame_delay = 3 * (6 - range) * (6 - range);
     }
 
-    coord_def cell_cb(const coord_def &pos, int &colour) override
+    Vector2Int cell_cb(const Vector2Int &pos, int &colour) override
     {
-        const coord_def diff = pos - you.pos();
+        const Vector2Int diff = pos - you.pos();
         const int dist = diff.x * diff.x * 4 / 9 + diff.y * diff.y;
         const int min = range * range;
         const int max = (range + 2) * (range  + 2);
@@ -704,13 +704,13 @@ void viewwindow(bool show_updates, bool tiles_only, animation *a, view_renderer 
 #ifdef USE_TILE
 struct tile_overlay
 {
-    coord_def gc;
+    Vector2Int gc;
     tileidx_t tile;
 };
 static vector<tile_overlay> tile_overlays;
 static uint32_t tile_overlay_i;
 
-void view_add_tile_overlay(const coord_def &gc, tileidx_t tile)
+void view_add_tile_overlay(const Vector2Int &gc, tileidx_t tile)
 {
     tile_overlays.push_back({gc, tile});
 }
@@ -718,19 +718,19 @@ void view_add_tile_overlay(const coord_def &gc, tileidx_t tile)
 
 struct glyph_overlay
 {
-    coord_def gc;
+    Vector2Int gc;
     cglyph_t glyph;
 };
 static vector<glyph_overlay> glyph_overlays;
 static uint32_t glyph_overlay_i;
 
-void view_add_glyph_overlay(const coord_def &gc, cglyph_t glyph)
+void view_add_glyph_overlay(const Vector2Int &gc, cglyph_t glyph)
 {
     glyph_overlays.push_back({gc, glyph});
 }
 
 // Simple helper function to reduce duplication with repeatedly used animation code
-void flash_tile(coord_def p, colour_t colour, int delay, tileidx_t tile)
+void flash_tile(Vector2Int p, colour_t colour, int delay, tileidx_t tile)
 {
     if (!(Options.use_animations & UA_BEAM))
         return;
@@ -763,7 +763,7 @@ void view_clear_overlays()
     glyph_overlays.clear();
 }
 
-void draw_ring_animation(const coord_def& center, int radius, colour_t colour,
+void draw_ring_animation(const Vector2Int& center, int radius, colour_t colour,
                          colour_t colour_alt, bool outward, int delay, tileidx_t tile)
 {
     const int start = outward ? 0 : radius;
@@ -793,7 +793,7 @@ void draw_ring_animation(const coord_def& center, int radius, colour_t colour,
  * Comparison function for coord_defs that orders coords based on the ordering
  * used by rectangle_iterator.
  */
-static bool _coord_def_cmp(const coord_def& l, const coord_def& r)
+static bool _coord_def_cmp(const Vector2Int& l, const Vector2Int& r)
 {
     return l.y < r.y || (l.y == r.y && l.x < r.x);
 }
@@ -815,7 +815,7 @@ static void _sort_overlays()
     glyph_overlay_i = 0;
 }
 
-static void add_overlays(const coord_def& gc, screen_cell_t* cell)
+static void add_overlays(const Vector2Int& gc, screen_cell_t* cell)
 {
 #ifdef USE_TILE
     while (tile_overlay_i < tile_overlays.size()
@@ -866,12 +866,12 @@ crawl_view_buffer view_dungeon(animation *a, bool anim_updates, view_renderer *r
     if (flash_colour == BLACK)
         flash_colour = viewmap_flash_colour();
 
-    const coord_def tl = coord_def(1, 1);
-    const coord_def br = vbuf.size();
+    const Vector2Int tl = Vector2Int(1, 1);
+    const Vector2Int br = vbuf.size();
     for (rectangle_iterator ri(tl, br); ri; ++ri)
     {
         // in grid coords
-        const coord_def gc = a
+        const Vector2Int gc = a
             ? a->cell_cb(view2grid(*ri), flash_colour)
             : view2grid(*ri);
 
@@ -889,7 +889,7 @@ crawl_view_buffer view_dungeon(animation *a, bool anim_updates, view_renderer *r
     return vbuf;
 }
 
-void draw_cell(screen_cell_t *cell, const coord_def &gc,
+void draw_cell(screen_cell_t *cell, const Vector2Int &gc,
                bool anim_updates, int flash_colour)
 {
 #ifdef USE_TILE

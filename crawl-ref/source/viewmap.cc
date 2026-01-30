@@ -50,7 +50,7 @@
  * @param p The position.
  * @returns An uint32_t value for the colour.
 */
-static unsigned _get_travel_colour(const coord_def& p)
+static unsigned _get_travel_colour(const Vector2Int& p)
 {
 #ifdef WIZARD
     if (you.wizard && testbits(env.pgrid(p), FPROP_HIGHLIGHT))
@@ -76,7 +76,7 @@ static unsigned _get_travel_colour(const coord_def& p)
 }
 #endif
 
-bool travel_colour_override(const coord_def& p)
+bool travel_colour_override(const Vector2Int& p)
 {
     if (is_waypoint(p) || is_stair_exclusion(p)
        || travel_point_distance[p.x][p.y] == PD_EXCLUDED)
@@ -120,7 +120,7 @@ static bool _is_player_defined_feature(char32_t feature)
 // 3. '^' for traps
 // 4. '_' for altars
 // 5. Anything else will look for the exact same character in the level map.
-bool is_feature(char32_t feature, const coord_def& where)
+bool is_feature(char32_t feature, const Vector2Int& where)
 {
     if (!env.map_knowledge(where).known() && !you.see_cell(where) && !_is_player_defined_feature(feature))
         return false;
@@ -161,7 +161,7 @@ bool is_feature(char32_t feature, const coord_def& where)
     }
 }
 
-static bool _is_feature_fudged(char32_t glyph, const coord_def& where)
+static bool _is_feature_fudged(char32_t glyph, const Vector2Int& where)
 {
     if (!env.map_knowledge(where).known() && !_is_player_defined_feature(glyph))
         return false;
@@ -183,9 +183,9 @@ static bool _is_feature_fudged(char32_t glyph, const coord_def& where)
     return false;
 }
 
-vector<coord_def> search_path_around_point(coord_def centre)
+vector<Vector2Int> search_path_around_point(Vector2Int centre)
 {
-    vector<coord_def> points;
+    vector<Vector2Int> points;
 
     int cx = centre.x, cy = centre.y;
 
@@ -217,16 +217,16 @@ vector<coord_def> search_path_around_point(coord_def centre)
     return points;
 }
 
-static int _find_feature(const vector<coord_def>& features,
+static int _find_feature(const vector<Vector2Int>& features,
                          char32_t feature,
                          int ignore_count,
-                         coord_def &out_pos,
+                         Vector2Int &out_pos,
                          bool forward)
 {
     int firstx = -1, firsty = -1, firstmatch = -1;
     int matchcount = 0;
 
-    for (coord_def coord : features)
+    for (Vector2Int coord : features)
     {
         if (_is_feature_fudged(feature, coord))
         {
@@ -249,7 +249,7 @@ static int _find_feature(const vector<coord_def>& features,
     // We found something, but ignored it because of an ignorecount
     if (firstx != -1)
     {
-        out_pos = coord_def(firstx, firsty);
+        out_pos = Vector2Int(firstx, firsty);
         return firstmatch;
     }
     return 0;
@@ -267,7 +267,7 @@ static void _draw_level_map(int start_x, int start_y, bool travel_mode,
     region.width = min(region.width, GXM);
     region.height = min(region.height, GYM);
 
-    const coord_def extents(region.width, region.height);
+    const Vector2Int extents(region.width, region.height);
     crawl_view_buffer vbuf(extents);
     screen_cell_t *cell = vbuf;
 
@@ -276,7 +276,7 @@ static void _draw_level_map(int start_x, int start_y, bool travel_mode,
     for (int screen_y = 0; screen_y < region.height; screen_y++)
         for (int screen_x = 0; screen_x < region.width; screen_x++)
         {
-            coord_def c(start_x + screen_x, start_y + screen_y);
+            Vector2Int c(start_x + screen_x, start_y + screen_y);
 
             if (!map_bounds(c))
             {
@@ -338,7 +338,7 @@ static void _draw_level_map(int start_x, int start_y, bool travel_mode,
 }
 #endif // !USE_TILE_LOCAL
 
-static void _reset_travel_colours(vector<coord_def> &features, bool on_level)
+static void _reset_travel_colours(vector<Vector2Int> &features, bool on_level)
 {
     // We now need to redo travel colours.
     features.clear();
@@ -360,7 +360,7 @@ static bool _comp_glyphs(const cglyph_t& g1, const cglyph_t& g2)
 }
 
 #ifndef USE_TILE_LOCAL
-static cglyph_t _get_feat_glyph(const coord_def& gc);
+static cglyph_t _get_feat_glyph(const Vector2Int& gc);
 #endif
 
 class feature_list
@@ -385,7 +385,7 @@ class feature_list
         }
     }
 
-    group get_group(const coord_def& gc)
+    group get_group(const Vector2Int& gc)
     {
         EDungeonFeatureType feat = env.map_knowledge(gc).feat();
 
@@ -400,7 +400,7 @@ class feature_list
         return G_NONE;
     }
 
-    void maybe_add(const coord_def& gc)
+    void maybe_add(const Vector2Int& gc)
     {
 #ifndef USE_TILE_LOCAL
         if (!env.map_knowledge(gc).known())
@@ -436,7 +436,7 @@ public:
 };
 
 #ifndef USE_TILE_LOCAL
-static void _draw_title(const coord_def& cpos, const feature_list& feats, const int columns)
+static void _draw_title(const Vector2Int& cpos, const feature_list& feats, const int columns)
 {
     const formatted_string help =
         formatted_string::parse_string("(Press <w>?</w> for help)");
@@ -464,7 +464,7 @@ static void _draw_title(const coord_def& cpos, const feature_list& feats, const 
     textcolour(WHITE);
 
     cprintf("%s", chop_string(
-                    uppercase_first(level_id::current().describe(true, true))
+                    uppercase_first(LevelId::current().describe(true, true))
                       + pstr, columns - helplen).c_str());
 
     cgotoxy(max(1, (columns - titlelen) / 2), 1);
@@ -476,7 +476,7 @@ static void _draw_title(const coord_def& cpos, const feature_list& feats, const 
 }
 #endif
 
-static level_pos _stair_dest(const coord_def& p, command_type dir)
+static level_pos _stair_dest(const Vector2Int& p, command_type dir)
 {
     if (!in_bounds(p))
         return level_pos();
@@ -484,7 +484,7 @@ static level_pos _stair_dest(const coord_def& p, command_type dir)
     if (feat_stair_direction(env.map_knowledge(p).feat()) != dir)
         return level_pos();
 
-    LevelInfo *linf = travel_cache.find_level_info(level_id::current());
+    LevelInfo *linf = travel_cache.find_level_info(LevelId::current());
     if (!linf)
         return level_pos();
 
@@ -545,8 +545,8 @@ static void _forget_map(bool wizard_forget = false)
 
 map_control_state process_map_command(command_type cmd, const map_control_state &state);
 
-static coord_def _recentre_map_target(const level_id level,
-                                      const level_id original)
+static Vector2Int _recentre_map_target(const LevelId level,
+                                      const LevelId original)
 {
     if (level == original)
         return you.pos();
@@ -556,7 +556,7 @@ static coord_def _recentre_map_target(const level_id level,
 }
 
 #ifndef USE_TILE_LOCAL
-static map_view_state _get_view_state(coord_def cur_ul, const map_control_state& state)
+static map_view_state _get_view_state(Vector2Int cur_ul, const map_control_state& state)
 {
     // TODO: why should local tiles use different logic?
     // also, these might make more sense as member functions of UIMapView.
@@ -573,19 +573,19 @@ static map_view_state _get_view_state(coord_def cur_ul, const map_control_state&
     const int MARGIN = 3;
 
     // careful with off-by-one errors in these calcs
-    view.cursor = state.lpos.pos - view.start + coord_def(1,1);
+    view.cursor = state.lpos.pos - view.start + Vector2Int(1,1);
     const auto bounds = known_map_bounds();
-    const coord_def map_min = state.lpos.pos - bounds.first;
-    const coord_def map_max = bounds.second - state.lpos.pos;
-    const coord_def ul_margin(max(0, min(MARGIN, map_min.x)),
+    const Vector2Int map_min = state.lpos.pos - bounds.first;
+    const Vector2Int map_max = bounds.second - state.lpos.pos;
+    const Vector2Int ul_margin(max(0, min(MARGIN, map_min.x)),
                               max(0, min(MARGIN, map_min.y)));
-    const coord_def lr_margin(max(0, min(MARGIN, map_max.x)),
+    const Vector2Int lr_margin(max(0, min(MARGIN, map_max.x)),
                               max(0, min(MARGIN, map_max.y)));
 
     // First check upper-left margins
     // In principle x doesn't need to scroll; a level can't be larger than 80
     // columns. But let's make the logic general.
-    coord_def shift = coord_def(min(0, view.cursor.x - ul_margin.x - 1),
+    Vector2Int shift = Vector2Int(min(0, view.cursor.x - ul_margin.x - 1),
                                 min(0, view.cursor.y - ul_margin.y - 1));
 
     // If we didn't enforce any margins on the upper-left, check lower-right
@@ -598,7 +598,7 @@ static map_view_state _get_view_state(coord_def cur_ul, const map_control_state&
 
     // now calculate the final cursor position relative to any view shifting
     // that happened to enforce margins
-    view.cursor = state.lpos.pos - view.start + coord_def(1,1);
+    view.cursor = state.lpos.pos - view.start + Vector2Int(1,1);
     return view;
 }
 
@@ -619,7 +619,7 @@ static map_view_state _init_view_state(const map_control_state& state)
 
     const auto map_lines = max_y - min_y + 1;
 
-    coord_def ul((min_x + max_x + 1) / 2 - 40, 0);
+    Vector2Int ul((min_x + max_x + 1) / 2 - 40, 0);
 
     auto screen_y = state.lpos.pos.y;
 
@@ -659,10 +659,10 @@ public:
         m_state.excursion = &le;
         m_state.allow_offlevel = allow_offlevel;
         m_state.travel_mode = travel_mode;
-        m_state.original = level_id::current();
+        m_state.original = LevelId::current();
         m_state.map_alive = true;
         m_state.redraw_map = true;
-        m_state.search_anchor = coord_def(-1, -1);
+        m_state.search_anchor = Vector2Int(-1, -1);
         m_state.chose = false;
         m_state.on_level = true;
 
@@ -771,7 +771,7 @@ public:
         if (!m_state.map_alive)
             return;
 
-        if (m_state.lpos.id != level_id::current())
+        if (m_state.lpos.id != LevelId::current())
             goto_level();
 
         m_state.lpos.pos = m_state.lpos.pos.clamped(known_map_bounds());
@@ -784,7 +784,7 @@ public:
         state.chose = false;
 
         if (!dest.id.is_valid()
-            || dest.id != level_id::current() && !state.allow_offlevel)
+            || dest.id != LevelId::current() && !state.allow_offlevel)
         {
             return;
         }
@@ -793,7 +793,7 @@ public:
         state.lpos = dest;
         m_state = state;
 
-        if (m_state.lpos.id != level_id::current())
+        if (m_state.lpos.id != LevelId::current())
             goto_level();
 
         m_state.lpos.pos = m_state.lpos.pos.clamped(known_map_bounds());
@@ -802,10 +802,10 @@ public:
 
     void goto_level()
     {
-        if (m_state.lpos.id != level_id::current())
+        if (m_state.lpos.id != LevelId::current())
             m_state.excursion->go_to(m_state.lpos.id);
 
-        m_state.on_level = (level_id::current() == m_state.original);
+        m_state.on_level = (LevelId::current() == m_state.original);
 
         // Vector to track all state.features we can travel to, in
         // order of distance.
@@ -821,7 +821,7 @@ public:
         {
             m_state.lpos.pos =
                 _recentre_map_target(m_state.lpos.id, m_state.original);
-            m_state.lpos.id = level_id::current();
+            m_state.lpos.id = LevelId::current();
         }
 #ifndef USE_TILE_LOCAL
         auto s = _init_view_state(m_state);
@@ -855,7 +855,7 @@ public:
 
 #ifdef USE_TILE_LOCAL
     // This function should not be called while a map command is processing
-    void start_far_viewing(coord_def viewed_location)
+    void start_far_viewing(Vector2Int viewed_location)
     {
         m_far_view = true;
         update_far_viewing(viewed_location);
@@ -872,7 +872,7 @@ public:
     }
 
     // This function should not be called while a map command is processing
-    void update_far_viewing(coord_def viewed_location)
+    void update_far_viewing(Vector2Int viewed_location)
     {
         m_state.lpos.pos = viewed_location.clamped(known_map_bounds());
     }
@@ -882,13 +882,13 @@ private:
     map_control_state m_state;
 
     // Vector to track all features we can travel to, in order of distance.
-    vector<coord_def> m_features;
+    vector<Vector2Int> m_features;
     // List of all interesting features for display in the (console) title.
     feature_list m_feats;
     bool m_reentry;
 
 #ifndef USE_TILE_LOCAL
-    coord_def view_ul;
+    Vector2Int view_ul;
 #endif
 
 #ifdef USE_TILE_LOCAL
@@ -930,7 +930,7 @@ bool show_map(level_pos &lpos, bool travel_mode, bool allow_offlevel)
 #endif
 
         if (!lpos.id.is_valid() || !allow_offlevel)
-            lpos.id = level_id::current();
+            lpos.id = LevelId::current();
 
         levelview_excursion le(travel_mode);
         map_view = make_shared<UIMapView>(lpos, le, travel_mode, allow_offlevel);
@@ -960,18 +960,18 @@ bool show_map(level_pos &lpos, bool travel_mode, bool allow_offlevel)
     }
 }
 
-level_pos map_follow_stairs(bool up, const coord_def &pos)
+level_pos map_follow_stairs(bool up, const Vector2Int &pos)
 {
     level_pos dest = _stair_dest(pos, up ? CMD_GO_UPSTAIRS : CMD_GO_DOWNSTAIRS);
 
     if (!dest.id.is_valid())
     {
-        dest.id = up ? find_up_level(level_id::current())
-            : find_down_level(level_id::current());
-        dest.pos = coord_def(-1, -1);
+        dest.id = up ? find_up_level(LevelId::current())
+            : find_down_level(LevelId::current());
+        dest.pos = Vector2Int(-1, -1);
     }
 
-    if (dest.id.is_valid() && dest.id != level_id::current()
+    if (dest.id.is_valid() && dest.id != LevelId::current()
         && you.level_visited(dest.id))
     {
         return dest;
@@ -987,7 +987,7 @@ void process_map_command(command_type cmd)
 }
 
 #ifdef USE_TILE_LOCAL
-void start_far_viewing(coord_def viewed_location)
+void start_far_viewing(Vector2Int viewed_location)
 {
     if (map_view)
         map_view->start_far_viewing(viewed_location);
@@ -1004,7 +1004,7 @@ bool is_far_viewing()
     return map_view && map_view->is_far_viewing();
 }
 
-void update_far_viewing(coord_def viewed_location)
+void update_far_viewing(Vector2Int viewed_location)
 {
     if (map_view)
         map_view->update_far_viewing(viewed_location);
@@ -1106,35 +1106,35 @@ map_control_state process_map_command(command_type cmd, const map_control_state&
         break;
 
     case CMD_MAP_MOVE_DOWN_LEFT:
-        state.lpos.pos += coord_def(-1, 1);
+        state.lpos.pos += Vector2Int(-1, 1);
         break;
 
     case CMD_MAP_MOVE_DOWN:
-        state.lpos.pos += coord_def(0, 1);
+        state.lpos.pos += Vector2Int(0, 1);
         break;
 
     case CMD_MAP_MOVE_UP_RIGHT:
-        state.lpos.pos += coord_def(1, -1);
+        state.lpos.pos += Vector2Int(1, -1);
         break;
 
     case CMD_MAP_MOVE_UP:
-        state.lpos.pos += coord_def(0, -1);
+        state.lpos.pos += Vector2Int(0, -1);
         break;
 
     case CMD_MAP_MOVE_UP_LEFT:
-        state.lpos.pos += coord_def(-1, -1);
+        state.lpos.pos += Vector2Int(-1, -1);
         break;
 
     case CMD_MAP_MOVE_LEFT:
-        state.lpos.pos += coord_def(-1, 0);
+        state.lpos.pos += Vector2Int(-1, 0);
         break;
 
     case CMD_MAP_MOVE_DOWN_RIGHT:
-        state.lpos.pos += coord_def(1, 1);
+        state.lpos.pos += Vector2Int(1, 1);
         break;
 
     case CMD_MAP_MOVE_RIGHT:
-        state.lpos.pos += coord_def(1, 0);
+        state.lpos.pos += Vector2Int(1, 0);
         break;
 
     case CMD_MAP_PREV_LEVEL:
@@ -1179,43 +1179,43 @@ map_control_state process_map_command(command_type cmd, const map_control_state&
         break;
 
     case CMD_MAP_JUMP_DOWN_LEFT:
-        state.lpos.pos += coord_def(-block_step, block_step);
+        state.lpos.pos += Vector2Int(-block_step, block_step);
         break;
 
     case CMD_MAP_JUMP_DOWN:
-        state.lpos.pos += coord_def(0, block_step);
+        state.lpos.pos += Vector2Int(0, block_step);
         break;
 
     case CMD_MAP_JUMP_UP_RIGHT:
-        state.lpos.pos += coord_def(block_step, -block_step);
+        state.lpos.pos += Vector2Int(block_step, -block_step);
         break;
 
     case CMD_MAP_JUMP_UP:
-        state.lpos.pos += coord_def(0, -block_step);
+        state.lpos.pos += Vector2Int(0, -block_step);
         break;
 
     case CMD_MAP_JUMP_UP_LEFT:
-        state.lpos.pos += coord_def(-block_step, -block_step);
+        state.lpos.pos += Vector2Int(-block_step, -block_step);
         break;
 
     case CMD_MAP_JUMP_LEFT:
-        state.lpos.pos += coord_def(-block_step, 0);
+        state.lpos.pos += Vector2Int(-block_step, 0);
         break;
 
     case CMD_MAP_JUMP_DOWN_RIGHT:
-        state.lpos.pos += coord_def(block_step, block_step);
+        state.lpos.pos += Vector2Int(block_step, block_step);
         break;
 
     case CMD_MAP_JUMP_RIGHT:
-        state.lpos.pos += coord_def(block_step, 0);
+        state.lpos.pos += Vector2Int(block_step, 0);
         break;
 
     case CMD_MAP_SCROLL_DOWN:
-        state.lpos.pos += coord_def(0, 20);
+        state.lpos.pos += Vector2Int(0, 20);
         break;
 
     case CMD_MAP_SCROLL_UP:
-        state.lpos.pos += coord_def(0, -20);
+        state.lpos.pos += Vector2Int(0, -20);
         break;
 
     case CMD_MAP_FIND_YOU:
@@ -1300,15 +1300,15 @@ map_control_state process_map_command(command_type cmd, const map_control_state&
         {
             if (you.travel_x > 0 && you.travel_y > 0)
             {
-                if (you.travel_z == level_id::current())
-                    state.lpos.pos = coord_def(you.travel_x, you.travel_y);
+                if (you.travel_z == LevelId::current())
+                    state.lpos.pos = Vector2Int(you.travel_x, you.travel_y);
                 else if (state.allow_offlevel && you.travel_z.is_valid()
                                 && can_travel_to(you.travel_z)
                                 && you.level_visited(you.travel_z))
                 {
                     // previous travel target is offlevel
                     state.lpos = level_pos(you.travel_z,
-                                coord_def(you.travel_x, you.travel_y));
+                                Vector2Int(you.travel_x, you.travel_y));
                     los_changed();
                 }
             }
@@ -1346,7 +1346,7 @@ map_control_state process_map_command(command_type cmd, const map_control_state&
             travel_pathfind tp;
             tp.set_floodseed(you.pos(), true);
 
-            coord_def whereto = tp.pathfind(Options.explore_greedy
+            Vector2Int whereto = tp.pathfind(Options.explore_greedy
                                             ? RMODE_EXPLORE_GREEDY
                                             : RMODE_EXPLORE);
             _reset_travel_colours(*state.features, state.on_level);
@@ -1399,7 +1399,7 @@ map_control_state process_map_command(command_type cmd, const map_control_state&
     return state;
 }
 
-bool emphasise(const coord_def& where)
+bool emphasise(const Vector2Int& where)
 {
     return is_unknown_stair(where) && !player_in_branch(BRANCH_VESTIBULE)
            || is_unknown_transporter(where);
@@ -1409,7 +1409,7 @@ bool emphasise(const coord_def& where)
 // Get glyph for feature list; here because it's so similar
 // to get_map_col.
 // Except that that function doesn't exist...
-static cglyph_t _get_feat_glyph(const coord_def& gc)
+static cglyph_t _get_feat_glyph(const Vector2Int& gc)
 {
     // XXX: it's unclear whether we want to display all features
     // or just those not obscured by remembered/detected stuff.

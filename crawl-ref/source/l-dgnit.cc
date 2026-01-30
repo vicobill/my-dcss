@@ -131,7 +131,7 @@ static int dgn_item_property_set(lua_State *ls)
             item->props[key].get_string() = luaL_checkstring(ls, 4);
             break;
         case 'C':
-            item->props[key].get_coord() = coord_def(luaL_safe_checkint(ls, 4),
+            item->props[key].get_coord() = Vector2Int(luaL_safe_checkint(ls, 4),
                                                      luaL_safe_checkint(ls, 5));
             break;
         default:
@@ -182,7 +182,7 @@ static int dgn_item_property(lua_State *ls)
             break;
         case 'C':
         {
-            const coord_def p(item->props[key].get_coord());
+            const Vector2Int p(item->props[key].get_coord());
             lua_pushinteger(ls, p.x);
             lua_pushinteger(ls, p.y);
             return 2;

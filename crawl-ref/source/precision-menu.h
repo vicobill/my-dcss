@@ -31,12 +31,12 @@ public:
     void set_id(int id) { m_item_id = id; }
     int get_id() const { return m_item_id; }
 
-    virtual void set_bounds(const coord_def& min_coord, const coord_def& max_coord);
-    virtual void set_bounds_no_multiply(const coord_def& min_coord,
-                                        const coord_def& max_coord);
-    virtual void move(const coord_def& delta);
-    virtual const coord_def& get_min_coord() const { return m_min_coord; }
-    virtual const coord_def& get_max_coord() const { return m_max_coord; }
+    virtual void set_bounds(const Vector2Int& min_coord, const Vector2Int& max_coord);
+    virtual void set_bounds_no_multiply(const Vector2Int& min_coord,
+                                        const Vector2Int& max_coord);
+    virtual void move(const Vector2Int& delta);
+    virtual const Vector2Int& get_min_coord() const { return m_min_coord; }
+    virtual const Vector2Int& get_max_coord() const { return m_max_coord; }
 
     virtual void set_description_text(const string& text) { m_description = text; }
     virtual const string& get_description_text() const { return m_description; }
@@ -77,8 +77,8 @@ public:
     MenuItem* get_link_down() const;
 
 protected:
-    coord_def m_min_coord;
-    coord_def m_max_coord;
+    Vector2Int m_min_coord;
+    Vector2Int m_max_coord;
     bool m_selected;
     bool m_allow_highlight;
     bool m_dirty;
@@ -121,9 +121,9 @@ public:
     TextItem();
     virtual ~TextItem();
 
-    virtual void set_bounds(const coord_def& min_coord, const coord_def& max_coord) override;
-    virtual void set_bounds_no_multiply(const coord_def& min_coord,
-                                        const coord_def& max_coord) override;
+    virtual void set_bounds(const Vector2Int& min_coord, const Vector2Int& max_coord) override;
+    virtual void set_bounds_no_multiply(const Vector2Int& min_coord,
+                                        const Vector2Int& max_coord) override;
 
     virtual void render() override;
 
@@ -203,7 +203,7 @@ public:
     TextTileItem();
     virtual ~TextTileItem();
 
-    virtual void set_bounds(const coord_def& min_coord, const coord_def& max_coord) override;
+    virtual void set_bounds(const Vector2Int& min_coord, const Vector2Int& max_coord) override;
     virtual void render() override;
 
     virtual void add_tile(tile_def tile);
@@ -244,10 +244,10 @@ public:
     virtual ~MenuObject();
 
     void set_height(const int height);
-    void init(const coord_def& min_coord, const coord_def& max_coord,
+    void init(const Vector2Int& min_coord, const Vector2Int& max_coord,
               const string& name);
-    const coord_def& get_min_coord() const { return m_min_coord; }
-    const coord_def& get_max_coord() const { return m_max_coord; }
+    const Vector2Int& get_min_coord() const { return m_min_coord; }
+    const Vector2Int& get_max_coord() const { return m_max_coord; }
     const string& get_name() const { return m_object_name; }
 
     virtual void allow_focus(bool toggle);
@@ -286,8 +286,8 @@ protected:
         RIGHT,
     };
     virtual void _place_items() = 0;
-    virtual bool _is_mouse_in_bounds(const coord_def& pos);
-    virtual MenuItem* _find_item_by_mouse_coords(const coord_def& pos);
+    virtual bool _is_mouse_in_bounds(const Vector2Int& pos);
+    virtual MenuItem* _find_item_by_mouse_coords(const Vector2Int& pos);
     virtual MenuItem* _find_item_by_direction(const MenuItem* start,
                                               MenuObject::Direction dir) = 0;
 
@@ -295,8 +295,8 @@ protected:
     bool m_allow_focus;
     bool m_visible;
 
-    coord_def m_min_coord;
-    coord_def m_max_coord;
+    Vector2Int m_min_coord;
+    Vector2Int m_max_coord;
     string m_object_name;
     // by default, entries are held in a vector
     // if you need a different behaviour, please override the
@@ -389,7 +389,7 @@ public:
 
 protected:
     virtual void _place_items() override;
-    virtual MenuItem* _find_item_by_mouse_coords(const coord_def&) override
+    virtual MenuItem* _find_item_by_mouse_coords(const Vector2Int&) override
     {
         return nullptr;
     }

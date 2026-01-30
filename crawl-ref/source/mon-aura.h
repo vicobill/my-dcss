@@ -12,9 +12,9 @@
 #define TORPOR_SLOWED_KEY "torpor_slowed"
 #define OPHAN_MARK_KEY "ophan_mark"
 
-class mon_enchant;
+class MonEnchant;
 
-enum ench_aura_type
+enum EnchAuraType
 {
     AURA_NO,            // Not from an aura effect
     AURA_FRIENDLY,      // From a friendly aura effect
@@ -22,10 +22,10 @@ enum ench_aura_type
 };
 
 bool mons_has_aura(const Monster& mon);
-bool mons_has_aura_of_type(const Monster& mon, enchant_type type);
-bool mons_has_aura_of_type(const Monster& mon, duration_type type);
+bool mons_has_aura_of_type(const Monster& mon, EEnchantType type);
+bool mons_has_aura_of_type(const Monster& mon, EDurationType type);
 
-bool aura_is_active(const Monster& affected, enchant_type type);
+bool aura_is_active(const Monster& affected, EEnchantType type);
 bool aura_is_active_on_player(string player_key);
 
 void mons_update_aura(const Monster& mon);

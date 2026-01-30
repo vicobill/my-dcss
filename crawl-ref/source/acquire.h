@@ -33,7 +33,7 @@ void coglin_announce_gizmo_name();
 void make_acquirement_items();
 
 int acquirement_create_item(EObjectClassType class_wanted, int agent,
-                            bool quiet, const coord_def &pos = coord_def(),
+                            bool quiet, const Vector2Int &pos = Vector2Int(),
                             int force_ego = 0);
 
 vector<EObjectClassType> shuffled_acquirement_classes(bool scroll);

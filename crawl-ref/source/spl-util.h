@@ -103,18 +103,18 @@ const char *spell_title(ESpellType which_spell);
 const char* spelltype_short_name(spschool which_spelltype);
 const char* spelltype_long_name(spschool which_spelltype);
 
-typedef function<int (coord_def where)> cell_func;
-typedef function<int (coord_def where, int pow, int spreadrate,
-                       cloud_type type, const Actor* agent, int excl_rad)>
+typedef function<int (Vector2Int where)> cell_func;
+typedef function<int (Vector2Int where, int pow, int spreadrate,
+                       ECloudType type, const Actor* agent, int excl_rad)>
         cloud_func;
 
-int apply_area_visible(cell_func cf, const coord_def& where);
+int apply_area_visible(cell_func cf, const Vector2Int& where);
 
-int apply_random_around_square(cell_func cf, const coord_def& where,
+int apply_random_around_square(cell_func cf, const Vector2Int& where,
                                bool hole_in_middle, int max_targs);
 
-void apply_area_cloud(cloud_func func, const coord_def& where,
-                      int pow, int number, cloud_type ctype,
+void apply_area_cloud(cloud_func func, const Vector2Int& where,
+                      int pow, int number, ECloudType ctype,
                       const Actor *agent, int spread_rate = -1,
                       int excl_rad = -1);
 

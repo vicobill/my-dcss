@@ -113,9 +113,9 @@ static mgen_data _pal_data(EMonsterType pal, int dur, ESpellType spell,
 static bool _can_summon_any_of(const vector<EMonsterType>& mon_types,
                                int max_radius = 2,
                                int exclude_radius = 0,
-                               coord_def pos = you.pos())
+                               Vector2Int pos = you.pos())
 {
-    habitat_type habitat = habitat_for_any(mon_types);
+    EHabitatType habitat = habitat_for_any(mon_types);
     return you_can_see_habitable_spot_near(pos, habitat, max_radius,
                                            exclude_radius);
 }
@@ -132,7 +132,7 @@ static bool _maybe_stop_summoning_prompt(const vector<EMonsterType>& types)
     // by the resist/flying of any monster that can get angry.)
     bool mon_cares = false;
     resists_t resists = MR_RES_POISON;
-    monclass_flags_t flags = M_FLIES;
+    EMonClassFlags flags = M_FLIES;
     for (EMonsterType type : types)
     {
         if (mons_class_angered_by_attacks(type))
@@ -161,7 +161,7 @@ static bool _maybe_stop_summoning_prompt(const vector<EMonsterType>& types)
 //
 // Returns true if the action should be aborted.
 bool player_summon_check(const vector<EMonsterType>& types, int max_range,
-                         int exclude_range, coord_def pos)
+                         int exclude_range, Vector2Int pos)
 {
     // First, make sure there's enough room to place at least one of the types of
     // monsters we've been given.
@@ -179,7 +179,7 @@ bool player_summon_check(const vector<EMonsterType>& types, int max_range,
     return true;
 }
 
-bool player_summon_check(EMonsterType type, int max_range, int exclude_range, coord_def pos)
+bool player_summon_check(EMonsterType type, int max_range, int exclude_range, Vector2Int pos)
 {
     return player_summon_check(vector<EMonsterType>{type}, max_range, exclude_range, pos);
 }
@@ -255,8 +255,8 @@ ESpret cast_call_canine_familiar(int pow, bool fail)
             return ESpret::success;
         }
 
-        // Use a ghost_demon to handle the familiar's scaling damage and stats.
-        // The ghost_demon is created, but not initialized, during the
+        // Use a GhostDemon to handle the familiar's scaling damage and stats.
+        // The GhostDemon is created, but not initialized, during the
         // create_monster call above.
         ASSERT(dog->ghost);
         dog->ghost->init_inugami_from_player(pow);
@@ -275,12 +275,12 @@ ESpret cast_call_canine_familiar(int pow, bool fail)
 
         old_dog->heal(random_range(5, 9) + div_rand_round(pow, 5));
         old_dog->del_ench(ENCH_POISON);
-        old_dog->add_ench(mon_enchant(ENCH_INSTANT_CLEAVE, &you, 50));
+        old_dog->add_ench(MonEnchant(ENCH_INSTANT_CLEAVE, &you, 50));
 
         // Give our familiar a small amount of extra duration, if its duration
         // is currently low, to avoid imbuing it and then having it immediately
         // poof before it can even do anything with the buff.
-        mon_enchant timer = old_dog->get_ench(ENCH_SUMMON_TIMER);
+        MonEnchant timer = old_dog->get_ench(ENCH_SUMMON_TIMER);
         if (timer.duration < 110)
             timer.duration += random_range(60, 90);
         old_dog->update_ench(timer);
@@ -534,7 +534,7 @@ static void _place_dragon()
     {
         // Chose a random valid spot adjacent to the selected target which is
         // also in the player's LoS.
-        coord_def pos = find_newmons_square(MONS_FIRE_DRAGON, target->pos(),
+        Vector2Int pos = find_newmons_square(MONS_FIRE_DRAGON, target->pos(),
                                             1, 1, -1, &you);
 
         // Try the next enemy, if we can't place one to fight this enemy.
@@ -628,7 +628,7 @@ void oblivion_howl(int time)
                                                  MG_FORCE_BEH).set_range(1, you.current_vision));
         if (mons)
         {
-            mons->add_ench(mon_enchant(ENCH_HAUNTING, target, INFINITE_DURATION));
+            mons->add_ench(MonEnchant(ENCH_HAUNTING, target, INFINITE_DURATION));
             mons->behaviour = BEH_SEEK;
             mons_add_blame(mons, "called by an oblivion hound"); // assumption!
             place_cloud(CLOUD_BLACK_SMOKE, mons->pos(), random_range(1,2), mons);
@@ -690,8 +690,8 @@ ESpret cast_summon_mana_viper(int pow, bool fail)
 static void _make_mons_berserk_summon(Monster* mon)
 {
     mon->go_berserk(false);
-    mon_enchant berserk = mon->get_ench(ENCH_BERSERK);
-    mon_enchant timer = mon->get_ench(ENCH_SUMMON_TIMER);
+    MonEnchant berserk = mon->get_ench(ENCH_BERSERK);
+    MonEnchant timer = mon->get_ench(ENCH_SUMMON_TIMER);
 
     // Let Trog's gifts berserk longer, and set the abjuration timeout
     // to the berserk timeout.
@@ -929,7 +929,7 @@ static void _animate_weapon(int pow, Actor* target)
         return;
     }
 
-    mons->add_ench(mon_enchant(ENCH_HAUNTING, target, INFINITE_DURATION));
+    mons->add_ench(MonEnchant(ENCH_HAUNTING, target, INFINITE_DURATION));
     mons->foe = target->mindex();
 
     // We are successful. Unwield the weapon, removing any wield effects.
@@ -937,7 +937,7 @@ static void _animate_weapon(int pow, Actor* target)
 
     Monster * const montarget = target->as_monster();
     const int primary_weap = montarget->inv[MSLOT_WEAPON];
-    const mon_inv_type wp_slot = (primary_weap != NON_ITEM
+    const EMonInvType wp_slot = (primary_weap != NON_ITEM
                                   && &env.item[primary_weap] == wpn) ?
                                      MSLOT_WEAPON : MSLOT_ALT_WEAPON;
     ASSERT(montarget->inv[wp_slot] != NON_ITEM);
@@ -1030,7 +1030,7 @@ static int _lightning_spire_hd(int pow, bool random = true)
         return max(1, pow / 10);
 }
 
-dice_def lightning_spire_damage(int pow)
+DiceDef lightning_spire_damage(int pow)
 {
     return zap_damage(ZAP_ELECTRICAL_BOLT, _lightning_spire_hd(pow, false) * 12, true, false);
 }
@@ -1109,7 +1109,7 @@ ESpret cast_call_imp(int pow, bool fail)
     return ESpret::success;
 }
 
-static bool _butterfly_knockback(coord_def p)
+static bool _butterfly_knockback(Vector2Int p)
 {
     Monster* mon = monster_at(p);
     if (!mon)
@@ -1208,13 +1208,13 @@ ESpret summon_shadow_creatures()
                       MHITYOU, MG_FORCE_BEH | MG_AUTOFOE | MG_NO_OOD)
                       // This duration is only used for band members.
                       .set_summoned(&you, MON_SUMM_SCROLL, summ_dur(2))
-                      .set_place(level_id::current()),
+                      .set_place(LevelId::current()),
             false))
         {
             // Choose a new duration based on HD.
             int x = max(mons->get_experience_level() - 3, 1);
             int dur = summ_dur(min(4, 1 + div_rand_round(17, x)));
-            mon_enchant me = mon_enchant(ENCH_SUMMON_TIMER, nullptr, dur);
+            MonEnchant me = MonEnchant(ENCH_SUMMON_TIMER, nullptr, dur);
             me.set_duration(mons, &me);
             mons->update_ench(me);
 
@@ -1252,7 +1252,7 @@ bool can_cast_malign_gateway()
 }
 
 static bool _is_malign_gateway_summoning_spot(const Actor& caster,
-    const coord_def location,
+    const Vector2Int location,
     bool targeting)
 {
     if (!in_bounds(location)
@@ -1289,9 +1289,9 @@ static bool _is_malign_gateway_summoning_spot(const Actor& caster,
     return true;
 }
 
-bool is_gateway_target(const Actor& caster, coord_def location)
+bool is_gateway_target(const Actor& caster, Vector2Int location)
 {
-    const coord_def delta = location - caster.pos();
+    const Vector2Int delta = location - caster.pos();
 
     // location is to close
     if (delta.rdist() < 2)
@@ -1311,9 +1311,9 @@ bool is_gateway_target(const Actor& caster, coord_def location)
     return _is_malign_gateway_summoning_spot(caster, location, true);
 }
 
-coord_def find_gateway_location(Actor* caster)
+Vector2Int find_gateway_location(Actor* caster)
 {
-    vector<coord_def> points;
+    vector<Vector2Int> points;
 
     // Monster range of vision is equal to player range of vision, so this
     // is accurate for mosters to.
@@ -1323,24 +1323,24 @@ coord_def find_gateway_location(Actor* caster)
     {
         for (int y = -current_vision; y <= current_vision; ++y)
         {
-            const coord_def delta{ x, y };
+            const Vector2Int delta{ x, y };
             // location is to close
             if (delta.rdist() < 2)
                 continue;
 
-            const coord_def test = caster->pos() + delta;
+            const Vector2Int test = caster->pos() + delta;
             if (_is_malign_gateway_summoning_spot(*caster, test, false))
                 points.push_back(test);
         }
     }
 
     if (points.empty())
-        return coord_def(0, 0);
+        return Vector2Int(0, 0);
 
     return points[random2(points.size())];
 }
 
-void create_malign_gateway(coord_def point, beh_type beh, string cause,
+void create_malign_gateway(Vector2Int point, beh_type beh, string cause,
                            int pow, bool is_player)
 {
     const int malign_gateway_duration = BASELINE_DELAY * (random2(2) + 1);
@@ -1368,8 +1368,8 @@ ESpret cast_malign_gateway(Actor * caster, int pow, bool fail, bool test)
         return ESpret::abort;
     }
 
-    coord_def point = find_gateway_location(caster);
-    bool success = point != coord_def(0, 0);
+    Vector2Int point = find_gateway_location(caster);
+    bool success = point != Vector2Int(0, 0);
     if (test)
         return success ? ESpret::success : ESpret::abort;
 
@@ -1444,7 +1444,7 @@ ESpret cast_summon_horrible_things(int pow, bool fail)
     return ESpret::success;
 }
 
-static bool _water_adjacent(coord_def p)
+static bool _water_adjacent(Vector2Int p)
 {
     for (orth_adjacent_iterator ai(p); ai; ++ai)
     {
@@ -1510,7 +1510,7 @@ ESpret cast_summon_forest(Actor* caster, int pow, bool fail, bool test)
     // Maybe make a pond
     if (coinflip())
     {
-        coord_def pond = find_gateway_location(caster);
+        Vector2Int pond = find_gateway_location(caster);
         int num = random_range(10, 22);
         int deep = (!one_chance_in(3) ? div_rand_round(num, 3) : 0);
 
@@ -1544,7 +1544,7 @@ ESpret cast_summon_forest(Actor* caster, int pow, bool fail, bool test)
 
     if (Monster *dryad = create_monster(dryad_data))
     {
-        mon_enchant timer = dryad->get_ench(ENCH_SUMMON_TIMER);
+        MonEnchant timer = dryad->get_ench(ENCH_SUMMON_TIMER);
         timer.duration = duration - 10;
         dryad->update_ench(timer);
 
@@ -1567,7 +1567,7 @@ EMonsterType pick_random_wraith()
                                   2, MONS_PHANTASMAL_WARRIOR);
 }
 
-ESpret cast_haunt(int pow, const coord_def& where, bool fail)
+ESpret cast_haunt(int pow, const Vector2Int& where, bool fail)
 {
     static const vector<EMonsterType> types = { MONS_SHADOW_WRAITH,
                                                 MONS_WRAITH,
@@ -1611,7 +1611,7 @@ ESpret cast_haunt(int pow, const coord_def& where, bool fail)
                 .set_summoned(&you, SPELL_HAUNT, summ_dur(3))))
         {
             success++;
-            mons->add_ench(mon_enchant(ENCH_HAUNTING, m, INFINITE_DURATION));
+            mons->add_ench(MonEnchant(ENCH_HAUNTING, m, INFINITE_DURATION));
             mons->foe = mi;
         }
     }
@@ -1781,7 +1781,7 @@ void init_servitor(Monster* servitor, Actor* caster, int pow)
         simple_monster_message(*servitor, " appears!");
 
     int shortest_range = LOS_RADIUS + 1;
-    for (const mon_spell_slot &slot : servitor->spells)
+    for (const MonSpellSlot &slot : servitor->spells)
     {
         if (slot.spell == SPELL_NO_SPELL)
             continue;
@@ -1838,17 +1838,17 @@ static int _battlesphere_hd(int pow, bool random = true)
     return 1 + pow / 9;
 }
 
-static dice_def _battlesphere_damage(int hd)
+static DiceDef _battlesphere_damage(int hd)
 {
-    return dice_def(2, 6 + hd);
+    return DiceDef(2, 6 + hd);
 }
 
-dice_def battlesphere_damage_from_power(int pow)
+DiceDef battlesphere_damage_from_power(int pow)
 {
     return _battlesphere_damage(_battlesphere_hd(pow, false));
 }
 
-dice_def battlesphere_damage_from_hd(int hd)
+DiceDef battlesphere_damage_from_hd(int hd)
 {
     return _battlesphere_damage(hd);
 }
@@ -1873,7 +1873,7 @@ ESpret cast_battlesphere(Actor* agent, int pow, bool fail)
         bool recalled = false;
         if (!you.can_see(*battlesphere))
         {
-            coord_def empty;
+            Vector2Int empty;
             if (find_habitable_spot_near(agent->pos(), MONS_BATTLESPHERE, 2, empty)
                 && battlesphere->move_to(empty, MV_TRANSLOCATION, true))
             {
@@ -1893,7 +1893,7 @@ ESpret cast_battlesphere(Actor* agent, int pow, bool fail)
                                               + random_range(6, 10));
 
         // Increase duration and update HD
-        mon_enchant timer = battlesphere->get_ench(ENCH_SUMMON_TIMER);
+        MonEnchant timer = battlesphere->get_ench(ENCH_SUMMON_TIMER);
         battlesphere->set_hit_dice(_battlesphere_hd(pow));
         timer.duration = min(timer.duration + random_range(300, 500), 500);
         battlesphere->update_ench(timer);
@@ -2009,12 +2009,12 @@ static bool _is_valid_battlesphere_target(Actor* caster, Actor* targ)
 // fallback is set to our current firing position if this aim hits *some* actor
 // (even if it was not our primary target) and fallback is currently (0, 0)
 static bool _battlesphere_should_fire(Actor* target,
-                                      const coord_def& firing_pos,
-                                      Bolt& beam, coord_def& fallback)
+                                      const Vector2Int& firing_pos,
+                                      Bolt& beam, Vector2Int& fallback)
 {
     beam.source = firing_pos;
     beam.target = target->pos();
-    targeting_tracer tracer;
+    TargetingTracer tracer;
 
     // Fire tracer.
     beam.fire(tracer);
@@ -2103,7 +2103,7 @@ bool trigger_battlesphere(Actor* agent)
     beam.source_id   = battlesphere->mid;
     beam.attitude    = mons_attitude(*battlesphere);
 
-    coord_def fallback_pos;
+    Vector2Int fallback_pos;
     // First, just try to fire from our present position
     if (_battlesphere_should_fire(target, battlesphere->pos(), beam, fallback_pos))
     {
@@ -2130,7 +2130,7 @@ bool trigger_battlesphere(Actor* agent)
 
         if (_battlesphere_should_fire(target, *di, beam, fallback_pos))
         {
-            const coord_def old_pos = battlesphere->pos();
+            const Vector2Int old_pos = battlesphere->pos();
             battlesphere->move_to(*di, MV_DELIBERATE, true);
 
             // Show battlesphere at its new location and attempt to prevent it
@@ -2148,7 +2148,7 @@ bool trigger_battlesphere(Actor* agent)
     // we did find a spot that fires at *something* hostile, so use that.
     if (!fallback_pos.origin())
     {
-        const coord_def old_pos = battlesphere->pos();
+        const Vector2Int old_pos = battlesphere->pos();
         battlesphere->move_to(fallback_pos, MV_DELIBERATE, true);
         battlesphere->check_redraw(old_pos);
         battlesphere->speed_increment -= 30;
@@ -2169,7 +2169,7 @@ int prism_hd(int pow, bool random)
     return pow / 10;
 }
 
-ESpret cast_fulminating_prism(Actor* caster, int pow, const coord_def& where,
+ESpret cast_fulminating_prism(Actor* caster, int pow, const Vector2Int& where,
                              bool fail, bool is_shadow)
 {
     if (grid_distance(where, caster->pos())
@@ -2365,7 +2365,7 @@ void check_spectral_weapon(Actor &agent)
     }
 }
 
-Monster* create_spectral_weapon(const Actor &agent, coord_def pos,
+Monster* create_spectral_weapon(const Actor &agent, Vector2Int pos,
                                 ItemDef& weapon)
 {
     mgen_data mg(MONS_SPECTRAL_WEAPON,
@@ -2594,7 +2594,7 @@ void summoned_monster(const Monster *mons, const Actor *caster,
         }
 
         // Check that the monster was created by the spell in question.
-        mon_enchant summ = mi->get_ench(ENCH_SUMMON);
+        MonEnchant summ = mi->get_ench(ENCH_SUMMON);
         if (summ.degree != spell)
             continue;
 
@@ -2647,7 +2647,7 @@ int count_summons(const Actor *summoner, ESpellType spell)
     return count;
 }
 
-static bool _create_briar_patch(coord_def& target)
+static bool _create_briar_patch(Vector2Int& target)
 {
     mgen_data mgen = mgen_data(MONS_BRIAR_PATCH, BEH_FRIENDLY, target,
             MHITNOT, MG_FORCE_PLACE, GOD_FEDHAS);
@@ -2665,9 +2665,9 @@ static bool _create_briar_patch(coord_def& target)
     return false;
 }
 
-vector<coord_def> find_briar_spaces(bool just_check)
+vector<Vector2Int> find_briar_spaces(bool just_check)
 {
-    vector<coord_def> result;
+    vector<Vector2Int> result;
 
     for (adjacent_iterator adj_it(you.pos()); adj_it; ++adj_it)
     {
@@ -2685,7 +2685,7 @@ vector<coord_def> find_briar_spaces(bool just_check)
 void fedhas_wall_of_briars()
 {
     // How many adjacent open spaces are there?
-    vector<coord_def> adjacent = find_briar_spaces();
+    vector<Vector2Int> adjacent = find_briar_spaces();
 
     if (adjacent.empty())
     {
@@ -2706,7 +2706,7 @@ void fedhas_wall_of_briars()
     return;
 }
 
-static void _overgrow_wall(const coord_def &pos)
+static void _overgrow_wall(const Vector2Int &pos)
 {
     const EDungeonFeatureType feat = env.grid(pos);
     const string what = feature_description(feat, NUM_TRAPS, "", DESC_THE);
@@ -2762,7 +2762,7 @@ ESpret fedhas_overgrow(bool fail)
     return ESpret::success;
 }
 
-ESpret fedhas_grow_ballistomycete(const coord_def& target, bool fail)
+ESpret fedhas_grow_ballistomycete(const Vector2Int& target, bool fail)
 {
     if (grid_distance(target, you.pos()) > 2 || !in_bounds(target))
     {
@@ -2809,7 +2809,7 @@ ESpret fedhas_grow_ballistomycete(const coord_def& target, bool fail)
     return ESpret::success;
 }
 
-ESpret fedhas_grow_oklob(const coord_def& target, bool fail)
+ESpret fedhas_grow_oklob(const Vector2Int& target, bool fail)
 {
     if (grid_distance(target, you.pos()) > 2 || !in_bounds(target))
     {
@@ -2878,7 +2878,7 @@ ESpret kiku_unearth_wretches(bool fail)
         // choose a type
         const int typ_pow = you.skill(SK_NECROMANCY, 4);
         const int adjusted_power = min(typ_pow / 4, random2(random2(typ_pow)));
-        const level_id lev(you.where_are_you, adjusted_power
+        const LevelId lev(you.where_are_you, adjusted_power
                            - absdungeon_depth(you.where_are_you, 0));
         const EMonsterType mon_type = pick_local_wretch(lev);
         ASSERT(mons_class_can_be_zombified(mons_species(mon_type)));
@@ -2903,8 +2903,8 @@ ESpret kiku_unearth_wretches(bool fail)
         mon->props[KIKU_WRETCH_KEY] = true;
 
         // Die in 2-3 turns.
-        mon->add_ench(mon_enchant(ENCH_SLOWLY_DYING, nullptr, 20 + random2(10)));
-        mon->add_ench(mon_enchant(ENCH_PARALYSIS, nullptr, 9999));
+        mon->add_ench(MonEnchant(ENCH_SLOWLY_DYING, nullptr, 20 + random2(10)));
+        mon->add_ench(MonEnchant(ENCH_PARALYSIS, nullptr, 9999));
     }
     if (!created)
         simple_god_message(" has no space to call forth the wretched!");
@@ -2914,7 +2914,7 @@ ESpret kiku_unearth_wretches(bool fail)
     return ESpret::success;
 }
 
-static bool _create_foxfire(const Actor &agent, coord_def pos, int pow,
+static bool _create_foxfire(const Actor &agent, Vector2Int pos, int pow,
                             bool marshlight = false)
 {
     const auto att = agent.is_player() ? BEH_FRIENDLY
@@ -3022,7 +3022,7 @@ ESpret foxfire_swarm()
     return ESpret::fail; // don't spend piety, do spend a turn
 }
 
-bool summon_hell_out_of_bat(const Actor &agent, coord_def pos)
+bool summon_hell_out_of_bat(const Actor &agent, Vector2Int pos)
 {
     // Since this isn't really used as for a spell: count how many creatures
     // this has already summoned, and abort at our max defined here (four).
@@ -3047,7 +3047,7 @@ bool summon_hell_out_of_bat(const Actor &agent, coord_def pos)
     return false;
 }
 
-bool summon_swarm_clone(const Monster& agent, coord_def target_pos)
+bool summon_swarm_clone(const Monster& agent, Vector2Int target_pos)
 {
     // Go up the summon chain to find the highest-level version of ourselves
     const Monster* parent = &agent;
@@ -3081,7 +3081,7 @@ bool summon_swarm_clone(const Monster& agent, coord_def target_pos)
     return false;
 }
 
-bool summon_spider(const Actor &agent, coord_def pos,
+bool summon_spider(const Actor &agent, Vector2Int pos,
                         ESpellType spell, int pow)
 {
     EMonsterType mon = random_choose_weighted(100, MONS_REDBACK,
@@ -3126,17 +3126,17 @@ int barrelling_boulder_hp(int pow)
     return 15 + pow / 3;
 }
 
-ESpret cast_broms_barrelling_boulder(Actor& agent, coord_def targ, int pow, bool fail)
+ESpret cast_broms_barrelling_boulder(Actor& agent, Vector2Int targ, int pow, bool fail)
 {
     fail_check();
 
-    ray_def ray;
+    RayDef ray;
     if (!find_ray(agent.pos(), targ, ray, opc_solid) || !ray.advance())
     {
         canned_msg(MSG_SOMETHING_IN_WAY);
         return ESpret::abort;
     }
-    const coord_def pos = ray.pos();
+    const Vector2Int pos = ray.pos();
 
     // For unseen invisble enemies
     if (actor_at(pos))
@@ -3200,7 +3200,7 @@ string mons_simulacrum_immune_reason(const Monster *mons)
     return "";
 }
 
-ESpret cast_simulacrum(coord_def target, int pow, bool fail)
+ESpret cast_simulacrum(Vector2Int target, int pow, bool fail)
 {
     if (cell_is_invalid_target(target))
     {
@@ -3246,7 +3246,7 @@ ESpret cast_simulacrum(coord_def target, int pow, bool fail)
         if (ice)
         {
             ice->props[SIMULACRUM_TYPE_KEY] = mons->type;
-            ice->add_ench(mon_enchant(ENCH_SIMULACRUM_SCULPTING, &you, INFINITE_DURATION));
+            ice->add_ench(MonEnchant(ENCH_SIMULACRUM_SCULPTING, &you, INFINITE_DURATION));
             ice->flags |= MF_WAS_IN_VIEW;
 
             // Make each one shift a little later than the last
@@ -3264,7 +3264,7 @@ static int _hoarfrost_cannon_hd(int pow, bool random = true)
     return 4 + pow / 20;
 }
 
-dice_def hoarfrost_cannonade_damage(int pow, bool finale)
+DiceDef hoarfrost_cannonade_damage(int pow, bool finale)
 {
     if (finale)
         return zap_damage(ZAP_HOARFROST_BULLET_FINALE, _hoarfrost_cannon_hd(pow, false) * 12, true, false);
@@ -3343,12 +3343,12 @@ static int _hellfire_mortar_hd(int pow, bool random = true)
     return 1 + pow / 10;
 }
 
-dice_def hellfire_mortar_damage(int pow)
+DiceDef hellfire_mortar_damage(int pow)
 {
     return zap_damage(ZAP_MAGMA_BARRAGE, _hellfire_mortar_hd(pow, false) * 12, true, false);
 }
 
-static bool _hellfire_stops_here(Bolt& beam, coord_def pos)
+static bool _hellfire_stops_here(Bolt& beam, Vector2Int pos)
 {
     return actor_at(pos) && !beam.ignores_monster(monster_at(pos))
            || cell_is_solid(pos)
@@ -3403,7 +3403,7 @@ ESpret cast_hellfire_mortar(const Actor& agent, Bolt& beam, int pow, bool fail)
     int dur = len * 3 / 2 * BASELINE_DELAY;
     for (int i = 0; i < len; ++i)
     {
-        const coord_def pos = beam.path_taken[i];
+        const Vector2Int pos = beam.path_taken[i];
 
         if (!in_bounds(pos))
             break;
@@ -3452,7 +3452,7 @@ ESpret cast_hellfire_mortar(const Actor& agent, Bolt& beam, int pow, bool fail)
     CrawlVector& path = cannon->props[HELLFIRE_PATH_KEY].get_vector();
     for (uint32_t i = 0; i < beam.path_taken.size(); ++i)
     {
-        const coord_def pos = beam.path_taken[i];
+        const Vector2Int pos = beam.path_taken[i];
         path.push_back(pos);
     }
 
@@ -3501,7 +3501,7 @@ bool make_soul_wisp(const Actor& agent, Actor& victim)
 
         }
 
-        wisp->add_ench(mon_enchant(ENCH_HAUNTING, &victim, INFINITE_DURATION));
+        wisp->add_ench(MonEnchant(ENCH_HAUNTING, &victim, INFINITE_DURATION));
         // Let wisp act immediately (so that if it appears behind the enemy, the
         // enemy won't simply move out of range first).
         wisp->speed_increment = 80;
@@ -3634,7 +3634,7 @@ void launch_clockwork_bee(const Actor& agent)
         const int pow = agent.is_player() ? calc_spell_power(SPELL_CLOCKWORK_BEE)
                                           : mons_spellpower(*agent.as_monster(), SPELL_CLOCKWORK_BEE);
         bee->number = 3 + div_rand_round(pow, 15);
-        bee->add_ench(mon_enchant(ENCH_HAUNTING, targ, INFINITE_DURATION));
+        bee->add_ench(MonEnchant(ENCH_HAUNTING, targ, INFINITE_DURATION));
 
         if (you.can_see(*bee))
         {
@@ -3650,7 +3650,7 @@ void launch_clockwork_bee(const Actor& agent)
         mpr("Your bee fails to deploy!");
 }
 
-ESpret cast_clockwork_bee(coord_def target, bool fail)
+ESpret cast_clockwork_bee(Vector2Int target, bool fail)
 {
     fail_check();
 
@@ -3705,7 +3705,7 @@ void clockwork_bee_go_dormant(Monster& bee)
     // Set duration to no longer than a small-ish amount (since the active bee's
     // duration is deliberately high so that it doesn't expire while active in
     // normal circumstances)
-    mon_enchant timer = bee.get_ench(ENCH_SUMMON_TIMER);
+    MonEnchant timer = bee.get_ench(ENCH_SUMMON_TIMER);
     timer.duration = min(timer.duration, random_range(80, 120));
     bee.update_ench(timer);
 
@@ -3761,8 +3761,8 @@ bool clockwork_bee_recharge(Actor& agent, Monster& bee)
     bee.max_hit_points = old_max_hp;
     bee.hit_points = old_hp;
     bee.heal(roll_dice(3, 5));
-    bee.add_ench(mon_enchant(ENCH_SUMMON_TIMER, &agent, random_range(400, 500)));
-    bee.add_ench(mon_enchant(ENCH_HAUNTING, targ, INFINITE_DURATION));
+    bee.add_ench(MonEnchant(ENCH_SUMMON_TIMER, &agent, random_range(400, 500)));
+    bee.add_ench(MonEnchant(ENCH_HAUNTING, targ, INFINITE_DURATION));
     const int pow = agent.is_player() ? calc_spell_power(SPELL_CLOCKWORK_BEE)
                                       : mons_spellpower(*agent.as_monster(), SPELL_CLOCKWORK_BEE);
     bee.number = 3 + div_rand_round(pow, 15);
@@ -3784,32 +3784,32 @@ void clockwork_bee_pick_new_target(Monster& bee)
         mprf("%s clockwork bee locks its sights upon %s.",
                 agent ? agent->pronoun(PRONOUN_POSSESSIVE).c_str() : "Someone's",
                 targ->name(DESC_THE).c_str());
-        bee.add_ench(mon_enchant(ENCH_HAUNTING, targ, INFINITE_DURATION));
+        bee.add_ench(MonEnchant(ENCH_HAUNTING, targ, INFINITE_DURATION));
         bee.props[CLOCKWORK_BEE_TARGET].get_int() = targ->mid;
     }
 }
 
 // For spell menu display only
-dice_def diamond_sawblade_damage(int power)
+DiceDef diamond_sawblade_damage(int power)
 {
     return zap_damage(ZAP_SHRED, (1 + power/ 10) * 12, true, false);
 }
 
-vector<coord_def> diamond_sawblade_spots(bool actual)
+vector<Vector2Int> diamond_sawblade_spots(bool actual)
 {
-    const static coord_def offsets[4] =
+    const static Vector2Int offsets[4] =
     {
-        coord_def(-2, -2),
-        coord_def(2, -2),
-        coord_def(2, 2),
-        coord_def(-2, 2)
+        Vector2Int(-2, -2),
+        Vector2Int(2, -2),
+        Vector2Int(2, 2),
+        Vector2Int(-2, 2)
     };
 
-    vector<coord_def> spots;
+    vector<Vector2Int> spots;
 
     for (int i = 0; i < 4; ++i)
     {
-        coord_def spot = you.pos() + offsets[i];
+        Vector2Int spot = you.pos() + offsets[i];
         if (!in_bounds(spot) || !you.see_cell_no_trans(spot)
             || !feat_has_solid_floor(env.grid(spot)))
         {
@@ -3838,7 +3838,7 @@ ESpret cast_diamond_sawblades(int power, bool fail)
 {
     fail_check();
 
-    vector<coord_def> spots = diamond_sawblade_spots(true);
+    vector<Vector2Int> spots = diamond_sawblade_spots(true);
 
     // Implies there is an invisible monster occupying one of the spaces we were
     // going to make a sawblade.
@@ -3875,7 +3875,7 @@ ESpret cast_diamond_sawblades(int power, bool fail)
     return ESpret::success;
 }
 
-string surprising_crocodile_unusable_reason(const Actor& agent, const coord_def& target,
+string surprising_crocodile_unusable_reason(const Actor& agent, const Vector2Int& target,
                                             bool actual)
 {
     if (!monster_habitable_grid(MONS_CROCODILE, agent.pos()))
@@ -3885,8 +3885,8 @@ string surprising_crocodile_unusable_reason(const Actor& agent, const coord_def&
     if (!targ || !agent.can_see(*targ) || mons_aligned(&agent, targ))
         return "You can't see a valid target there.";
 
-    const coord_def drag_shift = -(target - agent.pos()).sgn();
-    const coord_def move_pos = agent.pos() + drag_shift;
+    const Vector2Int drag_shift = -(target - agent.pos()).sgn();
+    const Vector2Int move_pos = agent.pos() + drag_shift;
     if (cell_is_solid(move_pos)
         || actor_at(move_pos) && (actual || agent.can_see(*actor_at(move_pos))))
     {
@@ -3907,7 +3907,7 @@ string surprising_crocodile_unusable_reason(const Actor& agent, const coord_def&
 // Assuming the spell is castable at all (see surprising_crocodile_unusable_reason()
 // above), is there room and suitable terrain for the crocodile to drag the
 // target back a tile at the same time?
-bool surprising_crocodile_can_drag(const Actor& agent, const coord_def& target,
+bool surprising_crocodile_can_drag(const Actor& agent, const Vector2Int& target,
                                    bool actual)
 {
     // First, check if it is possible to pull the target at all.
@@ -3923,9 +3923,9 @@ bool surprising_crocodile_can_drag(const Actor& agent, const coord_def& target,
     }
 
     // Then check if the summoned and crocodile can also back off a space
-    const coord_def drag_shift = -(target - agent.pos()).sgn();
-    coord_def croc_move_pos = agent.pos() + drag_shift;
-    coord_def agent_move_pos = croc_move_pos + drag_shift;
+    const Vector2Int drag_shift = -(target - agent.pos()).sgn();
+    Vector2Int croc_move_pos = agent.pos() + drag_shift;
+    Vector2Int agent_move_pos = croc_move_pos + drag_shift;
 
     if (!agent.is_habitable(agent_move_pos)
         || agent.is_player() && need_expiration_warning(agent_move_pos)
@@ -3941,7 +3941,7 @@ bool surprising_crocodile_can_drag(const Actor& agent, const coord_def& target,
     return true;
 }
 
-ESpret cast_surprising_crocodile(Actor& agent, const coord_def& targ, int pow, bool fail)
+ESpret cast_surprising_crocodile(Actor& agent, const Vector2Int& targ, int pow, bool fail)
 {
     fail_check();
 
@@ -3960,9 +3960,9 @@ ESpret cast_surprising_crocodile(Actor& agent, const coord_def& targ, int pow, b
     // move one tile back or two.
     bool can_drag = surprising_crocodile_can_drag(agent, targ, true);
 
-    const coord_def start_pos = agent.pos();
-    const coord_def drag_shift = -(targ - agent.pos()).sgn();
-    coord_def agent_pos = agent.pos() + drag_shift;
+    const Vector2Int start_pos = agent.pos();
+    const Vector2Int drag_shift = -(targ - agent.pos()).sgn();
+    Vector2Int agent_pos = agent.pos() + drag_shift;
     if (can_drag)
         agent_pos += drag_shift;
 
@@ -4023,7 +4023,7 @@ ESpret cast_surprising_crocodile(Actor& agent, const coord_def& targ, int pow, b
     // messages before the main part appears to happen).)
     for (int i = 0; i < 3; ++i)
     {
-        coord_def spot = start_pos + (drag_shift * (i - 1));
+        Vector2Int spot = start_pos + (drag_shift * (i - 1));
         if (env.grid(spot) == DNGN_FLOOR || env.grid(spot) == DNGN_SHALLOW_WATER)
         {
             temp_change_terrain(spot, DNGN_SHALLOW_WATER, random_range(130, 190),
@@ -4036,7 +4036,7 @@ ESpret cast_surprising_crocodile(Actor& agent, const coord_def& targ, int pow, b
     return ESpret::success;
 }
 
-static void _paragon_tempest(const coord_def& target)
+static void _paragon_tempest(const Vector2Int& target)
 {
     Monster* paragon = find_player_paragon();
     const int level = paragon_charge_level(*paragon);
@@ -4047,7 +4047,7 @@ static void _paragon_tempest(const coord_def& target)
     // Make the paragon leap to its new position if the player told it to move.
     if (target != paragon->pos())
     {
-        const coord_def old_pos = paragon->pos();
+        const Vector2Int old_pos = paragon->pos();
 
         Bolt visual;
         visual.flavour = BEAM_VISUAL;
@@ -4097,7 +4097,7 @@ static void _paragon_tempest(const coord_def& target)
 }
 
 
-ESpret cast_platinum_paragon(const coord_def& target, int pow, bool fail)
+ESpret cast_platinum_paragon(const Vector2Int& target, int pow, bool fail)
 {
     fail_check();
 
@@ -4117,7 +4117,7 @@ ESpret cast_platinum_paragon(const coord_def& target, int pow, bool fail)
     // way. This is too high-level a spell to fail for such reasons.
     if (Monster* blocker = monster_at(target))
     {
-        coord_def spot;
+        Vector2Int spot;
         if (random_near_space(blocker, blocker->pos(), spot, true)
             && env.grid(spot) != DNGN_TRAP_DISPERSAL)
         {
@@ -4423,7 +4423,7 @@ ESpret cast_monarch_bomb(const Actor& agent, int pow, bool fail)
     return ESpret::success;
 }
 
-bool monarch_deploy_bomblet(Monster& original, const coord_def& target,
+bool monarch_deploy_bomblet(Monster& original, const Vector2Int& target,
                             bool quiet)
 {
     mgen_data mg = mgen_data(MONS_BOMBLET, original.friendly()
@@ -4444,9 +4444,9 @@ bool monarch_deploy_bomblet(Monster& original, const coord_def& target,
     return false;
 }
 
-vector<coord_def> get_monarch_detonation_spots(const Actor& agent)
+vector<Vector2Int> get_monarch_detonation_spots(const Actor& agent)
 {
-    vector<coord_def> spots;
+    vector<Vector2Int> spots;
 
     for (monster_near_iterator mi(&you); mi; ++mi)
     {
@@ -4468,7 +4468,7 @@ vector<coord_def> get_monarch_detonation_spots(const Actor& agent)
 
 ESpret monarch_detonation(const Actor& agent, int pow, bool fail)
 {
-    vector<coord_def> spots = get_monarch_detonation_spots(agent);
+    vector<Vector2Int> spots = get_monarch_detonation_spots(agent);
     if (agent.is_player()
         && warn_about_bad_targets("Detonate Monarch Bomb", spots,
                                   [](const Monster& m) { return m.type == MONS_MONARCH_BOMB
@@ -4487,7 +4487,7 @@ ESpret monarch_detonation(const Actor& agent, int pow, bool fail)
                 agent.pronoun(PRONOUN_POSSESSIVE).c_str());
     }
 
-    for (coord_def spot : spots)
+    for (Vector2Int spot : spots)
         flash_tile(spot, RED, 0, TILE_BOLT_BOMBLET_BLAST);
     if (Options.use_animations & UA_BEAM)
         animation_delay(100, true);
@@ -4510,7 +4510,7 @@ ESpret monarch_detonation(const Actor& agent, int pow, bool fail)
     detonation.apply_beam_conducts();
     detonation.in_explosion_phase = true;
 
-    for (coord_def spot : spots)
+    for (Vector2Int spot : spots)
     {
         if (!actor_at(spot) || actor_at(spot) != &agent)
         {
@@ -4522,12 +4522,12 @@ ESpret monarch_detonation(const Actor& agent, int pow, bool fail)
     return ESpret::success;
 }
 
-static bool _push_line_back(const coord_def& center, const coord_def& dir)
+static bool _push_line_back(const Vector2Int& center, const Vector2Int& dir)
 {
     // We want to trace a line of all connected monsters in a row, in the
     // direction we're moving, and then push them away in reverse order.
     vector<Actor*> push_targs;
-    coord_def pos = center + dir;
+    Vector2Int pos = center + dir;
     while (actor_at(pos) && !actor_at(pos)->is_stationary())
     {
         push_targs.push_back(actor_at(pos));
@@ -4542,14 +4542,14 @@ static bool _push_line_back(const coord_def& center, const coord_def& dir)
 }
 
 
-vector<coord_def> get_wall_ring_spots(const coord_def& center,
-                                      const coord_def& aim,
+vector<Vector2Int> get_wall_ring_spots(const Vector2Int& center,
+                                      const Vector2Int& aim,
                                       int num_walls, bool water_okay)
 {
-    vector<coord_def> spots;
+    vector<Vector2Int> spots;
 
     // Convert aim to a compass direction
-    coord_def delta = (aim - center).sgn();
+    Vector2Int delta = (aim - center).sgn();
 
     int dir = 0;
     for (int i = 0; i < 8; ++i)
@@ -4569,7 +4569,7 @@ vector<coord_def> get_wall_ring_spots(const coord_def& center,
     for (int i = start; i < start + num_walls; ++i)
     {
         const int index = i % 8;
-        const coord_def spot = center + Compass[index];
+        const Vector2Int spot = center + Compass[index];
         if (in_bounds(spot) && !cell_is_solid(spot)
             && env.grid(spot) != DNGN_LAVA
             && (water_okay || env.grid(spot) != DNGN_DEEP_WATER)
@@ -4582,7 +4582,7 @@ vector<coord_def> get_wall_ring_spots(const coord_def& center,
     return spots;
 }
 
-ESpret cast_splinterfrost_shell(const Actor& agent, const coord_def& aim,
+ESpret cast_splinterfrost_shell(const Actor& agent, const Vector2Int& aim,
                              int pow, bool fail)
 {
     fail_check();
@@ -4597,7 +4597,7 @@ ESpret cast_splinterfrost_shell(const Actor& agent, const coord_def& aim,
     mg.hd = 10 + div_rand_round(pow, 20);
     mg.set_range(0);
 
-    vector<coord_def> spots = get_wall_ring_spots(agent.pos(), aim, 4, true);
+    vector<Vector2Int> spots = get_wall_ring_spots(agent.pos(), aim, 4, true);
     int num_created = 0;
     for (size_t i = 0; i < spots.size(); ++i)
     {
@@ -4623,7 +4623,7 @@ ESpret cast_splinterfrost_shell(const Actor& agent, const coord_def& aim,
     return ESpret::success;
 }
 
-bool splinterfrost_block_fragment(Monster& block, const coord_def& aim)
+bool splinterfrost_block_fragment(Monster& block, const Vector2Int& aim)
 {
     const int pow = block.props[SPLINTERFROST_POWER_KEY].get_int();
     Actor* agent = actor_by_mid(block.summoner);
@@ -4663,7 +4663,7 @@ ESpret cast_summon_seismosaurus_egg(const Actor& agent, int pow, bool fail)
     if (Monster* mons = create_monster(egg))
     {
         mpr("A rock-encrusted egg appears nearby and begins to stir.");
-        mons->add_ench(mon_enchant(ENCH_HATCHING, &agent, random_range(6, 9)));
+        mons->add_ench(MonEnchant(ENCH_HATCHING, &agent, random_range(6, 9)));
 
         // Mark all terrain in range.
         for (distance_iterator di(mons->pos(), false, false, 4); di; ++di)
@@ -4714,7 +4714,7 @@ static int _rending_blade_power(int base_power)
     return base_power * (100 + mp_bonus * 5) / 100;
 }
 
-dice_def rending_blade_damage(int power, bool include_mp)
+DiceDef rending_blade_damage(int power, bool include_mp)
 {
     const int pow = include_mp ? _rending_blade_power(power) : power;
     return zap_damage(ZAP_RENDING_SLASH, pow, true, false);

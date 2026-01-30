@@ -977,7 +977,7 @@ void putwch(char32_t chr)
 void puttext(int x1, int y1, const crawl_view_buffer &vbuf)
 {
     const screen_cell_t *cell = vbuf;
-    const coord_def size = vbuf.size();
+    const Vector2Int size = vbuf.size();
     for (int y = 0; y < size.y; ++y)
     {
         cgotoxy(x1, y1 + y);

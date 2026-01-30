@@ -51,21 +51,21 @@ int stab_bonus_denom(stab_type stab);
 
 bool should_cleave_into(const Actor &attacker, const Actor &defender);
 bool _monster_has_reachcleave(const Actor &attacker);
-bool force_player_cleave(coord_def target);
+bool force_player_cleave(Vector2Int target);
 bool attack_cleaves(const Actor &attacker, const ItemDef *weapon = nullptr);
 bool weapon_cleaves(const ItemDef &item);
 int weapon_hits_per_swing(const ItemDef &item);
 bool weapon_multihits(const ItemDef *item);
-void get_cleave_targets(const Actor &attacker, const coord_def& def,
+void get_cleave_targets(const Actor &attacker, const Vector2Int& def,
                         list<Actor*> &targets, int which_attack = -1,
                         bool force_cleaving = false,
                         const ItemDef *weapon = nullptr,
                         int reach_bonus = 0);
 
 class attack;
-int to_hit_pct(const monster_info& mi, attack &atk,
+int to_hit_pct(const MonsterInfo& mi, attack &atk,
                bool melee, bool penetrating, int distance);
-int to_hit_pct_aux(const monster_info& mi, attack &atk);
+int to_hit_pct_aux(const MonsterInfo& mi, attack &atk);
 int mon_to_hit_base(int hd, bool skilled);
 int mon_to_hit_pct(int to_land, int scaled_ev);
 int mon_shield_bypass(int hd);
@@ -95,11 +95,11 @@ bool player_unrand_bad_target(const ItemDef *weapon,
 
 bool bad_attack(const Monster *mon, string& adj, string& suffix,
                 bool& would_cause_penance,
-                coord_def attack_pos = coord_def(0, 0));
+                Vector2Int attack_pos = Vector2Int(0, 0));
 
 bool stop_attack_prompt(const Monster* mon, bool beam_attack,
-                        coord_def beam_target, bool *prompted = nullptr,
-                        coord_def attack_pos = coord_def(0, 0),
+                        Vector2Int beam_target, bool *prompted = nullptr,
+                        Vector2Int attack_pos = Vector2Int(0, 0),
                         bool check_only = false);
 
 bool stop_attack_prompt(Targeter &hitfunc, const char* verb,
@@ -108,20 +108,20 @@ bool stop_attack_prompt(Targeter &hitfunc, const char* verb,
                         const Monster *mons = nullptr,
                         bool check_only = false);
 
-string stop_summoning_reason(resists_t resists, monclass_flags_t flags);
+string stop_summoning_reason(resists_t resists, EMonClassFlags flags);
 bool stop_summoning_prompt(resists_t resists = MR_NO_FLAGS,
-                           monclass_flags_t flags = M_NO_FLAGS,
+                           EMonClassFlags flags = M_NO_FLAGS,
                            string verb = "do that");
 
-bool warn_about_bad_targets(ESpellType spell, vector<coord_def> targets,
+bool warn_about_bad_targets(ESpellType spell, vector<Vector2Int> targets,
                             function<bool(const Monster& mon)> should_ignore = nullptr,
                             const char* msg = "Cast it anyway?");
-bool warn_about_bad_targets(const char* source_name, vector<coord_def> targets,
+bool warn_about_bad_targets(const char* source_name, vector<Vector2Int> targets,
                             function<bool(const Monster&)> should_ignore = nullptr,
                             const char* msg = "Cast it anyway?");
 
-bool can_reach_attack_between(coord_def source, coord_def target, int range);
-dice_def spines_damage(EMonsterType mon);
+bool can_reach_attack_between(Vector2Int source, Vector2Int target, int range);
+DiceDef spines_damage(EMonsterType mon);
 int archer_bonus_damage(int hd);
 
 int aux_to_hit();

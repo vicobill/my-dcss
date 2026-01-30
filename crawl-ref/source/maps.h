@@ -22,7 +22,7 @@ map_section_type vault_main(vault_placement &vp, const map_def *vault,
 
 bool resolve_subvault(map_def &vault);
 
-coord_def find_portal_place(const vault_placement *place, bool check_place);
+Vector2Int find_portal_place(const vault_placement *place, bool check_place);
 
 const map_def *map_by_index(int index);
 void strip_all_maps();
@@ -31,17 +31,17 @@ int map_count();
 string vault_chance_tag(const map_def &map);
 
 const map_def *find_map_by_name(const string &name);
-const map_def *random_map_for_place(const level_id &place,
+const map_def *random_map_for_place(const LevelId &place,
                                     bool minivault,
                                     maybe_bool extra = maybe_bool::maybe);
-const map_def *random_map_in_depth(const level_id &lid,
+const map_def *random_map_in_depth(const LevelId &lid,
                                    bool want_minivault = false,
                                    maybe_bool extra = maybe_bool::maybe);
 const map_def *random_map_for_tag(const string &tag,
                                   bool check_depth = false,
                                   bool check_chance = false,
                                   maybe_bool extra = maybe_bool::maybe);
-mapref_vector random_chance_maps_in_depth(const level_id &place,
+mapref_vector random_chance_maps_in_depth(const LevelId &place,
                                           maybe_bool extra = maybe_bool::maybe);
 
 void dgn_ignore_depth(bool b);
@@ -71,10 +71,10 @@ extern depth_ranges    lc_default_depths;
 extern dlua_chunk      lc_global_prelude;
 extern bool            lc_run_global_prelude;
 
-typedef bool (*map_place_check_t)(const map_def &, const coord_def &c,
-                                  const coord_def &size);
+typedef bool (*map_place_check_t)(const map_def &, const Vector2Int &c,
+                                  const Vector2Int &size);
 
-typedef vector<coord_def> point_vector;
+typedef vector<Vector2Int> point_vector;
 typedef vector<string> string_vector;
 
 extern map_place_check_t map_place_valid;
@@ -93,5 +93,5 @@ private:
 };
 
 #ifdef DEBUG_STATISTICS
-void mapstat_report_random_maps(FILE *outf, const level_id &place);
+void mapstat_report_random_maps(FILE *outf, const LevelId &place);
 #endif

@@ -28,7 +28,7 @@
 #include "rltiles/tiledef-player.h"
 
 static uint16_t _cell_feat_show_colour(const map_cell& cell,
-                                             const coord_def& loc,
+                                             const Vector2Int& loc,
                                              bool coloured)
 {
     EDungeonFeatureType feat = cell.feat();
@@ -150,7 +150,7 @@ static uint16_t _cell_feat_show_colour(const map_cell& cell,
     return colour;
 }
 
-static EMonsterType _show_mons_type(const monster_info& mi)
+static EMonsterType _show_mons_type(const MonsterInfo& mi)
 {
     if (mi.type == MONS_SENSED)
         return mi.base_type;
@@ -158,7 +158,7 @@ static EMonsterType _show_mons_type(const monster_info& mi)
         return mi.type;
 }
 
-static int _get_mons_colour(const monster_info& mi)
+static int _get_mons_colour(const MonsterInfo& mi)
 {
     // Show hp directly on the monster, except for irrelevant ones.
     // Fedhas worshippers might be interested in their plants however.
@@ -356,7 +356,7 @@ static const uint16_t ripple_table[] =
 };
 
 static cglyph_t _get_cell_glyph_with_class(const map_cell& cell,
-                                           const coord_def& loc,
+                                           const Vector2Int& loc,
                                            const show_class cls,
                                            int colour_mode)
 {
@@ -365,7 +365,7 @@ static cglyph_t _get_cell_glyph_with_class(const map_cell& cell,
     show_type show;
 
     g.ch = 0;
-    const cloud_type cell_cloud = cell.cloud();
+    const ECloudType cell_cloud = cell.cloud();
 
     switch (cls)
     {
@@ -382,7 +382,7 @@ static cglyph_t _get_cell_glyph_with_class(const map_cell& cell,
     case SH_MONSTER:
     {
         show = cell.monster();
-        const monster_info* mi = cell.monsterinfo();
+        const MonsterInfo* mi = cell.monsterinfo();
         ASSERT(mi);
 
         if (cell.detected_monster())
@@ -575,7 +575,7 @@ static cglyph_t _get_cell_glyph_with_class(const map_cell& cell,
     return g;
 }
 
-cglyph_t get_cell_glyph(const coord_def& loc, bool only_stationary_monsters,
+cglyph_t get_cell_glyph(const Vector2Int& loc, bool only_stationary_monsters,
                         int colour_mode)
 {
     // note: this does NOT determine output of the player glyph;
@@ -606,7 +606,7 @@ cglyph_t get_item_glyph(const ItemDef& item)
     return g;
 }
 
-cglyph_t get_mons_glyph(const monster_info& mi)
+cglyph_t get_mons_glyph(const MonsterInfo& mi)
 {
     EMonsterType stype = _show_mons_type(mi);
     cglyph_t g;

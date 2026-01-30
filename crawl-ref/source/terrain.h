@@ -16,7 +16,7 @@
 using std::vector;
 
 class  Actor;
-struct coord_def;
+struct Vector2Int;
 
 typedef FixedArray<bool, GXM, GYM> map_mask_boolean;
 
@@ -31,11 +31,11 @@ private:
     bool did_compute_mask;
 };
 
-Actor* actor_at(const coord_def& c);
+Actor* actor_at(const Vector2Int& c);
 
-bool cell_is_solid(const coord_def &c);
-bool cell_is_invalid_target(const coord_def &c);
-bool cell_is_runed(const coord_def &p);
+bool cell_is_solid(const Vector2Int &c);
+bool cell_is_invalid_target(const Vector2Int &c);
+bool cell_is_runed(const Vector2Int &p);
 
 bool feat_is_malign_gateway_suitable(EDungeonFeatureType feat);
 bool feat_is_wall(EDungeonFeatureType feat);
@@ -102,18 +102,18 @@ bool feat_is_mimicable(EDungeonFeatureType feat, bool strict = true);
 bool feat_is_shaftable(EDungeonFeatureType feat);
 bool feat_suppress_blood(EDungeonFeatureType feat);
 
-int count_neighbours_with_func(const coord_def& c, bool (*checker)(EDungeonFeatureType));
+int count_neighbours_with_func(const Vector2Int& c, bool (*checker)(EDungeonFeatureType));
 
-void find_connected_identical(const coord_def& d, set<coord_def>& out, bool known_only = false);
+void find_connected_identical(const Vector2Int& d, set<Vector2Int>& out, bool known_only = false);
 
-bool slime_wall_neighbour(const coord_def& c);
-int count_adjacent_slime_walls(const coord_def &pos);
+bool slime_wall_neighbour(const Vector2Int& c);
+int count_adjacent_slime_walls(const Vector2Int &pos);
 int slime_wall_corrosion(Actor* act);
 void slime_wall_damage(Actor* act, int delay);
 
-int count_adjacent_icy_walls(const coord_def &pos);
+int count_adjacent_icy_walls(const Vector2Int &pos);
 
-bool near_visible_wall(coord_def observer_pos, coord_def cell);
+bool near_visible_wall(Vector2Int observer_pos, Vector2Int cell);
 
 void get_door_description(int door_size, const char** adjective,
                           const char** noun);
@@ -122,25 +122,25 @@ bool feat_destroys_items(EDungeonFeatureType feat);
 bool feat_eliminates_items(EDungeonFeatureType feat);
 
 // Terrain changed under 'pos', perform necessary effects.
-void dungeon_terrain_changed(const coord_def &pos,
+void dungeon_terrain_changed(const Vector2Int &pos,
                              EDungeonFeatureType feat = DNGN_UNSEEN,
                              bool preserve_features = false,
                              bool preserve_items = false,
                              bool wizmode = false);
-void dungeon_change_base_terrain(coord_def pos, EDungeonFeatureType nfeat);
+void dungeon_change_base_terrain(Vector2Int pos, EDungeonFeatureType nfeat);
 
 // Moves everything on the level at src to dst.
-void dgn_move_entities_at(coord_def src,
-                          coord_def dst,
+void dgn_move_entities_at(Vector2Int src,
+                          Vector2Int dst,
                           bool move_player,
                           bool move_monster,
                           bool move_items);
 
-bool swap_features(const coord_def &pos1, const coord_def &pos2,
+bool swap_features(const Vector2Int &pos1, const Vector2Int &pos2,
                    bool swap_everything = false, bool announce = true);
 
-bool slide_feature_over(const coord_def &src,
-                        coord_def preferred_dest = coord_def(-1, -1),
+bool slide_feature_over(const Vector2Int &src,
+                        Vector2Int preferred_dest = Vector2Int(-1, -1),
                         bool announce = false);
 
 void fall_into_a_pool(EDungeonFeatureType terrain);
@@ -152,36 +152,36 @@ const char* feat_type_name(EDungeonFeatureType feat);
 EDungeonFeatureType dungeon_feature_by_name(const string &name);
 vector<string> dungeon_feature_matches(const string &name);
 const char *dungeon_feature_name(EDungeonFeatureType rfeat);
-void destroy_wall(const coord_def& p);
-void set_terrain_changed(const coord_def c);
-bool cell_triggers_conduct(const coord_def pos);
+void destroy_wall(const Vector2Int& p);
+void set_terrain_changed(const Vector2Int c);
+bool cell_triggers_conduct(const Vector2Int pos);
 bool is_boring_terrain(EDungeonFeatureType feat);
 
-void dgn_check_terrain_items(const coord_def &pos, bool preserve_items,
+void dgn_check_terrain_items(const Vector2Int &pos, bool preserve_items,
                              bool keep_in_sight = false);
 
-EDungeonFeatureType orig_terrain(coord_def pos);
-EDungeonFeatureType orig_terrain_no_mimic(coord_def pos);
-void temp_change_terrain(coord_def pos, EDungeonFeatureType newfeat, int dur,
+EDungeonFeatureType orig_terrain(Vector2Int pos);
+EDungeonFeatureType orig_terrain_no_mimic(Vector2Int pos);
+void temp_change_terrain(Vector2Int pos, EDungeonFeatureType newfeat, int dur,
                          terrain_change_type type = TERRAIN_CHANGE_GENERIC,
                          int mid = MID_NOBODY);
-bool revert_terrain_change(coord_def pos,
+bool revert_terrain_change(Vector2Int pos,
                            terrain_change_type ctype = NUM_TERRAIN_CHANGE_TYPES);
-bool is_temp_terrain(coord_def pos);
+bool is_temp_terrain(Vector2Int pos);
 
-bool plant_forbidden_at(const coord_def &p, bool connectivity_only = false);
+bool plant_forbidden_at(const Vector2Int &p, bool connectivity_only = false);
 
-vector<coord_def> get_push_spaces(const coord_def& pos, bool push_actor,
-                    const vector<coord_def>* excluded);
-bool has_push_spaces(const coord_def& pos, bool push_actor,
-                    const vector<coord_def>* excluded);
-bool push_items_from(const coord_def& pos, const vector<coord_def>* excluded);
-coord_def push_actor_from(const coord_def& pos, const vector<coord_def>* excluded, bool random);
-coord_def push_or_teleport_actor_from(const coord_def& pos);
+vector<Vector2Int> get_push_spaces(const Vector2Int& pos, bool push_actor,
+                    const vector<Vector2Int>* excluded);
+bool has_push_spaces(const Vector2Int& pos, bool push_actor,
+                    const vector<Vector2Int>* excluded);
+bool push_items_from(const Vector2Int& pos, const vector<Vector2Int>* excluded);
+Vector2Int push_actor_from(const Vector2Int& pos, const vector<Vector2Int>* excluded, bool random);
+Vector2Int push_or_teleport_actor_from(const Vector2Int& pos);
 
-void dgn_close_door(const coord_def &dest);
-void dgn_open_door(const coord_def &dest);
-void dgn_break_door(const coord_def &dest);
+void dgn_close_door(const Vector2Int &dest);
+void dgn_open_door(const Vector2Int &dest);
+void dgn_break_door(const Vector2Int &dest);
 
 void ice_wall_damage(Monster &victim, int delay);
 void frigid_walls_damage(int delay);
@@ -189,4 +189,4 @@ void frigid_walls_damage(int delay);
 void descent_crumble_stairs();
 void descent_reveal_stairs();
 
-EDungeonFeatureType feat_at_no_mimic(coord_def pos);
+EDungeonFeatureType feat_at_no_mimic(Vector2Int pos);

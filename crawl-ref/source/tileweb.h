@@ -85,7 +85,7 @@ struct player_info
 
     string place;
     int depth;
-    coord_def position;
+    Vector2Int position;
 
     vector<status_info> status;
 
@@ -110,8 +110,8 @@ public:
 
     bool initialise();
     void shutdown();
-    void load_dungeon(const crawl_view_buffer &vbuf, const coord_def &gc);
-    void load_dungeon(const coord_def &gc);
+    void load_dungeon(const crawl_view_buffer &vbuf, const Vector2Int &gc);
+    void load_dungeon(const Vector2Int &gc);
     int getch_ck();
     void resize();
     void clrscr();
@@ -119,23 +119,23 @@ public:
 
     void cgotoxy(int x, int y, GotoRegion region = GOTO_CRT);
 
-    void update_minimap(const coord_def &gc);
+    void update_minimap(const Vector2Int &gc);
     void clear_minimap();
     void update_minimap_bounds();
     void update_tabs();
 
-    void mark_for_redraw(const coord_def& gc);
+    void mark_for_redraw(const Vector2Int& gc);
     void set_need_redraw();
     bool need_redraw(uint32_t min_tick_delay = 0) const;
     void redraw();
 
-    void place_cursor(cursor_type type, const coord_def &gc);
+    void place_cursor(cursor_type type, const Vector2Int &gc);
     void clear_text_tags(text_tag_type type);
     void add_text_tag(text_tag_type type, const string &tag,
-                      const coord_def &gc);
-    void add_text_tag(text_tag_type type, const monster_info& mon);
+                      const Vector2Int &gc);
+    void add_text_tag(text_tag_type type, const MonsterInfo& mon);
 
-    const coord_def &get_cursor() const;
+    const Vector2Int &get_cursor() const;
 
     void draw_doll_edit();
 
@@ -272,32 +272,32 @@ protected:
     bool m_need_redraw;
     bool m_layout_reset;
 
-    coord_def m_origin;
+    Vector2Int m_origin;
 
     bool m_view_loaded;
     bool m_player_on_level;
 
     crawl_view_buffer m_current_view;
-    coord_def m_current_gc;
+    Vector2Int m_current_gc;
 
     crawl_view_buffer m_next_view;
-    coord_def m_next_gc;
-    coord_def m_next_view_tl;
-    coord_def m_next_view_br;
+    Vector2Int m_next_gc;
+    Vector2Int m_next_view_tl;
+    Vector2Int m_next_view_br;
 
     bitset<GXM * GYM> m_dirty_cells;
     bitset<GXM * GYM> m_cells_needing_redraw;
-    void mark_dirty(const coord_def& gc);
-    void mark_clean(const coord_def& gc);
-    bool is_dirty(const coord_def& gc);
-    bool cell_needs_redraw(const coord_def& gc);
+    void mark_dirty(const Vector2Int& gc);
+    void mark_clean(const Vector2Int& gc);
+    bool is_dirty(const Vector2Int& gc);
+    bool cell_needs_redraw(const Vector2Int& gc);
 
     FixedArray<map_cell, GXM, GYM> m_current_map_knowledge;
-    map<uint32_t, coord_def> m_monster_locs;
+    map<uint32_t, Vector2Int> m_monster_locs;
     bool m_need_full_map;
 
-    coord_def m_cursor[CURSOR_MAX];
-    coord_def m_last_clicked_grid;
+    Vector2Int m_cursor[CURSOR_MAX];
+    Vector2Int m_last_clicked_grid;
     bool m_text_cursor;
     bool m_last_text_cursor;
 
@@ -327,13 +327,13 @@ protected:
 
     void _send_cursor(cursor_type type);
     void _send_map(bool spectator_only = false);
-    void _send_cell(const coord_def &gc,
+    void _send_cell(const Vector2Int &gc,
                     const screen_cell_t &current_sc, const screen_cell_t &next_sc,
                     const map_cell &current_mc, const map_cell &next_mc,
-                    map<uint32_t, coord_def>& new_monster_locs,
+                    map<uint32_t, Vector2Int>& new_monster_locs,
                     bool force_full);
-    void _send_monster(const coord_def &gc, const monster_info* m,
-                       map<uint32_t, coord_def>& new_monster_locs,
+    void _send_monster(const Vector2Int &gc, const MonsterInfo* m,
+                       map<uint32_t, Vector2Int>& new_monster_locs,
                        bool force_full);
     void _send_player(bool force_full = false);
     void _send_item(ItemDef& current, const ItemDef& next,

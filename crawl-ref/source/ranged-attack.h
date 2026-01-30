@@ -2,7 +2,7 @@
 
 #include "attack.h"
 
-class ranged_attack : public attack
+class RangedAttack : public attack
 {
 // Public Properties
 public:
@@ -13,7 +13,7 @@ public:
 
 // Public Methods
 public:
-    ranged_attack(Actor *attacker, Actor *defender,
+    RangedAttack(Actor *attacker, Actor *defender,
                   const ItemDef *wpn,
                   bool teleport = false, Actor *blame = 0);
 

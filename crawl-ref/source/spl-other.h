@@ -19,7 +19,7 @@ ESpret cast_sublimation_of_blood(int pow, bool fail);
 ESpret cast_death_channel(int pow, EGodType god, bool fail);
 ESpret cast_animate_dead(int pow, bool fail);
 
-vector<coord_def> find_sigil_locations(bool tracer);
+vector<Vector2Int> find_sigil_locations(bool tracer);
 ESpret cast_sigil_of_binding(int pow, bool fail, bool tracer);
 void trigger_binding_sigil(Actor& actor);
 
@@ -31,21 +31,21 @@ enum class recall_t
 
 struct passwall_path
 {
-    passwall_path(const Actor &act, const coord_def& dir, const int max_range);
-    coord_def start;
-    coord_def delta;
+    passwall_path(const Actor &act, const Vector2Int& dir, const int max_range);
+    Vector2Int start;
+    Vector2Int delta;
     int range;
     bool dest_found;
 
-    coord_def actual_dest;
-    vector<coord_def> path;
+    Vector2Int actual_dest;
+    vector<Vector2Int> path;
 
     bool spell_succeeds() const;
     int max_walls() const;
     int actual_walls() const;
     bool is_valid(string *fail_msg) const;
     bool check_moveto() const;
-    vector <coord_def> possible_dests() const;
+    vector <Vector2Int> possible_dests() const;
 };
 
 void do_player_recall(recall_t type);
@@ -55,10 +55,10 @@ void do_player_recall(int time);
 void end_recall();
 
 bool passwall_simplified_check(const Actor &act);
-ESpret cast_passwall(const coord_def& delta, int pow, bool fail);
+ESpret cast_passwall(const Vector2Int& delta, int pow, bool fail);
 ESpret cast_intoxicate(int pow, bool fail, bool tracer = false);
 
-vector<coord_def> find_spike_launcher_walls();
+vector<Vector2Int> find_spike_launcher_walls();
 ESpret cast_spike_launcher(int pow, bool fail);
 void handle_spike_launcher(int delay);
 void end_spike_launcher();

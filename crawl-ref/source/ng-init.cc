@@ -202,7 +202,7 @@ void initialise_temples()
             for (auto map : maps)
             {
                 // XXX: this should handle level depth better
-                chance += map->weight(level_id(BRANCH_DUNGEON,
+                chance += map->weight(LevelId(BRANCH_DUNGEON,
                                                MAX_OVERFLOW_LEVEL));
             }
             overflow_weights[i] = chance;
@@ -290,7 +290,7 @@ void initialise_temples()
         // maps first. But, the end result of this choice isn't a map anyways...
         // More generally, I wonder if this list should be shuffled before this
         // step, so that it's not prioritizing smaller vaults?
-        int chance = map->weight(level_id(BRANCH_DUNGEON,
+        int chance = map->weight(LevelId(BRANCH_DUNGEON,
                                            MAX_OVERFLOW_LEVEL));
         if (x_chance_in_y(chance, overflow_weights[num] + chance))
         {

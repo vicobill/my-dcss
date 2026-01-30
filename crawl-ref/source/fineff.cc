@@ -64,11 +64,11 @@ public:
 
 protected:
     mid_t att, def;
-    coord_def posn;
+    Vector2Int posn;
     Actor* attacker() const { return actor_by_mid(att); }
     Actor* defender() const { return actor_by_mid(def); }
 
-    final_effect(const Actor* attack, const Actor* defend, const coord_def& pos)
+    final_effect(const Actor* attack, const Actor* defend, const Vector2Int& pos)
         : att(attack ? attack->mid : 0),
         def(defend ? defend->mid : 0),
         posn(pos)
@@ -84,7 +84,7 @@ public:
     void fire() override;
 
     mirror_damage_fineff(const Actor* attack, const Actor* defend, int dam)
-        : final_effect(attack, defend, coord_def()), damage(dam)
+        : final_effect(attack, defend, Vector2Int()), damage(dam)
     {
     }
 protected:
@@ -99,7 +99,7 @@ public:
     void fire() override;
 
     anguish_fineff(const Actor* attack, int dam)
-        : final_effect(attack, nullptr, coord_def()), damage(dam)
+        : final_effect(attack, nullptr, Vector2Int()), damage(dam)
     {
     }
 protected:
@@ -114,7 +114,7 @@ public:
     void fire() override;
 
     ru_retribution_fineff(const Actor* attack, const Actor* defend, int dam)
-        : final_effect(attack, defend, coord_def()), damage(dam)
+        : final_effect(attack, defend, Vector2Int()), damage(dam)
     {
     }
 protected:
@@ -127,7 +127,7 @@ public:
     bool mergeable(const final_effect& a) const override;
     void fire() override;
 
-    trample_follow_fineff(const Actor* attack, const coord_def& pos)
+    trample_follow_fineff(const Actor* attack, const Vector2Int& pos)
         : final_effect(attack, 0, pos)
     {
     }
@@ -140,7 +140,7 @@ public:
     void fire() override;
 
     blink_fineff(const Actor* blinker, const Actor* o)
-        : final_effect(o, blinker, coord_def())
+        : final_effect(o, blinker, Vector2Int())
     {
     }
 };
@@ -152,7 +152,7 @@ public:
     void fire() override;
 
     teleport_fineff(const Actor* defend)
-        : final_effect(0, defend, coord_def())
+        : final_effect(0, defend, Vector2Int())
     {
     }
 };
@@ -165,7 +165,7 @@ public:
     void fire() override;
 
     trj_spawn_fineff(const Actor* attack, const Actor* defend,
-        const coord_def& pos, int dam)
+        const Vector2Int& pos, int dam)
         : final_effect(attack, defend, pos), damage(dam)
     {
     }
@@ -180,7 +180,7 @@ public:
     void fire() override;
     void merge(const final_effect& a) override;
 
-    blood_fineff(const Actor* defend, const coord_def& pos, int blood_amount)
+    blood_fineff(const Actor* defend, const Vector2Int& pos, int blood_amount)
         : final_effect(0, 0, pos), mtype(defend->type), blood(blood_amount)
     {
     }
@@ -198,7 +198,7 @@ public:
 
     deferred_damage_fineff(const Actor* attack, const Actor* defend,
         int dam, bool _attacker_effects, bool _fatal)
-        : final_effect(attack, defend, coord_def()),
+        : final_effect(attack, defend, Vector2Int()),
         damage(dam), attacker_effects(_attacker_effects), fatal(_fatal)
     {
     }
@@ -215,7 +215,7 @@ public:
     void fire() override;
 
     starcursed_merge_fineff(const Actor* merger)
-        : final_effect(0, merger, coord_def())
+        : final_effect(0, merger, Vector2Int())
     {
     }
 };
@@ -228,14 +228,14 @@ public:
     void fire() override;
 
     shock_discharge_fineff(const Actor* discharger, Actor& rudedude,
-        coord_def pos, int pow, string shock_src)
-        : final_effect(0, discharger, coord_def()), oppressor(rudedude),
+        Vector2Int pos, int pow, string shock_src)
+        : final_effect(0, discharger, Vector2Int()), oppressor(rudedude),
         position(pos), power(pow), shock_source(shock_src)
     {
     }
 protected:
     Actor& oppressor;
-    coord_def position;
+    Vector2Int position;
     int power;
     string shock_source;
 };
@@ -250,7 +250,7 @@ public:
     explosion_fineff(const Bolt& beem, string boom, string sanct,
         explosion_fineff_type _typ, const Actor* agent,
         string poof)
-        : final_effect(0, 0, coord_def()), beam(beem),
+        : final_effect(0, 0, Vector2Int()), beam(beem),
         boom_message(boom), sanctuary_message(sanct),
         typ(_typ), flame_agent(agent), poof_message(poof)
     {
@@ -271,7 +271,7 @@ public:
     void fire() override;
 
     splinterfrost_fragment_fineff(Bolt beem, string _msg)
-        : final_effect(0, 0, coord_def()), beam(beem), msg(_msg)
+        : final_effect(0, 0, Vector2Int()), beam(beem), msg(_msg)
     {
     }
 protected:
@@ -289,7 +289,7 @@ public:
     virtual void fire() override;
 
     delayed_action_fineff(daction_type _action, const string& _final_msg)
-        : final_effect(0, 0, coord_def()),
+        : final_effect(0, 0, Vector2Int()),
         action(_action), final_msg(_final_msg)
     {
     }
@@ -315,7 +315,7 @@ public:
     bool mergeable(const final_effect& a) const override;
     void fire() override;
 
-    rakshasa_clone_fineff(const Actor* defend, const coord_def& pos)
+    rakshasa_clone_fineff(const Actor* defend, const Vector2Int& pos)
         : final_effect(0, defend, pos)
     {
     }
@@ -345,7 +345,7 @@ public:
     void fire() override;
 
     avoided_death_fineff(const Actor* _def, int _hp)
-        : final_effect(0, _def, coord_def()), hp(_hp)
+        : final_effect(0, _def, Vector2Int()), hp(_hp)
     {
     }
 protected:
@@ -358,7 +358,7 @@ public:
     bool mergeable(const final_effect&) const override { return false; }
     void fire() override;
 
-    infestation_death_fineff(coord_def pos, const string& _name)
+    infestation_death_fineff(Vector2Int pos, const string& _name)
         : final_effect(0, 0, pos), name(_name)
     {
     }
@@ -372,7 +372,7 @@ public:
     bool mergeable(const final_effect&) const override { return false; }
     void fire() override;
 
-    make_derived_undead_fineff(coord_def pos, mgen_data _mg, int _xl,
+    make_derived_undead_fineff(Vector2Int pos, mgen_data _mg, int _xl,
         const string& _agent, const string& _msg,
         bool _act_immediately)
         : final_effect(0, 0, pos), mg(_mg), experience_level(_xl),
@@ -393,8 +393,8 @@ public:
     bool mergeable(const final_effect&) const override { return false; }
     void fire() override;
 
-    mummy_death_curse_fineff(const Actor* attack, const Monster* source, killer_type _killer, int _pow)
-        : final_effect(fixup_attacker(attack), 0, coord_def()),
+    mummy_death_curse_fineff(const Actor* attack, const Monster* source, EKillerType _killer, int _pow)
+        : final_effect(fixup_attacker(attack), 0, Vector2Int()),
         killer(_killer), pow(_pow)
     {
         // Cache the dying mummy so morgues can look up the monster source if it kills us.
@@ -404,7 +404,7 @@ public:
 protected:
     const Actor* fixup_attacker(const Actor* a);
 
-    killer_type killer;
+    EKillerType killer;
     int pow;
     mid_t dead_mummy;
 };
@@ -417,7 +417,7 @@ public:
     void fire() override;
 
     summon_dismissal_fineff(const Actor* _defender)
-        : final_effect(0, _defender, coord_def())
+        : final_effect(0, _defender, Vector2Int())
     {
     }
 };
@@ -430,7 +430,7 @@ public:
 
     spectral_weapon_fineff(const Actor& attack, const Actor& defend,
         ItemDef* wpn)
-        : final_effect(&attack, &defend, coord_def()), weapon(wpn)
+        : final_effect(&attack, &defend, Vector2Int()), weapon(wpn)
     {
     }
 protected:
@@ -443,7 +443,7 @@ public:
     bool mergeable(const final_effect&) const override { return true; };
     void fire() override;
 
-    lugonu_meddle_fineff() : final_effect(nullptr, nullptr, coord_def()) {}
+    lugonu_meddle_fineff() : final_effect(nullptr, nullptr, Vector2Int()) {}
 };
 
 class jinxbite_fineff : public final_effect
@@ -453,7 +453,7 @@ public:
     void fire() override;
 
     jinxbite_fineff(const Actor* defend)
-        : final_effect(nullptr, defend, coord_def())
+        : final_effect(nullptr, defend, Vector2Int())
     {
     }
 };
@@ -465,7 +465,7 @@ public:
     void fire() override;
 
     beogh_resurrection_fineff(bool end_ostracism_only)
-        : final_effect(nullptr, nullptr, coord_def()), ostracism_only(end_ostracism_only)
+        : final_effect(nullptr, nullptr, Vector2Int()), ostracism_only(end_ostracism_only)
     {
     }
 protected:
@@ -479,7 +479,7 @@ public:
     void fire() override;
 
     dismiss_divine_allies_fineff(const EGodType _god)
-        : final_effect(0, 0, coord_def()), god(_god)
+        : final_effect(0, 0, Vector2Int()), god(_god)
     {
     }
 protected:
@@ -506,7 +506,7 @@ public:
     bool mergeable(const final_effect&/*a*/) const override { return false; };
     void fire() override;
 
-    detonation_fineff(const coord_def& pos, const ItemDef* wpn)
+    detonation_fineff(const Vector2Int& pos, const ItemDef* wpn)
         : final_effect(&you, nullptr, pos), weapon(wpn)
     {
     }
@@ -595,7 +595,7 @@ void schedule_ru_retribution_fineff(const Actor* attack, const Actor* defend,
     _schedule_final_effect(new ru_retribution_fineff(attack, defend, dam));
 }
 
-void schedule_trample_follow_fineff(const Actor* attack, const coord_def& pos)
+void schedule_trample_follow_fineff(const Actor* attack, const Vector2Int& pos)
 {
     _schedule_final_effect(new trample_follow_fineff(attack, pos));
 }
@@ -611,12 +611,12 @@ void schedule_teleport_fineff(const Actor* defend)
 }
 
 void schedule_trj_spawn_fineff(const Actor* attack, const Actor* defend,
-                               const coord_def& pos, int dam)
+                               const Vector2Int& pos, int dam)
 {
     _schedule_final_effect(new trj_spawn_fineff(attack, defend, pos, dam));
 }
 
-void schedule_blood_fineff(const Actor* defend, const coord_def& pos,
+void schedule_blood_fineff(const Actor* defend, const Vector2Int& pos,
                            int blood_amount)
 {
     _schedule_final_effect(new blood_fineff(defend, pos, blood_amount));
@@ -637,7 +637,7 @@ void schedule_starcursed_merge_fineff(const Actor* merger)
 }
 
 void schedule_shock_discharge_fineff(const Actor* discharger, Actor& oppressor,
-                                     coord_def pos, int pow,
+                                     Vector2Int pos, int pow,
                                      string shock_source)
 {
     _schedule_final_effect(new shock_discharge_fineff(discharger,
@@ -670,7 +670,7 @@ void schedule_kirke_death_fineff(const string& final_msg)
     _schedule_final_effect(new kirke_death_fineff(final_msg));
 }
 
-void schedule_rakshasa_clone_fineff(const Actor* defend, const coord_def& pos)
+void schedule_rakshasa_clone_fineff(const Actor* defend, const Vector2Int& pos)
 {
     _schedule_final_effect(new rakshasa_clone_fineff(defend, pos));
 }
@@ -691,12 +691,12 @@ void schedule_avoided_death_fineff(Monster* mons)
     _schedule_final_effect(new avoided_death_fineff(mons, realhp));
 }
 
-void schedule_infestation_death_fineff(coord_def pos, const string& name)
+void schedule_infestation_death_fineff(Vector2Int pos, const string& name)
 {
     _schedule_final_effect(new infestation_death_fineff(pos, name));
 }
 
-void schedule_make_derived_undead_fineff(coord_def pos, mgen_data mg, int xl,
+void schedule_make_derived_undead_fineff(Vector2Int pos, mgen_data mg, int xl,
                                          const string& agent,
                                          const string& msg,
                                          bool act_immediately)
@@ -708,7 +708,7 @@ void schedule_make_derived_undead_fineff(coord_def pos, mgen_data mg, int xl,
 
 void schedule_mummy_death_curse_fineff(const Actor* attack,
                                        const Monster* dead_mummy,
-                                       killer_type killer, int pow)
+                                       EKillerType killer, int pow)
 {
     _schedule_final_effect(new mummy_death_curse_fineff(attack, dead_mummy,
                                                         killer, pow));
@@ -745,7 +745,7 @@ void schedule_dismiss_divine_allies_fineff(const EGodType god)
     _schedule_final_effect(new dismiss_divine_allies_fineff(god));
 }
 
-void schedule_death_spawn_fineff(EMonsterType mon_type, coord_def pos, int dur,
+void schedule_death_spawn_fineff(EMonsterType mon_type, Vector2Int pos, int dur,
                                  int summon_type)
 {
     mgen_data _mg = mgen_data(mon_type, BEH_HOSTILE, pos,
@@ -759,7 +759,7 @@ void schedule_death_spawn_fineff(mgen_data mg)
     _schedule_final_effect(new death_spawn_fineff(mg));
 }
 
-void schedule_detonation_fineff(const coord_def& pos, const ItemDef* wpn)
+void schedule_detonation_fineff(const Vector2Int& pos, const ItemDef* wpn)
 {
     _schedule_final_effect(new detonation_fineff(pos, wpn));
 }
@@ -1198,7 +1198,7 @@ void starcursed_merge_fineff::fire()
         {
             bool moved = false;
 
-            coord_def sgn = (*di - mon->pos()).sgn();
+            Vector2Int sgn = (*di - mon->pos()).sgn();
             if (mon_can_move_to_pos(mon, sgn))
             {
                 mon->move_to(mon->pos()+sgn, MV_DELIBERATE, true);
@@ -1206,7 +1206,7 @@ void starcursed_merge_fineff::fire()
             }
             else if (abs(sgn.x) != 0)
             {
-                coord_def dx(sgn.x, 0);
+                Vector2Int dx(sgn.x, 0);
                 if (mon_can_move_to_pos(mon, dx))
                 {
                     mon->move_to(mon->pos()+dx, MV_DELIBERATE, true);
@@ -1215,7 +1215,7 @@ void starcursed_merge_fineff::fire()
             }
             else if (abs(sgn.y) != 0)
             {
-                coord_def dy(0, sgn.y);
+                Vector2Int dy(0, sgn.y);
                 if (mon_can_move_to_pos(mon, dy))
                 {
                     mon->move_to(mon->pos()+dy, MV_DELIBERATE, true);
@@ -1247,7 +1247,7 @@ void shock_discharge_fineff::fire()
 
     const int amount = roll_dice(3, 4 + power * 3 / 2);
     int final_dmg = resist_adjust_damage(&oppressor, BEAM_ELECTRICITY, amount);
-    final_dmg = oppressor.apply_ac(final_dmg, 0, ac_type::half);
+    final_dmg = oppressor.apply_ac(final_dmg, 0, AcType::half);
 
     const Actor *serpent = defender();
     if (serpent && you.can_see(*serpent))
@@ -1319,7 +1319,7 @@ void explosion_fineff::fire()
                 continue;
             }
 
-            const coord_def newpos = (*ai - beam.target) + *ai;
+            const Vector2Int newpos = (*ai - beam.target) + *ai;
             if (newpos == *ai || actor_at(newpos) || !act->is_habitable(newpos))
                 continue;
 
@@ -1530,7 +1530,7 @@ void spectral_weapon_fineff::fire()
     if (!weapon || !weapon->defined())
         return;
 
-    const coord_def target = defend->pos();
+    const Vector2Int target = defend->pos();
 
     // Do we already have a spectral weapon?
     Monster* sw = find_spectral_weapon(*weapon);
@@ -1554,7 +1554,7 @@ void spectral_weapon_fineff::fire()
     // Can we find a nearby space to attack from?
     const int atk_range = atkr->reach_range();
     int seen_valid = 0;
-    coord_def chosen_pos;
+    Vector2Int chosen_pos;
     // Try only spaces adjacent to the attacker.
     for (adjacent_iterator ai(atkr->pos()); ai; ++ai)
     {
@@ -1680,7 +1680,7 @@ void stardust_fineff::fire()
     if (agent->is_player())
         you.duration[DUR_STARDUST_COOLDOWN] = random_range(40, 70);
     else if (!is_star_jelly)
-        agent->as_monster()->add_ench(mon_enchant(ENCH_ORB_COOLDOWN, agent, random_range(300, 500)));
+        agent->as_monster()->add_ench(MonEnchant(ENCH_ORB_COOLDOWN, agent, random_range(300, 500)));
 }
 
 void pyromania_fineff::fire()
@@ -1721,7 +1721,7 @@ constexpr int BLOODRITE_MIN_SHOTS = 8;
 
 void celebrant_bloodrite_fineff::fire()
 {
-    vector<coord_def> targs;
+    vector<Vector2Int> targs;
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
     {
         if (!mi->wont_attack() && !mi->is_firewood())
@@ -1774,7 +1774,7 @@ void celebrant_bloodrite_fineff::fire()
     // shots, fire the rest of them completely at random.
     while (shots_fired < BLOODRITE_MIN_SHOTS)
     {
-        coord_def targ = you.pos();
+        Vector2Int targ = you.pos();
         targ.x += random_range(-LOS_RADIUS, LOS_RADIUS);
         targ.y += random_range(-LOS_RADIUS, LOS_RADIUS);
 

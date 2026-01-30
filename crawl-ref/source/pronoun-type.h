@@ -1,6 +1,6 @@
 #pragma once
 
-enum pronoun_type
+enum EPronounType
 {
     PRONOUN_SUBJECTIVE,
     PRONOUN_POSSESSIVE,

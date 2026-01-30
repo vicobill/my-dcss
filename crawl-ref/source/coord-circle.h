@@ -11,21 +11,21 @@ enum circle_type
 class rectangle_iterator;
 class rect_def
 {
-    coord_def min;
-    coord_def max;
+    Vector2Int min;
+    Vector2Int max;
 
 public:
     rect_def() {}
-    rect_def(const coord_def &min_, const coord_def &max_)
+    rect_def(const Vector2Int &min_, const Vector2Int &max_)
         : min(min_), max(max_) {}
 
-    bool contains(const coord_def& p) const PURE;
+    bool contains(const Vector2Int& p) const PURE;
     rect_def intersect(const rect_def& other) const PURE;
     rectangle_iterator iter() const;
 };
 
-#define RECT_MAP_BOUNDS (rect_def(coord_def(X_BOUND_1, Y_BOUND_1), \
-                                  coord_def(X_BOUND_2, Y_BOUND_2)))
+#define RECT_MAP_BOUNDS (rect_def(Vector2Int(X_BOUND_1, Y_BOUND_1), \
+                                  Vector2Int(X_BOUND_2, Y_BOUND_2)))
 
 /*
  * Circles of different shapes; see circle_type for these.
@@ -40,7 +40,7 @@ class circle_def
     // Check against map bounds for containment?
     bool check_bounds;
 
-    coord_def origin;
+    Vector2Int origin;
 
     int radius;
     int radius_sq;
@@ -52,16 +52,16 @@ public:
     // No bounds checking.
     circle_def();
     // Circle around origin with shape of given circle.
-    circle_def(const coord_def &origin_, const circle_def &bds);
+    circle_def(const Vector2Int &origin_, const circle_def &bds);
     // Circle around (0,0) of specified shape and size.
     // No bounds checking.
     explicit circle_def(int param, circle_type ctype);
     // Circle around given origin of specified shape and size.
-    circle_def(const coord_def &origin_, int param, circle_type ctype);
+    circle_def(const Vector2Int &origin_, int param, circle_type ctype);
 
-    bool contains(const coord_def &p) const PURE;
+    bool contains(const Vector2Int &p) const PURE;
     const rect_def& get_bbox() const PURE;
-    const coord_def& get_center() const PURE;
+    const Vector2Int& get_center() const PURE;
 
 private:
     void init(int param, circle_type ctype);

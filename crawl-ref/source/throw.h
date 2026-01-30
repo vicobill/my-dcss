@@ -37,7 +37,7 @@ class dist;
 struct ranged_attack_beam
 {
     Bolt beam;
-    ranged_attack atk;
+    RangedAttack atk;
 
     ranged_attack_beam(Actor& agent, ItemDef& item);
     ranged_attack_beam(Actor& agent, ItemDef& item, Bolt& beam);
@@ -50,12 +50,12 @@ private:
 
 bool is_penetrating_attack(const ItemDef& weapon);
 bool fire_warn_if_impossible(bool silent, ItemDef *weapon);
-shared_ptr<quiver::action> get_ammo_to_shoot(int item, dist &target, bool teleport = false);
-void untargeted_fire(quiver::action &a);
+shared_ptr<quiver::VAction> get_ammo_to_shoot(int item, dist &target, bool teleport = false);
+void untargeted_fire(quiver::VAction &a);
 void fire_item_no_quiver(dist *target=nullptr);
 
-void aim_player_ranged_attack(quiver::action &a);
-bool do_player_ranged_attack(const coord_def& targ, ItemDef* thrown_projectile = nullptr,
+void aim_player_ranged_attack(quiver::VAction &a);
+bool do_player_ranged_attack(const Vector2Int& targ, ItemDef* thrown_projectile = nullptr,
                              bool auto_abort = false);
 
 bool mons_throw(Monster* mons, ranged_attack_beam& beam, bool teleport = false,

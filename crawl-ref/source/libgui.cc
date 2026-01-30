@@ -196,10 +196,10 @@ void cgotoxy(int x, int y, GotoRegion region)
     tiles.cgotoxy(x, y, region);
 }
 
-coord_def cgetpos(GotoRegion region)
+Vector2Int cgetpos(GotoRegion region)
 {
     ASSERT(region == get_cursor_region());
-    return coord_def(wherex(), wherey());
+    return Vector2Int(wherex(), wherey());
 }
 
 GotoRegion get_cursor_region()

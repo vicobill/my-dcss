@@ -227,7 +227,7 @@ struct mon_weapon_spec
     /// range of possible weapon enchant plusses; if nonzero, sets force_item
     plus_range plusses;
     /// weighted brand list; NUM_BRANDS -> no forced brand
-    vector<pair<brand_type, int>> brands;
+    vector<pair<EBrandType, int>> brands;
     /// extra 1/x chance to generate as ISPEC_GOOD_ITEM
     int good_chance;
 };
@@ -273,7 +273,7 @@ static bool _apply_weapon_spec(const mon_weapon_spec &spec, ItemDef &item,
     if (spec.good_chance && one_chance_in(spec.good_chance))
         level = ISPEC_GOOD_ITEM;
 
-    const brand_type *brand = random_choose_weighted(spec.brands);
+    const EBrandType *brand = random_choose_weighted(spec.brands);
     if (brand)
     {
         if (*brand != NUM_SPECIAL_WEAPONS)
@@ -403,7 +403,7 @@ int make_mons_weapon(EMonsterType type, int level, bool melee_only)
         { WPN_LONG_SWORD,       1 } },
       { 1, 2, 5 },
       { { SPWPN_HOLY_WRATH,     1 } } };
-    static const vector<pair<brand_type, int>> HELL_KNIGHT_BRANDS = // sum 45
+    static const vector<pair<EBrandType, int>> HELL_KNIGHT_BRANDS = // sum 45
     {   { SPWPN_FLAMING,        13 },
         { SPWPN_DRAINING,       4 },
         { SPWPN_HEAVY,          4 },

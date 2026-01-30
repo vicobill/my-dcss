@@ -395,7 +395,7 @@ int PlayerEquipSet::wearing(EObjectClassType obj_type, int sub_type,
     return total;
 }
 
-int PlayerEquipSet::get_artprop(artefact_prop_type prop) const
+int PlayerEquipSet::get_artprop(EArtefactPropType prop) const
 {
     return artprop_cache[prop];
 }

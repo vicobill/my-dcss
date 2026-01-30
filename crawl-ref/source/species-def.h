@@ -45,7 +45,7 @@ struct species_def
     int mp_mod; ///< MP modifier
     int wl_mod; ///< WL modifier (multiplied by XL for base WL)
     EMonsterType monster_species; ///< Corresponding monster (for display)
-    habitat_type habitat; ///< Where it can live; HT_WATER -> no penalties
+    EHabitatType habitat; ///< Where it can live; HT_WATER -> no penalties
     undead_state_type undeadness; ///< What kind of undead (if any)
     size_type size; ///< Size of body
     int s, i, d; ///< Starting stats contribution

@@ -24,7 +24,7 @@ static int dgn_default_subvault_glyphs(lua_State *ls)
 static int dgn_subvault_cell_valid(lua_State *ls)
 {
     MAP(ls, 1, map);
-    coord_def c;
+    Vector2Int c;
     c.x = luaL_safe_checkint(ls, 2);
     c.y = luaL_safe_checkint(ls, 3);
 

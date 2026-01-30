@@ -18,8 +18,8 @@ public:
     virtual void set(const GLState& state) override;
     virtual void pixelstore_unpack_alignment(uint32_t bpp) override;
     virtual void reset_view_for_redraw() override;
-    virtual void reset_view_for_resize(const coord_def &m_windowsz,
-                                       const coord_def &m_drawablesz) override;
+    virtual void reset_view_for_resize(const Vector2Int &m_windowsz,
+                                       const Vector2Int &m_drawablesz) override;
     virtual void set_transform(const GLW_3VF &trans, const GLW_3VF &scale) override;
     virtual void reset_transform() override;
     virtual void get_transform(GLW_3VF *trans, GLW_3VF *scale) override;
@@ -73,7 +73,7 @@ protected:
     vector<GLW_3VF> m_position_buffer;
     vector<GLW_2VF> m_texture_buffer;
     vector<VColour> m_colour_buffer;
-    vector<uint16_t int> m_ind_buffer;
+    vector<uint16_t> m_ind_buffer;
 
 private:
     bool glDebug(const char* msg) const;

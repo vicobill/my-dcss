@@ -69,7 +69,7 @@
  *
  * @param origin    The player's previous location.
  */
-static void _place_tloc_cloud(const coord_def &origin)
+static void _place_tloc_cloud(const Vector2Int &origin)
 {
     place_cloud(CLOUD_TLOC_ENERGY, origin, 1 + random2(3), &you);
 }
@@ -107,7 +107,7 @@ void disjunction_spell()
         {
             if (!mons->alive() || mons->no_tele())
                 continue;
-            coord_def p = mons->pos();
+            Vector2Int p = mons->pos();
             if (!disjunction_haloed(p))
                 continue;
 
@@ -135,7 +135,7 @@ void uncontrolled_blink(bool override_stasis, int max_distance)
         return;
     }
 
-    coord_def target;
+    Vector2Int target;
     // First try to find a random square not adjacent to the player,
     // then one adjacent if that fails.
     if (!random_near_space(&you, you.pos(), target, false, max_distance)
@@ -160,7 +160,7 @@ ESpret spider_jump()
 
     you.duration[DUR_AUTODODGE] = 1;
 
-    coord_def target;
+    Vector2Int target;
     // First try to find a random square not adjacent to the player,
     // then one adjacent if that fails.
     if (!random_near_space(&you, you.pos(), target, false, you.current_vision)
@@ -377,7 +377,7 @@ public:
         obeys_mesmerise = true;
     }
 
-    aff_type is_affected(coord_def p) override
+    aff_type is_affected(Vector2Int p) override
     {
         if (!valid_aim(aim))
             return AFF_NO;
@@ -393,7 +393,7 @@ public:
         return TargeterSmite::is_affected(p);
     }
 
-    bool set_aim(coord_def a) override
+    bool set_aim(Vector2Int a) override
     {
         if (!Targeter::set_aim(a))
             return false;
@@ -403,7 +403,7 @@ public:
         exp_map_min.init(INT_MAX);
         exp_map_max.init(INT_MAX);
         // somewhat magical value for centre that I have copied from elsewhere
-        const coord_def centre(9,9);
+        const Vector2Int centre(9,9);
         for (radius_iterator ri(a, exp_range_max, C_SQUARE, LOS_NO_TRANS);
              ri; ++ri)
         {
@@ -421,9 +421,9 @@ public:
  * @param target    The tile the player wants to land on.
  * @return          A nearby, unoccupied, inhabitable tile.
  */
-static coord_def _fuzz_blink_destination(coord_def target)
+static Vector2Int _fuzz_blink_destination(Vector2Int target)
 {
-    coord_def chosen;
+    Vector2Int chosen;
     int seen = 0;
     targeter_hop tgt(LOS_RADIUS, true);
     tgt.set_aim(target); // XX could reuse tgt from the calling function?
@@ -528,7 +528,7 @@ string movement_impossible_reason()
     return "";
 }
 
-bool valid_electric_charge_target(const Actor& agent, coord_def target, string* fail_reason)
+bool valid_electric_charge_target(const Actor& agent, Vector2Int target, string* fail_reason)
 {
     string msg;
 
@@ -612,20 +612,20 @@ bool valid_electric_charge_target(const Actor& agent, coord_def target, string* 
 // Gets the tile the agent would land on if they tried to charge towards target.
 // Returns (0, 0) if this charge is invalid for any reason.
 // (fail_reason will get set to an appropriate error message)
-coord_def get_electric_charge_landing_spot(const Actor& agent, coord_def target,
+Vector2Int get_electric_charge_landing_spot(const Actor& agent, Vector2Int target,
                                            string* fail_reason)
 {
     // Double-check that this is a valid thing to try to charge at at all
     if (!valid_electric_charge_target(agent, target, fail_reason))
-        return coord_def(0, 0);
+        return Vector2Int(0, 0);
 
-    ray_def ray;
+    RayDef ray;
     if (!find_ray(agent.pos(), target, ray, opc_solid))
     {
         if (fail_reason)
             *fail_reason = "There's something in the way.";
 
-        return coord_def(0, 0);
+        return Vector2Int(0, 0);
     }
 
     const int dist_to_targ = grid_distance(agent.pos(), target);
@@ -645,7 +645,7 @@ coord_def get_electric_charge_landing_spot(const Actor& agent, coord_def target,
                                    + " in the way.";
                 }
 
-                return coord_def(0, 0);
+                return Vector2Int(0, 0);
             }
 
             const Monster* mon = monster_at(ray.pos());
@@ -657,7 +657,7 @@ coord_def get_electric_charge_landing_spot(const Actor& agent, coord_def target,
                                    + " is immovably fixed in your path.";
                 }
 
-                return coord_def(0, 0);
+                return Vector2Int(0, 0);
             }
 
             // We've already verified that our target is okay, and now we know
@@ -667,14 +667,14 @@ coord_def get_electric_charge_landing_spot(const Actor& agent, coord_def target,
     }
 
     // Should be unreachable, but return a negative result anyway.
-    return coord_def(0, 0);
+    return Vector2Int(0, 0);
 }
 
 // Tries to push any creature out of the way of an electric charge landing spot,
 // using increasingly strong measures. Will usually keep trying until it
 // succeeds in creating open space, but in a few situations (mostly involving
 // the player being the one in the way) may fail (and return false)
-static bool _displace_charge_blocker(Actor& agent, coord_def pos)
+static bool _displace_charge_blocker(Actor& agent, Vector2Int pos)
 {
     // Try 10 times to move the obstacle out of our way. It should only be the
     // most contrived and impossible of circumstances that require this, but
@@ -685,8 +685,8 @@ static bool _displace_charge_blocker(Actor& agent, coord_def pos)
         if (!blocker)
             return true;
 
-        const coord_def orig = blocker->pos();
-        coord_def targ;
+        const Vector2Int orig = blocker->pos();
+        Vector2Int targ;
         if (random_near_space(blocker, blocker->pos(), targ, true)
             && blocker->blink_to(targ, true))
         {
@@ -725,13 +725,13 @@ static bool _displace_charge_blocker(Actor& agent, coord_def pos)
  *                      therefore fail after selecting a target)
  * @return              Whether the charge succeeded, aborted, or was miscast.
  */
-ESpret electric_charge(Actor& agent, int powc, bool fail, const coord_def &target)
+ESpret electric_charge(Actor& agent, int powc, bool fail, const Vector2Int &target)
 {
     // Check for unholy weapons, breadswinging, etc
     if (agent.is_player() && !wielded_weapon_check("charge"))
         return ESpret::abort;
 
-    coord_def dest_pos = get_electric_charge_landing_spot(agent, target);
+    Vector2Int dest_pos = get_electric_charge_landing_spot(agent, target);
 
     // Should be impossible, but bail out if there's no valid landing pos
     if (dest_pos.origin())
@@ -764,7 +764,7 @@ ESpret electric_charge(Actor& agent, int powc, bool fail, const coord_def &targe
     if (!agent.attempt_escape()) // prints its own messages
         return ESpret::success;
 
-    const coord_def orig_pos = agent.pos();
+    const Vector2Int orig_pos = agent.pos();
     Actor* target_actor = actor_at(target);
 
     if (agent.is_player())
@@ -793,13 +793,13 @@ ESpret electric_charge(Actor& agent, int powc, bool fail, const coord_def &targe
     }
 
     // Actually move the agent
-    const coord_def initial_pos = agent.pos();
+    const Vector2Int initial_pos = agent.pos();
     agent.move_to(dest_pos, MV_DELIBERATE | MV_TRANSLOCATION, true);
 
     noisy(4, agent.pos());
 
     // Draw a cloud trail behind the charging agent
-    ray_def ray;
+    RayDef ray;
     if (find_ray(orig_pos, target, ray, opc_solid))
         while (ray.advance() && ray.pos() != target)
             if (!agent.is_player() || ray.pos() == dest_pos || !apply_cloud_trail(ray.pos()))
@@ -967,7 +967,7 @@ void you_teleport(bool is_hostile, mid_t teleportitis_source)
 }
 
 // Should return true if we don't want anyone to teleport here.
-bool cell_vetoes_teleport(const coord_def cell, bool check_monsters,
+bool cell_vetoes_teleport(const Vector2Int cell, bool check_monsters,
                           bool wizard_tele)
 {
     // Monsters always veto teleport.
@@ -1006,7 +1006,7 @@ static void _handle_teleport_update(bool large_change)
 }
 
 // Not called for wizmode teleports.
-static bool _real_teleport_cleanup(coord_def oldpos, coord_def newpos, bool quiet = false)
+static bool _real_teleport_cleanup(Vector2Int oldpos, Vector2Int newpos, bool quiet = false)
 {
     bool large_change = false;
 
@@ -1062,8 +1062,8 @@ static bool _teleport_player(bool wizard_tele, string reason="")
         return true;
     }
 
-    coord_def pos(1, 0);
-    const coord_def old_pos = you.pos();
+    Vector2Int pos(1, 0);
+    const Vector2Int old_pos = you.pos();
     bool      large_change  = false;
 
     if (wizard_tele)
@@ -1106,7 +1106,7 @@ static bool _teleport_player(bool wizard_tele, string reason="")
     }
     else
     {
-        coord_def newpos;
+        Vector2Int newpos;
         int tries = 500;
         do
         {
@@ -1156,8 +1156,8 @@ bool hostile_teleport_is_possible()
 // teleporting a source monster with them.
 bool hostile_teleport_player(Monster* source)
 {
-    const coord_def oldpos = you.pos();
-    coord_def newpos;
+    const Vector2Int oldpos = you.pos();
+    Vector2Int newpos;
     bool large_change = false;
     vector<Monster*> targets;
 
@@ -1241,7 +1241,7 @@ bool hostile_teleport_player(Monster* source)
     // player themselves doesn't teleport.)
     if (source && source->alive())
     {
-        coord_def source_newpos;
+        Vector2Int source_newpos;
         if (find_habitable_spot_near(you.pos(), source->type, you.current_vision,
                                      source_newpos, 0, &you))
         {
@@ -1257,7 +1257,7 @@ bool hostile_teleport_player(Monster* source)
     return did_teleport;
 }
 
-bool you_teleport_to(const coord_def where_to, bool move_monsters)
+bool you_teleport_to(const Vector2Int where_to, bool move_monsters)
 {
     // Attempts to teleport the player from their current location to 'where'.
     // Follows this line of reasoning:
@@ -1270,9 +1270,9 @@ bool you_teleport_to(const coord_def where_to, bool move_monsters)
     //      then teleport the player there.
     //   4. If not, give up and return false.
 
-    const coord_def old_pos = you.pos();
-    coord_def where = where_to;
-    coord_def old_where = where_to;
+    const Vector2Int old_pos = you.pos();
+    Vector2Int where = where_to;
+    Vector2Int old_where = where_to;
 
     // Don't bother to calculate a possible new position if it's out of bounds.
     if (!in_bounds(where))
@@ -1524,7 +1524,7 @@ ESpret cast_manifold_assault(Actor& agent, int pow, bool fail, bool real,
 
 ESpret cast_apportation(int pow, Bolt& beam, bool fail)
 {
-    const coord_def where = beam.target;
+    const Vector2Int where = beam.target;
 
     if (!cell_see_cell(you.pos(), where, LOS_SOLID))
     {
@@ -1598,7 +1598,7 @@ ESpret cast_apportation(int pow, Bolt& beam, bool fail)
     // path_taken does not include the player's position either, but we do want
     // to check that. Treat -1 as the player's pos; 0 is 1 away from player.
     int location_on_path = max(-1, dist - max_dist);
-    coord_def new_spot = (location_on_path < 0)
+    Vector2Int new_spot = (location_on_path < 0)
                                         ? you.pos()
                                         : beam.path_taken[location_on_path];
 
@@ -1632,7 +1632,7 @@ ESpret cast_apportation(int pow, Bolt& beam, bool fail)
     return ESpret::success;
 }
 
-bool golubria_valid_cell(coord_def p, bool just_check)
+bool golubria_valid_cell(Vector2Int p, bool just_check)
 {
     return in_bounds(p)
            && env.grid(p) == DNGN_FLOOR
@@ -1640,7 +1640,7 @@ bool golubria_valid_cell(coord_def p, bool just_check)
            && cell_see_cell(you.pos(), p, LOS_NO_TRANS);
 }
 
-ESpret cast_golubrias_passage(int pow, const coord_def& where, bool fail)
+ESpret cast_golubrias_passage(int pow, const Vector2Int& where, bool fail)
 {
     if (player_in_branch(BRANCH_GAUNTLET))
     {
@@ -1665,8 +1665,8 @@ ESpret cast_golubrias_passage(int pow, const coord_def& where, bool fail)
     int tries = 0;
     int tries2 = 0;
     const int range = GOLUBRIA_FUZZ_RANGE;
-    coord_def randomized_where = where;
-    coord_def randomized_here = you.pos();
+    Vector2Int randomized_where = where;
+    Vector2Int randomized_here = you.pos();
     do
     {
         tries++;
@@ -1755,9 +1755,9 @@ ESpret cast_dispersal(int pow, bool fail)
     return ESpret::success;
 }
 
-void pull_monsters_inward(const coord_def& center, int radius)
+void pull_monsters_inward(const Vector2Int& center, int radius)
 {
-    vector<coord_def> empty[LOS_RADIUS];
+    vector<Vector2Int> empty[LOS_RADIUS];
     vector<Monster*> targ;
 
     // Build lists of valid monsters and empty spaces, sorted in order of distance
@@ -1785,11 +1785,11 @@ void pull_monsters_inward(const coord_def& center, int radius)
 
             for (uint32_t i = 0; i < empty[dist].size(); ++i)
             {
-                const coord_def new_pos = empty[dist][i];
+                const Vector2Int new_pos = empty[dist][i];
 
                 if (monster_habitable_grid(mon, new_pos))
                 {
-                    const coord_def old_pos = mon->pos();
+                    const Vector2Int old_pos = mon->pos();
                     mon->move_to(new_pos, MV_TRANSLOCATION);
 
                     empty[dist].erase(empty[dist].begin() + i);
@@ -1814,7 +1814,7 @@ int gravitas_radius(int pow)
     return 2 + (pow / 48);
 }
 
-ESpret cast_gravitas(int pow, const coord_def& where, bool fail)
+ESpret cast_gravitas(int pow, const Vector2Int& where, bool fail)
 {
     fail_check();
 
@@ -1854,7 +1854,7 @@ ESpret cast_gravitas(int pow, const coord_def& where, bool fail)
             if (you.can_see(*mon))
                 mprf("%s is pinned by gravity.", mon->name(DESC_THE).c_str());
             mon->hurt(&you, dmg);
-            mon->add_ench(mon_enchant(ENCH_BOUND, &you, dur));
+            mon->add_ench(MonEnchant(ENCH_BOUND, &you, dur));
             behaviour_event(mon, ME_WHACK, &you, you.pos());
         }
     }
@@ -1868,7 +1868,7 @@ bool can_beckon(const Actor &beckoned)
         && !mons_is_tentacle_or_tentacle_segment(beckoned.type); // a mess...
 }
 
-bool can_beckon(const monster_info& beckoned)
+bool can_beckon(const MonsterInfo& beckoned)
 {
     return !beckoned.is_stationary()  // don't move statues, etc
         && !mons_is_tentacle_or_tentacle_segment(beckoned.type); // a mess...
@@ -1883,12 +1883,12 @@ bool can_beckon(const monster_info& beckoned)
  * @return              The closest point for the actor to be moved to;
  *                      guaranteed to be on the path or its original location.
  */
-static coord_def _beckon_destination(const Actor &beckoned, const Bolt &path)
+static Vector2Int _beckon_destination(const Actor &beckoned, const Bolt &path)
 {
     if (!can_beckon(beckoned))
         return beckoned.pos();
 
-    for (coord_def pos : path.path_taken)
+    for (Vector2Int pos : path.path_taken)
     {
         if (actor_at(pos) || !beckoned.is_habitable(pos))
             continue; // actor could be caster, or a bush
@@ -1910,7 +1910,7 @@ static coord_def _beckon_destination(const Actor &beckoned, const Bolt &path)
  */
 bool beckon(Actor &beckoned, const Bolt &path)
 {
-    const coord_def dest = _beckon_destination(beckoned, path);
+    const Vector2Int dest = _beckon_destination(beckoned, path);
     if (dest == beckoned.pos())
         return false;
 
@@ -1926,7 +1926,7 @@ bool beckon(Actor &beckoned, const Bolt &path)
     return true;
 }
 
-static bool _can_move_mons_to(const Monster &mons, coord_def pos)
+static bool _can_move_mons_to(const Monster &mons, Vector2Int pos)
 {
     return mons.can_pass_through_feat(env.grid(pos))
            && !actor_at(pos)
@@ -1940,7 +1940,7 @@ void attract_monster(Monster &mon, int max_move)
     if (orig_dist <= 1)
         return;
 
-    ray_def ray;
+    RayDef ray;
     if (!find_ray(mon.pos(), you.pos(), ray, opc_solid))
         return;
 
@@ -1953,7 +1953,7 @@ void attract_monster(Monster &mon, int max_move)
     if (ray.pos() == mon.pos())
         return;
 
-    const coord_def old_pos = mon.pos();
+    const Vector2Int old_pos = mon.pos();
     if (!mon.move_to(ray.pos(), MV_TRANSLOCATION, true))
         return;
 
@@ -2029,7 +2029,7 @@ ESpret word_of_chaos(int pow, bool fail)
             do_slow_monster(*mons, &you, 20 + random2(pow));
         if (x_chance_in_y(pow, 500))
         {
-            mons->add_ench(mon_enchant(ENCH_FEAR, &you));
+            mons->add_ench(MonEnchant(ENCH_FEAR, &you));
             behaviour_event(mons, ME_SCARE, &you);
         }
     }
@@ -2102,14 +2102,14 @@ static bool _valid_piledriver_target(Monster* targ)
 // for Piledriver.
 //
 // Returns an empty vector if there is some reason the line isn't pushable.
-static vector<Monster*> _get_monster_line(coord_def start, bool actual)
+static vector<Monster*> _get_monster_line(Vector2Int start, bool actual)
 {
     ASSERT(monster_at(start));
 
-    const coord_def delta = start - you.pos();
+    const Vector2Int delta = start - you.pos();
     vector<Monster*> move_targets;
     move_targets.push_back(monster_at(start));
-    coord_def pos = start + delta;
+    Vector2Int pos = start + delta;
     // Iterate to find how many connected monsters are in a row here.
     while (Monster* mon = monster_at(pos))
     {
@@ -2156,7 +2156,7 @@ bool piledriver_target_exists()
  * @return Total distance of a piledriver path in this direction.
  *         0 if this is not currently a valid direction for piledriver.
  */
-int piledriver_path_distance(const coord_def& target, bool actual)
+int piledriver_path_distance(const Vector2Int& target, bool actual)
 {
     // Skip directions with no valid starter monster.
     Monster* targ = monster_at(target);
@@ -2170,8 +2170,8 @@ int piledriver_path_distance(const coord_def& target, bool actual)
 
     // Now see if a collidable obstacle is both within the player's sight
     // and piledriver's maximum range.
-    const coord_def delta = target - you.pos();
-    coord_def pos = you.pos() + (delta * (line.size() + 1));
+    const Vector2Int delta = target - you.pos();
+    Vector2Int pos = you.pos() + (delta * (line.size() + 1));
     int move_dist = 0;
     while (true)
     {
@@ -2212,23 +2212,23 @@ int piledriver_path_distance(const coord_def& target, bool actual)
     return move_dist + line.size();
 }
 
-dice_def piledriver_collision_damage(int pow, int dist, bool random)
+DiceDef piledriver_collision_damage(int pow, int dist, bool random)
 {
     if (!random)
-        return dice_def(1 + (dist * 2), 2 + (pow + 10) / 15);
+        return DiceDef(1 + (dist * 2), 2 + (pow + 10) / 15);
     else
-        return dice_def(1 + (dist * 2), 2 + (div_rand_round(pow + 10, 15)));
+        return DiceDef(1 + (dist * 2), 2 + (div_rand_round(pow + 10, 15)));
 }
 
-ESpret cast_piledriver(const coord_def& target, int pow, bool fail)
+ESpret cast_piledriver(const Vector2Int& target, int pow, bool fail)
 {
     // Calculate all possible valid targets first, so we can prompt the player
     // about anything they *might* hit.
 
     int length = piledriver_path_distance(target, false);
-    vector<coord_def> path;
-    const coord_def delta = target - you.pos();
-    const coord_def impact = target + (delta * length);
+    vector<Vector2Int> path;
+    const Vector2Int delta = target - you.pos();
+    const Vector2Int impact = target + (delta * length);
 
     vector<Monster*> mons = _get_monster_line(target, false);
     if (warn_about_bad_targets(SPELL_PILEDRIVER, {impact}))
@@ -2262,7 +2262,7 @@ ESpret cast_piledriver(const coord_def& target, int pow, bool fail)
 
     // Move both everything to their destination first.
     const int move_dist = length - mons.size();
-    const coord_def old_pos = you.pos();
+    const Vector2Int old_pos = you.pos();
     for (int i = (int)mons.size() - 1; i >= 0; --i)
         mons[i]->move_to(old_pos + delta * (move_dist + i + 1), MV_TRANSLOCATION, true);
     you.move_to(old_pos + (delta * move_dist), MV_TRANSLOCATION | MV_DELIBERATE, true);
@@ -2281,12 +2281,12 @@ ESpret cast_piledriver(const coord_def& target, int pow, bool fail)
     return ESpret::success;
 }
 
-dice_def gavotte_impact_damage(int pow, int dist, bool random)
+DiceDef gavotte_impact_damage(int pow, int dist, bool random)
 {
     if (!random)
-        return dice_def(2, (pow * 3 / 4 + 35) * (dist + 5) / 20 + 1);
+        return DiceDef(2, (pow * 3 / 4 + 35) * (dist + 5) / 20 + 1);
     else
-        return dice_def(2, div_rand_round((pow * 3 / 4 + 35) * (dist + 5), 20) + 1);
+        return DiceDef(2, div_rand_round((pow * 3 / 4 + 35) * (dist + 5), 20) + 1);
 }
 
 static void _maybe_penance_for_collision(god_conduct_trigger conducts[3], Actor& victim)
@@ -2299,7 +2299,7 @@ static void _maybe_penance_for_collision(god_conduct_trigger conducts[3], Actor&
     }
 }
 
-static void _push_actor(Actor& victim, coord_def dir, int dist, int pow)
+static void _push_actor(Actor& victim, Vector2Int dir, int dist, int pow)
 {
     const bool immune = !could_harm(&you, &victim);
 
@@ -2311,10 +2311,10 @@ static void _push_actor(Actor& victim, coord_def dir, int dist, int pow)
         victim.as_monster()->speed_increment -= 10;
     }
 
-    const coord_def starting_pos = victim.pos();
+    const Vector2Int starting_pos = victim.pos();
     for (int i = 1; i <= dist; ++i)
     {
-        const coord_def next_pos = starting_pos + (dir * i);
+        const Vector2Int next_pos = starting_pos + (dir * i);
 
         if (!victim.can_pass_through_feat(env.grid(next_pos)) && i > 1
             && !victim.is_player())
@@ -2344,12 +2344,12 @@ static void _push_actor(Actor& victim, coord_def dir, int dist, int pow)
     victim.finalise_movement();
 }
 
-ESpret cast_gavotte(int pow, const coord_def dir, bool fail)
+ESpret cast_gavotte(int pow, const Vector2Int dir, bool fail)
 {
     vector<Monster*> affected = gavotte_affected_monsters(dir);
     if (!affected.empty())
     {
-        vector<coord_def> spots;
+        vector<Vector2Int> spots;
         for (uint32_t i = 0; i < affected.size(); ++i)
             spots.push_back(affected[i]->pos());
 
@@ -2420,13 +2420,13 @@ ESpret cast_gavotte(int pow, const coord_def dir, bool fail)
 // Note: this is only used for the targeting display and prompts about
 // potentially harming allies. As such, it relies on player-known info and may
 // not reflect the exact results of the spell.
-static bool _gavotte_will_wall_slam(const Monster* mon, coord_def dir)
+static bool _gavotte_will_wall_slam(const Monster* mon, Vector2Int dir)
 {
     // Scan in our push direction. We want to find at least one tile of open
     // space before the nearest solid feature or stationary monster. Non-stationary
     // monsters are 'free'
     int steps = GAVOTTE_DISTANCE;
-    coord_def pos = mon->pos();
+    Vector2Int pos = mon->pos();
     while (steps)
     {
         pos += dir;
@@ -2473,7 +2473,7 @@ static bool _gavotte_will_wall_slam(const Monster* mon, coord_def dir)
         }
         else
         {
-            monster_info* mon_at_pos = env.map_knowledge(pos).monsterinfo();
+            MonsterInfo* mon_at_pos = env.map_knowledge(pos).monsterinfo();
             if (mon_at_pos)
             {
                 mons_in_way = true;
@@ -2498,7 +2498,7 @@ static bool _gavotte_will_wall_slam(const Monster* mon, coord_def dir)
     return false;
 }
 
-vector<Monster*> gavotte_affected_monsters(const coord_def dir)
+vector<Monster*> gavotte_affected_monsters(const Vector2Int dir)
 {
     vector<Monster*> affected;
 
@@ -2515,7 +2515,7 @@ vector<Monster*> gavotte_affected_monsters(const coord_def dir)
     return affected;
 }
 
-ESpret cast_teleport_other(const coord_def& target, int power, bool fail)
+ESpret cast_teleport_other(const Vector2Int& target, int power, bool fail)
 {
     fail_check();
 
@@ -2527,9 +2527,9 @@ ESpret cast_teleport_other(const coord_def& target, int power, bool fail)
     return zapping(ZAP_TELEPORT_OTHER, power, beam, false, nullptr, fail);
 }
 
-vector<coord_def> get_bestial_landing_spots(coord_def target)
+vector<Vector2Int> get_bestial_landing_spots(Vector2Int target)
 {
-    vector<coord_def> spots;
+    vector<Vector2Int> spots;
     for (adjacent_iterator ai(target); ai; ++ai)
     {
         if (in_bounds(*ai) && you.see_cell_no_trans(*ai)
@@ -2543,14 +2543,14 @@ vector<coord_def> get_bestial_landing_spots(coord_def target)
     return spots;
 }
 
-ESpret do_bestial_takedown(coord_def target)
+ESpret do_bestial_takedown(Vector2Int target)
 {
     Monster* targ = monster_at(target);
     ASSERT(targ);
 
-    vector<coord_def> spots = get_bestial_landing_spots(target);
+    vector<Vector2Int> spots = get_bestial_landing_spots(target);
 
-    coord_def landing = spots[random2(spots.size())];
+    Vector2Int landing = spots[random2(spots.size())];
 
     // We've selected a spot with an invisible monster, so just fling them out
     // of the way.

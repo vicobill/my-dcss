@@ -147,12 +147,12 @@ namespace arena
         bool        won;
 
         vector<int>       respawn_list;
-        vector<coord_def> respawn_pos;
+        vector<Vector2Int> respawn_pos;
 
         faction(bool fr) : members(), friendly(fr), active_members(0),
                            won(false) { }
 
-        void place_at(const coord_def &pos);
+        void place_at(const Vector2Int &pos);
 
         void reset()
         {
@@ -213,19 +213,19 @@ namespace arena
     static string arena_type = "";
     static faction faction_a(true);
     static faction faction_b(false);
-    static coord_def place_a, place_b;
+    static Vector2Int place_a, place_b;
 
     static bool cycle_random     = false;
     static uint32_t cycle_random_pos = 0;
 
     static FILE *file = nullptr;
-    static level_id place(BRANCH_DEPTHS, 1);
+    static LevelId place(BRANCH_DEPTHS, 1);
     static string arena_log;
 
     static void adjust_spells(Monster* mons, bool no_summons, bool no_animate)
     {
-        monster_spells &spells(mons->spells);
-        erase_if(spells, [&](const mon_spell_slot &t) {
+        MonsterSpells &spells(mons->spells);
+        erase_if(spells, [&](const MonSpellSlot &t) {
             return (no_summons && spell_typematch(t.spell, spschool::summoning))
                 || (no_animate && t.spell == SPELL_ANIMATE_DEAD);
         });
@@ -264,7 +264,7 @@ namespace arena
         }
     }
 
-    void faction::place_at(const coord_def &pos)
+    void faction::place_at(const Vector2Int &pos)
     {
         ASSERT_IN_BOUNDS(pos);
         for (int i = 0, size = members.size(); i < size; ++i)
@@ -276,7 +276,7 @@ namespace arena
 
             for (int q = 0; q < spec.quantity; ++q)
             {
-                const coord_def loc = pos;
+                const Vector2Int loc = pos;
                 if (!in_bounds(loc))
                     break;
 
@@ -444,7 +444,7 @@ namespace arena
         {
             try
             {
-                place = level_id::parse_level_id(arena_place);
+                place = LevelId::parse_level_id(arena_place);
             }
             catch (const bad_level_id &err)
             {
@@ -565,7 +565,7 @@ namespace arena
         you.experience_level = 27;
 
         you.position.y = -1;
-        coord_def yplace(dgn_find_feature_marker(DNGN_ESCAPE_HATCH_UP));
+        Vector2Int yplace(dgn_find_feature_marker(DNGN_ESCAPE_HATCH_UP));
         crawl_view.set_player_at(yplace);
 
         you.mutation[MUT_ACUTE_VISION] = 3;
@@ -751,8 +751,8 @@ namespace arena
 
         unwind_var<game_type> type(crawl_state.type, GAME_TYPE_NORMAL);
         unwind_bool ar_susp(crawl_state.arena_suspended, true);
-        coord_def yplace(dgn_find_feature_marker(DNGN_ESCAPE_HATCH_UP));
-        unwind_var<coord_def> pos(you.position);
+        Vector2Int yplace(dgn_find_feature_marker(DNGN_ESCAPE_HATCH_UP));
+        unwind_var<Vector2Int> pos(you.position);
         you.position = yplace;
         process_command(cmd);
     }
@@ -764,7 +764,7 @@ namespace arena
         {
             uint32_t i = _i - 1;
 
-            coord_def pos      = fac.respawn_pos[i];
+            Vector2Int pos      = fac.respawn_pos[i];
             int       spec_idx = fac.respawn_list[i];
             mons_spec spec     = fac.members.get_monster(spec_idx);
 
@@ -953,7 +953,7 @@ namespace arena
         uniques_list.clear();
         memset(banned_glyphs, 0, sizeof(banned_glyphs));
         arena_type = "";
-        place = level_id(BRANCH_DEPTHS, 1);
+        place = LevelId(BRANCH_DEPTHS, 1);
         arena_log = "";
 
         // [ds] Turning off view_lock crashes arena.
@@ -1092,7 +1092,7 @@ namespace arena
 
 // Various arena callbacks
 
-EMonsterType arena_pick_random_monster(const level_id &place)
+EMonsterType arena_pick_random_monster(const LevelId &place)
 {
     if (arena::random_uniques)
     {
@@ -1138,7 +1138,7 @@ bool arena_veto_random_monster(EMonsterType type)
 }
 
 bool arena_veto_place_monster(const mgen_data &mg, bool first_band_member,
-                              const coord_def& pos)
+                              const Vector2Int& pos)
 {
     UNUSED(pos);
 
@@ -1250,7 +1250,7 @@ void arena_split_monster(Monster* split_from, Monster* split_to)
     arena::to_respawn[split_to->mindex()] = member_idx;
 }
 
-void arena_monster_died(Monster* mons, killer_type killer,
+void arena_monster_died(Monster* mons, EKillerType killer,
                         int killer_index, bool silent, const ItemDef* corpse)
 {
     if (mons_is_tentacle_or_tentacle_segment(mons->type))

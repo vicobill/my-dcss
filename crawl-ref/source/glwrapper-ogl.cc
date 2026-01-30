@@ -372,8 +372,8 @@ void OGLStateManager::reset_scissor()
     glDisable(GL_SCISSOR_TEST);
 }
 
-void OGLStateManager::reset_view_for_resize(const coord_def &m_windowsz,
-                                            const coord_def &m_drawablesz)
+void OGLStateManager::reset_view_for_resize(const Vector2Int &m_windowsz,
+                                            const Vector2Int &m_drawablesz)
 {
     glViewport(0, 0, m_drawablesz.x, m_drawablesz.y);
     m_window_height = m_windowsz.y;
@@ -592,7 +592,7 @@ void OGLShapeBuffer::add_rect(const GLWPrim &rect)
     {
         // This is not the first box so make FOUR degenerate triangles
         m_ind_buffer.resize(last + 6);
-        uint16_t int val = m_ind_buffer[last - 1];
+        uint16_t val = m_ind_buffer[last - 1];
 
         // the first three degens finish the previous box and move
         // to the first position of the new one we just added and

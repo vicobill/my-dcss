@@ -327,7 +327,7 @@ namespace species
                || get_species_def(species).habitat == HT_AMPHIBIOUS;
     }
 
-    size_type size(species_type species, size_part_type psize)
+    size_type size(species_type species, EPartSizeType psize)
     {
         const size_type size = get_species_def(species).size;
         if (psize == PSIZE_TORSO

@@ -55,31 +55,31 @@ struct Bolt;
 ItemDef* monster_die(Monster& mons, const Actor *killer, bool silent = false,
                       bool mount_death = false);
 
-ItemDef* monster_die(Monster& mons, killer_type killer,
+ItemDef* monster_die(Monster& mons, EKillerType killer,
                       int killer_index, bool silent = false, bool mount_death = false);
 
-ItemDef* mounted_kill(Monster* daddy, EMonsterType mc, killer_type killer,
+ItemDef* mounted_kill(Monster* daddy, EMonsterType mc, EKillerType killer,
                        int killer_index);
 
 bool mons_will_goldify(const Monster &mons);
 
-void handle_monster_dies_lua(Monster& mons, killer_type killer);
+void handle_monster_dies_lua(Monster& mons, EKillerType killer);
 
 ItemDef* place_monster_corpse(const Monster& mons, bool force = false);
 void maybe_drop_monster_organ(EMonsterType mon, EMonsterType orig,
-                              coord_def pos, bool silent = false);
+                              Vector2Int pos, bool silent = false);
 
 void monster_cleanup(Monster* mons);
-void record_monster_defeat(const Monster* mons, killer_type killer);
+void record_monster_defeat(const Monster* mons, EKillerType killer);
 int mummy_curse_power(EMonsterType type);
-void fire_monster_death_event(Monster* mons, killer_type killer, bool polymorph);
+void fire_monster_death_event(Monster* mons, EKillerType killer, bool polymorph);
 void heal_flayed_effect(Actor* act, bool quiet = false, bool blood_only = false);
 void end_flayed_effect(Monster* ghost);
 
 bool damage_contributes_xp(const Actor& agent);
 
-void mons_check_pool(Monster* mons, const coord_def &oldpos,
-                     killer_type killer = KILL_NONE, int killnum = -1);
+void mons_check_pool(Monster* mons, const Vector2Int &oldpos,
+                     EKillerType killer = KILL_NONE, int killnum = -1);
 
 int dismiss_monsters(string pattern);
 
@@ -92,7 +92,7 @@ void pikel_band_neutralise();
 
 bool mons_is_elven_twin(const Monster* mons);
 Monster* mons_find_elven_twin_of(const Monster* mons);
-void elven_twin_died(Monster* twin, bool in_transit, killer_type killer, int killer_index);
+void elven_twin_died(Monster* twin, bool in_transit, EKillerType killer, int killer_index);
 void elven_twin_energize(Monster* mons);
 void elven_twins_pacify(Monster* twin);
 void elven_twins_unpacify(Monster* twin);

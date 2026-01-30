@@ -30,9 +30,9 @@ bool is_worthless_consumable(const ItemDef &item);
 void shop();
 void shop(shop_struct& shop, const level_pos& pos);
 
-shop_struct *shop_at(const coord_def& where, bool force_lookup = false);
+shop_struct *shop_at(const Vector2Int& where, bool force_lookup = false);
 
-void destroy_shop_at(coord_def p);
+void destroy_shop_at(Vector2Int p);
 
 string shop_name(const shop_struct& shop);
 string shop_type_name(shop_type type);
@@ -53,7 +53,7 @@ class  Menu;
 
 struct shop_struct
 {
-    coord_def           pos;
+    Vector2Int           pos;
     uint8_t             greed;
     shop_type           type;
     uint8_t             level;
@@ -89,7 +89,7 @@ public:
     bool del_thing(const ItemDef &item, const level_pos* pos = nullptr);
     bool del_thing(string desc, const level_pos* pos = nullptr);
 
-    void del_things_from(const level_id &lid);
+    void del_things_from(const LevelId &lid);
 
     void item_type_identified(EObjectClassType base_type, int sub_type);
     void spells_added_to_library(const vector<ESpellType>& spells, bool quiet);
@@ -101,7 +101,7 @@ public:
 
     void gold_changed(int old_amount, int new_amount);
 
-    void move_things(const coord_def &src, const coord_def &dst);
+    void move_things(const Vector2Int &src, const Vector2Int &dst);
     void forget_pos(const level_pos &pos);
 
     void display(bool view_only = false);
@@ -149,9 +149,9 @@ public:
     static string    describe_thing_pos(const CrawlHashTable& thing);
 
     static string name_thing(const CrawlHashTable& thing,
-                             description_level_type descrip = DESC_PLAIN);
+                             EDescriptionLevelType descrip = DESC_PLAIN);
     static string describe_thing(const CrawlHashTable& thing,
-                                 description_level_type descrip = DESC_PLAIN);
+                                 EDescriptionLevelType descrip = DESC_PLAIN);
     static string item_name_simple(const ItemDef& item, bool ident = false);
 };
 

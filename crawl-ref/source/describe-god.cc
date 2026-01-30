@@ -379,7 +379,7 @@ static string _describe_ancestor_upgrades()
 }
 
 // from dgn-overview.cc
-extern map<branch_type, set<level_id> > stair_level;
+extern map<EBranchType, set<LevelId> > stair_level;
 
 /**
  * Populate a provided vector with a list of bribable branches which are known
@@ -387,11 +387,11 @@ extern map<branch_type, set<level_id> > stair_level;
  *
  * @param[out] targets      A list of bribable branches.
  */
-static void _list_bribable_branches(vector<branch_type> &targets)
+static void _list_bribable_branches(vector<EBranchType> &targets)
 {
     for (branch_iterator it; it; ++it)
     {
-        const branch_type br = it->id;
+        const EBranchType br = it->id;
         if (!gozag_branch_bribable(br))
             continue;
 
@@ -416,14 +416,14 @@ static void _list_bribable_branches(vector<branch_type> &targets)
 static string _describe_branch_bribability()
 {
     string ret = "You can bribe the following branches of the dungeon:\n";
-    vector<branch_type> targets;
+    vector<EBranchType> targets;
     _list_bribable_branches(targets);
 
     size_t width = 0;
-    for (branch_type br : targets)
+    for (EBranchType br : targets)
         width = max(width, strlen(branches[br].shortname));
 
-    for (branch_type br : targets)
+    for (EBranchType br : targets)
     {
         string line = " ";
         line += branches[br].shortname;

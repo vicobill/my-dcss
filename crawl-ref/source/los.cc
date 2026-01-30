@@ -68,14 +68,14 @@
 // XXX: fullrays is not needed anymore after precomputation.
 struct los_ray;
 static vector<los_ray> fullrays;
-static vector<coord_def> ray_coords;
+static vector<Vector2Int> ray_coords;
 
 // These store all unique minimal cellrays. For each i,
 // cellray i ends in cellray_ends[i] and passes through
 // those cells p that have blockrays(p)[i] set. In other
 // words, blockrays(p)[i] is set iff an opaque cell p blocks
 // the cellray with index i.
-static vector<coord_def> cellray_ends;
+static vector<Vector2Int> cellray_ends;
 typedef FixedArray<bit_vector*, LOS_MAX_RANGE+1, LOS_MAX_RANGE+1> blockrays_t;
 static blockrays_t blockrays;
 
@@ -95,8 +95,8 @@ class quadrant_iterator : public rectangle_iterator
 {
 public:
     quadrant_iterator()
-        : rectangle_iterator(coord_def(0,0),
-                             coord_def(LOS_MAX_RANGE, LOS_MAX_RANGE))
+        : rectangle_iterator(Vector2Int(0,0),
+                             Vector2Int(LOS_MAX_RANGE, LOS_MAX_RANGE))
     {
     }
 };
@@ -132,7 +132,7 @@ bool double_is_zero(const double x)
     return x > -EPSILON_VALUE && x < EPSILON_VALUE;
 }
 
-struct los_ray : public ray_def
+struct los_ray : public RayDef
 {
     // The footprint of this ray is stored in
     // ray_coords[start..start+length-1].
@@ -140,7 +140,7 @@ struct los_ray : public ray_def
     uint32_t length;
 
     los_ray(geom::ray _r)
-        : ray_def(_r), start(0), length(0)
+        : RayDef(_r), start(0), length(0)
     {
     }
 
@@ -148,12 +148,12 @@ struct los_ray : public ray_def
     // slope, bounded by the pre-calc bounds shape.
     // Returns the cells it travels through, excluding the origin.
     // Returns an empty vector if this was a bad ray.
-    vector<coord_def> footprint()
+    vector<Vector2Int> footprint()
     {
-        vector<coord_def> cs;
+        vector<Vector2Int> cs;
         los_ray copy = *this;
-        coord_def c;
-        coord_def old;
+        Vector2Int c;
+        Vector2Int old;
         while (true)
         {
             old = c;
@@ -173,7 +173,7 @@ struct los_ray : public ray_def
         return cs;
     }
 
-    coord_def operator[](uint32_t i)
+    Vector2Int operator[](uint32_t i)
     {
         ASSERT(i < length);
         return ray_coords[start+i];
@@ -181,7 +181,7 @@ struct los_ray : public ray_def
 };
 
 // Check if the passed rays have identical footprint.
-static bool _is_same_ray(los_ray ray, vector<coord_def> newray)
+static bool _is_same_ray(los_ray ray, vector<Vector2Int> newray)
 {
     if (ray.length != newray.size())
         return false;
@@ -192,7 +192,7 @@ static bool _is_same_ray(los_ray ray, vector<coord_def> newray)
 }
 
 // Check if the passed ray has already been created.
-static bool _is_duplicate_ray(vector<coord_def> newray)
+static bool _is_duplicate_ray(vector<Vector2Int> newray)
 {
     for (los_ray lray : fullrays)
         if (_is_same_ray(lray, newray))
@@ -216,10 +216,10 @@ struct cellray
     int index() const { return ray.start + end; }
 
     // The end-point.
-    coord_def target() const { return ray_coords[index()]; }
+    Vector2Int target() const { return ray_coords[index()]; }
 
     // XXX: Currently ray/cellray[0] is the first point outside the origin.
-    coord_def operator[](uint32_t i)
+    Vector2Int operator[](uint32_t i)
     {
         ASSERT(i <= end);
         return ray_coords[ray.start+i];
@@ -275,8 +275,8 @@ static compare_type _compare_cellrays(const cellray& a, const cellray& b)
 
     while (cura < enda && curb < endb && (maybe_sub || maybe_super))
     {
-        coord_def pa = ray_coords[cura];
-        coord_def pb = ray_coords[curb];
+        Vector2Int pa = ray_coords[cura];
+        Vector2Int pb = ray_coords[curb];
         if (pa.x > pb.x || pa.y > pb.y)
         {
             maybe_super = false;
@@ -370,14 +370,14 @@ static vector<int> _find_minimal_cellrays()
 static void _register_ray(geom::ray r)
 {
     los_ray ray = los_ray(r);
-    vector<coord_def> coords = ray.footprint();
+    vector<Vector2Int> coords = ray.footprint();
 
     if (coords.empty() || _is_duplicate_ray(coords))
         return;
 
     ray.start = ray_coords.size();
     ray.length = coords.size();
-    for (coord_def c : coords)
+    for (Vector2Int c : coords)
         ray_coords.push_back(c);
     fullrays.push_back(ray);
 }
@@ -506,13 +506,13 @@ static void raycast()
     _create_blockrays();
 }
 
-static int _imbalance(ray_def ray, const coord_def& target)
+static int _imbalance(RayDef ray, const Vector2Int& target)
 {
     int imb = 0;
     int diags = 0, straights = 0;
     while (ray.pos() != target)
     {
-        coord_def old = ray.pos();
+        Vector2Int old = ray.pos();
         if (!ray.advance())
             die("can't advance ray");
         switch ((ray.pos() - old).abs())
@@ -536,7 +536,7 @@ static int _imbalance(ray_def ray, const coord_def& target)
 
 void cellray::calc_params()
 {
-    coord_def trg = target();
+    Vector2Int trg = target();
     imbalance = _imbalance(ray, trg);
     first_diag = ((*this)[0].abs() == 2);
 }
@@ -544,7 +544,7 @@ void cellray::calc_params()
 // Find ray in positive quadrant.
 // opc has been translated for this quadrant.
 // XXX: Allow finding ray of minimum opacity.
-static bool _find_ray_se(const coord_def& target, ray_def& ray,
+static bool _find_ray_se(const Vector2Int& target, RayDef& ray,
                   const opacity_func& opc, int range, bool cycle)
 {
     ASSERT(target.x >= 0);
@@ -592,25 +592,25 @@ static bool _find_ray_se(const coord_def& target, ray_def& ray,
 // Coordinate transformation so we can find_ray quadrant-by-quadrant.
 struct opacity_trans : public opacity_func
 {
-    const coord_def& source;
+    const Vector2Int& source;
     int signx, signy;
     const opacity_func& orig;
 
-    opacity_trans(const opacity_func& opc, const coord_def& s, int sx, int sy)
+    opacity_trans(const opacity_func& opc, const Vector2Int& s, int sx, int sy)
         : source(s), signx(sx), signy(sy), orig(opc)
     {
     }
 
     CLONE(opacity_trans)
 
-    opacity_type operator()(const coord_def &l) const override
+    opacity_type operator()(const Vector2Int &l) const override
     {
         return orig(transform(l));
     }
 
-    coord_def transform(const coord_def &l) const
+    Vector2Int transform(const Vector2Int &l) const
     {
-        return coord_def(source.x + signx*l.x, source.y + signy*l.y);
+        return Vector2Int(source.x + signx*l.x, source.y + signy*l.y);
     }
 };
 
@@ -621,8 +621,8 @@ struct opacity_trans : public opacity_func
 // If cycle is false, find the first fitting ray. If it is true,
 // assume that ray is appropriately filled in, and look for the next
 // ray. We only ever use ray.cycle_idx.
-bool find_ray(const coord_def& source, const coord_def& target,
-              ray_def& ray, const opacity_func& opc, int range,
+bool find_ray(const Vector2Int& source, const Vector2Int& target,
+              RayDef& ray, const opacity_func& opc, int range,
               bool cycle)
 {
     if (target == source || !map_bounds(source) || !map_bounds(target))
@@ -632,7 +632,7 @@ bool find_ray(const coord_def& source, const coord_def& target,
     const int signy = ((target.y - source.y >= 0) ? 1 : -1);
     const int absx  = signx * (target.x - source.x);
     const int absy  = signy * (target.y - source.y);
-    const coord_def abs = coord_def(absx, absy);
+    const Vector2Int abs = Vector2Int(absx, absy);
     opacity_trans opc_trans = opacity_trans(opc, source, signx, signy);
 
     if (!_find_ray_se(abs, ray, opc_trans, range, cycle))
@@ -651,19 +651,19 @@ bool find_ray(const coord_def& source, const coord_def& target,
     return true;
 }
 
-bool exists_ray(const coord_def& source, const coord_def& target,
+bool exists_ray(const Vector2Int& source, const Vector2Int& target,
                 const opacity_func& opc, int range)
 {
-    ray_def ray;
+    RayDef ray;
     return find_ray(source, target, ray, opc, range);
 }
 
 // Assuming that target is in view of source, but line of
 // fire is blocked, what is it blocked by?
-EDungeonFeatureType ray_blocker(const coord_def& source,
-                                 const coord_def& target)
+EDungeonFeatureType ray_blocker(const Vector2Int& source,
+                                 const Vector2Int& target)
 {
-    ray_def ray;
+    RayDef ray;
     if (!find_ray(source, target, ray, opc_default))
         return NUM_FEATURES;
 
@@ -681,19 +681,19 @@ EDungeonFeatureType ray_blocker(const coord_def& source,
 }
 
 // Returns a straight ray from source to target.
-void fallback_ray(const coord_def& source, const coord_def& target,
-                  ray_def& ray)
+void fallback_ray(const Vector2Int& source, const Vector2Int& target,
+                  RayDef& ray)
 {
     ray.r.start.x = source.x + 0.5;
     ray.r.start.y = source.y + 0.5;
-    coord_def diff = target - source;
+    Vector2Int diff = target - source;
     ray.r.dir.x = diff.x;
     ray.r.dir.y = diff.y;
     ray.on_corner = false;
 }
 
 // Is p2 visible from p1, disregarding half-opaque objects?
-bool cell_see_cell_nocache(const coord_def& p1, const coord_def& p2)
+bool cell_see_cell_nocache(const Vector2Int& p1, const Vector2Int& p2)
 {
     return exists_ray(p1, p2, opc_fullyopaque);
 }
@@ -741,7 +741,7 @@ static void _losight_quadrant(los_grid& sh, const los_param& dat, int sx, int sy
 
     for (quadrant_iterator qi; qi; ++qi)
     {
-        coord_def p = coord_def(sx*(qi->x), sy*(qi->y));
+        Vector2Int p = Vector2Int(sx*(qi->x), sy*(qi->y));
         if (!dat.los_bounds(p))
             continue;
 
@@ -769,7 +769,7 @@ static void _losight_quadrant(los_grid& sh, const los_param& dat, int sx, int sy
         if (!dead_rays->get(rayidx))
         {
             // This ray is alive, thus the end cell is visible.
-            const coord_def p = coord_def(sx * cellray_ends[rayidx].x,
+            const Vector2Int p = Vector2Int(sx * cellray_ends[rayidx].x,
                                           sy * cellray_ends[rayidx].y);
             if (dat.los_bounds(p))
                 sh(p) = true;
@@ -779,28 +779,28 @@ static void _losight_quadrant(los_grid& sh, const los_param& dat, int sx, int sy
 
 struct los_param_funcs : public los_param
 {
-    coord_def center;
+    Vector2Int center;
     const opacity_func& opc;
     const circle_def& bounds;
 
-    los_param_funcs(const coord_def& c,
+    los_param_funcs(const Vector2Int& c,
                     const opacity_func& o, const circle_def& b)
         : center(c), opc(o), bounds(b)
     {
     }
 
-    bool los_bounds(const coord_def& p) const override
+    bool los_bounds(const Vector2Int& p) const override
     {
         return map_bounds(p + center) && bounds.contains(p);
     }
 
-    opacity_type opacity(const coord_def& p) const override
+    opacity_type opacity(const Vector2Int& p) const override
     {
         return opc(p + center);
     }
 };
 
-void losight(los_grid& sh, const coord_def& center,
+void losight(los_grid& sh, const Vector2Int& center,
              const opacity_func& opc, const circle_def& bounds)
 {
     const los_param& dat = los_param_funcs(center, opc, bounds);
@@ -816,7 +816,7 @@ void losight(los_grid& sh, const coord_def& center,
         _losight_quadrant(sh, dat, quadrant_x[q], quadrant_y[q]);
 
     // Center is always visible.
-    const coord_def o = coord_def(0,0);
+    const Vector2Int o = Vector2Int(0,0);
     sh(o) = true;
 }
 
@@ -848,7 +848,7 @@ static bool _mons_block_sight(const Monster* mons)
     return mons_opacity(mons, LOS_SOLID_SEE) != OPC_CLEAR;
 }
 
-void los_actor_moved(const Actor* act, const coord_def& oldpos)
+void los_actor_moved(const Actor* act, const Vector2Int& oldpos)
 {
     if (act->is_monster() && _mons_block_sight(act->as_monster()))
     {
@@ -868,7 +868,7 @@ void los_monster_died(const Monster* mon)
 }
 
 // Might want to pass new/old terrain.
-void los_terrain_changed(const coord_def& p)
+void los_terrain_changed(const Vector2Int& p)
 {
     invalidate_los_around(p);
     _handle_los_change();

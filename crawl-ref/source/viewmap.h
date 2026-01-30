@@ -32,7 +32,7 @@ public:
     }
 
     // Not virtual!
-    void go_to(const level_id& next)
+    void go_to(const LevelId& next)
     {
 #ifdef USE_TILE
         tiles.clear_minimap();
@@ -58,13 +58,13 @@ public:
     bool chose;
 
     level_pos lpos;
-    coord_def search_anchor;
+    Vector2Int search_anchor;
     int search_index;
 
-    vector<coord_def> *features;
+    vector<Vector2Int> *features;
     feature_list *feats;
     levelview_excursion *excursion;
-    level_id original;
+    LevelId original;
 
     bool on_level;
     bool allow_offlevel;
@@ -74,23 +74,23 @@ public:
 class map_view_state
 {
 public:
-    coord_def cursor;
-    coord_def start;
+    Vector2Int cursor;
+    Vector2Int start;
 };
 
 struct level_pos;
-bool travel_colour_override(const coord_def& p);
-bool is_feature(char32_t feature, const coord_def& where);
+bool travel_colour_override(const Vector2Int& p);
+bool is_feature(char32_t feature, const Vector2Int& where);
 bool show_map(level_pos &spec_place,
               bool travel_mode, bool allow_offlevel);
 void process_map_command(command_type cmd);
 #ifdef USE_TILE_LOCAL
-void start_far_viewing(coord_def viewed_location);
+void start_far_viewing(Vector2Int viewed_location);
 void stop_far_viewing();
 bool is_far_viewing();
-void update_far_viewing(coord_def viewed_location);
+void update_far_viewing(Vector2Int viewed_location);
 #endif
-level_pos map_follow_stairs(bool up, const coord_def &pos);
+level_pos map_follow_stairs(bool up, const Vector2Int &pos);
 
-bool emphasise(const coord_def& where);
-vector<coord_def> search_path_around_point(coord_def centre);
+bool emphasise(const Vector2Int& where);
+vector<Vector2Int> search_path_around_point(Vector2Int centre);

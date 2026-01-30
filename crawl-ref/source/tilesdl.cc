@@ -481,7 +481,7 @@ FontWrapper* TilesFramework::load_font(const char *font_file, int font_size,
     return font;
 }
 void TilesFramework::load_dungeon(const crawl_view_buffer &vbuf,
-                                  const coord_def &gc)
+                                  const Vector2Int &gc)
 {
     m_active_layer = LAYER_NORMAL;
 
@@ -492,18 +492,18 @@ void TilesFramework::load_dungeon(const crawl_view_buffer &vbuf,
     {
         int ox = m_region_tile->mx/2;
         int oy = m_region_tile->my/2;
-        coord_def win_start(gc.x - ox, gc.y - oy);
-        coord_def win_end(gc.x + ox + 1, gc.y + oy + 1);
+        Vector2Int win_start(gc.x - ox, gc.y - oy);
+        Vector2Int win_end(gc.x + ox + 1, gc.y + oy + 1);
         m_region_map->set_window(win_start, win_end);
     }
 }
 
-void TilesFramework::load_dungeon(const coord_def &cen)
+void TilesFramework::load_dungeon(const Vector2Int &cen)
 {
-    unwind_var<coord_def> viewp(crawl_view.viewp, cen - crawl_view.viewhalfsz);
-    unwind_var<coord_def> vgrdc(crawl_view.vgrdc, cen);
-    unwind_var<coord_def> vlos1(crawl_view.vlos1);
-    unwind_var<coord_def> vlos2(crawl_view.vlos2);
+    unwind_var<Vector2Int> viewp(crawl_view.viewp, cen - crawl_view.viewhalfsz);
+    unwind_var<Vector2Int> vgrdc(crawl_view.vgrdc, cen);
+    unwind_var<Vector2Int> vlos1(crawl_view.vlos1);
+    unwind_var<Vector2Int> vlos2(crawl_view.vlos2);
 
     crawl_view.calc_vlos();
     viewwindow(false);
@@ -1353,8 +1353,8 @@ void TilesFramework::redraw()
     if (Options.tile_tooltip_ms > 0 && !m_tooltip.empty())
     {
         const int buffer = 5;
-        const coord_def min_pos = coord_def() + buffer;
-        const coord_def max_pos = m_windowsz - buffer;
+        const Vector2Int min_pos = Vector2Int() + buffer;
+        const Vector2Int max_pos = m_windowsz - buffer;
         m_tip_font->render_tooltip(m_mouse.x, m_mouse.y,
                 formatted_string(m_tooltip), min_pos, max_pos);
     }
@@ -1379,7 +1379,7 @@ void TilesFramework::render_current_regions()
         region->render();
 }
 
-void TilesFramework::update_minimap(const coord_def& gc)
+void TilesFramework::update_minimap(const Vector2Int& gc)
 {
     if (!m_region_map || !map_bounds(gc))
         return;
@@ -1435,14 +1435,14 @@ void TilesFramework::toggle_inventory_display()
     m_region_tab->activate_tab((idx + 1) % m_region_tab->num_tabs());
 }
 
-void TilesFramework::place_cursor(cursor_type type, const coord_def &gc)
+void TilesFramework::place_cursor(cursor_type type, const Vector2Int &gc)
 {
     if (in_headless_mode())
         return;
     m_region_tile->place_cursor(type, gc);
 }
 
-void TilesFramework::grid_to_screen(const coord_def &gc, coord_def *pc) const
+void TilesFramework::grid_to_screen(const Vector2Int &gc, Vector2Int *pc) const
 {
     m_region_tile->to_screen_coords(gc, pc);
 }
@@ -1455,14 +1455,14 @@ void TilesFramework::clear_text_tags(text_tag_type type)
 }
 
 void TilesFramework::add_text_tag(text_tag_type type, const string &tag,
-                                  const coord_def &gc)
+                                  const Vector2Int &gc)
 {
     if (in_headless_mode())
         return;
     m_region_tile->add_text_tag(type, tag, gc);
 }
 
-void TilesFramework::add_text_tag(text_tag_type /*type*/, const monster_info& mon)
+void TilesFramework::add_text_tag(text_tag_type /*type*/, const MonsterInfo& mon)
 {
     // HACK. Large-tile monsters don't interact well with name tags.
     if (mons_class_flag(mon.type, M_TALL_TILE)
@@ -1472,7 +1472,7 @@ void TilesFramework::add_text_tag(text_tag_type /*type*/, const monster_info& mo
         return;
     }
 
-    const coord_def &gc = mon.pos;
+    const Vector2Int &gc = mon.pos;
 
     if (mons_is_pghost(mon.type))
     {
@@ -1484,7 +1484,7 @@ void TilesFramework::add_text_tag(text_tag_type /*type*/, const monster_info& mo
         tiles.add_text_tag(TAG_NAMED_MONSTER, mon.proper_name(DESC_PLAIN), gc);
 }
 
-const coord_def &TilesFramework::get_cursor() const
+const Vector2Int &TilesFramework::get_cursor() const
 {
     return m_region_tile->get_cursor();
 }

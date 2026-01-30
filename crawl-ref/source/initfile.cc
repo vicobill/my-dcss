@@ -1198,7 +1198,7 @@ static string _weapon_to_str(weapon_type wpn_type)
     }
 }
 
-// Summon types can be any of mon_summon_type (enum.h), or a relevant summoning
+// Summon types can be any of EMonSummonType (enum.h), or a relevant summoning
 // spell.
 int str_to_summon_type(const string &str)
 {
@@ -1984,7 +1984,7 @@ static EMonsterType _mons_class_by_string(const string &name)
     const string match = lowercase_string(name);
     for (EMonsterType i = MONS_0; i < NUM_MONSTERS; ++i)
     {
-        const monsterentry *me = get_monster_data(i);
+        const MonsterEntry *me = get_monster_data(i);
         if (!me || me->mc == MONS_PROGRAM_BUG)
             continue;
 
@@ -1999,7 +1999,7 @@ static set<EMonsterType> _mons_classes_by_glyph(const char letter)
     set<EMonsterType> matches;
     for (EMonsterType i = MONS_0; i < NUM_MONSTERS; ++i)
     {
-        const monsterentry *me = get_monster_data(i);
+        const MonsterEntry *me = get_monster_data(i);
         if (!me || me->mc == MONS_PROGRAM_BUG)
             continue;
 
@@ -2072,7 +2072,7 @@ void game_options::add_mon_glyph_override(const string &text, bool /*prepend*/)
     const EMonsterType n = _mons_class_by_string(override[1]);
     if (n != MONS_0)
     {
-        const monsterentry *me = get_monster_data(n);
+        const MonsterEntry *me = get_monster_data(n);
         mdisp.ch = me->basechar;
         mdisp.col = me->colour;
     }
@@ -3186,7 +3186,7 @@ void game_options::process_unusual_items()
             if (splits.size() >= 3)
                 parse_int(splits[2].c_str(), xl);
 
-            vulnerable_brand_warning.push_back({static_cast<brand_type>(brand), xl});
+            vulnerable_brand_warning.push_back({static_cast<EBrandType>(brand), xl});
         }
 
         unusual_monster_items.erase(unusual_monster_items.begin() + i);
@@ -3320,19 +3320,19 @@ void game_options::update_explore_greedy_visit_conditions()
 
 void game_options::update_explore_auto_rest_status()
 {
-    set<duration_type> durs;
+    set<EDurationType> durs;
     explore_auto_rest_contam = false;
 
     for (const auto& str : explore_auto_rest_status_option)
     {
         if (str == "all_negative")
         {
-            const vector<duration_type> neg = all_duration_with_flag(D_NEGATIVE);
+            const vector<EDurationType> neg = all_duration_with_flag(D_NEGATIVE);
             durs.insert(neg.begin(), neg.end());
         }
         else if (str == "all_cooldown")
         {
-            const vector<duration_type> cooldown = all_duration_with_flag(D_COOLDOWN);
+            const vector<EDurationType> cooldown = all_duration_with_flag(D_COOLDOWN);
             durs.insert(cooldown.begin(), cooldown.end());
         }
         else if (str == "contam")
@@ -3349,7 +3349,7 @@ void game_options::update_explore_auto_rest_status()
                 str_nospace = str_nospace.substr(1);
             }
 
-            duration_type dur = duration_by_name(str_nospace);
+            EDurationType dur = duration_by_name(str_nospace);
 
             if (dur == NUM_DURATIONS)
                 continue;
@@ -5189,7 +5189,7 @@ static save_version _read_bones_version(const string &filename)
     return version;
 }
 
-static void _write_bones(const string &filename, vector<ghost_demon> ghosts)
+static void _write_bones(const string &filename, vector<GhostDemon> ghosts)
 {
     // TODO: duplicates some logic in files.cc
     FILE* ghost_file = lk_open_exclusive(filename);
@@ -5212,7 +5212,7 @@ static void _bones_ls(const string &filename, const string name_match,
     save_version v = _read_bones_version(filename);
     cout << "Bones file '" << filename << "', version " << v.major << "."
          << v.minor << ":\n";
-    const vector<ghost_demon> ghosts = load_bones_file(filename, false);
+    const vector<GhostDemon> ghosts = load_bones_file(filename, false);
     Monster m;
     if (long_output)
     {
@@ -5238,7 +5238,7 @@ static void _bones_ls(const string &filename, const string name_match,
             m.set_ghost(g);
             m.ghost_init(false);
             m.type = MONS_PLAYER_GHOST;
-            monster_info mi(&m);
+            MonsterInfo mi(&m);
             bool has_stat_desc = false;
             get_monster_db_desc(mi, inf, has_stat_desc);
             cout << "#######################\n"
@@ -5267,9 +5267,9 @@ static void _bones_ls(const string &filename, const string name_match,
 
 static void _bones_rewrite(const string filename, const string remove, bool dedup)
 {
-    const vector<ghost_demon> ghosts = load_bones_file(filename, false);
+    const vector<GhostDemon> ghosts = load_bones_file(filename, false);
 
-    vector<ghost_demon> out;
+    vector<GhostDemon> out;
     bool matched = false;
     const string remove_lower = lowercase_string(remove);
     map<string, int> ghosts_by_name;
@@ -5308,7 +5308,7 @@ static void _bones_rewrite(const string filename, const string remove, bool dedu
 
 static void _bones_merge(const vector<string> files, const string out_name)
 {
-    vector<ghost_demon> out;
+    vector<GhostDemon> out;
     for (auto filename : files)
     {
         auto ghosts = load_bones_file(filename, false);

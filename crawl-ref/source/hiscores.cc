@@ -670,7 +670,7 @@ static const char *kill_method_names[] =
     "death curse",
 };
 
-static const char *_kill_method_name(kill_method_type kmt)
+static const char *_kill_method_name(EKillMethodType kmt)
 {
     COMPILE_CHECK(NUM_KILLBY == ARRAYSZ(kill_method_names));
 
@@ -680,14 +680,14 @@ static const char *_kill_method_name(kill_method_type kmt)
     return kill_method_names[kmt];
 }
 
-static kill_method_type _str_to_kill_method(const string &s)
+static EKillMethodType _str_to_kill_method(const string &s)
 {
     COMPILE_CHECK(NUM_KILLBY == ARRAYSZ(kill_method_names));
 
     for (int i = 0; i < NUM_KILLBY; ++i)
     {
         if (s == kill_method_names[i])
-            return static_cast<kill_method_type>(i);
+            return static_cast<EKillMethodType>(i);
     }
 
     return NUM_KILLBY;
@@ -1153,7 +1153,7 @@ void scorefile_entry::set_base_xlog_fields() const
     fields->add_field("title", "%s", title.c_str());
 
     fields->add_field("place", "%s",
-                      level_id(branch, dlvl).describe().c_str());
+                      LevelId(branch, dlvl).describe().c_str());
 
     if (!last_banisher.empty())
         fields->add_field("banisher", "%s", last_banisher.c_str());
@@ -1230,7 +1230,7 @@ void scorefile_entry::set_score_fields() const
     set_base_xlog_fields();
 
     fields->add_field("sc", "%d", points);
-    fields->add_field("ktyp", "%s", _kill_method_name(kill_method_type(death_type)));
+    fields->add_field("ktyp", "%s", _kill_method_name(EKillMethodType(death_type)));
 
     fields->add_field("killer", "%s", death_source_desc().c_str());
     if (!death_source_flags.empty())
@@ -1409,7 +1409,7 @@ void scorefile_entry::init_death_cause(int dam, mid_t dsrc,
 
         const bool death = (you.hp <= 0 || death_type == KILLED_BY_DRAINING);
 
-        const description_level_type desc =
+        const EDescriptionLevelType desc =
             death_type == KILLED_BY_DEATH_EXPLOSION ? DESC_PLAIN : DESC_A;
 
         death_source_name = mons->name(desc, death);
@@ -1810,7 +1810,7 @@ void scorefile_entry::init(time_t dt)
     zigmax     = you.zig_max;
 
     scrolls_used = 0;
-    pair<caction_type, int> p(CACT_USE, caction_compound(OBJ_SCROLLS));
+    pair<CactionType, int> p(CACT_USE, caction_compound(OBJ_SCROLLS));
 
     const int maxlev = min<int>(you.max_level, 27);
     if (you.action_count.count(p))
@@ -2140,13 +2140,13 @@ string scorefile_entry::death_place(death_desc_verbosity verbosity) const
         return "";
 
     if (verbosity == DDV_ONELINE || verbosity == DDV_TERSE)
-        return " (" + level_id(branch, dlvl).describe() + ")";
+        return " (" + LevelId(branch, dlvl).describe() + ")";
 
     if (verbose && !_very_boring_death_type(death_type))
         place += "...";
 
     // where did we die?
-    place += " " + prep_branch_level_name(level_id(branch, dlvl));
+    place += " " + prep_branch_level_name(LevelId(branch, dlvl));
 
     if (!mapdesc.empty())
         place += make_stringf(" (%s)", mapdesc.c_str());

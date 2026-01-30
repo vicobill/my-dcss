@@ -67,14 +67,14 @@ struct crawl_environment
     MapKnowledge                             map_knowledge;
     // Forgotten map knowledge (X^F)
     unique_ptr<MapKnowledge>                 map_forgotten;
-    set<coord_def>                           visible;
+    set<Vector2Int>                           visible;
 
-    vector<coord_def>                        travel_trail;
+    vector<Vector2Int>                        travel_trail;
 
-    map<coord_def, cloud_struct> cloud;
+    map<Vector2Int, cloud_struct> cloud;
 
-    map<coord_def, shop_struct> shop; // shop list
-    map<coord_def, trap_def> trap; // trap list
+    map<Vector2Int, shop_struct> shop; // shop list
+    map<Vector2Int, trap_def> trap; // trap list
 
     FixedVector< EMonsterType, MAX_MONS_ALLOC > mons_alloc;
     map_markers                              markers;
@@ -88,7 +88,7 @@ struct crawl_environment
     int elapsed_time;
 
     // Which point did the player leave the level from?
-    coord_def old_player_pos;
+    Vector2Int old_player_pos;
 
     // Number of turns the player has spent on this level.
     int turns_on_level;
@@ -96,8 +96,8 @@ struct crawl_environment
     // Index into the delayed actions array.
     uint32_t dactions_done;
 
-    coord_def sanctuary_pos;
-    coord_def orb_pos;
+    Vector2Int sanctuary_pos;
+    Vector2Int orb_pos;
     int sanctuary_time;
     int forest_awoken_until;
     bool forest_is_hostile;
@@ -163,7 +163,7 @@ static const struct menv_range_proxy
  * @return Either the default value, or the result of f(env.map_knowledge(pos)).
  */
 template<typename T, typename F>
-T query_map_knowledge(T default_value, const coord_def& pos, F f)
+T query_map_knowledge(T default_value, const Vector2Int& pos, F f)
 {
     if (!map_bounds(pos))
         return default_value;

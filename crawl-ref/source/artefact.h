@@ -82,7 +82,7 @@ struct unrandart_entry
     void (*melee_effects)(ItemDef* item, Actor* attacker,
                           Actor* defender, bool mondied, int damage);
     void (*launch)(Bolt* beam);
-    void (*death_effects)(ItemDef* item, Monster* mons, killer_type killer);
+    void (*death_effects)(ItemDef* item, Monster* mons, EKillerType killer);
 };
 
 bool is_artefact(const ItemDef &item);
@@ -117,7 +117,7 @@ void artefact_properties(const ItemDef &item,
 void populate_armour_intrinsic_artps(const armour_type arm,
                                      artefact_properties_t &proprt);
 
-int artefact_property(const ItemDef &item, artefact_prop_type prop);
+int artefact_property(const ItemDef &item, EArtefactPropType prop);
 
 bool make_item_randart(ItemDef &item, bool ignore_mundane = false);
 void make_ashenzari_randart(ItemDef &item);
@@ -134,7 +134,7 @@ int find_unrandart_index(const ItemDef& artefact);
 const unrandart_entry* get_unrand_entry(int unrand_index);
 
 void artefact_set_property(ItemDef           &item,
-                           artefact_prop_type  prop,
+                           EArtefactPropType  prop,
                            int                 val);
 
 /// Type for the value of an artefact property
@@ -143,23 +143,23 @@ enum artefact_value_type
     ARTP_VAL_BOOL,  ///< bool (e.g. Fly)
     ARTP_VAL_POS,   ///< Positive integer (e.g. x% chance to get angry)
     ARTP_VAL_BRAND, ///< Brand (e.g. flaming, heavy).
-                    ///      See \ref brand_type in item-prop-enum.h
+                    ///      See \ref EBrandType in item-prop-enum.h
     ARTP_VAL_ANY,   ///< int (e.g. dex-4, AC+4, SH+8)
 };
-artefact_value_type artp_value_type(artefact_prop_type prop);
-bool artp_value_is_valid(artefact_prop_type prop, int value);
+artefact_value_type artp_value_type(EArtefactPropType prop);
+bool artp_value_is_valid(EArtefactPropType prop, int value);
 
-const char *artp_name(artefact_prop_type prop);
-artefact_prop_type artp_type_from_name(const string &name);
-bool artp_potentially_good(artefact_prop_type prop);
-bool artp_potentially_bad(artefact_prop_type prop);
-artefact_prop_type ego_to_artprop(special_armour_type type);
+const char *artp_name(EArtefactPropType prop);
+EArtefactPropType artp_type_from_name(const string &name);
+bool artp_potentially_good(EArtefactPropType prop);
+bool artp_potentially_bad(EArtefactPropType prop);
+EArtefactPropType ego_to_artprop(special_armour_type type);
 
 int get_unrandart_num(const char *name);
 int extant_unrandart_by_exact_name(string name);
 
 void unrand_reacts();
-void unrand_death_effects(Monster* mons, killer_type killer);
+void unrand_death_effects(Monster* mons, EKillerType killer);
 
 bool item_type_can_be_artefact(EObjectClassType typ);
 

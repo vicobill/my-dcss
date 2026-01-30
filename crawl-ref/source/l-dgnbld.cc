@@ -167,7 +167,7 @@ static void _border_area(map_lines &lines, int x1, int y1, int x2, int y2, char 
 static int _count_passable_neighbors(lua_State *ls, map_lines &lines, int x,
                                      int y, const char *passable = traversable_glyphs)
 {
-    coord_def tl(x, y);
+    Vector2Int tl(x, y);
     int count = 0;
 
     for (adjacent_iterator ai(tl); ai; ++ai)
@@ -180,7 +180,7 @@ static int _count_passable_neighbors(lua_State *ls, map_lines &lines, int x,
     return count;
 }
 
-static vector<coord_def> _get_pool_seed_positions(
+static vector<Vector2Int> _get_pool_seed_positions(
                                                 vector<vector<int> > pool_index,
                                                 int pool_size,
                                                 int min_separation)
@@ -192,7 +192,7 @@ static vector<coord_def> _get_pool_seed_positions(
 
     // 1. Find all floor positions
 
-    vector<coord_def> floor_positions;
+    vector<Vector2Int> floor_positions;
 
     for (uint32_t x = 0; x < pool_index.size(); x++)
         for (uint32_t y = 0; y < pool_index[x].size(); y++)
@@ -207,7 +207,7 @@ static vector<coord_def> _get_pool_seed_positions(
     int pool_count_goal = (floor_positions.size() + random2(pool_size))
                           / pool_size;
 
-    vector<coord_def> seeds;
+    vector<Vector2Int> seeds;
 
     for (int i = 0; i < pool_count_goal; i++)
     {
@@ -219,13 +219,13 @@ static vector<coord_def> _get_pool_seed_positions(
 
         // choose a random position
         int chosen_index = random2(floor_positions.size());
-        coord_def chosen_coord = floor_positions[chosen_index];
+        Vector2Int chosen_coord = floor_positions[chosen_index];
         floor_positions[chosen_index] = floor_positions.back();
         floor_positions.pop_back();
 
         // check if it is too close to another seed
         bool too_close = false;
-        for (coord_def seed : seeds)
+        for (Vector2Int seed : seeds)
         {
             int diff_x = chosen_coord.x - seed.x;
             int diff_y = chosen_coord.y - seed.y;
@@ -311,21 +311,21 @@ static bool _wall_is_empty(map_lines &lines,
                            bool horiz = false,
                            int max_check = 9999)
 {
-    coord_def normal(horiz ? 0 : 1, horiz ? 1 : 0);
+    Vector2Int normal(horiz ? 0 : 1, horiz ? 1 : 0);
     for (int d = 1; d >= -1; d-=2)
     {
-        coord_def length(horiz ? d : 0, horiz ? 0 : d);
+        Vector2Int length(horiz ? d : 0, horiz ? 0 : d);
         int n = 1;
 
         while (n <= max_check)
         {
-            coord_def pos(x + length.x*n,y + length.y*n);
-            if (!lines.in_bounds(coord_def(pos.x + normal.x, pos.y + normal.y))
+            Vector2Int pos(x + length.x*n,y + length.y*n);
+            if (!lines.in_bounds(Vector2Int(pos.x + normal.x, pos.y + normal.y))
                 || !strchr(floor, lines(pos.x + normal.x, pos.y + normal.y)))
             {
                 break;
             }
-            if (!lines.in_bounds(coord_def(pos.x - normal.x, pos.y - normal.y))
+            if (!lines.in_bounds(Vector2Int(pos.x - normal.x, pos.y - normal.y))
                 || !strchr(floor, lines(pos.x - normal.x, pos.y - normal.y)))
             {
                 break;
@@ -345,7 +345,7 @@ static bool _wall_is_empty(map_lines &lines,
 // Only used for the join_the_dots command.
 struct join_the_dots_path
 {
-    vector<coord_def> cells;
+    vector<Vector2Int> cells;
     int hit_vault_count;
     int avoid_vault_count;
 };
@@ -360,8 +360,8 @@ struct join_the_dots_path
  * @return A data structure containing (1) the path, & (2) the number of times
  * it hit or almost hit an existing vault.
  */
-static join_the_dots_path _calculate_join_the_dots_path (const coord_def& from,
-                                                         const coord_def& to,
+static join_the_dots_path _calculate_join_the_dots_path (const Vector2Int& from,
+                                                         const Vector2Int& to,
                                                          bool force_straight,
                                                          bool allow_diagonals)
 {
@@ -369,7 +369,7 @@ static join_the_dots_path _calculate_join_the_dots_path (const coord_def& from,
     path.hit_vault_count = 0;
     path.avoid_vault_count = 0;
 
-    coord_def at = from;
+    Vector2Int at = from;
     while (true) // loop breaks below
     {
         // 1. Handle this position
@@ -388,9 +388,9 @@ static join_the_dots_path _calculate_join_the_dots_path (const coord_def& from,
         int x_move = (at.x < to.x) ? 1 : ((at.x > to.x) ? -1 : 0);
         int y_move = (at.y < to.y) ? 1 : ((at.y > to.y) ? -1 : 0);
 
-        coord_def next_x  = coord_def(at.x + x_move, at.y);
-        coord_def next_y  = coord_def(at.x,          at.y + y_move);
-        coord_def next_xy = coord_def(at.x + x_move, at.y + y_move);
+        Vector2Int next_x  = Vector2Int(at.x + x_move, at.y);
+        Vector2Int next_y  = Vector2Int(at.x,          at.y + y_move);
+        Vector2Int next_xy = Vector2Int(at.x + x_move, at.y + y_move);
 
         // moves that get you closer
         bool good_x  = (x_move != 0);
@@ -485,7 +485,7 @@ static void _draw_join_the_dots_path (map_lines &lines,
 {
     int delta_min = -thickness / 2;
     int delta_max = delta_min + thickness;
-    for (coord_def center : path.cells)
+    for (Vector2Int center : path.cells)
     {
         for (int dx = delta_min; dx < delta_max; dx++)
             for (int dy = delta_min; dy < delta_max; dy++)
@@ -515,8 +515,8 @@ LUAFN(dgn_count_feature_in_box)
 
     TABLE_STR(ls, feat, "");
 
-    coord_def tl(x1, y1);
-    coord_def br(x2, y2);
+    Vector2Int tl(x1, y1);
+    Vector2Int br(x2, y2);
 
     PLUARET(integer, lines.count_feature_in_box(tl, br, feat));
 }
@@ -531,8 +531,8 @@ LUAFN(dgn_count_antifeature_in_box)
 
     TABLE_STR(ls, feat, "");
 
-    coord_def tl(x1, y1);
-    coord_def br(x2, y2);
+    Vector2Int tl(x1, y1);
+    Vector2Int br(x2, y2);
 
     int sum = (br.x - tl.x + 1) * (br.y - tl.y + 1);
     PLUARET(integer, sum - lines.count_feature_in_box(tl, br, feat));
@@ -549,8 +549,8 @@ LUAFN(dgn_count_neighbors)
     if (!_valid_coord(ls, lines, x, y))
         return 0;
 
-    coord_def tl(x-1, y-1);
-    coord_def br(x+1, y+1);
+    Vector2Int tl(x-1, y-1);
+    Vector2Int br(x+1, y+1);
 
     PLUARET(integer, lines.count_feature_in_box(tl, br, feat));
 }
@@ -639,8 +639,8 @@ LUAFN(dgn_fill_disconnected)
     TABLE_STR(ls, passable, traversable_glyphs);
     TABLE_STR(ls, wanted, exit_glyphs);
 
-    coord_def tl(x1, y1);
-    coord_def br(x2, y2);
+    Vector2Int tl(x1, y1);
+    Vector2Int br(x2, y2);
 
     travel_distance_grid_t tpd;
     memset(tpd, 0, sizeof(tpd));
@@ -648,7 +648,7 @@ LUAFN(dgn_fill_disconnected)
     int nzones = 0;
     for (rectangle_iterator ri(tl, br); ri; ++ri)
     {
-        const coord_def c = *ri;
+        const Vector2Int c = *ri;
         if (tpd[c.x][c.y] || passable && !strchr(passable, lines(c)))
             continue;
 
@@ -659,7 +659,7 @@ LUAFN(dgn_fill_disconnected)
         // we just found with the 'fill' glyph.
         for (rectangle_iterator f(tl, br); f; ++f)
         {
-            const coord_def fc = *f;
+            const Vector2Int fc = *f;
             if (tpd[fc.x][fc.y] == nzones)
                 lines(fc) = fill;
         }
@@ -707,7 +707,7 @@ LUAFN(dgn_find_in_area)
     for (x = x1; x <= x2; x++)
         for (y = y1; y <= y2; y++)
             if (strchr(find, lines(x, y))
-                || (find_vault && (env.level_map_mask(coord_def(x,y))
+                || (find_vault && (env.level_map_mask(Vector2Int(x,y))
                                    & MMT_VAULT)))
             {
                 lua_pushboolean(ls, true);
@@ -740,7 +740,7 @@ LUAFN(dgn_primary_vault_dimensions)
     for (int y = 0; y < GYM; y++)
         for (int x = 0; x < GXM; x++)
         {
-            if (env.level_map_mask(coord_def(x,y)) & MMT_VAULT)
+            if (env.level_map_mask(Vector2Int(x,y)) & MMT_VAULT)
             {
                 if (x < x_min)
                     x_min = x;
@@ -804,8 +804,8 @@ LUAFN(dgn_join_the_dots)
     if (!_valid_coord(ls, lines, x2, y2))
         return 0;
 
-    coord_def from(x1, y1);
-    coord_def to(x2, y2);
+    Vector2Int from(x1, y1);
+    Vector2Int to(x2, y2);
 
     if (from == to)
         return 0;
@@ -1176,7 +1176,7 @@ LUAFN(dgn_make_round_box)
         }
 
     //  4. Find all potential door positions.
-    vector<coord_def> door_positions;
+    vector<Vector2Int> door_positions;
     for (int x = 0; x < size_x; x++)
         for (int y = 0; y < size_y; y++)
             if (new_glyphs[x][y] == WALL)
@@ -1250,7 +1250,7 @@ LUAFN(dgn_make_round_box)
     while (doors_placed < door_count && !door_positions.empty())
     {
         int index = random2(door_positions.size());
-        coord_def pos = door_positions[index];
+        Vector2Int pos = door_positions[index];
         door_positions[index] = door_positions[door_positions.size() - 1];
         door_positions.pop_back();
 
@@ -1322,12 +1322,12 @@ LUAFN(dgn_octa_room)
     if (!_coords(ls, lines, x1, y1, x2, y2))
         return 0;
 
-    coord_def tl(x1, y1);
-    coord_def br(x2, y2);
+    Vector2Int tl(x1, y1);
+    Vector2Int br(x2, y2);
 
     for (rectangle_iterator ri(tl, br); ri; ++ri)
     {
-        const coord_def mc = *ri;
+        const Vector2Int mc = *ri;
         char glyph = lines(mc);
         if (replace[0] && !strchr(replace, glyph))
             continue;
@@ -1371,7 +1371,7 @@ LUAFN(dgn_remove_isolated_glyphs)
             if (strchr(find, lines(x, y)) && x_chance_in_y(percent, 100))
             {
                 bool do_replace = true;
-                for (radius_iterator ri(coord_def(x, y), 1,
+                for (radius_iterator ri(Vector2Int(x, y), 1,
                                         (boxy ? C_ROUND : C_POINTY),
                                         true); ri; ++ri)
                 {
@@ -1437,14 +1437,14 @@ LUAFN(dgn_widen_paths)
     }
 
     // We do not replace this as we go to avoid favouring some directions.
-    vector<coord_def> coord_to_replace;
+    vector<Vector2Int> coord_to_replace;
 
     for (int y = y1; y <= y2; ++y)
         for (int x = x1; x <= x2; ++x)
             if (strchr(find, lines(x, y)))
             {
                 int neighbour_count = 0;
-                for (radius_iterator ri(coord_def(x, y), 1,
+                for (radius_iterator ri(Vector2Int(x, y), 1,
                                         (boxy ? C_ROUND : C_POINTY),
                                         true); ri; ++ri)
                 {
@@ -1459,7 +1459,7 @@ LUAFN(dgn_widen_paths)
             }
 
     // now go through and actually replace the positions
-    for (coord_def c : coord_to_replace)
+    for (Vector2Int c : coord_to_replace)
         lines(c) = replace;
 
     return 0;
@@ -1499,8 +1499,8 @@ LUAFN(dgn_connect_adjacent_rooms)
     }
 
     int count = random_range(min, max);
-    for (random_rectangle_iterator ri(coord_def(x1, y1),
-                                      coord_def(x2, y2)); ri; ++ri)
+    for (random_rectangle_iterator ri(Vector2Int(x1, y1),
+                                      Vector2Int(x2, y2)); ri; ++ri)
     {
         if (count <= 0)
         {
@@ -1821,7 +1821,7 @@ LUAFN(dgn_replace_first)
     if (ydir < -1 || ydir > 1)
         return luaL_error(ls, "Invalid ydir: %d", ydir);
 
-    while (lines.in_bounds(coord_def(x, y)))
+    while (lines.in_bounds(Vector2Int(x, y)))
     {
         if (lines(x, y) == find)
         {
@@ -1859,7 +1859,7 @@ LUAFN(dgn_replace_random)
         return 0;
     }
 
-    vector<coord_def> loc;
+    vector<Vector2Int> loc;
     loc.reserve(count);
 
     for (int y = y1; y <= y2; ++y)
@@ -1890,7 +1890,7 @@ LUAFN(dgn_replace_closest)
     TABLE_CHAR(ls, replace, '\0');
     TABLE_BOOL(ls, required, false);
 
-    coord_def center(x, y);
+    Vector2Int center(x, y);
 
     int x1, y1, x2, y2;
     if (!_coords(ls, lines, x1, y1, x2, y2))
@@ -1904,18 +1904,18 @@ LUAFN(dgn_replace_closest)
         return 0;
     }
 
-    vector<coord_def> loc;
+    vector<Vector2Int> loc;
     loc.reserve(count);
 
     int best_distance = 10000;
     uint32_t best_count = 0;
-    coord_def best_coord;
+    Vector2Int best_coord;
 
     for (int this_y = y1; this_y <= y2; ++this_y)
         for (int this_x = x1; this_x <= x2; ++this_x)
             if (lines(this_x, this_y) == find)
             {
-                coord_def here(this_x, this_y);
+                Vector2Int here(this_x, this_y);
                 int distance = here.distance_from(center);
                 if (distance < best_distance)
                 {
@@ -1964,7 +1964,7 @@ LUAFN(dgn_smear_map)
     for (int i = 0; i < iterations; i++)
     {
         bool diagonals, straights;
-        coord_def mc;
+        Vector2Int mc;
 
         do
         {
@@ -2037,7 +2037,7 @@ LUAFN(dgn_spotty_map)
                && strchr(replace, lines(x, y-2))
                && strchr(replace, lines(x, y+2)));
 
-        for (radius_iterator ai(coord_def(x, y), boxy ? 2 : 1, C_CIRCLE,
+        for (radius_iterator ai(Vector2Int(x, y), boxy ? 2 : 1, C_CIRCLE,
                                 false); ai; ++ai)
         {
             if (strchr(replace, lines(*ai)))
@@ -2110,10 +2110,10 @@ LUAFN(dgn_add_pools)
 
     // Step 2: Place the pool seeds and add their neighbours to the open list
 
-    vector<coord_def> pool_seeds = _get_pool_seed_positions(pool_index,
+    vector<Vector2Int> pool_seeds = _get_pool_seed_positions(pool_index,
                                                             pool_size,
                                                             seed_separation);
-    vector<coord_def> open_list;
+    vector<Vector2Int> open_list;
 
     for (uint32_t pool = 0; pool < pool_seeds.size(); pool++)
     {
@@ -2137,7 +2137,7 @@ LUAFN(dgn_add_pools)
     {
         // remove a random position from the open list
         int index_chosen = random2(open_list.size());
-        coord_def chosen_coord = open_list[index_chosen];
+        Vector2Int chosen_coord = open_list[index_chosen];
         open_list[index_chosen] = open_list.back();
         open_list.pop_back();
 
@@ -2245,12 +2245,12 @@ LUAFN(dgn_farthest_from)
     ASSERT(lines.height() <= GYM);
     FixedArray<bool, GXM, GYM> visited;
     visited.init(false);
-    vector<coord_def> queue;
+    vector<Vector2Int> queue;
 
     for (int x = lines.width(); x >= 0; x--)
         for (int y = lines.height(); y >= 0; y--)
         {
-            coord_def c(x, y);
+            Vector2Int c(x, y);
             if (lines.in_map(c) && strchr(beacons, lines(c)))
             {
                 queue.push_back(c);
@@ -2267,10 +2267,10 @@ LUAFN(dgn_farthest_from)
         return 2;
     }
 
-    vector<coord_def> next_frontier;
+    vector<Vector2Int> next_frontier;
     while (true)
     {
-        for (coord_def c : queue)
+        for (Vector2Int c : queue)
         {
             for (adjacent_iterator ai(c); ai; ++ai)
             {
@@ -2291,7 +2291,7 @@ LUAFN(dgn_farthest_from)
 
     ASSERT(!queue.empty());
     // There may be multiple farthest cells, pick one at random.
-    coord_def loc = *random_iterator(queue);
+    Vector2Int loc = *random_iterator(queue);
     lua_pushinteger(ls, loc.x);
     lua_pushinteger(ls, loc.y);
     return 2;

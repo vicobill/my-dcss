@@ -45,9 +45,9 @@ bool needs_resolution(EMonsterType mon_type);
 EMonsterType resolve_monster_type(EMonsterType mon_type,
                                   EMonsterType &base_type,
                                   proximity_type proximity = PROX_ANYWHERE,
-                                  coord_def *pos = nullptr,
+                                  Vector2Int *pos = nullptr,
                                   unsigned mmask = 0,
-                                  level_id *place = nullptr,
+                                  LevelId *place = nullptr,
                                   bool *want_band = nullptr,
                                   bool allow_ood = true);
 
@@ -71,22 +71,22 @@ Monster* place_monster(mgen_data mg, bool force_pos = false, bool dont_place = f
  * for_wretch: Whether this monster is intended only for use by Kiku's
  *             Unearth Wretches (which has some unique restrictions).
  * *********************************************************************** */
-EMonsterType pick_local_zombifiable_monster(level_id place,
+EMonsterType pick_local_zombifiable_monster(LevelId place,
                                             EMonsterType cs = MONS_NO_MONSTER,
-                                            const coord_def& pos = coord_def(),
+                                            const Vector2Int& pos = Vector2Int(),
                                             bool for_wretch = false);
 
-EMonsterType pick_local_wretch(level_id place);
+EMonsterType pick_local_wretch(LevelId place);
 
 void roll_zombie_hp(Monster* mon);
 
 void define_zombie(Monster* mon, EMonsterType ztype, EMonsterType cs);
 
-class level_id;
+class LevelId;
 
-EMonsterType pick_random_monster(level_id place,
+EMonsterType pick_random_monster(LevelId place,
                                  EMonsterType kind = RANDOM_MONSTER,
-                                 level_id *final_place = nullptr,
+                                 LevelId *final_place = nullptr,
                                  bool allow_ood = true);
 
 conduct_type god_hates_monster(EMonsterType type);
@@ -94,34 +94,34 @@ conduct_type god_hates_monster(const Monster &mon);
 bool mons_can_hate(EMonsterType type);
 void check_lovelessness(Monster &mon);
 
-bool find_habitable_spot_near(const coord_def& where, EMonsterType mon_type,
-                              int radius, coord_def& result, int exclude_radius = -1,
+bool find_habitable_spot_near(const Vector2Int& where, EMonsterType mon_type,
+                              int radius, Vector2Int& result, int exclude_radius = -1,
                               const Actor* in_sight_of = nullptr,
                               bool no_sanctuary = true);
-bool you_can_see_habitable_spot_near(coord_def pos, habitat_type habitat,
+bool you_can_see_habitable_spot_near(Vector2Int pos, EHabitatType habitat,
                                      int max_radius, int exclude_radius = 0);
-bool you_can_see_habitable_spot_near(habitat_type habitat, int max_radius,
+bool you_can_see_habitable_spot_near(EHabitatType habitat, int max_radius,
                                      int exclude_radius = 0);
 
 EMonsterType random_demon_by_tier(int tier);
 EMonsterType summon_any_demon(EMonsterType dct, bool use_local_demons = false);
 
-habitat_type habitat_for_any(const vector<EMonsterType>& mon_types);
+EHabitatType habitat_for_any(const vector<EMonsterType>& mon_types);
 
-bool habitat_is_compatible(habitat_type ht, EDungeonFeatureType feat);
+bool habitat_is_compatible(EHabitatType ht, EDungeonFeatureType feat);
 bool monster_habitable_feat(const Monster* mon,
                             EDungeonFeatureType feat);
 bool monster_habitable_feat(EMonsterType mt, EDungeonFeatureType feat);
-bool monster_habitable_grid(const Monster* mon, const coord_def& pos);
-bool monster_habitable_grid(EMonsterType mt, const coord_def& pos);
-bool has_non_solid_adjacent(coord_def pos);
-coord_def find_newmons_square(EMonsterType mons_class, const coord_def &p,
+bool monster_habitable_grid(const Monster* mon, const Vector2Int& pos);
+bool monster_habitable_grid(EMonsterType mt, const Vector2Int& pos);
+bool has_non_solid_adjacent(Vector2Int pos);
+Vector2Int find_newmons_square(EMonsterType mons_class, const Vector2Int &p,
                               int preferred_radius = 2, int max_radius = 2,
                               int exclude_radius = -1,
                               const Actor* in_sight_of = nullptr,
                               bool no_sanctuary = true);
-coord_def find_newmons_square_contiguous(EMonsterType mons_class,
-                                         const coord_def &start,
+Vector2Int find_newmons_square_contiguous(EMonsterType mons_class,
+                                         const Vector2Int &start,
                                          int maxdistance = 3,
                                          bool levelgen=true);
 

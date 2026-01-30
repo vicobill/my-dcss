@@ -20,7 +20,7 @@ static int _count_antifeature_in_box(int x0, int y0, int x1, int y1,
 static int _trail_random_dir(int pos, int bound, int margin);
 static void _make_trail(int xs, int xr, int ys, int yr, int corrlength,
                         int intersect_chance, int no_corr,
-                        coord_def& begin, coord_def& end);
+                        Vector2Int& begin, Vector2Int& end);
 static void _builder_extras(int level_number);
 static bool _octa_room(dgn_region& region, int oblique_max,
                        EDungeonFeatureType type_floor);
@@ -42,7 +42,7 @@ static void _make_random_rooms(int num, int max_doors, int door_level,
 static void _place_pool(EDungeonFeatureType pool_type, uint8_t pool_x1,
                         uint8_t pool_y1, uint8_t pool_x2, uint8_t pool_y2);
 static void _many_pools(EDungeonFeatureType pool_type);
-static bool _may_overwrite_pos(coord_def c);
+static bool _may_overwrite_pos(Vector2Int c);
 static void _build_river(EDungeonFeatureType river_type);
 static void _build_lake(EDungeonFeatureType lake_type);
 
@@ -55,10 +55,10 @@ void dgn_build_basic_level()
                                       : 30 + random2(200));
     int intersect_chance = (one_chance_in(20) ? 400 : random2(20));
 
-    coord_def begin;
-    coord_def end;
+    Vector2Int begin;
+    Vector2Int end;
 
-    vector<coord_def> upstairs;
+    vector<Vector2Int> upstairs;
 
     _make_trail(35, 30, 35, 20, corrlength, intersect_chance, no_corr,
                  begin, end);
@@ -267,7 +267,7 @@ static int _trail_random_dir(int pos, int bound, int margin)
     return dir;
 }
 
-static bool _viable_trail_start_location(const coord_def &c)
+static bool _viable_trail_start_location(const Vector2Int &c)
 {
     if (env.grid(c) != DNGN_ROCK_WALL && env.grid(c) != DNGN_FLOOR
         || map_masked(c, MMT_VAULT))
@@ -288,14 +288,14 @@ static bool _viable_trail_start_location(const coord_def &c)
 
 static void _make_trail(int xs, int xr, int ys, int yr, int corrlength,
                         int intersect_chance, int no_corr,
-                        coord_def& begin, coord_def& end)
+                        Vector2Int& begin, Vector2Int& end)
 {
     int finish = 0;
     int length = 0;
     int tries = 200;
 
-    coord_def pos;
-    coord_def dir(0, 0);
+    Vector2Int pos;
+    Vector2Int dir(0, 0);
 
     do
     {
@@ -436,8 +436,8 @@ static bool _octa_room(dgn_region& region, int oblique_max,
 
     int x,y;
 
-    coord_def& tl = region.pos;
-    coord_def br = region.end();
+    Vector2Int& tl = region.pos;
+    Vector2Int br = region.end();
 
     // Hack - avoid lava in the crypt {gdl}
     if ((player_in_branch(BRANCH_CRYPT) || player_in_branch(BRANCH_TOMB)
@@ -464,7 +464,7 @@ static bool _octa_room(dgn_region& region, int oblique_max,
     {
         for (y = tl.y + oblique; y < br.y - oblique; y++)
         {
-            if (map_masked(coord_def(x, y), MMT_VAULT))
+            if (map_masked(Vector2Int(x, y), MMT_VAULT))
                 continue;
 
             if (_is_wall(x, y))
@@ -1076,7 +1076,7 @@ static void _many_pools(EDungeonFeatureType pool_type)
 }
 
 // Used for placement of rivers/lakes.
-static bool _may_overwrite_pos(coord_def c)
+static bool _may_overwrite_pos(Vector2Int c)
 {
     if (map_masked(c, MMT_VAULT))
         return false;
@@ -1135,7 +1135,7 @@ static void _build_river(EDungeonFeatureType river_type) //mv
                 // Note that vaults might have been created in this area!
                 // So we'll avoid the silliness of orcs/Royal Jelly on
                 // lava and deep water grids. -- bwr
-                if (!one_chance_in(200) && _may_overwrite_pos(coord_def(i, j)))
+                if (!one_chance_in(200) && _may_overwrite_pos(Vector2Int(i, j)))
                 {
                     if (width == 2 && river_type == DNGN_DEEP_WATER
                         && coinflip())
@@ -1146,7 +1146,7 @@ static void _build_river(EDungeonFeatureType river_type) //mv
                         env.grid[i][j] = river_type;
 
                     // Override existing markers.
-                    env.markers.remove_markers_at(coord_def(i, j), MAT_ANY);
+                    env.markers.remove_markers_at(Vector2Int(i, j), MAT_ANY);
                 }
             }
     }
@@ -1198,12 +1198,12 @@ static void _build_lake(EDungeonFeatureType lake_type) //mv
                 // Note that vaults might have been created in this area!
                 // So we'll avoid the silliness of monsters and items
                 // on lava and deep water grids. -- bwr
-                if (!one_chance_in(200) && _may_overwrite_pos(coord_def(i, j)))
+                if (!one_chance_in(200) && _may_overwrite_pos(Vector2Int(i, j)))
                 {
                     env.grid[i][j] = lake_type;
 
                     // Override markers. (No underwater portals, please.)
-                    env.markers.remove_markers_at(coord_def(i, j), MAT_ANY);
+                    env.markers.remove_markers_at(Vector2Int(i, j), MAT_ANY);
                 }
             }
     }

@@ -371,7 +371,7 @@ int Form::mult_hp(int base_hp, bool force_talisman, int skill) const
  *
  * @return The damage dice used by this form's special action.
  */
-dice_def Form::get_special_damage(bool random, int skill) const
+DiceDef Form::get_special_damage(bool random, int skill) const
 {
     if (skill == -1)
         skill = get_level(1);
@@ -379,13 +379,13 @@ dice_def Form::get_special_damage(bool random, int skill) const
     if (special_dice)
         return (*special_dice)(skill, random);
     else
-        return dice_def();
+        return DiceDef();
 }
 
 /**
  * (freeze)
  */
-static string _brand_suffix(brand_type brand)
+static string _brand_suffix(EBrandType brand)
 {
     if (brand == SPWPN_NORMAL)
         return "";
@@ -800,7 +800,7 @@ public:
 
     // Note that this is only used for UI purposes. The actual breath weapons
     // calculate their damage from draconian_breath_power() directly.
-    dice_def get_special_damage(bool random = true, int skill = -1) const override
+    DiceDef get_special_damage(bool random = true, int skill = -1) const override
     {
         EAbilityType abil = species::draconian_breath(you.species);
         ESpellType spell = abil == ABIL_NON_ABILITY ? SPELL_GOLDEN_BREATH
@@ -1162,11 +1162,11 @@ public:
     int will_bonus() const override { return WL_PIP; }
 };
 
-dice_def player_airstrike_melee_damage(int open_spaces, int skill)
+DiceDef player_airstrike_melee_damage(int open_spaces, int skill)
 {
     if (skill == -1)
         skill = FormSphinx::instance().get_level(1);
-    return dice_def(1 + open_spaces / 2, 1 + skill * 5 / 7);
+    return DiceDef(1 + open_spaces / 2, 1 + skill * 5 / 7);
 }
 
 class FormWerewolf : public Form

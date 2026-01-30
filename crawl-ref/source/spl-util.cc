@@ -643,7 +643,7 @@ const char *spell_title(ESpellType spell)
 
 // Apply a function-pointer to all visible squares
 // Returns summation of return values from passed in function.
-int apply_area_visible(cell_func cf, const coord_def &where)
+int apply_area_visible(cell_func cf, const Vector2Int &where)
 {
     int rv = 0;
 
@@ -655,7 +655,7 @@ int apply_area_visible(cell_func cf, const coord_def &where)
 
 // Applies the effect to all nine squares around/including the target.
 // Returns summation of return values from passed in function.
-static int _apply_area_square(cell_func cf, const coord_def& where)
+static int _apply_area_square(cell_func cf, const Vector2Int& where)
 {
     int rv = 0;
 
@@ -667,7 +667,7 @@ static int _apply_area_square(cell_func cf, const coord_def& where)
 
 // Applies the effect to the eight squares beside the target.
 // Returns summation of return values from passed in function.
-static int _apply_area_around_square(cell_func cf, const coord_def& where)
+static int _apply_area_around_square(cell_func cf, const Vector2Int& where)
 {
     int rv = 0;
 
@@ -679,7 +679,7 @@ static int _apply_area_around_square(cell_func cf, const coord_def& where)
 
 // Affect up to max_targs monsters around a point, chosen randomly.
 // Return varies with the function called; return values will be added up.
-int apply_random_around_square(cell_func cf, const coord_def& where,
+int apply_random_around_square(cell_func cf, const Vector2Int& where,
                                bool exclude_center, int max_targs)
 {
     int rv = 0;
@@ -693,7 +693,7 @@ int apply_random_around_square(cell_func cf, const coord_def& where,
     if (max_targs >= 8 && exclude_center)
         return _apply_area_around_square(cf, where);
 
-    coord_def targs[8];
+    Vector2Int targs[8];
 
     int count = 0;
 
@@ -816,8 +816,8 @@ int apply_random_around_square(cell_func cf, const coord_def& where,
  * @param excl_rad    How large of an exclusion radius to make around the
  *                    cloud.
 */
-void apply_area_cloud(cloud_func func, const coord_def& where,
-                       int pow, int number, cloud_type ctype,
+void apply_area_cloud(cloud_func func, const Vector2Int& where,
+                       int pow, int number, ECloudType ctype,
                        const Actor *agent, int spread_rate, int excl_rad)
 {
     if (number <= 0)
@@ -832,9 +832,9 @@ void apply_area_cloud(cloud_func func, const coord_def& where,
         while (place.queue[dist].empty())
             if (++dist >= place.queue.size())
                 return;
-        vector<coord_def> &q = place.queue[dist];
+        vector<Vector2Int> &q = place.queue[dist];
         int el = random2(q.size());
-        coord_def c = q[el];
+        Vector2Int c = q[el];
         q[el] = q[q.size() - 1];
         q.pop_back();
 
@@ -1747,7 +1747,7 @@ bool spell_no_hostile_in_range(ESpellType spell)
              == ESpret::abort;
 
     case SPELL_ARCJOLT:
-        for (coord_def t : arcjolt_targets(you, false))
+        for (Vector2Int t : arcjolt_targets(you, false))
         {
             const Monster *mon = monster_at(t);
             if (mon != nullptr && !mon->wont_attack())
@@ -1756,7 +1756,7 @@ bool spell_no_hostile_in_range(ESpellType spell)
         return true;
 
     case SPELL_CHAIN_LIGHTNING:
-        for (coord_def t : chain_lightning_targets())
+        for (Vector2Int t : chain_lightning_targets())
         {
             const Monster *mon = monster_at(t);
             if (mon != nullptr && !mon->wont_attack())
@@ -1821,7 +1821,7 @@ bool spell_no_hostile_in_range(ESpellType spell)
         zappy(zap, calc_spell_power(spell), false,
               beam);
         if (spell == SPELL_MEPHITIC_CLOUD)
-            beam.damage = dice_def(1, 1); // so that foe_info is populated
+            beam.damage = DiceDef(1, 1); // so that foe_info is populated
     }
 
     if (beam.flavour != BEAM_VISUAL)
@@ -1835,7 +1835,7 @@ bool spell_no_hostile_in_range(ESpellType spell)
 #ifdef DEBUG_DIAGNOSTICS
         beam.quiet_debug = true;
 #endif
-        targeting_tracer tracer;
+        TargetingTracer tracer;
 
         const bool smite = testbits(flags, spflag::target);
 

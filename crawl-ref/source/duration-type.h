@@ -2,7 +2,7 @@
 
 #include "tag-version.h"
 
-enum duration_type
+enum EDurationType
 {
     DUR_INVIS,
     DUR_CONF,

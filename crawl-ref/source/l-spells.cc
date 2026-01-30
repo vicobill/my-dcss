@@ -123,15 +123,15 @@ LUAFN(l_spells_path)
         lua_pushnil(ls);
         return 1;
     }
-    coord_def a;
+    Vector2Int a;
     a.x = luaL_safe_checkint(ls, 2);
     a.y = luaL_safe_checkint(ls, 3);
-    coord_def aim = player2grid(a);
+    Vector2Int aim = player2grid(a);
 
-    coord_def s;
+    Vector2Int s;
     s.x = lua_isnumber(ls, 4) ? lua_tointeger(ls, 4) : 0;
     s.y = lua_isnumber(ls, 5) ? lua_tointeger(ls, 5) : 0;
-    coord_def src = player2grid(s);
+    Vector2Int src = player2grid(s);
 
     Bolt beam;
     beam.set_agent(&you);
@@ -152,7 +152,7 @@ LUAFN(l_spells_path)
     int index = 0;
     for (auto g : beam.path_taken)
     {
-        coord_def p = grid2player(g);
+        Vector2Int p = grid2player(g);
         lua_createtable(ls, 2, 0);
         lua_pushinteger(ls, p.x);
         lua_rawseti(ls, -2, 1);

@@ -77,7 +77,7 @@ struct PlayerEquipSet
     int wearing_ego(EObjectClassType obj_type, int ego) const;
     int wearing(EObjectClassType obj_type, int sub_type,
                 bool count_plus, bool check_attunement) const;
-    int get_artprop(artefact_prop_type prop) const;
+    int get_artprop(EArtefactPropType prop) const;
     vector<ItemDef*> get_slot_items(EEquipmentSlot slot, bool include_melded = false,
                                      bool attuned_only = false) const;
     vector<PlayerEquipEntry> get_slot_entries(EEquipmentSlot slot) const;

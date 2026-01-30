@@ -303,7 +303,7 @@ public:
                    + " (" + describe_item_rarity(*item) + ")";
         }
 
-        description_level_type desctype =
+        EDescriptionLevelType desctype =
             item->base_type == OBJ_WANDS ? DESC_DBNAME : DESC_PLAIN;
 
         return " " + item->name(desctype, false, true, false, false);
@@ -327,7 +327,7 @@ static MenuEntry *unknown_item_mangle(MenuEntry *me)
 static bool _identified_item_names(const ItemDef *it1,
                                    const ItemDef *it2)
 {
-    description_level_type desc =
+    EDescriptionLevelType desc =
         it1->base_type == OBJ_JEWELLERY ? DESC_DBNAME : DESC_PLAIN;
 
     return it1->name(desc, false, true, false, false)

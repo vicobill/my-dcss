@@ -15,7 +15,7 @@ ESpret cast_healing(int pow, bool fail);
 bool heal_monster(Monster& patient, int amount);
 
 /// List of monster enchantments which can be dispelled.
-const enchant_type dispellable_enchantments[] =
+const EEnchantType dispellable_enchantments[] =
 {
     ENCH_SLOW,
     ENCH_HASTE,
@@ -87,29 +87,29 @@ int detect_creatures(int pow, bool telepathic = false);
 
 ESpret cast_tomb(int pow, Actor* victim, int source, bool fail);
 
-dice_def beogh_smiting_dice(int pow, bool allow_random = true);
+DiceDef beogh_smiting_dice(int pow, bool allow_random = true);
 ESpret cast_smiting(int pow, Monster* mons, bool fail);
 
 string unpacifiable_reason(const Monster& mon);
-string unpacifiable_reason(const monster_info& mi);
+string unpacifiable_reason(const MonsterInfo& mi);
 
 struct Bolt;
 
-void holy_word(int pow, holy_word_source_type source, const coord_def& where,
+void holy_word(int pow, holy_word_source_type source, const Vector2Int& where,
                bool silent = false, Actor *attacker = nullptr);
 
-void holy_word_monsters(coord_def where, int pow, holy_word_source_type source,
+void holy_word_monsters(Vector2Int where, int pow, holy_word_source_type source,
                         Actor *attacker = nullptr);
 void holy_word_player(holy_word_source_type source);
 
-void torment(Actor *attacker, torment_source_type taux, const coord_def& where);
+void torment(Actor *attacker, torment_source_type taux, const Vector2Int& where);
 int torment_actor(Actor* victim, Actor *attacker, torment_source_type taux);
 int torment_player(const Actor *attacker, torment_source_type taux);
 
 void setup_cleansing_flame_beam(Bolt &beam, int pow,
                                 cleansing_flame_source caster,
-                                coord_def where, Actor *attacker = nullptr);
-void cleansing_flame(int pow, cleansing_flame_source caster, coord_def where,
+                                Vector2Int where, Actor *attacker = nullptr);
+void cleansing_flame(int pow, cleansing_flame_source caster, Vector2Int where,
                      Actor *attacker = nullptr);
 
 ESpret cast_random_effects(int pow, Bolt& beam, bool fail);

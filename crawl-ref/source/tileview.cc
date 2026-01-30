@@ -60,12 +60,12 @@ void tile_new_level(bool first_time, bool init_unseen)
         {
             uint32_t tile = tile_env.bk_bg[x][y];
             if ((tile & TILE_FLAG_NEW_STAIR)
-                && !is_unknown_stair(coord_def(x,y)))
+                && !is_unknown_stair(Vector2Int(x,y)))
             {
                 tile_env.bk_bg[x][y] &= ~TILE_FLAG_NEW_STAIR;
             }
             else if ((tile & TILE_FLAG_NEW_TRANSPORTER)
-                     && !is_unknown_transporter(coord_def(x,y)))
+                     && !is_unknown_transporter(Vector2Int(x,y)))
                 tile_env.bk_bg[x][y] &= ~TILE_FLAG_NEW_TRANSPORTER;
         }
 
@@ -73,7 +73,7 @@ void tile_new_level(bool first_time, bool init_unseen)
 
     for (uint32_t x = 0; x < GXM; x++)
         for (uint32_t y = 0; y < GYM; y++)
-            tiles.update_minimap(coord_def(x, y));
+            tiles.update_minimap(Vector2Int(x, y));
 #else
     UNUSED(init_unseen);
 #endif
@@ -84,7 +84,7 @@ void tile_init_default_flavour()
     tile_default_flv(you.where_are_you, tile_env.default_flavour);
 }
 
-void tile_default_flv(branch_type br, tile_flavour &flv)
+void tile_default_flv(EBranchType br, tile_flavour &flv)
 {
     flv.wall    = TILE_WALL_NORMAL;
     flv.floor   = TILE_FLOOR_NORMAL;
@@ -312,7 +312,7 @@ void tile_default_flv(branch_type br, tile_flavour &flv)
     }
 }
 
-void tile_clear_flavour(const coord_def &p)
+void tile_clear_flavour(const Vector2Int &p)
 {
     tile_env.flv(p).floor     = 0;
     tile_env.flv(p).wall      = 0;
@@ -493,7 +493,7 @@ static tileidx_t _pick_dngn_tile_multi(
     die("couldn't find tile");
 }
 
-static bool _same_door_at(EDungeonFeatureType feat, const coord_def &gc)
+static bool _same_door_at(EDungeonFeatureType feat, const Vector2Int &gc)
 {
     const EDungeonFeatureType door = env.grid(gc);
 
@@ -506,7 +506,7 @@ static bool _same_door_at(EDungeonFeatureType feat, const coord_def &gc)
            && (feat_is_sealed(feat) || feat_is_sealed(door));
 }
 
-void tile_init_flavour(const coord_def &gc, const int domino)
+void tile_init_flavour(const Vector2Int &gc, const int domino)
 {
     if (!map_bounds(gc))
         return;
@@ -598,10 +598,10 @@ void tile_init_flavour(const coord_def &gc, const int domino)
     if (feat_is_door(env.grid(gc)))
     {
         // Check for gates.
-        bool door_left  = _same_door_at(env.grid(gc), coord_def(gc.x - 1, gc.y));
-        bool door_right = _same_door_at(env.grid(gc), coord_def(gc.x + 1, gc.y));
-        bool door_up    = _same_door_at(env.grid(gc), coord_def(gc.x, gc.y - 1));
-        bool door_down  = _same_door_at(env.grid(gc), coord_def(gc.x, gc.y + 1));
+        bool door_left  = _same_door_at(env.grid(gc), Vector2Int(gc.x - 1, gc.y));
+        bool door_right = _same_door_at(env.grid(gc), Vector2Int(gc.x + 1, gc.y));
+        bool door_up    = _same_door_at(env.grid(gc), Vector2Int(gc.x, gc.y - 1));
+        bool door_down  = _same_door_at(env.grid(gc), Vector2Int(gc.x, gc.y + 1));
 
         if (door_left || door_right || door_up || door_down)
         {
@@ -651,7 +651,7 @@ static int _jitter(SpecialIdx i)
 
 static bool _adjacent_target(EDungeonFeatureType target, int x, int y)
 {
-    for (adjacent_iterator ai(coord_def(x, y), false); ai; ++ai)
+    for (adjacent_iterator ai(Vector2Int(x, y), false); ai; ++ai)
     {
         if (!map_bounds(*ai))
             continue;
@@ -909,7 +909,7 @@ void tile_draw_map_cells()
         }
 }
 
-static tileidx_t _get_floor_bg(const coord_def& gc)
+static tileidx_t _get_floor_bg(const Vector2Int& gc)
 {
     tileidx_t bg = TILE_DNGN_UNSEEN | tileidx_unseen_flag(gc);
 
@@ -937,8 +937,8 @@ void tile_draw_floor()
     for (int cy = 0; cy < ENV_SHOW_DIAMETER; cy++)
         for (int cx = 0; cx < ENV_SHOW_DIAMETER; cx++)
         {
-            const coord_def ep(cx, cy);
-            const coord_def gc = show2grid(ep);
+            const Vector2Int ep(cx, cy);
+            const Vector2Int gc = show2grid(ep);
 
             if (!you.see_cell(gc))
                 continue;
@@ -952,7 +952,7 @@ void tile_draw_floor()
         }
 }
 
-void tile_forget_map(const coord_def &gc)
+void tile_forget_map(const Vector2Int &gc)
 {
     tile_env.bk_fg(gc) = 0;
     tile_env.bk_bg(gc) = 0;
@@ -963,7 +963,7 @@ void tile_forget_map(const coord_def &gc)
         tiles.update_minimap(*ai);
 }
 
-static void _tile_place_item(const coord_def &gc, const ItemDef &item,
+static void _tile_place_item(const Vector2Int &gc, const ItemDef &item,
                              bool more_items)
 {
     tileidx_t t = tileidx_item(item);
@@ -976,7 +976,7 @@ static void _tile_place_item(const coord_def &gc, const ItemDef &item,
         tile_env.bk_bg(gc) |= TILE_FLAG_CURSOR3;
 }
 
-static void _tile_place_item_marker(const coord_def &gc, const ItemDef &item)
+static void _tile_place_item_marker(const Vector2Int &gc, const ItemDef &item)
 {
     tile_env.bk_fg(gc) = ((tileidx_t)tile_env.bk_fg(gc)) | TILE_FLAG_S_UNDER;
 
@@ -989,7 +989,7 @@ static void _tile_place_item_marker(const coord_def &gc, const ItemDef &item)
  *
  * @param gc    The disturbance's map position.
 **/
-static void _tile_place_invisible_monster(const coord_def &gc)
+static void _tile_place_invisible_monster(const Vector2Int &gc)
 {
     const map_cell& cell = env.map_knowledge(gc);
 
@@ -1005,7 +1005,7 @@ static void _tile_place_invisible_monster(const coord_def &gc)
         _tile_place_item_marker(gc, *env.map_knowledge(gc).item());
 }
 
-static void _tile_place_monster(const coord_def &gc, const monster_info& mon)
+static void _tile_place_monster(const Vector2Int &gc, const MonsterInfo& mon)
 {
     tileidx_t t    = tileidx_monster(mon);
     tileidx_t t0   = t & TILE_FLAG_MASK;
@@ -1067,7 +1067,7 @@ static void _tile_place_monster(const coord_def &gc, const monster_info& mon)
     tiles.add_text_tag(TAG_NAMED_MONSTER, mon);
 }
 
-void tile_reset_fg(const coord_def &gc)
+void tile_reset_fg(const Vector2Int &gc)
 {
     // remove autopickup cursor, it will be added back if necessary
     tile_env.bk_bg(gc) &= ~TILE_FLAG_CURSOR3;
@@ -1075,12 +1075,12 @@ void tile_reset_fg(const coord_def &gc)
     tiles.update_minimap(gc);
 }
 
-static void _tile_place_cloud(const coord_def &gc, const cloud_info &cl)
+static void _tile_place_cloud(const Vector2Int &gc, const cloud_info &cl)
 {
     tile_env.bk_cloud(gc) = tileidx_cloud(cl);
 }
 
-void tile_draw_map_cell(const coord_def& gc, bool foreground_only)
+void tile_draw_map_cell(const Vector2Int& gc, bool foreground_only)
 {
     if (!foreground_only)
         tile_env.bk_bg(gc) = _get_floor_bg(gc);
@@ -1181,7 +1181,7 @@ static bool _top_item_is_corpse(const map_cell& mc)
     return item && item->is_type(OBJ_CORPSES, CORPSE_BODY);
 }
 
-static uint8_t _get_direction_index(const coord_def& delta)
+static uint8_t _get_direction_index(const Vector2Int& delta)
 {
     if (delta.x ==  0 && delta.y ==  1) return 1;
     if (delta.x == -1 && delta.y ==  1) return 2;
@@ -1194,7 +1194,7 @@ static uint8_t _get_direction_index(const coord_def& delta)
     return 0;
 }
 
-static uint32_t _pick_floor_tile(tileidx_t base_tile, coord_def gc)
+static uint32_t _pick_floor_tile(tileidx_t base_tile, Vector2Int gc)
 {
     uint32_t count = tile_dngn_count(base_tile);
     uint32_t seed = you.where_are_you + (you.depth << 8)
@@ -1203,7 +1203,7 @@ static uint32_t _pick_floor_tile(tileidx_t base_tile, coord_def gc)
     return base_tile + offset;
 }
 
-void tile_apply_properties(const coord_def &gc, packed_cell &cell)
+void tile_apply_properties(const Vector2Int &gc, packed_cell &cell)
 {
     if (is_excluded(gc))
     {
@@ -1295,12 +1295,12 @@ void tile_apply_properties(const coord_def &gc, packed_cell &cell)
         {
             if (tt_idx > 0)
             {
-                coord_def delta = gc - env.travel_trail[tt_idx-1];
+                Vector2Int delta = gc - env.travel_trail[tt_idx-1];
                 cell.travel_trail = _get_direction_index(delta);
             }
             if (tt_idx < (int) env.travel_trail.size() - 1)
             {
-                coord_def delta = gc - env.travel_trail[tt_idx+1];
+                Vector2Int delta = gc - env.travel_trail[tt_idx+1];
                 cell.travel_trail |= _get_direction_index(delta) << 4;
             }
         }

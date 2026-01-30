@@ -45,7 +45,7 @@
 map<mid_t, companion> companion_list;
 
 companion::companion(const Monster& m)
-    : mons(follower(m)), level(level_id::current()), timestamp(you.elapsed_time)
+    : mons(follower(m)), level(LevelId::current()), timestamp(you.elapsed_time)
 {
 }
 
@@ -101,7 +101,7 @@ void remove_all_companions(EGodType god)
         apostles.clear();
 }
 
-void move_companion_to(const Monster* mons, const level_id lid)
+void move_companion_to(const Monster* mons, const LevelId lid)
 {
     // If it's taking stairs, that means the player is heading ahead of it,
     // so we shouldn't relocate the monster until it actually arrives
@@ -151,7 +151,7 @@ bool recall_offlevel_ally(mid_t mid)
 
     // The monster is now on this level
     remove_monster_from_transit(comp->level, mid);
-    comp->level = level_id::current();
+    comp->level = LevelId::current();
     simple_monster_message(*mons, " is recalled.");
 
     // Now that the monster is onlevel, we can safely apply traps to it.
@@ -180,7 +180,7 @@ bool companion_is_elsewhere(mid_t mid, bool must_exist)
     if (companion_list.count(mid))
     {
         // They're definitely not here
-        if (companion_list[mid].level != level_id::current())
+        if (companion_list[mid].level != LevelId::current())
             return true;
 
         // The companion list says they're on our current floor, but we still
@@ -191,7 +191,7 @@ bool companion_is_elsewhere(mid_t mid, bool must_exist)
         {
             // Mark them as being on a non-existent floor, for the future.
             // (This also lets inter-level recall pull them back again)
-            companion_list[mid].level = level_id();
+            companion_list[mid].level = LevelId();
             return true;
         }
 
@@ -319,7 +319,7 @@ const int FIRST_RECRUITED_APOSTLE = 1;
 vector<apostle_data> apostles;
 
 apostle_data::apostle_data(const Monster& m) : state(STATE_ALIVE),
-    corpse_location(level_id::current()), vengeance_bonus(0)
+    corpse_location(LevelId::current()), vengeance_bonus(0)
 {
     apostle = follower(m);
 }
@@ -399,7 +399,7 @@ static int _apostle_challenge_piety_needed()
 // times, we simply pick a handful of random spots to test. If none are valid,
 // we reschedule the apostle creation for a later turn, in the hope that the
 // player's surroundings are more agreeable by that point.
-static coord_def _find_suitable_apostle_pos()
+static Vector2Int _find_suitable_apostle_pos()
 {
     int tries_left = 5;
     for (distance_iterator di(you.pos(), true, true, 17); di && tries_left > 0; ++di)
@@ -438,10 +438,10 @@ static coord_def _find_suitable_apostle_pos()
     }
 
     // No spot found. We can try again later.
-    return coord_def(0, 0);
+    return Vector2Int(0, 0);
 }
 
-static Monster* _generate_random_apostle(int pow, int band_pow, coord_def pos)
+static Monster* _generate_random_apostle(int pow, int band_pow, Vector2Int pos)
 {
     mgen_data mg(MONS_ORC_APOSTLE, BEH_HOSTILE, pos, MHITYOU, MG_AUTOFOE);
     apostle_type type = random_choose(APOSTLE_WARRIOR,
@@ -465,7 +465,7 @@ static Monster* _generate_random_apostle(int pow, int band_pow, coord_def pos)
 // announcing this to the player.
 static bool _try_generate_apostle_challenge(int pow, int band_pow)
 {
-    coord_def pos = _find_suitable_apostle_pos();
+    Vector2Int pos = _find_suitable_apostle_pos();
 
     // If we failed to find a valid spot, try again later
     if (pos.origin())
@@ -476,7 +476,7 @@ static bool _try_generate_apostle_challenge(int pow, int band_pow)
     if (!apostle)
         return false;
 
-    apostle->add_ench(mon_enchant(ENCH_TOUCH_OF_BEOGH, nullptr, INFINITE_DURATION));
+    apostle->add_ench(MonEnchant(ENCH_TOUCH_OF_BEOGH, nullptr, INFINITE_DURATION));
     apostle->flags |= (MF_APOSTLE_BAND | MF_HARD_RESET);
     apostle->props[ALWAYS_CORPSE_KEY] = true;
 
@@ -517,7 +517,7 @@ static bool _is_invalid_challenge_level()
 {
     // No Abyss/Pan/Portals/Zot or on rune floors (banning the player from
     // retreating or stairdancing there seems too mean)
-    return !is_connected_branch(level_id::current())
+    return !is_connected_branch(LevelId::current())
            || player_in_branch(BRANCH_TEMPLE)
            || player_in_branch(BRANCH_DUNGEON)
               && you.depth < 6
@@ -743,13 +743,13 @@ void beogh_recruit_apostle()
 
 static void _cleanup_apostle_corpse(int slot)
 {
-    level_id floor = apostles[slot].corpse_location;
+    LevelId floor = apostles[slot].corpse_location;
 
     if (!floor.is_valid() || !is_connected_branch(floor))
         return;
 
     level_excursion le;
-    if (floor != level_id::current())
+    if (floor != LevelId::current())
         le.go_to(floor);
 
     mid_t mid = apostles[slot].apostle.mons.mid;
@@ -915,7 +915,7 @@ void beogh_swear_vengeance(const Monster& apostle)
             && !mon->has_ench(ENCH_VENGEANCE_TARGET))
         {
             you.duration[DUR_BEOGH_SEEKING_VENGEANCE] += 1;
-            mon->add_ench(mon_enchant(ENCH_VENGEANCE_TARGET, &you, INFINITE_DURATION, vengeance_num));
+            mon->add_ench(MonEnchant(ENCH_VENGEANCE_TARGET, &you, INFINITE_DURATION, vengeance_num));
             mon->patrol_point = apostle.pos();
             new_targets = true;
         }
@@ -926,7 +926,7 @@ void beogh_swear_vengeance(const Monster& apostle)
 
     apostle_data& a = _get_saved_apostle(apostle);
     a.state = STATE_DEAD;
-    a.corpse_location = level_id::current();
+    a.corpse_location = LevelId::current();
 
     // Calculate how much additional piety it should cost to resurrect this follower.
     const int cost = _get_apostle_revival_cost();
@@ -1083,7 +1083,7 @@ void beogh_resurrect_followers(bool end_ostracism_only)
     you.props[BEOGH_VENGEANCE_NUM_KEY].get_int() += 1;
 }
 
-bool tile_has_valid_bfb_corpse(const coord_def pos)
+bool tile_has_valid_bfb_corpse(const Vector2Int pos)
 {
     for (stack_iterator si(pos); si; ++si)
     {

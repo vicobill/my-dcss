@@ -246,7 +246,7 @@ bool interrupt_cmd_repeat(activity_interrupt ai,
 #else
         formatted_string fs(channel_to_colour(MSGCH_WARN));
         fs.cprintf("%s (", mon->name(DESC_PLAIN, true).c_str());
-        monster_info mi(mon);
+        MonsterInfo mi(mon);
         fs.add_glyph(get_mons_glyph(mi));
         fs.cprintf(") in view: (%d,%d), see_cell: %s",
                    mon->pos().x, mon->pos().y,

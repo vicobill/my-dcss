@@ -766,7 +766,7 @@ public:
             if (!check_known_quaff())
                 return false;
 
-            const cloud_type cloud = cloud_type_at(you.pos());
+            const ECloudType cloud = cloud_type_at(you.pos());
             if (cloud_damages_over_time(cloud, false)
                 // Tree form is immune to these two.
                 && cloud != CLOUD_MEPHITIC && cloud != CLOUD_POISON
@@ -1089,7 +1089,7 @@ void mons_potion_effect(Monster& mon, potion_type potion, const Actor& source)
 
         case POT_BRILLIANCE:
             simple_monster_message(mon, " magic is enhanced!", true);
-            mon.add_ench(mon_enchant(ENCH_EMPOWERED_SPELLS, &source));
+            mon.add_ench(MonEnchant(ENCH_EMPOWERED_SPELLS, &source));
             break;
 
         case POT_HEAL_WOUNDS:
@@ -1108,8 +1108,8 @@ void mons_potion_effect(Monster& mon, potion_type potion, const Actor& source)
         {
             simple_monster_message(mon, " is enlightened!");
             const int dur = random_range(300, 450);
-            mon.add_ench(mon_enchant(ENCH_FLIGHT, &source, dur));
-            mon.add_ench(mon_enchant(ENCH_STRONG_WILLED, &source, dur));
+            mon.add_ench(MonEnchant(ENCH_FLIGHT, &source, dur));
+            mon.add_ench(MonEnchant(ENCH_STRONG_WILLED, &source, dur));
         }
             break;
 

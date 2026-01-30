@@ -604,7 +604,7 @@ bool mons_speaks(Monster* mons)
     {
         if (one_chance_in(5))
         {
-            const ghost_demon &ghost = *(mons->ghost);
+            const GhostDemon &ghost = *(mons->ghost);
             string ghost_skill  = skill_name(ghost.best_skill);
             vector<string> with_skill = prefixes;
             with_skill.push_back(ghost_skill);
@@ -721,7 +721,7 @@ bool mons_speaks(Monster* mons)
     if (mons_intel(*mons) < I_HUMAN)
         prefixes.insert(prefixes.begin(), "stupid");
 
-    const mon_body_shape shape = get_mon_shape(*mons);
+    const EMonBodyShape shape = get_mon_shape(*mons);
     if (msg.empty() || msg == "__NEXT")
     {
         msg = _get_speak_string(prefixes, get_mon_shape_str(shape), mons,

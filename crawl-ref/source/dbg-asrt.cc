@@ -102,7 +102,7 @@ static void _dump_level_info(FILE* file)
     fprintf(file, "branch = %d, depth = %d\n\n",
             (int)you.where_are_you, you.depth);
 
-    string place = level_id::current().describe();
+    string place = LevelId::current().describe();
 
     fprintf(file, "Level id: %s\n", place.c_str());
     if (player_in_branch(BRANCH_ABYSS))
@@ -427,8 +427,8 @@ static void _debug_marker_scan()
         }
     }
 
-    const coord_def start(MAPGEN_BORDER, MAPGEN_BORDER);
-    const coord_def   end(GXM - MAPGEN_BORDER - 2, GYM - MAPGEN_BORDER - 2);
+    const Vector2Int start(MAPGEN_BORDER, MAPGEN_BORDER);
+    const Vector2Int   end(GXM - MAPGEN_BORDER - 2, GYM - MAPGEN_BORDER - 2);
     for (rectangle_iterator ri(start, end); ri; ++ri)
     {
         vector<map_marker*> at_pos = env.markers.get_markers_at(*ri);

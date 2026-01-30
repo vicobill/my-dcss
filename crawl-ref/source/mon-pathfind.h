@@ -21,39 +21,39 @@ public:
 
     // public methods
     void set_range(int r);
-    coord_def next_pos(const coord_def &p) const;
-    bool init_pathfind(const Monster* mon, coord_def dest,
+    Vector2Int next_pos(const Vector2Int &p) const;
+    bool init_pathfind(const Monster* mon, Vector2Int dest,
                        bool diag = true, bool msg = false,
                        bool pass_unmapped = false);
-    bool init_pathfind(coord_def src, coord_def dest, bool doors = true,
+    bool init_pathfind(Vector2Int src, Vector2Int dest, bool doors = true,
                        bool diag = true, bool no_actors = false,
                        bool msg = false);
     void fill_traversability(const Monster* mon, int range,
                              bool no_actors = false);
     bool start_pathfind(bool msg = false);
     bool find_fallback(int need_lof_range, int ignore_lof_range);
-    vector<coord_def> backtrack();
-    vector<coord_def> calc_waypoints();
-    bool is_reachable(const coord_def& pos);
+    vector<Vector2Int> backtrack();
+    vector<Vector2Int> calc_waypoints();
+    bool is_reachable(const Vector2Int& pos);
 
 protected:
     // protected methods
     bool calc_path_to_neighbours();
-    bool traversable(const coord_def& p);
-    bool traversable_memoized(const coord_def& p);
-    int  travel_cost(coord_def npos);
-    bool mons_traversable(const coord_def& p);
-    int  mons_travel_cost(coord_def npos);
-    int  estimated_cost(coord_def npos);
-    void add_new_pos(coord_def pos, int total);
-    void update_pos(coord_def pos, int total);
+    bool traversable(const Vector2Int& p);
+    bool traversable_memoized(const Vector2Int& p);
+    int  travel_cost(Vector2Int npos);
+    bool mons_traversable(const Vector2Int& p);
+    int  mons_travel_cost(Vector2Int npos);
+    int  estimated_cost(Vector2Int npos);
+    void add_new_pos(Vector2Int pos, int total);
+    void update_pos(Vector2Int pos, int total);
     bool get_best_position();
 
     // The monster trying to find a path.
     const Monster* mons;
 
     // Our destination, and the current position we're looking at.
-    coord_def start, target, pos;
+    Vector2Int start, target, pos;
 
     // If false, do not move diagonally along the path.
     bool allow_diagonals;
@@ -91,7 +91,7 @@ protected:
     // An array to store where we came from on a given shortest path.
     int prev[GXM][GYM];
 
-    FixedVector<vector<coord_def>, GXM * GYM> hash;
+    FixedVector<vector<Vector2Int>, GXM * GYM> hash;
 
     maybe_bool traversable_cache[GXM][GYM];
 };

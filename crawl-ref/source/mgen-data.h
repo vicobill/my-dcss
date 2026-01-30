@@ -43,11 +43,11 @@ struct mgen_data
 
     // For summoned monsters this is their type of summoning, either the
     // spell which summoned them or one of the values of the enumeration
-    // mon_summon_type in mon-enum.h.
+    // EMonSummonType in mon-enum.h.
     int             summon_type;
 
     // The center point around which the monster will be created.
-    coord_def       pos;
+    Vector2Int       pos;
 
     // Used to control where the monster will be randomly placed, relative to
     // the center point. At first, place_monster() will attempt to find a valid
@@ -88,14 +88,14 @@ struct mgen_data
 
     // What place we're in, or pretending to be in, usually the place
     // the player is actually in.
-    level_id        place;
+    LevelId        place;
 
     int             hd;
     int             hp;
     int             exp;
 
     // These flags will be appended to the monster's flags after placement.
-    monster_flags_t extra_flags;
+    EMonsterFlags extra_flags;
 
     string          mname;
 
@@ -119,13 +119,13 @@ struct mgen_data
     CrawlHashTable  props;
 
     // What class of XP is this for LevelXPInfo tracking purposes.
-    xp_tracking_type xp_tracking;
+    EXpTrackingType xp_tracking;
 
     seen_context_type announce_type;
 
     mgen_data(EMonsterType mt = RANDOM_MONSTER,
               beh_type beh = BEH_HOSTILE,
-              const coord_def &p = coord_def(-1, -1),
+              const Vector2Int &p = Vector2Int(-1, -1),
               uint16_t mfoe = MHITNOT,
               mgen_flags genflags = MG_NONE,
               EGodType which_god = GOD_NO_GOD)
@@ -133,7 +133,7 @@ struct mgen_data
         : cls(mt), behaviour(beh), summoner(nullptr), summon_duration(0),
           summon_type(0), pos(p), foe(mfoe), flags(genflags), god(which_god),
           base_type(MONS_NO_MONSTER), colour(COLOUR_INHERIT),
-          proximity(PROX_ANYWHERE), place(level_id::current()), hd(0), hp(0),
+          proximity(PROX_ANYWHERE), place(LevelId::current()), hd(0), hp(0),
           exp(0), extra_flags(MF_NO_FLAGS), mname(""), non_actor_summoner(""),
           initial_shifter(RANDOM_MONSTER), xp_tracking(XP_NON_VAULT),
           announce_type(SC_NONE)
@@ -145,7 +145,7 @@ struct mgen_data
         return *this;
     }
 
-    mgen_data &set_place(level_id _place)
+    mgen_data &set_place(LevelId _place)
     {
         place = _place;
         return *this;
@@ -267,7 +267,7 @@ struct mgen_data
                                       || (summoner != nullptr && !(flags & (MG_BAND_MINION | MG_COPY_PARENT))); }
 
     static mgen_data sleeper_at(EMonsterType what,
-                                const coord_def &where,
+                                const Vector2Int &where,
                                 mgen_flags genflags = MG_NONE)
     {
         return mgen_data(what, BEH_SLEEP, where, MHITNOT, genflags);
@@ -275,7 +275,7 @@ struct mgen_data
 
     static mgen_data hostile_at(EMonsterType mt,
                                 bool alert = false,
-                                const coord_def &p = coord_def(-1, -1),
+                                const Vector2Int &p = Vector2Int(-1, -1),
                                 EGodType god = GOD_NO_GOD)
 
     {

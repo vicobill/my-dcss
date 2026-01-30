@@ -446,7 +446,7 @@ static int _exploration_estimate(bool seen_only = false)
     {
         tries++;
 
-        coord_def pos = random_in_bounds();
+        Vector2Int pos = random_in_bounds();
         if (!seen_only && env.map_knowledge(pos).known() || env.map_knowledge(pos).seen())
         {
             seen++;
@@ -740,14 +740,14 @@ static bool _choose_chaos_upgrade(const Monster& mon)
     if (is_good_god(mon.god))
         return false;
 
-    mon_inv_type slots[] = {MSLOT_WEAPON, MSLOT_ALT_WEAPON, MSLOT_MISSILE};
+    EMonInvType slots[] = {MSLOT_WEAPON, MSLOT_ALT_WEAPON, MSLOT_MISSILE};
 
     // NOTE: Code assumes that the monster will only be carrying one
     // missile launcher at a time.
     bool special_launcher = false;
     for (int i = 0; i < 3; ++i)
     {
-        const mon_inv_type slot = slots[i];
+        const EMonInvType slot = slots[i];
         const int          midx = mon.inv[slot];
 
         if (midx == NON_ITEM)
@@ -795,7 +795,7 @@ static void _do_chaos_upgrade(ItemDef &item, const Monster* mon)
 
     if (mon && you.can_see(*mon) && item.base_type == OBJ_WEAPONS)
     {
-        const description_level_type desc = mon->friendly() ? DESC_YOUR
+        const EDescriptionLevelType desc = mon->friendly() ? DESC_YOUR
                                                             : DESC_THE;
         mprf("%s %s erupts in a glittering mayhem of colour.",
             apostrophise(mon->name(desc)).c_str(),
@@ -1113,7 +1113,7 @@ static void _confuse_monster(Monster* mons, int sever)
         return;
 
     const bool was_confused = mons->confused();
-    if (mons->add_ench(mon_enchant(ENCH_CONFUSION,
+    if (mons->add_ench(MonEnchant(ENCH_CONFUSION,
           &env.mons[ANON_FRIENDLY_MONSTER], random2(sever) * 10)))
     {
         if (was_confused)
@@ -1224,8 +1224,8 @@ static void _xom_send_one_ally(int sever)
     {
         // Add a little extra length and regen. Make friends with your new pal.
         int extra = random_range(100, 200);
-        summons->add_ench(mon_enchant(ENCH_SUMMON_TIMER, nullptr, extra));
-        summons->add_ench(mon_enchant(ENCH_REGENERATION, nullptr, 2000));
+        summons->add_ench(MonEnchant(ENCH_SUMMON_TIMER, nullptr, extra));
+        summons->add_ench(MonEnchant(ENCH_REGENERATION, nullptr, 2000));
         god_speaks(GOD_XOM, _get_xom_speech("single summon").c_str());
 
         if (summons->type == MONS_REAPER)
@@ -1495,9 +1495,9 @@ static void _xom_snakes_to_sticks(int /*sever*/)
 }
 
 // Xom counts up webs to light on fire.
-static vector<coord_def> _xom_counts_webs()
+static vector<Vector2Int> _xom_counts_webs()
 {
-    vector<coord_def> webs;
+    vector<Vector2Int> webs;
 
     for (vision_iterator ri(you); ri; ++ri)
     {
@@ -1515,9 +1515,9 @@ static void _xom_lights_up_webs(int /*sever*/)
     int webs_count = 0;
     int blaze_time = 3 + random2(4) * 3;
 
-    vector<coord_def> candidates = _xom_counts_webs();
+    vector<Vector2Int> candidates = _xom_counts_webs();
 
-    for (coord_def pos : candidates)
+    for (Vector2Int pos : candidates)
     {
         flash_tile(pos, RED, 0);
         animation_delay(20, true);
@@ -1709,7 +1709,7 @@ static int _xom_count_and_move_group(int min_range, int max_range,
         if (moved == cap)
             break;
 
-        coord_def empty;
+        Vector2Int empty;
 
         if (inwards)
         {
@@ -1732,7 +1732,7 @@ static int _xom_count_and_move_group(int min_range, int max_range,
         else
         {
             int placeable_count = 0;
-            coord_def spot;
+            Vector2Int spot;
 
             // Xom can heavily relocate enemies as desired to make this ring,
             // though teleporting them away by default would be more boring.
@@ -1916,7 +1916,7 @@ static const map<EDungeonFeatureType, int> terrain_fake_shatter_chances = {
     { DNGN_METAL_WALL,        5 },
 };
 
-static int _xom_shatter_walls(coord_def where, bool more_than_dig)
+static int _xom_shatter_walls(Vector2Int where, bool more_than_dig)
 {
     EDungeonFeatureType feat = env.grid(where);
 
@@ -2067,7 +2067,7 @@ static void _xom_drop_lightning()
 
     beam.flavour      = BEAM_ELECTRICITY;
     beam.glyph        = dchar_glyph(DCHAR_FIRED_BURST);
-    beam.damage       = dice_def(3, 30);
+    beam.damage       = DiceDef(3, 30);
     beam.target       = you.pos();
     beam.name         = "blast of lightning";
     beam.colour       = LIGHTCYAN;
@@ -2080,7 +2080,7 @@ static void _xom_drop_lightning()
     beam.explode(true, true);
 }
 
-static void _xom_spray_lightning(coord_def position)
+static void _xom_spray_lightning(Vector2Int position)
 {
     Bolt beam;
 
@@ -2135,7 +2135,7 @@ static void _xom_throw_divine_lightning(int /*sever*/)
     {
         for (int i = 0; i < spray_count - fire_count; ++i)
         {
-            coord_def randspot = you.pos();
+            Vector2Int randspot = you.pos();
             randspot.x += random_range(-6, 6);
             randspot.y += random_range(-6, 6);
             _xom_spray_lightning(randspot);
@@ -2148,9 +2148,9 @@ static void _xom_throw_divine_lightning(int /*sever*/)
 }
 
 // What scenery nearby would Xom like to mess with, if any?
-static vector<coord_def> _xom_scenery_candidates()
+static vector<Vector2Int> _xom_scenery_candidates()
 {
-    vector<coord_def> candidates;
+    vector<Vector2Int> candidates;
     for (vision_iterator ri(you); ri; ++ri)
     {
         EDungeonFeatureType feat = env.grid(*ri);
@@ -2169,11 +2169,11 @@ static vector<coord_def> _xom_scenery_candidates()
 }
 
 // What doors nearby would Xom like to mess with, if any?
-static vector<coord_def> _xom_door_candidates()
+static vector<Vector2Int> _xom_door_candidates()
 {
-    vector<coord_def> candidates;
-    vector<coord_def> closed_doors;
-    vector<coord_def> open_doors;
+    vector<Vector2Int> candidates;
+    vector<Vector2Int> closed_doors;
+    vector<Vector2Int> open_doors;
     for (vision_iterator ri(you); ri; ++ri)
     {
         EDungeonFeatureType feat = env.grid(*ri);
@@ -2184,7 +2184,7 @@ static vector<coord_def> _xom_door_candidates()
                 == end(closed_doors))
             {
                 // If it's a gate, add all doors belonging to the gate.
-                set<coord_def> all_door;
+                set<Vector2Int> all_door;
                 find_connected_identical(*ri, all_door);
                 for (auto dc : all_door)
                     closed_doors.push_back(dc);
@@ -2199,7 +2199,7 @@ static vector<coord_def> _xom_door_candidates()
             {
                 // Check whether any of the doors belonging to a gate is
                 // blocked by an item or monster.
-                set<coord_def> all_door;
+                set<Vector2Int> all_door;
                 find_connected_identical(*ri, all_door);
                 bool is_blocked = false;
                 for (auto dc : all_door)
@@ -2232,7 +2232,7 @@ static vector<coord_def> _xom_door_candidates()
 // Place one or more decorative* features nearish the player.
 static void _xom_place_decor()
 {
-    coord_def place;
+    Vector2Int place;
     bool success = false;
     int aby = player_in_branch(BRANCH_ABYSS) ? 0 : 1;
     EDungeonFeatureType decor = random_choose_weighted(10, DNGN_ALTAR_XOM,
@@ -2290,7 +2290,7 @@ static void _xom_summon_butterflies()
 // Mess with nearby terrain features, mostly harmlessly.
 static void _xom_change_scenery(int /*sever*/)
 {
-    vector<coord_def> candidates = _xom_scenery_candidates();
+    vector<Vector2Int> candidates = _xom_scenery_candidates();
 
     if (candidates.empty() || one_chance_in(6))
     {
@@ -2310,7 +2310,7 @@ static void _xom_change_scenery(int /*sever*/)
     EDungeonFeatureType btree = random_choose_weighted(1, DNGN_TREE,
                                                         3, DNGN_MANGROVE);
 
-    for (coord_def pos : candidates)
+    for (Vector2Int pos : candidates)
     {
         switch (env.grid(pos))
         {
@@ -2418,14 +2418,14 @@ static void _xom_change_scenery(int /*sever*/)
 
 static void _xom_open_and_close_doors(int /* sever */)
 {
-    vector<coord_def> candidates = _xom_door_candidates();
+    vector<Vector2Int> candidates = _xom_door_candidates();
 
     if (candidates.empty())
         return;
 
     int doors_open      = 0;
     int doors_close     = 0;
-    for (coord_def pos : candidates)
+    for (Vector2Int pos : candidates)
     {
         switch (env.grid(pos))
         {
@@ -2534,7 +2534,7 @@ static void _xom_destruction(int sever, bool real)
 
         beam.flavour      = BEAM_STICKY_FLAME;
         beam.glyph        = dchar_glyph(DCHAR_FIRED_BURST);
-        beam.damage       = dice_def(dice, 4 + sever / 12);
+        beam.damage       = DiceDef(dice, 4 + sever / 12);
         beam.target       = mi->pos();
         beam.name         = "sticky fireball";
         beam.colour       = RED;
@@ -2563,7 +2563,7 @@ static void _xom_real_destruction(int sever) { _xom_destruction(sever, true); }
 static void _xom_fake_destruction(int sever) { _xom_destruction(sever, false); }
 
 // A crunched down copy of the scroll of butterflies knockback.
-static void _xom_harmless_knockback(coord_def p)
+static void _xom_harmless_knockback(Vector2Int p)
 {
     Monster* mon = monster_at(p);
     if (mon)
@@ -2623,7 +2623,7 @@ static void _xom_force_lances(int /* sever */)
 static void _xom_enchant_monster(int sever, bool helpful)
 {
     vector<Monster*> targetable;
-    enchant_type ench;
+    EEnchantType ench;
     string ench_name = "";
     int xl = you.experience_level;
     int affected = 0;
@@ -2682,7 +2682,7 @@ static void _xom_enchant_monster(int sever, bool helpful)
               (ench == ENCH_PETRIFYING || ench == ENCH_REGENERATION) ? "starts" : "looks",
               ench_name.c_str());
 
-        application->add_ench(mon_enchant(ench, &you, time));
+        application->add_ench(MonEnchant(ench, &you, time));
         affected++;
     }
 
@@ -2734,7 +2734,7 @@ static vector<Monster*> _xom_find_weak_monsters(bool range)
 // if you don't have anything weak enough to get a buff.
 static void _xom_hyper_enchant_monster(int sever)
 {
-    vector<enchant_type> buff_list { ENCH_MIGHT, ENCH_HASTE, ENCH_INVIS,
+    vector<EEnchantType> buff_list { ENCH_MIGHT, ENCH_HASTE, ENCH_INVIS,
                                      ENCH_EMPOWERED_SPELLS, ENCH_DEFLECT_MISSILES,
                                      ENCH_RESISTANCE, ENCH_REGENERATION,
                                      ENCH_STRONG_WILLED, ENCH_TOXIC_RADIANCE,
@@ -2803,7 +2803,7 @@ static void _xom_hyper_enchant_monster(int sever)
     {
         string lines = "";
 
-        for (enchant_type apply : buff_list)
+        for (EEnchantType apply : buff_list)
         {
             string ench_name = description_for_ench(apply).c_str();
 
@@ -2828,7 +2828,7 @@ static void _xom_hyper_enchant_monster(int sever)
             else
                 lines += make_stringf("looks %s, ", ench_name.c_str());
 
-            targetable[0]->add_ench(mon_enchant(apply, nullptr, time));
+            targetable[0]->add_ench(MonEnchant(apply, nullptr, time));
             buff_count++;
         }
 
@@ -2888,7 +2888,7 @@ static void _xom_mass_charm(int sever)
             && application->get_hit_dice() + random_range(-1, 1) <= hd_target))
         {
             simple_monster_message(*application, " is charmed.");
-            application->add_ench(mon_enchant(ENCH_CHARM, &you, time));
+            application->add_ench(MonEnchant(ENCH_CHARM, &you, time));
             affected++;
         }
 
@@ -2942,7 +2942,7 @@ static void _xom_wave_of_despair(int sever)
             mon->strip_willpower(&you, pow, true);
 
             if (mon->holiness() & (MH_NATURAL | MH_PLANT))
-                mon->add_ench(mon_enchant(ENCH_DRAINED, &you, pow, 2));
+                mon->add_ench(MonEnchant(ENCH_DRAINED, &you, pow, 2));
 
             if (!mon->wont_attack())
                 behaviour_event(mon, ME_ANNOY, &you);
@@ -2962,8 +2962,8 @@ static void _xom_wave_of_despair(int sever)
 // ally creation, and also with damage-over-time effects.
 static void _xom_time_control(int sever)
 {
-    duration_type dur;
-    enchant_type ench;
+    EDurationType dur;
+    EEnchantType ench;
     string xomline;
     string message;
     string note;
@@ -3044,7 +3044,7 @@ static void _xom_time_control(int sever)
         if ((!mons_has_attacks(**mi) && ench != ENCH_PARALYSIS) || mi->stasis())
             continue;
 
-        mi->add_ench(mon_enchant(ench, &you, time));
+        mi->add_ench(MonEnchant(ench, &you, time));
     }
 
     take_note(Note(NOTE_XOM_EFFECT, you.raw_piety, -1, note), true);
@@ -3466,7 +3466,7 @@ static void _xom_chaos_upgrade(int /*sever*/)
 
     god_speaks(GOD_XOM, _get_xom_speech("chaos upgrade").c_str());
 
-    mon_inv_type slots[] = {MSLOT_WEAPON, MSLOT_ALT_WEAPON, MSLOT_MISSILE};
+    EMonInvType slots[] = {MSLOT_WEAPON, MSLOT_ALT_WEAPON, MSLOT_MISSILE};
 
     bool rc = false;
     for (int i = 0; i < 3 && !rc; ++i)
@@ -3534,7 +3534,7 @@ static void _xom_player_confusion_effect(int sever)
     take_note(Note(NOTE_XOM_EFFECT, you.raw_piety, -1, conf_msg), true);
 }
 
-static bool _valid_floor_grid(coord_def pos)
+static bool _valid_floor_grid(Vector2Int pos)
 {
     if (!in_bounds(pos))
         return false;
@@ -3542,7 +3542,7 @@ static bool _valid_floor_grid(coord_def pos)
     return env.grid(pos) == DNGN_FLOOR;
 }
 
-bool move_stair(coord_def stair_pos, bool away, bool allow_under)
+bool move_stair(Vector2Int stair_pos, bool away, bool allow_under)
 {
     if (!allow_under)
         ASSERT(stair_pos != you.pos());
@@ -3550,7 +3550,7 @@ bool move_stair(coord_def stair_pos, bool away, bool allow_under)
     EDungeonFeatureType feat = env.grid(stair_pos);
     ASSERT(feat_stair_direction(feat) != CMD_NO_CMD);
 
-    coord_def begin, towards;
+    Vector2Int begin, towards;
 
     bool stairs_moved = false;
     if (away)
@@ -3559,7 +3559,7 @@ bool move_stair(coord_def stair_pos, bool away, bool allow_under)
         // onto a neighbouring grid.
         if (allow_under && stair_pos == you.pos())
         {
-            coord_def new_pos(stair_pos);
+            Vector2Int new_pos(stair_pos);
             // Loop twice through all adjacent grids. In the first round,
             // only consider grids whose next neighbour in the direction
             // away from the player is also of type floor. If we didn't
@@ -3602,7 +3602,7 @@ bool move_stair(coord_def stair_pos, bool away, bool allow_under)
         towards = you.pos();
     }
 
-    ray_def ray;
+    RayDef ray;
     if (!find_ray(begin, towards, ray, opc_solid_see))
     {
         mprf(MSGCH_ERROR, "Couldn't find ray between player and stairs.");
@@ -3701,9 +3701,9 @@ bool move_stair(coord_def stair_pos, bool away, bool allow_under)
     return true;
 }
 
-static vector<coord_def> _nearby_stairs()
+static vector<Vector2Int> _nearby_stairs()
 {
-    vector<coord_def> stairs_avail;
+    vector<Vector2Int> stairs_avail;
     for (radius_iterator ri(you.pos(), LOS_RADIUS, C_SQUARE); ri; ++ri)
     {
         if (!cell_see_cell(you.pos(), *ri, LOS_SOLID_SEE))
@@ -3722,7 +3722,7 @@ static vector<coord_def> _nearby_stairs()
 
 static void _xom_repel_stairs(bool unclimbable)
 {
-    vector<coord_def> stairs_avail  = _nearby_stairs();
+    vector<Vector2Int> stairs_avail  = _nearby_stairs();
 
     // Only works if there are stairs in view.
     if (stairs_avail.empty())
@@ -3756,7 +3756,7 @@ static void _xom_repel_stairs(bool unclimbable)
 
     shuffle_array(stairs_avail);
     int count_moved = 0;
-    for (coord_def stair : stairs_avail)
+    for (Vector2Int stair : stairs_avail)
         if (move_stair(stair, true, true))
             count_moved++;
 
@@ -3778,7 +3778,7 @@ static void _xom_cloud_trail(int /*sever*/)
 {
     you.duration[DUR_CLOUD_TRAIL] = random_range(600, 1200);
     // 80% chance of a useful trail
-    cloud_type ctype = random_choose_weighted(20, CLOUD_CHAOS,
+    ECloudType ctype = random_choose_weighted(20, CLOUD_CHAOS,
                                               9,  CLOUD_MAGIC_TRAIL,
                                               5,  CLOUD_MIASMA,
                                               5,  CLOUD_PETRIFY,
@@ -3872,7 +3872,7 @@ static Monster* _xom_summon_hostile(EMonsterType hostile)
     // Fuzz the monster's placement.
     int placeable_count = 0;
     int distance = you.penance[GOD_XOM] ? 5 : 3;
-    coord_def spot = you.pos();
+    Vector2Int spot = you.pos();
 
     for (radius_iterator ri(you.pos(), distance, C_SQUARE, LOS_NO_TRANS, true);
              ri; ++ri)
@@ -4130,7 +4130,7 @@ static void _xom_brain_drain(int sever)
 // XXX: Possibly this could be used elsewhere, like defaults for wizard spells
 // for those without speech, but we generally try to just give those custom
 // messages per-monster anyway currently.
-static const map<shout_type, string> speaking_keys = {
+static const map<EShoutType, string> speaking_keys = {
     { S_SILENT,         "dramatically intoning" },
     { S_SHOUT,          "shouting" },
     { S_BARK,           "barking" },
@@ -4201,7 +4201,7 @@ static void _xom_grants_word_of_recall(int /*sever*/)
     string phrasing = "reciting";
     string xom_speech = "grant word of recall";
 
-    shout_type shouting = get_monster_data(targetable[0]->type)->shouts;
+    EShoutType shouting = get_monster_data(targetable[0]->type)->shouts;
     phrasing = speaking_keys.find(shouting)->second;
     if (phrasing == "dramatically intoning")
         xom_speech = "grant voiceless word of recall";
@@ -4210,7 +4210,7 @@ static void _xom_grants_word_of_recall(int /*sever*/)
     mprf(MSGCH_WARN, "%s is forced to slowly start %s a word of recall!",
                      targetable[0]->name(DESC_A, true, false).c_str(),
                      phrasing.c_str());
-    mon_enchant chant_timer = mon_enchant(ENCH_WORD_OF_RECALL, targetable[0], duration);
+    MonEnchant chant_timer = MonEnchant(ENCH_WORD_OF_RECALL, targetable[0], duration);
     targetable[0]->add_ench(chant_timer);
 
     note = make_stringf("made %s speak a word of recall",
@@ -4689,7 +4689,7 @@ static const vector<xom_event_data> _list_xom_good_actions = {
         {
            // Nesting bazaars makes exploration and shopping lists complain.
            // No leaving Sprint floors in Sprint.
-           if (is_level_on_stack(level_id(BRANCH_BAZAAR))
+           if (is_level_on_stack(LevelId(BRANCH_BAZAAR))
               || player_in_branch(BRANCH_BAZAAR)
               || brdepth[BRANCH_ABYSS] == -1)
            {
@@ -4923,14 +4923,14 @@ static const vector<xom_event_data> _list_xom_bad_actions = {
         XOM_BAD_PSEUDO_BANISHMENT, 2, 1, [](int /*sv*/, int /*tn*/)
         {return !_xom_feels_nasty()
                 && !player_in_branch(BRANCH_ABYSS)
-                && !(is_level_on_stack(level_id(BRANCH_ABYSS)));}
+                && !(is_level_on_stack(LevelId(BRANCH_ABYSS)));}
     },
     {
         XOM_BAD_BANISHMENT, 1, 1, [](int /*sv*/, int /*tn*/)
         {return _allow_xom_banishment()
                 && !x_chance_in_y(you.raw_piety * 2, 1000)
                 && !player_in_branch(BRANCH_ABYSS)
-                && !(is_level_on_stack(level_id(BRANCH_ABYSS)));}
+                && !(is_level_on_stack(LevelId(BRANCH_ABYSS)));}
     },
 
     // Highly circumstantial effects with less total
@@ -5185,7 +5185,7 @@ void xom_check_destroyed_item(const ItemDef& item)
         xom_is_stimulated(100, "Xom snickers.", true);
 }
 
-static bool _death_is_funny(const kill_method_type killed_by)
+static bool _death_is_funny(const EKillMethodType killed_by)
 {
     switch (killed_by)
     {
@@ -5205,7 +5205,7 @@ static bool _death_is_funny(const kill_method_type killed_by)
     }
 }
 
-void xom_death_message(const kill_method_type killed_by)
+void xom_death_message(const EKillMethodType killed_by)
 {
     if (!you_worship(GOD_XOM) && (!you.worshipped[GOD_XOM] || coinflip()))
         return;
@@ -5230,7 +5230,7 @@ void xom_death_message(const kill_method_type killed_by)
     // All others just get ignored by Xom.
 }
 
-static int _death_is_worth_saving(const kill_method_type killed_by)
+static int _death_is_worth_saving(const EKillMethodType killed_by)
 {
     switch (killed_by)
     {
@@ -5258,7 +5258,7 @@ static int _death_is_worth_saving(const kill_method_type killed_by)
     }
 }
 
-static string _get_death_type_keyword(const kill_method_type killed_by)
+static string _get_death_type_keyword(const EKillMethodType killed_by)
 {
     switch (killed_by)
     {
@@ -5280,7 +5280,7 @@ static string _get_death_type_keyword(const kill_method_type killed_by)
  * @param death_type  The type of death that occurred.
  * @return            True if Xom saves your life, false otherwise.
  */
-bool xom_saves_your_life(const kill_method_type death_type)
+bool xom_saves_your_life(const EKillMethodType death_type)
 {
     if (!you_worship(GOD_XOM) || _xom_feels_nasty())
         return false;

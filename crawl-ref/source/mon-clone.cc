@@ -136,7 +136,7 @@ static void _mons_summon_monster_illusion(Monster* caster,
 // that are (presumably) internal to the body, like haste and
 // poisoning, and specifically not external effects like corona and
 // sticky flame.
-static enchant_type _player_duration_to_mons_enchantment(duration_type dur)
+static EEnchantType _player_duration_to_mons_enchantment(EDurationType dur)
 {
     switch (dur)
     {
@@ -181,12 +181,12 @@ static void _mons_load_player_enchantments(Monster* creator, Monster* target)
     {
         if (you.duration[i] > 0)
         {
-            const duration_type dur(static_cast<duration_type>(i));
-            const enchant_type ench =
+            const EDurationType dur(static_cast<EDurationType>(i));
+            const EEnchantType ench =
                 _player_duration_to_mons_enchantment(dur);
             if (ench == ENCH_NONE)
                 continue;
-            target->add_ench(mon_enchant(ench,
+            target->add_ench(MonEnchant(ench,
                                          creator,
                                          you.duration[i]));
         }
@@ -293,11 +293,11 @@ Monster* clone_mons(const Monster* orig, bool quiet, bool* obvious)
  * @return              Returns the cloned monster
  */
 Monster* clone_mons(const Monster* orig, bool quiet, bool* obvious,
-                    mon_attitude_type mon_att, coord_def place)
+                    EMonAttitudeType mon_att, Vector2Int place)
 {
     // Is there an open slot in env.mons?
     Monster* mons = get_free_monster();
-    coord_def pos(0, 0);
+    Vector2Int pos(0, 0);
 
     if (!mons)
         return nullptr;

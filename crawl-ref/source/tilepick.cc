@@ -403,7 +403,7 @@ tileidx_t tileidx_feature_base(EDungeonFeatureType feat)
     case DNGN_ENTER_TOMB:
         return TILE_DNGN_ENTER_TOMB;
     case DNGN_ENTER_ZOT:
-        return you.level_visited(level_id(BRANCH_ZOT, 1)) ? TILE_DNGN_ENTER_ZOT_OPEN
+        return you.level_visited(LevelId(BRANCH_ZOT, 1)) ? TILE_DNGN_ENTER_ZOT_OPEN
                               : TILE_DNGN_ENTER_ZOT_CLOSED;
     case DNGN_ENTER_ZIGGURAT:
         return TILE_DNGN_PORTAL_ZIGGURAT;
@@ -664,7 +664,7 @@ static int _get_door_offset(tileidx_t base_tile,
     return offset + gateway_type;
 }
 
-static tileidx_t _apply_branch_tile_overrides(tileidx_t tile, coord_def gc)
+static tileidx_t _apply_branch_tile_overrides(tileidx_t tile, Vector2Int gc)
 {
     tileidx_t orig = tile & TILE_FLAG_MASK;
     tileidx_t flag = tile & (~TILE_FLAG_MASK);
@@ -842,7 +842,7 @@ static tileidx_t _apply_branch_tile_overrides(tileidx_t tile, coord_def gc)
     return orig | flag;
 }
 
-static colour_t _feat_colour(coord_def gc)
+static colour_t _feat_colour(Vector2Int gc)
 {
     colour_t colour = env.map_knowledge(gc).feat_colour();
     if (colour != COLOUR_UNDEF)
@@ -902,7 +902,7 @@ static colour_t _feat_colour(coord_def gc)
 }
 
 void apply_variations(const tile_flavour &flv, tileidx_t *bg,
-                      const coord_def &gc)
+                      const Vector2Int &gc)
 {
     tileidx_t tile = (*bg) & TILE_FLAG_MASK;
     tileidx_t flag = (*bg) & (~TILE_FLAG_MASK);
@@ -934,12 +934,12 @@ void apply_variations(const tile_flavour &flv, tileidx_t *bg,
     else if (tile == TILE_DNGN_TRAP_WEB)
     {
         // Determine web connectivity on all sides
-        const coord_def neigh[4] =
+        const Vector2Int neigh[4] =
         {
-            coord_def(gc.x, gc.y - 1),
-            coord_def(gc.x + 1, gc.y),
-            coord_def(gc.x, gc.y + 1),
-            coord_def(gc.x - 1, gc.y),
+            Vector2Int(gc.x, gc.y - 1),
+            Vector2Int(gc.x + 1, gc.y),
+            Vector2Int(gc.x, gc.y + 1),
+            Vector2Int(gc.x - 1, gc.y),
         };
         int solid = 0;
         for (int i = 0; i < 4; i++)
@@ -986,7 +986,7 @@ void apply_variations(const tile_flavour &flv, tileidx_t *bg,
     *bg = tile | flag;
 }
 
-static tileidx_t _tileidx_feature_no_overrides(const coord_def &gc)
+static tileidx_t _tileidx_feature_no_overrides(const Vector2Int &gc)
 {
     EDungeonFeatureType feat = env.map_knowledge(gc).feat();
 
@@ -1039,13 +1039,13 @@ static tileidx_t _tileidx_feature_no_overrides(const coord_def &gc)
 * depend on neighboring squares as these make invalidating the cache harder.
 * Use apply_variations on its result to apply these effects.
 */
-tileidx_t tileidx_feature_for_cache(coord_def gc)
+tileidx_t tileidx_feature_for_cache(Vector2Int gc)
 {
     tileidx_t tile = _tileidx_feature_no_overrides(gc);
     return _apply_branch_tile_overrides(tile, gc);
 }
 
-tileidx_t tileidx_feature(const coord_def& gc)
+tileidx_t tileidx_feature(const Vector2Int& gc)
 {
     tileidx_t tile = tileidx_feature_for_cache(gc);
     apply_variations(tile_env.flv(gc), &tile, gc);
@@ -1066,15 +1066,15 @@ static bool _mons_is_kraken_tentacle(const int mtype)
 }
 #endif
 
-tileidx_t tileidx_tentacle(const monster_info& mon)
+tileidx_t tileidx_tentacle(const MonsterInfo& mon)
 {
     ASSERT(mons_is_tentacle_or_tentacle_segment(mon.type));
 
     // Get tentacle position.
-    const coord_def t_pos = mon.pos;
+    const Vector2Int t_pos = mon.pos;
     // No parent tentacle, or the connection to the head is unknown.
     bool no_head_connect  = !mon.props.exists(INWARDS_KEY);
-    coord_def h_pos       = coord_def(); // head position
+    Vector2Int h_pos       = Vector2Int(); // head position
     if (!no_head_connect)
     {
         // Get the parent tentacle's location.
@@ -1176,7 +1176,7 @@ tileidx_t tileidx_tentacle(const monster_info& mon)
     ASSERT(mons_is_tentacle_segment(mon.type));
 
     // For segments, we also need the next segment (or end piece).
-    coord_def n_pos;
+    Vector2Int n_pos;
     bool no_next_connect = !mon.props.exists(OUTWARDS_KEY);
     if (!no_next_connect)
         n_pos = t_pos + mon.props[OUTWARDS_KEY].get_coord();
@@ -1324,7 +1324,7 @@ tileidx_t tileidx_out_of_bounds(int branch)
         return TILE_DNGN_UNSEEN | TILE_FLAG_UNSEEN;
 }
 
-void tileidx_out_of_los(tileidx_t *fg, tileidx_t *bg, tileidx_t *cloud, const coord_def& gc)
+void tileidx_out_of_los(tileidx_t *fg, tileidx_t *bg, tileidx_t *cloud, const Vector2Int& gc)
 {
     // Player memory.
     tileidx_t mem_fg = tile_env.bk_fg(gc);
@@ -1742,7 +1742,7 @@ static tileidx_t _zombie_tile_to_skeleton(const tileidx_t z_tile)
  * @param mon   The monster in question.
  * @return      An appropriate zombie tile; e.g. TILEP_MONS_ZOMBIE_DRAGON.
  */
-static tileidx_t _mon_to_zombie_tile(const monster_info &mon)
+static tileidx_t _mon_to_zombie_tile(const MonsterInfo &mon)
 {
     const EMonsterType subtype = mon.base_type;
 
@@ -1839,7 +1839,7 @@ static tileidx_t _mon_to_zombie_tile(const monster_info &mon)
     };
     const shape_size_tiles GENERIC_ZOMBIES = { TILEP_MONS_ZOMBIE_SMALL,
                                                TILEP_MONS_ZOMBIE_LARGE };
-    static const map<mon_body_shape, shape_size_tiles> shape_tiles = {
+    static const map<EMonBodyShape, shape_size_tiles> shape_tiles = {
         { MON_SHAPE_CENTAUR,            {TILEP_MONS_ZOMBIE_CENTAUR} },
         { MON_SHAPE_NAGA,               {TILEP_MONS_ZOMBIE_NAGA} },
         { MON_SHAPE_QUADRUPED_WINGED,   {TILEP_MONS_ZOMBIE_QUADRUPED_WINGED} },
@@ -1887,7 +1887,7 @@ static tileidx_t _mon_to_zombie_tile(const monster_info &mon)
 }
 
 /// What tile should be used for a given derived undead monster?
-static tileidx_t _tileidx_monster_zombified(const monster_info& mon)
+static tileidx_t _tileidx_monster_zombified(const MonsterInfo& mon)
 {
     const tileidx_t zombie_tile = _mon_to_zombie_tile(mon);
     switch (mon.type)
@@ -1909,7 +1909,7 @@ static tileidx_t _tileidx_monster_zombified(const monster_info& mon)
 
 // Special case for *taurs which have a different tile
 // for when they have a bow.
-static bool _bow_offset(const monster_info& mon)
+static bool _bow_offset(const MonsterInfo& mon)
 {
     if (!mon.inv[MSLOT_WEAPON])
         return true;
@@ -2028,7 +2028,7 @@ tileidx_t tileidx_monster_base(int type, int mon_id, bool in_water, int colour,
 
     const EMonsterType mtype = static_cast<EMonsterType>(type);
     const tileidx_t base_tile = get_mon_base_tile(mtype);
-    const mon_type_tile_variation vary_type = vary ? get_mon_tile_variation(mtype) : TVARY_NONE;
+    const EMonTypeTileVariation vary_type = vary ? get_mon_tile_variation(mtype) : TVARY_NONE;
     switch (vary_type)
     {
     case TVARY_NONE:
@@ -2065,7 +2065,7 @@ enum class tentacle_type
     spectral_kraken = 6,
 };
 
-static void _add_tentacle_overlay(const coord_def pos,
+static void _add_tentacle_overlay(const Vector2Int pos,
                                   const main_dir dir,
                                   tentacle_type type)
 {
@@ -2079,13 +2079,13 @@ static void _add_tentacle_overlay(const coord_def pos,
         when placing the lower tentacle tile, we get called with dir
         main_dir::east to give the lower floor tile a NW overlay.
      */
-    coord_def next = pos;
+    Vector2Int next = pos;
     switch (dir)
     {
-        case main_dir::north: next += coord_def( 0, -1); break;
-        case main_dir::east:  next += coord_def( 1,  0); break;
-        case main_dir::south: next += coord_def( 0,  1); break;
-        case main_dir::west:  next += coord_def(-1,  0); break;
+        case main_dir::north: next += Vector2Int( 0, -1); break;
+        case main_dir::east:  next += Vector2Int( 1,  0); break;
+        case main_dir::south: next += Vector2Int( 0,  1); break;
+        case main_dir::west:  next += Vector2Int(-1,  0); break;
         default:
             die("invalid direction");
     }
@@ -2119,7 +2119,7 @@ static void _add_tentacle_overlay(const coord_def pos,
     tile_env.bk_bg(next) |= flag;
 }
 
-static void _handle_tentacle_overlay(const coord_def pos,
+static void _handle_tentacle_overlay(const Vector2Int pos,
                                      const tileidx_t tile,
                                      tentacle_type type)
 {
@@ -2178,7 +2178,7 @@ static void _handle_tentacle_overlay(const coord_def pos,
     }
 }
 
-static tentacle_type _get_tentacle_type(const monster_info& mon)
+static tentacle_type _get_tentacle_type(const MonsterInfo& mon)
 {
     switch (mon.type)
     {
@@ -2226,7 +2226,7 @@ static bool _tentacle_tile_not_flying(tileidx_t tile)
            && tile <= TILEP_LAST_SPECTRAL_TENTACLE_IN_WATER;
 }
 
-static tileidx_t _tileidx_monster_no_props(const monster_info& mon)
+static tileidx_t _tileidx_monster_no_props(const MonsterInfo& mon)
 {
     const bool in_water = feat_is_water(env.map_knowledge(mon.pos).feat());
 
@@ -2525,7 +2525,7 @@ static tileidx_t _tileidx_monster_no_props(const monster_info& mon)
     }
 }
 
-tileidx_t tileidx_monster(const monster_info& mons)
+tileidx_t tileidx_monster(const MonsterInfo& mons)
 {
     tileidx_t ch = _tileidx_monster_no_props(mons);
 
@@ -2621,7 +2621,7 @@ tileidx_t tileidx_monster(const monster_info& mons)
         ch |= TILE_FLAG_MAY_STAB;
     }
 
-    mon_dam_level_type damage_level = mons.dam;
+    EMonDamLevelType damage_level = mons.dam;
 
     switch (damage_level)
     {
@@ -2679,7 +2679,7 @@ tileidx_t tileidx_monster(const monster_info& mons)
 }
 #endif
 
-static const map<monster_info_flags, tileidx_t> monster_status_icons = {
+static const map<EMonsterInfoFlags, tileidx_t> monster_status_icons = {
     { MB_CONFUSED, TILEI_CONFUSED },
     { MB_BURNING, TILEI_STICKY_FLAME },
     { MB_INNER_FLAME, TILEI_INNER_FLAME },
@@ -2762,7 +2762,7 @@ static const map<monster_info_flags, tileidx_t> monster_status_icons = {
     { MB_SUNDERING_READY, TILEI_SUNDERING },
 };
 
-set<tileidx_t> status_icons_for(const monster_info &mons)
+set<tileidx_t> status_icons_for(const MonsterInfo &mons)
 {
     set<tileidx_t> icons;
     if (mons.type == MONS_DANCING_WEAPON)
@@ -2782,7 +2782,7 @@ set<tileidx_t> status_icons_for(const monster_info &mons)
     return icons;
 }
 
-static const map<duration_type, pair<tileidx_t, string>> player_status_icons = {
+static const map<EDurationType, pair<tileidx_t, string>> player_status_icons = {
     // Default displayed statuses
     { DUR_SLOW, {TILEI_SLOWED, "slow"} },
     { DUR_VITRIFIED, {TILEI_VITRIFIED, "fragile"} },
@@ -2840,12 +2840,12 @@ static tileidx_t tileidx_draco_base(EMonsterType draco)
     return TILEP_DRACO_BASE + (draco - MONS_DRACONIAN);
 }
 
-tileidx_t tileidx_draco_base(const monster_info& mon)
+tileidx_t tileidx_draco_base(const MonsterInfo& mon)
 {
     return tileidx_draco_base(mon.draconian_subspecies());
 }
 
-tileidx_t tileidx_draco_job(const monster_info& mon)
+tileidx_t tileidx_draco_job(const MonsterInfo& mon)
 {
     if (mons_is_draconian_job(mon.type))
         return get_mon_base_tile(mon.type);
@@ -3768,7 +3768,7 @@ tileidx_t tileidx_known_base_item(tileidx_t label)
 
 tileidx_t tileidx_cloud(const cloud_info &cl)
 {
-    const cloud_type type  = cl.type;
+    const ECloudType type  = cl.type;
     const int colour = cl.colour;
     const uint32_t variety = cl.variety;
 
@@ -3815,10 +3815,10 @@ tileidx_t tileidx_cloud(const cloud_info &cl)
 }
 
 #ifdef USE_TILE
-tileidx_t vary_bolt_tile(tileidx_t tile, const coord_def& origin,
-                         const coord_def& target, const coord_def& pos)
+tileidx_t vary_bolt_tile(tileidx_t tile, const Vector2Int& origin,
+                         const Vector2Int& target, const Vector2Int& pos)
 {
-    const coord_def diff = target - origin;
+    const Vector2Int diff = target - origin;
     const int dir = _tile_bolt_dir(diff.x, diff.y);
     const int dist = (pos - origin).rdist();
 
@@ -3896,7 +3896,7 @@ tileidx_t vary_bolt_tile(tileidx_t tile, int dir, int dist)
     }
 }
 
-tileidx_t tileidx_zap(int colour, coord_def pos)
+tileidx_t tileidx_zap(int colour, Vector2Int pos)
 {
     switch (colour)
     {
@@ -4587,7 +4587,7 @@ tileidx_t tileidx_ability(const EAbilityType ability)
     }
 }
 
-tileidx_t tileidx_branch(const branch_type br)
+tileidx_t tileidx_branch(const EBranchType br)
 {
     switch (br)
     {
@@ -4909,7 +4909,7 @@ tileidx_t tileidx_known_brand(const ItemDef &item)
 }
 
 #ifdef USE_TILE
-tileidx_t tileidx_unseen_flag(const coord_def &gc)
+tileidx_t tileidx_unseen_flag(const Vector2Int &gc)
 {
     if (!map_bounds(gc))
         return TILE_FLAG_UNSEEN;

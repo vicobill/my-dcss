@@ -266,7 +266,7 @@ static int _cull_items()
 }
 
 /*---------------------------------------------------------------------*/
-stack_iterator::stack_iterator(const coord_def& pos, bool accessible)
+stack_iterator::stack_iterator(const Vector2Int& pos, bool accessible)
 {
     cur_link = accessible ? you.visible_igrd(pos) : env.igrid(pos);
     if (cur_link != NON_ITEM)
@@ -329,7 +329,7 @@ bool stack_iterator::operator==(const stack_iterator& rhs) const
 mon_inv_iterator::mon_inv_iterator(Monster& _mon)
     : mon(_mon)
 {
-    type = static_cast<mon_inv_type>(0);
+    type = static_cast<EMonInvType>(0);
     if (mon.inv[type] == NON_ITEM)
         ++*this;
 }
@@ -355,7 +355,7 @@ mon_inv_iterator& mon_inv_iterator::operator ++ ()
 {
     do
     {
-        type = static_cast<mon_inv_type>(type + 1);
+        type = static_cast<EMonInvType>(type + 1);
     }
     while (*this && mon.inv[type] == NON_ITEM);
 
@@ -667,7 +667,7 @@ void item_was_destroyed(const ItemDef &item)
     xom_check_destroyed_item(item);
 }
 
-void lose_item_stack(const coord_def& where)
+void lose_item_stack(const Vector2Int& where)
 {
     for (stack_iterator si(where); si; ++si)
     {
@@ -749,7 +749,7 @@ bool item_is_branded(const ItemDef& item)
     }
 }
 
-static bool _immune_to_brand(brand_type brand)
+static bool _immune_to_brand(EBrandType brand)
 {
     switch (brand)
     {
@@ -1115,7 +1115,7 @@ void pickup_menu(int item_link)
 
 bool origin_known(const ItemDef &item)
 {
-    return item.orig_place != level_id();
+    return item.orig_place != LevelId();
 }
 
 void origin_reset(ItemDef &item)
@@ -1129,7 +1129,7 @@ void origin_set_unknown(ItemDef &item)
 {
     if (!origin_known(item))
     {
-        item.orig_place  = level_id(BRANCH_DUNGEON, 0);
+        item.orig_place  = LevelId(BRANCH_DUNGEON, 0);
         item.orig_monnum = 0;
     }
 }
@@ -1139,7 +1139,7 @@ void origin_set_startequip(ItemDef &item)
 {
     if (!origin_known(item))
     {
-        item.orig_place  = level_id(BRANCH_DUNGEON, 0);
+        item.orig_place  = LevelId(BRANCH_DUNGEON, 0);
         item.orig_monnum = -IT_SRC_START;
     }
 }
@@ -1150,21 +1150,21 @@ void origin_set_monster(ItemDef &item, const Monster* mons)
     {
         if (!item.orig_monnum)
             item.orig_monnum = mons->type;
-        item.orig_place = level_id::current();
+        item.orig_place = LevelId::current();
     }
 }
 
 void origin_purchased(ItemDef &item)
 {
     // We don't need to check origin_known if it's a shop purchase
-    item.orig_place  = level_id::current();
+    item.orig_place  = LevelId::current();
     item.orig_monnum = -IT_SRC_SHOP;
 }
 
 void origin_acquired(ItemDef &item, int agent)
 {
     // We don't need to check origin_known if it's a divine gift
-    item.orig_place  = level_id::current();
+    item.orig_place  = LevelId::current();
     item.orig_monnum = -agent;
 }
 
@@ -1203,14 +1203,14 @@ static void _check_note_item(ItemDef &item)
     }
 }
 
-void origin_set(const coord_def& where)
+void origin_set(const Vector2Int& where)
 {
     for (stack_iterator si(where); si; ++si)
     {
         if (origin_known(*si))
             continue;
 
-        si->orig_place = level_id::current();
+        si->orig_place = LevelId::current();
     }
 }
 
@@ -1218,7 +1218,7 @@ static void _origin_freeze(ItemDef &item)
 {
     if (!origin_known(item))
     {
-        item.orig_place = level_id::current();
+        item.orig_place = LevelId::current();
         _check_note_item(item);
     }
 }
@@ -1240,7 +1240,7 @@ static string _origin_place_desc(const ItemDef &item)
 
 static bool _origin_is_special(const ItemDef &item)
 {
-    return item.orig_place == level_id(BRANCH_DUNGEON, 0);
+    return item.orig_place == LevelId(BRANCH_DUNGEON, 0);
 }
 
 bool origin_describable(const ItemDef &item)
@@ -1816,7 +1816,7 @@ bool move_item_to_inv(ItemDef& item, bool quiet)
 bool move_item_to_inv(int obj, int quant_got, bool quiet)
 {
     ItemDef &it = env.item[obj];
-    const coord_def old_item_pos = it.pos;
+    const Vector2Int old_item_pos = it.pos;
 
     bool actually_went_in = false;
     const bool keep_going = _put_item_in_inv(it, quant_got, quiet, actually_went_in);
@@ -1974,7 +1974,7 @@ static bool _is_disabled_gem(gem_type gem)
 
 static bool _is_ungenerated_gem(gem_type gem)
 {
-    branch_type br = branch_for_gem(gem);
+    EBranchType br = branch_for_gem(gem);
 
     return !brentry[br].is_valid() && is_random_subbranch(br);
 }
@@ -2531,7 +2531,7 @@ static bool _merge_items_into_inv(ItemDef &it, int quant_got,
     return true;
 }
 
-void mark_items_non_pickup_at(const coord_def &pos)
+void mark_items_non_pickup_at(const Vector2Int &pos)
 {
     int item = env.igrid(pos);
     while (item != NON_ITEM)
@@ -2559,7 +2559,7 @@ void clear_item_pickup_flags(ItemDef &item)
 //
 // Returns false on error or level full - cases where you
 // keep the item.
-bool move_item_to_grid(int *const obj, const coord_def& p, bool silent)
+bool move_item_to_grid(int *const obj, const Vector2Int& p, bool silent)
 {
     ASSERT_IN_BOUNDS(p);
 
@@ -2659,7 +2659,7 @@ bool move_item_to_grid(int *const obj, const coord_def& p, bool silent)
     return true;
 }
 
-void move_item_stack_to_grid(const coord_def& from, const coord_def& to)
+void move_item_stack_to_grid(const Vector2Int& from, const Vector2Int& to)
 {
     if (env.igrid(from) == NON_ITEM)
         return;
@@ -2683,7 +2683,7 @@ void move_item_stack_to_grid(const coord_def& from, const coord_def& to)
 
 // Returns the mitm index of the item. If the item was copied but destroyed,
 // returns -1. If there was no space to copy it, returns NON_ITEM.
-int copy_item_to_grid(const ItemDef &item, const coord_def& p,
+int copy_item_to_grid(const ItemDef &item, const Vector2Int& p,
                         int quant_drop, bool mark_dropped, bool silent)
 {
     ASSERT_IN_BOUNDS(p);
@@ -2756,9 +2756,9 @@ int copy_item_to_grid(const ItemDef &item, const coord_def& p,
     return new_item_idx;
 }
 
-coord_def item_pos(const ItemDef &item)
+Vector2Int item_pos(const ItemDef &item)
 {
-    coord_def pos = item.pos;
+    Vector2Int pos = item.pos;
     if (pos == ITEM_IN_MONSTER_INVENTORY)
     {
         if (const Monster *mon = item.holding_monster())
@@ -2778,7 +2778,7 @@ coord_def item_pos(const ItemDef &item)
  * @param dest the position to be moved to
  * @return whether there were any items at pos to be moved.
  */
-bool move_top_item(const coord_def &pos, const coord_def &dest)
+bool move_top_item(const Vector2Int &pos, const Vector2Int &dest)
 {
     int item = env.igrid(pos);
     if (item == NON_ITEM)
@@ -2793,7 +2793,7 @@ bool move_top_item(const coord_def &pos, const coord_def &dest)
     return true;
 }
 
-const ItemDef* top_item_at(const coord_def& where)
+const ItemDef* top_item_at(const Vector2Int& where)
 {
     const int link = you.visible_igrd(where);
     return (link == NON_ITEM) ? nullptr : &env.item[link];
@@ -2921,11 +2921,11 @@ void drop_last()
     }
 }
 
-mon_inv_type get_mon_equip_slot(const Monster* mon, const ItemDef &item)
+EMonInvType get_mon_equip_slot(const Monster* mon, const ItemDef &item)
 {
     ASSERT(mon->alive());
 
-    mon_inv_type slot = item_to_mslot(item);
+    EMonInvType slot = item_to_mslot(item);
 
     if (slot == NUM_MONSTER_SLOTS)
         return NUM_MONSTER_SLOTS;
@@ -3584,7 +3584,7 @@ ItemDef *find_floor_item(EObjectClassType cls, int sub_type)
 {
     for (int y = 0; y < GYM; ++y)
         for (int x = 0; x < GXM; ++x)
-            for (stack_iterator si(coord_def(x,y)); si; ++si)
+            for (stack_iterator si(Vector2Int(x,y)); si; ++si)
                 if (si->defined()
                     && (si->is_type(cls, sub_type)
                         || si->base_type == cls && sub_type == -1)
@@ -3596,7 +3596,7 @@ ItemDef *find_floor_item(EObjectClassType cls, int sub_type)
     return nullptr;
 }
 
-int item_on_floor(const ItemDef &item, const coord_def& where)
+int item_on_floor(const ItemDef &item, const Vector2Int& where)
 {
     // Check if the item is on the floor and reachable.
     for (int link = env.igrid(where); link != NON_ITEM; link = env.item[link].link)
@@ -4863,7 +4863,7 @@ bool get_item_by_exact_name(ItemDef &item, const char* name)
     return false;
 }
 
-void move_items(const coord_def r, const coord_def p)
+void move_items(const Vector2Int r, const Vector2Int p)
 {
     ASSERT_IN_BOUNDS(r);
     ASSERT_IN_BOUNDS(p);

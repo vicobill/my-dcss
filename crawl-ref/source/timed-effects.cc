@@ -107,12 +107,12 @@ static void _magic_contamination_effects()
 
         // Ignores the player's own AC (it's your body exploding!), but not
         // enemies.
-        beam.ac_rule = ac_type::none;
+        beam.ac_rule = AcType::none;
         beam.is_explosion = false;
         beam.fire();
 
         beam.damage.num = 4;
-        beam.ac_rule = ac_type::normal;
+        beam.ac_rule = AcType::normal;
         beam.is_explosion = true;
         beam.explode(true, true);
     }
@@ -174,7 +174,7 @@ static void _jiyva_effects(int /*time_delta*/)
         for (int num_jellies = total_jellies; num_jellies > 0; num_jellies--)
         {
             // Spread jellies around the level.
-            coord_def newpos;
+            Vector2Int newpos;
             do
             {
                 newpos = random_in_bounds();
@@ -250,7 +250,7 @@ static void _evolve(int /*time_delta*/)
 
 static bool _multiplicity_clone(Monster* mon)
 {
-    coord_def spot = find_newmons_square(mon->type, mon->pos(), 1, 2);
+    Vector2Int spot = find_newmons_square(mon->type, mon->pos(), 1, 2);
     if (!spot.origin())
     {
         bool obviousness; // dummy argument
@@ -262,7 +262,7 @@ static bool _multiplicity_clone(Monster* mon)
         // No additional gear from these clones, but you can get XP.
         clone->mark_summoned(MON_SUMM_MULTIPLICITY);
         clone->flags |= (MF_NO_REWARD | MF_HARD_RESET);
-        clone->add_ench(mon_enchant(ENCH_FIGMENT, nullptr, INFINITE_DURATION));
+        clone->add_ench(MonEnchant(ENCH_FIGMENT, nullptr, INFINITE_DURATION));
     }
 
     return true;
@@ -303,9 +303,9 @@ static void _maybe_mortality_summon()
         if (Monster* mon = create_monster(mg))
         {
             created = true;
-            mon->add_ench(mon_enchant(ENCH_WARDING, nullptr, INFINITE_DURATION));
+            mon->add_ench(MonEnchant(ENCH_WARDING, nullptr, INFINITE_DURATION));
             if (slow)
-                mon->add_ench(mon_enchant(ENCH_SLOW, nullptr, INFINITE_DURATION));
+                mon->add_ench(MonEnchant(ENCH_SLOW, nullptr, INFINITE_DURATION));
         }
     }
 
@@ -478,7 +478,7 @@ void handle_time()
     }
 }
 
-static void _timeout_enchantment(Monster& mon, mon_enchant& ench, int time)
+static void _timeout_enchantment(Monster& mon, MonEnchant& ench, int time)
 {
     if (ench.duration <= time)
         mon.del_ench(ench.ench, true);
@@ -508,7 +508,7 @@ void Monster::timeout_enchantments(int time)
     if (enchantments.empty())
         return;
 
-    mon_enchant_list ec = enchantments;
+    MonEnchantList ec = enchantments;
     for (auto &entry : ec)
     {
         if (entry.second.duration >= INFINITE_DURATION)
@@ -565,7 +565,7 @@ void Monster::timeout_enchantments(int time)
             if (has_ench(ENCH_FATIGUE))
             {
                 // Removing fatigue will also remove slow, if enough time has passed.
-                mon_enchant fatigue = get_ench(ENCH_FATIGUE);
+                MonEnchant fatigue = get_ench(ENCH_FATIGUE);
                 _timeout_enchantment(*this, fatigue, time - entry.second.duration);
             }
             break;
@@ -574,7 +574,7 @@ void Monster::timeout_enchantments(int time)
             _timeout_enchantment(*this, entry.second, time);
             if (has_ench(ENCH_PETRIFIED))
             {
-                mon_enchant petr = get_ench(ENCH_PETRIFIED);
+                MonEnchant petr = get_ench(ENCH_PETRIFIED);
                 _timeout_enchantment(*this, petr, time - entry.second.duration);
             }
             break;
@@ -634,7 +634,7 @@ void update_level(int elapsedTime)
     }
 
     dungeon_events.fire_event(
-        dgn_event(DET_TURN_ELAPSED, coord_def(0, 0), (sim_turns + quick_turns) * 10));
+        dgn_event(DET_TURN_ELAPSED, Vector2Int(0, 0), (sim_turns + quick_turns) * 10));
 
     for (monster_iterator mi; mi; ++mi)
         if (!update_monster(**mi, elapsedTime))
@@ -664,7 +664,7 @@ Monster* update_monster(Monster& mon, int time)
     return &mon;
 }
 
-static void _drop_tomb(const coord_def& pos, bool premature, bool zin)
+static void _drop_tomb(const Vector2Int& pos, bool premature, bool zin)
 {
     int count = 0;
     Monster* mon = monster_at(pos);
@@ -802,7 +802,7 @@ void timeout_malign_gateways(int duration)
                     int dur = random2avg(mmark->power, 6);
                     dur -= random2(4); // sequence point between random calls
                     dur *= 10;
-                    mon_enchant kduration = mon_enchant(ENCH_PORTAL_PACIFIED,
+                    MonEnchant kduration = MonEnchant(ENCH_PORTAL_PACIFIED,
                                                         caster, dur);
                     tentacle->props[BASE_POSITION_KEY].get_coord()
                                         = tentacle->pos();
@@ -894,7 +894,7 @@ void end_enkindled_status()
 
 struct terrain_change_reversion
 {
-    coord_def pos;
+    Vector2Int pos;
     terrain_change_type type;
     bool was_in_los;
 };
@@ -986,7 +986,7 @@ void timeout_terrain_changes(int duration, bool force)
 // Living breathing dungeon stuff.
 //
 
-static vector<coord_def> sfx_seeds;
+static vector<Vector2Int> sfx_seeds;
 
 void setup_environment_effects()
 {
@@ -1004,7 +1004,7 @@ void setup_environment_effects()
                     || (grid == DNGN_SHALLOW_WATER
                         && player_in_branch(BRANCH_SWAMP)))
             {
-                const coord_def c(x, y);
+                const Vector2Int c(x, y);
                 sfx_seeds.push_back(c);
             }
         }
@@ -1012,7 +1012,7 @@ void setup_environment_effects()
     dprf("%u environment effect seeds", (uint32_t)sfx_seeds.size());
 }
 
-static void apply_environment_effect(const coord_def &c)
+static void apply_environment_effect(const Vector2Int &c)
 {
     const EDungeonFeatureType grid = env.grid(c);
     // Don't apply if if the feature doesn't want it.

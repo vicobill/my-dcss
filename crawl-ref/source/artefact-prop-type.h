@@ -5,7 +5,7 @@
 // Be sure to update artp_data[] in artefact.cc. Also, _randart_propnames() in
 // describe.cc, but order doesn't matter there. Also util/art-data.pl.
 // Also wiz-item.cc rap_names.
-enum artefact_prop_type
+enum EArtefactPropType
 {
     ARTP_BRAND,
     ARTP_AC,

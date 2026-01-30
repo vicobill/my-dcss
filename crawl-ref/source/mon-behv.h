@@ -28,24 +28,24 @@ enum mon_event_type
 };
 
 class Monster;
-struct coord_def;
+struct Vector2Int;
 
 void behaviour_event(Monster* mon, mon_event_type event_type,
-                     const Actor *agent = 0, coord_def src_pos = coord_def(),
+                     const Actor *agent = 0, Vector2Int src_pos = Vector2Int(),
                      bool allow_shout = true);
 
 // This function is somewhat low level; you should probably use
 // behaviour_event(mon, ME_EVAL) instead.
 void handle_behaviour(Monster* mon);
 
-beh_type attitude_creation_behavior(mon_attitude_type att);
+beh_type attitude_creation_behavior(EMonAttitudeType att);
 
 void make_mons_stop_fleeing(Monster* mon);
 
 void make_mons_leave_level(Monster* mon);
 
 bool monster_needs_los(const Monster* mons);
-bool monster_los_is_valid(const Monster* mons, const coord_def &p);
+bool monster_los_is_valid(const Monster* mons, const Vector2Int &p);
 bool monster_los_is_valid(const Monster* mons, const Actor* targ);
 
 void shake_off_monsters(const Actor* target);

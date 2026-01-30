@@ -33,8 +33,8 @@ public:
     // render text + background box
     virtual void render_tooltip(uint32_t x, uint32_t y,
                                const formatted_string &text,
-                               const coord_def &min_pos,
-                               const coord_def &max_pos) = 0;
+                               const Vector2Int &min_pos,
+                               const Vector2Int &max_pos) = 0;
 
     virtual void render_string(uint32_t x, uint32_t y,
                                const formatted_string &text) = 0;

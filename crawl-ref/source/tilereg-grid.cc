@@ -55,7 +55,7 @@ uint32_t GridRegion::cursor_index() const
     return m_cursor.x + m_cursor.y * mx + m_grid_page*mx*my - m_grid_page*2;
 }
 
-void GridRegion::place_cursor(const coord_def &cursor)
+void GridRegion::place_cursor(const Vector2Int &cursor)
 {
     if (m_cursor != NO_CURSOR && cursor_index() < m_items.size())
     {
@@ -101,7 +101,7 @@ bool GridRegion::place_cursor(wm_mouse_event &event, uint32_t &item_idx)
         return false;
     }
 
-    const coord_def cursor(cx, cy);
+    const Vector2Int cursor(cx, cy);
     place_cursor(cursor);
 
     if (mouse_control::current_mode() != MOUSE_MODE_COMMAND

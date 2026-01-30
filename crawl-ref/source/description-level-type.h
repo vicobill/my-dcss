@@ -1,6 +1,6 @@
 #pragma once
 
-enum description_level_type
+enum EDescriptionLevelType
 {
     DESC_THE,
     DESC_A,

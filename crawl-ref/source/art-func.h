@@ -112,7 +112,7 @@ static void _CEREBOV_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                      defender->name(DESC_ITS).c_str());
             }
             defender->as_monster()->add_ench(
-                mon_enchant(ENCH_FIRE_VULN, attacker,
+                MonEnchant(ENCH_FIRE_VULN, attacker,
                             (3 + random2(dam)) * BASELINE_DELAY));
         }
     }
@@ -142,7 +142,7 @@ static void _CONDEMNATION_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
         return;
     const int dur = random_range(40, 80);
     const bool was_guilty = mons->has_ench(ENCH_ANGUISH);
-    if (mons->add_ench(mon_enchant(ENCH_ANGUISH, attacker, dur)) && !was_guilty)
+    if (mons->add_ench(MonEnchant(ENCH_ANGUISH, attacker, dur)) && !was_guilty)
         simple_monster_message(*mons, " is haunted by guilt!");
 }
 
@@ -857,7 +857,7 @@ static void _DAMNATION_launch(Bolt* beam)
     Bolt *expl   = new Bolt(*beam);
     expl->flavour = BEAM_DAMNATION;
     expl->is_explosion = true;
-    expl->damage = dice_def(2, 14);
+    expl->damage = DiceDef(2, 14);
     expl->name   = "damnation";
     expl->tile_explode = TILE_BOLT_DAMNATION;
     expl->safe_to_user = true;
@@ -885,8 +885,8 @@ static int _calc_elemental_staff_damage(EBeamType flavour,
     if (flavour == BEAM_FIRE || flavour == BEAM_COLD)
         preac = div_rand_round(preac * 5, 4);
 
-    const ac_type ac_check = flavour == BEAM_ELECTRICITY ? ac_type::half
-                                                         : ac_type::normal;
+    const AcType ac_check = flavour == BEAM_ELECTRICITY ? AcType::half
+                                                         : AcType::normal;
     const int postac = defender->apply_ac(preac, 0, ac_check);
 
     return resist_adjust_damage(defender, flavour, postac);
@@ -1038,7 +1038,7 @@ static void _FIRESTARTER_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
             mprf("%s is filled with an inner flame.",
                  defender->name(DESC_THE).c_str());
             defender->as_monster()->add_ench(
-                mon_enchant(ENCH_INNER_FLAME, attacker,
+                MonEnchant(ENCH_INNER_FLAME, attacker,
                             (3 + random2(dam)) * BASELINE_DELAY));
         }
     }
@@ -1081,7 +1081,7 @@ static void _CHILLY_DEATH_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
             mprf("%s is flash-frozen.",
                  defender->name(DESC_THE).c_str());
             defender->as_monster()->add_ench(
-                mon_enchant(ENCH_FROZEN, attacker,
+                MonEnchant(ENCH_FROZEN, attacker,
                             (5 + random2(dam)) * BASELINE_DELAY));
         }
         else if (defender->is_player()
@@ -1290,7 +1290,7 @@ static void _FROSTBITE_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                      Actor* defender, bool /*mondied*/,
                                      int /*dam*/)
 {
-    coord_def spot = defender->pos();
+    Vector2Int spot = defender->pos();
     if (one_chance_in(5))
         place_cloud(CLOUD_COLD, spot, random_range(4, 8), attacker, 0);
 }
@@ -1682,7 +1682,7 @@ static void _VICTORY_unequip(ItemDef *item, bool */*show_msgs*/)
 #define VICTORY_STAT_CAP 7
 
 static void _VICTORY_death_effects(ItemDef *item, Monster* mons,
-                                   killer_type killer)
+                                   EKillerType killer)
 {
     // No bonus for killing friendlies, neutrals, summons, etc.
     if (killer != KILL_YOU && killer != KILL_YOU_MISSILE
@@ -1691,7 +1691,7 @@ static void _VICTORY_death_effects(ItemDef *item, Monster* mons,
         return;
     }
 
-    const mon_threat_level_type threat = mons_threat_level(*mons);
+    const EMonThreatLevelType threat = mons_threat_level(*mons);
 
     // Increased chance of victory bonus from more dangerous mons.
     // Using threat for this is kludgy, but easily visible to players.

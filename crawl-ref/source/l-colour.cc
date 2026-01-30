@@ -11,7 +11,7 @@
 #include "dlua.h"
 #include "mpr.h"
 
-typedef int (*lua_element_colour_calculator)(int, const coord_def&, lua_datum);
+typedef int (*lua_element_colour_calculator)(int, const Vector2Int&, lua_datum);
 
 struct lua_element_colour_calc : public base_colour_calc
 {
@@ -19,7 +19,7 @@ struct lua_element_colour_calc : public base_colour_calc
                             lua_datum _function)
         : base_colour_calc(_type, _name), function(_function) {}
 
-    virtual int get(const coord_def& loc = coord_def(),
+    virtual int get(const Vector2Int& loc = Vector2Int(),
                     bool non_random = false) const override;
     int get_nth(int n) const override;
 
@@ -27,7 +27,7 @@ protected:
     lua_datum function;
 };
 
-int lua_element_colour_calc::get(const coord_def& loc, bool non_random) const
+int lua_element_colour_calc::get(const Vector2Int& loc, bool non_random) const
 {
     lua_State *ls = dlua.state();
 
@@ -49,7 +49,7 @@ int lua_element_colour_calc::get(const coord_def& loc, bool non_random) const
 
 int lua_element_colour_calc::get_nth(int /*n*/) const
 {
-    return get(coord_def()); // arbitrary - hopefully unused
+    return get(Vector2Int()); // arbitrary - hopefully unused
 }
 
 /***

@@ -127,7 +127,7 @@ bool monster_inherently_flies(const Monster &mons)
 
 EDungeonFeatureType preferred_feature_type(EMonsterType mt)
 {
-    const habitat_type ht = mons_class_habitat(mt);
+    const EHabitatType ht = mons_class_habitat(mt);
     if (ht & HT_DRY_LAND)
         return DNGN_FLOOR;
     if (ht & HT_LAVA)
@@ -147,7 +147,7 @@ void init_mon_name_cache()
     if (!Mon_Name_Cache.empty())
         return;
 
-    for (const monsterentry &me : mondata)
+    for (const MonsterEntry &me : mondata)
     {
         const int          mtype = me.mc;
         const EMonsterType mon   = EMonsterType(mtype);
@@ -220,7 +220,7 @@ void init_monster_symbols()
     for (EMonsterType mc = MONS_0; mc < NUM_MONSTERS; ++mc)
     {
         mon_display &md = monster_symbols[mc];
-        if (const monsterentry *me = get_monster_data(mc))
+        if (const MonsterEntry *me = get_monster_data(mc))
         {
             md.glyph  = me->basechar;
             md.colour = me->colour;
@@ -239,7 +239,7 @@ void init_monster_symbols()
             monster_symbols[i].glyph = mons_base_char(i);
 }
 
-void set_resist(resists_t &all, mon_resist_flags res, int lev)
+void set_resist(resists_t &all, EMonResistFlags res, int lev)
 {
     if (res > MR_LAST_MULTI)
     {
@@ -257,24 +257,24 @@ void set_resist(resists_t &all, mon_resist_flags res, int lev)
 
 int get_mons_class_ac(EMonsterType mc)
 {
-    const monsterentry *me = get_monster_data(mc);
+    const MonsterEntry *me = get_monster_data(mc);
     return me ? me->AC : get_monster_data(MONS_PROGRAM_BUG)->AC;
 }
 
 int get_mons_class_ev(EMonsterType mc)
 {
-    const monsterentry *me = get_monster_data(mc);
+    const MonsterEntry *me = get_monster_data(mc);
     return me ? me->ev : get_monster_data(MONS_PROGRAM_BUG)->ev;
 }
 
-static resists_t _apply_holiness_resists(resists_t resists, mon_holy_type mh)
+static resists_t _apply_holiness_resists(resists_t resists, EMonHolyType mh)
 {
     // Undead and non-living beings get full poison resistance.
     if (mh & (MH_UNDEAD | MH_NONLIVING))
         resists = (resists & ~(MR_RES_POISON * 7)) | (MR_RES_POISON * 3);
 
     // Everything but natural creatures and plants have full rNeg. Set here for
-    // the benefit of the monster_info constructor. If you change this, also
+    // the benefit of the MonsterInfo constructor. If you change this, also
     // change monster::res_negative_energy.
     if (!(mh & (MH_NATURAL | MH_PLANT)))
         resists = (resists & ~(MR_RES_NEG * 7)) | (MR_RES_NEG * 3);
@@ -306,7 +306,7 @@ static resists_t _beast_facet_resists(beast_facet facet)
 
 resists_t get_mons_class_resists(EMonsterType mc)
 {
-    const monsterentry *me = get_monster_data(mc);
+    const MonsterEntry *me = get_monster_data(mc);
     const resists_t resists = me ? me->resists
                                  : get_monster_data(MONS_PROGRAM_BUG)->resists;
     // Don't apply fake holiness resists.
@@ -346,7 +346,7 @@ resists_t get_mons_resists(const Monster& m)
     return _apply_holiness_resists(resists, mon.holiness());
 }
 
-int get_mons_resist(const Monster& mon, mon_resist_flags res)
+int get_mons_resist(const Monster& mon, EMonResistFlags res)
 {
     return get_resist(get_mons_resists(mon), res);
 }
@@ -362,7 +362,7 @@ bool monster_resists_this_poison(const Monster& mons, bool force)
     return false;
 }
 
-Monster* monster_at(const coord_def &pos)
+Monster* monster_at(const Vector2Int &pos)
 {
     if (!in_bounds(pos))
         return nullptr;
@@ -376,9 +376,9 @@ Monster* monster_at(const coord_def &pos)
 }
 
 /// Are any of the bits set?
-bool mons_class_flag(EMonsterType mc, monclass_flags_t bits)
+bool mons_class_flag(EMonsterType mc, EMonClassFlags bits)
 {
-    const monsterentry * const me = get_monster_data(mc);
+    const MonsterEntry * const me = get_monster_data(mc);
     return me && (me->bitfields & bits);
 }
 
@@ -396,12 +396,12 @@ int Monster::wearing(EObjectClassType obj_type, int sub_type,
     case OBJ_WEAPONS:
     case OBJ_STAVES:
         {
-            const mon_inv_type end = mons_wields_two_weapons(*this)
+            const EMonInvType end = mons_wields_two_weapons(*this)
                                      ? MSLOT_ALT_WEAPON : MSLOT_WEAPON;
 
             for (int i = MSLOT_WEAPON; i <= end; i = i + 1)
             {
-                item = mslot_item((mon_inv_type) i);
+                item = mslot_item((EMonInvType) i);
                 if (item && item->base_type == obj_type
                     && item->sub_type == sub_type)
                 {
@@ -450,12 +450,12 @@ int Monster::wearing_ego(EObjectClassType obj_type, int special) const
     {
     case OBJ_WEAPONS:
         {
-            const mon_inv_type end = mons_wields_two_weapons(*this)
+            const EMonInvType end = mons_wields_two_weapons(*this)
                                      ? MSLOT_ALT_WEAPON : MSLOT_WEAPON;
 
             for (int i = MSLOT_WEAPON; i <= end; i++)
             {
-                item = mslot_item((mon_inv_type) i);
+                item = mslot_item((EMonInvType) i);
                 if (item && item->base_type == OBJ_WEAPONS
                     && get_weapon_brand(*item) == special)
                 {
@@ -492,7 +492,7 @@ int Monster::wearing_ego(EObjectClassType obj_type, int special) const
     return ret;
 }
 
-int Monster::scan_artefacts(artefact_prop_type ra_prop,
+int Monster::scan_artefacts(EArtefactPropType ra_prop,
                             vector<const ItemDef *> *matches) const
 {
     UNUSED(matches); //TODO: implement this when it will be required somewhere
@@ -545,10 +545,10 @@ int Monster::scan_artefacts(artefact_prop_type ra_prop,
     return ret;
 }
 
-mon_holy_type holiness_by_name(string name)
+EMonHolyType holiness_by_name(string name)
 {
     lowercase(name);
-    for (const auto bit : mon_holy_type::range())
+    for (const auto bit : EMonHolyType::range())
     {
         if (name == holiness_name(bit))
             return bit;
@@ -578,9 +578,9 @@ const char * holiness_name(mon_holy_type_flags which_holiness)
 }
 
 /// Hack for demonspawn monsters. TODO: de-bitfieldify!
-const char * single_holiness_description(mon_holy_type holiness)
+const char * single_holiness_description(EMonHolyType holiness)
 {
-    for (const auto bit : mon_holy_type::range())
+    for (const auto bit : EMonHolyType::range())
     {
         if (!(holiness & bit))
             continue;
@@ -591,10 +591,10 @@ const char * single_holiness_description(mon_holy_type holiness)
     return "eggplant";
 }
 
-string holiness_description(mon_holy_type holiness)
+string holiness_description(EMonHolyType holiness)
 {
     string description = "";
-    for (const auto bit : mon_holy_type::range())
+    for (const auto bit : EMonHolyType::range())
     {
         if (holiness & bit)
         {
@@ -606,13 +606,13 @@ string holiness_description(mon_holy_type holiness)
     return description;
 }
 
-mon_holy_type mons_class_holiness(EMonsterType mc)
+EMonHolyType mons_class_holiness(EMonsterType mc)
 {
     ASSERT_smc();
     return smc->holiness;
 }
 
-const char* intelligence_description(mon_intel_type intel)
+const char* intelligence_description(EMonIntelType intel)
 {
     switch (intel)
     {
@@ -818,7 +818,7 @@ bool mons_is_seeker(const Monster& mon)
     return mon.type == MONS_FOXFIRE || mon.type == MONS_SHOOTING_STAR;
 }
 
-cloud_type seeker_trail_type(const Monster& mon)
+ECloudType seeker_trail_type(const Monster& mon)
 {
     if (mon.type == MONS_FOXFIRE)
         return CLOUD_FLAME;
@@ -959,7 +959,7 @@ bool mons_is_statue(EMonsterType mc)
  * @param pos       The mimic's location.
  * @param name      The mimic's name.
  */
-static void _mimic_vanish(const coord_def& pos, const string& name)
+static void _mimic_vanish(const Vector2Int& pos, const string& name)
 {
     const bool can_place_smoke = !cloud_at(pos);
     if (can_place_smoke)
@@ -982,13 +982,13 @@ static void _mimic_vanish(const coord_def& pos, const string& name)
  *
  * @param pos   The location of the 'feature'.
  */
-static void _destroy_mimic_feature(const coord_def &pos)
+static void _destroy_mimic_feature(const Vector2Int &pos)
 {
 #if TAG_MAJOR_VERSION == 34
     const EDungeonFeatureType feat = env.grid(pos);
 #endif
 
-    unnotice_feature(level_pos(level_id::current(), pos));
+    unnotice_feature(level_pos(LevelId::current(), pos));
     env.grid(pos) = DNGN_FLOOR;
     env.level_map_mask(pos) &= ~MMT_MIMIC;
     set_terrain_changed(pos);
@@ -1000,7 +1000,7 @@ static void _destroy_mimic_feature(const coord_def &pos)
 #endif
 }
 
-void discover_mimic(const coord_def& pos)
+void discover_mimic(const Vector2Int& pos)
 {
     ItemDef* item = item_mimic_at(pos);
     const bool feature_mimic = !item && current_feature_is_mimic_at(pos);
@@ -1098,7 +1098,7 @@ size_type mons_class_body_size(EMonsterType mc)
 {
     // Should pass base_type to get the right size for derived undead.
     // For normal monsters, base_type is set to type in the constructor.
-    const monsterentry *e = get_monster_data(mc);
+    const MonsterEntry *e = get_monster_data(mc);
     return e ? e->size : SIZE_MEDIUM;
 }
 
@@ -1157,7 +1157,7 @@ EMonsterType mons_genus(EMonsterType mc)
 
 EMonsterType mons_species(EMonsterType mc)
 {
-    const monsterentry *me = get_monster_data(mc);
+    const MonsterEntry *me = get_monster_data(mc);
     return me ? me->species : MONS_PROGRAM_BUG;
 }
 
@@ -1204,7 +1204,7 @@ bool mons_is_siren_beholder(const Monster& mons)
     return mons_is_siren_beholder(mons.type);
 }
 
-int get_shout_noise_level(const shout_type shout)
+int get_shout_noise_level(const EShoutType shout)
 {
     switch (shout)
     {
@@ -1263,10 +1263,10 @@ static bool _shout_fits_monster(EMonsterType mc, int shout)
 
 // If demon_shout is true, we're trying to find a random verb and
 // loudness for a Pandemonium lord trying to shout.
-shout_type mons_shouts(EMonsterType mc, bool demon_shout)
+EShoutType mons_shouts(EMonsterType mc, bool demon_shout)
 {
     ASSERT_smc();
-    shout_type u = smc->shouts;
+    EShoutType u = smc->shouts;
 
     // Pandemonium lords use this to get the noises.
     if (u == S_RANDOM || demon_shout && u == S_DEMON_TAUNT)
@@ -1274,7 +1274,7 @@ shout_type mons_shouts(EMonsterType mc, bool demon_shout)
         const int max_shout = (u == S_RANDOM ? NUM_SHOUTS : NUM_LOUDNESS);
         do
         {
-            u = static_cast<shout_type>(random2(max_shout));
+            u = static_cast<EShoutType>(random2(max_shout));
         }
         while (!_shout_fits_monster(mc, u));
     }
@@ -1373,7 +1373,7 @@ int mons_res_blind(EMonsterType mc)
     if (mons_class_flag(mc, M_UNBLINDABLE))
         return 2;
 
-    const mon_holy_type holiness = mons_class_holiness(mc);
+    const EMonHolyType holiness = mons_class_holiness(mc);
 
     // No visual systems to disrupt.
     if (holiness & (MH_NONLIVING | MH_PLANT))
@@ -1398,7 +1398,7 @@ int mons_res_blind(EMonsterType mc)
  */
 bool mons_resists_drowning(EMonsterType type, EMonsterType base)
 {
-    const habitat_type ht = mons_habitat_type(type, base, true);
+    const EHabitatType ht = mons_habitat_type(type, base, true);
     const bool lives_in_deep_water = (ht & HT_DEEP_WATER) == HT_DEEP_WATER;
     return mons_is_unbreathing(type) || lives_in_deep_water;
 }
@@ -1416,17 +1416,17 @@ char32_t mons_char(EMonsterType mc)
 
 char mons_base_char(EMonsterType mc)
 {
-    const monsterentry *me = get_monster_data(mc);
+    const MonsterEntry *me = get_monster_data(mc);
     return me ? me->basechar : 0;
 }
 
-mon_itemuse_type mons_class_itemuse(EMonsterType mc)
+EMonItemuseType mons_class_itemuse(EMonsterType mc)
 {
     ASSERT_smc();
     return smc->gmon_use;
 }
 
-mon_itemuse_type mons_itemuse(const Monster& mon)
+EMonItemuseType mons_itemuse(const Monster& mon)
 {
     if (mon.type == MONS_BOUND_SOUL)
         return mons_class_itemuse(mons_zombie_base(mon));
@@ -1712,7 +1712,7 @@ void name_zombie_from_mon(Monster& mon, const Monster& orig)
         return;
 
     string name;
-    monster_flags_t orig_mon_flags = orig.flags;
+    EMonsterFlags orig_mon_flags = orig.flags;
 
     if (!orig.mname.empty())
     {
@@ -1739,7 +1739,7 @@ static int _downscale_zombie_damage(int damage)
 
 // Do not include AF_PLAIN, we want that to be overwritten for spectrals
 // and simulacra
-static const set<attack_flavour> allowed_zombie_af = {
+static const set<EAttackFlavour> allowed_zombie_af = {
     AF_REACH,
     AF_CRUSH,
     AF_TRAMPLE,
@@ -1747,8 +1747,8 @@ static const set<attack_flavour> allowed_zombie_af = {
     AF_DOOM,
 };
 
-static mon_attack_def _downscale_zombie_attack(const Monster& mons,
-                                               mon_attack_def attk)
+static MonAttackDef _downscale_zombie_attack(const Monster& mons,
+                                               MonAttackDef attk)
 {
     switch (attk.type)
     {
@@ -1784,7 +1784,7 @@ static mon_attack_def _downscale_zombie_attack(const Monster& mons,
  *                  { AT_STING, AF_REACH_STING, 10 }. Scales with HD.
  *                  For facets that don't provide an attack, is { }.
  */
-static mon_attack_def _mutant_beast_facet_attack(int facet, int tier)
+static MonAttackDef _mutant_beast_facet_attack(int facet, int tier)
 {
     const int dam = tier * 5;
     switch (facet)
@@ -1806,9 +1806,9 @@ static mon_attack_def _mutant_beast_facet_attack(int facet, int tier)
  *
  * @param mon           The monster in question.
  * @param attk_number   Which attack number to get.
- * @return              A mon_attack_def for the specified attack.
+ * @return              A MonAttackDef for the specified attack.
  */
-static mon_attack_def _mutant_beast_attack(const Monster &mon, int attk_number)
+static MonAttackDef _mutant_beast_attack(const Monster &mon, int attk_number)
 {
     const int tier = mutant_beast_tier(mon.get_experience_level());
     if (attk_number == 0)
@@ -1820,7 +1820,7 @@ static mon_attack_def _mutant_beast_attack(const Monster &mon, int attk_number)
     int cur_attk = 1;
     for (auto facet : mon.props[MUTANT_BEAST_FACETS].get_vector())
     {
-        const mon_attack_def atk = _mutant_beast_facet_attack(facet.get_int(),
+        const MonAttackDef atk = _mutant_beast_facet_attack(facet.get_int(),
                                                               tier);
         if (atk.type == AT_NONE)
             continue;
@@ -1840,9 +1840,9 @@ static mon_attack_def _mutant_beast_attack(const Monster &mon, int attk_number)
  *
  * @param mon           The monster in question.
  * @param attk_number   Which attack number to get.
- * @return              A mon_attack_def for the specified attack.
+ * @return              A MonAttackDef for the specified attack.
  */
-static mon_attack_def _hepliaklqana_ancestor_attack(const Monster &mon,
+static MonAttackDef _hepliaklqana_ancestor_attack(const Monster &mon,
                                                      int attk_number)
 {
     if (attk_number != 0)
@@ -1863,9 +1863,9 @@ static mon_attack_def _hepliaklqana_ancestor_attack(const Monster &mon,
  * @param base_flavour If true, attack flavours that are randomised on every attack
  *                     will have their base flavour returned instead of one of the
  *                     random flavours.
- * @return  A mon_attack_def for the specified attack.
+ * @return  A MonAttackDef for the specified attack.
  */
-mon_attack_def mons_attack_spec(const Monster& m, int attk_number,
+MonAttackDef mons_attack_spec(const Monster& m, int attk_number,
                                 bool base_flavour)
 {
     EMonsterType mc = m.type;
@@ -1899,7 +1899,7 @@ mon_attack_def mons_attack_spec(const Monster& m, int attk_number,
         mc = mons_zombie_base(mon);
 
     ASSERT_smc();
-    mon_attack_def attk = smc->attack[attk_number];
+    MonAttackDef attk = smc->attack[attk_number];
 
     if (m.type == MONS_DRAUGR)
     {
@@ -1978,7 +1978,7 @@ mon_attack_def mons_attack_spec(const Monster& m, int attk_number,
         // Implicit assumption: base draconian types only get one aux
         // attack, and it's in their second attack slot.
         // If that changes this code will need to be changed.
-        const monsterentry* mbase =
+        const MonsterEntry* mbase =
             get_monster_data (draconian_subspecies(mon));
         ASSERT(mbase);
         return mbase->attack[1];
@@ -2046,7 +2046,7 @@ static int _mons_damage(EMonsterType mc, int rt)
     return smc->attack[rt].damage;
 }
 
-string mon_attack_name_short(attack_type attack)
+string mon_attack_name_short(EAttackType attack)
 {
     switch (attack)
     {
@@ -2071,7 +2071,7 @@ string mon_attack_name_short(attack_type attack)
  *                    Optional parameter, default true.
  * @return            A short description; e.g. "hit", "release spores at".
  */
-string mon_attack_name(attack_type attack, bool with_object)
+string mon_attack_name(EAttackType attack, bool with_object)
 {
     static const char *attack_types[] =
     {
@@ -2132,7 +2132,7 @@ string mon_attack_name(attack_type attack, bool with_object)
  * @return          Whether the flavour attack triggers on a successful hit
  *                  regardless of damage done.
  */
-bool flavour_triggers_damageless(attack_flavour flavour)
+bool flavour_triggers_damageless(EAttackFlavour flavour)
 {
     return flavour == AF_CRUSH
         || flavour == AF_FLOOD
@@ -2158,7 +2158,7 @@ bool flavour_triggers_damageless(attack_flavour flavour)
  * @return              The damage that the given attack flavour does, before
  *                      resists and other effects are applied.
  */
-int flavour_damage(attack_flavour flavour, int HD, bool random)
+int flavour_damage(EAttackFlavour flavour, int HD, bool random)
 {
     switch (flavour)
     {
@@ -2206,7 +2206,7 @@ int flavour_damage(attack_flavour flavour, int HD, bool random)
  * @param flavour   The attack flavour in question; e.g. AF_COLD.
  * @return          Whether the flavour grants inherent reach.
  */
-bool flavour_has_reach(attack_flavour flavour)
+bool flavour_has_reach(EAttackFlavour flavour)
 {
     switch (flavour)
     {
@@ -2221,7 +2221,7 @@ bool flavour_has_reach(attack_flavour flavour)
     }
 }
 
-bool flavour_has_mobility(attack_flavour flavour)
+bool flavour_has_mobility(EAttackFlavour flavour)
 {
     return flavour == AF_SWOOP || flavour == AF_FLANK;
 }
@@ -2264,7 +2264,7 @@ int hit_points(int avg_hp, int scale)
 // monster, not a particular monster's current hit dice. - bwr
 int mons_class_hit_dice(EMonsterType mc)
 {
-    const monsterentry *me = get_monster_data(mc);
+    const MonsterEntry *me = get_monster_data(mc);
     return me ? me->HD : 0;
 }
 
@@ -2323,7 +2323,7 @@ bool mons_class_sees_invis(EMonsterType type, EMonsterType base)
  */
 int mons_avg_hp(EMonsterType mc, int scale)
 {
-    const monsterentry* me = get_monster_data(mc);
+    const MonsterEntry* me = get_monster_data(mc);
 
     if (!me)
         return 0;
@@ -2339,7 +2339,7 @@ int mons_avg_hp(EMonsterType mc, int scale)
  */
 int mons_max_hp(EMonsterType mc)
 {
-    const monsterentry* me = get_monster_data(mc);
+    const MonsterEntry* me = get_monster_data(mc);
 
     if (!me)
         return 0;
@@ -2371,7 +2371,7 @@ static int _calc_exp_with_multiplier(const Monster& mon, int exp_mult)
     if (spellcaster)
     {
         int spell_danger = 0;
-        for (const mon_spell_slot &slot : mon.spells)
+        for (const MonSpellSlot &slot : mon.spells)
         {
             if (spell_difficulty(slot.spell) > 4)
                 spell_danger += slot.freq;
@@ -2441,7 +2441,7 @@ int exp_value(const Monster& mon, bool real, bool legacy)
     }
     else
     {
-        const monsterentry *m = get_monster_data(mons_base_type(mon));
+        const MonsterEntry *m = get_monster_data(mons_base_type(mon));
         ASSERT(m);
         maxhp = mons_max_hp(mc);
     }
@@ -2580,7 +2580,7 @@ static mon_spellbook_type _get_mc_spellbook(const EMonsterType mon_type)
     return static_cast<mon_spellbook_type>(get_monster_data(mon_type)->sec);
 }
 
-mon_spellbook_type get_spellbook(const monster_info &mon)
+mon_spellbook_type get_spellbook(const MonsterInfo &mon)
 {
     // special case for vault monsters: if they have a custom book,
     // treat it as MST_GHOST
@@ -2593,10 +2593,10 @@ mon_spellbook_type get_spellbook(const monster_info &mon)
 // Get a list of unique spells from a monster's preset spellbooks
 // or in the case of ghosts their actual spells.
 // If flags is non-zero, it returns only spells that match those flags.
-vector<mon_spell_slot> get_unique_spells(const monster_info &mi,
-                               mon_spell_slot_flags flags)
+vector<MonSpellSlot> get_unique_spells(const MonsterInfo &mi,
+                               EMonSpellSlotFlags flags)
 {
-    vector<mon_spell_slot> slots;
+    vector<MonSpellSlot> slots;
     if (!mi.has_spells())
         return slots;
 
@@ -2613,7 +2613,7 @@ vector<mon_spell_slot> get_unique_spells(const monster_info &mi,
 
     if (mons_genus(mi.type) == MONS_DRACONIAN)
     {
-        const mon_spell_slot breath =
+        const MonSpellSlot breath =
             drac_breath(mi.draconian_subspecies());
 
         if (breath.spell != SPELL_NO_SPELL
@@ -2629,7 +2629,7 @@ vector<mon_spell_slot> get_unique_spells(const monster_info &mi,
 
     if (book != MST_GHOST)
         ASSERT(msidx < ARRAYSZ(mspell_list));
-    for (const mon_spell_slot &slot : (book == MST_GHOST
+    for (const MonSpellSlot &slot : (book == MST_GHOST
                                        ? mi.spells
                                        : mspell_list[msidx].spells))
     {
@@ -2637,7 +2637,7 @@ vector<mon_spell_slot> get_unique_spells(const monster_info &mi,
             continue;
 
         if (none_of(slots.begin(), slots.end(),
-            [&](const mon_spell_slot& oldslot)
+            [&](const MonSpellSlot& oldslot)
             {
                 return oldslot.spell == slot.spell;
             }))
@@ -2649,7 +2649,7 @@ vector<mon_spell_slot> get_unique_spells(const monster_info &mi,
     return slots;
 }
 
-mon_spell_slot drac_breath(EMonsterType drac_type)
+MonSpellSlot drac_breath(EMonsterType drac_type)
 {
     ESpellType sp;
     switch (drac_type)
@@ -2668,7 +2668,7 @@ mon_spell_slot drac_breath(EMonsterType drac_type)
         die("Invalid draconian subrace: %d", drac_type);
     }
 
-    mon_spell_slot slot;
+    MonSpellSlot slot;
     slot.spell = sp;
     slot.freq = 62;
     slot.flags = MON_SPELL_NATURAL | MON_SPELL_BREATH;
@@ -2685,7 +2685,7 @@ void mons_load_spells(Monster& mon)
     mon.spells.clear();
     if (mons_genus(mon.type) == MONS_DRACONIAN)
     {
-        mon_spell_slot breath = drac_breath(draconian_subspecies(mon));
+        MonSpellSlot breath = drac_breath(draconian_subspecies(mon));
         if (breath.spell != SPELL_NO_SPELL)
             mon.spells.push_back(breath);
     }
@@ -2723,7 +2723,7 @@ void define_monster(Monster& mons, bool friendly)
     ASSERT(!mons_class_is_zombified(mcls)); // should have called define_zombie
 
     EMonsterType monbase      = mons.base_monster;
-    const monsterentry *m     = get_monster_data(mcls);
+    const MonsterEntry *m     = get_monster_data(mcls);
     int col                   = mons_class_colour(mcls);
     int hd                    = mons_class_hit_dice(mcls);
     int hp = 0;
@@ -2818,7 +2818,7 @@ void define_monster(Monster& mons, bool friendly)
     {
     case MONS_PANDEMONIUM_LORD:
     {
-        ghost_demon ghost;
+        GhostDemon ghost;
         ghost.init_pandemonium_lord(friendly);
         mons.set_ghost(ghost);
         mons.ghost_demon_init();
@@ -2828,7 +2828,7 @@ void define_monster(Monster& mons, bool friendly)
 
     case MONS_ORC_APOSTLE:
     {
-        ghost_demon ghost;
+        GhostDemon ghost;
 
         // Pull type and power from props, if they have been set
         apostle_type type = mons.props.exists(APOSTLE_TYPE_KEY)
@@ -2878,7 +2878,7 @@ void define_monster(Monster& mons, bool friendly)
     }
     case MONS_PLAYER_ILLUSION:
     {
-        ghost_demon ghost;
+        GhostDemon ghost;
         ghost.init_player_ghost();
         if (mcls == MONS_PLAYER_GHOST)
         {
@@ -2895,7 +2895,7 @@ void define_monster(Monster& mons, bool friendly)
     case MONS_UGLY_THING:
     case MONS_VERY_UGLY_THING:
     {
-        ghost_demon ghost;
+        GhostDemon ghost;
         ghost.init_ugly_thing(mcls == MONS_VERY_UGLY_THING);
         mons.set_ghost(ghost);
         mons.uglything_init();
@@ -2909,7 +2909,7 @@ void define_monster(Monster& mons, bool friendly)
     case MONS_INUGAMI:
     case MONS_PLATINUM_PARAGON:
     {
-        ghost_demon ghost;
+        GhostDemon ghost;
         ghost.barebones_init();
         mons.set_ghost(ghost);
         break;
@@ -3028,7 +3028,7 @@ EMonsterType draconian_colour_by_name(const string &name)
     return MONS_PROGRAM_BUG;
 }
 
-string mons_type_name(EMonsterType mc, description_level_type desc)
+string mons_type_name(EMonsterType mc, EDescriptionLevelType desc)
 {
     string result;
 
@@ -3064,7 +3064,7 @@ string mons_type_name(EMonsterType mc, description_level_type desc)
     default: ;
     }
 
-    const monsterentry *me = get_monster_data(mc);
+    const MonsterEntry *me = get_monster_data(mc);
     if (me == nullptr)
     {
         result += make_stringf("invalid EMonsterType %d", mc);
@@ -3089,7 +3089,7 @@ string mons_type_name(EMonsterType mc, description_level_type desc)
 
 static string _get_proper_monster_name(const Monster& mon)
 {
-    const monsterentry *me = mon.find_monsterentry();
+    const MonsterEntry *me = mon.find_monsterentry();
     if (!me)
         return "";
 
@@ -3127,7 +3127,7 @@ static bool _give_apostle_proper_name(Monster& mon, apostle_type type)
 }
 
 // See mons_init for initialization of mon_entry array.
-monsterentry *get_monster_data(EMonsterType mc)
+MonsterEntry *get_monster_data(EMonsterType mc)
 {
     if (mc >= 0 && mc < NUM_MONSTERS)
         return &mondata[mon_entry[mc]];
@@ -3147,15 +3147,15 @@ int mons_class_base_speed(EMonsterType mc)
     return smc->speed;
 }
 
-mon_energy_usage mons_class_energy(EMonsterType mc)
+MonEnergyUsage mons_class_energy(EMonsterType mc)
 {
     ASSERT_smc();
     return smc->energy_usage;
 }
 
-mon_energy_usage mons_energy(const Monster& mon)
+MonEnergyUsage mons_energy(const Monster& mon)
 {
-    mon_energy_usage meu = mons_class_energy(mons_base_type(mon));
+    MonEnergyUsage meu = mons_class_energy(mons_base_type(mon));
     if (mon.ghost)
         meu.move = meu.swim = mon.ghost->move_energy;
     if (mon.has_ench(ENCH_FIRE_CHAMPION))
@@ -3194,13 +3194,13 @@ int mons_base_speed(const Monster& mon)
                                   : mons_class_base_speed(mon.type);
 }
 
-mon_intel_type mons_class_intel(EMonsterType mc)
+EMonIntelType mons_class_intel(EMonsterType mc)
 {
     ASSERT_smc();
     return smc->intel;
 }
 
-mon_intel_type mons_intel(const Monster& m)
+EMonIntelType mons_intel(const Monster& m)
 {
     const Monster& mon = get_tentacle_head(m);
 
@@ -3213,10 +3213,10 @@ mon_intel_type mons_intel(const Monster& m)
 // What habitats can this monster effectively occupy?
 // If core_only is true (defaults to false), ignore flight and large size, and
 // consider only 'native' habitat.
-habitat_type mons_class_habitat(EMonsterType mc, bool core_only)
+EHabitatType mons_class_habitat(EMonsterType mc, bool core_only)
 {
-    const monsterentry *me = get_monster_data(mc);
-    habitat_type ht = (me ? me->habitat : HT_LAND);
+    const MonsterEntry *me = get_monster_data(mc);
+    EHabitatType ht = (me ? me->habitat : HT_LAND);
     if (!core_only)
     {
         // XXX: No class equivalent of monster::body_size(PSIZE_BODY)!
@@ -3224,27 +3224,27 @@ habitat_type mons_class_habitat(EMonsterType mc, bool core_only)
         if (ht == HT_LAND && st >= SIZE_GIANT)
             ht = HT_AMPHIBIOUS;
         if (me && monster_class_flies(mc))
-            ht = (habitat_type)(ht | HT_FLYER);
+            ht = (EHabitatType)(ht | HT_FLYER);
     }
     return ht;
 }
 
-habitat_type mons_habitat_type(EMonsterType t, EMonsterType base_t,
+EHabitatType mons_habitat_type(EMonsterType t, EMonsterType base_t,
                                bool core_only)
 {
     return mons_class_habitat(fixup_zombie_type(t, base_t),
                               core_only);
 }
 
-habitat_type mons_habitat(const Monster& mon, bool core_only)
+EHabitatType mons_habitat(const Monster& mon, bool core_only)
 {
     const EMonsterType type = mons_is_draconian_job(mon.type)
         ? draconian_subspecies(mon) : mon.type;
 
-    habitat_type ret = mons_habitat_type(type, mons_base_type(mon), core_only);
+    EHabitatType ret = mons_habitat_type(type, mons_base_type(mon), core_only);
     // This includes item-based and temporary flight, which mons_class_habitat cannot!
     if (!core_only && mon.airborne())
-        ret = (habitat_type)(ret | HT_FLYER);
+        ret = (EHabitatType)(ret | HT_FLYER);
 
     return ret;
 }
@@ -3268,7 +3268,7 @@ bool mons_aligned(const Actor *m1, const Actor *m2)
     return mons_atts_aligned(m1->temp_attitude(), m2->temp_attitude());
 }
 
-bool mons_atts_aligned(mon_attitude_type fr1, mon_attitude_type fr2)
+bool mons_atts_aligned(EMonAttitudeType fr1, EMonAttitudeType fr2)
 {
     if (mons_att_wont_attack(fr1) && mons_att_wont_attack(fr2))
         return true;
@@ -3318,12 +3318,12 @@ bool should_attract_mons(const Monster &m)
             && !m.no_tele();
 }
 
-bool mons_att_wont_attack(mon_attitude_type fr)
+bool mons_att_wont_attack(EMonAttitudeType fr)
 {
     return fr == ATT_FRIENDLY || fr == ATT_GOOD_NEUTRAL || fr == ATT_MARIONETTE;
 }
 
-mon_attitude_type mons_attitude(const Monster& m)
+EMonAttitudeType mons_attitude(const Monster& m)
 {
     return m.temp_attitude();
 }
@@ -3442,7 +3442,7 @@ void mons_stop_fleeing_from_sanctuary(Monster& mons)
         behaviour_event(&mons, ME_EVAL, &you);
 }
 
-void mons_pacify(Monster& mon, mon_attitude_type att, bool no_xp)
+void mons_pacify(Monster& mon, EMonAttitudeType att, bool no_xp)
 {
     // If the _real_ (non-charmed) attitude is already that or better,
     // don't degrade it.
@@ -3505,7 +3505,7 @@ void mons_pacify(Monster& mon, mon_attitude_type att, bool no_xp)
 }
 
 static bool _mons_should_fire_beneficial(const Bolt &beam,
-                                         const targeting_tracer &tracer)
+                                         const TargetingTracer &tracer)
 {
     // Should monster heal other, haste other or might other be able to
     // target the player? Saying no for now. -cao
@@ -3543,7 +3543,7 @@ static bool _beneficial_beam_flavour(EBeamType flavour)
     }
 }
 
-bool mons_should_fire(const Bolt& beam, const targeting_tracer &tracer,
+bool mons_should_fire(const Bolt& beam, const TargetingTracer &tracer,
                       bool ignore_good_idea)
 {
     dprf("tracer: foes %d (pow: %d), friends %d (pow: %d), "
@@ -3628,7 +3628,7 @@ gender_type mons_class_gender(EMonsterType mc)
 // PRONOUN_POSSESSIVE : _Its_ sword explodes!
 // PRONOUN_REFLEXIVE  : The wizard mumbles to _herself_.
 // PRONOUN_OBJECTIVE  : You miss _him_.
-const char *mons_pronoun(EMonsterType mon_type, pronoun_type variant,
+const char *mons_pronoun(EMonsterType mon_type, EPronounType variant,
                          bool visible)
 {
     const gender_type gender = !visible ? GENDER_NEUTER
@@ -3840,7 +3840,7 @@ static bool _mons_can_open_doors(const Monster* mon)
 
 // Some functions that check whether a monster can open/eat/pass a
 // given door. These all return false if there's no closed door there.
-bool mons_can_open_door(const Monster& mon, const coord_def& pos)
+bool mons_can_open_door(const Monster& mon, const Vector2Int& pos)
 {
     if (!_mons_can_open_doors(&mon))
         return false;
@@ -3863,7 +3863,7 @@ bool mons_can_open_door(const Monster& mon, const coord_def& pos)
     return true;
 }
 
-bool mons_can_eat_door(const Monster& mon, const coord_def& pos)
+bool mons_can_eat_door(const Monster& mon, const Vector2Int& pos)
 {
     if (env.markers.property_at(pos, MAT_ANY, "door_restrict") == "veto")
         return false;
@@ -3872,7 +3872,7 @@ bool mons_can_eat_door(const Monster& mon, const coord_def& pos)
            || mons_class_flag(mons_base_type(mon), M_EAT_DOORS);
 }
 
-bool mons_can_destroy_door(const Monster& mon, const coord_def& pos)
+bool mons_can_destroy_door(const Monster& mon, const Vector2Int& pos)
 {
     if (!mons_class_flag(mons_base_type(mon), M_CRASH_DOORS))
         return false;
@@ -3883,7 +3883,7 @@ bool mons_can_destroy_door(const Monster& mon, const coord_def& pos)
     return true;
 }
 
-static bool _mons_can_pass_door(const Monster* mon, const coord_def& pos)
+static bool _mons_can_pass_door(const Monster* mon, const Vector2Int& pos)
 {
     return mon->can_pass_through_feat(DNGN_FLOOR)
            && (mons_can_open_door(*mon, pos)
@@ -3892,7 +3892,7 @@ static bool _mons_can_pass_door(const Monster* mon, const coord_def& pos)
                || mon->can_pass_through_feat(DNGN_CLOSED_DOOR));
 }
 
-bool mons_can_traverse(const Monster& mon, const coord_def& p,
+bool mons_can_traverse(const Monster& mon, const Vector2Int& p,
                        bool only_in_sight, bool checktraps)
 {
     // Friendly summons should avoid pathing out of the player's sight
@@ -3916,12 +3916,12 @@ bool mons_can_traverse(const Monster& mon, const coord_def& p,
 
 void mons_remove_from_grid(const Monster& mon)
 {
-    const coord_def pos = mon.pos();
+    const Vector2Int pos = mon.pos();
     if (map_bounds(pos) && env.mgrid(pos) == mon.mindex())
         env.mgrid(pos) = NON_MONSTER;
 }
 
-mon_inv_type equip_slot_to_mslot(EEquipmentSlot eq)
+EMonInvType equip_slot_to_mslot(EEquipmentSlot eq)
 {
     switch (eq)
     {
@@ -3934,7 +3934,7 @@ mon_inv_type equip_slot_to_mslot(EEquipmentSlot eq)
     }
 }
 
-mon_inv_type item_to_mslot(const ItemDef &item)
+EMonInvType item_to_mslot(const ItemDef &item)
 {
     switch (item.base_type)
     {
@@ -4340,7 +4340,7 @@ string do_mon_str_replacements(const string& in_msg, const Monster& mons,
         msg = replace_all(msg, "@foe_genus_plural@", pluralise(foe_genus));
     }
 
-    description_level_type nocap = DESC_THE, cap = DESC_THE;
+    EDescriptionLevelType nocap = DESC_THE, cap = DESC_THE;
 
     if (mons.is_named() && you.can_see(mons))
     {
@@ -4694,9 +4694,9 @@ string do_mon_name_replacements(const string& in_name)
 /**
  * Get the monster body shape of the given monster.
  * @param mon  The monster in question.
- * @return     The mon_body_shape type of this monster.
+ * @return     The EMonBodyShape type of this monster.
  */
-mon_body_shape get_mon_shape(const Monster& mon)
+EMonBodyShape get_mon_shape(const Monster& mon)
 {
     EMonsterType base_type;
     if (mons_is_pghost(mon.type))
@@ -4711,13 +4711,13 @@ mon_body_shape get_mon_shape(const Monster& mon)
 /**
  * Get the monster body shape of the given monster type.
  * @param mc  The monster type in question.
- * @return     The mon_body_shape type of this monster type.
+ * @return     The EMonBodyShape type of this monster type.
  */
-mon_body_shape get_mon_shape(const EMonsterType mc)
+EMonBodyShape get_mon_shape(const EMonsterType mc)
 {
     if (mc == MONS_CHAOS_SPAWN)
     {
-        return static_cast<mon_body_shape>(random_range(MON_SHAPE_HUMANOID,
+        return static_cast<EMonBodyShape>(random_range(MON_SHAPE_HUMANOID,
                                                         MON_SHAPE_MISC));
     }
 
@@ -4746,7 +4746,7 @@ tileidx_t get_mon_base_tile(EMonsterType mc)
  *              (by individual monster instance, or whether they're in water,
  *              etc)
  */
-mon_type_tile_variation get_mon_tile_variation(EMonsterType mc)
+EMonTypeTileVariation get_mon_tile_variation(EMonsterType mc)
 {
     ASSERT_smc();
     return smc->tile.variation;
@@ -4771,7 +4771,7 @@ tileidx_t get_mon_base_corpse_tile(EMonsterType mc)
  * @param mon  The monster body shape type in question.
  * @return     A DB lookup string for the monster body shape.
  */
-string get_mon_shape_str(const mon_body_shape shape)
+string get_mon_shape_str(const EMonBodyShape shape)
 {
     ASSERT_RANGE(shape, MON_SHAPE_HUMANOID, MON_SHAPE_MISC + 1);
 
@@ -4794,7 +4794,7 @@ string get_mon_shape_str(const mon_body_shape shape)
  *  @param shape  The body shape in question.
  *  @returns      Whether this body shape is partially humanoid.
  */
-bool mon_shape_is_humanoid(mon_body_shape shape)
+bool mon_shape_is_humanoid(EMonBodyShape shape)
 {
     return shape >= MON_SHAPE_FIRST_HUMANOID
            && shape <= MON_SHAPE_LAST_HUMANOID;
@@ -4884,7 +4884,7 @@ void init_anon()
     yf.hit_points = mon.max_hit_points = 1000;
 }
 
-Actor *find_agent(mid_t m, kill_category kc)
+Actor *find_agent(mid_t m, EKillCategory kc)
 {
     Actor *agent = actor_by_mid(m);
     if (agent)
@@ -4915,7 +4915,7 @@ const char* mons_class_name(EMonsterType mc)
     return get_monster_data(mc)->name;
 }
 
-mon_threat_level_type mons_threat_level(const Monster &mon, bool real)
+EMonThreatLevelType mons_threat_level(const Monster &mon, bool real)
 {
     const Monster& threat = get_tentacle_head(mon);
     if (threat.props.exists(KIKU_WRETCH_KEY))
@@ -4973,7 +4973,7 @@ void debug_mondata()
             continue;
         }
 
-        const monsterentry *md = get_monster_data(mc);
+        const MonsterEntry *md = get_monster_data(mc);
 
         int WL = md->willpower;
         if (WL < 0)
@@ -5078,7 +5078,7 @@ void debug_monspells()
             if (spbook.spells.empty())
                 spells = "no spells";
             else
-                for (const mon_spell_slot &spslot : spbook.spells)
+                for (const MonSpellSlot &spslot : spbook.spells)
                     if (is_valid_spell(spslot.spell))
                         spells += make_stringf(",%s", spell_title(spslot.spell));
 
@@ -5097,7 +5097,7 @@ void debug_monspells()
         if (!spbook.spells.size())
             fails += make_stringf("Empty book %s\n", bknm);
 
-        for (const mon_spell_slot &spslot : spbook.spells)
+        for (const MonSpellSlot &spslot : spbook.spells)
         {
             string spell_name;
             if (!is_valid_spell(spslot.spell))
@@ -5120,7 +5120,7 @@ void debug_monspells()
             }
 
             mon_spell_slot_flag category = MON_SPELL_NO_FLAGS;
-            for (const auto flag : mon_spell_slot_flags::range())
+            for (const auto flag : EMonSpellSlotFlags::range())
             {
                 if (!(spslot.flags & flag))
                     continue;
@@ -5250,7 +5250,7 @@ bool mons_is_player_shadow(const Monster& mon)
 // non-zero base damage.
 bool mons_has_attacks(const Monster& mon, bool allow_damageless)
 {
-    const mon_attack_def attk = mons_attack_spec(mon, 0);
+    const MonAttackDef attk = mons_attack_spec(mon, 0);
     return attk.type != AT_NONE
            && (attk.type != AT_WEAP_ONLY || mon.weapon(0))
            && (allow_damageless
@@ -5310,7 +5310,7 @@ int spell_freq_for_hd(int hd)
     return hd + 50;
 }
 
-void normalize_spell_freq(monster_spells &spells, int total_freq)
+void normalize_spell_freq(MonsterSpells &spells, int total_freq)
 {
     // Not using std::accumulate because slot.freq is only a uint8_t.
     uint32_t total_given_freq = 0;
@@ -5331,7 +5331,7 @@ void normalize_spell_freq(monster_spells &spells, int total_freq)
 }
 
 /// Rounded to player-visible approximations, how hurt is this monster?
-mon_dam_level_type mons_get_damage_level(const Monster& mons)
+EMonDamLevelType mons_get_damage_level(const Monster& mons)
 {
     if (mons.hit_points <= mons.max_hit_points / 5)
         return MDAM_ALMOST_DEAD;
@@ -5347,7 +5347,7 @@ mon_dam_level_type mons_get_damage_level(const Monster& mons)
         return MDAM_OKAY;
 }
 
-string get_damage_level_string(mon_holy_type holi, mon_dam_level_type mdam)
+string get_damage_level_string(EMonHolyType holi, EMonDamLevelType mdam)
 {
     ostringstream ss;
     switch (mdam)
@@ -5382,7 +5382,7 @@ void print_wounds(const Monster& mons)
     if (!mons.alive() || mons.hit_points == mons.max_hit_points)
         return;
 
-    mon_dam_level_type dam_level = mons_get_damage_level(mons);
+    EMonDamLevelType dam_level = mons_get_damage_level(mons);
     string desc = get_damage_level_string(mons.holiness(), dam_level);
 
     desc.insert(0, " is ");
@@ -5393,7 +5393,7 @@ void print_wounds(const Monster& mons)
 
 // (true == 'damaged') [constructs, undead, etc.]
 // and (false == 'wounded') [living creatures, etc.] {dlb}
-bool wounded_damaged(mon_holy_type holi)
+bool wounded_damaged(EMonHolyType holi)
 {
     // this schema needs to be abstracted into real categories {dlb}:
     return bool(holi & (MH_UNDEAD | MH_NONLIVING | MH_PLANT));
@@ -5589,7 +5589,7 @@ void throw_monster_bits(const Monster& mon)
 }
 
 /// Add an ancestor spell to the given list.
-static void _add_ancestor_spell(monster_spells &spells, ESpellType spell)
+static void _add_ancestor_spell(MonsterSpells &spells, ESpellType spell)
 {
     spells.emplace_back(spell, 25, MON_SPELL_WIZARD);
 }
@@ -5666,14 +5666,14 @@ static bool _apply_to_monsters(monster_func f, radius_iterator&& ri)
     return affected_any;
 }
 
-bool apply_monsters_around_square(monster_func f, const coord_def& where,
+bool apply_monsters_around_square(monster_func f, const Vector2Int& where,
                                   int radius)
 {
     return _apply_to_monsters(f, radius_iterator(where, radius, C_SQUARE,
                                                  LOS_NO_TRANS, true));
 }
 
-bool apply_visible_monsters(monster_func f, const coord_def& where, los_type los)
+bool apply_visible_monsters(monster_func f, const Vector2Int& where, los_type los)
 {
     return _apply_to_monsters(f, radius_iterator(where, los, true));
 }

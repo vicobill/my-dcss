@@ -76,7 +76,7 @@ ESpret kindle_blastmotes(int pow, bool fail)
     return ESpret::success;
 }
 
-void explode_blastmotes_at(coord_def p)
+void explode_blastmotes_at(Vector2Int p)
 {
     // Assumes all blastmotes are created by the player.
     // We could fix this in future by checking the 'killer'
@@ -129,7 +129,7 @@ ESpret cast_freezing_cloud(int pow, Bolt &beam, bool fail)
     beam.origin_spell      = SPELL_FREEZING_CLOUD;
     beam.flavour           = BEAM_COLD;
     beam.name              = "freezing blast";
-    player_beam_tracer tracer;
+    PlayerBeamTracer tracer;
     beam.affect_endpoint(tracer);
     if (cancel_beam_prompt(beam, tracer))
         return ESpret::abort;
@@ -157,8 +157,8 @@ ESpret cast_freezing_cloud(int pow, Bolt &beam, bool fail)
  * @returns           The number of clouds made, which is always 1.
  *
 */
-static int _make_a_normal_cloud(coord_def where, int pow, int spread_rate,
-                                cloud_type ctype, const Actor *agent,
+static int _make_a_normal_cloud(Vector2Int where, int pow, int spread_rate,
+                                ECloudType ctype, const Actor *agent,
                                 int excl_rad)
 {
     place_cloud(ctype, where,
@@ -182,8 +182,8 @@ static int _make_a_normal_cloud(coord_def where, int pow, int spread_rate,
  *                    argument.
  * @param spread_rate How quickly the cloud spreads.
 */
-void big_cloud(cloud_type cl_type, const Actor *agent,
-               const coord_def& where, int pow, int size, int spread_rate)
+void big_cloud(ECloudType cl_type, const Actor *agent,
+               const Vector2Int& where, int pow, int size, int spread_rate)
 {
     // The starting point _may_ be a place no cloud can be placed on.
     apply_area_cloud(_make_a_normal_cloud, where, pow, size,
@@ -192,7 +192,7 @@ void big_cloud(cloud_type cl_type, const Actor *agent,
 
 void holy_flames(Monster* caster, Actor* defender)
 {
-    const coord_def pos = defender->pos();
+    const Vector2Int pos = defender->pos();
     int cloud_count = 0;
     const int dur = 8 + random2avg(caster->get_hit_dice() * 3, 2);
 

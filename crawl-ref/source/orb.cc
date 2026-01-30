@@ -29,7 +29,7 @@
  *                   occurred, otherwise false, denoting that flashing lights
  *                   occurred.
 **/
-static bool _orb_noise(const coord_def& where, int loudness)
+static bool _orb_noise(const Vector2Int& where, int loudness)
 {
     fake_noisy(loudness, where);
 
@@ -57,7 +57,7 @@ static bool _orb_noise(const coord_def& where, int loudness)
  * @param msg         The message to be printed if orb_noise returned true.
  * @param msg2        The message to be printed if orb_noise returned false.
 **/
-void orb_pickup_noise(const coord_def& where, int loudness, const char* msg, const char* msg2)
+void orb_pickup_noise(const Vector2Int& where, int loudness, const char* msg, const char* msg2)
 {
     if (_orb_noise(where, loudness))
     {

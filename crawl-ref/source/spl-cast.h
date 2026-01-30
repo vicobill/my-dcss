@@ -16,7 +16,7 @@
 
 using std::vector;
 
-struct monster_info;
+struct MonsterInfo;
 class dist;
 
 enum class spflag
@@ -113,12 +113,12 @@ int hex_success_chance(const int wl, int powc, int scale,
 class Targeter;
 unique_ptr<Targeter> find_spell_targeter(ESpellType spell, int pow, int range);
 bool spell_has_targeter(ESpellType spell);
-string target_spell_desc(const monster_info& mi, ESpellType spell);
-vector<string> desc_wl_success_chance(const monster_info& mi, int pow,
+string target_spell_desc(const MonsterInfo& mi, ESpellType spell);
+vector<string> desc_wl_success_chance(const MonsterInfo& mi, int pow,
                                       Targeter* hitfunc);
-vector<string> desc_beam_hit_chance(const monster_info& mi, Targeter* hitfunc);
+vector<string> desc_beam_hit_chance(const MonsterInfo& mi, Targeter* hitfunc);
 
-typedef function<vector<string> (const monster_info& mi)> (desc_filter);
+typedef function<vector<string> (const MonsterInfo& mi)> (desc_filter);
 desc_filter targeter_addl_desc(ESpellType spell, int powc, spell_flags flags,
                                        Targeter *hitfunc);
 ESpret your_spells(ESpellType spell, int powc = 0, bool actual_spell = true,

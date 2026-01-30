@@ -83,7 +83,7 @@ MDEF(entry_name)
 {
     ASSERT_DLUA;
 
-    const monsterentry *me = get_monster_data(mons->type);
+    const MonsterEntry *me = get_monster_data(mons->type);
     if (me)
         lua_pushstring(ls, me->name);
     else
@@ -145,7 +145,7 @@ MDEFN(add_energy, add_energy)
        ASSERT_DLUA;                              \
        const Monster* mons =                                    \
            clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1)); \
-       const description_level_type dtype =                          \
+       const EDescriptionLevelType dtype =                          \
            lua_isstring(ls, 1)?                                      \
            description_type_by_name(luaL_checkstring(ls, 1))         \
            : DESC_PLAIN;                                             \
@@ -208,7 +208,7 @@ static const char *_monuse_names[] =
     "nothing", "open_doors", "starting_equipment", "weapons_armour"
 };
 
-static const char *_monuse_to_str(mon_itemuse_type utyp)
+static const char *_monuse_to_str(EMonItemuseType utyp)
 {
     COMPILE_CHECK(ARRAYSZ(_monuse_names) == NUM_MONUSE);
     return _monuse_names[utyp];
@@ -216,7 +216,7 @@ static const char *_monuse_to_str(mon_itemuse_type utyp)
 
 MDEF(muse)
 {
-    if (const monsterentry *me = mons->find_monsterentry())
+    if (const MonsterEntry *me = mons->find_monsterentry())
         PLUARET(string, _monuse_to_str(me->gmon_use));
     return 0;
 }
@@ -442,7 +442,7 @@ static int l_mons_do_add_ench(lua_State *ls)
         clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
 
     const char *ench_name = luaL_checkstring(ls, 1);
-    enchant_type met = name_to_ench(ench_name);
+    EEnchantType met = name_to_ench(ench_name);
     if (!met)
     {
         string err = make_stringf("No such enchantment: %s", ench_name);
@@ -453,7 +453,7 @@ static int l_mons_do_add_ench(lua_State *ls)
     int deg = 0;
     if (lua_isnumber(ls, 3))
         deg = luaL_safe_tointeger(ls, 3);
-    mons->add_ench(mon_enchant(met, nullptr, luaL_safe_checkint(ls, 2), deg));
+    mons->add_ench(MonEnchant(met, nullptr, luaL_safe_checkint(ls, 2), deg));
     return 0;
 }
 
@@ -467,7 +467,7 @@ static int l_mons_do_del_ench(lua_State *ls)
         clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
 
     const char *ench_name = luaL_checkstring(ls, 1);
-    enchant_type met = name_to_ench(ench_name);
+    EEnchantType met = name_to_ench(ench_name);
     if (!met)
     {
         string err = make_stringf("No such enchantment: %s", ench_name);
@@ -509,7 +509,7 @@ static int l_mons_do_get_info(lua_State *ls)
     // for a non-dlua version, see monster.get_monster_at
     ASSERT_DLUA;
     Monster* m = clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
-    monster_info mi(m);
+    MonsterInfo mi(m);
     lua_push_moninf(ls, &mi);
     return 1;
 }

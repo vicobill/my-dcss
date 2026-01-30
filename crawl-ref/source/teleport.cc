@@ -24,7 +24,7 @@
 #include "terrain.h"
 #include "view.h"
 
-bool Player::blink_to(const coord_def& dest, bool quiet)
+bool Player::blink_to(const Vector2Int& dest, bool quiet)
 {
     if (dest == pos())
         return false;
@@ -45,7 +45,7 @@ bool Player::blink_to(const coord_def& dest, bool quiet)
     return true;
 }
 
-bool Monster::blink_to(const coord_def& dest, bool quiet)
+bool Monster::blink_to(const Vector2Int& dest, bool quiet)
 {
     // For this call, let the monster choose whether it's blinking
     // or jumping. When blinked by another source, use the other
@@ -53,7 +53,7 @@ bool Monster::blink_to(const coord_def& dest, bool quiet)
     return blink_to(dest, quiet, is_jumpy());
 }
 
-bool Monster::blink_to(const coord_def& dest, bool quiet, bool jump)
+bool Monster::blink_to(const Vector2Int& dest, bool quiet, bool jump)
 {
     if (dest == pos())
         return false;
@@ -73,7 +73,7 @@ bool Monster::blink_to(const coord_def& dest, bool quiet, bool jump)
         simple_monster_message(*this, message.c_str());
     }
 
-    const coord_def oldplace = pos();
+    const Vector2Int oldplace = pos();
     if (!move_to(dest, MV_TRANSLOCATION, true))
         return false;
 
@@ -92,16 +92,16 @@ bool Monster::blink_to(const coord_def& dest, bool quiet, bool jump)
 }
 
 // If the returned value is mon.pos(), then nothing was found.
-static coord_def _random_monster_nearby_habitable_space(const Monster& mon)
+static Vector2Int _random_monster_nearby_habitable_space(const Monster& mon)
 {
     const bool respect_sanctuary = mon.wont_attack();
 
-    coord_def target;
+    Vector2Int target;
     int tries;
 
     for (tries = 0; tries < 150; ++tries)
     {
-        coord_def delta;
+        Vector2Int delta;
         delta.x = random2(13) - 6;
         delta.y = random2(13) - 6;
 
@@ -148,11 +148,11 @@ bool monster_blink(Monster* mons, bool ignore_stasis, bool quiet)
     if (!ignore_stasis && mons->no_tele())
         return false;
 
-    coord_def near = _random_monster_nearby_habitable_space(*mons);
+    Vector2Int near = _random_monster_nearby_habitable_space(*mons);
     return mons->blink_to(near, quiet);
 }
 
-bool monster_space_valid(const Monster* mons, coord_def target,
+bool monster_space_valid(const Monster* mons, Vector2Int target,
                          bool forbid_sanctuary)
 {
     if (!in_bounds(target))
@@ -171,7 +171,7 @@ bool monster_space_valid(const Monster* mons, coord_def target,
     return monster_habitable_grid(mons, target);
 }
 
-static bool _monster_random_space(const Monster* mons, coord_def& target,
+static bool _monster_random_space(const Monster* mons, Vector2Int& target,
                                   bool forbid_sanctuary, bool away_from_player)
 {
     int tries = 0;
@@ -224,13 +224,13 @@ void monster_teleport(Monster* mons, bool instan, bool silent, bool away_from_pl
             if (!silent)
                 simple_monster_message(*mons, " looks slightly unstable.");
 
-            mons->add_ench(mon_enchant(ENCH_TP, agent, random_range(20, 30)));
+            mons->add_ench(MonEnchant(ENCH_TP, agent, random_range(20, 30)));
         }
 
         return;
     }
 
-    coord_def newpos;
+    Vector2Int newpos;
 
     if (!_monster_random_space(mons, newpos, !mons->wont_attack(), away_from_player))
     {
@@ -247,7 +247,7 @@ void monster_teleport(Monster* mons, bool instan, bool silent, bool away_from_pl
     if (!silent)
         simple_monster_message(*mons, " disappears!");
 
-    const coord_def oldplace = mons->pos();
+    const Vector2Int oldplace = mons->pos();
 
     // Move it to its new home.
     mons->move_to(newpos, MV_TRANSLOCATION, true);
@@ -275,15 +275,15 @@ void monster_teleport(Monster* mons, bool instan, bool silent, bool away_from_pl
 // Try to find a "safe" place for moved close or far from the target.
 // keep_los indicates that the destination should be in LOS of the target.
 //
-// XXX: Check the result against in_bounds(), not coord_def::origin(),
+// XXX: Check the result against in_bounds(), not Vector2Int::origin(),
 // because of a memory problem described below. (isn't this fixed now? -rob)
-static coord_def random_space_weighted(Actor* moved, Actor* target,
+static Vector2Int random_space_weighted(Actor* moved, Actor* target,
                                        bool close, bool keep_los = true,
                                        bool allow_sanct = true,
                                        int dist_max = LOS_RADIUS)
 {
     vector<coord_weight> dests;
-    const coord_def tpos = target->pos();
+    const Vector2Int tpos = target->pos();
 
     int max_weight = 0;
 
@@ -333,17 +333,17 @@ static coord_def random_space_weighted(Actor* moved, Actor* target,
         }
     }
 
-    coord_def* choice = random_choose_weighted(dests);
-    return choice ? *choice : coord_def(0, 0);
+    Vector2Int* choice = random_choose_weighted(dests);
+    return choice ? *choice : Vector2Int(0, 0);
 }
 
 // Blink the victim closer to the monster at target.
-void blink_other_close(Actor* victim, const coord_def &target)
+void blink_other_close(Actor* victim, const Vector2Int &target)
 {
     Actor* caster = actor_at(target);
     if (!caster)
         return;
-    coord_def dest = random_space_weighted(victim, caster, true);
+    Vector2Int dest = random_space_weighted(victim, caster, true);
     if (!in_bounds(dest))
         return;
     // If it's a monster, force them to "blink" rather than "jump"
@@ -356,7 +356,7 @@ void blink_other_close(Actor* victim, const coord_def &target)
 // Blink the player away from a given monster
 bool blink_player_away(Monster* caster)
 {
-    coord_def dest = random_space_weighted(&you, caster, false, false, true);
+    Vector2Int dest = random_space_weighted(&you, caster, false, false, true);
     if (dest.origin())
         return false;
     bool success = you.blink_to(dest, false);
@@ -374,7 +374,7 @@ bool blink_away(Monster* mon, Actor* caster, bool from_seen, bool self_cast,
     if (from_seen && !mon->can_see(*caster))
         return false;
     bool jumpy = self_cast && mon->is_jumpy();
-    coord_def dest = random_space_weighted(mon, caster, false, false, true, max_dist);
+    Vector2Int dest = random_space_weighted(mon, caster, false, false, true, max_dist);
     if (dest.origin())
         return false;
     bool success = mon->blink_to(dest, false, jumpy);
@@ -397,7 +397,7 @@ void blink_range(Monster &mon)
     Actor* foe = mon.get_foe();
     if (!foe || !mon.can_see(*foe))
         return;
-    coord_def dest = random_space_weighted(&mon, foe, false, true);
+    Vector2Int dest = random_space_weighted(&mon, foe, false, true);
     if (dest.origin())
         return;
     bool success = mon.blink_to(dest);
@@ -413,7 +413,7 @@ void blink_close(Monster &mon)
     Actor* foe = mon.get_foe();
     if (!foe || !mon.can_see(*foe))
         return;
-    coord_def dest = random_space_weighted(&mon, foe, true, true, true);
+    Vector2Int dest = random_space_weighted(&mon, foe, true, true, true);
     if (dest.origin())
         return;
     bool success = mon.blink_to(dest, false);
@@ -426,7 +426,7 @@ void blink_close(Monster &mon)
 // This only checks the contents of the tile - nothing in between.
 // Could compact most of this into a big boolean if you wanted to trade
 // readability for dubious speed improvements.
-bool valid_blink_destination(const Actor &moved, const coord_def& target,
+bool valid_blink_destination(const Actor &moved, const Vector2Int& target,
                              bool forbid_sanctuary,
                              bool forbid_unhabitable,
                              bool incl_unseen)
@@ -458,9 +458,9 @@ bool valid_blink_destination(const Actor &moved, const coord_def& target,
 // This is for purposes of the Targeter UI only, and will include destinations
 // that contain invisible monsters which the player cannot see (even though
 // a real blink will never move them there).
-vector<coord_def> find_blink_targets()
+vector<Vector2Int> find_blink_targets()
 {
-    vector<coord_def> result;
+    vector<Vector2Int> result;
     for (radius_iterator ri(you.pos(), LOS_NO_TRANS); ri; ++ri)
         if (valid_blink_destination(you, *ri, false, true, false))
             result.push_back(*ri);
@@ -469,7 +469,7 @@ vector<coord_def> find_blink_targets()
 }
 
 bool random_near_space(const Actor* victim,
-                       const coord_def& origin, coord_def& target,
+                       const Vector2Int& origin, Vector2Int& target,
                        bool allow_adjacent, int max_distance,
                        bool forbid_sanctuary,
                        bool forbid_unhabitable)
@@ -479,12 +479,12 @@ bool random_near_space(const Actor* victim,
 #define RNS_OFFSET 6
 #define RNS_WIDTH (2*RNS_OFFSET + 1)
     FixedArray<bool, RNS_WIDTH, RNS_WIDTH> tried;
-    const coord_def tried_o = coord_def(RNS_OFFSET, RNS_OFFSET);
+    const Vector2Int tried_o = Vector2Int(RNS_OFFSET, RNS_OFFSET);
     tried.init(false);
 
     for (int tries = 0; tries < 150; tries++)
     {
-        coord_def p;
+        Vector2Int p;
         p.x = random2(RNS_WIDTH);
         p.y = random2(RNS_WIDTH);
         if (tried(p))

@@ -72,7 +72,7 @@ void join_religion(EGodType which_god);
 void god_pitch(EGodType which_god);
 void print_god_rejection(EGodType which_god);
 EGodType choose_god(EGodType def_god = NUM_GODS);
-vector<EGodType> get_ecu_gods(coord_def pos);
+vector<EGodType> get_ecu_gods(Vector2Int pos);
 
 static inline bool you_worship(EGodType god)
 {

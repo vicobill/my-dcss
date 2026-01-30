@@ -176,10 +176,10 @@ void lua_push_floor_items(lua_State *ls, int link);
 EDungeonFeatureType check_lua_feature(lua_State *ls, int idx,
                                        bool optional = false);
 tileidx_t get_tile_idx(lua_State *ls, int arg);
-level_id dlua_level_id(lua_State *ls, int ndx);
+LevelId dlua_level_id(lua_State *ls, int ndx);
 
 #define GETCOORD(c, p1, p2, boundfn)                      \
-    coord_def c;                                          \
+    Vector2Int c;                                          \
     c.x = luaL_safe_checkint(ls, p1);                          \
     c.y = luaL_safe_checkint(ls, p2);                          \
     if (!boundfn(c))                                        \
@@ -196,7 +196,7 @@ level_id dlua_level_id(lua_State *ls, int ndx);
     GETCOORD(c, p1, p2, in_show_bounds)
 
 #define PLAYERCOORDS(p, p1, p2) \
-    const coord_def p = player2grid(coord_def(luaL_safe_checkint(ls,p1), \
+    const Vector2Int p = player2grid(Vector2Int(luaL_safe_checkint(ls,p1), \
                                               luaL_safe_checkint(ls,p2)));
 
 #define FEAT(f, pos) \
@@ -204,7 +204,7 @@ EDungeonFeatureType f = check_lua_feature(ls, pos)
 
 #define LEVEL(br, pos)                                              \
     const char *branch_name = luaL_checkstring(ls, pos);            \
-    branch_type br = branch_by_abbrevname(branch_name);             \
+    EBranchType br = branch_by_abbrevname(branch_name);             \
     if (br == NUM_BRANCHES)                                         \
         luaL_error(ls, "Expected branch name");
 
@@ -246,7 +246,7 @@ static int clua_gentable(lua_State *ls, const list &strings, lpush push)
 }
 
 int clua_pushcxxstring(lua_State *ls, const string &s);
-int clua_pushpoint(lua_State *ls, const coord_def &pos);
+int clua_pushpoint(lua_State *ls, const Vector2Int &pos);
 
 #define LUA_PUSHBOOL(key, value) { lua_pushboolean(ls, value); lua_setfield(ls, -2, key); }
 

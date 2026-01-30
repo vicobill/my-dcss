@@ -18,8 +18,8 @@ public:
     virtual bool update_tip_text(string &tip) override;
 
     void init_colours();
-    void set(const coord_def &gc, map_feature f);
-    void set_window(const coord_def &start, const coord_def &end);
+    void set(const Vector2Int &gc, map_feature f);
+    void set_window(const Vector2Int &start, const Vector2Int &end);
     void update_bounds();
 
 protected:
@@ -29,8 +29,8 @@ protected:
 
     VColour m_colours[MF_MAX];
     int m_min_gx, m_max_gx, m_min_gy, m_max_gy;
-    coord_def m_win_start;
-    coord_def m_win_end;
+    Vector2Int m_win_start;
+    Vector2Int m_win_end;
     array<unsigned char, GXM*GYM> m_buf;
 
     ShapeBuffer m_buf_map;

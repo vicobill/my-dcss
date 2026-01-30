@@ -13,6 +13,6 @@ ESpret cast_iood(Actor *caster, int pow, Bolt *beam,
                      bool fail = false, bool needs_tracer = true,
                      EMonsterType orb_type = MONS_ORB_OF_DESTRUCTION,
                      bool reacquire_target = false);
-void cast_iood_burst(int pow, int power_level, coord_def target);
+void cast_iood_burst(int pow, int power_level, Vector2Int target);
 bool iood_act(Monster& mon, bool no_trail = false);
-dice_def iood_damage(int pow, int dist, bool random = true);
+DiceDef iood_damage(int pow, int dist, bool random = true);

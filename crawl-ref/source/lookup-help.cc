@@ -169,10 +169,10 @@ static EMonsterType _soh_type(string &soh_name)
     // which case we default to Gehenna below.
     const string flavour = lowercase_string(soh_name.substr(soh_name.find_last_of(' ')+1));
 
-    branch_type branch = NUM_BRANCHES;
+    EBranchType branch = NUM_BRANCHES;
     for (int b = BRANCH_FIRST_HELL; b <= BRANCH_LAST_HELL; ++b)
         if (ends_with(flavour, lowercase_string(branches[b].shortname)))
-            branch = (branch_type)b;
+            branch = (EBranchType)b;
 
     switch (branch)
     {
@@ -195,7 +195,7 @@ static bool _is_soh(string name)
 
 static string _soh_name(EMonsterType m_type)
 {
-    branch_type b = serpent_of_hell_branch(m_type);
+    EBranchType b = serpent_of_hell_branch(m_type);
     return string("Serpent of Hell (") + branches[b].longname + ")";
 }
 
@@ -206,8 +206,8 @@ static EMonsterType _mon_by_name(string name)
 
 static bool _compare_mon_names(MenuEntry *entry_a, MenuEntry* entry_b)
 {
-    monster_info* a = static_cast<monster_info* >(entry_a->data);
-    monster_info* b = static_cast<monster_info* >(entry_b->data);
+    MonsterInfo* a = static_cast<MonsterInfo* >(entry_a->data);
+    MonsterInfo* b = static_cast<MonsterInfo* >(entry_b->data);
 
     if (a->type == b->type)
         return false;
@@ -221,8 +221,8 @@ static bool _compare_mon_names(MenuEntry *entry_a, MenuEntry* entry_b)
 // levels are equal, or by name if both level and hitdice are equal.
 static bool _compare_mon_toughness(MenuEntry *entry_a, MenuEntry* entry_b)
 {
-    monster_info* a = static_cast<monster_info* >(entry_a->data);
-    monster_info* b = static_cast<monster_info* >(entry_b->data);
+    MonsterInfo* a = static_cast<MonsterInfo* >(entry_a->data);
+    MonsterInfo* b = static_cast<MonsterInfo* >(entry_b->data);
 
     if (a->type == b->type)
         return false;
@@ -363,7 +363,7 @@ static vector<string> _get_monster_keys(char32_t showchar)
         if (i == MONS_PROGRAM_BUG)
             continue;
 
-        const monsterentry *me = get_monster_data(i);
+        const MonsterEntry *me = get_monster_data(i);
 
         if (me == nullptr || me->name == nullptr || me->name[0] == '\0')
             continue;
@@ -440,7 +440,7 @@ static vector<string> _get_cloud_keys()
 
     for (int i = CLOUD_NONE + 1; i < NUM_CLOUD_TYPES; i++)
     {
-        const cloud_type cloud = static_cast<cloud_type>(i);
+        const ECloudType cloud = static_cast<ECloudType>(i);
         if (!cloud_is_removed(cloud))
             names.push_back(cloud_type_name(cloud) + " cloud");
     }
@@ -634,7 +634,7 @@ static MenuEntry* _simple_menu_gen(char letter, const string &str, string &key)
  * @return            A new menu entry.
  */
 static MenuEntry* _monster_menu_gen(char letter, const string &str,
-                                    monster_info &mslot)
+                                    MonsterInfo &mslot)
 {
     // Create and store fake monsters, so the menu code will
     // have something valid to refer to.
@@ -646,7 +646,7 @@ static MenuEntry* _monster_menu_gen(char letter, const string &str,
     if (mons_class_is_zombified(m_type))
         base_type = MONS_GOBLIN;
 
-    monster_info fake_mon(m_type, base_type);
+    MonsterInfo fake_mon(m_type, base_type);
     fake_mon.props[FAKE_MON_KEY] = true;
 
     mslot = fake_mon;
@@ -794,7 +794,7 @@ static MenuEntry* _branch_menu_gen(char letter, const string &str, string &key)
 {
     MenuEntry* me = _simple_menu_gen(letter, str, key);
 
-    const branch_type branch = branch_by_shortname(str);
+    const EBranchType branch = branch_by_shortname(str);
     int hotkey = branches[branch].travel_shortcut;
     me->hotkeys = {hotkey, tolower_safe(hotkey)};
     me->add_tile(tile_def(tileidx_branch(branch)));
@@ -810,7 +810,7 @@ static MenuEntry* _cloud_menu_gen(char letter, const string &str, string &key)
     MenuEntry* me = _simple_menu_gen(letter, str, key);
 
     const string cloud_name = lowercase_string(str);
-    const cloud_type cloud = cloud_name_to_type(cloud_name);
+    const ECloudType cloud = cloud_name_to_type(cloud_name);
     ASSERT(cloud != NUM_CLOUD_TYPES);
 
     cloud_struct fake_cloud;
@@ -919,7 +919,7 @@ void LookupType::display_keys(vector<string> &key_list) const
 
     // XXX: ugh
     const bool doing_mons = type == "monster";
-    vector<monster_info> monster_list(key_list.size());
+    vector<MonsterInfo> monster_list(key_list.size());
     int letter_i = 0;
     for (uint32_t i = 0, size = key_list.size(); i < size; i++)
     {
@@ -946,7 +946,7 @@ void LookupType::display_keys(vector<string> &key_list) const
 
         if (doing_mons)
         {
-            monster_info* mon = (monster_info*) item.data;
+            MonsterInfo* mon = (MonsterInfo*) item.data;
             key = _mons_desc_key(mon->type);
         }
         else
@@ -1093,7 +1093,7 @@ static int _describe_monster(const string &key, const string &suffix,
             base_type = random_draconian_monster_species();
         }
     }
-    monster_info mi(mon_num, base_type);
+    MonsterInfo mi(mon_num, base_type);
     // Avoid slime creature being described as "buggy"
     if (mi.type == MONS_SLIME_CREATURE)
         mi.slime_size = 1;
@@ -1172,7 +1172,7 @@ static int _describe_cloud(const string &key, const string &suffix,
                            string footer)
 {
     const string cloud_name = key.substr(0, key.size() - suffix.size());
-    const cloud_type cloud = cloud_name_to_type(cloud_name);
+    const ECloudType cloud = cloud_name_to_type(cloud_name);
     ASSERT(cloud != NUM_CLOUD_TYPES);
 #ifdef USE_TILE
     cloud_info fake_cloud_info;
@@ -1237,7 +1237,7 @@ static int _describe_god(const string &key, const string &/*suffix*/,
     return 0; // no exact matches for gods, so output doesn't matter
 }
 
-static string _branch_transit_runes(branch_type br)
+static string _branch_transit_runes(EBranchType br)
 {
     if (br != BRANCH_VAULTS && br != BRANCH_ZOT)
         return "";
@@ -1251,7 +1251,7 @@ static string _branch_transit_runes(branch_type br)
                         num_runes, num_runes > 1 ? "s" : "");
 }
 
-static string _branch_depth(branch_type br)
+static string _branch_depth(EBranchType br)
 {
     string desc;
     const int depth = branches[br].numlevels;
@@ -1273,10 +1273,10 @@ static string _branch_depth(branch_type br)
     return desc;
 }
 
-static string _branch_location(branch_type br)
+static string _branch_location(EBranchType br)
 {
     string desc;
-    const branch_type parent = branches[br].parent_branch;
+    const EBranchType parent = branches[br].parent_branch;
     const int min = branches[br].mindepth;
     const int max = branches[br].maxdepth;
 
@@ -1300,7 +1300,7 @@ static string _branch_location(branch_type br)
     return desc;
 }
 
-static string _branch_subbranches(branch_type br)
+static string _branch_subbranches(EBranchType br)
 {
     string desc;
     vector<string> subbranch_names;
@@ -1333,7 +1333,7 @@ static int _describe_branch(const string &key, const string &suffix,
                             string footer)
 {
     const string branch_name = key.substr(0, key.size() - suffix.size());
-    const branch_type branch = branch_by_shortname(branch_name);
+    const EBranchType branch = branch_by_shortname(branch_name);
     ASSERT(branch != NUM_BRANCHES);
 
     string info = "";

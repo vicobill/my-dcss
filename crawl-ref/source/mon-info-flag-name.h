@@ -9,7 +9,7 @@ using std::vector;
 
 struct monster_info_flag_name
 {
-    monster_info_flags flag;
+    EMonsterInfoFlags flag;
     string short_singular; // HUD display (empty to not show)
     string long_singular; // Targeter display
     string plural; // HUD display in groups (empty to not show)

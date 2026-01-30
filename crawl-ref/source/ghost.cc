@@ -116,12 +116,12 @@ static ESpellType search_order_non_spellcaster[] =
     SPELL_HARPOON_SHOT,
 };
 
-ghost_demon::ghost_demon()
+GhostDemon::GhostDemon()
 {
     reset();
 }
 
-void ghost_demon::reset()
+void GhostDemon::reset()
 {
     name.clear();
     species          = SP_UNKNOWN;
@@ -151,7 +151,7 @@ void ghost_demon::reset()
 
 // Set values to the bare minimum required to function, in cases where full
 // setup will be done later.
-void ghost_demon::barebones_init()
+void GhostDemon::barebones_init()
 {
     max_hp = 1;
     xl = 1;
@@ -181,16 +181,16 @@ static int _panlord_random_elec_resist_level()
 }
 
 /**
- * Generate a random attack_type for a pandemonium_lord. Since this is purely
+ * Generate a random EAttackType for a pandemonium_lord. Since this is purely
  * flavour, special attack types are rare.
  */
-static attack_type _pan_lord_random_attack_type()
+static EAttackType _pan_lord_random_attack_type()
 {
-    attack_type attack = AT_HIT;
+    EAttackType attack = AT_HIT;
     if (one_chance_in(4))
     {
         // An ugly list, but less brittle and without e.g. false trampling.
-        attack = static_cast<attack_type>(random_choose(AT_BITE, AT_STING,
+        attack = static_cast<EAttackType>(random_choose(AT_BITE, AT_STING,
                                     AT_SPORE, AT_TOUCH, AT_PECK, AT_HEADBUTT,
                                     AT_PUNCH, AT_KICK, AT_TENTACLE_SLAP,
                                     AT_TAIL_SLAP, AT_GORE, AT_TRUNK_SLAP));
@@ -201,18 +201,18 @@ static attack_type _pan_lord_random_attack_type()
 // this is a bit like a union, but not really
 struct attack_form
 {
-    brand_type brand = SPWPN_NORMAL;
-    attack_flavour flavour = AF_PLAIN;
+    EBrandType brand = SPWPN_NORMAL;
+    EAttackFlavour flavour = AF_PLAIN;
 };
 
-static attack_form _brand_attack(brand_type brand)
+static attack_form _brand_attack(EBrandType brand)
 {
     attack_form form;
     form.brand = brand;
     return form;
 }
 
-static attack_form _flavour_attack(attack_flavour flavour)
+static attack_form _flavour_attack(EAttackFlavour flavour)
 {
     attack_form form;
     form.flavour = flavour;
@@ -225,7 +225,7 @@ static attack_form _flavour_attack(attack_flavour flavour)
  * attack types & flavours. (Pan lord attack type is randomised, but can be
  * overridden here if required.)
  */
-void ghost_demon::set_pan_lord_special_attack()
+void GhostDemon::set_pan_lord_special_attack()
 {
     const attack_form form = random_choose_weighted(
         // Low chance
@@ -274,7 +274,7 @@ void ghost_demon::set_pan_lord_special_attack()
         umbra_rad = 1;
 }
 
-void ghost_demon::set_pan_lord_cloud_ring()
+void GhostDemon::set_pan_lord_cloud_ring()
 {
     if (brand == SPWPN_ELECTROCUTION)
         cloud_ring_ench = ENCH_RING_OF_THUNDER;
@@ -303,7 +303,7 @@ void ghost_demon::set_pan_lord_cloud_ring()
     dprf("This pan lord has a cloud ring ench of %d", cloud_ring_ench);
 }
 
-void ghost_demon::init_pandemonium_lord(bool friendly)
+void GhostDemon::init_pandemonium_lord(bool friendly)
 {
     do
     {
@@ -423,7 +423,7 @@ void ghost_demon::init_pandemonium_lord(bool friendly)
     colour = one_chance_in(10) ? colour_t{ETC_RANDOM} : random_monster_colour();
 }
 
-void ghost_demon::init_player_ghost()
+void GhostDemon::init_player_ghost()
 {
     // don't preserve transformations for ghosty purposes
     unwind_var<transformation> form(you.form, transformation::none);
@@ -474,7 +474,7 @@ void ghost_demon::init_player_ghost()
 
             if (weapon.base_type == OBJ_WEAPONS)
             {
-                brand = static_cast<brand_type>(get_weapon_brand(weapon));
+                brand = static_cast<EBrandType>(get_weapon_brand(weapon));
 
                 // No holy weapons for ghosts.
                 if (brand == SPWPN_HOLY_WRATH)
@@ -664,7 +664,7 @@ static bool _has_matching_elemental_school(ESpellType spell1, ESpellType spell2)
     return false;
 }
 
-static void _add_apostle_spell(monster_spells& spells, ESpellType type,
+static void _add_apostle_spell(MonsterSpells& spells, ESpellType type,
                                int default_pow, mon_spell_slot_flag flag)
 {
     if (type == SPELL_NO_SPELL)
@@ -677,7 +677,7 @@ static void _add_apostle_spell(monster_spells& spells, ESpellType type,
     spells.emplace_back(type, default_pow, flag);
 }
 
-void ghost_demon::pick_apostle_spells(apostle_type type, int pow)
+void GhostDemon::pick_apostle_spells(apostle_type type, int pow)
 {
     random_picker<ESpellType, NUM_SPELLS> picker;
 
@@ -776,9 +776,9 @@ void ghost_demon::pick_apostle_spells(apostle_type type, int pow)
     }
 }
 
-void ghost_demon::init_orc_apostle(apostle_type type, int pow)
+void GhostDemon::init_orc_apostle(apostle_type type, int pow)
 {
-    const monsterentry* stats = get_monster_data(MONS_ORC_APOSTLE);
+    const MonsterEntry* stats = get_monster_data(MONS_ORC_APOSTLE);
 
     speed = stats->speed;
     ev = stats->ev;
@@ -843,7 +843,7 @@ static colour_t _ugly_thing_assign_colour(colour_t force_colour,
     return colour;
 }
 
-static attack_flavour _very_ugly_thing_flavour_upgrade(attack_flavour u_att_flav)
+static EAttackFlavour _very_ugly_thing_flavour_upgrade(EAttackFlavour u_att_flav)
 {
     switch (u_att_flav)
     {
@@ -858,9 +858,9 @@ static attack_flavour _very_ugly_thing_flavour_upgrade(attack_flavour u_att_flav
     return u_att_flav;
 }
 
-static attack_flavour _ugly_thing_colour_to_flavour(colour_t u_colour)
+static EAttackFlavour _ugly_thing_colour_to_flavour(colour_t u_colour)
 {
-    attack_flavour u_att_flav = AF_PLAIN;
+    EAttackFlavour u_att_flav = AF_PLAIN;
 
     switch (make_low_colour(u_colour))
     {
@@ -906,12 +906,12 @@ static attack_flavour _ugly_thing_colour_to_flavour(colour_t u_colour)
  *                      old colour (the force_colour).
  * @param force_colour  The ugly thing's colour. (Default COLOUR_UNDEF = random)
  */
-void ghost_demon::init_ugly_thing(bool very_ugly, bool only_mutate,
+void GhostDemon::init_ugly_thing(bool very_ugly, bool only_mutate,
                                   colour_t force_colour)
 {
     const EMonsterType type = very_ugly ? MONS_VERY_UGLY_THING
                                         : MONS_UGLY_THING;
-    const monsterentry* stats = get_monster_data(type);
+    const MonsterEntry* stats = get_monster_data(type);
 
     speed = stats->speed;
     ev = stats->ev;
@@ -927,7 +927,7 @@ void ghost_demon::init_ugly_thing(bool very_ugly, bool only_mutate,
         max_hp = hit_points(stats->avg_hp_10x);
     }
 
-    const attack_type att_types[] =
+    const EAttackType att_types[] =
     {
         AT_BITE, AT_STING, AT_ENGULF, AT_CLAW, AT_PECK, AT_HEADBUTT, AT_PUNCH,
         AT_KICK, AT_TENTACLE_SLAP, AT_TAIL_SLAP, AT_GORE, AT_TRUNK_SLAP
@@ -959,7 +959,7 @@ void ghost_demon::init_ugly_thing(bool very_ugly, bool only_mutate,
         ugly_thing_to_very_ugly_thing();
 }
 
-void ghost_demon::ugly_thing_to_very_ugly_thing()
+void GhostDemon::ugly_thing_to_very_ugly_thing()
 {
     // A very ugly thing always gets a high-intensity colour.
     colour = make_high_colour(colour);
@@ -971,7 +971,7 @@ void ghost_demon::ugly_thing_to_very_ugly_thing()
     ugly_thing_add_resistance(true, att_flav);
 }
 
-static resists_t _ugly_thing_resists(bool very_ugly, attack_flavour u_att_flav)
+static resists_t _ugly_thing_resists(bool very_ugly, EAttackFlavour u_att_flav)
 {
     switch (u_att_flav)
     {
@@ -996,13 +996,13 @@ static resists_t _ugly_thing_resists(bool very_ugly, attack_flavour u_att_flav)
     }
 }
 
-void ghost_demon::ugly_thing_add_resistance(bool very_ugly,
-                                            attack_flavour u_att_flav)
+void GhostDemon::ugly_thing_add_resistance(bool very_ugly,
+                                            EAttackFlavour u_att_flav)
 {
     resists = _ugly_thing_resists(very_ugly, u_att_flav);
 }
 
-void ghost_demon::init_dancing_weapon(const ItemDef& weapon, int power)
+void GhostDemon::init_dancing_weapon(const ItemDef& weapon, int power)
 {
     int delay = property(weapon, PWPN_SPEED);
     int damg  = property(weapon, PWPN_DAMAGE);
@@ -1039,7 +1039,7 @@ void ghost_demon::init_dancing_weapon(const ItemDef& weapon, int power)
     damage = max(1, damage * power / 100);
 }
 
-void ghost_demon::init_spectral_weapon(const ItemDef& weapon)
+void GhostDemon::init_spectral_weapon(const ItemDef& weapon)
 {
     colour = weapon.get_colour();
     flies  = true;
@@ -1051,10 +1051,10 @@ void ghost_demon::init_spectral_weapon(const ItemDef& weapon)
     max_hp = random_range(20, 30);
 }
 
-void ghost_demon::init_inugami_from_player(int power)
+void GhostDemon::init_inugami_from_player(int power)
 {
     const EMonsterType type = MONS_INUGAMI;
-    const monsterentry* stats = get_monster_data(type);
+    const MonsterEntry* stats = get_monster_data(type);
 
     speed = stats->speed;
     ev = stats->ev;
@@ -1066,10 +1066,10 @@ void ghost_demon::init_inugami_from_player(int power)
     see_invis = true;
 }
 
-void ghost_demon::init_platinum_paragon(int power)
+void GhostDemon::init_platinum_paragon(int power)
 {
     const EMonsterType type = MONS_PLATINUM_PARAGON;
-    const monsterentry* stats = get_monster_data(type);
+    const MonsterEntry* stats = get_monster_data(type);
 
     speed = stats->speed;
     ev = stats->ev;
@@ -1084,7 +1084,7 @@ void ghost_demon::init_platinum_paragon(int power)
 // Used when creating ghosts: goes through and finds spells for the
 // ghost to cast. Death is a traumatic experience, so ghosts only
 // remember a few spells.
-void ghost_demon::add_spells()
+void GhostDemon::add_spells()
 {
     spells.clear();
 
@@ -1104,14 +1104,14 @@ void ghost_demon::add_spells()
     normalize_spell_freq(spells, spell_freq_for_hd(xl));
 }
 
-bool ghost_demon::has_spells() const
+bool GhostDemon::has_spells() const
 {
     return spells.size() > 0;
 }
 
 // When passed the number for player spells, returns approximate and
 // equivalent monster spells. Returns SPELL_NO_SPELL with no equivalent.
-ESpellType ghost_demon::translate_spell(ESpellType spell) const
+ESpellType GhostDemon::translate_spell(ESpellType spell) const
 {
     switch (spell)
     {
@@ -1144,15 +1144,15 @@ ESpellType ghost_demon::translate_spell(ESpellType spell) const
     return spell;
 }
 
-const vector<ghost_demon> ghost_demon::find_ghosts(bool include_player)
+const vector<GhostDemon> GhostDemon::find_ghosts(bool include_player)
 {
-    vector<ghost_demon> gs;
+    vector<GhostDemon> gs;
     if (Options.no_player_bones)
         include_player = false;
 
     if (include_player && you.undead_state(false) == US_ALIVE)
     {
-        ghost_demon player;
+        GhostDemon player;
         player.init_player_ghost();
         announce_ghost(player);
         gs.push_back(player);
@@ -1166,10 +1166,10 @@ const vector<ghost_demon> ghost_demon::find_ghosts(bool include_player)
     return gs;
 }
 
-void ghost_demon::find_transiting_ghosts(
-    vector<ghost_demon> &gs)
+void GhostDemon::find_transiting_ghosts(
+    vector<GhostDemon> &gs)
 {
-    const m_transit_list *mt = get_transit_list(level_id::current());
+    const m_transit_list *mt = get_transit_list(LevelId::current());
     if (mt)
     {
         for (auto i = mt->begin(); i != mt->end(); ++i)
@@ -1187,7 +1187,7 @@ void ghost_demon::find_transiting_ghosts(
     }
 }
 
-void ghost_demon::announce_ghost(const ghost_demon &g)
+void GhostDemon::announce_ghost(const GhostDemon &g)
 {
     UNUSED(g);
 #if defined(DEBUG_BONES) || defined(DEBUG_DIAGNOSTICS)
@@ -1195,7 +1195,7 @@ void ghost_demon::announce_ghost(const ghost_demon &g)
 #endif
 }
 
-void ghost_demon::find_extra_ghosts(vector<ghost_demon> &gs)
+void GhostDemon::find_extra_ghosts(vector<GhostDemon> &gs)
 {
     for (monster_iterator mi; mi; ++mi)
     {
@@ -1213,7 +1213,7 @@ void ghost_demon::find_extra_ghosts(vector<ghost_demon> &gs)
     find_transiting_ghosts(gs);
 }
 
-static const set<branch_type> ghosts_nosave =
+static const set<EBranchType> ghosts_nosave =
             { BRANCH_ABYSS, BRANCH_WIZLAB, BRANCH_DESOLATION, BRANCH_TEMPLE,
 #if TAG_MAJOR_VERSION == 34
               BRANCH_LABYRINTH,
@@ -1222,14 +1222,14 @@ static const set<branch_type> ghosts_nosave =
 
 
 /// Is the current location eligible for saving ghosts?
-bool ghost_demon::ghost_eligible()
+bool GhostDemon::ghost_eligible()
 {
     return !crawl_state.game_is_tutorial()
         && (!player_in_branch(BRANCH_DUNGEON) || you.depth > 2)
         && ghosts_nosave.count(you.where_are_you) == 0;
 }
 
-bool debug_check_ghost(const ghost_demon &ghost)
+bool debug_check_ghost(const GhostDemon &ghost)
 {
     // Values greater than the allowed maximum or less then the
     // allowed minimum signalise bugginess.
@@ -1274,7 +1274,7 @@ bool debug_check_ghost(const ghost_demon &ghost)
         return false;
 
     // Check for non-existing spells.
-    for (const mon_spell_slot &slot : ghost.spells)
+    for (const MonSpellSlot &slot : ghost.spells)
         if (slot.spell < 0 || slot.spell >= NUM_SPELLS)
             return false;
 
@@ -1282,9 +1282,9 @@ bool debug_check_ghost(const ghost_demon &ghost)
 }
 
 // Sanity checks for some ghost values.
-bool debug_check_ghosts(vector<ghost_demon> &ghosts)
+bool debug_check_ghosts(vector<GhostDemon> &ghosts)
 {
-    for (const ghost_demon &ghost : ghosts)
+    for (const GhostDemon &ghost : ghosts)
         if (!debug_check_ghost(ghost))
             return false;
     return true;

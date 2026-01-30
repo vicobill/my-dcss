@@ -18,8 +18,8 @@ TEST_CASE("rectangle_iterator", "[single-file]")
 
         CAPTURE(x, y, w, h);
 
-        set<coord_def> points;
-        for (rectangle_iterator ri(coord_def(x,y), coord_def(x+w,y+h)); ri; ++ri)
+        set<Vector2Int> points;
+        for (rectangle_iterator ri(Vector2Int(x,y), Vector2Int(x+w,y+h)); ri; ++ri)
             points.insert(*ri);
 
         REQUIRE((w >= 0 && h >= 0));
@@ -34,8 +34,8 @@ TEST_CASE("rectangle_iterator", "[single-file]")
 
         CAPTURE(x, y, halfside);
 
-        set<coord_def> points;
-        for (rectangle_iterator ri(coord_def(x,y), halfside); ri; ++ri)
+        set<Vector2Int> points;
+        for (rectangle_iterator ri(Vector2Int(x,y), halfside); ri; ++ri)
             points.insert(*ri);
 
         REQUIRE(halfside >= 0);
@@ -55,8 +55,8 @@ TEST_CASE("random_rectangle_iterator", "[single-file]")
 
         CAPTURE(x, y, w, h);
 
-        set<coord_def> points;
-        for (random_rectangle_iterator ri(coord_def(x,y), coord_def(x+w,y+h)); ri; ++ri)
+        set<Vector2Int> points;
+        for (random_rectangle_iterator ri(Vector2Int(x,y), Vector2Int(x+w,y+h)); ri; ++ri)
             points.insert(*ri);
 
         REQUIRE((w >= 0 && h >= 0));
@@ -68,18 +68,18 @@ TEST_CASE("orth_adjacent_iterator", "[single-file]")
 {
     SECTION("Includes only orthagonally adjacent locations")
     {
-        const coord_def where(50, 50);
+        const Vector2Int where(50, 50);
 
-        vector<coord_def> adjacent;
+        vector<Vector2Int> adjacent;
         for (orth_adjacent_iterator ai(where); ai; ++ai)
             adjacent.push_back(*ai);
 
         // Right, left, bottom, top.
-        const vector<coord_def> expected = {
-            coord_def(51, 50),
-            coord_def(49, 50),
-            coord_def(50, 51),
-            coord_def(50, 49),
+        const vector<Vector2Int> expected = {
+            Vector2Int(51, 50),
+            Vector2Int(49, 50),
+            Vector2Int(50, 51),
+            Vector2Int(50, 49),
         };
 
         REQUIRE(adjacent == expected);
@@ -87,19 +87,19 @@ TEST_CASE("orth_adjacent_iterator", "[single-file]")
 
     SECTION("Includes the centre if specified")
     {
-        const coord_def where(50, 50);
+        const Vector2Int where(50, 50);
 
-        vector<coord_def> adjacent;
+        vector<Vector2Int> adjacent;
         for (orth_adjacent_iterator ai(where, false); ai; ++ai)
             adjacent.push_back(*ai);
 
         // Centre, right, left, bottom, top.
-        const vector<coord_def> expected = {
-            coord_def(50, 50),
-            coord_def(51, 50),
-            coord_def(49, 50),
-            coord_def(50, 51),
-            coord_def(50, 49),
+        const vector<Vector2Int> expected = {
+            Vector2Int(50, 50),
+            Vector2Int(51, 50),
+            Vector2Int(49, 50),
+            Vector2Int(50, 51),
+            Vector2Int(50, 49),
         };
 
         REQUIRE(adjacent == expected);
@@ -110,22 +110,22 @@ TEST_CASE("adjacent_iterator", "[single-file]")
 {
     SECTION("Includes all adjacent locations")
     {
-        const coord_def where(50, 50);
+        const Vector2Int where(50, 50);
 
-        vector<coord_def> adjacent;
+        vector<Vector2Int> adjacent;
         for (adjacent_iterator ai(where); ai; ++ai)
             adjacent.push_back(*ai);
 
         // Starts at top-left and rotates counter-clockwise.
-        const vector<coord_def> expected = {
-            coord_def(49, 49),
-            coord_def(49, 50),
-            coord_def(49, 51),
-            coord_def(50, 51),
-            coord_def(51, 51),
-            coord_def(51, 50),
-            coord_def(51, 49),
-            coord_def(50, 49),
+        const vector<Vector2Int> expected = {
+            Vector2Int(49, 49),
+            Vector2Int(49, 50),
+            Vector2Int(49, 51),
+            Vector2Int(50, 51),
+            Vector2Int(51, 51),
+            Vector2Int(51, 50),
+            Vector2Int(51, 49),
+            Vector2Int(50, 49),
         };
 
         REQUIRE(adjacent == expected);
@@ -133,23 +133,23 @@ TEST_CASE("adjacent_iterator", "[single-file]")
 
     SECTION("Includes the centre if specified")
     {
-        const coord_def where(50, 50);
+        const Vector2Int where(50, 50);
 
-        vector<coord_def> adjacent;
+        vector<Vector2Int> adjacent;
         for (adjacent_iterator ai(where, false); ai; ++ai)
             adjacent.push_back(*ai);
 
         // Centre first, then starts at top-left and rotates counter-clockwise.
-        const vector<coord_def> expected = {
-            coord_def(50, 50),
-            coord_def(49, 49),
-            coord_def(49, 50),
-            coord_def(49, 51),
-            coord_def(50, 51),
-            coord_def(51, 51),
-            coord_def(51, 50),
-            coord_def(51, 49),
-            coord_def(50, 49),
+        const vector<Vector2Int> expected = {
+            Vector2Int(50, 50),
+            Vector2Int(49, 49),
+            Vector2Int(49, 50),
+            Vector2Int(49, 51),
+            Vector2Int(50, 51),
+            Vector2Int(51, 51),
+            Vector2Int(51, 50),
+            Vector2Int(51, 49),
+            Vector2Int(50, 49),
         };
 
         REQUIRE(adjacent == expected);
@@ -160,22 +160,22 @@ TEST_CASE("distance_iterator", "[single-file]")
 {
     SECTION("Includes all adjacent locations for d = 1")
     {
-        const coord_def where(50, 50);
+        const Vector2Int where(50, 50);
 
-        vector<coord_def> points;
+        vector<Vector2Int> points;
         for (distance_iterator di(where, false, true, 1); di; ++di)
             points.push_back(*di);
 
         // Top to bottom, left to right.
-        const vector<coord_def> expected = {
-            coord_def(49, 49),
-            coord_def(49, 50),
-            coord_def(49, 51),
-            coord_def(50, 49),
-            coord_def(50, 51),
-            coord_def(51, 49),
-            coord_def(51, 50),
-            coord_def(51, 51),
+        const vector<Vector2Int> expected = {
+            Vector2Int(49, 49),
+            Vector2Int(49, 50),
+            Vector2Int(49, 51),
+            Vector2Int(50, 49),
+            Vector2Int(50, 51),
+            Vector2Int(51, 49),
+            Vector2Int(51, 50),
+            Vector2Int(51, 51),
         };
 
         REQUIRE(points == expected);
@@ -183,23 +183,23 @@ TEST_CASE("distance_iterator", "[single-file]")
 
     SECTION("Includes the centre if specified")
     {
-        const coord_def where(50, 50);
+        const Vector2Int where(50, 50);
 
-        vector<coord_def> points;
+        vector<Vector2Int> points;
         for (distance_iterator di(where, false, false, 1); di; ++di)
             points.push_back(*di);
 
         // Centre first, then top to bottom, left to right.
-        const vector<coord_def> expected = {
-            coord_def(50, 50),
-            coord_def(49, 49),
-            coord_def(49, 50),
-            coord_def(49, 51),
-            coord_def(50, 49),
-            coord_def(50, 51),
-            coord_def(51, 49),
-            coord_def(51, 50),
-            coord_def(51, 51),
+        const vector<Vector2Int> expected = {
+            Vector2Int(50, 50),
+            Vector2Int(49, 49),
+            Vector2Int(49, 50),
+            Vector2Int(49, 51),
+            Vector2Int(50, 49),
+            Vector2Int(50, 51),
+            Vector2Int(51, 49),
+            Vector2Int(51, 50),
+            Vector2Int(51, 51),
         };
 
         REQUIRE(points == expected);

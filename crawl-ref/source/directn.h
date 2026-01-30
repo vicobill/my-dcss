@@ -55,7 +55,7 @@ public:
     virtual string get_error() { return ""; }
 
     // Add relevant descriptions to the target status.
-    virtual vector<string> get_monster_desc(const monster_info& mi);
+    virtual vector<string> get_monster_desc(const MonsterInfo& mi);
 private:
     string prompt;
 
@@ -84,7 +84,7 @@ struct direction_chooser_args
     bool show_floor_desc;
     bool show_boring_feats;
     desc_filter get_desc_func;
-    coord_def default_place;
+    Vector2Int default_place;
 
     direction_chooser_args() :
         hitfunc(nullptr),
@@ -138,9 +138,9 @@ private:
     bool targets_enemies() const;
 
     // Return the location where targeting should start.
-    coord_def find_default_target();
-    coord_def find_default_monster_target();
-    coord_def find_default_object_target();
+    Vector2Int find_default_target();
+    Vector2Int find_default_monster_target();
+    Vector2Int find_default_object_target();
 
     bool process_command(command_type command);
 
@@ -148,7 +148,7 @@ private:
     void handle_wizard_command(command_type key_command, bool* loop_done);
     void handle_movement_key(command_type key_command, bool* loop_done);
 
-    bool in_range(const coord_def& p) const;
+    bool in_range(const Vector2Int& p) const;
 
     // Jump to the player.
     void move_to_you();
@@ -167,7 +167,7 @@ private:
     // Finalise the current choice of target. Return true if
     // successful, false if failed (e.g. out of range.)
     bool select(bool allow_out_of_range, bool endpoint);
-    bool select_compass_direction(const coord_def& delta);
+    bool select_compass_direction(const Vector2Int& delta);
 
     // Mark item for pickup, initiate movement.
     bool pickup_item();
@@ -178,8 +178,8 @@ private:
     void reinitialize_move_flags();
 
     // Return or set the current target.
-    const coord_def& target() const;
-    void set_target(const coord_def& new_target);
+    const Vector2Int& target() const;
+    void set_target(const Vector2Int& new_target);
 
     Actor* targeted_actor() const;
     Monster* targeted_monster() const;
@@ -196,7 +196,7 @@ private:
 
     // Tries to find a more acceptable default spot to target a given monster
     // (for when targeting it correctly may harm the player or an ally)
-    coord_def find_acceptable_aim(const Monster* focus);
+    Vector2Int find_acceptable_aim(const Monster* focus);
 
     // Functions which print things to the user.
     // Each one is commented with a sample output.
@@ -252,7 +252,7 @@ private:
 
     void draw_beam(crawl_view_buffer &vbuf);
     void highlight_summoner(crawl_view_buffer &vbuf);
-    coord_def find_summoner();
+    Vector2Int find_summoner();
 
     // Whether the current target is you.
     bool looking_at_you() const;
@@ -281,20 +281,20 @@ private:
     bool show_floor_desc;       // Describe the floor of the current target
     bool show_boring_feats;
     Targeter *hitfunc;         // Determine what would be hit.
-    coord_def default_place;    // Start somewhere other than you.pos()?
+    Vector2Int default_place;    // Start somewhere other than you.pos()?
 
     // Internal data.
-    ray_def beam;               // The (possibly invalid) beam.
+    RayDef beam;               // The (possibly invalid) beam.
     bool show_beam;             // Does the user want the beam displayed?
     bool have_beam;             // Is the currently stored beam valid?
 
     int cycle_index;                // Current index into cycle_pos
-    vector<coord_def> cycle_pos;    // All calculated coordinates that we should
+    vector<Vector2Int> cycle_pos;    // All calculated coordinates that we should
                                     // cycle through via +/-
 
     char feature_cache_type;        // Type of feature positions cached in
                                     // feature_cycle_pos
-    vector<coord_def> feature_cycle_pos;    // Calculated coordinates to cycle
+    vector<Vector2Int> feature_cycle_pos;    // Calculated coordinates to cycle
                                             // through via last feature cycle
                                             // command issued
 
@@ -307,7 +307,7 @@ private:
 
     // For certain spells (like Magnavolt) a list of aimable spots that should
     // be prioritized about others when picking a default target.
-    vector<coord_def> preferred_targs;
+    vector<Vector2Int> preferred_targs;
 
     // All friends in sight.
     vector<Monster*> valid_friends;
@@ -341,43 +341,43 @@ enum mons_equip_desc_level_type
 
 void direction(dist &moves, const direction_chooser_args& args);
 
-string get_cell_mouseover_tag(const coord_def &gc);
-bool full_describe_square(const coord_def &c, bool cleanup = true);
+string get_cell_mouseover_tag(const Vector2Int &gc);
+bool full_describe_square(const Vector2Int &c, bool cleanup = true);
 
-string get_square_desc(const coord_def &pos);
-string cell_monster_description(const coord_def& pos, bool include_areas = false,
+string get_square_desc(const Vector2Int &pos);
+string cell_monster_description(const Vector2Int& pos, bool include_areas = false,
                                 targeting_behaviour* behavior = nullptr);
-string cell_items_description(const coord_def& pos);
-string cell_floor_description(const coord_def& pos, bool boring_too);
+string cell_items_description(const Vector2Int& pos);
+string cell_floor_description(const Vector2Int& pos, bool boring_too);
 
-vector<string> get_monster_status_descriptors(const monster_info& mi);
+vector<string> get_monster_status_descriptors(const MonsterInfo& mi);
 
 void describe_floor();
 void _walk_on_decor(EDungeonFeatureType new_grid);
-string get_monster_equipment_desc(const monster_info& mi,
+string get_monster_equipment_desc(const MonsterInfo& mi,
                                   //bool full_desc = true,
                                   mons_equip_desc_level_type level = DESC_FULL,
-                                  description_level_type mondtype = DESC_A,
+                                  EDescriptionLevelType mondtype = DESC_A,
                                   bool print_attitude = false);
 
-string feature_description_at(const coord_def& where, bool covering = false,
-                              description_level_type dtype = DESC_A);
-string raw_feature_description(const coord_def& where);
+string feature_description_at(const Vector2Int& where, bool covering = false,
+                              EDescriptionLevelType dtype = DESC_A);
+string raw_feature_description(const Vector2Int& where);
 string feature_description(EDungeonFeatureType grid,
                            trap_type trap = NUM_TRAPS,
                            const string & cover_desc = "",
-                           description_level_type dtype = DESC_A,
-                           level_id place = level_id::current());
+                           EDescriptionLevelType dtype = DESC_A,
+                           LevelId place = LevelId::current());
 
 vector<EDungeonFeatureType> features_by_desc(const base_pattern &pattern);
 
 void full_describe_view();
-void do_look_around(const coord_def &whence = coord_def(0, 0));
-bool get_look_position(coord_def *c);
+void do_look_around(const Vector2Int &whence = Vector2Int(0, 0));
+bool get_look_position(Vector2Int *c);
 
 #ifdef USE_TILE
-bool targeting_mouse_select(const coord_def &gc);
-bool targeting_mouse_move(const coord_def &gc);
+bool targeting_mouse_select(const Vector2Int &gc);
+bool targeting_mouse_move(const Vector2Int &gc);
 #endif
 
-extern const struct coord_def Compass[9];
+extern const struct Vector2Int Compass[9];

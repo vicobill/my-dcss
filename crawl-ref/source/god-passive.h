@@ -284,7 +284,7 @@ bool ash_has_skill_boost(ESkillType sk);
 void ash_scrying();
 
 void gozag_move_level_gold_to_top();
-void gozag_move_gold_to_top(const coord_def p);
+void gozag_move_gold_to_top(const Vector2Int p);
 void gozag_count_level_gold();
 
 int qazlal_sh_boost(int piety = you.piety());
@@ -296,10 +296,10 @@ ru_interference get_ru_attack_interference_level();
 void dithmenos_cleanup_player_shadow(Monster* shadow);
 Monster* dithmenos_get_player_shadow();
 
-Monster* create_player_shadow(coord_def pos, bool friendly = true,
+Monster* create_player_shadow(Vector2Int pos, bool friendly = true,
                               ESpellType spell_known = SPELL_NO_SPELL);
 void dithmenos_shadow_melee(Actor* target);
-void dithmenos_shadow_shoot(const coord_def& targ, missile_type thrown_projectile = NUM_MISSILES);
+void dithmenos_shadow_shoot(const Vector2Int& targ, missile_type thrown_projectile = NUM_MISSILES);
 void dithmenos_shadow_spell(ESpellType spell);
 
 void uskayaw_prepares_audience();
@@ -309,13 +309,13 @@ void wu_jian_trigger_serpents_lash(bool wall_jump);
 void wu_jian_heaven_tick();
 void wu_jian_decrement_heavenly_storm();
 void wu_jian_end_heavenly_storm();
-Monster *wu_jian_wall_jump_monster_at(const coord_def &pos);
-bool wu_jian_wall_jump_triggers_attacks(const coord_def &pos);
+Monster *wu_jian_wall_jump_monster_at(const Vector2Int &pos);
+bool wu_jian_wall_jump_triggers_attacks(const Vector2Int &pos);
 void wu_jian_wall_jump_effects();
 bool wu_jian_has_momentum(wu_jian_attack_type);
 bool wu_jian_post_move_effects(bool did_wall_jump,
-                               const coord_def& initial_position);
-bool wu_jian_move_triggers_attacks(coord_def new_pos);
+                               const Vector2Int& initial_position);
+bool wu_jian_move_triggers_attacks(Vector2Int new_pos);
 
 void makhleb_tyrant_buff();
 void makhleb_celebrant_bloodrite();

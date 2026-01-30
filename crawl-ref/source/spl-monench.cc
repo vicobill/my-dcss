@@ -27,7 +27,7 @@
 #include "view.h"
 #include "viewchar.h"
 
-int englaciate(coord_def where, int pow, Actor *agent)
+int englaciate(Vector2Int where, int pow, Actor *agent)
 {
     Actor *victim = actor_at(where);
 
@@ -83,7 +83,7 @@ ESpret cast_englaciation(int pow, bool fail)
 {
     fail_check();
     mpr("You radiate an aura of cold.");
-    apply_area_visible([pow] (coord_def where) {
+    apply_area_visible([pow] (Vector2Int where) {
         return englaciate(where, pow, &you);
     }, you.pos());
     return ESpret::success;
@@ -99,7 +99,7 @@ bool corona_monster(Monster* mons, const Actor* source)
 {
     const bool was_glowing = mons->backlit();
 
-    mons->add_ench(mon_enchant(ENCH_CORONA, source));
+    mons->add_ench(MonEnchant(ENCH_CORONA, source));
 
     if (!was_glowing)
         simple_monster_message(*mons, " is outlined in light.");
@@ -114,7 +114,7 @@ bool do_slow_monster(Monster& mon, const Actor* agent, int dur)
     if (mon.stasis())
         return true;
 
-    if (mon.add_ench(mon_enchant(ENCH_SLOW, agent, dur)))
+    if (mon.add_ench(MonEnchant(ENCH_SLOW, agent, dur)))
     {
         if (!mon.paralysed() && !mon.petrified()
             && simple_monster_message(mon, " seems to slow down."))
@@ -128,7 +128,7 @@ bool do_slow_monster(Monster& mon, const Actor* agent, int dur)
 
 bool silence_monster(Monster& mon, const Actor* agent, int dur)
 {
-    if (mon.add_ench(mon_enchant(ENCH_MUTE, agent, dur)))
+    if (mon.add_ench(MonEnchant(ENCH_MUTE, agent, dur)))
     {
         simple_monster_message(mon, " loses the ability to speak.");
         return true;
@@ -140,7 +140,7 @@ bool silence_monster(Monster& mon, const Actor* agent, int dur)
 bool enfeeble_monster(Monster &mon, int pow)
 {
     const int res_margin = mon.check_willpower(&you, pow);
-    vector<enchant_type> hexes;
+    vector<EEnchantType> hexes;
 
     if (mons_has_attacks(mon))
         hexes.push_back(ENCH_WEAK);
@@ -167,7 +167,7 @@ bool enfeeble_monster(Monster &mon, int pow)
         if (hex == ENCH_DAZED)
             mon.daze(random_range(3, 5));
         else
-            mon.add_ench(mon_enchant(hex, &you, dur * BASELINE_DELAY), false);
+            mon.add_ench(MonEnchant(hex, &you, dur * BASELINE_DELAY), false);
     }
 
     if (res_margin > 0)
@@ -179,7 +179,7 @@ bool enfeeble_monster(Monster &mon, int pow)
 bool enfeeble_player(Actor *source, int pow)
 {
     const int res_margin = you.check_willpower(source, pow);
-    vector<duration_type> hexes;
+    vector<EDurationType> hexes;
 
     hexes.push_back(DUR_WEAK);
     if (you.has_any_spells())
@@ -250,18 +250,18 @@ bool start_ranged_constriction(Actor& caster, Actor& target, int duration,
     return true;
 }
 
-dice_def rimeblight_dot_damage(int pow, bool random)
+DiceDef rimeblight_dot_damage(int pow, bool random)
 {
     if (random)
-        return dice_def(2, 4 + div_rand_round(pow, 17));
+        return DiceDef(2, 4 + div_rand_round(pow, 17));
     else
-        return dice_def(2, 4 + pow / 17);
+        return DiceDef(2, 4 + pow / 17);
 }
 
 string describe_rimeblight_damage(int pow, bool terse)
 {
-    dice_def dot_damage = rimeblight_dot_damage(pow, false);
-    dice_def shards_damage = zap_damage(ZAP_RIMEBLIGHT_SHARDS, pow, false, false);
+    DiceDef dot_damage = rimeblight_dot_damage(pow, false);
+    DiceDef shards_damage = zap_damage(ZAP_RIMEBLIGHT_SHARDS, pow, false, false);
 
     if (terse)
     {
@@ -295,7 +295,7 @@ bool apply_rimeblight(Monster& victim, int power, bool quiet)
 
     int duration = (random_range(8, 12) + div_rand_round(power, 30))
                     * BASELINE_DELAY;
-    victim.add_ench(mon_enchant(ENCH_RIMEBLIGHT, &you, duration));
+    victim.add_ench(MonEnchant(ENCH_RIMEBLIGHT, &you, duration));
     victim.props[RIMEBLIGHT_POWER_KEY] = power;
     victim.props[RIMEBLIGHT_TICKS_KEY] = random_range(0, 2);
 
@@ -305,7 +305,7 @@ bool apply_rimeblight(Monster& victim, int power, bool quiet)
     return true;
 }
 
-void do_rimeblight_explosion(coord_def pos, int power, int size)
+void do_rimeblight_explosion(Vector2Int pos, int power, int size)
 {
     Bolt shards;
     zappy(ZAP_RIMEBLIGHT_SHARDS, power, false, shards);
@@ -348,7 +348,7 @@ void tick_rimeblight(Monster& victim)
         victim.props[RIMEBLIGHT_TICKS_KEY] = (++ticks);
 }
 
-ESpret cast_sign_of_ruin(Actor& caster, coord_def target, int duration, bool check_only)
+ESpret cast_sign_of_ruin(Actor& caster, Vector2Int target, int duration, bool check_only)
 {
     vector<Actor*> targets;
 
@@ -392,7 +392,7 @@ ESpret cast_sign_of_ruin(Actor& caster, coord_def target, int duration, bool che
             if (you.can_see(*act))
                 mprf("The sign of ruin forms upon %s!", act->name(DESC_THE).c_str());
 
-            act->as_monster()->add_ench(mon_enchant(ENCH_SIGN_OF_RUIN, &caster,
+            act->as_monster()->add_ench(MonEnchant(ENCH_SIGN_OF_RUIN, &caster,
                                                     random_range(duration, duration * 3 / 2)));
         }
     }
@@ -426,13 +426,13 @@ ESpret cast_percussive_tempering(const Actor& caster, Monster& target, int power
     shockwave.explode(true, true);
 
     target.heal(roll_dice(3, 10));
-    target.add_ench(mon_enchant(ENCH_TEMPERED, &caster, random_range(70, 100)));
+    target.add_ench(MonEnchant(ENCH_TEMPERED, &caster, random_range(70, 100)));
 
     // Give a small bit of extra duration if we're about to time out, just to
     // avoid the sad feeling of buffing a monster who immediately vanishes.
     if (target.has_ench(ENCH_SUMMON_TIMER))
     {
-        mon_enchant dur = target.get_ench(ENCH_SUMMON_TIMER);
+        MonEnchant dur = target.get_ench(ENCH_SUMMON_TIMER);
         if (dur.duration < 50)
         {
             dur.duration += random_range(30, 50);
@@ -448,7 +448,7 @@ bool is_valid_tempering_target(const Monster& mon, const Actor& caster, bool ign
     if (!mon.was_created_by(caster) || (!ignore_temp && mon.has_ench(ENCH_TEMPERED)))
         return false;
 
-    mon_enchant summ = mon.get_ench(ENCH_SUMMON);
+    MonEnchant summ = mon.get_ench(ENCH_SUMMON);
     if (summ.degree > 0)
     {
         const ESpellType spell = (ESpellType)summ.degree;
@@ -475,7 +475,7 @@ void do_vexed_attack(Actor& attacker, bool always_hit_ally)
     const bool has_attacks = attacker.is_player() ? true
                                 : mons_has_attacks(*attacker.as_monster(), true);
 
-    vector<coord_def> empty_space;
+    vector<Vector2Int> empty_space;
     vector<Actor*> targs;
 
     for (adjacent_iterator ai(attacker.pos()); ai; ++ai)
@@ -497,7 +497,7 @@ void do_vexed_attack(Actor& attacker, bool always_hit_ally)
     const int total_weight = empty_space.size() + targs.size() * 7;
     if (x_chance_in_y(empty_space.size(), total_weight))
     {
-        coord_def pos = empty_space[random2(empty_space.size())];
+        Vector2Int pos = empty_space[random2(empty_space.size())];
         string targ_desc = (attacker.airborne() && feat_has_solid_floor(env.grid(pos))
                             && coinflip()) ? "the ceiling"
                             : feature_description_at(pos, false, DESC_THE);
@@ -568,7 +568,7 @@ static bool _gloom_affect_target(Actor *victim, const Actor *agent, int pow)
         const int numerator = _gloom_chance_numerator(mons->get_hit_dice());
         if (x_chance_in_y(numerator, _gloom_chance_denom(pow)))
         {
-            mons->add_ench(mon_enchant(ENCH_BLIND, agent,
+            mons->add_ench(MonEnchant(ENCH_BLIND, agent,
                         random_range(4, 8) * BASELINE_DELAY));
             return true;
         }

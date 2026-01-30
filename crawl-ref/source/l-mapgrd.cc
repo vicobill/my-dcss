@@ -46,7 +46,7 @@ static char* mapgrd_glyph(lua_State *ls, int &col, int &row)
     if (row < 0 || col < 0 || col >= lines.width() || row >= lines.height())
         return nullptr;
 
-    coord_def mc(col, row);
+    Vector2Int mc(col, row);
     return &lines(mc);
 }
 

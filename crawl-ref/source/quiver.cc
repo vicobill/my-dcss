@@ -54,7 +54,7 @@ static bool _items_similar(const ItemDef& a, const ItemDef& b,
 
 // TODO: how should newquivers integrate with the local tiles UI?
 
-static vector<string> _desc_hit_chance(const monster_info &mi)
+static vector<string> _desc_hit_chance(const MonsterInfo &mi)
 {
     ostringstream result;
     describe_to_hit(mi, result, you.weapon());
@@ -89,14 +89,14 @@ namespace quiver
         return maybe_bool::maybe;
     }
 
-    void action::set_target(const dist &t)
+    void VAction::set_target(const dist &t)
     {
         target = t;
         if (!target.fire_context)
             target.fire_context = default_fire_context;
     }
 
-    void action::reset()
+    void VAction::reset()
     {
         set_target(dist());
     }
@@ -106,7 +106,7 @@ namespace quiver
      * HP and MP thresholds, aimed at autofight commands.
      * @return true if triggering should be prevented
      */
-    bool action::autofight_check() const
+    bool VAction::autofight_check() const
     {
         if (crawl_state.skip_autofight_check)
             return false;
@@ -138,14 +138,14 @@ namespace quiver
         return af_hp_check || af_mp_check;
     }
 
-    formatted_string action::quiver_description(bool short_desc) const
+    formatted_string VAction::quiver_description(bool short_desc) const
     {
         return formatted_string::parse_string(
                         short_desc ? "<darkgrey>Empty</darkgrey>"
                                    : "<darkgrey>Nothing quivered</darkgrey>");
     }
 
-    vector<tile_def> action::get_tiles() const
+    vector<tile_def> VAction::get_tiles() const
     {
         // generic handling for items: this covers a bunch of subclasses
         const int i = get_item();
@@ -164,7 +164,7 @@ namespace quiver
         return { TILE_ERROR };
     }
 
-    shared_ptr<action> action::find_next(int dir, bool allow_disabled, bool loop) const
+    shared_ptr<VAction> VAction::find_next(int dir, bool allow_disabled, bool loop) const
     {
         auto o = get_fire_order(allow_disabled);
         if (o.size() == 0)
@@ -199,7 +199,7 @@ namespace quiver
      * in a way that allows firing? Returns true if no item or an invalid item
      * is used.
      */
-    bool action::do_inscription_check() const
+    bool VAction::do_inscription_check() const
     {
         const int slot = get_item();
         if (slot < 0 || slot >= ENDOFPACK || !you.inv[slot].defined())
@@ -208,7 +208,7 @@ namespace quiver
         return check_warning_inscriptions(you.inv[slot], OPER_FIRE);
     }
 
-    int action::source_hotkey() const
+    int VAction::source_hotkey() const
     {
         if (get_item() >= 0 && is_valid())
             return you.inv[get_item()].slot;
@@ -216,15 +216,15 @@ namespace quiver
     }
 
 
-    shared_ptr<action> action_cycler::do_target()
+    shared_ptr<VAction> ActionCycler::do_target()
     {
         // this might be better as an action method
-        shared_ptr<action> a = get();
+        shared_ptr<VAction> a = get();
         if (!a || !a->is_valid())
             return nullptr;
 
         a->reset();
-        a->target.target = coord_def(-1,-1);
+        a->target.target = Vector2Int(-1,-1);
         a->target.find_target = false;
         a->target.fire_context = this;
         a->target.interactive = true;
@@ -246,7 +246,7 @@ namespace quiver
         return a;
     }
 
-    string action_cycler::fire_key_hints() const
+    string ActionCycler::fire_key_hints() const
     {
         const bool no_other_items = *get() == *next();
         string key_hint = no_other_items
@@ -259,7 +259,7 @@ namespace quiver
         return key_hint;
     }
 
-    bool action_cycler::targeter_handles_key(command_type c) const
+    bool ActionCycler::targeter_handles_key(command_type c) const
     {
         // TODO: factor these out of the menu code into methods on this class?
         switch (c)
@@ -316,9 +316,9 @@ namespace quiver
     }
 
     // Similar to melee_action (below), but for firing launchers.
-    struct ranged_action : public action
+    struct ranged_action : public VAction
     {
-        ranged_action() : action() { }
+        ranged_action() : VAction() { }
 
         bool is_enabled() const override
         {
@@ -375,7 +375,7 @@ namespace quiver
         formatted_string quiver_description(bool short_desc=false) const override
         {
             if (!is_valid())
-                return action::quiver_description(short_desc);
+                return VAction::quiver_description(short_desc);
 
             formatted_string qdesc;
             const ItemDef &weapon = *get_launcher();
@@ -405,7 +405,7 @@ namespace quiver
             return qdesc;
         }
 
-        vector<shared_ptr<action>> get_fire_order(bool allow_disabled=true, bool=false) const override
+        vector<shared_ptr<VAction>> get_fire_order(bool allow_disabled=true, bool=false) const override
         {
             if (is_valid() && (allow_disabled || is_enabled()))
                 return { make_shared<ranged_action>() };
@@ -423,9 +423,9 @@ namespace quiver
     // targeted attacks involving melee weapons or unarmed fighting. This
     // covers regular 1-space melee attacks, as well as reaching attacks of
     // arbitrary distance (currently only going up to 2 in practice).
-    struct melee_action : public action
+    struct melee_action : public VAction
     {
-        melee_action() : action()
+        melee_action() : VAction()
         {
         }
 
@@ -460,7 +460,7 @@ namespace quiver
                     // this is actually a bitmask, but we will simplify quite a
                     // bit here and only use this for unarmed/forms. See
                     // melee_attack::set_attack_verb for the real thing.
-                    const vorpal_damage_type dt = you.damage_type(nullptr);
+                    const EVorpalDamageType dt = you.damage_type(nullptr);
                     if (dt & DVORP_CLAWING || dt & DVORP_TENTACLE)
                         return "attack";
                 }
@@ -478,7 +478,7 @@ namespace quiver
         formatted_string quiver_description(bool short_desc=false) const override
         {
             if (!is_valid())
-                return action::quiver_description(short_desc);
+                return VAction::quiver_description(short_desc);
 
             formatted_string qdesc;
             const ItemDef *weapon = you.weapon();
@@ -529,7 +529,7 @@ namespace quiver
 
                     if (!one_chance_in(3))
                     {
-                        coord_def move(random2(3) - 1, random2(3) - 1);
+                        Vector2Int move(random2(3) - 1, random2(3) - 1);
                         if (move.origin())
                         {
                             mpr("You nearly hit yourself!");
@@ -612,7 +612,7 @@ namespace quiver
                 return;
             }
 
-            const coord_def delta = target.target - you.pos();
+            const Vector2Int delta = target.target - you.pos();
             const int x_distance  = abs(delta.x);
             const int y_distance  = abs(delta.y);
             Monster* mons = monster_at(target.target);
@@ -658,8 +658,8 @@ namespace quiver
                 const int y_first_middle = you.pos().y + (delta.y) / 2;
                 const int x_second_middle = target.target.x - (delta.x) / 2;
                 const int y_second_middle = target.target.y - (delta.y) / 2;
-                const coord_def first_middle(x_first_middle, y_first_middle);
-                const coord_def second_middle(x_second_middle, y_second_middle);
+                const Vector2Int first_middle(x_first_middle, y_first_middle);
+                const Vector2Int second_middle(x_second_middle, y_second_middle);
 
                 if (!feat_is_reachable_past(env.grid(first_middle))
                     && !feat_is_reachable_past(env.grid(second_middle)))
@@ -669,7 +669,7 @@ namespace quiver
                 }
 
                 // Choose one of the two middle squares (which might be the same).
-                const coord_def middle =
+                const Vector2Int middle =
                     !feat_is_reachable_past(env.grid(first_middle)) ? second_middle :
                     !feat_is_reachable_past(env.grid(second_middle)) ? first_middle :
                 random_choose(first_middle, second_middle);
@@ -758,7 +758,7 @@ namespace quiver
             return wpn ? wpn->link : -1;
         };
 
-        vector<shared_ptr<action>> get_fire_order(bool allow_disabled=true, bool=false) const override
+        vector<shared_ptr<VAction>> get_fire_order(bool allow_disabled=true, bool=false) const override
         {
             if (is_valid() && (allow_disabled || is_enabled()))
                 return { make_shared<melee_action>() };
@@ -767,15 +767,15 @@ namespace quiver
         }
     };
 
-    struct item_action : public action
+    struct item_action : public VAction
     {
         item_action(string _save_key, int slot)
-            : action(),
+            : VAction(),
                 item_slot(slot), save_key(_save_key)
         {
         }
 
-        bool equals(const action &other) const override
+        bool equals(const VAction &other) const override
         {
             // type ensured in base class
             auto &o = static_cast<const item_action &>(other);
@@ -805,7 +805,7 @@ namespace quiver
         {
             // TODO: generalize this code
             if (!is_valid())
-                return action::quiver_description(short_desc);
+                return VAction::quiver_description(short_desc);
 
             formatted_string qdesc;
 
@@ -915,7 +915,7 @@ namespace quiver
             ASSERT_RANGE(item_slot, -1, ENDOFPACK);
             // or error?
             if (!is_valid())
-                return action::quiver_description(short_desc);
+                return VAction::quiver_description(short_desc);
 
             formatted_string qdesc;
 
@@ -949,14 +949,14 @@ namespace quiver
             return qdesc;
         }
 
-        virtual shared_ptr<action> find_replacement() const override
+        virtual shared_ptr<VAction> find_replacement() const override
         {
             return find_ammo_action();
         }
 
-        vector<shared_ptr<action>> get_menu_fire_order(bool allow_disabled) const
+        vector<shared_ptr<VAction>> get_menu_fire_order(bool allow_disabled) const
         {
-            vector<shared_ptr<action>> result;
+            vector<shared_ptr<VAction>> result;
             for (int i_inv = 0; i_inv < ENDOFPACK; i_inv++)
             {
                 auto a = make_shared<ammo_action>(i_inv);
@@ -966,7 +966,7 @@ namespace quiver
             return result;
         }
 
-        vector<shared_ptr<action>> get_fire_order(
+        vector<shared_ptr<VAction>> get_fire_order(
             bool allow_disabled=true, bool menu=false) const override
         {
             if (menu)
@@ -975,7 +975,7 @@ namespace quiver
             vector<int> fire_order;
             _get_item_fire_order(fire_order, menu, false);
 
-            vector<shared_ptr<action>> result;
+            vector<shared_ptr<VAction>> result;
 
             for (auto i : fire_order)
             {
@@ -1009,7 +1009,7 @@ namespace quiver
             || spell == SPELL_FOXFIRE; // not a direct attack, but has sensible autofight behavior
     }
 
-    struct spell_action : public action
+    struct spell_action : public VAction
     {
         spell_action(ESpellType s = SPELL_NO_SPELL)
             : spell(s), enabled_cache(false), col_cache(COL_USELESS)
@@ -1019,7 +1019,7 @@ namespace quiver
 
         void save(CrawlHashTable &save_target) const override; // defined below
 
-        bool equals(const action &other) const override
+        bool equals(const VAction &other) const override
         {
             // type ensured in base class
             return spell == static_cast<const spell_action &>(other).spell;
@@ -1118,7 +1118,7 @@ namespace quiver
             {
                 // force interactive mode no matter what:
                 // XX this overrides programmatic calls, is there another way?
-                target.target = coord_def(-1,-1);
+                target.target = Vector2Int(-1,-1);
                 target.find_target = false; // default, but here for clarity's sake
                 target.interactive = true;
             }
@@ -1156,7 +1156,7 @@ namespace quiver
         formatted_string quiver_description(bool short_desc) const override
         {
             if (!is_valid())
-                return action::quiver_description(short_desc);
+                return VAction::quiver_description(short_desc);
 
             formatted_string qdesc;
 
@@ -1200,11 +1200,11 @@ namespace quiver
         }
 
         // TODO: rewrite all these fns as iterators?
-        vector<shared_ptr<action>> get_fire_order(
+        vector<shared_ptr<VAction>> get_fire_order(
             bool allow_disabled=true, bool menu=false) const override
         {
             // goes by letter order
-            vector<shared_ptr<action>> result;
+            vector<shared_ptr<VAction>> result;
             for (int i = 0; i < 52; i++)
             {
                 auto a = make_shared<spell_action>(
@@ -1318,12 +1318,12 @@ namespace quiver
         }
     }
 
-    struct ability_action : public action
+    struct ability_action : public VAction
     {
         ability_action(EAbilityType a = ABIL_NON_ABILITY) : ability(a) { };
         void save(CrawlHashTable &save_target) const override; // defined below
 
-        bool equals(const action &other) const override
+        bool equals(const VAction &other) const override
         {
             // type ensured in base class
             return ability == static_cast<const ability_action &>(other).ability;
@@ -1451,7 +1451,7 @@ namespace quiver
         formatted_string quiver_description(bool short_desc) const override
         {
             if (!is_valid())
-                return action::quiver_description(short_desc);
+                return VAction::quiver_description(short_desc);
 
             formatted_string qdesc;
 
@@ -1483,12 +1483,12 @@ namespace quiver
             return { tile_def(tileidx_ability(ability)) };
         }
 
-        vector<shared_ptr<action>> get_fire_order(
+        vector<shared_ptr<VAction>> get_fire_order(
             bool allow_disabled=true, bool menu=false) const override
         {
             vector<Talent> talents = your_talents(true, true);
             // goes by letter order
-            vector<shared_ptr<action>> result;
+            vector<shared_ptr<VAction>> result;
 
             for (const auto &tal : talents)
             {
@@ -1596,7 +1596,7 @@ namespace quiver
 
         }
 
-        vector<shared_ptr<action>> get_fire_order(
+        vector<shared_ptr<VAction>> get_fire_order(
             bool allow_disabled=true, bool menu=false) const override
         {
             UNUSED(menu); // TODO: implement inscription checking for
@@ -1605,8 +1605,8 @@ namespace quiver
             const int inv_start = (menu ? 0 : Options.fire_items_start);
 
             // go by pack order, subsort potions before scrolls
-            vector<shared_ptr<action>> scrolls;
-            vector<shared_ptr<action>> result;
+            vector<shared_ptr<VAction>> scrolls;
+            vector<shared_ptr<VAction>> result;
             for (int slot = inv_start; slot < ENDOFPACK; slot++)
             {
                 auto w = make_shared<consumable_action>(slot);
@@ -1700,13 +1700,13 @@ namespace quiver
             return "Zap";
         }
 
-        virtual vector<shared_ptr<action>> get_fire_order(
+        virtual vector<shared_ptr<VAction>> get_fire_order(
             bool allow_disabled=true, bool menu=false) const override
         {
             const int inv_start = (menu ? 0 : Options.fire_items_start);
 
             // go by pack order
-            vector<shared_ptr<action>> result;
+            vector<shared_ptr<VAction>> result;
             for (int slot = inv_start; slot < ENDOFPACK; slot++)
             {
                 auto w = make_shared<wand_action>(slot);
@@ -1806,12 +1806,12 @@ namespace quiver
             }
         }
 
-        vector<shared_ptr<action>> get_fire_order(
+        vector<shared_ptr<VAction>> get_fire_order(
             bool allow_disabled=true, bool menu=false) const override
         {
             // go by pack order
             const int inv_start = (menu ? 0 : Options.fire_items_start);
-            vector<shared_ptr<action>> result;
+            vector<shared_ptr<VAction>> result;
             for (int slot = inv_start; slot < ENDOFPACK; slot++)
             {
                 auto w = make_shared<misc_action>(slot);
@@ -1829,7 +1829,7 @@ namespace quiver
         }
     };
 
-    void action::save(CrawlHashTable &save_target) const
+    void VAction::save(CrawlHashTable &save_target) const
     {
         save_target["type"] = "action";
     }
@@ -1852,7 +1852,7 @@ namespace quiver
         save_target["type"] = "melee_action";
     }
 
-    static shared_ptr<action> _load_action(CrawlHashTable &source)
+    static shared_ptr<VAction> _load_action(CrawlHashTable &source)
     {
         // pretty minimal: but most actions that I can think of shouldn't need
         // a lot of effort to save. Something to tell you the type, and a
@@ -1892,10 +1892,10 @@ namespace quiver
         else if (type == "ranged_action")
             return make_shared<ranged_action>();
         else
-            return make_shared<action>();
+            return make_shared<VAction>();
     }
 
-    shared_ptr<action> find_ammo_action()
+    shared_ptr<VAction> find_ammo_action()
     {
         // Felids have no use for launchers or ammo.
         if (you.has_mutation(MUT_NO_GRASPING))
@@ -1910,16 +1910,16 @@ namespace quiver
         return make_shared<ammo_action>(slot);
     }
 
-    action_cycler::action_cycler(shared_ptr<action> init)
+    ActionCycler::ActionCycler(shared_ptr<VAction> init)
         : current(init)
     { }
 
     // by default, initialize as invalid, not empty
-    action_cycler::action_cycler()
-        : action_cycler(make_shared<ammo_action>(-1))
+    ActionCycler::ActionCycler()
+        : ActionCycler(make_shared<ammo_action>(-1))
     { }
 
-    void action_cycler::save(const string key) const
+    void ActionCycler::save(const string key) const
     {
         auto &targ = you.props[key].get_table();
         get()->save(targ);
@@ -1933,7 +1933,7 @@ namespace quiver
         }
     }
 
-    void action_cycler::load(const string key)
+    void ActionCycler::load(const string key)
     {
         if (!you.props.exists(key))
         {
@@ -1960,7 +1960,7 @@ namespace quiver
      * Returns the most recent valid action in the quiver history. May return
      * nullptr if no valid actions are found.
      */
-    shared_ptr<action> action_cycler::find_last_valid()
+    shared_ptr<VAction> ActionCycler::find_last_valid()
     {
         for (auto it = history.rbegin(); it != history.rend(); ++it)
         {
@@ -1978,9 +1978,9 @@ namespace quiver
     /**
      * Replace the current action without affecting history.
      */
-    bool action_cycler::replace(const shared_ptr<action> new_act)
+    bool ActionCycler::replace(const shared_ptr<VAction> new_act)
     {
-        auto n = new_act ? new_act : make_shared<action>();
+        auto n = new_act ? new_act : make_shared<VAction>();
 
         const bool diff = *n != *get();
         current = std::move(n);
@@ -1989,16 +1989,16 @@ namespace quiver
     }
 
     /**
-     * Set the current action for this action_cycler. If the provided action
+     * Set the current action for this ActionCycler. If the provided action
      * is null, a valid `action` will be used (guaranteeing that the stored
      * action is never nullptr), corresponding to an empty quiver.
      *
      * @param new_act the action to fill in. nullptr is safe.
      * @return whether the action changed as a result of the call.
      */
-    bool action_cycler::set(const shared_ptr<action> new_act)
+    bool ActionCycler::set(const shared_ptr<VAction> new_act)
     {
-        auto n = new_act ? new_act : make_shared<action>();
+        auto n = new_act ? new_act : make_shared<VAction>();
 
         const bool diff = *n != *get();
         auto old = std::move(current);
@@ -2031,12 +2031,12 @@ namespace quiver
     }
 
     /**
-     * Set the action for this object based on another action_cycler. Guarantees
+     * Set the action for this object based on another ActionCycler. Guarantees
      * not null.
      *
      * @return whether the action changed.
      */
-    bool action_cycler::set(const action_cycler &other)
+    bool ActionCycler::set(const ActionCycler &other)
     {
         const bool diff = current != other.current;
         // don't use regular set: avoid all the side effects when importing
@@ -2047,10 +2047,10 @@ namespace quiver
     }
 
     /**
-     * Get the currently chosen action for this action_cycler.
+     * Get the currently chosen action for this ActionCycler.
      * @return a shared_ptr of the action. Guarantees not null.
      */
-    shared_ptr<action> action_cycler::get() const
+    shared_ptr<VAction> ActionCycler::get() const
     {
         ASSERT(current); // sanity check: `set` prevents nullptr
 
@@ -2059,19 +2059,19 @@ namespace quiver
         return current;
     }
 
-    bool action_cycler::spell_is_quivered(ESpellType s) const
+    bool ActionCycler::spell_is_quivered(ESpellType s) const
     {
         // validity check??
         return *get() == spell_action(s);
     }
 
 
-    bool action_cycler::item_is_quivered(const ItemDef &item)
+    bool ActionCycler::item_is_quivered(const ItemDef &item)
     {
         return in_inventory(item) && item_is_quivered(item.link);
     }
 
-    bool action_cycler::item_is_quivered(int item_slot) const
+    bool ActionCycler::item_is_quivered(int item_slot) const
     {
         return item_slot >= 0 && item_slot < ENDOFPACK
                               && get()->is_valid()
@@ -2079,7 +2079,7 @@ namespace quiver
     }
 
     // convert fire_type bitfields to action types
-    static void _flag_to_action_types(vector<shared_ptr<action>> &action_types, int flag)
+    static void _flag_to_action_types(vector<shared_ptr<VAction>> &action_types, int flag)
     {
          if (flag & FIRE_LAUNCHER)
             action_types.push_back(make_shared<ranged_action>());
@@ -2096,7 +2096,7 @@ namespace quiver
             action_types.push_back(make_shared<ability_action>(ABIL_NON_ABILITY));
     }
 
-    static void _check_and_add_actions(vector<shared_ptr<action>> &action_types,
+    static void _check_and_add_actions(vector<shared_ptr<VAction>> &action_types,
         int f, int flag, int &done)
     {
         if ((f & flag) && !(flag & done))
@@ -2106,13 +2106,13 @@ namespace quiver
         }
     }
 
-    static shared_ptr<action> _get_next_action_type(shared_ptr<action> a,
+    static shared_ptr<VAction> _get_next_action_type(shared_ptr<VAction> a,
         int dir, bool allow_disabled)
     {
         // this all seems a bit messy
 
         // Construct the type order from Options.fire_order:
-        vector<shared_ptr<action>> action_types;
+        vector<shared_ptr<VAction>> action_types;
         int done = 0x0;
         // Produce an ordering of the broad classes, each corresponding to one
         // or more subtypes of ammo_action. Classes are responsible for ordering
@@ -2185,10 +2185,10 @@ namespace quiver
      * @return the resulting action, which may be invalid or an empty quiver.
      *         Guaranteed to be not nullptr
      */
-    shared_ptr<action> action_cycler::next(int dir, bool allow_disabled) const
+    shared_ptr<VAction> ActionCycler::next(int dir, bool allow_disabled) const
     {
         // first try the next action of the same type
-        shared_ptr<action> result = get()->find_next(dir, allow_disabled, false);
+        shared_ptr<VAction> result = get()->find_next(dir, allow_disabled, false);
         // then, try to find a different action type
         if (!result || !result->is_valid())
             result = _get_next_action_type(get(), dir, allow_disabled);
@@ -2207,12 +2207,12 @@ namespace quiver
      * @param allow_disabled include valid, but disabled items in the fire order
      * @return whether the action changed
      */
-    bool action_cycler::cycle(int dir, bool allow_disabled)
+    bool ActionCycler::cycle(int dir, bool allow_disabled)
     {
         return set(next(dir, allow_disabled));
     }
 
-    void action_cycler::on_item_pickup(int slot)
+    void ActionCycler::on_item_pickup(int slot)
     {
         if (get()->is_valid()
             || _fireorder_inscription_ok(slot, false) == false)
@@ -2232,12 +2232,12 @@ namespace quiver
         }
     }
 
-    void action_cycler::on_actions_changed()
+    void ActionCycler::on_actions_changed()
     {
         set_needs_redraw();
     }
 
-    void action_cycler::set_needs_redraw()
+    void ActionCycler::set_needs_redraw()
     {
         get()->invalidate();
         // TODO: abstract from `you`
@@ -2253,7 +2253,7 @@ namespace quiver
      * @param slot the inventory slot number to use.
      * @return the resulting action. May be invalid.
      */
-    shared_ptr<action> slot_to_action(int slot)
+    shared_ptr<VAction> slot_to_action(int slot)
     {
         if (slot < 0 || slot >= ENDOFPACK || !you.inv[slot].defined())
             return nullptr;
@@ -2287,7 +2287,7 @@ namespace quiver
      *
      * @return the resulting action
      */
-    shared_ptr<action> get_primary_action()
+    shared_ptr<VAction> get_primary_action()
     {
         const ItemDef* weapon = you.weapon();
         if (weapon && is_range_weapon(*weapon))
@@ -2301,7 +2301,7 @@ namespace quiver
      *
      * @return the resulting action. May be invalid.
      */
-    shared_ptr<action> get_secondary_action()
+    shared_ptr<VAction> get_secondary_action()
     {
         auto a = you.quiver_action.get();
         ASSERT(a); // should be redundant
@@ -2314,7 +2314,7 @@ namespace quiver
      * @param spell the spell to use
      * @return the resulting action. May be invalid.
      */
-    shared_ptr<action> spell_to_action(ESpellType spell)
+    shared_ptr<VAction> spell_to_action(ESpellType spell)
     {
         // could just expose spell_action outside this file?
         return make_shared<spell_action>(spell);
@@ -2326,7 +2326,7 @@ namespace quiver
      * @abil the ability to use
      * @return the resulting action. May be invalid.
      */
-    shared_ptr<action> ability_to_action(EAbilityType abil)
+    shared_ptr<VAction> ability_to_action(EAbilityType abil)
     {
         // could just expose spell_action outside this file?
         return make_shared<ability_action>(abil);
@@ -2339,7 +2339,7 @@ namespace quiver
      * @param slot an inventory slot to use. An invalid slot (e.g. -1) results
      *             in an invalid action.
      */
-    bool action_cycler::set_from_slot(int slot)
+    bool ActionCycler::set_from_slot(int slot)
     {
         return set(slot_to_action(slot));
     }
@@ -2349,14 +2349,14 @@ namespace quiver
      * quiver.
      * @return whether the action changed
      */
-    bool action_cycler::clear()
+    bool ActionCycler::clear()
     {
-        return(set(make_shared<action>()));
+        return(set(make_shared<VAction>()));
     }
 
-    static vector<shared_ptr<action>> _menu_quiver_item_order()
+    static vector<shared_ptr<VAction>> _menu_quiver_item_order()
     {
-        vector<shared_ptr<action>> actions;
+        vector<shared_ptr<VAction>> actions;
         // TODO: this is kind of ugly
         auto tmp = ranged_action().get_fire_order(true, true);
         actions.insert(actions.end(), tmp.begin(), tmp.end());
@@ -2390,7 +2390,7 @@ namespace quiver
     class ActionSelectMenu : public Menu
     {
     public:
-        ActionSelectMenu(action_cycler &_quiver, bool _allow_empty)
+        ActionSelectMenu(ActionCycler &_quiver, bool _allow_empty)
             : Menu(MF_SINGLESELECT | MF_ALLOW_FORMATTING
                     | MF_ARROWS_SELECT | MF_WRAP | MF_SPECIAL_MINUS),
               cur_quiver(_quiver), allow_empty(_allow_empty),
@@ -2407,8 +2407,8 @@ namespace quiver
             on_single_selection = [this](const MenuEntry& item)
                 {
                     // XX can this use indices rather than pointers?
-                    const shared_ptr<quiver::action> *a =
-                        static_cast<shared_ptr<quiver::action> *>(item.data);
+                    const shared_ptr<quiver::VAction> *a =
+                        static_cast<shared_ptr<quiver::VAction> *>(item.data);
                     ASSERT(a);
                     return !set_to_quiver(*a);
                 };
@@ -2427,12 +2427,12 @@ namespace quiver
             populate();
         }
 
-        action_cycler &cur_quiver;
+        ActionCycler &cur_quiver;
         bool allow_empty;
 
-        bool set_to_quiver(shared_ptr<quiver::action> s)
+        bool set_to_quiver(shared_ptr<quiver::VAction> s)
         {
-            if (s && s->is_valid() && (allow_empty || *s != quiver::action()))
+            if (s && s->is_valid() && (allow_empty || *s != quiver::VAction()))
                 return ::quiver::set_to_quiver(s, cur_quiver);
             return false;
         }
@@ -2463,7 +2463,7 @@ namespace quiver
         }
 
     protected:
-        void add_action(const shared_ptr<quiver::action> &a, menu_letter hotkey)
+        void add_action(const shared_ptr<quiver::VAction> &a, menu_letter hotkey)
         {
             if (!a || !a->is_valid())
                 return;
@@ -2736,7 +2736,7 @@ namespace quiver
             // TODO: some kind of view action option?
             if (allow_empty && key == '-')
             {
-                set_to_quiver(make_shared<quiver::action>());
+                set_to_quiver(make_shared<quiver::VAction>());
                 // TODO maybe drop this messaging?
                 mpr("Clearing quiver.");
                 return false;
@@ -2794,7 +2794,7 @@ namespace quiver
         size_t first_abil;
         enum Focus { INIT, NONE, ITEM, SPELL, ABIL };
         static Focus focus_mode;
-        vector<shared_ptr<quiver::action>> actions;
+        vector<shared_ptr<quiver::VAction>> actions;
         string more_message;
         friend void quiver::reset_state();
     };
@@ -2810,7 +2810,7 @@ namespace quiver
      * Do interactive targeting for the currently selected action. Allows the
      * player to change actions.
      */
-    void action_cycler::target()
+    void ActionCycler::target()
     {
         // This is a somewhat indirect interface that allows cycling between
         // arbitrary code paths that call a direction chooser. Because the
@@ -2830,7 +2830,7 @@ namespace quiver
         // involved to support that, but for now that project is too
         // impractical, because each code path (except throwing) is called from
         // many places.
-        shared_ptr<action> initial = get();
+        shared_ptr<VAction> initial = get();
         clear_messages(); // this kind of looks better as a force clear, but
                           // for consistency with direct targeting commands,
                           // I will leave it as non-force
@@ -2906,9 +2906,9 @@ namespace quiver
      * @param cur_quiver a quiver to use for context
      * @param allow_empty whether to allow the player to set the empty quiver
      */
-    void choose(action_cycler &cur_quiver, bool allow_empty)
+    void choose(ActionCycler &cur_quiver, bool allow_empty)
     {
-        // should be action_cycler method?
+        // should be ActionCycler method?
         // TODO: dividers or subtitles for each category?
         ActionSelectMenu menu(cur_quiver, allow_empty);
 
@@ -2921,8 +2921,8 @@ namespace quiver
         menu.show();
     }
 
-    bool set_to_quiver(shared_ptr<quiver::action> s,
-                                action_cycler &cur_quiver=you.quiver_action)
+    bool set_to_quiver(shared_ptr<quiver::VAction> s,
+                                ActionCycler &cur_quiver=you.quiver_action)
     {
         if (s && s->is_valid())
         {
@@ -2943,25 +2943,25 @@ namespace quiver
 
     // this class is largely legacy code -- can it be done away with?
     // or refactored to use actions.
-    ammo_history::ammo_history()
+    AmmoHistory::AmmoHistory()
     {
 
     }
 
-    int ammo_history::get_last_ammo() const
+    int AmmoHistory::get_last_ammo() const
     {
         if (!you.props.exists(LAST_MISSILE_SLOT_KEY))
             return -1;
         return you.props[LAST_MISSILE_SLOT_KEY].get_int();
     }
 
-    void ammo_history::set_quiver(const ItemDef &item)
+    void AmmoHistory::set_quiver(const ItemDef &item)
     {
         you.props[LAST_MISSILE_SLOT_KEY] = _get_pack_slot(item);
         you.redraw_quiver = true;
     }
 
-    void ammo_history::maybe_swap(int from_slot, int to_slot)
+    void AmmoHistory::maybe_swap(int from_slot, int to_slot)
     {
         if (get_last_ammo() == from_slot)
         {
@@ -2971,7 +2971,7 @@ namespace quiver
     }
 
     // Notification that item was fired
-    void ammo_history::on_item_fired(const ItemDef& item, bool explicitly_chosen)
+    void AmmoHistory::on_item_fired(const ItemDef& item, bool explicitly_chosen)
     {
         if (!explicitly_chosen)
         {
@@ -2997,7 +2997,7 @@ namespace quiver
 #if TAG_MAJOR_VERSION == 34
     static const short QUIVER_COOKIE = short(0xb015);
 
-    void ammo_history::load(reader& inf)
+    void AmmoHistory::load(reader& inf)
     {
         if (inf.getMinorVersion() >= TAG_MINOR_MOSTLY_REMOVE_AMMO)
             return;

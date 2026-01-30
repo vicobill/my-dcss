@@ -40,7 +40,7 @@ public:
     virtual void on_resize() override;
 
     virtual void update() = 0;
-    void place_cursor(const coord_def &cursor);
+    void place_cursor(const Vector2Int &cursor);
 
     virtual const string name() const = 0;
     virtual bool update_tab_tip_text(string &tip, bool active) = 0;
@@ -58,7 +58,7 @@ protected:
     void draw_number(int x, int y, int number);
     void draw_desc(const char *desc);
 
-    coord_def m_cursor;
+    Vector2Int m_cursor;
     int m_last_clicked_item;
     int m_grid_page;
 

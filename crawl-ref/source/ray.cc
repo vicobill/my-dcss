@@ -6,7 +6,7 @@
  * by 45 degrees such that the black cells ("diamonds") lie just
  * within the normal crawl map cells.
  *
- * ray_def provides for advancing and reflecting rays in
+ * RayDef provides for advancing and reflecting rays in
  * map coordinates, where a ray touches a given cell if it
  * meets the diamond.
 **/
@@ -95,14 +95,14 @@ static bool bad_corner(const geom::ray &r)
     return in_non_diamond_int(copy.start);
 }
 
-static coord_def floor_vec(const geom::vector &v)
+static Vector2Int floor_vec(const geom::vector &v)
 {
     int x = ifloor(v.x);
     int y = ifloor(v.y);
-    return coord_def(x, y);
+    return Vector2Int(x, y);
 }
 
-coord_def ray_def::pos() const
+Vector2Int RayDef::pos() const
 {
     ASSERT(_valid());
     // XXX: pretty arbitrary if we're just on a corner.
@@ -175,7 +175,7 @@ static bool _advance_from_non_diamond(geom::ray *r)
 }
 
 // The ray is in a legal state to be passed around externally.
-bool ray_def::_valid() const
+bool RayDef::_valid() const
 {
     return isfinite(r.start.x) && isfinite(r.start.y)
            && isfinite(r.dir.x) && isfinite(r.dir.y)
@@ -192,7 +192,7 @@ static geom::vector _normalize(const geom::vector &v)
 
 // Return true if we didn't hit a corner, hence if this
 // is a good ray so far.
-bool ray_def::advance()
+bool RayDef::advance()
 {
     ASSERT(_valid());
     r.dir = _normalize(r.dir);
@@ -224,7 +224,7 @@ bool ray_def::advance()
     return !on_corner;
 }
 
-void ray_def::regress()
+void RayDef::regress()
 {
     ASSERT(_valid());
     r.dir = -r.dir;
@@ -233,7 +233,7 @@ void ray_def::regress()
     ASSERT(_valid());
 }
 
-static geom::vector _mirror_pt(const geom::vector &vorig, const coord_def &side)
+static geom::vector _mirror_pt(const geom::vector &vorig, const Vector2Int &side)
 {
     geom::vector v = vorig;
     if (side.x == -1)
@@ -243,7 +243,7 @@ static geom::vector _mirror_pt(const geom::vector &vorig, const coord_def &side)
     return v;
 }
 
-static geom::vector _mirror_dir(const geom::vector &vorig, const coord_def &side)
+static geom::vector _mirror_dir(const geom::vector &vorig, const Vector2Int &side)
 {
     geom::vector v = vorig;
     if (side.x == -1)
@@ -253,7 +253,7 @@ static geom::vector _mirror_dir(const geom::vector &vorig, const coord_def &side
     return v;
 }
 
-static geom::ray _mirror(const geom::ray &rorig, const coord_def &side)
+static geom::ray _mirror(const geom::ray &rorig, const Vector2Int &side)
 {
     geom::ray r;
     r.start = _mirror_pt(rorig.start, side);
@@ -359,15 +359,15 @@ static geom::ray _bounce_diag_corridor(const geom::ray &rorig)
 // of the diamond.
 // r is positioned on the edge already, and side says which
 // side this is.
-static geom::ray _bounce_noncorner(const geom::ray &r, const coord_def &side,
+static geom::ray _bounce_noncorner(const geom::ray &r, const Vector2Int &side,
                             const reflect_grid &rg)
 {
     // Mirror r to have it leave through the positive side.
     geom::ray rmirr = _mirror(r, side);
 
     // Determine which of the three relevant cells are bouncy.
-    const coord_def dx = coord_def(side.x, 0);
-    const coord_def dy = coord_def(0, side.y);
+    const Vector2Int dx = Vector2Int(side.x, 0);
+    const Vector2Int dy = Vector2Int(0, side.y);
     bool rx  = rg(dx);
     bool ry  = rg(dy);
     bool rxy = rg(dx + dy);
@@ -409,17 +409,17 @@ static geom::ray _bounce_noncorner(const geom::ray &r, const coord_def &side,
     return _mirror(rmirr, side);
 }
 
-static geom::form _corner_wall(const coord_def &side, const reflect_grid &rg)
+static geom::form _corner_wall(const Vector2Int &side, const reflect_grid &rg)
 {
-    coord_def e;
+    Vector2Int e;
     if (side.x == 0)
-        e = coord_def(1, 0);
+        e = Vector2Int(1, 0);
     else
-        e = coord_def(0, 1);
-    ASSERT(!rg(coord_def(0,0)));
+        e = Vector2Int(0, 1);
+    ASSERT(!rg(Vector2Int(0,0)));
     ASSERT(rg(side));
     // Reflect back by an orthogonal wall...
-    coord_def wall = e;
+    Vector2Int wall = e;
     // unless the wall is clearly diagonal:
     //  ##.
     //  #*.  (with side.y == -1)
@@ -439,7 +439,7 @@ static geom::form _corner_wall(const coord_def &side, const reflect_grid &rg)
 // Bounce a ray that leaves cell (0,0) through a corner. We could
 // just fudge it a little, but want to be consistent for rays
 // shot in cardinal directions.
-static geom::ray _bounce_corner(const geom::ray &rorig, const coord_def &side,
+static geom::ray _bounce_corner(const geom::ray &rorig, const Vector2Int &side,
                          const reflect_grid &rg)
 {
     geom::ray r = rorig;
@@ -473,7 +473,7 @@ static geom::ray _bounce_corner(const geom::ray &rorig, const coord_def &side,
 }
 
 // Nudge an on-corner ray to be inside the diamond.
-void ray_def::nudge_inside()
+void RayDef::nudge_inside()
 {
     ASSERT(on_corner);
     geom::vector centre(pos().x + 0.5, pos().y + 0.5);
@@ -483,12 +483,12 @@ void ray_def::nudge_inside()
     ASSERT(in_diamond_int(r.start));
 }
 
-void ray_def::bounce(const reflect_grid &rg)
+void RayDef::bounce(const reflect_grid &rg)
 {
     ASSERT(_valid());
-    ASSERT(!rg(coord_def(0,0))); // The cell we bounce from is not solid.
+    ASSERT(!rg(Vector2Int(0,0))); // The cell we bounce from is not solid.
 #ifdef ASSERTS
-    const coord_def old_pos = pos();
+    const Vector2Int old_pos = pos();
 #endif
 
     // If we're exactly on a corner, adjust to slightly inside the diamond.
@@ -502,14 +502,14 @@ void ray_def::bounce(const reflect_grid &rg)
     rtrans.dir = r.dir;
 
     // Move to the diamond edge to determine the side.
-    coord_def side;
+    Vector2Int side;
     bool corner = _to_grid(&rtrans, false);
     double d1 = diamonds.ls1.index(rtrans.start);
     if (double_is_integral(d1))
-        side += iround(d1) ? coord_def(1,1) : coord_def(-1,-1);
+        side += iround(d1) ? Vector2Int(1,1) : Vector2Int(-1,-1);
     double d2 = diamonds.ls2.index(rtrans.start);
     if (double_is_integral(d2))
-        side += iround(d2) ? coord_def(1,-1) : coord_def(-1,1);
+        side += iround(d2) ? Vector2Int(1,-1) : Vector2Int(-1,1);
     ASSERT(corner == (side.x == 0 || side.y == 0));
 
     // In the corner case, we have side == (+-2, 0) or (0, +-2); reduce:

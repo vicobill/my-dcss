@@ -15,9 +15,9 @@
 struct mon_spellbook
 {
     mon_spellbook_type type;
-    vector<mon_spell_slot> spells;
+    vector<MonSpellSlot> spells;
 };
 
-mon_spellbook_type get_spellbook(const monster_info &mon);
-vector<mon_spell_slot> get_unique_spells(const monster_info &mon,
-                               mon_spell_slot_flags flags = MON_SPELL_NO_FLAGS);
+mon_spellbook_type get_spellbook(const MonsterInfo &mon);
+vector<MonSpellSlot> get_unique_spells(const MonsterInfo &mon,
+                               EMonSpellSlotFlags flags = MON_SPELL_NO_FLAGS);

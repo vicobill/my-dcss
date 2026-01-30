@@ -74,9 +74,9 @@
 #include "view.h"
 
 static bool _handle_pickup(Monster* mons);
-static bool _monster_move(Monster* mons, coord_def& delta);
-static bool _monster_swaps_places(Monster* mon, const coord_def& delta);
-static bool _do_move_monster(Monster& mons, const coord_def& delta);
+static bool _monster_move(Monster* mons, Vector2Int& delta);
+static bool _monster_swaps_places(Monster* mon, const Vector2Int& delta);
+static bool _do_move_monster(Monster& mons, const Vector2Int& delta);
 
 /**
  * Get the monster's "hit dice".
@@ -87,7 +87,7 @@ int Monster::get_hit_dice() const
 {
     const int base_hd = get_experience_level();
 
-    const mon_enchant drain_ench = get_ench(ENCH_DRAINED);
+    const MonEnchant drain_ench = get_ench(ENCH_DRAINED);
     const int drained_hd = base_hd - drain_ench.degree;
 
     // temp malmuts (-25% HD)
@@ -109,13 +109,13 @@ int Monster::get_experience_level() const
     return hit_dice;
 }
 
-static const coord_def mon_compass[8] =
+static const Vector2Int mon_compass[8] =
 {
     { -1,-1 }, { 0,-1 }, {  1,-1 }, {  1,0 }, // bjnl
     {  1, 1 }, { 0, 1 }, { -1, 1 }, { -1,0 }  // ukyh
 };
 
-static int _compass_idx(const coord_def& mov)
+static int _compass_idx(const Vector2Int& mov)
 {
     for (int i = 0; i < 8; i++)
         if (mon_compass[i] == mov)
@@ -221,7 +221,7 @@ static void _melee_attack_player(Monster &mons, Monster* ru_target)
         fight_melee(&mons, &you);
 }
 
-static energy_use_type _get_swim_or_move(Monster& mon)
+static EEnergyUseType _get_swim_or_move(Monster& mon)
 {
     return mon.swimming(true) ? EUT_SWIM : EUT_MOVE;
 }
@@ -241,9 +241,9 @@ static bool _unfriendly_or_impaired(const Monster& mon)
 // have a line-of-fire-requiring ranged attack. If this is true for the first
 // monster encountered (and they are sufficiently close), returns true.
 // Otherwise returns false.
-static bool _ranged_ally_in_dir(Monster* mon, coord_def p)
+static bool _ranged_ally_in_dir(Monster* mon, Vector2Int p)
 {
-    coord_def pos = mon->pos();
+    Vector2Int pos = mon->pos();
 
     for (int i = 1; i <= LOS_RADIUS; i++)
     {
@@ -277,9 +277,9 @@ static bool _ranged_ally_in_dir(Monster* mon, coord_def p)
 // Check whether there's a monster of the same type and alignment adjacent
 // to the given monster in the given direction (relative to
 // the monster position).
-static bool _allied_monster_at(Monster* mon, coord_def delta)
+static bool _allied_monster_at(Monster* mon, Vector2Int delta)
 {
-    coord_def pos = mon->pos() + delta;
+    Vector2Int pos = mon->pos() + delta;
     if (!in_bounds(pos))
         return false;
 
@@ -318,7 +318,7 @@ static void _passively_summon_butterfly(const Monster &summoner)
     // Prefer to summon adj to the summoner and closer to the foe,
     // if one exists. (Otherwise, they tend to be too irrelevant.)
     int closest_dist = 10000;
-    coord_def closest_pos = butt->pos();
+    Vector2Int closest_pos = butt->pos();
     for (adjacent_iterator ai(summoner.pos()); ai; ++ai)
     {
         if (actor_at(*ai) || cell_is_solid(*ai))
@@ -355,9 +355,9 @@ static bool _mons_can_cast_dig(const Monster* mons, bool random)
 }
 
 //Returns the delta from the monster's position to their target position
-static coord_def _get_mons_destination(const Monster* mons)
+static Vector2Int _get_mons_destination(const Monster* mons)
 {
-    coord_def delta;
+    Vector2Int delta;
     // Some calculations.
     if ((mons->can_burrow()
          || _mons_can_cast_dig(mons, false))
@@ -378,9 +378,9 @@ static coord_def _get_mons_destination(const Monster* mons)
     return delta;
 }
 
-static coord_def _get_step_from_dest(const Monster* mons, const coord_def dest)
+static Vector2Int _get_step_from_dest(const Monster* mons, const Vector2Int dest)
 {
-    coord_def direction = dest.sgn();
+    Vector2Int direction = dest.sgn();
 
     if (mons_is_retreating(*mons)
         && (!mons->friendly() || mons->target != you.pos()))
@@ -390,7 +390,7 @@ static coord_def _get_step_from_dest(const Monster* mons, const coord_def dest)
     return direction;
 }
 
-static void _tweak_wall_move(const Monster* mons, coord_def &dir)
+static void _tweak_wall_move(const Monster* mons, Vector2Int &dir)
 {
     // This is the resurrected version of _tweak_wall_mmov which used to
     // applied to dryads and prior to that, rock worms.
@@ -436,7 +436,7 @@ static void _tweak_wall_move(const Monster* mons, coord_def &dir)
         if (i == 0)
             continue;
         const int altdir = (cdir + i + 8) % 8;
-        coord_def t = mons->pos() + mon_compass[altdir];
+        Vector2Int t = mons->pos() + mon_compass[altdir];
         const bool good = habitat_is_compatible(HT_WALLS_ONLY, env.grid(t))
                             && mons->is_habitable(t)
                             && mon_can_move_to_pos(mons, mon_compass[altdir])
@@ -465,7 +465,7 @@ static void _fill_good_move(const Monster* mons, move_array* good_move)
             }
 
             (*good_move)[count_x][count_y] =
-                mon_can_move_to_pos(mons, coord_def(count_x-1, count_y-1));
+                mon_can_move_to_pos(mons, Vector2Int(count_x-1, count_y-1));
         }
 }
 
@@ -498,10 +498,10 @@ static bool _fungal_move_check(Monster &mon)
     return true;
 }
 
-static coord_def _find_best_step(Monster* mons)
+static Vector2Int _find_best_step(Monster* mons)
 {
     if (!_fungal_move_check(*mons))
-        return coord_def();
+        return Vector2Int();
 
     if (sanctuary_exists())
     {
@@ -519,11 +519,11 @@ static coord_def _find_best_step(Monster* mons)
         }
     }
 
-    coord_def delta = _get_mons_destination(mons);
-    coord_def dir = _get_step_from_dest(mons, delta);
+    Vector2Int delta = _get_mons_destination(mons);
+    Vector2Int dir = _get_step_from_dest(mons, delta);
 
     // Bounds check: don't let fleeing monsters try to run off the grid.
-    const coord_def s = mons->pos() + dir;
+    const Vector2Int s = mons->pos() + dir;
     if (!in_bounds_x(s.x))
         dir.x = 0;
     if (!in_bounds_y(s.y))
@@ -556,7 +556,7 @@ static coord_def _find_best_step(Monster* mons)
     if (mons_habitat(*mons) & HT_WALLS_ONLY)
         _tweak_wall_move(mons, dir);
 
-    const coord_def newpos(mons->pos() + dir);
+    const Vector2Int newpos(mons->pos() + dir);
 
     // Filling this is relatively costly and not always needed, so be a bit
     // lazy about it.
@@ -589,16 +589,16 @@ static coord_def _find_best_step(Monster* mons)
         if (dir.y == 0)
         {
             if ((good_move[dir.x+1][0] || good_move[dir.x+1][2])
-                && ((_allied_monster_at(mons, coord_def(-dir.x, -1))
-                     || _allied_monster_at(mons, coord_def(-dir.x, 0))
-                     || _allied_monster_at(mons, coord_def(-dir.x, 1)))
+                && ((_allied_monster_at(mons, Vector2Int(-dir.x, -1))
+                     || _allied_monster_at(mons, Vector2Int(-dir.x, 0))
+                     || _allied_monster_at(mons, Vector2Int(-dir.x, 1)))
                        && !good_move[1][0] && !good_move[1][2]
-                    || _allied_monster_at(mons, coord_def(-dir.x, -1))
+                    || _allied_monster_at(mons, Vector2Int(-dir.x, -1))
                        && !good_move[1][0] && !good_move[1-dir.x][1]
-                    || _allied_monster_at(mons, coord_def(-dir.x, 1))
+                    || _allied_monster_at(mons, Vector2Int(-dir.x, 1))
                        && !good_move[1][2] && !good_move[1-dir.x][1]
                     || mons_intel(*mons) >= I_HUMAN
-                       && _ranged_ally_in_dir(mons, coord_def(-dir.x, 0))))
+                       && _ranged_ally_in_dir(mons, Vector2Int(-dir.x, 0))))
             {
                 if (good_move[dir.x+1][0])
                     dir.y = -1;
@@ -609,16 +609,16 @@ static coord_def _find_best_step(Monster* mons)
         else if (dir.x == 0)
         {
             if ((good_move[0][dir.y+1] || good_move[2][dir.y+1])
-                && ((_allied_monster_at(mons, coord_def(-1, -dir.y))
-                     || _allied_monster_at(mons, coord_def(0, -dir.y))
-                     || _allied_monster_at(mons, coord_def(1, -dir.y)))
+                && ((_allied_monster_at(mons, Vector2Int(-1, -dir.y))
+                     || _allied_monster_at(mons, Vector2Int(0, -dir.y))
+                     || _allied_monster_at(mons, Vector2Int(1, -dir.y)))
                        && !good_move[0][1] && !good_move[2][1]
-                    || _allied_monster_at(mons, coord_def(-1, -dir.y))
+                    || _allied_monster_at(mons, Vector2Int(-1, -dir.y))
                        && !good_move[0][1] && !good_move[1][1-dir.y]
-                    || _allied_monster_at(mons, coord_def(1, -dir.y))
+                    || _allied_monster_at(mons, Vector2Int(1, -dir.y))
                        && !good_move[2][1] && !good_move[1][1-dir.y]
                     || mons_intel(*mons) >= I_HUMAN
-                       && _ranged_ally_in_dir(mons, coord_def(0, -dir.y))))
+                       && _ranged_ally_in_dir(mons, Vector2Int(0, -dir.y))))
             {
                 if (good_move[0][dir.y+1])
                     dir.x = -1;
@@ -632,32 +632,32 @@ static coord_def _find_best_step(Monster* mons)
         {
             if (good_move[dir.x+1][1] && !good_move[1][dir.y+1])
             {
-                if ((_allied_monster_at(mons, coord_def(-dir.x, -1))
-                     || _allied_monster_at(mons, coord_def(-dir.x, 0))
-                     || _allied_monster_at(mons, coord_def(-dir.x, 1)))
+                if ((_allied_monster_at(mons, Vector2Int(-dir.x, -1))
+                     || _allied_monster_at(mons, Vector2Int(-dir.x, 0))
+                     || _allied_monster_at(mons, Vector2Int(-dir.x, 1)))
                     || mons_intel(*mons) >= I_HUMAN
-                       && _ranged_ally_in_dir(mons, coord_def(-dir.x, -dir.y)))
+                       && _ranged_ally_in_dir(mons, Vector2Int(-dir.x, -dir.y)))
                 {
                     dir.y = 0;
                 }
             }
             else if (good_move[1][dir.y+1] && !good_move[dir.x+1][1])
             {
-                if ((_allied_monster_at(mons, coord_def(-1, -dir.y))
-                     || _allied_monster_at(mons, coord_def(0, -dir.y))
-                     || _allied_monster_at(mons, coord_def(1, -dir.y)))
+                if ((_allied_monster_at(mons, Vector2Int(-1, -dir.y))
+                     || _allied_monster_at(mons, Vector2Int(0, -dir.y))
+                     || _allied_monster_at(mons, Vector2Int(1, -dir.y)))
                     || mons_intel(*mons) >= I_HUMAN
-                       && _ranged_ally_in_dir(mons, coord_def(-dir.x, -dir.y)))
+                       && _ranged_ally_in_dir(mons, Vector2Int(-dir.x, -dir.y)))
                 {
                     dir.x = 0;
                 }
             }
             else if (good_move[dir.x+1][1] && good_move[1][dir.y+1])
             {
-                if (_allied_monster_at(mons, coord_def(-dir.x, -dir.y))
+                if (_allied_monster_at(mons, Vector2Int(-dir.x, -dir.y))
                     && !good_move[1-dir.x][1] && !good_move[1][1-dir.y]
                     || mons_intel(*mons) >= I_HUMAN
-                       && _ranged_ally_in_dir(mons, coord_def(-dir.x, -dir.y)))
+                       && _ranged_ally_in_dir(mons, Vector2Int(-dir.x, -dir.y)))
                 {
                     if (coinflip())
                         dir.x = 0;
@@ -685,7 +685,7 @@ static coord_def _find_best_step(Monster* mons)
     if (crawl_state.game_is_arena())
         return dir;
 
-    const coord_def old_pos  = mons->pos();
+    const Vector2Int old_pos  = mons->pos();
     const int       old_dist = grid_distance(you.pos(), old_pos);
 
     // Don't bother if the player couldn't see us before now, or will stil see us.
@@ -705,8 +705,8 @@ static coord_def _find_best_step(Monster* mons)
             if (i == 0 && j == 0)
                 continue;
 
-            coord_def d(i - 1, j - 1);
-            coord_def tmp = old_pos + d;
+            Vector2Int d(i - 1, j - 1);
+            Vector2Int tmp = old_pos + d;
             if (!you.see_cell(tmp))
                 continue;
 
@@ -792,7 +792,7 @@ static bool _handle_swoop_or_flank(Monster& mons)
         return false;
     }
 
-    coord_def target = defender->pos();
+    Vector2Int target = defender->pos();
 
     Bolt tracer;
     tracer.source = mons.pos();
@@ -807,7 +807,7 @@ static bool _handle_swoop_or_flank(Monster& mons)
         if (tracer.path_taken[j] != target)
             continue;
 
-        const coord_def dest = tracer.path_taken[j+1];
+        const Vector2Int dest = tracer.path_taken[j+1];
         if (!monster_habitable_grid(&mons, dest)
             || actor_at(dest)
             || is_sanctuary(dest))
@@ -870,7 +870,7 @@ static bool _handle_reaching(Monster& mons)
         return false;
     }
 
-    const coord_def foepos(foe->pos());
+    const Vector2Int foepos(foe->pos());
     if (can_reach_attack_between(mons.pos(), foepos, range)
         // The monster has to be attacking the correct position.
         && mons.target == foepos)
@@ -899,8 +899,8 @@ static void _handle_boulder_movement(Monster& boulder)
     place_cloud(CLOUD_DUST, boulder.pos(), 2 + random2(3), &boulder);
 
     // First, find out where we intend to move next
-    coord_def dir = boulder.props[BOULDER_DIRECTION_KEY].get_coord();
-    coord_def targ = boulder.pos() + dir;
+    Vector2Int dir = boulder.props[BOULDER_DIRECTION_KEY].get_coord();
+    Vector2Int targ = boulder.pos() + dir;
 
     // If our summoner is the player, and they cannot see us, silently crumble
     if (boulder.summoner == MID_PLAYER
@@ -940,7 +940,7 @@ static void _handle_boulder_movement(Monster& boulder)
             // We want to trace a line of all connected monsters in a row, in the
             // direction we're moving, and then push them away in reverse order.
             vector<Actor*> push_targs;
-            coord_def pos = targ;
+            Vector2Int pos = targ;
             while (actor_at(pos))
             {
                 push_targs.push_back(actor_at(pos));
@@ -1032,7 +1032,7 @@ static void _handle_boulder_movement(Monster& boulder)
 static void _handle_hellfire_mortar(Monster& mortar)
 {
     // First, fire a Bolt of magma at some random target we have line of fire to
-    vector<coord_def> targs;
+    vector<Vector2Int> targs;
     for (actor_near_iterator ai(&mortar, LOS_NO_TRANS); ai; ++ai)
     {
         if (!mons_aligned(&mortar, *ai) && monster_los_is_valid(&mortar, *ai))
@@ -1041,7 +1041,7 @@ static void _handle_hellfire_mortar(Monster& mortar)
             beam.source = mortar.pos();
             beam.target = ai->pos();
 
-            targeting_tracer tracer;
+            TargetingTracer tracer;
             fire_tracer(&mortar, tracer, beam);
             if (mons_should_fire(beam, tracer))
                 targs.push_back(ai->pos());
@@ -1087,7 +1087,7 @@ static void _handle_hellfire_mortar(Monster& mortar)
                 return;
             }
 
-            coord_def new_pos = path[i+1].get_coord();
+            Vector2Int new_pos = path[i+1].get_coord();
 
             // We're blocked by someone! Try to push them backwards first, if we can.
             if (actor_at(new_pos))
@@ -1133,7 +1133,7 @@ static void _check_blazeheart_golem_link(Monster& mons)
         if (mons.blazeheart_heat <= 0 && !mons.has_ench(ENCH_PARALYSIS))
         {
             simple_monster_message(mons, " core grows cold and it stops moving.", true);
-            mons.add_ench(mon_enchant(ENCH_PARALYSIS, &mons, INFINITE_DURATION));
+            mons.add_ench(MonEnchant(ENCH_PARALYSIS, &mons, INFINITE_DURATION));
         }
     }
     else
@@ -1150,20 +1150,20 @@ static void _check_blazeheart_golem_link(Monster& mons)
     }
 }
 
-static bool _scan_rending_blade_paths(coord_def start,
-                                      const vector<coord_def>& landing_spots,
+static bool _scan_rending_blade_paths(Vector2Int start,
+                                      const vector<Vector2Int>& landing_spots,
                                       int ideal_score,
-                                      coord_def& best_pos,
+                                      Vector2Int& best_pos,
                                       int& best_score,
                                       int& best_dist)
 {
-    for (coord_def targ : landing_spots)
+    for (Vector2Int targ : landing_spots)
     {
         const int dist = grid_distance(start, targ);
         if (dist <= 1 || dist > 4 || dist < best_dist)
             continue;
 
-        ray_def ray;
+        RayDef ray;
         if (!find_ray(start, targ, ray, opc_no_trans))
             continue;
 
@@ -1172,7 +1172,7 @@ static bool _scan_rending_blade_paths(coord_def start,
         while (ray.advance() && steps_taken < dist)
         {
             ++steps_taken;
-            const coord_def p = ray.pos();
+            const Vector2Int p = ray.pos();
 
             if (Actor* act = actor_at(p))
             {
@@ -1212,7 +1212,7 @@ static bool _scan_rending_blade_paths(coord_def start,
     return !(best_pos.origin());
 }
 
-static void _fire_rending_blade(Monster& blade, coord_def target, int pow)
+static void _fire_rending_blade(Monster& blade, Vector2Int target, int pow)
 {
     Bolt slash;
     zappy(ZAP_RENDING_SLASH, pow, true, slash);
@@ -1275,7 +1275,7 @@ static bool _handle_rending_blade_trigger(Monster* blade)
     // accept that one (since that will happen a lot against single or
     // clustered enemies).
 
-    vector<coord_def> spots;
+    vector<Vector2Int> spots;
     for (radius_iterator ri(you.pos(), LOS_NO_TRANS); ri; ++ri)
     {
         if (grid_distance(*ri, blade->pos()) <= 5
@@ -1289,7 +1289,7 @@ static bool _handle_rending_blade_trigger(Monster* blade)
 
     shuffle_array(spots);
 
-    coord_def best_targ;
+    Vector2Int best_targ;
     int best_score = 0;
     int best_dist = 0;
 
@@ -1475,7 +1475,7 @@ static bool _handle_wand(Monster& mons)
     beem.source     = mons.pos();
     beem.aux_source =
         wand->name(DESC_QUALNAME, false, true, false, false);
-    targeting_tracer tracer;
+    TargetingTracer tracer;
     fire_tracer(&mons, tracer, beem);
     if (!mons_should_fire(beem, tracer))
         return false;
@@ -1627,7 +1627,7 @@ bool handle_throw(Monster* mons, Bolt & beem, bool teleport, bool check_only, bo
         }
     }
 
-    targeting_tracer tracer;
+    TargetingTracer tracer;
     // Fire tracer.
     if (!teleport)
         fire_tracer(mons, tracer, ratk.beam);
@@ -1677,9 +1677,9 @@ static void _monster_add_energy(Monster& mons)
 #    define DEBUG_ENERGY_USE_REF(problem) ((void) 0)
 #endif
 
-static coord_def _confused_move_dir(Monster *mons)
+static Vector2Int _confused_move_dir(Monster *mons)
 {
-    coord_def conf_mov;
+    Vector2Int conf_mov;
     int pfound = 0;
     for (adjacent_iterator ai(mons->pos(), false); ai; ++ai)
     {
@@ -1928,11 +1928,11 @@ static bool _leash_range_exceeded(const Monster* mons)
 void handle_monster_move(Monster* mons)
 {
     ASSERT(mons); // XXX: change to monster &mons
-    const monsterentry* entry = get_monster_data(mons->type);
+    const MonsterEntry* entry = get_monster_data(mons->type);
     if (!entry)
         return;
 
-    coord_def mmov;
+    Vector2Int mmov;
 
     const bool disabled = crawl_state.disables[DIS_MON_ACT]
                           && _unfriendly_or_impaired(*mons);
@@ -1944,7 +1944,7 @@ void handle_monster_move(Monster* mons)
 #ifdef DEBUG_MONS_SCAN
     bool monster_was_floating = env.mgrid(mons->pos()) != mons->mindex();
 #endif
-    coord_def old_pos = mons->pos();
+    Vector2Int old_pos = mons->pos();
 
     if (!mons->has_action_energy())
         return;
@@ -2070,7 +2070,7 @@ void handle_monster_move(Monster* mons)
     {
         if (grid_distance(you.pos(), mons->pos()) > 5)
         {
-            coord_def spot;
+            Vector2Int spot;
             if (find_habitable_spot_near(you.pos(), MONS_HAUNTED_ARMOUR, 3, spot,
                                          -1, &you))
             {
@@ -2231,7 +2231,7 @@ void handle_monster_move(Monster* mons)
                 " is distracted by your dazzling golden aura.");
 
             mons->add_ench(
-                mon_enchant(ENCH_DAZED, nullptr,
+                MonEnchant(ENCH_DAZED, nullptr,
                             random_range(1, 5) * BASELINE_DELAY));
             mons->foe = MHITNOT;
             mons->target = mons->pos();
@@ -2299,7 +2299,7 @@ void handle_monster_move(Monster* mons)
     if (_mons_take_special_action(*mons, old_energy))
         return;
 
-    const coord_def new_pos = mons->pos() + mmov;
+    const Vector2Int new_pos = mons->pos() + mmov;
     if (!mons->caught())
     {
         if (new_pos == you.pos() && !is_sanctuary(mons->pos()))
@@ -2332,7 +2332,7 @@ void handle_monster_move(Monster* mons)
                 // chance to confusedly whack itself at the same time. Handled
                 // separately for monsters in _monster_move.
                 if (!new_target && mons->confused() && one_chance_in(6))
-                    _do_move_monster(*mons, coord_def(0,0));
+                    _do_move_monster(*mons, Vector2Int(0,0));
                 _handle_battiness(*mons);
                 DEBUG_ENERGY_USE("fight_melee()");
                 return;
@@ -2477,7 +2477,7 @@ void Monster::struggle_against_net()
         damage = div_rand_round(damage * speed, 10);
 
     // The degree of the enchant is the remaining net durability.
-    mon_enchant held = get_ench(ENCH_HELD);
+    MonEnchant held = get_ench(ENCH_HELD);
     held.degree -= damage;
 
     if (held.degree <= 0)
@@ -2820,7 +2820,7 @@ static bool _jelly_divide(Monster& parent)
         return false;
 
     Monster* child = nullptr;
-    coord_def child_spot;
+    Vector2Int child_spot;
     int num_spots = 0;
 
     // First, find a suitable spot for the child {dlb}:
@@ -3021,13 +3021,13 @@ static bool _handle_pickup(Monster* mons)
     return count_pickup > 0;
 }
 
-static void _mons_open_door(Monster& mons, const coord_def &pos)
+static void _mons_open_door(Monster& mons, const Vector2Int &pos)
 {
     const char *adj = "", *noun = "door";
 
     bool was_seen   = false;
 
-    set<coord_def> all_door;
+    set<Vector2Int> all_door;
     find_connected_identical(pos, all_door);
     get_door_description(all_door.size(), &adj, &noun);
 
@@ -3154,7 +3154,7 @@ static bool _mons_can_displace(const Monster* mpusher,
 // Returns true if the monster should try to avoid that position
 // because of taking damage from damaging walls.
 static bool _check_damaging_walls(const Monster *mon,
-                                  const coord_def &targ)
+                                  const Vector2Int &targ)
 {
     const bool have_slimy = env.level_state & LSTATE_SLIMY_WALL;
     const bool have_icy   = env.level_state & LSTATE_ICY_WALL;
@@ -3196,14 +3196,14 @@ static bool _check_damaging_walls(const Monster *mon,
 // Check whether a monster can move to given square (described by its relative
 // coordinates to the current monster position). just_check is true only for
 // calls from is_trap_safe when checking the surrounding squares of a trap.
-bool mon_can_move_to_pos(const Monster* mons, const coord_def& delta,
+bool mon_can_move_to_pos(const Monster* mons, const Vector2Int& delta,
                          bool just_check)
 {
     // Can always stay in place.
     if (delta.origin())
         return true;
 
-    const coord_def targ = mons->pos() + delta;
+    const Vector2Int targ = mons->pos() + delta;
 
     // Bounds check: don't consider moving out of grid!
     if (!in_bounds(targ))
@@ -3289,7 +3289,7 @@ bool mon_can_move_to_pos(const Monster* mons, const coord_def& delta,
         if (mons->get_foe() && mons->target != summoner->pos()
                             && summoner->see_cell_no_trans(mons->target))
         {
-            ray_def ray;
+            RayDef ray;
             if (find_ray(summoner->pos(), mons->target, ray, opc_immob))
             {
                 while (ray.advance())
@@ -3455,10 +3455,10 @@ static bool _may_cutdown(Monster* mons, Monster* targ)
             || mons->armour_class() * mons->hit_points >= 400);
 }
 
-static void _find_good_alternate_move(Monster* mons, coord_def& delta,
+static void _find_good_alternate_move(Monster* mons, Vector2Int& delta,
                                       const move_array& good_move)
 {
-    const coord_def target = mons->firing_pos.zero() ? mons->target
+    const Vector2Int target = mons->firing_pos.zero() ? mons->target
                                                      : mons->firing_pos;
     const int current_distance = distance2(mons->pos(), target);
 
@@ -3554,7 +3554,7 @@ static void _jelly_grows(Monster& mons)
     _jelly_divide(mons);
 }
 
-static bool _monster_swaps_places(Monster* mon, const coord_def& delta)
+static bool _monster_swaps_places(Monster* mon, const Vector2Int& delta)
 {
     if (delta.origin())
         return false;
@@ -3593,7 +3593,7 @@ static bool _monster_swaps_places(Monster* mon, const coord_def& delta)
     return true;
 }
 
-static void _maybe_randomize_energy(Monster &mons, coord_def orig_pos)
+static void _maybe_randomize_energy(Monster &mons, Vector2Int orig_pos)
 {
     if (!mons.alive() // barbs!
         || !crawl_state.potential_pursuers.count(&mons)
@@ -3629,7 +3629,7 @@ static void _launch_opportunity_attack(Monster& mons)
     learned_something_new(HINT_OPPORTUNITY_ATTACK);
 }
 
-static void _maybe_launch_opportunity_attack(Monster &mon, coord_def orig_pos)
+static void _maybe_launch_opportunity_attack(Monster &mon, Vector2Int orig_pos)
 {
     if (!mon.alive() || !crawl_state.potential_pursuers.count(&mon))
         return;
@@ -3684,10 +3684,10 @@ static void _maybe_launch_opportunity_attack(Monster &mon, coord_def orig_pos)
     mon.speed_increment = min(mon.speed_increment + 10, old_energy - random2(2));
 }
 
-static bool _do_move_monster(Monster& mons, const coord_def& delta)
+static bool _do_move_monster(Monster& mons, const Vector2Int& delta)
 {
-    const coord_def orig_pos = mons.pos();
-    const coord_def f = mons.pos() + delta;
+    const Vector2Int orig_pos = mons.pos();
+    const Vector2Int f = mons.pos() + delta;
 
     if (!in_bounds(f))
         return false;
@@ -3802,12 +3802,12 @@ static bool _do_move_monster(Monster& mons, const coord_def& delta)
     return true;
 }
 
-static bool _monster_move(Monster* mons, coord_def& delta)
+static bool _monster_move(Monster* mons, Vector2Int& delta)
 {
     ASSERT(mons); // XXX: change to monster &mons
     move_array good_move;
 
-    const habitat_type habitat = mons_habitat(*mons);
+    const EHabitatType habitat = mons_habitat(*mons);
     bool deep_water_available = false;
 
     // TODO: move the below logic out of move code.
@@ -3826,8 +3826,8 @@ static bool _monster_move(Monster* mons, coord_def& delta)
     // chance of flopping into an adjacent water (or lava) grid.
     if (mons->has_ench(ENCH_AQUATIC_LAND))
     {
-        vector<coord_def> adj_water;
-        vector<coord_def> adj_move;
+        vector<Vector2Int> adj_water;
+        vector<Vector2Int> adj_move;
         for (adjacent_iterator ai(mons->pos()); ai; ++ai)
         {
             if (!cell_is_solid(*ai))
@@ -3846,11 +3846,11 @@ static bool _monster_move(Monster* mons, coord_def& delta)
             return false;
         }
 
-        vector<coord_def> moves = adj_water;
+        vector<Vector2Int> moves = adj_water;
         if (adj_water.empty() || coinflip())
             moves = adj_move;
 
-        const coord_def newpos = moves.empty() ? mons->pos()
+        const Vector2Int newpos = moves.empty() ? mons->pos()
                                                : moves[random2(moves.size())];
 
         const Monster* mon2 = monster_at(newpos);
@@ -3898,12 +3898,12 @@ static bool _monster_move(Monster* mons, coord_def& delta)
                 deep_water_available = true;
 
             good_move[count_x][count_y] =
-                mon_can_move_to_pos(mons, coord_def(count_x-1, count_y-1));
+                mon_can_move_to_pos(mons, Vector2Int(count_x-1, count_y-1));
         }
 
     // Now we know where we _can_ move.
 
-    const coord_def newpos = mons->pos() + delta;
+    const Vector2Int newpos = mons->pos() + delta;
     // Water creatures have a preference for water they can hide in -- bwr
     // [ds] Weakened the powerful attraction to deep water if the monster
     // is in good health.
@@ -3949,7 +3949,7 @@ static bool _monster_move(Monster* mons, coord_def& delta)
         const EDungeonFeatureType feat = env.grid(mons->pos() + delta);
         if (!feat_is_permarock(feat) && feat_is_solid(feat))
         {
-            const coord_def target(mons->pos() + delta);
+            const Vector2Int target(mons->pos() + delta);
             create_monster(
                     mgen_data(MONS_SPATIAL_VORTEX, SAME_ATTITUDE(mons), target,
                               MHITNOT, MG_NONE, GOD_LUGONU)
@@ -3959,7 +3959,7 @@ static bool _monster_move(Monster* mons, coord_def& delta)
     }
 
     // Take care of Dissolution burrowing, lerny, etc
-    const coord_def target = mons->pos() + delta;
+    const Vector2Int target = mons->pos() + delta;
     const EDungeonFeatureType feat = env.grid(target);
     const bool burrows = mons->can_burrow_through(target);
     const bool flattens_trees = mons->can_flatten_tree_at(target);

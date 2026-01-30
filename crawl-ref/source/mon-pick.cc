@@ -17,7 +17,7 @@
 #include "place.h"
 #include "stringutil.h"
 
-int branch_ood_cap(branch_type branch)
+int branch_ood_cap(EBranchType branch)
 {
     ASSERT(branch < NUM_BRANCHES);
 
@@ -49,7 +49,7 @@ int branch_ood_cap(branch_type branch)
 }
 
 // only Pan currently
-EMonsterType pick_monster_no_rarity(branch_type branch)
+EMonsterType pick_monster_no_rarity(EBranchType branch)
 {
     if (!population[branch].size())
         return MONS_0;
@@ -57,7 +57,7 @@ EMonsterType pick_monster_no_rarity(branch_type branch)
     return population[branch][random2(population[branch].size())].value;
 }
 
-EMonsterType pick_monster_by_hash(branch_type branch, uint32_t hash)
+EMonsterType pick_monster_by_hash(EBranchType branch, uint32_t hash)
 {
     if (!population[branch].size())
         return MONS_0;
@@ -65,7 +65,7 @@ EMonsterType pick_monster_by_hash(branch_type branch, uint32_t hash)
     return population[branch][hash % population[branch].size()].value;
 }
 
-EMonsterType pick_monster(level_id place, mon_pick_vetoer veto)
+EMonsterType pick_monster(LevelId place, mon_pick_vetoer veto)
 {
 #ifdef ASSERTS
     if (!place.is_valid())
@@ -74,7 +74,7 @@ EMonsterType pick_monster(level_id place, mon_pick_vetoer veto)
     return pick_monster_from(population[place.branch], place.depth, veto);
 }
 
-EMonsterType pick_monster(level_id place, monster_picker &picker, mon_pick_vetoer veto)
+EMonsterType pick_monster(LevelId place, monster_picker &picker, mon_pick_vetoer veto)
 {
     ASSERT(place.is_valid());
     return picker.pick_with_veto(population[place.branch], place.depth, MONS_0, veto);
@@ -175,26 +175,26 @@ EMonsterType pick_monster_all_branches(int absdepth0, monster_picker &picker,
     die("mon-pick roll out of range");
 }
 
-bool branch_has_monsters(branch_type branch)
+bool branch_has_monsters(EBranchType branch)
 {
     ASSERT_RANGE(branch, 0, NUM_BRANCHES);
     return population[branch].size();
 }
 
-const vector<PopEntry>& fish_population(branch_type br, bool lava)
+const vector<PopEntry>& fish_population(EBranchType br, bool lava)
 {
     ASSERT_RANGE(br, 0, NUM_BRANCHES);
     return (lava ? population_lava : population_water)[br];
 }
 
-static bool _branch_uses_generic_late_zombies(branch_type br)
+static bool _branch_uses_generic_late_zombies(EBranchType br)
 {
     ASSERT_RANGE(br, 0, NUM_BRANCHES);
     return is_hell_branch(br) || br == BRANCH_CRYPT || br == BRANCH_TOMB
         || br == BRANCH_ABYSS || br == BRANCH_PANDEMONIUM;
 }
 
-int branch_zombie_cap(branch_type br)
+int branch_zombie_cap(EBranchType br)
 {
     ASSERT_RANGE(br, 0, NUM_BRANCHES);
     if (_branch_uses_generic_late_zombies(br))
@@ -203,7 +203,7 @@ int branch_zombie_cap(branch_type br)
         return branch_ood_cap(br);
 }
 
-const vector<PopEntry>& zombie_population(branch_type br)
+const vector<PopEntry>& zombie_population(EBranchType br)
 {
     ASSERT_RANGE(br, 0, NUM_BRANCHES);
     if (_branch_uses_generic_late_zombies(br))
@@ -211,7 +211,7 @@ const vector<PopEntry>& zombie_population(branch_type br)
     return population[br];
 }
 
-bool monster_in_population(branch_type branch, EMonsterType m, bool check_noncore)
+bool monster_in_population(EBranchType branch, EMonsterType m, bool check_noncore)
 {
     for (const PopEntry& pop : population[branch])
         if (pop.value == m)
@@ -232,7 +232,7 @@ bool monster_in_population(branch_type branch, EMonsterType m, bool check_noncor
     return false;
 }
 
-int monster_probability(level_id place, EMonsterType m)
+int monster_probability(LevelId place, EMonsterType m)
 {
     // TODO: does not check fish, zombies etc...
     if (!monster_in_population(place.branch, m, false))
@@ -241,7 +241,7 @@ int monster_probability(level_id place, EMonsterType m)
     return picker.probability_at(m, population[place.branch], place.depth);
 }
 
-int monster_pop_depth_avg(branch_type branch, EMonsterType m)
+int monster_pop_depth_avg(EBranchType branch, EMonsterType m)
 {
     for (const PopEntry& pop : population[branch])
         if (pop.value == m)
@@ -253,7 +253,7 @@ int monster_pop_depth_avg(branch_type branch, EMonsterType m)
 
 // if a monster is ood, how far ood is it? If it's not ood but in the branch
 // data, return 0. If it's not in the branch data, return -1.
-int monster_how_ood(branch_type branch, int depth, EMonsterType m)
+int monster_how_ood(EBranchType branch, int depth, EMonsterType m)
 {
     for (const PopEntry& pop : population[branch])
         if (pop.value == m)
@@ -280,7 +280,7 @@ void debug_monpick()
 
     for (branch_iterator it; it; ++it)
     {
-        branch_type br = it->id;
+        EBranchType br = it->id;
 
         for (int d = 1; d <= branch_ood_cap(br); d++)
         {
@@ -290,7 +290,7 @@ void debug_monpick()
             {
                 fails += make_stringf(
                     "%s: no valid skeletons in any parallel branch\n",
-                    level_id(br, d).describe().c_str());
+                    LevelId(br, d).describe().c_str());
             }
         }
     }

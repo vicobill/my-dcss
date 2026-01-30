@@ -93,9 +93,9 @@ int clua_stringtable(lua_State *ls, const vector<string> &s)
     return clua_gentable(ls, s, clua_pushcxxstring);
 }
 
-// Pushes a coord_def as a dgn.point Lua object. Note that this is quite
+// Pushes a Vector2Int as a dgn.point Lua object. Note that this is quite
 // different from dlua_pushcoord.
-int clua_pushpoint(lua_State *ls, const coord_def &pos)
+int clua_pushpoint(lua_State *ls, const Vector2Int &pos)
 {
     lua_pushinteger(ls, pos.x);
     lua_pushinteger(ls, pos.y);

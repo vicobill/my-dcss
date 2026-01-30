@@ -136,7 +136,7 @@ static bool _fill_out_corpse(const Monster& mons, ItemDef& corpse)
     COMPILE_CHECK(sizeof(mid_t) == sizeof(int));
     corpse.props[MONSTER_MID]      = int(mons.mid);
 
-    monster_info minfo(corpse_class);
+    MonsterInfo minfo(corpse_class);
     int col = int(minfo.colour());
     if (col == COLOUR_UNDEF)
     {
@@ -145,7 +145,7 @@ static bool _fill_out_corpse(const Monster& mons, ItemDef& corpse)
             col = LIGHTRED;
         else
         {
-            minfo = monster_info(&mons);
+            minfo = MonsterInfo(&mons);
             col = int(minfo.colour());
         }
     }
@@ -176,7 +176,7 @@ static bool _fill_out_corpse(const Monster& mons, ItemDef& corpse)
     return true;
 }
 
-static bool _explode_corpse(ItemDef& corpse, const coord_def& where)
+static bool _explode_corpse(ItemDef& corpse, const Vector2Int& where)
 {
     // Don't want results to show up behind the player.
     los_def ld(where, opc_no_actor);
@@ -207,7 +207,7 @@ static bool _explode_corpse(ItemDef& corpse, const coord_def& where)
     for (int ntries = 0, chunks_made = 0;
          chunks_made < nchunks && ntries < 10000; ++ntries)
     {
-        coord_def cp = where;
+        Vector2Int cp = where;
         cp.x += random_range(-LOS_DEFAULT_RANGE, LOS_DEFAULT_RANGE);
         cp.y += random_range(-LOS_DEFAULT_RANGE, LOS_DEFAULT_RANGE);
 
@@ -261,16 +261,16 @@ static int _calc_player_experience(const Monster* mons)
     return experience;
 }
 
-static void _give_player_experience(int experience, killer_type killer,
+static void _give_player_experience(int experience, EKillerType killer,
                                     bool pet_kill, bool was_visible,
-                                    xp_tracking_type xp_tracking)
+                                    EXpTrackingType xp_tracking)
 {
     if (experience <= 0 || crawl_state.game_is_arena())
         return;
 
     const uint32_t exp_gain = gain_exp(experience);
 
-    kill_category kc =
+    EKillCategory kc =
             (killer == KILL_YOU || killer == KILL_YOU_MISSILE) ? KC_YOU :
             (pet_kill)                                         ? KC_FRIENDLY :
                                                                  KC_OTHER;
@@ -352,7 +352,7 @@ static void _gold_pile(ItemDef &corpse, EMonsterType corpse_class)
 }
 
 static void _create_monster_hide(EMonsterType mtyp, EMonsterType montype,
-                                 coord_def pos, bool silent)
+                                 Vector2Int pos, bool silent)
 {
     const armour_type type = hide_for_monster(mons_species(mtyp));
     ASSERT(type != NUM_ARMOURS);
@@ -416,7 +416,7 @@ static void _create_monster_hide(EMonsterType mtyp, EMonsterType montype,
     item.flags |= ISFLAG_SEEN;
 }
 
-static void _create_monster_wand(EMonsterType mtyp, coord_def pos, bool silent)
+static void _create_monster_wand(EMonsterType mtyp, Vector2Int pos, bool silent)
 {
     if (pos.origin())
         return;
@@ -443,7 +443,7 @@ static void _create_monster_wand(EMonsterType mtyp, coord_def pos, bool silent)
 }
 
 void maybe_drop_monster_organ(EMonsterType mon, EMonsterType orig,
-                              coord_def pos, bool silent)
+                              Vector2Int pos, bool silent)
 {
     if (mons_class_leaves_hide(mon) && !one_chance_in(3))
         _create_monster_hide(mon, orig, pos, silent);
@@ -486,7 +486,7 @@ ItemDef* place_monster_corpse(const Monster& mons, bool force)
     if (!no_coinflip && coinflip())
         return nullptr;
 
-    coord_def dest = mons.pos();
+    Vector2Int dest = mons.pos();
 
     // The game can attempt to place a corpse for an out-of-bounds monster
     // if a shifter turns into a ballistomycete spore and explodes. In this
@@ -576,7 +576,7 @@ static void _hints_inspect_kill()
         learned_something_new(HINT_KILLED_MONSTER);
 }
 
-static string _milestone_kill_verb(killer_type killer)
+static string _milestone_kill_verb(EKillerType killer)
 {
     return killer == KILL_BANISHED ? "banished" :
            killer == KILL_PACIFIED ? "pacified" :
@@ -584,7 +584,7 @@ static string _milestone_kill_verb(killer_type killer)
            killer == KILL_SLIMIFIED ? "slimified" : "killed";
 }
 
-void record_monster_defeat(const Monster* mons, killer_type killer)
+void record_monster_defeat(const Monster* mons, EKillerType killer)
 {
     if (crawl_state.game_is_arena())
         return;
@@ -605,7 +605,7 @@ void record_monster_defeat(const Monster* mons, killer_type killer)
     }
     if (mons->type == MONS_PLAYER_GHOST)
     {
-        monster_info mi(mons);
+        MonsterInfo mi(mons);
         string milestone = _milestone_kill_verb(killer) + " the ghost of ";
         milestone += get_ghost_description(mi, true);
         milestone += ".";
@@ -621,7 +621,7 @@ void record_monster_defeat(const Monster* mons, killer_type killer)
     }
 }
 
-static bool _is_pet_kill(killer_type killer, int i)
+static bool _is_pet_kill(EKillerType killer, int i)
 {
     if (!MON_KILL(killer))
         return false;
@@ -639,8 +639,8 @@ static bool _is_pet_kill(killer_type killer, int i)
 
     // Check if the monster was confused by you or a friendly, which
     // makes casualties to this monster collateral kills.
-    const mon_enchant me = m->get_ench(ENCH_CONFUSION);
-    const mon_enchant me2 = m->get_ench(ENCH_FRENZIED);
+    const MonEnchant me = m->get_ench(ENCH_CONFUSION);
+    const MonEnchant me2 = m->get_ench(ENCH_FRENZIED);
     return me.ench == ENCH_CONFUSION
            && (me.who == KC_YOU || me.who == KC_FRIENDLY)
            || me2.ench == ENCH_FRENZIED
@@ -664,7 +664,7 @@ bool damage_contributes_xp(const Actor& agent)
 
 // Elyvilon will occasionally (5% chance) protect the life of one of
 // your holy or living allies.
-static bool _ely_protect_ally(Monster* mons, killer_type killer)
+static bool _ely_protect_ally(Monster* mons, EKillerType killer)
 {
     ASSERT(mons); // XXX: change to monster &mons
     if (!have_passive(passive_t::protect_ally))
@@ -691,7 +691,7 @@ static bool _ely_protect_ally(Monster* mons, killer_type killer)
 
 // Elyvilon retribution effect: Heal hostile monsters that were about to
 // be killed by you or one of your friends.
-static bool _ely_heal_monster(Monster* mons, killer_type killer, int i)
+static bool _ely_heal_monster(Monster* mons, EKillerType killer, int i)
 {
     EGodType god = GOD_ELYVILON;
 
@@ -744,7 +744,7 @@ static bool _ely_heal_monster(Monster* mons, killer_type killer, int i)
     return true;
 }
 
-static bool _yred_bind_soul(Monster* mons, killer_type killer)
+static bool _yred_bind_soul(Monster* mons, EKillerType killer)
 {
     if (you_worship(GOD_YREDELEMNUL) && mons->has_ench(ENCH_SOUL_RIPE)
         && you.see_cell(mons->pos()) && !RESET_KILL(killer)
@@ -760,7 +760,7 @@ static bool _yred_bind_soul(Monster* mons, killer_type killer)
     return false;
 }
 
-static bool _vampire_make_thrall(Monster* mons, killer_type killer)
+static bool _vampire_make_thrall(Monster* mons, EKillerType killer)
 {
     if (!mons->props.exists(VAMPIRIC_THRALL_KEY) || you.allies_forbidden())
         return false;
@@ -778,7 +778,7 @@ static bool _vampire_make_thrall(Monster* mons, killer_type killer)
         }
     }
 
-    const xp_tracking_type xp_tracking = mons->xp_tracking;
+    const EXpTrackingType xp_tracking = mons->xp_tracking;
     const uint32_t exp = exp_value(*mons);
 
     // Okay, let's try to make them for real!
@@ -802,13 +802,13 @@ static bool _vampire_make_thrall(Monster* mons, killer_type killer)
     }
 
     mons->attitude = ATT_FRIENDLY;
-    mons->add_ench(mon_enchant(ENCH_VAMPIRE_THRALL, &you, INFINITE_DURATION));
+    mons->add_ench(MonEnchant(ENCH_VAMPIRE_THRALL, &you, INFINITE_DURATION));
 
     const int pow = get_form(transformation::vampire)->get_level(10);
     const int dur = random_range(pow, pow * 2) + 30;
 
     mons->mark_summoned(MON_SUMM_THRALL, 0, false);
-    mons->add_ench(mon_enchant(ENCH_SUMMON_TIMER, &you, dur));
+    mons->add_ench(MonEnchant(ENCH_SUMMON_TIMER, &you, dur));
     mons_att_changed(mons);
     _give_player_experience(exp, killer, false, true, xp_tracking);
 
@@ -836,7 +836,7 @@ static void _blorkula_bat_merge_message(Monster* blork, int bat_count);
  * @param killer        The way in which the monster was killed (or 'killed').
  * @return              Whether the monster's life was saved (praise Beogh)
  */
-static bool _beogh_forcibly_convert_orc(Monster &mons, killer_type killer)
+static bool _beogh_forcibly_convert_orc(Monster &mons, EKillerType killer)
 {
     // Orcs may convert to Beogh under threat of death, either from
     // you or, less often, your followers. In both cases, the
@@ -887,7 +887,7 @@ static bool _beogh_forcibly_convert_orc(Monster &mons, killer_type killer)
  * @param killer_index  The mindex of the killer, if known.
  * @return              Whether the monster's life was saved (praise Beogh)
  */
-static bool _beogh_maybe_convert_orc(Monster &mons, killer_type killer,
+static bool _beogh_maybe_convert_orc(Monster &mons, EKillerType killer,
                                     int killer_index)
 {
     if (!have_passive(passive_t::convert_orcs)
@@ -915,7 +915,7 @@ static bool _beogh_maybe_convert_orc(Monster &mons, killer_type killer,
     return false;
 }
 
-static bool _blorkula_bat_split(Monster& blorkula, killer_type ktype)
+static bool _blorkula_bat_split(Monster& blorkula, EKillerType ktype)
 {
     // Can't recover from these
     if (RESET_KILL(ktype) || ktype == KILL_BANISHED)
@@ -952,7 +952,7 @@ static bool _blorkula_bat_split(Monster& blorkula, killer_type ktype)
         blorkula.stop_being_constricted(true);
         blorkula.timeout_enchantments();
     }
-    blorkula.add_ench(mon_enchant(ENCH_BREATH_WEAPON, &blorkula,
+    blorkula.add_ench(MonEnchant(ENCH_BREATH_WEAPON, &blorkula,
                                   random_range(450, 900) * BASELINE_DELAY));
 
 #ifdef USE_TILE
@@ -967,7 +967,7 @@ static bool _blorkula_bat_split(Monster& blorkula, killer_type ktype)
     shuffle_array(bat_colours);
 #endif
 
-    mon_enchant vengeance_target = blorkula.get_ench(ENCH_VENGEANCE_TARGET);
+    MonEnchant vengeance_target = blorkula.get_ench(ENCH_VENGEANCE_TARGET);
     follower saved_blork = follower(blorkula);
     if (vengeance_target.ench != ENCH_NONE)
         saved_blork.mons.del_ench(ENCH_VENGEANCE_TARGET, true, false);
@@ -1031,7 +1031,7 @@ static Monster* _retrieve_saved_blorkula(Monster& bat)
     return blork;
 }
 
-static void _blorkula_bat_death(Monster& bat, killer_type killer, int killer_index)
+static void _blorkula_bat_death(Monster& bat, EKillerType killer, int killer_index)
 {
     // Check if any other bats are still alive. If they are not, formally kill Blorkula.
     for (monster_iterator mi; mi; ++mi)
@@ -1066,7 +1066,7 @@ void blorkula_bat_merge(Monster& bat)
     }
 
     Monster* blork = _retrieve_saved_blorkula(bat);
-    const coord_def pos = bat.pos();
+    const Vector2Int pos = bat.pos();
 
     int bat_count = 0;
     for (monster_iterator mi; mi; ++mi)
@@ -1112,7 +1112,7 @@ static void _blorkula_bat_merge_message(Monster* blork, int bat_count)
  * @param killer        The way in which the monster was killed (or 'killed').
  * @param killer_index  The mindex of the killer, if known.
  */
-static bool _monster_avoided_death(Monster* mons, killer_type killer,
+static bool _monster_avoided_death(Monster* mons, EKillerType killer,
                                    int killer_index)
 {
     if (mons->max_hit_points <= 0 || mons->get_hit_dice() < 1)
@@ -1200,7 +1200,7 @@ static void _jiyva_died()
 }
 
 void fire_monster_death_event(Monster* mons,
-                              killer_type killer,
+                              EKillerType killer,
                               bool polymorph)
 {
     int type = mons->type;
@@ -1273,7 +1273,7 @@ int mummy_curse_power(EMonsterType type)
 }
 
 template<typename valid_T, typename connect_T>
-static void _search_dungeon(const coord_def & start,
+static void _search_dungeon(const Vector2Int & start,
                     valid_T & valid_target,
                     connect_T & connecting_square,
                     set<position_node> & visited,
@@ -1308,7 +1308,7 @@ static void _search_dungeon(const coord_def & start,
 
         for (int i=0; i < connect_mode; ++i)
         {
-            coord_def adjacent = current->pos + Compass[compass_idx[i]];
+            Vector2Int adjacent = current->pos + Compass[compass_idx[i]];
             if (in_bounds(adjacent))
             {
                 temp_node.pos = adjacent;
@@ -1349,7 +1349,7 @@ static void _pharaoh_ant_bind_souls(Monster *mons)
             simple_monster_message(*mons, " binds the souls of nearby monsters.");
         bound = true;
         mi->add_ench(
-            mon_enchant(ENCH_BOUND_SOUL, mons, random_range(10, 30) * BASELINE_DELAY));
+            MonEnchant(ENCH_BOUND_SOUL, mons, random_range(10, 30) * BASELINE_DELAY));
     }
 }
 
@@ -1410,7 +1410,7 @@ static void _monster_die_cloud(const Monster& mons, bool real_death)
     if (mons.type == MONS_LIVING_SPELL)
         return;
 
-    cloud_type cloud = CLOUD_NONE;
+    ECloudType cloud = CLOUD_NONE;
     string msg = summoned_poof_msg(mons);
     if (msg.find("smoke") != string::npos)
         cloud = random_smoke_type();
@@ -1421,7 +1421,7 @@ static void _monster_die_cloud(const Monster& mons, bool real_death)
         place_cloud(cloud, mons.pos(), 1 + random2(3), &mons);
 }
 
-static string _killer_type_name(killer_type killer)
+static string _killer_type_name(EKillerType killer)
 {
     switch (killer)
     {
@@ -1483,8 +1483,8 @@ static string _derived_undead_message(const Monster &mons, EMonsterType which_z,
         return "A buggy dead thing appears!";
     }
 
-    const habitat_type habitat = mons_class_habitat(mons.type);
-    const habitat_type swimming_habitats = (habitat_type)(HT_WATER | HT_LAVA);
+    const EHabitatType habitat = mons_class_habitat(mons.type);
+    const EHabitatType swimming_habitats = (EHabitatType)(HT_WATER | HT_LAVA);
     if ((habitat & swimming_habitats) == habitat)
         return "The dead are swimming!";
 
@@ -1651,7 +1651,7 @@ static void _druid_final_boon(const Monster* mons)
     for (int i = 0; i < num; ++i)
     {
         simple_monster_message(*beasts[i], " seems to grow more fierce.");
-        beasts[i]->add_ench(mon_enchant(ENCH_MIGHT, mons, random_range(100, 160)));
+        beasts[i]->add_ench(MonEnchant(ENCH_MIGHT, mons, random_range(100, 160)));
     }
 }
 
@@ -1724,7 +1724,7 @@ static void _protean_explosion(Monster* mons)
         //      may think we have a valid tile when we don't. It's very awkward
         //      to prevent that without also limiting the possible spawn pool to
         //      ONLY monsters that can survive in deep water, though.
-        const coord_def spot = find_newmons_square(target, mons->pos(), 3, 6);
+        const Vector2Int spot = find_newmons_square(target, mons->pos(), 3, 6);
         if (spot.origin())
             return;
 
@@ -1738,7 +1738,7 @@ static void _protean_explosion(Monster* mons)
         if (child)
         {
             child->props[PROTEAN_TARGET_KEY] = target;
-            child->add_ench(mon_enchant(ENCH_PROTEAN_SHAPESHIFTING, nullptr, delay));
+            child->add_ench(MonEnchant(ENCH_PROTEAN_SHAPESHIFTING, nullptr, delay));
             child->flags |= MF_WAS_IN_VIEW;
 
             // Prevent them from being trivially unaware of the player
@@ -1806,7 +1806,7 @@ static void _martyr_death_wail(Monster &mons)
     int num_victims = min((int)targets.size(), random_range(2, 3));
 
     // Dummy arguments
-    mon_spell_slot slot = { SPELL_FLAY, 0, MON_SPELL_MAGICAL };
+    MonSpellSlot slot = { SPELL_FLAY, 0, MON_SPELL_MAGICAL };
     Bolt _bolt;
 
     for (int i = 0; i < num_victims; ++i)
@@ -1833,7 +1833,7 @@ static void _cassandra_death_ambush()
     // First, find all valid spots to place an ambushing monster: something
     // relatively close, but not in the player's LoS (or immediately around a
     // corner).
-    vector<coord_def> spots;
+    vector<Vector2Int> spots;
     for (rectangle_iterator ri(you.pos(), 10); ri; ++ri)
     {
         if (in_bounds(*ri) && !cell_is_solid(*ri) && !you.see_cell(*ri)
@@ -1853,7 +1853,7 @@ static void _cassandra_death_ambush()
 
     shuffle_array(spots);
 
-    level_id place = level_id::current();
+    LevelId place = LevelId::current();
     place.depth += 2;
     mgen_data mg(RANDOM_MOBILE_MONSTER, BEH_HOSTILE, you.pos(), MHITYOU,
                  MG_FORBID_BANDS | MG_FORCE_PLACE);
@@ -1880,7 +1880,7 @@ static void _cassandra_death_ambush()
             mp.fill_traversability(mon, 12);
 
             bool did_place = false;
-            for (coord_def& pos : spots)
+            for (Vector2Int& pos : spots)
             {
                 if (mp.is_reachable(pos))
                 {
@@ -1888,8 +1888,8 @@ static void _cassandra_death_ambush()
                     did_place = true;
                     ++placed;
 
-                    mon->add_ench(mon_enchant(ENCH_HAUNTING, &you, INFINITE_DURATION));
-                    mg.set_place(level_id::current()); // Only the first monster created is from a deeper depth.
+                    mon->add_ench(MonEnchant(ENCH_HAUNTING, &you, INFINITE_DURATION));
+                    mg.set_place(LevelId::current()); // Only the first monster created is from a deeper depth.
 
                     // Effectively erase this position from the list, so we
                     // don't try to reuse it.
@@ -2066,7 +2066,7 @@ static bool should_blame_you_for_kill(int killer_index, bool pet_kill) noexcept
         if (m.attitude == ATT_MARIONETTE)
             return true;
 
-        const mon_enchant ench = m.get_ench(ENCH_CONFUSION);
+        const MonEnchant ench = m.get_ench(ENCH_CONFUSION);
         bool confused_by_non_ally = ench.ench == ENCH_CONFUSION
             && (ench.who != KC_YOU && ench.who != KC_FRIENDLY);
         if (confused_by_non_ally)
@@ -2086,7 +2086,7 @@ static bool should_blame_you_for_kill(int killer_index, bool pet_kill) noexcept
  * @param maybe_good_kill   Whether the kill can be rewarding in piety.
  *                          (Not summoned, etc)
  */
-static void _fire_kill_conducts(const Monster &mons, killer_type killer,
+static void _fire_kill_conducts(const Monster &mons, EKillerType killer,
                                 int killer_index, bool maybe_good_kill)
 {
     const bool your_kill = killer == KILL_YOU ||
@@ -2111,7 +2111,7 @@ static void _fire_kill_conducts(const Monster &mons, killer_type killer,
     if (!maybe_good_kill && !blameworthy)
         return;
 
-    mon_holy_type holiness = mons.holiness();
+    EMonHolyType holiness = mons.holiness();
 
     if (holiness & MH_DEMONIC)
         did_kill_conduct(DID_KILL_DEMON, mons);
@@ -2152,7 +2152,7 @@ static void _fire_kill_conducts(const Monster &mons, killer_type killer,
 
 ItemDef* monster_die(Monster& mons, const Actor *killer, bool silent, bool mount_death)
 {
-    killer_type ktype = KILL_YOU;
+    EKillerType ktype = KILL_YOU;
     int kindex = NON_MONSTER;
 
     if (!killer)
@@ -2219,7 +2219,7 @@ bool mons_will_goldify(const Monster &mons)
     return have_passive(passive_t::goldify_corpses) && mons_gives_xp(mons, you);
 }
 
-void handle_monster_dies_lua(Monster& mons, killer_type killer)
+void handle_monster_dies_lua(Monster& mons, EKillerType killer)
 {
     if (mons.props.exists(MONSTER_DIES_LUA_KEY))
     {
@@ -2263,7 +2263,7 @@ static void _maybe_set_monster_foe(Monster& mons, int killer_index)
  * @param gives_player_xp  Whether this death will give the player XP.
  * @param pet_kill         Whether this kill was made by a player ally.
  */
-static void _player_on_kill_effects(Monster& mons, killer_type killer,
+static void _player_on_kill_effects(Monster& mons, EKillerType killer,
                                     bool gives_player_xp, bool pet_kill)
 {
     // Various sources of heal-on-kill
@@ -2501,7 +2501,7 @@ static void _player_on_kill_effects(Monster& mons, killer_type killer,
  * @param mount_death The death of the mount of a mounted monster (riders).
  * @returns a pointer to the created corpse, possibly null
  */
-ItemDef* monster_die(Monster& mons, killer_type killer,
+ItemDef* monster_die(Monster& mons, EKillerType killer,
                       int killer_index, bool silent, bool mount_death)
 {
     ASSERT(!invalid_monster(&mons));
@@ -2594,7 +2594,7 @@ ItemDef* monster_die(Monster& mons, killer_type killer,
     else if (MON_KILL(killer) && mons.has_ench(ENCH_CHARM))
     {
         bool arena = crawl_state.game_is_arena();
-        mon_enchant ench = mons.get_ench(ENCH_CHARM);
+        MonEnchant ench = mons.get_ench(ENCH_CHARM);
         if (ench.who == KC_YOU || (!arena && ench.who == KC_FRIENDLY))
         {
             ASSERT(!arena);
@@ -2760,7 +2760,7 @@ ItemDef* monster_die(Monster& mons, killer_type killer,
     else if (mons.type == MONS_SPLINTERFROST_BARRICADE && real_death
              && !timeout)
     {
-        coord_def aim;
+        Vector2Int aim;
         if (!invalid_monster_index(killer_index) && env.mons[killer_index].alive())
             aim = env.mons[killer_index].pos();
         else if (killer_index == MHITYOU)
@@ -2804,7 +2804,7 @@ ItemDef* monster_die(Monster& mons, killer_type killer,
         dithmenos_cleanup_player_shadow(&mons);
     else if (mons.type == MONS_ORB_GUARDIAN
              && real_death
-             && level_id::current() == level_id(BRANCH_ZOT, 5)
+             && LevelId::current() == LevelId(BRANCH_ZOT, 5)
              && !player_on_orb_run()
              && !you.props.exists(TESSERACT_SPAWN_COUNTER_KEY))
     {
@@ -2998,13 +2998,13 @@ ItemDef* monster_die(Monster& mons, killer_type killer,
                                && you.can_see(mons);
     const bool exploded {mons.flags & MF_EXPLODE_KILL};
     bool anon = (killer_index == ANON_FRIENDLY_MONSTER);
-    const mon_holy_type targ_holy = mons.holiness();
+    const EMonHolyType targ_holy = mons.holiness();
 
     const bool destroyed = wounded_damaged(targ_holy) ||
                            mons.type == MONS_CRAWLING_FLESH_CAGE;
 
     // Print standard death messages, handle god conducts and piety gain, and
-    // perform other killer_type specific actions (like handling banishment).
+    // perform other EKillerType specific actions (like handling banishment).
     switch (killer)
     {
         case KILL_YOU:          // You kill in combat.
@@ -3132,7 +3132,7 @@ ItemDef* monster_die(Monster& mons, killer_type killer,
             {
                 unwind_var<int> dt(mons.damage_total, 0);
                 unwind_var<int> df(mons.damage_friendly, 0);
-                mons.set_transit(level_id(BRANCH_ABYSS));
+                mons.set_transit(LevelId(BRANCH_ABYSS));
             }
             set_unique_annotation(&mons, BRANCH_ABYSS);
             in_transit = true;
@@ -3279,7 +3279,7 @@ ItemDef* monster_die(Monster& mons, killer_type killer,
         //      (But maybe the function should actually take arguments?)
         if (timeout && mons.is_summoned())
         {
-            mon_enchant summ = mons.get_ench(ENCH_SUMMON);
+            MonEnchant summ = mons.get_ench(ENCH_SUMMON);
             summ.duration = -1;
             mons.update_ench(summ);
         }
@@ -3566,7 +3566,7 @@ ItemDef* monster_die(Monster& mons, killer_type killer,
     if (crawl_state.game_is_arena())
         arena_monster_died(&mons, killer, killer_index, silent, corpse);
 
-    const coord_def mwhere = mons.pos();
+    const Vector2Int mwhere = mons.pos();
     if (drop_items)
     {
         // monster_drop_things may lead to a level excursion (via
@@ -3750,7 +3750,7 @@ void monster_cleanup(Monster* mons)
     mons->reset();
 }
 
-ItemDef* mounted_kill(Monster* daddy, EMonsterType mc, killer_type killer,
+ItemDef* mounted_kill(Monster* daddy, EMonsterType mc, EKillerType killer,
                        int killer_index)
 {
     Monster mon;
@@ -3787,8 +3787,8 @@ ItemDef* mounted_kill(Monster* daddy, EMonsterType mc, killer_type killer,
  * @param killer    Who's responsible for killing them, if they die here.
  * @param killnum   The mindex of the killer, if any.
  */
-void mons_check_pool(Monster* mons, const coord_def &oldpos,
-                     killer_type killer, int killnum)
+void mons_check_pool(Monster* mons, const Vector2Int &oldpos,
+                     EKillerType killer, int killnum)
 {
     // Flying monsters don't make contact with the terrain.
     if (mons->airborne())
@@ -4129,7 +4129,7 @@ Monster* mons_find_elven_twin_of(const Monster* mons)
  * @param killer        The kill-type related to twin.
  * @param killer_index  The index of the actor who killed twin.
 **/
-void elven_twin_died(Monster* twin, bool in_transit, killer_type killer, int killer_index)
+void elven_twin_died(Monster* twin, bool in_transit, EKillerType killer, int killer_index)
 {
     if (RESET_KILL(killer))
         return;
@@ -4243,7 +4243,7 @@ void elven_twin_energize(Monster* mons)
         {
             // only mark Duvessa energized once she's successfully gone berserk
             mons->props[ELVEN_IS_ENERGIZED_KEY] = true;
-            mon_enchant zerk = mons->get_ench(ENCH_BERSERK);
+            MonEnchant zerk = mons->get_ench(ENCH_BERSERK);
             zerk.duration = INFINITE_DURATION;
             mons->update_ench(zerk);
         }
@@ -4256,7 +4256,7 @@ void elven_twin_energize(Monster* mons)
         if (mons->observable())
             simple_monster_message(*mons, " seems to find hidden reserves of power!");
 
-        mons->add_ench(mon_enchant(ENCH_HASTE, mons, INFINITE_DURATION));
+        mons->add_ench(MonEnchant(ENCH_HASTE, mons, INFINITE_DURATION));
         mons->props[ELVEN_IS_ENERGIZED_KEY] = true;
     }
 }
@@ -4326,7 +4326,7 @@ void mons_felid_revive(Monster* mons)
     // its items) by the time the fineff fires.
 
     // Mostly adapted from bring_to_safety()
-    coord_def revive_place;
+    Vector2Int revive_place;
     int tries = 10000;
     while (tries > 0) // Don't try too hard.
     {

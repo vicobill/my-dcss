@@ -654,7 +654,7 @@ void wizard_set_abyss()
 
     int x = 0, y = 0, z = 0;
     sscanf(buf, "%d %d %d", &x, &y, &z);
-    set_abyss_state(coord_def(x,y), z);
+    set_abyss_state(Vector2Int(x,y), z);
 }
 
 void wizard_set_stats()
@@ -683,7 +683,7 @@ void wizard_set_stats()
 // Let the user type in a duration name.
 // Return true and set "choice" if one match is found.
 // If none, or more than one, is found, return false.
-static bool _wizard_enter_duration_name(duration_type &choice)
+static bool _wizard_enter_duration_name(EDurationType &choice)
 {
     char buf[80];
     vector<string> match_names;
@@ -700,7 +700,7 @@ static bool _wizard_enter_duration_name(duration_type &choice)
 
     for (int i = 0; i < NUM_DURATIONS; ++i)
     {
-        const auto dur = static_cast<duration_type>(i);
+        const auto dur = static_cast<EDurationType>(i);
         if (strcmp(duration_name(dur), buf) == 0)
         {
             choice = dur;
@@ -734,11 +734,11 @@ static bool _wizard_enter_duration_name(duration_type &choice)
 void wizard_edit_durations()
 {
     vector<WizardEntry> active;
-    duration_type choice;
+    EDurationType choice;
 
     for (int i = 0; i < NUM_DURATIONS; ++i)
     {
-        const auto d = static_cast<duration_type>(i);
+        const auto d = static_cast<EDurationType>(i);
         if (!you.duration[i])
             continue;
         auto text = make_stringf("%s : %d", duration_name(d), you.duration[i]);
@@ -750,7 +750,7 @@ void wizard_edit_durations()
         auto menu = WizardMenu("Edit which duration (ESC to exit)?", active);
         if (!menu.run(true))
             return;
-        choice = static_cast<duration_type>(menu.result());
+        choice = static_cast<EDurationType>(menu.result());
         if (NUM_DURATIONS == choice && !_wizard_enter_duration_name(choice))
             return;
     }

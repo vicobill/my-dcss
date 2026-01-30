@@ -96,8 +96,8 @@ static bool _builder_by_type();
 static bool _builder_normal();
 static void _builder_items();
 static void _builder_monsters();
-static coord_def _place_specific_feature(EDungeonFeatureType feat);
-static void _place_specific_trap(const coord_def& where, trap_spec* spec,
+static Vector2Int _place_specific_feature(EDungeonFeatureType feat);
+static void _place_specific_trap(const Vector2Int& where, trap_spec* spec,
                                  int charges = 0);
 static void _place_branch_entrances(bool use_vaults);
 static void _place_extra_vaults();
@@ -113,18 +113,18 @@ static void _add_plant_clumps(int rarity, int clump_sparseness,
                               int clump_radius);
 
 static void _pick_float_exits(vault_placement &place,
-                              vector<coord_def> &targets);
+                              vector<Vector2Int> &targets);
 static bool _feat_is_wall_floor_liquid(EDungeonFeatureType);
-static bool _connect_spotty(const coord_def& from,
+static bool _connect_spotty(const Vector2Int& from,
                             bool (*overwritable)(EDungeonFeatureType) = nullptr);
-static bool _connect_vault_exit(const coord_def& exit);
+static bool _connect_vault_exit(const Vector2Int& exit);
 
 // VAULT FUNCTIONS
 static const vault_placement *
 _build_secondary_vault(const map_def *vault,
                        bool check_collisions = true,
                        bool make_no_exits = false,
-                       const coord_def &where = coord_def(-1, -1));
+                       const Vector2Int &where = Vector2Int(-1, -1));
 
 static const vault_placement *_build_primary_vault(const map_def *vault);
 
@@ -134,19 +134,19 @@ _build_vault_impl(const map_def *vault,
                   bool build_only = false,
                   bool check_collisions = false,
                   bool make_no_exits = false,
-                  const coord_def &where = coord_def(-1, -1));
+                  const Vector2Int &where = Vector2Int(-1, -1));
 
 static void _vault_grid(vault_placement &,
                         int vgrid,
-                        const coord_def& where,
+                        const Vector2Int& where,
                         keyed_mapspec *mapsp);
 static void _vault_grid_mons(vault_placement &,
                         int vgrid,
-                        const coord_def& where,
+                        const Vector2Int& where,
                         keyed_mapspec *mapsp);
-static void _vault_grid_glyph(vault_placement &place, const coord_def& where,
+static void _vault_grid_glyph(vault_placement &place, const Vector2Int& where,
                               int vgrid);
-static void _vault_grid_mapspec(vault_placement &place, const coord_def& where,
+static void _vault_grid_mapspec(vault_placement &place, const Vector2Int& where,
                                 keyed_mapspec& mapsp);
 static EDungeonFeatureType _vault_inspect(vault_placement &place,
                                            int vgrid, keyed_mapspec *mapsp);
@@ -163,9 +163,9 @@ static void _remember_vault_placement(const vault_placement &place);
 
 // Returns true if the given square is okay for use by any character,
 // but always false for squares in non-transparent vaults.
-static bool _dgn_square_is_passable(const coord_def &c);
+static bool _dgn_square_is_passable(const Vector2Int &c);
 
-static coord_def _dgn_random_point_in_bounds(
+static Vector2Int _dgn_random_point_in_bounds(
     EDungeonFeatureType searchfeat,
     uint32_t mapmask = MMT_VAULT,
     EDungeonFeatureType adjacent = DNGN_UNSEEN,
@@ -298,7 +298,7 @@ bool builder(bool enable_random_maps)
     // tests, because that can impact levelgen (somehow) and cause seed
     // divergence. (I think it's because actor position can impact item gen,
     // but it's a bit hard to track down.)
-    unwind_var<coord_def> saved_position(you.position);
+    unwind_var<Vector2Int> saved_position(you.position);
     you.position.reset();
 
     // TODO: why are these globals?
@@ -312,10 +312,10 @@ bool builder(bool enable_random_maps)
 
 #ifdef DEBUG_DIAGNOSTICS // no point in enabling unless dprf works
     CrawlHashTable &debug_logs = you.props[DEBUG_BUILDER_LOGS_KEY].get_table();
-    string &cur_level_log = debug_logs[level_id::current().describe()].get_string();
+    string &cur_level_log = debug_logs[LevelId::current().describe()].get_string();
     msg::tee debug_messages(cur_level_log);
     debug_messages.append_line(make_stringf("Builder log for %s:",
-        level_id::current().describe().c_str()));
+        LevelId::current().describe().c_str()));
 #endif
 
     // N tries to build the level, after which we bail with a capital B.
@@ -335,7 +335,7 @@ bool builder(bool enable_random_maps)
             if (_build_level_vetoable(enable_random_maps))
                 return true;
 #if defined(DEBUG_VETO_RESUME) && defined(WIZARD)
-            else if (is_wizard_travel_target(level_id::current()))
+            else if (is_wizard_travel_target(LevelId::current()))
             {
                 // TODO: as-is, this has no way to look at vetos on D:1. You
                 // can manually force this by adding `|| env.absdepth0 == 0` to
@@ -374,7 +374,7 @@ bool builder(bool enable_random_maps)
                     EDungeonFeatureType feat = feat_at_no_mimic(*ri);
                     if (feat_is_portal_entrance(feat))
                     {
-                        level_id whither = stair_destination(feat, "", false);
+                        LevelId whither = stair_destination(feat, "", false);
                         dprf("    Removing portal entrance to %s at %d,%d",
                                 whither.describe().c_str(), (*ri).x, (*ri).y);
                         env.grid(*ri) = DNGN_STONE_ARCH;
@@ -431,7 +431,7 @@ bool builder(bool enable_random_maps)
         // TODO: this doesn't show up in the player's log for some reason. But
         // it does show up in the builder log / crashlog at least.
         mprf(MSGCH_ERROR, "Unable to generate level for '%s'!",
-            level_id::current().describe().c_str());
+            LevelId::current().describe().c_str());
     }
 
     env.level_layout_types.clear(); // is this necessary?
@@ -442,7 +442,7 @@ bool builder(bool enable_random_maps)
 void dgn_record_veto(const dgn_veto_exception &e)
 {
     string error = make_stringf("%s: %s",
-         level_id::current().describe().c_str(), e.what());
+         LevelId::current().describe().c_str(), e.what());
 
     crawl_state.last_builder_error = error;
 
@@ -478,7 +478,7 @@ static bool _build_level_vetoable(bool enable_random_maps)
         dgn_record_veto(e);
 
         // try not to lose any ghosts that have been placed
-        save_ghosts(ghost_demon::find_ghosts(false), false);
+        save_ghosts(GhostDemon::find_ghosts(false), false);
         return false;
     }
 
@@ -528,7 +528,7 @@ static bool _build_level_vetoable(bool enable_random_maps)
         if (!dlua.callfn(branch_epilogues[you.where_are_you].c_str(), 0, 0))
         {
             mprf(MSGCH_ERROR, "branch epilogue for %s failed: %s",
-                              level_id::current().describe().c_str(),
+                              LevelId::current().describe().c_str(),
                               dlua.error.c_str());
             return false;
         }
@@ -567,7 +567,7 @@ static void _builder_assertions()
  * @param pos     The position of the transporter
  * @param dest    The position the transporter destination.
  **/
-void dgn_place_transporter(const coord_def &pos, const coord_def &dest)
+void dgn_place_transporter(const Vector2Int &pos, const Vector2Int &dest)
 {
     ASSERT(pos != dest);
 
@@ -825,7 +825,7 @@ static void _dgn_map_colour_fixup()
     dgn_colour_grid.reset(nullptr);
 }
 
-void dgn_set_grid_colour_at(const coord_def &c, int colour)
+void dgn_set_grid_colour_at(const Vector2Int &c, int colour)
 {
     if (colour != BLACK)
     {
@@ -837,7 +837,7 @@ void dgn_set_grid_colour_at(const coord_def &c, int colour)
     }
 }
 
-static void _set_grd(const coord_def &c, EDungeonFeatureType feat)
+static void _set_grd(const Vector2Int &c, EDungeonFeatureType feat)
 {
     // It might be good to clear some pgrid flags as well.
     tile_env.flv(c).feat    = 0;
@@ -897,7 +897,7 @@ static void _dgn_unregister_vault(const map_def &map)
         _dgn_unregister_vault(*sub.subvault);
 }
 
-bool dgn_square_travel_ok(const coord_def &c)
+bool dgn_square_travel_ok(const Vector2Int &c)
 {
     // the mimic check here relies on full placement operating, e.g. not &L
     const EDungeonFeatureType feat = feat_at_no_mimic(c);
@@ -911,7 +911,7 @@ bool dgn_square_travel_ok(const coord_def &c)
         return feat_is_traversable(feat);
 }
 
-static bool _dgn_square_is_tele_connected(const coord_def &c)
+static bool _dgn_square_is_tele_connected(const Vector2Int &c)
 {
     // all solid features get marked with no_tele_into, including doors, so
     // undo this more or less so that this function can be used for connectivity
@@ -923,7 +923,7 @@ static bool _dgn_square_is_tele_connected(const coord_def &c)
         && dgn_square_travel_ok(c);
 }
 
-static bool _dgn_square_is_passable(const coord_def &c)
+static bool _dgn_square_is_passable(const Vector2Int &c)
 {
     // [enne] Why does this function check these flags?
     //
@@ -941,7 +941,7 @@ static bool _dgn_square_is_passable(const coord_def &c)
         || !(env.level_map_mask(c) & MMT_OPAQUE) && dgn_square_travel_ok(c);
 }
 
-static bool _dgn_square_is_boring(const coord_def &c)
+static bool _dgn_square_is_boring(const Vector2Int &c)
 {
     // ignore vault squares by the same algorithm as _dgn_square_is_passable,
     // but in this case find only floor squares.
@@ -953,7 +953,7 @@ static bool _dgn_square_is_boring(const coord_def &c)
             || !(env.level_map_mask(c) & MMT_OPAQUE));
 }
 
-static bool _dgn_square_is_ever_passable(const coord_def &c)
+static bool _dgn_square_is_ever_passable(const Vector2Int &c)
 {
     if (!(env.level_map_mask(c) & MMT_OPAQUE))
     {
@@ -964,17 +964,17 @@ static bool _dgn_square_is_ever_passable(const coord_def &c)
     return _dgn_square_is_passable(c);
 }
 
-static inline void _dgn_point_record_stub(const coord_def &) { }
+static inline void _dgn_point_record_stub(const Vector2Int &) { }
 
 template <class point_record>
 static bool _dgn_fill_zone(
-    const coord_def &start, int zone,
+    const Vector2Int &start, int zone,
     point_record &record_point,
-    bool (*passable)(const coord_def &) = _dgn_square_is_passable,
-    bool (*iswanted)(const coord_def &) = nullptr)
+    bool (*passable)(const Vector2Int &) = _dgn_square_is_passable,
+    bool (*iswanted)(const Vector2Int &) = nullptr)
 {
     bool ret = false;
-    list<coord_def> points[2];
+    list<Vector2Int> points[2];
     int cur = 0;
 #ifdef DEBUG_DIAGNOSTICS
     int found_points = 0;
@@ -997,7 +997,7 @@ static bool _dgn_fill_zone(
 
             for (adjacent_iterator ai(c); ai; ++ai)
             {
-                const coord_def& cp = *ai;
+                const Vector2Int& cp = *ai;
                 if (!map_bounds(cp)
                     || travel_point_distance[cp.x][cp.y] || !passable(cp))
                 {
@@ -1018,7 +1018,7 @@ static bool _dgn_fill_zone(
     return ret;
 }
 
-static bool _is_perm_down_stair(const coord_def &c)
+static bool _is_perm_down_stair(const Vector2Int &c)
 {
     switch (env.grid(c))
     {
@@ -1036,7 +1036,7 @@ static bool _is_perm_down_stair(const coord_def &c)
     }
 }
 
-static bool _is_upwards_exit_stair(const coord_def &c)
+static bool _is_upwards_exit_stair(const Vector2Int &c)
 {
     // Is this a valid upwards or exit stair out of a branch? In general,
     // ensure that each region has a stone stair up.
@@ -1063,7 +1063,7 @@ static bool _is_upwards_exit_stair(const coord_def &c)
     }
 }
 
-static bool _is_exit_stair(const coord_def &c)
+static bool _is_exit_stair(const Vector2Int &c)
 {
     const EDungeonFeatureType feat = feat_at_no_mimic(c);
 
@@ -1129,8 +1129,8 @@ static bool _is_exit_stair(const coord_def &c)
 static int _process_disconnected_zones(int x1, int y1, int x2, int y2,
                 bool choose_stairless,
                 EDungeonFeatureType fill,
-                bool (*passable)(const coord_def &) = _dgn_square_is_passable,
-                bool (*fill_check)(const coord_def &) = nullptr,
+                bool (*passable)(const Vector2Int &) = _dgn_square_is_passable,
+                bool (*fill_check)(const Vector2Int &) = nullptr,
                 int fill_small_zones = 0)
 {
     memset(travel_point_distance, 0, sizeof(travel_distance_grid_t));
@@ -1142,16 +1142,16 @@ static int _process_disconnected_zones(int x1, int y1, int x2, int y2,
         {
             if (!map_bounds(x, y)
                 || travel_point_distance[x][y]
-                || !passable(coord_def(x, y)))
+                || !passable(Vector2Int(x, y)))
             {
                 continue;
             }
 
             int zone_size = 0;
-            auto inc_zone_size = [&zone_size](const coord_def &) { zone_size++; };
+            auto inc_zone_size = [&zone_size](const Vector2Int &) { zone_size++; };
 
             const bool found_exit_stair =
-                _dgn_fill_zone(coord_def(x, y), ++nzones,
+                _dgn_fill_zone(Vector2Int(x, y), ++nzones,
                                inc_zone_size,
                                passable,
                                choose_stairless ? (at_branch_bottom() ?
@@ -1170,7 +1170,7 @@ static int _process_disconnected_zones(int x1, int y1, int x2, int y2,
                 // from the rest of the level, this will cause the level to be
                 // vetoed later on.
                 bool veto = false;
-                vector<coord_def> coords;
+                vector<Vector2Int> coords;
                 dprf("Filling zone %d", nzones);
                 for (int fy = y1; fy <= y2 ; ++fy)
                 {
@@ -1178,12 +1178,12 @@ static int _process_disconnected_zones(int x1, int y1, int x2, int y2,
                     {
                         if (travel_point_distance[fx][fy] == nzones)
                         {
-                            if (map_masked(coord_def(fx, fy), MMT_VAULT))
+                            if (map_masked(Vector2Int(fx, fy), MMT_VAULT))
                             {
                                 veto = true;
                                 break;
                             }
-                            else if (!fill_check || fill_check(coord_def(fx, fy)))
+                            else if (!fill_check || fill_check(Vector2Int(fx, fy)))
                                 coords.emplace_back(fx, fy);
                         }
                     }
@@ -1283,7 +1283,7 @@ static void _fixup_descent_hatches()
 static void _dgn_place_feature_at_random_floor_square(EDungeonFeatureType feat,
                                                       unsigned mask = MMT_VAULT)
 {
-    coord_def place = _dgn_random_point_in_bounds(DNGN_FLOOR, mask, DNGN_FLOOR);
+    Vector2Int place = _dgn_random_point_in_bounds(DNGN_FLOOR, mask, DNGN_FLOOR);
     if (place.origin())
         throw dgn_veto_exception("Cannot place feature at random floor square.");
     else
@@ -1300,7 +1300,7 @@ static void _place_dungeon_exit()
 }
 
 static void _mask_vault(const vault_placement &place, unsigned mask,
-                        function<bool(const coord_def &)> skip_fun = nullptr)
+                        function<bool(const Vector2Int &)> skip_fun = nullptr)
 {
     for (vault_place_iterator vi(place); vi; ++vi)
         if (!skip_fun || !skip_fun(*vi))
@@ -1359,7 +1359,7 @@ dgn_register_place(const vault_placement &place, bool register_vault)
             // in a pinch, spaces in floats that are necessary for exits.
             // (This is overridden by explicit masking, or no_exits.)
             _mask_vault(place, MMT_OPAQUE,
-                [&place](const coord_def &c)
+                [&place](const Vector2Int &c)
                 {
                     return !place.map.has_tag("no_exits")
                         && count(place.exits.begin(), place.exits.end(), c);
@@ -1469,7 +1469,7 @@ static bool _ensure_vault_placed_ex(bool vault_success, const map_def *vault)
                                     vault->name);
 }
 
-static coord_def _find_level_feature(int feat)
+static Vector2Int _find_level_feature(int feat)
 {
     for (rectangle_iterator ri(1); ri; ++ri)
     {
@@ -1477,10 +1477,10 @@ static coord_def _find_level_feature(int feat)
             return *ri;
     }
 
-    return coord_def(0, 0);
+    return Vector2Int(0, 0);
 }
 
-static bool _has_connected_stone_stairs_from(const coord_def &c)
+static bool _has_connected_stone_stairs_from(const Vector2Int &c)
 {
     flood_find<feature_grid, coord_predicate> ff(env.grid, in_bounds);
     ff.add_feat(DNGN_STONE_STAIRS_DOWN_I);
@@ -1490,11 +1490,11 @@ static bool _has_connected_stone_stairs_from(const coord_def &c)
     ff.add_feat(DNGN_STONE_STAIRS_UP_II);
     ff.add_feat(DNGN_STONE_STAIRS_UP_III);
 
-    coord_def where = ff.find_first_from(c, env.level_map_mask);
+    Vector2Int where = ff.find_first_from(c, env.level_map_mask);
     return where.x || !ff.did_leave_vault();
 }
 
-static bool _has_connected_downstairs_from(const coord_def &c)
+static bool _has_connected_downstairs_from(const Vector2Int &c)
 {
     flood_find<feature_grid, coord_predicate> ff(env.grid, in_bounds);
     ff.add_feat(DNGN_STONE_STAIRS_DOWN_I);
@@ -1502,13 +1502,13 @@ static bool _has_connected_downstairs_from(const coord_def &c)
     ff.add_feat(DNGN_STONE_STAIRS_DOWN_III);
     ff.add_feat(DNGN_ESCAPE_HATCH_DOWN);
 
-    coord_def where = ff.find_first_from(c, env.level_map_mask);
+    Vector2Int where = ff.find_first_from(c, env.level_map_mask);
     return where.x || !ff.did_leave_vault();
 }
 
 static bool _is_level_stair_connected(EDungeonFeatureType feat)
 {
-    coord_def up = _find_level_feature(feat);
+    Vector2Int up = _find_level_feature(feat);
     if (up.x && up.y)
         return _has_connected_downstairs_from(up);
 
@@ -1684,7 +1684,7 @@ static int _num_mons_wanted()
     if (mon_wanted > 60)
         mon_wanted = 60;
 
-    if (level_id::current() == level_id(BRANCH_ZOT, 5))
+    if (LevelId::current() == LevelId(BRANCH_ZOT, 5))
         mon_wanted = max(10, mon_wanted - 4);
     return mon_wanted;
 }
@@ -1797,7 +1797,7 @@ static void _fixup_branch_stairs()
     // Just in case we somehow get here with more than one stair placed.
     // Prefer stairs that are placed in vaults for picking an exit at
     // random.
-    vector<coord_def> vault_stairs, normal_stairs;
+    vector<Vector2Int> vault_stairs, normal_stairs;
     for (rectangle_iterator ri(1); ri; ++ri)
     {
         const bool vault = map_masked(*ri, MMT_VAULT);
@@ -1818,7 +1818,7 @@ static void _fixup_branch_stairs()
                 if (count++ && !root)
                 {
                     mprf(MSGCH_ERROR, "Multiple branch exits on %s",
-                         level_id::current().describe().c_str());
+                         LevelId::current().describe().c_str());
                 }
 #endif
                 if (root)
@@ -1838,7 +1838,7 @@ static void _fixup_branch_stairs()
     }
     if (!root)
     {
-        vector<coord_def> stairs;
+        vector<Vector2Int> stairs;
         if (!vault_stairs.empty())
             stairs = vault_stairs;
         else
@@ -1847,7 +1847,7 @@ static void _fixup_branch_stairs()
         if (!stairs.empty())
         {
             shuffle_array(stairs);
-            coord_def coord = *(stairs.begin());
+            Vector2Int coord = *(stairs.begin());
             env.markers.add(new map_feature_marker(coord, env.grid(coord)));
             _set_grd(coord, exit);
             for (auto it = stairs.begin() + 1; it != stairs.end(); it++)
@@ -1857,13 +1857,13 @@ static void _fixup_branch_stairs()
 }
 
 /// List all stone stairs of the indicated type.
-static list<coord_def> _find_stone_stairs(bool up_stairs)
+static list<Vector2Int> _find_stone_stairs(bool up_stairs)
 {
-    list<coord_def> stairs;
+    list<Vector2Int> stairs;
 
     for (rectangle_iterator ri(1); ri; ++ri)
     {
-        const coord_def& c = *ri;
+        const Vector2Int& c = *ri;
         const EDungeonFeatureType feat = feat_at_no_mimic(c);
         if (feat_is_stone_stair(feat)
             && up_stairs == feat_is_stone_stair_up(feat))
@@ -1884,7 +1884,7 @@ static list<coord_def> _find_stone_stairs(bool up_stairs)
  * @param preserve_vault_stairs    Don't trapdoorify stairs that are in vaults.
  * @param hatch_type        What sort of hatch to turn excess stairs into.
  */
-static void _cull_redundant_stairs(list<coord_def> &stairs,
+static void _cull_redundant_stairs(list<Vector2Int> &stairs,
                                    uint32_t needed_stairs,
                                    bool preserve_vault_stairs,
                                    EDungeonFeatureType hatch_type)
@@ -1899,7 +1899,7 @@ static void _cull_redundant_stairs(list<coord_def> &stairs,
          iter1 != stairs.end() && stairs.size() <= needed_stairs;
          ++iter1)
     {
-        const coord_def s1_loc = *iter1;
+        const Vector2Int s1_loc = *iter1;
         // Ensure we don't search for the feature at s1. XXX: unwind_var?
         const EDungeonFeatureType saved_feat = env.grid(s1_loc);
         env.grid(s1_loc) = DNGN_FLOOR;
@@ -1908,7 +1908,7 @@ static void _cull_redundant_stairs(list<coord_def> &stairs,
         ++iter2;
         while (iter2 != stairs.end() && stairs.size() > needed_stairs)
         {
-            const coord_def s2_loc = *iter2;
+            const Vector2Int s2_loc = *iter2;
             auto being_examined = iter2;
             ++iter2;
 
@@ -1918,7 +1918,7 @@ static void _cull_redundant_stairs(list<coord_def> &stairs,
             flood_find<feature_grid, coord_predicate> ff(env.grid,
                                                          in_bounds);
             ff.add_feat(env.grid(s2_loc));
-            const coord_def where =
+            const Vector2Int where =
                 ff.find_first_from(s1_loc, env.level_map_mask);
             if (!where.x) // these stairs aren't in the same zone
                 continue;
@@ -1942,7 +1942,7 @@ static void _cull_redundant_stairs(list<coord_def> &stairs,
  * @param preserve_vault_stairs    Don't remove stairs that are in vaults.
  * @param hatch_type        What sort of hatch to turn excess stairs into.
  */
-static void _cull_random_stairs(list<coord_def> &stairs,
+static void _cull_random_stairs(list<Vector2Int> &stairs,
                                 uint32_t needed_stairs,
                                 bool preserve_vault_stairs,
                                 EDungeonFeatureType hatch_type)
@@ -1999,7 +1999,7 @@ static void _cull_random_stairs(list<coord_def> &stairs,
 static bool _fixup_stone_stairs(bool preserve_vault_stairs,
                                 bool checking_up_stairs)
 {
-    list<coord_def> stairs = _find_stone_stairs(checking_up_stairs);
+    list<Vector2Int> stairs = _find_stone_stairs(checking_up_stairs);
 
     uint32_t needed_stairs;
     EDungeonFeatureType base;
@@ -2082,7 +2082,7 @@ static bool _fixup_stone_stairs(bool preserve_vault_stairs,
     for (uint32_t s = stairs.size(); s < needed_stairs; s++)
     {
         const uint32_t mask = preserve_vault_stairs ? MMT_VAULT : 0;
-        const coord_def gc
+        const Vector2Int gc
             = _dgn_random_point_in_bounds(DNGN_FLOOR, mask, DNGN_UNSEEN);
 
         if (gc.origin())
@@ -2114,8 +2114,8 @@ static bool _fixup_stone_stairs(bool preserve_vault_stairs,
     ASSERT(needed_stairs == 3);
     for (size_t s = 0; s < needed_stairs + 1; s++)
     {
-        const coord_def s1_loc = stairs.front();
-        const coord_def s2_loc = stairs.back();
+        const Vector2Int s1_loc = stairs.front();
+        const Vector2Int s2_loc = stairs.back();
         if (env.grid(s1_loc) == env.grid(s2_loc))
         {
             _set_grd(s2_loc, (EDungeonFeatureType)
@@ -2143,7 +2143,7 @@ static bool _fixup_stone_stairs(bool preserve_vault_stairs)
     return upstairs_fixed && downstairs_fixed;
 }
 
-static bool _add_feat_if_missing(bool (*iswanted)(const coord_def &),
+static bool _add_feat_if_missing(bool (*iswanted)(const Vector2Int &),
                                  EDungeonFeatureType feat)
 {
     memset(travel_point_distance, 0, sizeof(travel_distance_grid_t));
@@ -2156,7 +2156,7 @@ static bool _add_feat_if_missing(bool (*iswanted)(const coord_def &),
             // fail on floorless isolated pocket in vaults (like the
             // altar surrounded by deep water), and trigger the assert
             // downstairs.
-            const coord_def gc(x, y);
+            const Vector2Int gc(x, y);
             if (!map_bounds(x, y)
                 || travel_point_distance[x][y] // already covered previously
                 || !_dgn_square_is_passable(gc))
@@ -2187,7 +2187,7 @@ static bool _add_feat_if_missing(bool (*iswanted)(const coord_def &),
             int i = 0;
             while (i++ < 2000)
             {
-                coord_def rnd;
+                Vector2Int rnd;
                 rnd.x = random2(GXM);
                 rnd.y = random2(GYM);
                 if (env.grid(rnd) != DNGN_FLOOR)
@@ -2498,17 +2498,17 @@ static void _build_overflow_temples()
 
 struct coord_feat
 {
-    coord_def pos;
+    Vector2Int pos;
     EDungeonFeatureType feat;
     terrain_property_t prop;
     uint32_t mask;
 
-    coord_feat(const coord_def &c, EDungeonFeatureType f)
+    coord_feat(const Vector2Int &c, EDungeonFeatureType f)
         : pos(c), feat(f), prop(), mask(0)
     {
     }
 
-    void set_from(const coord_def &c)
+    void set_from(const Vector2Int &c)
     {
         feat = env.grid(c);
         // Don't copy mimic-ness.
@@ -2526,7 +2526,7 @@ static void _ruin_level(Iterator iter,
                         int plant_density = 5,
                         int iterations = 1)
 {
-    vector<coord_def> replaced;
+    vector<Vector2Int> replaced;
 
     for (int i = 0; i < iterations; ++i)
     {
@@ -2574,7 +2574,7 @@ static void _ruin_level(Iterator iter,
 
         for (const auto &cfeat : to_replace)
         {
-            const coord_def &p(cfeat.pos);
+            const Vector2Int &p(cfeat.pos);
             replaced.push_back(p);
             EDungeonFeatureType replacement = cfeat.feat;
             ASSERT(replacement != DNGN_UNSEEN);
@@ -2662,7 +2662,7 @@ static void _place_feature_mimics()
 {
     for (rectangle_iterator ri(1); ri; ++ri)
     {
-        const coord_def pos = *ri;
+        const Vector2Int pos = *ri;
         const EDungeonFeatureType feat = env.grid(pos);
 
         // Vault tag prevents mimic.
@@ -2874,7 +2874,7 @@ int count_feature_in_box(int x0, int y0, int x1, int y1,
 // shallow. Checks each water space.
 static void _prepare_water()
 {
-    set<coord_def> fix_positions;
+    set<Vector2Int> fix_positions;
     for (rectangle_iterator ri(1); ri; ++ri)
     {
         if (map_masked(*ri, MMT_NO_POOL) || env.grid(*ri) != DNGN_DEEP_WATER)
@@ -2893,7 +2893,7 @@ static void _prepare_water()
         }
     }
 
-    for (coord_def pos : fix_positions)
+    for (Vector2Int pos : fix_positions)
         _set_grd(pos, DNGN_SHALLOW_WATER);
 }
 
@@ -2948,7 +2948,7 @@ static const map_def *_pick_layout(const map_def *vault)
             if (!tries--)
             {
                 die("Couldn't find a layout for %s",
-                    level_id::current().describe().c_str());
+                    LevelId::current().describe().c_str());
             }
             layout = random_map_for_tag("layout", true, true);
         }
@@ -3008,7 +3008,7 @@ static bool _pan_level()
                                    false, false);
     }
     else
-        vault = random_map_in_depth(level_id::current(), false, false);
+        vault = random_map_in_depth(LevelId::current(), false, false);
 
     // Every Pan level should have a primary vault.
     ASSERT(vault);
@@ -3065,7 +3065,7 @@ static const map_def *_dgn_random_map_for_place(bool minivault)
         }
     }
 
-    const level_id lid = level_id::current();
+    const LevelId lid = LevelId::current();
 
 #if TAG_MAJOR_VERSION == 34
     if (!minivault
@@ -3132,12 +3132,12 @@ struct map_component
     }
     map_component * min_equivalent;
 
-    coord_def min_coord;
-    coord_def max_coord;
+    Vector2Int min_coord;
+    Vector2Int max_coord;
 
-    coord_def seed_position;
+    Vector2Int seed_position;
 
-    void start_component(const coord_def & pos, int in_label)
+    void start_component(const Vector2Int & pos, int in_label)
     {
         seed_position = pos;
         min_coord = pos;
@@ -3147,7 +3147,7 @@ struct map_component
         min_equivalent = nullptr;
     }
 
-    void add_coord(const coord_def & pos)
+    void add_coord(const Vector2Int & pos)
     {
         if (pos.x < min_coord.x)
             min_coord.x = pos.x;
@@ -3192,7 +3192,7 @@ static void _ccomps_8(FixedArray<int, GXM, GYM > & connectivity_map,
     components.clear();
 
     unsigned adjacent_size = 4;
-    coord_def offsets[4] = {coord_def(-1, 0), coord_def(-1, -1), coord_def(0, -1), coord_def(1, -1)};
+    Vector2Int offsets[4] = {Vector2Int(-1, 0), Vector2Int(-1, -1), Vector2Int(0, -1), Vector2Int(1, -1)};
 
     int next_label = 1;
 
@@ -3207,7 +3207,7 @@ static void _ccomps_8(FixedArray<int, GXM, GYM > & connectivity_map,
             set<int> neighbor_labels;
             for (unsigned i = 0; i < adjacent_size; i++)
             {
-                coord_def test = *pos + offsets[i];
+                Vector2Int test = *pos + offsets[i];
                 if (in_bounds(test) && connectivity_map(test) != 0)
                 {
                     int neighbor_label = connectivity_map(test);
@@ -3273,7 +3273,7 @@ static void _ccomps_8(FixedArray<int, GXM, GYM > & connectivity_map,
 
 // Is this square a wall, or does it belong to a vault? both are considered to
 // block connectivity.
-static bool _passable_square(const coord_def & pos)
+static bool _passable_square(const Vector2Int & pos)
 {
     return !feat_is_wall(env.grid(pos)) && !(env.level_map_mask(pos) & MMT_VAULT);
 }
@@ -3285,7 +3285,7 @@ struct adjacency_test
         adjacency.init(0);
     }
     FixedArray<int, GXM, GYM> adjacency;
-    bool operator()(const coord_def & pos)
+    bool operator()(const Vector2Int & pos)
     {
         return _passable_square(pos) && adjacency(pos) == 0;
     }
@@ -3293,7 +3293,7 @@ struct adjacency_test
 
 struct dummy_estimate
 {
-    bool operator() (const coord_def &)
+    bool operator() (const Vector2Int &)
     {
         return 0;
     }
@@ -3302,7 +3302,7 @@ struct dummy_estimate
 struct adjacent_costs
 {
     FixedArray<int, GXM, GYM> * adjacency;
-    int operator()(const coord_def & pos)
+    int operator()(const Vector2Int & pos)
     {
         return (*adjacency)(pos);
     }
@@ -3312,7 +3312,7 @@ struct label_match
 {
     FixedArray<int, GXM, GYM> * labels;
     int target_label;
-    bool operator()(const coord_def & pos)
+    bool operator()(const Vector2Int & pos)
     {
         return (*labels)(pos) == target_label;
     }
@@ -3452,7 +3452,7 @@ static void _slime_connectivity_fixup()
 // Place vaults with CHANCE: that want to be placed on this level.
 static void _place_chance_vaults()
 {
-    const level_id &lid(level_id::current());
+    const LevelId &lid(LevelId::current());
     mapref_vector maps = random_chance_maps_in_depth(lid);
     // [ds] If there are multiple CHANCE maps that share an luniq_ or
     // uniq_ tag, only the first such map will be placed. Shuffle the
@@ -3497,7 +3497,7 @@ static void _place_minivaults()
         _dgn_ensure_vault_placed(_build_secondary_vault(vault), false, vault->name);
     }
     // Always try to place PLACE:X minivaults.
-    if ((vault = random_map_for_place(level_id::current(), true)))
+    if ((vault = random_map_for_place(LevelId::current(), true)))
         _build_secondary_vault(vault);
 
     if (use_random_maps)
@@ -3505,7 +3505,7 @@ static void _place_minivaults()
         int tries = 0;
         do
         {
-            vault = random_map_in_depth(level_id::current(), true);
+            vault = random_map_in_depth(LevelId::current(), true);
             if (vault)
                 _build_secondary_vault(vault);
         } // if ALL maps eligible are "extra" but fail to place, we'd be screwed
@@ -3533,7 +3533,7 @@ static bool _builder_normal()
     }
 
     if (use_random_maps)
-        vault = random_map_in_depth(level_id::current(), false, false);
+        vault = random_map_in_depth(LevelId::current(), false, false);
 
     if (vault)
     {
@@ -3630,7 +3630,7 @@ static void _adjust_slime_stairs()
     const int stair_start = DNGN_STONE_STAIRS_DOWN_I;
     const int stair_count = DNGN_STONE_STAIRS_UP_III - stair_start + 1;
 
-    FixedVector < coord_def, stair_count > existing;
+    FixedVector < Vector2Int, stair_count > existing;
     int down_stairs_needed = at_branch_bottom() ? 0 : 3;
 
     // Find all existing stairs, removing those which are not in vaults and
@@ -3659,7 +3659,7 @@ static void _adjust_slime_stairs()
             continue;
 
         int tries = 100;
-        coord_def place = _dgn_random_point_in_bounds(DNGN_FLOOR, MMT_VAULT, DNGN_FLOOR);
+        Vector2Int place = _dgn_random_point_in_bounds(DNGN_FLOOR, MMT_VAULT, DNGN_FLOOR);
         while (!place.origin()  // stop if we fail to find floor.
                 && (dgn_has_adjacent_feat(place, DNGN_ROCK_WALL)
                     || dgn_has_adjacent_feat(place, DNGN_SLIMY_WALL))
@@ -3683,7 +3683,7 @@ static void _adjust_slime_stairs()
 
     // Now place down stairs. We're a little more exhaustive about determining possible
     // positions, since some configurations of up stairs may exclude much of the floor.
-    vector<coord_def> valid;
+    vector<Vector2Int> valid;
     for (rectangle_iterator ri(0); ri; ++ri)
     {
         // Only floor outside of vaults is valid.
@@ -3766,7 +3766,7 @@ void dgn_place_stone_stairs(bool maybe_place_hatches)
     }
 }
 
-bool dgn_has_adjacent_feat(coord_def c, EDungeonFeatureType feat)
+bool dgn_has_adjacent_feat(Vector2Int c, EDungeonFeatureType feat)
 {
     for (adjacent_iterator ai(c); ai; ++ai)
         if (env.grid(*ai) == feat)
@@ -3774,15 +3774,15 @@ bool dgn_has_adjacent_feat(coord_def c, EDungeonFeatureType feat)
     return false;
 }
 
-coord_def dgn_random_point_in_margin(int margin)
+Vector2Int dgn_random_point_in_margin(int margin)
 {
-    coord_def res;
+    Vector2Int res;
     res.x = random_range(margin, GXM - margin - 1);
     res.y = random_range(margin, GYM - margin - 1);
     return res;
 }
 
-static inline bool _point_matches_feat(coord_def c,
+static inline bool _point_matches_feat(Vector2Int c,
                                        EDungeonFeatureType searchfeat,
                                        uint32_t mapmask,
                                        EDungeonFeatureType adjacent_feat,
@@ -3811,9 +3811,9 @@ static inline bool _point_matches_feat(coord_def c,
 // guarantees to find a suitable point if available.
 //
 // If a suitable point is not available (or was not found in X tries),
-// returns coord_def(0,0)
+// returns Vector2Int(0,0)
 //
-static coord_def _dgn_random_point_in_bounds(EDungeonFeatureType searchfeat,
+static Vector2Int _dgn_random_point_in_bounds(EDungeonFeatureType searchfeat,
                                      uint32_t mapmask,
                                      EDungeonFeatureType adjacent_feat,
                                      bool monster_free,
@@ -3825,7 +3825,7 @@ static coord_def _dgn_random_point_in_bounds(EDungeonFeatureType searchfeat,
         int n = 10;
         if (searchfeat == DNGN_FLOOR)
             n = 500;
-        coord_def chosen = _dgn_random_point_in_bounds(searchfeat,
+        Vector2Int chosen = _dgn_random_point_in_bounds(searchfeat,
                                                        mapmask,
                                                        adjacent_feat,
                                                        monster_free,
@@ -3838,7 +3838,7 @@ static coord_def _dgn_random_point_in_bounds(EDungeonFeatureType searchfeat,
         int nfound = 0;
         for (rectangle_iterator ri(1); ri; ++ri)
         {
-            const coord_def c(*ri);
+            const Vector2Int c(*ri);
             if (_point_matches_feat(c, searchfeat, mapmask, adjacent_feat,
                                     monster_free)
                 && one_chance_in(++nfound))
@@ -3853,21 +3853,21 @@ static coord_def _dgn_random_point_in_bounds(EDungeonFeatureType searchfeat,
         // Random search.
         while (--tries >= 0)
         {
-            const coord_def c = random_in_bounds();
+            const Vector2Int c = random_in_bounds();
             if (_point_matches_feat(c, searchfeat, mapmask, adjacent_feat,
                                     monster_free))
             {
                 return c;
             }
         }
-        return coord_def(0, 0);
+        return Vector2Int(0, 0);
     }
 }
 
-static coord_def _place_specific_feature(EDungeonFeatureType feat)
+static Vector2Int _place_specific_feature(EDungeonFeatureType feat)
 {
     /* Only overwrite vaults when absolutely necessary. */
-    coord_def c = _dgn_random_point_in_bounds(DNGN_FLOOR, MMT_VAULT, DNGN_UNSEEN, true);
+    Vector2Int c = _dgn_random_point_in_bounds(DNGN_FLOOR, MMT_VAULT, DNGN_UNSEEN, true);
     if (!in_bounds(c))
         c = _dgn_random_point_in_bounds(DNGN_FLOOR, 0, DNGN_UNSEEN, true);
 
@@ -3887,10 +3887,10 @@ static bool _place_vault_by_tag(const string &tag)
     return _build_secondary_vault(vault);
 }
 
-bool in_descent_parent(branch_type branch)
+bool in_descent_parent(EBranchType branch)
 {
-    vector<branch_type> parents = descent_parents(branch);
-    for (branch_type parent : parents)
+    vector<EBranchType> parents = descent_parents(branch);
+    for (EBranchType parent : parents)
         if (player_in_branch(parent))
             return true;
     return false;
@@ -3910,7 +3910,7 @@ static void _place_branch_entrances(bool use_vaults)
             && !is_hell_subbranch(it->id)
             && ((you.depth >= it->mindepth
                  && you.depth <= it->maxdepth)
-                || level_id::current() == brentry[it->id]
+                || LevelId::current() == brentry[it->id]
                 || crawl_state.game_is_descent()))
         {
             could_be_placed = true;
@@ -3967,7 +3967,7 @@ static void _place_branch_entrances(bool use_vaults)
         {
             brentry_allowed = it->entry_stairs != NUM_FEATURES
                 && player_in_branch(parent_branch(it->id))
-                && level_id::current() == brentry[it->id];
+                && LevelId::current() == brentry[it->id];
         }
 
         if (brentry_allowed)
@@ -4000,7 +4000,7 @@ static void _place_branch_entrances(bool use_vaults)
 
             // Otherwise place a single stair feature.
             // Try to use designated locations for entrances if possible.
-            const coord_def portal_pos = find_portal_place(nullptr, false);
+            const Vector2Int portal_pos = find_portal_place(nullptr, false);
             if (!portal_pos.origin())
             {
                 env.grid(portal_pos) = it->entry_stairs;
@@ -4008,7 +4008,7 @@ static void _place_branch_entrances(bool use_vaults)
                 continue;
             }
 
-            const coord_def stair_pos = _place_specific_feature(it->entry_stairs);
+            const Vector2Int stair_pos = _place_specific_feature(it->entry_stairs);
             // Don't allow subsequent vaults to overwrite the branch stair
             env.level_map_mask(stair_pos) |= MMT_VAULT;
         }
@@ -4022,7 +4022,7 @@ static void _place_extra_vaults()
     {
         if (!player_in_branch(BRANCH_DUNGEON) && use_random_maps)
         {
-            const map_def *vault = random_map_in_depth(level_id::current(),
+            const map_def *vault = random_map_in_depth(LevelId::current(),
                                                        false, true);
 
             // Encompass vaults can't be used as secondaries.
@@ -4050,7 +4050,7 @@ static int _place_uniques()
 #ifdef DEBUG_UNIQUE_PLACEMENT
     FILE *ostat = fopen_u("unique_placement.log", "a");
     fprintf(ostat, "--- Looking to place uniques on %s\n",
-                   level_id::current().describe().c_str());
+                   LevelId::current().describe().c_str());
 #endif
 
     int num_placed = 0;
@@ -4111,7 +4111,7 @@ static int _place_uniques()
     return num_placed;
 }
 
-static void _place_aquatic_in(vector<coord_def> &places, const vector<PopEntry>& pop,
+static void _place_aquatic_in(vector<Vector2Int> &places, const vector<PopEntry>& pop,
                               int level, bool allow_zombies)
 {
     if (places.size() < 35)
@@ -4168,10 +4168,10 @@ static void _place_aquatic_monsters()
         return;
     }
 
-    int level = level_id::current().depth;
+    int level = LevelId::current().depth;
 
-    vector<coord_def> water;
-    vector<coord_def> lava;
+    vector<Vector2Int> water;
+    vector<Vector2Int> lava;
 
     for (rectangle_iterator ri(0); ri; ++ri)
     {
@@ -4238,7 +4238,7 @@ static void _place_assorted_zombies()
     }
 }
 
-bool door_vetoed(const coord_def pos)
+bool door_vetoed(const Vector2Int pos)
 {
     return env.markers.property_at(pos, MAT_ANY, "veto_open") == "veto";
 }
@@ -4307,7 +4307,7 @@ static void _builder_monsters()
  */
 static void _randomly_place_item(int item)
 {
-    coord_def itempos;
+    Vector2Int itempos;
     bool found = false;
     for (int i = 0; i < 500 && !found; ++i)
     {
@@ -4365,13 +4365,13 @@ static void _builder_items()
 
 }
 
-static bool _connect_vault_exit(const coord_def& exit)
+static bool _connect_vault_exit(const Vector2Int& exit)
 {
     flood_find<feature_grid, coord_predicate> ff(env.grid, in_bounds, true,
                                                  false);
     ff.add_feat(DNGN_FLOOR);
 
-    coord_def target = ff.find_first_from(exit, env.level_map_mask);
+    Vector2Int target = ff.find_first_from(exit, env.level_map_mask);
 
     if (in_bounds(target))
         return join_the_dots(exit, target, MMT_VAULT);
@@ -4379,14 +4379,14 @@ static bool _connect_vault_exit(const coord_def& exit)
     return false;
 }
 
-static bool _grid_needs_exit(const coord_def& c)
+static bool _grid_needs_exit(const Vector2Int& c)
 {
     return !cell_is_solid(c)
            || feat_is_closed_door(env.grid(c));
 }
 
 static bool _map_feat_is_on_edge(const vault_placement &place,
-                                 const coord_def &c)
+                                 const Vector2Int &c)
 {
     if (!place.map.in_map(c - place.pos))
         return false;
@@ -4398,9 +4398,9 @@ static bool _map_feat_is_on_edge(const vault_placement &place,
     return false;
 }
 
-static void _pick_float_exits(vault_placement &place, vector<coord_def> &targets)
+static void _pick_float_exits(vault_placement &place, vector<Vector2Int> &targets)
 {
-    vector<coord_def> possible_exits;
+    vector<Vector2Int> possible_exits;
 
     for (rectangle_iterator ri(place.pos, place.pos + place.size - 1); ri; ++ri)
         if (_grid_needs_exit(*ri) && _map_feat_is_on_edge(place, *ri))
@@ -4467,7 +4467,7 @@ static void _fixup_after_vault()
 const vault_placement *dgn_place_map(const map_def *mdef,
                                      bool check_collision,
                                      bool make_no_exits,
-                                     const coord_def &where)
+                                     const Vector2Int &where)
 {
     if (!mdef)
         return nullptr;
@@ -4513,7 +4513,7 @@ const vault_placement *dgn_place_map(const map_def *mdef,
 
         for (vault_place_iterator vpi(*vault_place); vpi; ++vpi)
         {
-            const coord_def p = *vpi;
+            const Vector2Int p = *vpi;
             env.markers.activate_markers_at(p);
             if (!you.see_cell(p))
                 set_terrain_changed(p);
@@ -4537,7 +4537,7 @@ const vault_placement *dgn_place_map(const map_def *mdef,
 const vault_placement *dgn_safe_place_map(const map_def *mdef,
                                           bool check_collision,
                                           bool make_no_exits,
-                                          const coord_def &where)
+                                          const Vector2Int &where)
 {
     const string mapname(mdef->name);
     int retries = 10;
@@ -4565,7 +4565,7 @@ const vault_placement *dgn_safe_place_map(const map_def *mdef,
     }
 }
 
-vault_placement *dgn_vault_at(coord_def p)
+vault_placement *dgn_vault_at(Vector2Int p)
 {
     const int map_index = env.level_map_ids(p);
     return map_index == INVALID_MAP_INDEX ? nullptr
@@ -4585,7 +4585,7 @@ vault_placement *dgn_find_layout()
     return nullptr;
 }
 
-void dgn_seen_vault_at(coord_def p)
+void dgn_seen_vault_at(Vector2Int p)
 {
     if (vault_placement *vp = dgn_vault_at(p))
     {
@@ -4607,7 +4607,7 @@ static bool _vault_wants_damage(const vault_placement &vp)
 
     // Some vaults may want to be ruined only in certain places with
     // tags like "ruin_abyss" or "ruin_lair"
-    string place_desc = level_id::current().describe(false, false);
+    string place_desc = LevelId::current().describe(false, false);
     lowercase(place_desc);
     return map.has_tag("ruin_" + place_desc);
 }
@@ -4621,7 +4621,7 @@ static void _ruin_vault(const vault_placement &vp)
 // Returns true if the vault was successfully placed.
 static const vault_placement *_build_secondary_vault(const map_def *vault,
                        bool check_collision, bool no_exits,
-                       const coord_def &where)
+                       const Vector2Int &where)
 {
     return _build_vault_impl(vault, true, check_collision, no_exits, where);
 }
@@ -4645,7 +4645,7 @@ static const vault_placement *_build_primary_vault(const map_def *vault)
 // prefer _build_secondary_vault or _build_primary_vault.
 static const vault_placement *_build_vault_impl(const map_def *vault,
                   bool build_only, bool check_collisions,
-                  bool make_no_exits, const coord_def &where)
+                  bool make_no_exits, const Vector2Int &where)
 {
     if (dgn_check_connectivity && !dgn_zones)
     {
@@ -4812,7 +4812,7 @@ static void _build_postvault_level(vault_placement &place)
     }
 }
 
-static int _dgn_item_corpse(const item_spec &ispec, const coord_def where)
+static int _dgn_item_corpse(const item_spec &ispec, const Vector2Int where)
 {
     rng::subgenerator corpse_rng;
 
@@ -4823,7 +4823,7 @@ static int _dgn_item_corpse(const item_spec &ispec, const coord_def where)
     {
         if (tries > 200)
             return NON_ITEM;
-        Monster *mon = dgn_place_monster(mspec, coord_def(), true);
+        Monster *mon = dgn_place_monster(mspec, Vector2Int(), true);
         if (!mon)
             continue;
         mon->position = where;
@@ -5102,7 +5102,7 @@ static string _get_custom_name(const item_spec &spec)
 }
 
 int dgn_place_item(const item_spec &spec,
-                   const coord_def &where,
+                   const Vector2Int &where,
                    int dgn_level)
 {
     // Dummy object?
@@ -5170,14 +5170,14 @@ int dgn_place_item(const item_spec &spec,
 
 }
 
-void dgn_place_multiple_items(item_list &list, const coord_def& where)
+void dgn_place_multiple_items(item_list &list, const Vector2Int& where)
 {
     const int size = list.size();
     for (int i = 0; i < size; ++i)
         dgn_place_item(list.get_item(i), where);
 }
 
-static void _dgn_place_item_explicit(int index, const coord_def& where,
+static void _dgn_place_item_explicit(int index, const Vector2Int& where,
                                      vault_placement &place)
 {
     item_list &sitems = place.map.items;
@@ -5280,7 +5280,7 @@ static bool _should_veto_unique(EMonsterType type)
     return mons_is_unique(type) && you.unique_creatures[type];
 }
 
-Monster* dgn_place_monster(mons_spec &mspec, coord_def where,
+Monster* dgn_place_monster(mons_spec &mspec, Vector2Int where,
                            bool force_pos, bool generate_awake, bool patrolling)
 {
 #if TAG_MAJOR_VERSION == 34
@@ -5296,7 +5296,7 @@ Monster* dgn_place_monster(mons_spec &mspec, coord_def where,
     const bool m_band           = mspec.band;
 
     if (!mspec.place.is_valid())
-        mspec.place = level_id::current();
+        mspec.place = LevelId::current();
     bool chose_ood = false;
     bool fuzz_ood  = true;
     const int starting_depth = mspec.place.depth;
@@ -5356,10 +5356,10 @@ Monster* dgn_place_monster(mons_spec &mspec, coord_def where,
     if (type == RANDOM_MONSTER)
     {
         if (mons_class_is_zombified(mspec.monbase))
-            type = pick_local_zombifiable_monster(mspec.place, mspec.monbase, coord_def());
+            type = pick_local_zombifiable_monster(mspec.place, mspec.monbase, Vector2Int());
         else
         {
-            level_id place = mspec.place;
+            LevelId place = mspec.place;
             type = pick_random_monster(mspec.place, mspec.monbase, &place,
                                        fuzz_ood);
             if (place.depth > starting_depth + 5)
@@ -5504,16 +5504,16 @@ Monster* dgn_place_monster(mons_spec &mspec, coord_def where,
         mons->ghost_demon_init();
     }
 
-    for (const mon_enchant &ench : mspec.ench)
+    for (const MonEnchant &ench : mspec.ench)
         mons->add_ench(ench);
 
-    mons->origin_level = level_id::current();
+    mons->origin_level = LevelId::current();
 
     return mons;
 }
 
 static bool _dgn_place_monster(const vault_placement &place, mons_spec &mspec,
-                               const coord_def& where)
+                               const Vector2Int& where)
 {
     const bool generate_awake
         = mspec.generate_awake
@@ -5528,7 +5528,7 @@ static bool _dgn_place_monster(const vault_placement &place, mons_spec &mspec,
 }
 
 static bool _dgn_place_one_monster(const vault_placement &place,
-                                   mons_list &mons, const coord_def& where)
+                                   mons_list &mons, const Vector2Int& where)
 {
     for (int i = 0, size = mons.size(); i < size; ++i)
     {
@@ -5581,7 +5581,7 @@ static EDungeonFeatureType _glyph_to_feat(int glyph)
                           : DNGN_FLOOR; // includes everything else
 }
 
-EDungeonFeatureType map_feature_at(map_def *map, const coord_def &c,
+EDungeonFeatureType map_feature_at(map_def *map, const Vector2Int &c,
                                     int rawfeat)
 {
     if (rawfeat == -1)
@@ -5614,7 +5614,7 @@ EDungeonFeatureType map_feature_at(map_def *map, const coord_def &c,
     return _glyph_to_feat(rawfeat);
 }
 
-static void _vault_grid_mapspec(vault_placement &place, const coord_def &where,
+static void _vault_grid_mapspec(vault_placement &place, const Vector2Int &where,
                                 keyed_mapspec& mapsp)
 {
     const feature_spec f = mapsp.get_feat();
@@ -5641,7 +5641,7 @@ static void _vault_grid_mapspec(vault_placement &place, const coord_def &where,
     dgn_place_multiple_items(items, where);
 }
 
-static void _vault_grid_glyph(vault_placement &place, const coord_def& where,
+static void _vault_grid_glyph(vault_placement &place, const Vector2Int& where,
                               int vgrid)
 {
     // First, set base tile for grids {dlb}:
@@ -5710,7 +5710,7 @@ static void _vault_grid_glyph(vault_placement &place, const coord_def& where,
 
 static void _vault_grid(vault_placement &place,
                         int vgrid,
-                        const coord_def& where,
+                        const Vector2Int& where,
                         keyed_mapspec *mapsp)
 {
     if (mapsp && mapsp->replaces_glyph())
@@ -5723,7 +5723,7 @@ static void _vault_grid(vault_placement &place,
 }
 
 static void _vault_grid_glyph_mons(vault_placement &place,
-                                   const coord_def &where,
+                                   const Vector2Int &where,
                                    int vgrid)
 {
     // Handle grids that place monsters {dlb}:
@@ -5760,7 +5760,7 @@ static void _vault_grid_glyph_mons(vault_placement &place,
 }
 
 static void _vault_grid_mapspec_mons(vault_placement &place,
-                                     const coord_def &where,
+                                     const Vector2Int &where,
                                      keyed_mapspec& mapsp)
 {
     const feature_spec f = mapsp.get_feat();
@@ -5772,7 +5772,7 @@ static void _vault_grid_mapspec_mons(vault_placement &place,
 
 static void _vault_grid_mons(vault_placement &place,
                         int vgrid,
-                        const coord_def& where,
+                        const Vector2Int& where,
                         keyed_mapspec *mapsp)
 {
     if (mapsp && mapsp->replaces_glyph())
@@ -5785,8 +5785,8 @@ static void _vault_grid_mons(vault_placement &place,
 // Royal Jelly has been killed, or at 6* Jiyva piety.
 bool seen_destroy_feat(EDungeonFeatureType old_feat)
 {
-    coord_def p1(0, 0);
-    coord_def p2(GXM - 1, GYM - 1);
+    Vector2Int p1(0, 0);
+    Vector2Int p2(GXM - 1, GYM - 1);
 
     bool seen = false;
     for (rectangle_iterator ri(p1, p2); ri; ++ri)
@@ -5807,11 +5807,11 @@ void dgn_replace_area(int sx, int sy, int ex, int ey,
                       EDungeonFeatureType feature,
                       unsigned mmask, bool needs_update)
 {
-    dgn_replace_area(coord_def(sx, sy), coord_def(ex, ey),
+    dgn_replace_area(Vector2Int(sx, sy), Vector2Int(ex, ey),
                       replace, feature, mmask, needs_update);
 }
 
-void dgn_replace_area(const coord_def& p1, const coord_def& p2,
+void dgn_replace_area(const Vector2Int& p1, const Vector2Int& p2,
                        EDungeonFeatureType replace,
                        EDungeonFeatureType feature, uint32_t mapmask,
                        bool needs_update)
@@ -5834,34 +5834,34 @@ void dgn_replace_area(const coord_def& p1, const coord_def& p2,
     }
 }
 
-bool map_masked(const coord_def &c, unsigned mask)
+bool map_masked(const Vector2Int &c, unsigned mask)
 {
     return mask && (env.level_map_mask(c) & mask);
 }
 
 struct coord_comparator
 {
-    coord_def target;
-    coord_comparator(const coord_def &t) : target(t) { }
+    Vector2Int target;
+    coord_comparator(const Vector2Int &t) : target(t) { }
 
-    static int dist(const coord_def &a, const coord_def &b)
+    static int dist(const Vector2Int &a, const Vector2Int &b)
     {
-        const coord_def del = a - b;
+        const Vector2Int del = a - b;
         return abs(del.x) + abs(del.y);
     }
 
-    bool operator () (const coord_def &a, const coord_def &b) const
+    bool operator () (const Vector2Int &a, const Vector2Int &b) const
     {
         return dist(a, target) < dist(b, target);
     }
 };
 
-typedef set<coord_def, coord_comparator> coord_set;
+typedef set<Vector2Int, coord_comparator> coord_set;
 
 static void _jtd_init_surrounds(coord_set &coords, uint32_t mapmask,
-                                const coord_def &c)
+                                const Vector2Int &c)
 {
-    vector<coord_def> cur;
+    vector<Vector2Int> cur;
     for (orth_adjacent_iterator ai(c); ai; ++ai)
     {
         if (!in_bounds(*ai) || travel_point_distance[ai->x][ai->y]
@@ -5876,7 +5876,7 @@ static void _jtd_init_surrounds(coord_set &coords, uint32_t mapmask,
     {
         coords.insert(cc);
 
-        const coord_def dp = cc - c;
+        const Vector2Int dp = cc - c;
         // pack the orthogonal coord dp into an int in a slightly silly way.
         // 0, -1: 11
         // 0, 1:  9
@@ -5895,8 +5895,8 @@ static void _jtd_init_surrounds(coord_set &coords, uint32_t mapmask,
 // to connect to vault entrances.
 
 // Resets travel_point_distance
-vector<coord_def> dgn_join_the_dots_pathfind(const coord_def &from,
-                                             const coord_def &to,
+vector<Vector2Int> dgn_join_the_dots_pathfind(const Vector2Int &from,
+                                             const Vector2Int &to,
                                              uint32_t mapmask)
 {
     // isolate this rng to keep layouts that use it more stable -- it has an
@@ -5906,8 +5906,8 @@ vector<coord_def> dgn_join_the_dots_pathfind(const coord_def &from,
     const coord_comparator comp(to);
     coord_set coords(comp);
 
-    vector<coord_def> path;
-    coord_def curr = from;
+    vector<Vector2Int> path;
+    Vector2Int curr = from;
     while (true)
     {
         int &tpd = travel_point_distance[curr.x][curr.y];
@@ -5933,8 +5933,8 @@ vector<coord_def> dgn_join_the_dots_pathfind(const coord_def &from,
 #ifdef DEBUG_JTD
     // dprfs the travel_point_distance grid found by the above loop
     string head;
-    coord_def tpd_min(1000,1000);
-    coord_def tpd_max(0,0);
+    Vector2Int tpd_min(1000,1000);
+    Vector2Int tpd_max(0,0);
     for (rectangle_iterator ri(0); ri; ++ri)
     {
         if (travel_point_distance[ri->x][ri->y] != 0)
@@ -5986,7 +5986,7 @@ vector<coord_def> dgn_join_the_dots_pathfind(const coord_def &from,
         // 0, 1     => 9      => 0,-1
         // -1, 0    => 14     => 1,0
         // 1, 0     => 6      => -1,0
-        curr += coord_def(-dist / 4 - 2, (-dist % 4) - 2);
+        curr += Vector2Int(-dist / 4 - 2, (-dist % 4) - 2);
 
     }
     if (!map_masked(curr, mapmask))
@@ -6000,14 +6000,14 @@ vector<coord_def> dgn_join_the_dots_pathfind(const coord_def &from,
     return path;
 }
 
-bool join_the_dots(const coord_def &from, const coord_def &to,
+bool join_the_dots(const Vector2Int &from, const Vector2Int &to,
                    uint32_t mapmask,
                    bool (*overwritable)(EDungeonFeatureType))
 {
     if (!overwritable)
         overwritable = _feat_is_wall_floor_liquid;
 
-    const vector<coord_def> path =
+    const vector<Vector2Int> path =
         dgn_join_the_dots_pathfind(from, to, mapmask);
 
     for (auto c : path)
@@ -6132,7 +6132,7 @@ static EDungeonFeatureType _pick_an_altar()
     return altar_for_god(god);
 }
 
-void place_spec_shop(const coord_def& where, shop_type force_type)
+void place_spec_shop(const Vector2Int& where, shop_type force_type)
 {
     shop_spec spec(force_type);
     place_spec_shop(where, spec);
@@ -6322,13 +6322,13 @@ static void _stock_shop_item(int j, shop_type shop_type_,
         {
             // shop spec lists a random set of items; choose one
             item_index = dgn_place_item(spec.items.random_item_weighted(),
-                                        coord_def(), item_level);
+                                        Vector2Int(), item_level);
         }
         else if (!spec.items.empty() && spec.use_all
                  && j < (int)spec.items.size())
         {
             // shop lists ordered items; take the one at the right index
-            item_index = dgn_place_item(spec.items.get_item(j), coord_def(),
+            item_index = dgn_place_item(spec.items.get_item(j), Vector2Int(),
                                         item_level);
         }
         else
@@ -6413,7 +6413,7 @@ static shop_type _random_shop()
  * @param shop_level        The effective depth to use for the shop.
 
  */
-void place_spec_shop(const coord_def& where, shop_spec &spec, int shop_level)
+void place_spec_shop(const Vector2Int& where, shop_spec &spec, int shop_level)
 {
     rng::subgenerator shop_rng; // isolate shop rolls from levelgen
     no_notes nx;
@@ -6498,7 +6498,7 @@ EObjectClassType item_in_shop(shop_type shop_type)
 
 // Keep seeds away from the borders so we don't end up with a
 // straight wall.
-static bool _spotty_seed_ok(const coord_def& p)
+static bool _spotty_seed_ok(const Vector2Int& p)
 {
     const int margin = 4;
     return p.x >= margin && p.y >= margin
@@ -6518,11 +6518,11 @@ static bool _feat_is_wall_floor_liquid(EDungeonFeatureType feat)
 // This tries to be like _spotty_level, but probably isn't quite.
 // It might be better to aim for a more open connection -- currently
 // it stops pretty much as soon as connectivity is attained.
-static set<coord_def> _dgn_spotty_connect_path(const coord_def& from,
+static set<Vector2Int> _dgn_spotty_connect_path(const Vector2Int& from,
             bool (*overwritable)(EDungeonFeatureType))
 {
-    set<coord_def> flatten;
-    set<coord_def> border;
+    set<Vector2Int> flatten;
+    set<Vector2Int> border;
     bool success = false;
 
     if (!overwritable)
@@ -6535,7 +6535,7 @@ static set<coord_def> _dgn_spotty_connect_path(const coord_def& from,
     while (!success && !border.empty())
     {
         auto it = random_iterator(border);
-        coord_def cur = *it;
+        Vector2Int cur = *it;
         border.erase(it);
 
         // Flatten orthogonal neighbours, and add new neighbours to border.
@@ -6570,10 +6570,10 @@ static set<coord_def> _dgn_spotty_connect_path(const coord_def& from,
     return flatten;
 }
 
-static bool _connect_spotty(const coord_def& from,
+static bool _connect_spotty(const Vector2Int& from,
                             bool (*overwritable)(EDungeonFeatureType))
 {
-    const set<coord_def> spotty_path =
+    const set<Vector2Int> spotty_path =
         _dgn_spotty_connect_path(from, overwritable);
 
     if (!spotty_path.empty())
@@ -6590,14 +6590,14 @@ static bool _connect_spotty(const coord_def& from,
     return !spotty_path.empty();
 }
 
-void place_specific_trap(const coord_def& where, trap_type spec_type, int charges)
+void place_specific_trap(const Vector2Int& where, trap_type spec_type, int charges)
 {
     trap_spec spec(spec_type);
 
     _place_specific_trap(where, &spec, charges);
 }
 
-static void _place_specific_trap(const coord_def& where, trap_spec* spec,
+static void _place_specific_trap(const Vector2Int& where, trap_spec* spec,
                                  int charges)
 {
     trap_type spec_type = spec->tr_type;
@@ -6661,7 +6661,7 @@ static void _add_plant_clumps(int rarity,
         else
             continue;
 
-        vector<coord_def> to_place;
+        vector<Vector2Int> to_place;
         to_place.push_back(*ri);
         for (int i = 1; i < clump_radius; ++i)
         {
@@ -6671,7 +6671,7 @@ static void _add_plant_clumps(int rarity,
                     continue;
 
                 // make sure the iterator stays valid
-                vector<coord_def> more_to_place;
+                vector<Vector2Int> more_to_place;
                 for (auto c : to_place)
                 {
                     if (*rad == c)
@@ -6700,7 +6700,7 @@ static void _add_plant_clumps(int rarity,
     }
 }
 
-static coord_def _find_named_hatch_dest(string hatch_name)
+static Vector2Int _find_named_hatch_dest(string hatch_name)
 {
     vector <map_marker *> markers;
     markers = find_markers_by_prop(HATCH_DEST_NAME_PROP, hatch_name);
@@ -6708,7 +6708,7 @@ static coord_def _find_named_hatch_dest(string hatch_name)
     return markers[0]->pos;
 }
 
-static coord_def _get_feat_dest(coord_def base_pos, EDungeonFeatureType feat,
+static Vector2Int _get_feat_dest(Vector2Int base_pos, EDungeonFeatureType feat,
                                 const string &hatch_name)
 {
     const bool shaft = feat == DNGN_TRAP_SHAFT;
@@ -6719,7 +6719,7 @@ static coord_def _get_feat_dest(coord_def base_pos, EDungeonFeatureType feat,
 
     if (!marker)
     {
-        coord_def dest_pos;
+        Vector2Int dest_pos;
 
         if (feat_is_escape_hatch(feat) && !hatch_name.empty())
             dest_pos = _find_named_hatch_dest(hatch_name);
@@ -6749,34 +6749,34 @@ double dgn_degrees_to_radians(int degrees)
     return degrees * PI / 180;
 }
 
-coord_def dgn_random_point_from(const coord_def &c, int radius, int margin)
+Vector2Int dgn_random_point_from(const Vector2Int &c, int radius, int margin)
 {
     int attempts = 70;
     while (attempts-- > 0)
     {
         const double angle = dgn_degrees_to_radians(random2(360));
-        const coord_def res =
-            c + coord_def(static_cast<int>(radius * cos(angle)),
+        const Vector2Int res =
+            c + Vector2Int(static_cast<int>(radius * cos(angle)),
                           static_cast<int>(radius * sin(angle)));
         if (map_bounds_with_margin(res, margin))
             return res;
     }
-    return coord_def();
+    return Vector2Int();
 }
 
-coord_def dgn_find_feature_marker(EDungeonFeatureType feat)
+Vector2Int dgn_find_feature_marker(EDungeonFeatureType feat)
 {
     for (map_marker *mark : env.markers.get_all(MAT_FEATURE))
         if (dynamic_cast<map_feature_marker*>(mark)->feat == feat)
             return mark->pos;
-    return coord_def();
+    return Vector2Int();
 }
 
 // Make hatches and shafts land the player a bit away from the wall.
 // Specifically, the adjacent cell with least slime walls next to it.
 // XXX: This can still give bad situations if the layout is not bubbly,
 //      e.g. when a vault is placed with connecting corridors.
-static void _fixup_slime_hatch_dest(coord_def* pos)
+static void _fixup_slime_hatch_dest(Vector2Int* pos)
 {
     int max_walls = 9;
     for (adjacent_iterator ai(*pos, false); ai; ++ai)
@@ -6793,8 +6793,8 @@ static void _fixup_slime_hatch_dest(coord_def* pos)
     ASSERT(max_walls < 9);
 }
 
-coord_def dgn_find_nearby_stair(EDungeonFeatureType stair_to_find,
-                                coord_def base_pos, bool find_closest,
+Vector2Int dgn_find_nearby_stair(EDungeonFeatureType stair_to_find,
+                                Vector2Int base_pos, bool find_closest,
                                 string hatch_name)
 {
     dprf(DIAG_DNGN, "Level entry point on %sstair: %d (%s)",
@@ -6806,7 +6806,7 @@ coord_def dgn_find_nearby_stair(EDungeonFeatureType stair_to_find,
         || stair_to_find == DNGN_ESCAPE_HATCH_DOWN
         || stair_to_find == DNGN_TRAP_SHAFT)
     {
-        coord_def pos(_get_feat_dest(base_pos, stair_to_find, hatch_name));
+        Vector2Int pos(_get_feat_dest(base_pos, stair_to_find, hatch_name));
         if (player_in_branch(BRANCH_SLIME))
             _fixup_slime_hatch_dest(&pos);
         if (in_bounds(pos))
@@ -6815,14 +6815,14 @@ coord_def dgn_find_nearby_stair(EDungeonFeatureType stair_to_find,
 
     if (stair_to_find == DNGN_STONE_ARCH)
     {
-        const coord_def pos(dgn_find_feature_marker(stair_to_find));
+        const Vector2Int pos(dgn_find_feature_marker(stair_to_find));
         if (in_bounds(pos) && env.grid(pos) == stair_to_find)
             return pos;
     }
 
     if (stair_to_find == your_branch().exit_stairs)
     {
-        const coord_def pos(dgn_find_feature_marker(DNGN_STONE_STAIRS_UP_I));
+        const Vector2Int pos(dgn_find_feature_marker(DNGN_STONE_STAIRS_UP_I));
         if (in_bounds(pos) && env.grid(pos) == stair_to_find)
             return pos;
     }
@@ -6838,7 +6838,7 @@ coord_def dgn_find_nearby_stair(EDungeonFeatureType stair_to_find,
         basey = 0;
     }
 
-    coord_def result;
+    Vector2Int result;
 
     int found = 0;
     int best_dist = 1 + GXM*GXM + GYM*GYM;
@@ -6867,7 +6867,7 @@ coord_def dgn_find_nearby_stair(EDungeonFeatureType stair_to_find,
             const int dist = (xpos-basex)*(xpos-basex)
                              + (ypos-basey)*(ypos-basey);
 
-            const coord_def pos(xpos, ypos);
+            const Vector2Int pos(xpos, ypos);
             const EDungeonFeatureType feat = orig_terrain_no_mimic(pos);
 
             if (feat == stair_to_find)
@@ -6913,7 +6913,7 @@ coord_def dgn_find_nearby_stair(EDungeonFeatureType stair_to_find,
             const int ypos  = (basey + ydiff + GYM) % GYM;
 
             bool good_stair;
-            const int looking_at = orig_terrain_no_mimic(coord_def(xpos, ypos));
+            const int looking_at = orig_terrain_no_mimic(Vector2Int(xpos, ypos));
 
             if (feat_is_stone_stair_down(stair_to_find)
                 || stair_to_find == DNGN_ESCAPE_HATCH_DOWN
@@ -6952,7 +6952,7 @@ coord_def dgn_find_nearby_stair(EDungeonFeatureType stair_to_find,
     if (found)
         return result;
 
-    const coord_def pos(dgn_find_feature_marker(stair_to_find));
+    const Vector2Int pos(dgn_find_feature_marker(stair_to_find));
     if (in_bounds(pos))
         return pos;
 
@@ -6976,7 +6976,7 @@ coord_def dgn_find_nearby_stair(EDungeonFeatureType stair_to_find,
     die("Can't find any floor to put the player on.");
 }
 
-void dgn_set_branch_epilogue(branch_type branch, string func_name)
+void dgn_set_branch_epilogue(EBranchType branch, string func_name)
 {
     branch_epilogues[branch] = func_name;
 }
@@ -7014,7 +7014,7 @@ bool dgn_region::overlaps(const dgn_region_list &regions,
 
 bool dgn_region::overlaps(const map_mask &mask) const
 {
-    const coord_def endp = pos + size;
+    const Vector2Int endp = pos + size;
     for (int y = pos.y; y < endp.y; ++y)
         for (int x = pos.x; x < endp.x; ++x)
         {
@@ -7025,9 +7025,9 @@ bool dgn_region::overlaps(const map_mask &mask) const
     return false;
 }
 
-coord_def dgn_region::random_edge_point() const
+Vector2Int dgn_region::random_edge_point() const
 {
-    coord_def res;
+    Vector2Int res;
     if (x_chance_in_y(size.x, size.x + size.y))
     {
         res.x = pos.x + random2(size.x);
@@ -7041,9 +7041,9 @@ coord_def dgn_region::random_edge_point() const
     return res;
 }
 
-coord_def dgn_region::random_point() const
+Vector2Int dgn_region::random_point() const
 {
-    coord_def res;
+    Vector2Int res;
     res.x = pos.x + random2(size.x);
     res.y = pos.y + random2(size.y);
     return res;
@@ -7149,8 +7149,8 @@ static bool _fixup_interlevel_connectivity()
         prev_con = connectivity[your_branch().id][you.depth - 2];
     StairConnectivity this_con;
 
-    FixedVector<coord_def, 3> up_gc;
-    FixedVector<coord_def, 3> down_gc;
+    FixedVector<Vector2Int, 3> up_gc;
+    FixedVector<Vector2Int, 3> down_gc;
     FixedVector<int, 3> up_region;
     FixedVector<int, 3> down_region;
     FixedVector<bool, 3> has_down;
@@ -7418,9 +7418,9 @@ vault_placement::vault_placement()
 {
 }
 
-string vault_placement::map_name_at(const coord_def &where) const
+string vault_placement::map_name_at(const Vector2Int &where) const
 {
-    const coord_def offset = where - pos;
+    const Vector2Int offset = where - pos;
     return map.name_at(offset);
 }
 
@@ -7445,8 +7445,8 @@ void vault_placement::apply_grid()
             if (map.is_overwritable_layout() && map_masked(*ri, MMT_VAULT))
                 continue;
 
-            const coord_def &rp(*ri);
-            const coord_def dp = rp - pos;
+            const Vector2Int &rp(*ri);
+            const Vector2Int dp = rp - pos;
 
             const int feat = map.map.glyph(dp);
 
@@ -7489,7 +7489,7 @@ void vault_placement::apply_grid()
             if (map.is_overwritable_layout() && map_masked(*ri, MMT_VAULT))
                 continue;
 
-            const coord_def dp = *ri - pos;
+            const Vector2Int dp = *ri - pos;
 
             const int feat = map.map.glyph(dp);
             keyed_mapspec *mapsp = map.mapspec_at(dp);
@@ -7501,7 +7501,7 @@ void vault_placement::apply_grid()
     }
 }
 
-void vault_placement::draw_at(const coord_def &c)
+void vault_placement::draw_at(const Vector2Int &c)
 {
     pos = c;
     apply_grid();
@@ -7536,7 +7536,7 @@ int vault_placement::connect(bool spotty) const
 // to try and avoid the duplication.
 // TODO: this should be const, but a lot of mapdef stuff is not properly
 // marked for this
-EDungeonFeatureType vault_placement::feature_at(const coord_def &c)
+EDungeonFeatureType vault_placement::feature_at(const Vector2Int &c)
 {
     // Can't check outside bounds of vault
     if (size.zero() || c.x > size.x || c.y > size.y)
@@ -7552,7 +7552,7 @@ EDungeonFeatureType vault_placement::feature_at(const coord_def &c)
     return _vault_inspect(*this, feat, mapsp);
 }
 
-bool vault_placement::is_space(const coord_def &c) const
+bool vault_placement::is_space(const Vector2Int &c) const
 {
     // Can't check outside bounds of vault
     if (size.zero() || c.x > size.x || c.y > size.y)
@@ -7561,7 +7561,7 @@ bool vault_placement::is_space(const coord_def &c) const
     const int feat = map.map.glyph(c);
     return feat == ' ';
 }
-bool vault_placement::is_exit(const coord_def &c) const
+bool vault_placement::is_exit(const Vector2Int &c) const
 {
     // Can't check outside bounds of vault
     if (size.zero() || c.x > size.x || c.y > size.y)
@@ -7629,9 +7629,9 @@ string dump_vault_maps()
 {
     string out = "";
 
-    vector<level_id> levels = all_dungeon_ids();
+    vector<LevelId> levels = all_dungeon_ids();
 
-    for (const level_id &lid : levels)
+    for (const LevelId &lid : levels)
     {
         // n.b. portal vaults get cleared from here, so won't show up.
         // kind of spammy in wizmode. To test non-wizmode, use &ctrl-y
@@ -7697,17 +7697,17 @@ vault_place_iterator::operator bool () const
     return pos.y <= br.y && pos.x <= br.x;
 }
 
-coord_def vault_place_iterator::operator * () const
+Vector2Int vault_place_iterator::operator * () const
 {
     return pos;
 }
 
-const coord_def *vault_place_iterator::operator -> () const
+const Vector2Int *vault_place_iterator::operator -> () const
 {
     return &pos;
 }
 
-coord_def vault_place_iterator::vault_pos() const
+Vector2Int vault_place_iterator::vault_pos() const
 {
     return pos - tl;
 }

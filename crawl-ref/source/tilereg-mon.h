@@ -7,7 +7,7 @@
 
 using std::vector;
 
-struct monster_info;
+struct MonsterInfo;
 class MonsterRegion : public GridRegion
 {
 public:
@@ -22,13 +22,13 @@ public:
     virtual const string name() const override { return "Monsters"; }
 
 protected:
-    const monster_info* get_monster(uint32_t idx) const;
+    const MonsterInfo* get_monster(uint32_t idx) const;
 
     virtual void pack_buffers() override;
     virtual void draw_tag() override;
     virtual void activate() override;
 
-    vector<monster_info> m_mon_info;
+    vector<MonsterInfo> m_mon_info;
 };
 
 #endif

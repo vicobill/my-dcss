@@ -52,7 +52,7 @@ void gui_init_view_params(crawl_view_geometry &geom);
 
 // If mouse on dungeon map, returns true and sets gc.
 // Otherwise, it just returns false.
-bool gui_get_mouse_grid_pos(coord_def &gc);
+bool gui_get_mouse_grid_pos(Vector2Int &gc);
 
 typedef map<int, TabbedRegion*>::iterator tab_iterator;
 
@@ -153,8 +153,8 @@ public:
 
     bool initialise();
     void shutdown();
-    void load_dungeon(const crawl_view_buffer &vbuf, const coord_def &gc);
-    void load_dungeon(const coord_def &gc);
+    void load_dungeon(const crawl_view_buffer &vbuf, const Vector2Int &gc);
+    void load_dungeon(const Vector2Int &gc);
     int getch_ck();
     void resize();
     void resize_event(int w, int h);
@@ -173,7 +173,7 @@ public:
     void deactivate_tab();
     void toggle_tab_icons();
 
-    void update_minimap(const coord_def &gc);
+    void update_minimap(const Vector2Int &gc);
     void clear_minimap();
     void update_minimap_bounds();
     void toggle_inventory_display();
@@ -187,15 +187,15 @@ public:
     void maybe_redraw_screen();
     void render_current_regions();
 
-    void place_cursor(cursor_type type, const coord_def &gc);
+    void place_cursor(cursor_type type, const Vector2Int &gc);
     void clear_text_tags(text_tag_type type);
     void add_text_tag(text_tag_type type, const string &tag,
-                      const coord_def &gc);
-    void add_text_tag(text_tag_type type, const monster_info& mon);
+                      const Vector2Int &gc);
+    void add_text_tag(text_tag_type type, const MonsterInfo& mon);
 
     bool initialise_items();
 
-    const coord_def &get_cursor() const;
+    const Vector2Int &get_cursor() const;
 
     void draw_doll_edit();
 
@@ -219,7 +219,7 @@ public:
 
     int handle_mouse(wm_mouse_event &event);
 
-    void grid_to_screen(const coord_def &gc, coord_def *pc) const;
+    void grid_to_screen(const Vector2Int &gc, Vector2Int *pc) const;
 
 protected:
     void reconfigure_fonts();
@@ -229,7 +229,7 @@ protected:
     bool m_map_mode_enabled;
 
     // screen pixel dimensions
-    coord_def m_windowsz;
+    Vector2Int m_windowsz;
 
     bool m_fullscreen;
     bool m_need_redraw;
@@ -313,7 +313,7 @@ protected:
     ImageManager *m_image;
 
     // Mouse state.
-    coord_def m_mouse;
+    Vector2Int m_mouse;
     uint32_t m_last_tick_redraw;
 
     string m_tooltip;

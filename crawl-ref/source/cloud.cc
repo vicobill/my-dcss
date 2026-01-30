@@ -45,7 +45,7 @@
 #include "unwind.h"
 #include "xom.h"
 
-cloud_struct* cloud_at(coord_def pos)
+cloud_struct* cloud_at(Vector2Int pos)
 {
     return map_find(env.cloud, pos);
 }
@@ -63,7 +63,7 @@ struct cloud_damage
 static const cloud_damage NORMAL_CLOUD_DAM = { 6, 16, true };
 // 6+r2a(16,2) for monsters, 10+r2a(23,2) for players
 
-/// A portrait of a cloud_type.
+/// A portrait of a ECloudType.
 struct cloud_data
 {
     /// A (relatively) short name for the cloud. May be referenced from lua.
@@ -82,7 +82,7 @@ struct cloud_data
     bool opaque;
 };
 
-/// A map from cloud_type to cloud_data.
+/// A map from ECloudType to cloud_data.
 static const cloud_data clouds[] = {
     // CLOUD_NONE,
     { "?", "?",                                 // terse, verbose name
@@ -352,7 +352,7 @@ COMPILE_CHECK(ARRAYSZ(clouds) == NUM_CLOUD_TYPES);
 static int _actor_cloud_damage(const Actor *act, const cloud_struct &cloud,
                                bool maximum_damage);
 
-static int _actual_spread_rate(cloud_type type, int spread_rate)
+static int _actual_spread_rate(ECloudType type, int spread_rate)
 {
     if (spread_rate >= 0)
         return spread_rate;
@@ -378,7 +378,7 @@ static int _actual_spread_rate(cloud_type type, int spread_rate)
     }
 }
 
-static EBeamType _cloud2beam(cloud_type flavour)
+static EBeamType _cloud2beam(ECloudType flavour)
 {
     if (flavour == CLOUD_RANDOM)
         return BEAM_RANDOM;
@@ -386,7 +386,7 @@ static EBeamType _cloud2beam(cloud_type flavour)
 }
 
 #ifdef ASSERTS
-static bool _killer_whose_match(kill_category whose, killer_type killer)
+static bool _killer_whose_match(EKillCategory whose, EKillerType killer)
 {
     switch (whose)
     {
@@ -415,14 +415,14 @@ static bool _killer_whose_match(kill_category whose, killer_type killer)
  * @param t   The cloud type now there; CLOUD_NONE if there is no cloud there now.
  * @param old The cloud type that was there; CLOUD_NONE if the was none.
  */
-static void _los_cloud_changed(const coord_def& p, const cloud_type t, const cloud_type old)
+static void _los_cloud_changed(const Vector2Int& p, const ECloudType t, const ECloudType old)
 {
     if (is_opaque_cloud(t) || is_opaque_cloud(old))
         los_terrain_changed(p);
 }
 
-cloud_struct::cloud_struct(coord_def p, cloud_type c, int d, int spread,
-                           kill_category kc, killer_type kt, mid_t src,
+cloud_struct::cloud_struct(Vector2Int p, ECloudType c, int d, int spread,
+                           EKillCategory kc, EKillerType kt, mid_t src,
                            int excl)
     : pos(p), type(c), decay(d), spread_rate(spread), whose(kc), killer(kt),
       source(src), excl_rad(excl)
@@ -520,14 +520,14 @@ static void _cloud_interacts_with_terrain(const cloud_struct &cloud)
 
     for (adjacent_iterator ai(cloud.pos); ai; ++ai)
     {
-        const coord_def p(*ai);
+        const Vector2Int p(*ai);
         if (in_bounds(p)
             && feat_is_water(env.grid(p))
             && !cell_is_solid(p)
             && !cloud_at(p)
             && one_chance_in(14))
         {
-            const cloud_type old = cloud_type_at(p);
+            const ECloudType old = cloud_type_at(p);
             env.cloud[p] = cloud_struct(p, CLOUD_STEAM, 2 + random2(5),
                                         11, cloud.whose, cloud.killer,
                                         cloud.source, -1);
@@ -666,7 +666,7 @@ void manage_clouds()
     update_cloud_knowledge();
 }
 
-static void _maybe_leave_water(const coord_def pos)
+static void _maybe_leave_water(const Vector2Int pos)
 {
     ASSERT_IN_BOUNDS(pos);
 
@@ -681,11 +681,11 @@ static void _maybe_leave_water(const coord_def pos)
                         TERRAIN_CHANGE_FLOOD);
 }
 
-void delete_cloud(coord_def p)
+void delete_cloud(Vector2Int p)
 {
     if (!cloud_at(p))
         return;
-    const cloud_type type = cloud_at(p)->type;
+    const ECloudType type = cloud_at(p)->type;
     env.cloud.erase(p);
     if (type == CLOUD_RAIN)
         _maybe_leave_water(p);
@@ -696,7 +696,7 @@ void delete_all_clouds()
 {
     // We can't iterate over env.cloud directly because delete_cloud
     // will remove this cloud and invalidate our iterator.
-    vector<coord_def> cloud_locs;
+    vector<Vector2Int> cloud_locs;
     for (auto& entry : env.cloud)
         cloud_locs.push_back(entry.first);
 
@@ -706,13 +706,13 @@ void delete_all_clouds()
 
 // The current use of this function is for shifting in the abyss, so
 // that clouds get moved along with the rest of the map.
-void move_cloud(coord_def src, coord_def newpos)
+void move_cloud(Vector2Int src, Vector2Int newpos)
 {
     if (!cloud_at(src))
         return;
     ASSERT(!cell_is_solid(newpos));
 
-    const cloud_type old = cloud_type_at(newpos);
+    const ECloudType old = cloud_type_at(newpos);
 
     env.cloud[newpos] = env.cloud[src];
     env.cloud.erase(src);
@@ -721,7 +721,7 @@ void move_cloud(coord_def src, coord_def newpos)
     _los_cloud_changed(newpos, env.cloud[newpos].type, old);
 }
 
-void swap_clouds(coord_def p1, coord_def p2)
+void swap_clouds(Vector2Int p1, Vector2Int p2)
 {
     if (p1 == p2)
         return;
@@ -745,7 +745,7 @@ void swap_clouds(coord_def p1, coord_def p2)
     _los_cloud_changed(p2, env.cloud[p2].type, env.cloud[p1].type);
 }
 
-bool cloud_is_stronger(cloud_type ct, const cloud_struct& cloud)
+bool cloud_is_stronger(ECloudType ct, const cloud_struct& cloud)
 {
     return (is_harmless_cloud(cloud.type) && !is_opaque_cloud(cloud.type))
            || cloud.type == CLOUD_STEAM
@@ -769,7 +769,7 @@ bool cloud_is_stronger(cloud_type ct, const cloud_struct& cloud)
  *
  * @return  Whether a cloud was actually placed at this location.
 */
-bool place_cloud(cloud_type cl_type, const coord_def& ctarget, int cl_range,
+bool place_cloud(ECloudType cl_type, const Vector2Int& ctarget, int cl_range,
                  const Actor *orig_agent, int spread_rate, int excl_rad,
                  bool do_conducts)
 {
@@ -798,8 +798,8 @@ bool place_cloud(cloud_type cl_type, const coord_def& ctarget, int cl_range,
     const Monster * const mons = monster_at(ctarget);
 
     god_conduct_trigger conducts[3];
-    kill_category whose = KC_OTHER;
-    killer_type killer  = KILL_NON_ACTOR;
+    EKillCategory whose = KC_OTHER;
+    EKillerType killer  = KILL_NON_ACTOR;
     mid_t source        = MID_NOBODY;
     if (agent && agent->is_player())
     {
@@ -838,7 +838,7 @@ bool place_cloud(cloud_type cl_type, const coord_def& ctarget, int cl_range,
     // If the old cloud was opaque, may need to recalculate los. It *is*
     // possible to overwrite an opaque cloud with a non-opaque one; OOD will do
     // this.
-    const cloud_type old = cloud ? cloud->type : CLOUD_NONE;
+    const ECloudType old = cloud ? cloud->type : CLOUD_NONE;
     env.cloud[ctarget] = cloud_struct(ctarget, cl_type, cl_range * 10,
             _actual_spread_rate(cl_type, spread_rate), whose, killer, source,
             excl_rad);
@@ -847,23 +847,23 @@ bool place_cloud(cloud_type cl_type, const coord_def& ctarget, int cl_range,
     return true;
 }
 
-bool is_opaque_cloud(cloud_type ctype)
+bool is_opaque_cloud(ECloudType ctype)
 {
     return ctype >= CLOUD_NONE && ctype < NUM_CLOUD_TYPES
            && clouds[ctype].opaque;
 }
 
-cloud_type cloud_type_at(const coord_def &c)
+ECloudType cloud_type_at(const Vector2Int &c)
 {
     return cloud_at(c) ? cloud_at(c)->type : CLOUD_NONE;
 }
 
-bool cloud_is_yours_at(const coord_def &c)
+bool cloud_is_yours_at(const Vector2Int &c)
 {
     return cloud_at(c) ? YOU_KILL(cloud_at(c)->killer) : false;
 }
 
-cloud_type random_smoke_type()
+ECloudType random_smoke_type()
 {
     return random_choose(CLOUD_GREY_SMOKE, CLOUD_BLUE_SMOKE,
                          CLOUD_BLACK_SMOKE, CLOUD_PURPLE_SMOKE);
@@ -871,7 +871,7 @@ cloud_type random_smoke_type()
 
 // Returns true if the cloud type has negative side effects beyond
 // plain damage and inventory destruction effects.
-static bool _cloud_has_negative_side_effects(cloud_type cloud)
+static bool _cloud_has_negative_side_effects(ECloudType cloud)
 {
     switch (cloud)
     {
@@ -917,7 +917,7 @@ static int _rand_dam(const cloud_damage &dam, bool vs_player)
 // Calculates the base damage that the cloud does to an actor without
 // considering resistances and time spent in the cloud.
 static int _cloud_base_damage(const Actor *act,
-                              cloud_type flavour,
+                              ECloudType flavour,
                               bool maximum_damage)
 {
     const cloud_damage &dam = clouds[flavour].damage;
@@ -936,7 +936,7 @@ static int _cloud_base_damage(const Actor *act,
  * Is the given actor immune to cloud damage and other negative side effects
  * (other than opaque clouds + invis) from all clouds of the given type?
  */
-bool actor_cloud_immune(const Actor &act, cloud_type type)
+bool actor_cloud_immune(const Actor &act, ECloudType type)
 {
     // Cloud immunity doesn't prevent Blastmote explosions.
     if (type == CLOUD_BLASTMOTES
@@ -1257,7 +1257,7 @@ static bool _actor_apply_cloud_side_effects(Actor *act,
         else
         {
             Monster* mon = act->as_monster();
-            mon->add_ench(mon_enchant(ENCH_DROWSY, cloud.agent(), random_range(25, 40)));
+            mon->add_ench(MonEnchant(ENCH_DROWSY, cloud.agent(), random_range(25, 40)));
             if (mon->get_ench(ENCH_DROWSY).duration >= 100)
             {
                 mon->del_ench(ENCH_DROWSY);
@@ -1419,7 +1419,7 @@ void actor_apply_cloud(Actor *act)
 
 // Describe cloud damage in the form "3-18". If vs_player is set,
 // extra anti-player damage is included.
-string desc_cloud_damage(cloud_type cl_type, bool vs_player)
+string desc_cloud_damage(ECloudType cl_type, bool vs_player)
 {
     const cloud_damage &dam_info = clouds[cl_type].damage;
     const int base = _base_dam(dam_info, vs_player);
@@ -1450,7 +1450,7 @@ static bool _cloud_is_harmful(Actor *act, cloud_struct &cloud,
  *        or durations; items and gods are used regardless of this parameter's value.
  * @param yours whether to treat this cloud as being made by you.
  */
-bool is_damaging_cloud(cloud_type type, bool accept_temp_resistances, bool yours)
+bool is_damaging_cloud(ECloudType type, bool accept_temp_resistances, bool yours)
 {
     // If you're immune to clouds, then no clouds are damaging. Bing bong so
     // simple!
@@ -1485,7 +1485,7 @@ bool is_damaging_cloud(cloud_type type, bool accept_temp_resistances, bool yours
     }
 }
 
-bool cloud_damages_over_time(cloud_type type, bool accept_temp_resistances, bool yours)
+bool cloud_damages_over_time(ECloudType type, bool accept_temp_resistances, bool yours)
 {
     return type != CLOUD_BLASTMOTES
         && is_damaging_cloud(type, accept_temp_resistances, yours);
@@ -1572,7 +1572,7 @@ static bool _mons_avoids_cloud(const Monster* mons, const cloud_struct& cloud,
 
 // Like the above, but allow a monster to move from one damaging cloud
 // to another, even if they're of different types.
-bool mons_avoids_cloud(const Monster* mons, coord_def pos, bool placement)
+bool mons_avoids_cloud(const Monster* mons, Vector2Int pos, bool placement)
 {
     if (!cloud_at(pos))
         return false;
@@ -1592,7 +1592,7 @@ bool mons_avoids_cloud(const Monster* mons, coord_def pos, bool placement)
     return !_mons_avoids_cloud(mons, *cloud_at(mons->pos()), true);
 }
 
-bool is_harmless_cloud(cloud_type type)
+bool is_harmless_cloud(ECloudType type)
 {
     return clouds[type].beam_effect == BEAM_NONE
            && clouds[type].damage.base == 0
@@ -1601,7 +1601,7 @@ bool is_harmless_cloud(cloud_type type)
            && type != CLOUD_VORTEX;
 }
 
-string cloud_type_name(cloud_type type, bool terse)
+string cloud_type_name(ECloudType type, bool terse)
 {
     if (type <= CLOUD_NONE || type >= NUM_CLOUD_TYPES)
         return "buggy goodness";
@@ -1612,7 +1612,7 @@ string cloud_type_name(cloud_type type, bool terse)
     return clouds[type].verbose_name;
 }
 
-cloud_type cloud_name_to_type(const string &name)
+ECloudType cloud_name_to_type(const string &name)
 {
     const string lower_name = lowercase_string(name);
 
@@ -1622,26 +1622,26 @@ cloud_type cloud_name_to_type(const string &name)
         return CLOUD_DEBUGGING;
 
     for (int i = CLOUD_NONE; i < CLOUD_RANDOM; i++)
-        if (cloud_type_name(static_cast<cloud_type>(i)) == lower_name)
-            return static_cast<cloud_type>(i);
+        if (cloud_type_name(static_cast<ECloudType>(i)) == lower_name)
+            return static_cast<ECloudType>(i);
 
     return CLOUD_NONE;
 }
 
-coord_def random_walk(coord_def start, int dist)
+Vector2Int random_walk(Vector2Int start, int dist)
 {
     ASSERT(in_bounds(start));
     ASSERT(dist >= 1);
 
     int moves_left = dist;
-    coord_def pos = start;
+    Vector2Int pos = start;
     while (moves_left-- > 0)
     {
         int okay_dirs = 0;
         int dir       = -1;
         for (int j = 0; j < 8; j++)
         {
-            const coord_def new_pos   = pos + Compass[j];
+            const Vector2Int new_pos   = pos + Compass[j];
 
             if (in_bounds(new_pos) && !feat_is_solid(env.grid(new_pos))
                 && one_chance_in(++okay_dirs))
@@ -1665,7 +1665,7 @@ coord_def random_walk(coord_def start, int dist)
 ////////////////////////////////////////////////////////////////////////
 // cloud_struct
 
-kill_category cloud_struct::killer_to_whose(killer_type _killer)
+EKillCategory cloud_struct::killer_to_whose(EKillerType _killer)
 {
     switch (_killer)
     {
@@ -1685,7 +1685,7 @@ kill_category cloud_struct::killer_to_whose(killer_type _killer)
     return KC_OTHER;
 }
 
-killer_type cloud_struct::whose_to_killer(kill_category _whose)
+EKillerType cloud_struct::whose_to_killer(EKillCategory _whose)
 {
     switch (_whose)
     {
@@ -1697,13 +1697,13 @@ killer_type cloud_struct::whose_to_killer(kill_category _whose)
     return KILL_NONE;
 }
 
-void cloud_struct::set_whose(kill_category _whose)
+void cloud_struct::set_whose(EKillCategory _whose)
 {
     whose  = _whose;
     killer = whose_to_killer(whose);
 }
 
-void cloud_struct::set_killer(killer_type _killer)
+void cloud_struct::set_killer(EKillerType _killer)
 {
     killer = _killer;
     whose  = killer_to_whose(killer);
@@ -1812,14 +1812,14 @@ colour_t get_cloud_colour(const cloud_struct &cloud)
     }
 }
 
-coord_def get_cloud_originator(const coord_def& pos)
+Vector2Int get_cloud_originator(const Vector2Int& pos)
 {
     const cloud_struct* cloud = cloud_at(pos);
     if (!cloud)
-        return coord_def();
+        return Vector2Int();
     const Actor *agent = actor_by_mid(cloud->source);
     if (!agent)
-        return coord_def();
+        return Vector2Int();
     return agent->pos();
 }
 
@@ -1835,7 +1835,7 @@ void remove_vortex_clouds(mid_t whose)
 
     // We can't iterate over env.cloud directly because delete_cloud
     // will remove this cloud and invalidate our iterator.
-    vector<coord_def> vortices;
+    vector<Vector2Int> vortices;
     for (auto& entry : env.cloud)
         if (entry.second.type == CLOUD_VORTEX && entry.second.source == whose)
             vortices.push_back(entry.first);
@@ -1844,19 +1844,19 @@ void remove_vortex_clouds(mid_t whose)
         delete_cloud(pos);
 }
 
-static void _spread_cloud(coord_def pos, cloud_type type, int radius, int pow,
+static void _spread_cloud(Vector2Int pos, ECloudType type, int radius, int pow,
                           int &remaining, int ratio = 10,
-                          mid_t agent_mid = 0, kill_category kcat = KC_OTHER)
+                          mid_t agent_mid = 0, EKillCategory kcat = KC_OTHER)
 {
     Bolt beam;
     beam.target = pos;
     beam.use_target_as_pos = true;
-    explosion_map exp_map;
+    ExplosionMap exp_map;
     exp_map.init(INT_MAX);
-    beam.determine_affected_cells(exp_map, coord_def(), 0,
+    beam.determine_affected_cells(exp_map, Vector2Int(), 0,
                                   radius, true, true);
 
-    coord_def centre(9,9);
+    Vector2Int centre(9,9);
     for (distance_iterator di(pos, true, false); di; ++di)
     {
         // Beam can still return solid cells thanks to wall monsters
@@ -1916,7 +1916,7 @@ void run_cloud_spreaders(int dur)
     }
 }
 
-const cloud_tile_info& cloud_type_tile_info(cloud_type type)
+const cloud_tile_info& cloud_type_tile_info(ECloudType type)
 {
     return clouds[type].tile_info;
 }
@@ -1940,9 +1940,9 @@ void end_still_winds()
  * allied monster). This also deletes the same cloud if it's on top of the
  * monster (which will happen as they walk around).
  */
-void surround_actor_with_cloud(const Actor* a, cloud_type cloud)
+void surround_actor_with_cloud(const Actor* a, ECloudType cloud)
 {
-    const coord_def pos = a->pos();
+    const Vector2Int pos = a->pos();
     const cloud_struct* overhead = cloud_at(pos);
     if (overhead && overhead->type == cloud)
         delete_cloud(pos);
@@ -1955,7 +1955,7 @@ void surround_actor_with_cloud(const Actor* a, cloud_type cloud)
     }
 }
 
-bool cloud_is_removed(cloud_type cloud)
+bool cloud_is_removed(ECloudType cloud)
 {
     switch (cloud)
     {
@@ -2108,7 +2108,7 @@ static const vector<chaos_effect> chaos_effects = {
                 blind_player(random_range(7, 12), ETC_RANDOM);
             else
             {
-                victim->as_monster()->add_ench(mon_enchant(ENCH_BLIND, source,
+                victim->as_monster()->add_ench(MonEnchant(ENCH_BLIND, source,
                                                random_range(7, 12) * BASELINE_DELAY));
             }
             return you.can_see(*victim);
@@ -2190,9 +2190,9 @@ bool chaos_affects_actor(Actor* victim, Actor* source)
     return obvious_effect;
 }
 
-bool get_vortex_phase(const coord_def& loc)
+bool get_vortex_phase(const Vector2Int& loc)
 {
-    coord_def center = get_cloud_originator(loc);
+    Vector2Int center = get_cloud_originator(loc);
     if (center.origin())
         return ui_random(2); // source died/went away
     else

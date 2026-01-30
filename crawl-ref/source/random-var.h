@@ -12,21 +12,21 @@ typedef int (*weight_func)(int val);
  * changed if a reason turns up.
  */
 
-class random_var
+class RandomVar
 {
     int start, end;           // can take values with start <= val < end
     vector<int> weights;
     int total;                // sum of weights
 
 public:
-    explicit random_var(int c);
-    random_var(int s, int e, weight_func w_ = nullptr);
-    random_var(int s, int e, vector<int> ws);
+    explicit RandomVar(int c);
+    RandomVar(int s, int e, weight_func w_ = nullptr);
+    RandomVar(int s, int e, vector<int> ws);
 
-    random_var(const random_var &) = default;
-    random_var(random_var &&) = default;
-    random_var& operator=(const random_var&) = default;
-    random_var& operator=(random_var&&) = default;
+    RandomVar(const RandomVar &) = default;
+    RandomVar(RandomVar &&) = default;
+    RandomVar& operator=(const RandomVar&) = default;
+    RandomVar& operator=(RandomVar&&) = default;
 
     int weight(int val) const;
     int roll() const;        // evaluate the random variable
@@ -44,19 +44,19 @@ protected:
     bool weights_divisible_by(int factor) const;
 };
 
-random_var operator+(const random_var& x, const random_var& y);
-random_var negate(const random_var& x);
-random_var operator-(const random_var& x, const random_var& y);
-const random_var& operator+=(random_var& x, const random_var& y);
-const random_var& operator-=(random_var& x, const random_var& y);
-random_var operator/(const random_var& x, int d);
-random_var operator*(const random_var& x, int d);
-random_var div_rand_round(const random_var& x, int d);
+RandomVar operator+(const RandomVar& x, const RandomVar& y);
+RandomVar negate(const RandomVar& x);
+RandomVar operator-(const RandomVar& x, const RandomVar& y);
+const RandomVar& operator+=(RandomVar& x, const RandomVar& y);
+const RandomVar& operator-=(RandomVar& x, const RandomVar& y);
+RandomVar operator/(const RandomVar& x, int d);
+RandomVar operator*(const RandomVar& x, int d);
+RandomVar div_rand_round(const RandomVar& x, int d);
 
 namespace rv
 {
-    random_var max(const random_var& x, const random_var& y);
-    random_var min(const random_var& x, const random_var& y);
-    random_var roll_dice(int d, int n);
-    random_var random2(int n);
+    RandomVar max(const RandomVar& x, const RandomVar& y);
+    RandomVar min(const RandomVar& x, const RandomVar& y);
+    RandomVar roll_dice(int d, int n);
+    RandomVar random2(int n);
 }

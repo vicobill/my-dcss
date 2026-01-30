@@ -115,10 +115,10 @@ static level_pos level_target;
 static int _Src_Dest_Level_Delta = -1;
 
 // Source level where interlevel travel was last activated.
-static level_id _Src_Level;
+static LevelId _Src_Level;
 
 // Remember the last place explore stopped because autopickup failed.
-static coord_def explore_stopped_pos;
+static Vector2Int explore_stopped_pos;
 
 // The place in the Vestibule of Hell where all portals to Hell land.
 static level_pos travel_hell_entry;
@@ -164,7 +164,7 @@ public:
 
     void new_dest(const level_pos &dest);
     bool warn_continue_travel(const level_pos &des,
-                              const level_id &deviant);
+                              const LevelId &deviant);
 };
 
 void deviant_route_warning::new_dest(const level_pos &dest)
@@ -178,7 +178,7 @@ void deviant_route_warning::new_dest(const level_pos &dest)
 
 // Returns true if the player wants to continue travelling after the warning.
 bool deviant_route_warning::warn_continue_travel(
-    const level_pos &dest, const level_id &deviant)
+    const level_pos &dest, const LevelId &deviant)
 {
     // We've already prompted, don't ask again, on the player's head be it.
     if (target == dest && warned)
@@ -201,19 +201,19 @@ static bool _find_transtravel_square(const level_pos &pos,
 static bool _loadlev_populate_stair_distances(const level_pos &target);
 static void _populate_stair_distances(const level_pos &target);
 static bool _is_greed_inducing_square(const LevelStashes *ls,
-                                      const coord_def &c, bool autopickup);
+                                      const Vector2Int &c, bool autopickup);
 
 // Returns true if there is a known trap at (x,y). Returns false for non-trap
 // squares as also for undiscovered traps.
 //
-static inline bool is_trap(const coord_def& c)
+static inline bool is_trap(const Vector2Int& c)
 {
     return feat_is_trap(env.map_knowledge(c).feat());
 }
 
-static inline bool _is_safe_cloud(const coord_def& c)
+static inline bool _is_safe_cloud(const Vector2Int& c)
 {
-    const cloud_type ctype = env.map_knowledge(c).cloud();
+    const ECloudType ctype = env.map_knowledge(c).cloud();
     if (ctype == CLOUD_NONE)
         return true;
 
@@ -241,7 +241,7 @@ static inline int _feature_traverse_cost(EDungeonFeatureType feature)
     return 1;
 }
 
-bool is_unknown_stair(const coord_def &p)
+bool is_unknown_stair(const Vector2Int &p)
 {
     EDungeonFeatureType feat = env.map_knowledge(p).feat();
 
@@ -256,7 +256,7 @@ bool is_unknown_stair(const coord_def &p)
  * @returns    True if the feature is a transporter with an unknown
  *             destination, false otherwise.
  **/
-bool is_unknown_transporter(const coord_def &p)
+bool is_unknown_transporter(const Vector2Int &p)
 {
     EDungeonFeatureType feat = env.map_knowledge(p).feat();
 
@@ -339,17 +339,17 @@ static const char *_run_mode_name(int runmode)
                                            : "";
 }
 
-uint8_t is_waypoint(const coord_def &p)
+uint8_t is_waypoint(const Vector2Int &p)
 {
     return curr_waypoints[p.x][p.y];
 }
 
-static inline bool is_stash(const LevelStashes *ls, const coord_def& p)
+static inline bool is_stash(const LevelStashes *ls, const Vector2Int& p)
 {
     return ls && ls->find_stash(p);
 }
 
-static bool _monster_blocks_travel(const monster_info *mons)
+static bool _monster_blocks_travel(const MonsterInfo *mons)
 {
     return mons
            && mons_class_is_stationary(mons->type)
@@ -401,7 +401,7 @@ static pair<bool, string> _feat_is_blocking_door_strict(
  * explored or only partially explored, when attempting to path through a tile
  * that is considered elsewhere to be non-traversable.
  */
-static bool _is_reseedable(const coord_def& c, bool ignore_danger = false)
+static bool _is_reseedable(const Vector2Int& c, bool ignore_danger = false)
 {
     map_cell &cell(env.map_knowledge(c));
     const EDungeonFeatureType grid = cell.feat();
@@ -449,7 +449,7 @@ public:
             travel_safe_grid &safegrid(*tsgrid);
             for (rectangle_iterator ri(1); ri; ++ri)
             {
-                const coord_def p(*ri);
+                const Vector2Int p(*ri);
                 cell_travel_safety &ts(safegrid(p));
                 ts.safe = is_travelsafe_square(p, false);
                 ts.safe_if_ignoring_hostile_terrain =
@@ -465,7 +465,7 @@ public:
     }
 };
 
-bool is_stair_exclusion(const coord_def &p)
+bool is_stair_exclusion(const Vector2Int &p)
 {
     const auto f = env.map_knowledge(p).feat();
     if (!feat_is_stair(f) || feat_stair_direction(f) == CMD_NO_CMD)
@@ -477,7 +477,7 @@ bool is_stair_exclusion(const coord_def &p)
 // Returns true if the square at (x,y) is okay to travel over. If ignore_hostile
 // is true, returns true even for dungeon features the character can normally
 // not cross safely (deep water, lava, traps).
-bool is_travelsafe_square(const coord_def& c, bool ignore_hostile,
+bool is_travelsafe_square(const Vector2Int& c, bool ignore_hostile,
                                   bool ignore_danger, bool try_fallback)
 {
     if (!in_bounds(c))
@@ -508,7 +508,7 @@ bool is_travelsafe_square(const coord_def& c, bool ignore_hostile,
     // monsters.
     if (!ignore_danger && !ignore_hostile)
     {
-        const monster_info *minfo = levelmap_cell.monsterinfo();
+        const MonsterInfo *minfo = levelmap_cell.monsterinfo();
         if (minfo && _monster_blocks_travel(minfo))
             return false;
     }
@@ -550,7 +550,7 @@ bool is_travelsafe_square(const coord_def& c, bool ignore_hostile,
 // Returns true if the location at (x,y) is monster-free and contains
 // no clouds. Travel uses this to check if the square the player is
 // about to move to is safe.
-static bool _is_safe_move(const coord_def& c)
+static bool _is_safe_move(const Vector2Int& c)
 {
     if (const Monster* mon = monster_at(c))
     {
@@ -592,10 +592,10 @@ void travel_init_new_level()
     explore_stopped_pos.reset();
 }
 
-static bool _is_branch_stair(const coord_def& pos)
+static bool _is_branch_stair(const Vector2Int& pos)
 {
-    const level_id curr = level_id::current();
-    const level_id next = level_id::get_next_level_id(pos);
+    const LevelId curr = LevelId::current();
+    const LevelId next = LevelId::get_next_level_id(pos);
 
     return next.branch != curr.branch;
 }
@@ -615,7 +615,7 @@ static bool _is_branch_stair(const coord_def& pos)
 #define ES_stack  (Options.explore_stop & ES_GREEDY_VISITED_ITEM_STACK)
 
 // Adds interesting stuff on the point p to explore_discoveries.
-static inline void _check_interesting_square(const coord_def pos,
+static inline void _check_interesting_square(const Vector2Int pos,
                                              explore_discoveries &ed)
 {
     if ((ES_item || ES_greedy || ES_glow || ES_art || ES_rune)
@@ -662,7 +662,7 @@ void stop_running(bool clear_delays)
     you.running.stop(clear_delays);
 }
 
-static bool _is_valid_explore_target(const coord_def& where)
+static bool _is_valid_explore_target(const Vector2Int& where)
 {
     // If a square in LOS is unmapped, it's valid.
     for (radius_iterator ri(where, LOS_DEFAULT, true); ri; ++ri)
@@ -692,7 +692,7 @@ enum explore_status_type
 
 static bool _level_has_unknown_transporters()
 {
-    LevelInfo *li = travel_cache.find_level_info(level_id::current());
+    LevelInfo *li = travel_cache.find_level_info(LevelId::current());
     ASSERT(li);
 
     vector<transporter_info> transporters = li->get_transporters();
@@ -704,7 +704,7 @@ static bool _level_has_unknown_transporters()
     return false;
 }
 
-static void _set_target_square(const coord_def &target)
+static void _set_target_square(const Vector2Int &target)
 {
     you.running.pos = target;
 }
@@ -717,7 +717,7 @@ static void _explore_find_target_square()
     travel_pathfind tp;
     tp.set_floodseed(you.pos(), true);
 
-    coord_def whereto =
+    Vector2Int whereto =
         tp.pathfind(static_cast<run_mode_type>(you.running.runmode));
 
     // If we didn't find an explore target the first time, try fallback mode
@@ -923,16 +923,16 @@ void explore_pickup_event(int did_pickup, int tried_pickup)
  * @param[out] move_x If we want a travel move, the x coordinate.
  * @param[out] move_y If we want a travel move, the y coordinate.
  */
-static void _find_travel_pos(const coord_def& youpos, int *move_x, int *move_y)
+static void _find_travel_pos(const Vector2Int& youpos, int *move_x, int *move_y)
 {
     travel_pathfind tp;
 
     tp.set_src_dst(youpos, you.running.pos);
 
-    coord_def dest = tp.pathfind(RMODE_TRAVEL, false);
+    Vector2Int dest = tp.pathfind(RMODE_TRAVEL, false);
     if (dest.origin())
         dest = tp.pathfind(RMODE_TRAVEL, true);
-    coord_def new_dest = dest;
+    Vector2Int new_dest = dest;
 
     // We'd either have to travel through a runed door, in which case we'll be
     // stopping, or a transporter, in which case we need to issue a command to
@@ -961,7 +961,7 @@ static void _find_travel_pos(const coord_def& youpos, int *move_x, int *move_y)
     // Only applies to diagonal moves.
     if (!dest.origin() && dest.x != youpos.x && dest.y != youpos.y)
     {
-        coord_def unseen = coord_def();
+        Vector2Int unseen = Vector2Int();
         for (adjacent_iterator ai(dest); ai; ++ai)
             if (!you.see_cell(*ai) && !env.map_knowledge(*ai).seen())
             {
@@ -969,7 +969,7 @@ static void _find_travel_pos(const coord_def& youpos, int *move_x, int *move_y)
                 break;
             }
 
-        if (unseen != coord_def())
+        if (unseen != Vector2Int())
         {
             // If so, try to use an orthogonally adjacent grid that is safe to
             // enter.
@@ -1020,7 +1020,7 @@ static command_type _get_non_move_command()
     if (you.running == RMODE_EXPLORE_GREEDY)
         return fell_short ? CMD_NO_CMD : CMD_INSPECT_FLOOR;
 
-    const level_pos curr = level_pos(level_id::current(), you.pos());
+    const level_pos curr = level_pos(LevelId::current(), you.pos());
 
     // We've reached our travel destination.
     if (level_target == curr)
@@ -1037,7 +1037,7 @@ static command_type _get_non_move_command()
 
     // Save the previous stair taken, so we can check that we're not trying to
     // retake them after this command.
-    last_stair.id = level_id::current();
+    last_stair.id = LevelId::current();
     last_stair.pos = you.pos();
 
     return feat_stair_direction(env.grid(you.pos()));
@@ -1105,7 +1105,7 @@ command_type travel()
             if (you.running.skip_autorest)
                 break;
 
-            duration_type type = Options.explore_auto_rest_status[i];
+            EDurationType type = Options.explore_auto_rest_status[i];
 
             if (you.duration[type] == 0)
                 continue;
@@ -1210,7 +1210,7 @@ command_type travel()
             && you.running == RMODE_EXPLORE_GREEDY
             && ES_stack)
         {
-            const coord_def newpos = you.pos() + coord_def(*move_x, *move_y);
+            const Vector2Int newpos = you.pos() + Vector2Int(*move_x, *move_y);
             if (newpos == you.running.pos)
             {
                 const LevelStashes *lev = StashTrack.find_current_level();
@@ -1284,11 +1284,11 @@ command_type direction_to_command(int x, int y)
 static void _fill_exclude_radius(const travel_exclude &exc)
 {
     const int radius = exc.radius;
-    const coord_def &c = exc.pos;
+    const Vector2Int &c = exc.pos;
     for (int y = c.y - radius; y <= c.y + radius; ++y)
         for (int x = c.x - radius; x <= c.x + radius; ++x)
         {
-            const coord_def p(x, y);
+            const Vector2Int p(x, y);
             if (!map_bounds(x, y) || travel_point_distance[x][y])
                 continue;
 
@@ -1302,7 +1302,7 @@ static void _fill_exclude_radius(const travel_exclude &exc)
 /////////////////////////////////////////////////////////////////////////////
 // travel_pathfind
 
-FixedVector<coord_def, GXM * GYM> travel_pathfind::circumference[2];
+FixedVector<Vector2Int, GXM * GYM> travel_pathfind::circumference[2];
 
 // already defined in header
 // const int travel_pathfind::UNFOUND_DIST;
@@ -1325,17 +1325,17 @@ travel_pathfind::~travel_pathfind()
 }
 
 static bool _is_greed_inducing_square(const LevelStashes *ls,
-                                      const coord_def &c, bool autopickup)
+                                      const Vector2Int &c, bool autopickup)
 {
     return ls && ls->needs_visit(c, autopickup);
 }
 
-bool travel_pathfind::is_greed_inducing_square(const coord_def &c) const
+bool travel_pathfind::is_greed_inducing_square(const Vector2Int &c) const
 {
     return _is_greed_inducing_square(ls, c, autopickup);
 }
 
-void travel_pathfind::set_src_dst(const coord_def &src, const coord_def &dst)
+void travel_pathfind::set_src_dst(const Vector2Int &src, const Vector2Int &dst)
 {
     // Yes, this is backwards - for travel, we always start from the destination
     // and search outwards for the starting position.
@@ -1345,7 +1345,7 @@ void travel_pathfind::set_src_dst(const coord_def &src, const coord_def &dst)
     floodout = double_flood = false;
 }
 
-void travel_pathfind::set_floodseed(const coord_def &seed, bool dblflood)
+void travel_pathfind::set_floodseed(const Vector2Int &seed, bool dblflood)
 {
     start = seed;
     dest.reset();
@@ -1354,7 +1354,7 @@ void travel_pathfind::set_floodseed(const coord_def &seed, bool dblflood)
     double_flood = dblflood;
 }
 
-void travel_pathfind::set_feature_vector(vector<coord_def> *feats)
+void travel_pathfind::set_feature_vector(vector<Vector2Int> *feats)
 {
     features = feats;
 
@@ -1365,7 +1365,7 @@ void travel_pathfind::set_feature_vector(vector<coord_def> *feats)
     }
 }
 
-const coord_def travel_pathfind::explore_target() const
+const Vector2Int travel_pathfind::explore_target() const
 {
     if (unexplored_dist != UNFOUND_DIST && greedy_dist != UNFOUND_DIST)
     {
@@ -1377,12 +1377,12 @@ const coord_def travel_pathfind::explore_target() const
     else if (greedy_dist != UNFOUND_DIST)
         return greedy_place;
 
-    return coord_def(0, 0);
+    return Vector2Int(0, 0);
 }
 
 // The travel algorithm is based on the NetHack travel code written by Warwick
 // Allison - used with his permission.
-coord_def travel_pathfind::pathfind(run_mode_type rmode, bool fallback_explore)
+Vector2Int travel_pathfind::pathfind(run_mode_type rmode, bool fallback_explore)
 {
     unwind_bool saved_ipt(ignore_player_traversability);
 
@@ -1426,7 +1426,7 @@ coord_def travel_pathfind::pathfind(run_mode_type rmode, bool fallback_explore)
     // most natural greedy explore behaviour, explore_item_greed should be set
     // to 10 or more.
     //
-    unexplored_place = greedy_place = coord_def(0, 0);
+    unexplored_place = greedy_place = Vector2Int(0, 0);
     unexplored_dist  = greedy_dist  = UNFOUND_DIST;
 
     refdist = (runmode == RMODE_CONNECTIVITY || Options.explore_item_greed > 0)
@@ -1441,7 +1441,7 @@ coord_def travel_pathfind::pathfind(run_mode_type rmode, bool fallback_explore)
     memset(point_distance, 0, sizeof(travel_distance_grid_t));
 
     if (!in_bounds(start))
-        return coord_def();
+        return Vector2Int();
 
     // Abort run if we're trying to go someplace evil. Travel to traps is
     // specifically allowed here if the player insists on it.
@@ -1449,7 +1449,7 @@ coord_def travel_pathfind::pathfind(run_mode_type rmode, bool fallback_explore)
         && !is_travelsafe_square(start, false, ignore_danger, true)
         && !is_trap(start))          // player likes pain
     {
-        return coord_def();
+        return Vector2Int();
     }
 
     // Nothing to do?
@@ -1577,7 +1577,7 @@ void travel_pathfind::get_features()
 
     memset(point_distance, 0, sizeof(travel_distance_grid_t));
 
-    coord_def dc;
+    Vector2Int dc;
     for (dc.x = X_BOUND_1; dc.x <= X_BOUND_2; ++dc.x)
         for (dc.y = Y_BOUND_1; dc.y <= Y_BOUND_2; ++dc.y)
         {
@@ -1606,7 +1606,7 @@ void travel_pathfind::get_features()
     }
 }
 
-bool travel_pathfind::square_slows_movement(const coord_def &c)
+bool travel_pathfind::square_slows_movement(const Vector2Int &c)
 {
     // c is a known (explored) location - we never put unknown points in the
     // circumference vector, so we don't need to examine the map array, just the
@@ -1635,7 +1635,7 @@ bool travel_pathfind::square_slows_movement(const coord_def &c)
     return false;
 }
 
-void travel_pathfind::check_square_greed(const coord_def &c)
+void travel_pathfind::check_square_greed(const Vector2Int &c)
 {
     if (greedy_dist == UNFOUND_DIST
         && is_greed_inducing_square(c)
@@ -1658,7 +1658,7 @@ void travel_pathfind::check_square_greed(const coord_def &c)
     }
 }
 
-bool travel_pathfind::path_flood(const coord_def &c, const coord_def &dc)
+bool travel_pathfind::path_flood(const Vector2Int &c, const Vector2Int &dc)
 {
     if (!in_bounds(dc) || unreachables.count(dc))
         return false;
@@ -1721,7 +1721,7 @@ bool travel_pathfind::path_flood(const coord_def &c, const coord_def &dc)
                     // cardinal directions. Why?
                     for (int dir = 0; dir < 8; dir++)
                     {
-                        const coord_def ddc = dc + Compass[dir];
+                        const Vector2Int ddc = dc + Compass[dir];
 
                         if (feat_is_wall(env.map_knowledge(ddc).feat()))
                             dist -= Options.explore_wall_bias;
@@ -1871,7 +1871,7 @@ bool travel_pathfind::path_flood(const coord_def &c, const coord_def &dc)
     return false;
 }
 
-void travel_pathfind::good_square(const coord_def &c)
+void travel_pathfind::good_square(const Vector2Int &c)
 {
     if (!point_distance[c.x][c.y])
     {
@@ -1881,7 +1881,7 @@ void travel_pathfind::good_square(const coord_def &c)
     }
 }
 
-bool travel_pathfind::point_traverse_delay(const coord_def &c)
+bool travel_pathfind::point_traverse_delay(const Vector2Int &c)
 {
     if (square_slows_movement(c))
         return true;
@@ -1897,7 +1897,7 @@ bool travel_pathfind::point_traverse_delay(const coord_def &c)
 // Checks all neighbours of c, adds them to next round's list of points
 // - happens in path_flood() - and returns true if one of them turns out
 // to be the target; otherwise, false.
-bool travel_pathfind::path_examine_point(const coord_def &c)
+bool travel_pathfind::path_examine_point(const Vector2Int &c)
 {
     // If we've run off the map, or are pathfinding from nowhere in particular
     if (!in_bounds(c))
@@ -1924,7 +1924,7 @@ bool travel_pathfind::path_examine_point(const coord_def &c)
     {
         if (floodout && env.grid(c) == DNGN_TRANSPORTER)
         {
-            coord_def tdest;
+            Vector2Int tdest;
 
             // For connectivity checks, we have to use the map markers directly,
             // since the travel cache info will not be set up yet. (These are only
@@ -1939,7 +1939,7 @@ bool travel_pathfind::path_examine_point(const coord_def &c)
             // But for travel checks, rely only on the player's knowledge instead.
             else
             {
-                LevelInfo &li = travel_cache.get_level_info(level_id::current());
+                LevelInfo &li = travel_cache.get_level_info(LevelId::current());
                 transporter_info *ti = li.get_transporter(c);
                 if (ti && ti->destination != INVALID_COORD)
                     tdest = ti->destination;
@@ -1950,7 +1950,7 @@ bool travel_pathfind::path_examine_point(const coord_def &c)
         }
         else if (!floodout && env.grid(c) == DNGN_TRANSPORTER_LANDING)
         {
-            LevelInfo &li = travel_cache.get_level_info(level_id::current());
+            LevelInfo &li = travel_cache.get_level_info(LevelId::current());
             vector<transporter_info> transporters = li.get_transporters();
             for (auto ti : transporters)
             {
@@ -1970,11 +1970,11 @@ int travel_pathfind::explore_status()
 {
     int status = 0;
 
-    const coord_def greed = greedy_place;
+    const Vector2Int greed = greedy_place;
     if (greed.x || greed.y)
         status |= EST_GREED_UNFULFILLED;
 
-    const coord_def unexplored = unexplored_place;
+    const Vector2Int unexplored = unexplored_place;
     if (unexplored.x || unexplored.y || !unreachables.empty())
         status |= EST_PARTLY_EXPLORED;
 
@@ -1989,8 +1989,8 @@ int travel_pathfind::explore_status()
  * @param      youpos The starting position.
  * @param[in]  features A vector of features to give to travel_pathfind.
  */
-void fill_travel_point_distance(const coord_def& youpos,
-                                vector<coord_def>* features)
+void fill_travel_point_distance(const Vector2Int& youpos,
+                                vector<Vector2Int>* features)
 {
     travel_pathfind tp;
     tp.set_floodseed(youpos);
@@ -2003,9 +2003,9 @@ void fill_travel_point_distance(const coord_def& youpos,
     tp.pathfind(RMODE_NOT_RUNNING, true);
 }
 
-extern map<branch_type, set<level_id> > stair_level;
+extern map<EBranchType, set<LevelId> > stair_level;
 
-static void _find_parent_branch(branch_type br, branch_type *pb, int *pd, bool ignore_knowledge = false)
+static void _find_parent_branch(EBranchType br, EBranchType *pb, int *pd, bool ignore_knowledge = false)
 {
     *pb = parent_branch(br);   // Check depth before using *pb.
 
@@ -2040,7 +2040,7 @@ static void _find_parent_branch(branch_type br, branch_type *pb, int *pd, bool i
 // { BRANCH_SNAKE, 3 }, { BRANCH_LAIR, 5 }, { BRANCH_DUNGEON, 11 }
 // (Assuming, of course, that the vector started out empty.)
 //
-static void _trackback(vector<level_id> &vec, branch_type branch, int subdepth,
+static void _trackback(vector<LevelId> &vec, EBranchType branch, int subdepth,
                        bool ignore_knowledge = false)
 {
     if (subdepth < 1)
@@ -2051,7 +2051,7 @@ static void _trackback(vector<level_id> &vec, branch_type branch, int subdepth,
 
     if (branch != root_branch)
     {
-        branch_type pb;
+        EBranchType pb;
         int pd;
         _find_parent_branch(branch, &pb, &pd, ignore_knowledge);
         if (pd)
@@ -2059,8 +2059,8 @@ static void _trackback(vector<level_id> &vec, branch_type branch, int subdepth,
     }
 }
 
-static void _track_intersect(vector<level_id> &cur, vector<level_id> &targ,
-                             level_id *cx)
+static void _track_intersect(vector<LevelId> &cur, vector<LevelId> &targ,
+                             LevelId *cx)
 {
     cx->branch = BRANCH_DUNGEON;
     cx->depth  = -1;
@@ -2086,12 +2086,12 @@ static void _track_intersect(vector<level_id> &cur, vector<level_id> &targ,
 //
 // If ignore_knowledge = true, use internal information rather than relying on
 // stairs the player knows the destination of.
-int level_distance(level_id first, level_id second, bool ignore_knowledge)
+int level_distance(LevelId first, LevelId second, bool ignore_knowledge)
 {
     if (first == second)
         return 0;
 
-    vector<level_id> fv, sv;
+    vector<LevelId> fv, sv;
 
     // If in the same branch, easy.
     if (first.branch == second.branch)
@@ -2101,7 +2101,7 @@ int level_distance(level_id first, level_id second, bool ignore_knowledge)
     _trackback(fv, first.branch, first.depth, ignore_knowledge);
     _trackback(sv, second.branch, second.depth, ignore_knowledge);
 
-    level_id intersect;
+    LevelId intersect;
     _track_intersect(fv, sv, &intersect);
 
     if (intersect.depth == -1)          // No common ground?
@@ -2177,7 +2177,7 @@ static int _get_nearest_level_depth(uint8_t branch)
         return brentry[BRANCH_VESTIBULE].depth;
     }
 
-    level_id id = level_id::current();
+    LevelId id = LevelId::current();
     do
     {
         _find_parent_branch(id.branch, &id.branch, &id.depth);
@@ -2194,7 +2194,7 @@ static int _get_nearest_level_depth(uint8_t branch)
 
 // Returns true if the player character knows of the existence of the given
 // branch (which would make the branch a valid target for interlevel travel).
-bool is_known_branch_id(branch_type branch)
+bool is_known_branch_id(EBranchType branch)
 {
     // The main dungeon is always known
     if (branch == root_branch)
@@ -2214,7 +2214,7 @@ bool is_known_branch_id(branch_type branch)
         return false;
 
     // If the overview knows the stairs to this branch, we know the branch.
-    return stair_level.find(static_cast<branch_type>(branch))
+    return stair_level.find(static_cast<EBranchType>(branch))
            != stair_level.end() && stair_level[branch].size();
 }
 
@@ -2225,9 +2225,9 @@ static bool _is_known_branch(const Branch &br)
 
 // Returns a list of the branches that the player knows the location of the
 // stairs to, in the same order as dgn-overview.cc lists them.
-static vector<branch_type> _get_branches(bool (*selector)(const Branch &))
+static vector<EBranchType> _get_branches(bool (*selector)(const Branch &))
 {
-    vector<branch_type> result;
+    vector<EBranchType> result;
 
     for (branch_iterator it; it; ++it)
         if (selector(**it))
@@ -2344,7 +2344,7 @@ public:
         array<level_pos, NUM_GODS> nearest_altars;
 
         extern map<level_pos, EGodType> altars_present;
-        const level_id curr = level_id::current();
+        const LevelId curr = LevelId::current();
 
         for (const auto &entry : altars_present)
         {
@@ -2439,7 +2439,7 @@ public:
         }
         else // Mode::normal
         {
-            for (const branch_type &br : prompt_branches)
+            for (const EBranchType &br : prompt_branches)
             {
                 MenuEntry *br_entry = new MenuEntry(branches[br].shortname,
                     branches[br].travel_shortcut,
@@ -2481,7 +2481,7 @@ public:
     bool process_key(int keyin) override
     {
         const bool allow_updown = (prompt_flags & TPF_ALLOW_UPDOWN);
-        const level_id curr = level_id::current();
+        const LevelId curr = LevelId::current();
         // XX a lot of these don't do much mode checking, e.g. they work in
         // wizmode &~
         switch (keyin)
@@ -2519,7 +2519,7 @@ public:
             return false;
         case CONTROL('P'):
             {
-                const branch_type parent = parent_branch(curr.branch);
+                const EBranchType parent = parent_branch(curr.branch);
                 if (parent < NUM_BRANCHES)
                 {
                     result = parent;
@@ -2589,10 +2589,10 @@ public:
     Mode travel_mode;
     level_pos def_target;
     string def_target_name;
-    vector<branch_type> prompt_branches;
+    vector<EBranchType> prompt_branches;
 };
 
-level_id find_up_level(level_id curr, bool up_branch)
+LevelId find_up_level(LevelId curr, bool up_branch)
 {
     --curr.depth;
 
@@ -2603,62 +2603,62 @@ level_id find_up_level(level_id curr, bool up_branch)
     {
         if (curr.branch != BRANCH_DUNGEON && curr.branch != root_branch)
         {
-            level_id parent;
+            LevelId parent;
             _find_parent_branch(curr.branch, &parent.branch, &parent.depth);
             if (parent.depth > 0)
                 return parent;
             else if (curr.branch == BRANCH_VESTIBULE)
                 return brentry[BRANCH_VESTIBULE];
         }
-        return level_id();
+        return LevelId();
     }
 
     return curr;
 }
 
-static level_id _find_up_level()
+static LevelId _find_up_level()
 {
-    return find_up_level(level_id::current());
+    return find_up_level(LevelId::current());
 }
 
-level_id find_down_level(level_id curr)
+LevelId find_down_level(LevelId curr)
 {
     if (curr.depth < brdepth[curr.branch])
         ++curr.depth;
     return curr;
 }
 
-level_id find_deepest_explored(level_id curr)
+LevelId find_deepest_explored(LevelId curr)
 {
     ASSERT(curr.branch != NUM_BRANCHES);
 
     for (int i = brdepth[curr.branch]; i > 0; --i)
     {
-        const level_id lid(curr.branch, i);
+        const LevelId lid(curr.branch, i);
         LevelInfo *linf = travel_cache.find_level_info(lid);
         if (linf && !linf->empty())
             return lid;
     }
 
     // If the player's currently in the same place, report their current
-    // level_id if the travel cache hasn't been updated.
-    const level_id player_level = level_id::current();
+    // LevelId if the travel cache hasn't been updated.
+    const LevelId player_level = LevelId::current();
     if (player_level == curr.branch)
         return player_level;
 
     return curr;
 }
 
-bool branch_entered(branch_type branch)
+bool branch_entered(EBranchType branch)
 {
-    const level_id lid(branch, 1);
+    const LevelId lid(branch, 1);
     LevelInfo *linf = travel_cache.find_level_info(lid);
     return linf && !linf->empty();
 }
 
-static level_id _find_down_level()
+static LevelId _find_down_level()
 {
-    return find_down_level(level_id::current());
+    return find_down_level(LevelId::current());
 }
 
 static keyfun_action _travel_depth_keyfilter(int &c)
@@ -2678,12 +2678,12 @@ static keyfun_action _travel_depth_keyfilter(int &c)
 
 static level_pos _find_entrance(const level_pos &from)
 {
-    level_id lid(from.id);
-    coord_def pos(-1, -1);
-    branch_type target_branch = lid.branch;
+    LevelId lid(from.id);
+    Vector2Int pos(-1, -1);
+    EBranchType target_branch = lid.branch;
 
     lid.depth = 1;
-    level_id new_lid = find_up_level(lid);
+    LevelId new_lid = find_up_level(lid);
 
     if (new_lid.is_valid())
     {
@@ -2794,14 +2794,14 @@ static level_pos _travel_depth_munge(int munge_method, const string &s,
     return result;
 }
 
-static level_pos _prompt_travel_depth(const level_id &id, bool remember_targ)
+static level_pos _prompt_travel_depth(const LevelId &id, bool remember_targ)
 {
     // TODO: incorporate into TravelPromptMenu?
     level_pos target = level_pos(id);
 
     // Handle one-level branches by not prompting.
     if (single_level_branch(target.id.branch))
-        return level_pos(level_id(target.id.branch, 1));
+        return level_pos(LevelId(target.id.branch, 1));
 
     // if there's a previous target, and we are going to that branch again,
     // use the previous target depth as the default
@@ -2833,7 +2833,7 @@ static level_pos _prompt_travel_depth(const level_id &id, bool remember_targ)
             return _parse_travel_target(buf, target);
 
         if (key_is_escape(response))
-            return level_pos(level_id(BRANCH_DUNGEON, 0));
+            return level_pos(LevelId(BRANCH_DUNGEON, 0));
 
         target = _travel_depth_munge(response, buf, target);
     }
@@ -2888,7 +2888,7 @@ level_pos prompt_translevel_target(int prompt_flags, string& dest_name)
     }
 
     // otherwise, menu_result is a branch
-    target.id.branch = static_cast<branch_type>(menu_result);
+    target.id.branch = static_cast<EBranchType>(menu_result);
 
     // User's chosen a branch, so now we ask for a level.
     target = _prompt_travel_depth(target.id, remember_targ);
@@ -2913,9 +2913,9 @@ level_pos prompt_translevel_target(int prompt_flags, string& dest_name)
 static void _start_translevel_travel()
 {
     // Update information for this level.
-    travel_cache.get_level_info(level_id::current()).update();
+    travel_cache.get_level_info(LevelId::current()).update();
 
-    if (level_id::current() == level_target.id)
+    if (LevelId::current() == level_target.id)
     {
         if (level_target.pos.x == -1 &&
             level_target.id.depth == branches[level_target.id.branch].numlevels)
@@ -2945,7 +2945,7 @@ static void _start_translevel_travel()
 
         _Route_Warning.new_dest(level_target);
 
-        _Src_Level = level_id::current();
+        _Src_Level = LevelId::current();
         _Src_Dest_Level_Delta = level_distance(_Src_Level,
                                                level_target.id);
 
@@ -2991,7 +2991,7 @@ void start_translevel_travel(const level_pos &pos)
     // Check that it's level + position, not just level.
     if (pos.is_valid())
     {
-        if (pos.id != level_id::current())
+        if (pos.id != LevelId::current())
         {
             if (!_loadlev_populate_stair_distances(pos))
             {
@@ -3020,7 +3020,7 @@ static void _start_translevel_travel_prompt()
 {
     // Update information for this level. We need it even for the prompts, so
     // we can't wait to confirm that the user chose to initiate travel.
-    travel_cache.get_level_info(level_id::current()).update();
+    travel_cache.get_level_info(LevelId::current()).update();
 
     level_pos target = prompt_translevel_target(TPF_DEFAULT_OPTIONS,
             trans_travel_dest);
@@ -3033,7 +3033,7 @@ static void _start_translevel_travel_prompt()
     start_translevel_travel(target);
 }
 
-static int _target_distance_from(const coord_def &pos)
+static int _target_distance_from(const Vector2Int &pos)
 {
     for (const stair_info &stair : curr_stairs)
         if (stair.position == pos)
@@ -3059,19 +3059,19 @@ static int _target_distance_from(const coord_def &pos)
  * This function has undefined behaviour when the target position is not
  * traversable.
  */
-static int _find_transtravel_stair(const level_id &cur,
+static int _find_transtravel_stair(const LevelId &cur,
                                     const level_pos &target,
                                     int distance,
                                     // This is actually the current position
                                     // on cur, not necessarily a stair.
-                                    const coord_def &stair,
-                                    level_id &closest_level,
+                                    const Vector2Int &stair,
+                                    LevelId &closest_level,
                                     int &best_level_distance,
-                                    coord_def &best_stair,
+                                    Vector2Int &best_stair,
                                     int search_depth = 0)
 {
     int local_distance = -1;
-    level_id player_level = level_id::current();
+    LevelId player_level = LevelId::current();
 
     LevelInfo &li = travel_cache.get_level_info(cur);
 
@@ -3300,9 +3300,9 @@ static void _populate_stair_distances(const level_pos &target)
     }
 }
 
-static coord_def _find_closest_adj(coord_def targ)
+static Vector2Int _find_closest_adj(Vector2Int targ)
 {
-    coord_def closest_pos = coord_def(0,0);
+    Vector2Int closest_pos = Vector2Int(0,0);
     int closest_dist = INT_MAX;
     for (adjacent_iterator ai(targ); ai; ++ai)
     {
@@ -3318,12 +3318,12 @@ static coord_def _find_closest_adj(coord_def targ)
 
 static bool _find_transtravel_square(const level_pos &target, bool verbose)
 {
-    level_id current = level_id::current();
+    LevelId current = LevelId::current();
 
-    coord_def best_stair(-1, -1);
-    coord_def cur_stair(you.pos());
+    Vector2Int best_stair(-1, -1);
+    Vector2Int cur_stair(you.pos());
 
-    level_id closest_level;
+    LevelId closest_level;
     int best_level_distance = -1;
     travel_cache.clear_distances();
 
@@ -3403,7 +3403,7 @@ static bool _find_transtravel_square(const level_pos &target, bool verbose)
     }
 
     // check if there is a spot adjacent to the place that is reachable
-    coord_def closest_alt = _find_closest_adj(target.pos);
+    Vector2Int closest_alt = _find_closest_adj(target.pos);
     if (closest_alt.origin())
     {
         mpr("Sorry, I don't know how to traverse that place.");
@@ -3415,7 +3415,7 @@ static bool _find_transtravel_square(const level_pos &target, bool verbose)
     return _find_transtravel_square(new_target, verbose);
 }
 
-void start_travel(const coord_def& p)
+void start_travel(const Vector2Int& p)
 {
     // Redundant target?
     if (p == you.pos())
@@ -3430,10 +3430,10 @@ void start_travel(const coord_def& p)
 
     you.travel_x = p.x;
     you.travel_y = p.y;
-    you.travel_z = level_id::current();
+    you.travel_z = LevelId::current();
 
     you.running.pos = p;
-    level_target  = level_pos(level_id::current(), p);
+    level_target  = level_pos(LevelId::current(), p);
 
     if (!can_travel_interlevel())
     {
@@ -3489,21 +3489,21 @@ void do_explore_cmd(bool skip_autorest)
 //////////////////////////////////////////////////////////////////////////
 // Interlevel travel classes
 
-level_id level_id::current()
+LevelId LevelId::current()
 {
-    const level_id id(you.where_are_you, you.depth);
+    const LevelId id(you.where_are_you, you.depth);
     return id;
 }
 
-int level_id::absdepth() const
+int LevelId::absdepth() const
 {
     return absdungeon_depth(branch, depth);
 }
 
-level_id level_id::get_next_level_id(const coord_def &pos)
+LevelId LevelId::get_next_level_id(const Vector2Int &pos)
 {
     int gridc = env.grid(pos);
-    level_id id = current();
+    LevelId id = current();
 
     if (gridc == branches[id.branch].exit_stairs)
         return stair_destination(pos);
@@ -3512,7 +3512,7 @@ level_id level_id::get_next_level_id(const coord_def &pos)
         return stair_destination(pos);
 #endif
     if (gridc == DNGN_EXIT_THROUGH_ABYSS)
-        return level_id(BRANCH_ABYSS, 1);
+        return LevelId(BRANCH_ABYSS, 1);
 
     for (branch_iterator it; it; ++it)
     {
@@ -3541,7 +3541,7 @@ level_id level_id::get_next_level_id(const coord_def &pos)
     return id;
 }
 
-string level_id::describe(bool long_name, bool with_number) const
+string LevelId::describe(bool long_name, bool with_number) const
 {
     string result = (long_name ? branches[branch].longname
                                : branches[branch].abbrevname);
@@ -3564,13 +3564,13 @@ string level_id::describe(bool long_name, bool with_number) const
     return result;
 }
 
-level_id level_id::parse_level_id(const string &s)
+LevelId LevelId::parse_level_id(const string &s)
 {
     string::size_type cpos = s.find(':');
     string brname  = (cpos != string::npos? s.substr(0, cpos)  : s);
     string brlev   = (cpos != string::npos? s.substr(cpos + 1) : "");
 
-    branch_type br = branch_by_abbrevname(brname);
+    EBranchType br = branch_by_abbrevname(brname);
 
     if (br == NUM_BRANCHES)
     {
@@ -3590,22 +3590,22 @@ level_id level_id::parse_level_id(const string &s)
                              brname.c_str(), s.c_str());
     }
 
-    return level_id(br, dep);
+    return LevelId(br, dep);
 }
 
-void level_id::save(writer& outf) const
+void LevelId::save(writer& outf) const
 {
     marshall_level_id(outf, *this);
 }
 
-void level_id::load(reader& inf)
+void LevelId::load(reader& inf)
 {
     (*this) = unmarshall_level_id(inf);
 }
 
 level_pos level_pos::current()
 {
-    return level_pos(level_id::current(), you.pos());
+    return level_pos(LevelId::current(), you.pos());
 }
 
 // NOTE: see also marshall_level_pos
@@ -3691,7 +3691,7 @@ void LevelInfo::update()
     excludes = curr_excludes;
 
     // First, we get all known stairs.
-    vector<coord_def> stair_positions;
+    vector<Vector2Int> stair_positions;
     get_stairs(stair_positions);
 
     // Make sure our stair list is correct.
@@ -3706,7 +3706,7 @@ void LevelInfo::update()
     precompute_travel_safety_grid travel_safety_calc;
     update_stair_distances();
 
-    vector<coord_def> transporter_positions;
+    vector<Vector2Int> transporter_positions;
     get_transporters(transporter_positions);
     correct_transporter_list(transporter_positions);
 
@@ -3740,7 +3740,7 @@ void LevelInfo::update_stair_distances()
         // i.e. going from a->b is the same distance as b->a.
         for (int other = s + 1; other < nstairs; ++other)
         {
-            const coord_def op = stairs[other].position;
+            const Vector2Int op = stairs[other].position;
             const int dist = travel_point_distance[op.x][op.y];
             set_distance_between_stairs(s, other, dist);
         }
@@ -3749,8 +3749,8 @@ void LevelInfo::update_stair_distances()
         set_distance_between_stairs(nstairs - 1, nstairs - 1, 0);
 }
 
-void LevelInfo::update_transporter(const coord_def& transpos,
-                                   const coord_def& dest)
+void LevelInfo::update_transporter(const Vector2Int& transpos,
+                                   const Vector2Int& dest)
 {
     transporter_info *si = get_transporter(transpos);
     if (si)
@@ -3760,7 +3760,7 @@ void LevelInfo::update_transporter(const coord_def& transpos,
                                transporter_info::PHYSICAL));
 }
 
-void LevelInfo::update_stair(const coord_def& stairpos, const level_pos &p,
+void LevelInfo::update_stair(const Vector2Int& stairpos, const level_pos &p,
                              bool guess)
 {
     stair_info *si = get_stair(stairpos);
@@ -3798,7 +3798,7 @@ void LevelInfo::update_stair(const coord_def& stairpos, const level_pos &p,
         create_placeholder_stair(stairpos, p);
 }
 
-void LevelInfo::create_placeholder_stair(const coord_def &stair,
+void LevelInfo::create_placeholder_stair(const Vector2Int &stair,
                                          const level_pos &dest)
 {
     // If there are any existing placeholders with the same 'dest', zap them.
@@ -3861,7 +3861,7 @@ void LevelInfo::clear_stairs(EDungeonFeatureType grid)
     }
 }
 
-bool LevelInfo::know_transporter(const coord_def &c) const
+bool LevelInfo::know_transporter(const Vector2Int &c) const
 {
     const int index = get_transporter_index(c);
     if (index == -1)
@@ -3870,7 +3870,7 @@ bool LevelInfo::know_transporter(const coord_def &c) const
     return !transporters[index].destination.origin();
 }
 
-bool LevelInfo::know_stair(const coord_def &c) const
+bool LevelInfo::know_stair(const Vector2Int &c) const
 {
     const int index = get_stair_index(c);
     if (index == -1)
@@ -3880,19 +3880,19 @@ bool LevelInfo::know_stair(const coord_def &c) const
     return lp.is_valid();
 }
 
-transporter_info *LevelInfo::get_transporter(const coord_def &pos)
+transporter_info *LevelInfo::get_transporter(const Vector2Int &pos)
 {
     int index = get_transporter_index(pos);
     return index != -1 ? &transporters[index] : nullptr;
 }
 
-stair_info *LevelInfo::get_stair(const coord_def &pos)
+stair_info *LevelInfo::get_stair(const Vector2Int &pos)
 {
     int index = get_stair_index(pos);
     return index != -1? &stairs[index] : nullptr;
 }
 
-int LevelInfo::get_transporter_index(const coord_def &pos) const
+int LevelInfo::get_transporter_index(const Vector2Int &pos) const
 {
     for (int i = static_cast<int>(transporters.size()) - 1; i >= 0; --i)
         if (transporters[i].position == pos)
@@ -3901,7 +3901,7 @@ int LevelInfo::get_transporter_index(const coord_def &pos) const
     return -1;
 }
 
-int LevelInfo::get_stair_index(const coord_def &pos) const
+int LevelInfo::get_stair_index(const Vector2Int &pos) const
 {
     for (int i = static_cast<int>(stairs.size()) - 1; i >= 0; --i)
         if (stairs[i].position == pos)
@@ -3910,7 +3910,7 @@ int LevelInfo::get_stair_index(const coord_def &pos) const
     return -1;
 }
 
-void LevelInfo::correct_stair_list(const vector<coord_def> &s)
+void LevelInfo::correct_stair_list(const vector<Vector2Int> &s)
 {
     stair_distances.clear();
 
@@ -3940,7 +3940,7 @@ void LevelInfo::correct_stair_list(const vector<coord_def> &s)
 
     // For each stair in 's', make sure we have a corresponding stair
     // in 'stairs'.
-    for (coord_def pos : s)
+    for (Vector2Int pos : s)
     {
         int found = -1;
         for (int j = stairs.size() - 1; j >= 0; --j)
@@ -3957,7 +3957,7 @@ void LevelInfo::correct_stair_list(const vector<coord_def> &s)
             stair_info si;
             si.position = pos;
             si.grid     = env.grid(si.position);
-            si.destination.id = level_id::get_next_level_id(pos);
+            si.destination.id = LevelId::get_next_level_id(pos);
             if (si.destination.id.branch == BRANCH_VESTIBULE
                 && id.branch == BRANCH_DEPTHS
                 && travel_hell_entry.is_valid())
@@ -3979,7 +3979,7 @@ void LevelInfo::correct_stair_list(const vector<coord_def> &s)
     resize_stair_distances();
 }
 
-void LevelInfo::correct_transporter_list(const vector<coord_def> &t)
+void LevelInfo::correct_transporter_list(const vector<Vector2Int> &t)
 {
     // First we kill any transporters in 'transporters' that aren't there in 't'.
     for (int i = ((int) transporters.size()) - 1; i >= 0; --i)
@@ -4000,7 +4000,7 @@ void LevelInfo::correct_transporter_list(const vector<coord_def> &t)
 
     // For each transporter in 't', make sure we have a corresponding stair
     // in 'transporters'.
-    for (coord_def pos : t)
+    for (Vector2Int pos : t)
     {
         int found = -1;
         for (int j = transporters.size() - 1; j >= 0; --j)
@@ -4016,7 +4016,7 @@ void LevelInfo::correct_transporter_list(const vector<coord_def> &t)
             env.map_knowledge(pos).seen() ? transporter_info::PHYSICAL
                                           : transporter_info::MAPPED;
         if (found == -1)
-            transporters.push_back(transporter_info(pos, coord_def(), type));
+            transporters.push_back(transporter_info(pos, Vector2Int(), type));
         else
             transporters[found].type = type;
     }
@@ -4045,7 +4045,7 @@ int LevelInfo::distance_between(const stair_info *s1, const stair_info *s2)
     return stair_distances[ i1 * stairs.size() + i2 ];
 }
 
-void LevelInfo::get_transporters(vector<coord_def> &tr)
+void LevelInfo::get_transporters(vector<Vector2Int> &tr)
 {
     for (rectangle_iterator ri(1); ri; ++ri)
     {
@@ -4060,7 +4060,7 @@ void LevelInfo::get_transporters(vector<coord_def> &tr)
     }
 }
 
-void LevelInfo::get_stairs(vector<coord_def> &st)
+void LevelInfo::get_stairs(vector<Vector2Int> &st)
 {
     for (rectangle_iterator ri(1); ri; ++ri)
     {
@@ -4190,11 +4190,11 @@ void LevelInfo::fixup()
     }
 }
 
-void TravelCache::update_stone_stair(const coord_def &c)
+void TravelCache::update_stone_stair(const Vector2Int &c)
 {
     if (!env.map_knowledge(c).seen())
         return;
-    LevelInfo *li = find_level_info(level_id::current());
+    LevelInfo *li = find_level_info(LevelId::current());
     if (!li)
         return;
     stair_info *si = li->get_stair(c);
@@ -4207,7 +4207,7 @@ void TravelCache::update_stone_stair(const coord_def &c)
     const EDungeonFeatureType feat2 = (EDungeonFeatureType)
           (feat1 + (feat_is_stone_stair_up(feat1) ? 1 : -1)
                    * (DNGN_STONE_STAIRS_DOWN_I - DNGN_STONE_STAIRS_UP_I));
-    LevelInfo *li2 = find_level_info(level_id::get_next_level_id(c));
+    LevelInfo *li2 = find_level_info(LevelId::get_next_level_id(c));
     if (!li2)
         return;
     for (int i = static_cast<int>(li2->stairs.size()) - 1; i >= 0; --i)
@@ -4234,7 +4234,7 @@ void TravelCache::update_stone_stair(const coord_def &c)
     }
 }
 
-void TravelCache::update_transporter(const coord_def &c)
+void TravelCache::update_transporter(const Vector2Int &c)
 {
     const EDungeonFeatureType feat = env.grid(c);
     ASSERT(feat == DNGN_TRANSPORTER);
@@ -4242,31 +4242,31 @@ void TravelCache::update_transporter(const coord_def &c)
     if (!env.map_knowledge(c).seen())
         return;
 
-    LevelInfo *li = find_level_info(level_id::current());
+    LevelInfo *li = find_level_info(LevelId::current());
     if (!li)
         return;
 
     transporter_info *ti = li->get_transporter(c);
     if (!ti)
     {
-        li->transporters.push_back(transporter_info(c, coord_def(),
+        li->transporters.push_back(transporter_info(c, Vector2Int(),
                                    transporter_info::transporter_type::PHYSICAL));
     }
 }
 
-bool TravelCache::know_transporter(const coord_def &c)
+bool TravelCache::know_transporter(const Vector2Int &c)
 {
     if (env.grid(c) == DNGN_TRANSPORTER)
         update_transporter(c);
-    auto i = levels.find(level_id::current());
+    auto i = levels.find(LevelId::current());
     return i == levels.end() ? false : i->second.know_transporter(c);
 }
 
-bool TravelCache::know_stair(const coord_def &c)
+bool TravelCache::know_stair(const Vector2Int &c)
 {
      if (feat_is_stone_stair(env.grid(c)))
          update_stone_stair(c);
-    auto i = levels.find(level_id::current());
+    auto i = levels.find(LevelId::current());
     return i == levels.end() ? false : i->second.know_stair(c);
 }
 
@@ -4327,7 +4327,7 @@ void TravelCache::flush_invalid_waypoints()
 void TravelCache::update_waypoints() const
 {
     level_pos lp;
-    lp.id = level_id::current();
+    lp.id = LevelId::current();
 
     memset(curr_waypoints, 0, sizeof curr_waypoints);
     for (lp.pos.x = 1; lp.pos.x < GXM; ++lp.pos.x)
@@ -4417,17 +4417,17 @@ void TravelCache::add_waypoint(int x, int y)
 void TravelCache::set_waypoint(int waynum, int x, int y)
 {
     ASSERT_RANGE(waynum, 0, TRAVEL_WAYPOINT_COUNT);
-    coord_def pos(x,y);
+    Vector2Int pos(x,y);
     if (x == -1 || y == -1)
         pos = you.pos();
 
-    const level_id &lid = level_id::current();
+    const LevelId &lid = LevelId::current();
 
     const bool overwrite = is_valid_waypoint(waynum);
 
     string old_dest =
         overwrite ? _get_trans_travel_dest(waypoints[waynum], false, true) : "";
-    level_id old_lid = (overwrite ? waypoints[waynum].id : lid);
+    LevelId old_lid = (overwrite ? waypoints[waynum].id : lid);
 
     waypoints[waynum].id  = lid;
     waypoints[waynum].pos = pos;
@@ -4484,7 +4484,7 @@ void TravelCache::clear_distances()
 bool TravelCache::is_known_branch(uint8_t branch) const
 {
     return any_of(begin(levels), end(levels),
-            [branch] (const pair<level_id, LevelInfo> &entry)
+            [branch] (const pair<LevelId, LevelInfo> &entry)
             { return entry.second.is_known_branch(branch); });
 }
 
@@ -4518,7 +4518,7 @@ void TravelCache::load(reader& inf, int minorVersion)
     int level_count = unmarshallShort(inf);
     for (int i = 0; i < level_count; ++i)
     {
-        level_id id;
+        LevelId id;
         id.load(inf);
 
         LevelInfo linfo;
@@ -4550,22 +4550,22 @@ void TravelCache::load(reader& inf, int minorVersion)
 
 void TravelCache::set_level_excludes()
 {
-    get_level_info(level_id::current()).set_level_excludes();
+    get_level_info(LevelId::current()).set_level_excludes();
 }
 
 void TravelCache::update_excludes()
 {
-    get_level_info(level_id::current()).update_excludes();
+    get_level_info(LevelId::current()).update_excludes();
 }
 
 void TravelCache::update()
 {
-    get_level_info(level_id::current()).update();
+    get_level_info(LevelId::current()).update();
 }
 
 void TravelCache::update_daction_counters()
 {
-    ::update_daction_counters(&get_level_info(level_id::current()));
+    ::update_daction_counters(&get_level_info(LevelId::current()));
 }
 
 uint32_t TravelCache::query_daction_counter(daction_type c)
@@ -4593,9 +4593,9 @@ void TravelCache::fixup_levels()
         entry.second.fixup();
 }
 
-vector<level_id> TravelCache::known_levels() const
+vector<LevelId> TravelCache::known_levels() const
 {
-    vector<level_id> levs;
+    vector<LevelId> levs;
 
     for (const auto &entry : levels)
         levs.push_back(entry.first);
@@ -4603,10 +4603,10 @@ vector<level_id> TravelCache::known_levels() const
     return levs;
 }
 
-bool can_travel_to(const level_id &id)
+bool can_travel_to(const LevelId &id)
 {
     return is_connected_branch(id) && can_travel_interlevel()
-           || id == level_id::current();
+           || id == LevelId::current();
 }
 
 bool can_travel_interlevel()
@@ -4688,7 +4688,7 @@ void runrest::set_run_check(int index, int dir)
 {
     run_check[index].delta = Compass[dir];
 
-    const coord_def p = you.pos() + Compass[dir];
+    const Vector2Int p = you.pos() + Compass[dir];
     run_check[index].grid = _base_feat_type(env.map_knowledge(p).feat());
 }
 
@@ -4706,7 +4706,7 @@ bool runrest::check_stop_running()
 // in wall and floor type aren't running stopping points.
 bool runrest::run_should_stop() const
 {
-    const coord_def targ = you.pos() + pos;
+    const Vector2Int targ = you.pos() + pos;
     const map_cell& tcell = env.map_knowledge(targ);
 
     if (!_is_safe_cloud(targ))
@@ -4721,13 +4721,13 @@ bool runrest::run_should_stop() const
         return true;
     }
 
-    const monster_info* mon = tcell.monsterinfo();
+    const MonsterInfo* mon = tcell.monsterinfo();
     if (mon && !fedhas_passthrough(tcell.monsterinfo()))
         return true;
 
     for (int i = 0; i < 3; i++)
     {
-        const coord_def p = you.pos() + run_check[i].delta;
+        const Vector2Int p = you.pos() + run_check[i].delta;
         const EDungeonFeatureType feat =
             _base_feat_type(env.map_knowledge(p).feat());
 
@@ -4753,7 +4753,7 @@ bool runrest::diag_run_passes_door() const
     const int diag_dirs[2] = { diag_left, diag_right };
     for (int dir : diag_dirs)
     {
-        const coord_def p = you.pos() + Compass[dir];
+        const Vector2Int p = you.pos() + Compass[dir];
         const auto feat = env.map_knowledge(p).feat();
         if (feat_is_door(feat))
             return true;
@@ -4856,7 +4856,7 @@ explore_discoveries::explore_discoveries()
 }
 
 string explore_discoveries::cleaned_feature_description(
-    const coord_def &pos) const
+    const Vector2Int &pos) const
 {
     string s = lowercase_first(feature_description_at(pos));
     // TODO: can feature_description_at()'s return value still end in '.'?
@@ -4892,7 +4892,7 @@ static bool _feat_is_branchlike(EDungeonFeatureType feat)
         || feat == DNGN_ENTER_PANDEMONIUM;
 }
 
-void explore_discoveries::found_feature(const coord_def &pos,
+void explore_discoveries::found_feature(const Vector2Int &pos,
                                         EDungeonFeatureType feat)
 {
     if (feat == DNGN_ENTER_SHOP && ES_shop)
@@ -5050,7 +5050,7 @@ void explore_discoveries::add_item(const ItemDef &i)
     hints_first_item(i);
 }
 
-void explore_discoveries::found_item(const coord_def &pos, const ItemDef &i)
+void explore_discoveries::found_item(const Vector2Int &pos, const ItemDef &i)
 {
     if (you.running == RMODE_EXPLORE_GREEDY)
     {
@@ -5220,10 +5220,10 @@ static const command_type cmd_array[8] =
     CMD_MOVE_UP_LEFT,    CMD_MOVE_UP,    CMD_MOVE_UP_RIGHT,
 };
 
-static command_type _adjacent_cmd(const coord_def &gc, bool attack,
+static command_type _adjacent_cmd(const Vector2Int &gc, bool attack,
     bool close_door)
 {
-    const coord_def dir = gc - you.pos();
+    const Vector2Int dir = gc - you.pos();
     for (int i = 0; i < 8; i++)
     {
         if (dir_dx[i] != dir.x || dir_dy[i] != dir.y)
@@ -5240,14 +5240,14 @@ static command_type _adjacent_cmd(const coord_def &gc, bool attack,
     return CMD_NO_CMD;
 }
 
-bool click_travel_safe(const coord_def &gc)
+bool click_travel_safe(const Vector2Int &gc)
 {
     return (!is_excluded(gc) || is_stair_exclusion(gc))
         && (!is_excluded(you.pos()) || is_stair_exclusion(you.pos()))
         && i_feel_safe(false, false, false, false);
 }
 
-command_type click_travel(const coord_def &gc, bool force_attack,
+command_type click_travel(const Vector2Int &gc, bool force_attack,
                           bool force_close_doors)
 {
     if (!in_bounds(gc))
@@ -5274,7 +5274,7 @@ command_type click_travel(const coord_def &gc, bool force_attack,
     travel_pathfind tp;
     tp.set_src_dst(you.pos(), gc);
     tp.set_ignore_danger();
-    const coord_def dest = tp.pathfind(RMODE_TRAVEL);
+    const Vector2Int dest = tp.pathfind(RMODE_TRAVEL);
 
     if (!dest.x && !dest.y)
         return CMD_NO_CMD;
@@ -5294,7 +5294,7 @@ bool check_for_interesting_features()
     explore_discoveries discoveries;
     for (vision_iterator ri(you); ri; ++ri)
     {
-        const coord_def p(*ri);
+        const Vector2Int p(*ri);
 
         // Find just noticed squares.
         if (env.map_knowledge(p).flags & MAP_SEEN_FLAG
@@ -5324,13 +5324,13 @@ void clear_level_target()
 void clear_travel_trail()
 {
 #ifdef USE_TILE_WEB
-    for (coord_def c : env.travel_trail)
+    for (Vector2Int c : env.travel_trail)
         tiles.update_minimap(c);
 #endif
     env.travel_trail.clear();
 }
 
-int travel_trail_index(const coord_def& gc)
+int travel_trail_index(const Vector2Int& gc)
 {
     uint32_t idx = find(env.travel_trail.begin(), env.travel_trail.end(), gc)
         - env.travel_trail.begin();

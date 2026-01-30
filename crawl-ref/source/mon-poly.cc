@@ -49,17 +49,17 @@
 
 #define ORIG_HD_KEY "orig_hd"
 
-bool base_feature_is_mimic_at(coord_def c)
+bool base_feature_is_mimic_at(Vector2Int c)
 {
     return map_masked(c, MMT_MIMIC);
 }
 
-bool current_feature_is_mimic_at(coord_def c)
+bool current_feature_is_mimic_at(Vector2Int c)
 {
     return base_feature_is_mimic_at(c) && !is_temp_terrain(c);
 }
 
-ItemDef* item_mimic_at(const coord_def &c)
+ItemDef* item_mimic_at(const Vector2Int &c)
 {
     for (stack_iterator si(c); si; ++si)
         if (si->flags & ISFLAG_MIMIC)
@@ -67,7 +67,7 @@ ItemDef* item_mimic_at(const coord_def &c)
     return nullptr;
 }
 
-bool mimic_at(const coord_def &c)
+bool mimic_at(const Vector2Int &c)
 {
     return current_feature_is_mimic_at(c) || item_mimic_at(c);
 }
@@ -309,7 +309,7 @@ void change_monster_type(Monster* mons, EMonsterType targetc, bool do_seen)
     const char old_ench_countdown = mons->ench_countdown;
 
     const caught_type old_caught  = mons->caught_by();
-    mon_enchant held              = mons->get_ench(ENCH_HELD);
+    MonEnchant held              = mons->get_ench(ENCH_HELD);
 
     const bool old_mon_unique = mons_is_or_was_unique(*mons);
 
@@ -325,18 +325,18 @@ void change_monster_type(Monster* mons, EMonsterType targetc, bool do_seen)
     if (!mons->props.exists(ORIG_HD_KEY))
         mons->props[ORIG_HD_KEY] = mons->get_experience_level();
 
-    mon_enchant timer     = mons->get_ench(ENCH_SUMMON_TIMER);
-    mon_enchant charm     = mons->get_ench(ENCH_CHARM);
-    mon_enchant shifter   = mons->get_ench(ENCH_GLOWING_SHAPESHIFTER,
+    MonEnchant timer     = mons->get_ench(ENCH_SUMMON_TIMER);
+    MonEnchant charm     = mons->get_ench(ENCH_CHARM);
+    MonEnchant shifter   = mons->get_ench(ENCH_GLOWING_SHAPESHIFTER,
                                            ENCH_SHAPESHIFTER);
-    mon_enchant summon    = mons->get_ench(ENCH_SUMMON);
-    mon_enchant tp        = mons->get_ench(ENCH_TP);
-    mon_enchant forest    = mons->get_ench(ENCH_AWAKEN_FOREST);
-    mon_enchant hexed     = mons->get_ench(ENCH_HEXED);
-    mon_enchant insanity  = mons->get_ench(ENCH_FRENZIED);
-    mon_enchant vengeance = mons->get_ench(ENCH_VENGEANCE_TARGET);
-    mon_enchant tempered  = mons->get_ench(ENCH_TEMPERED);
-    mon_enchant thrall    = mons->get_ench(ENCH_VAMPIRE_THRALL);
+    MonEnchant summon    = mons->get_ench(ENCH_SUMMON);
+    MonEnchant tp        = mons->get_ench(ENCH_TP);
+    MonEnchant forest    = mons->get_ench(ENCH_AWAKEN_FOREST);
+    MonEnchant hexed     = mons->get_ench(ENCH_HEXED);
+    MonEnchant insanity  = mons->get_ench(ENCH_FRENZIED);
+    MonEnchant vengeance = mons->get_ench(ENCH_VENGEANCE_TARGET);
+    MonEnchant tempered  = mons->get_ench(ENCH_TEMPERED);
+    MonEnchant thrall    = mons->get_ench(ENCH_VAMPIRE_THRALL);
 
     mons->number       = 0;
 
@@ -386,7 +386,7 @@ void change_monster_type(Monster* mons, EMonsterType targetc, bool do_seen)
         mons->add_ench(ENCH_INVIS);
 
     if (mons_class_flag(mons->type, M_WARDED))
-        mons->add_ench(mon_enchant(ENCH_WARDING, mons, INFINITE_DURATION));
+        mons->add_ench(MonEnchant(ENCH_WARDING, mons, INFINITE_DURATION));
 
     mons->hit_points = mons->max_hit_points * old_hp / old_hp_max;
 
@@ -446,7 +446,7 @@ void change_monster_type(Monster* mons, EMonsterType targetc, bool do_seen)
 // non-flying monster, they could be in trouble. Not much way
 // around this and it's a very very niche case.
 // Also assumes the monster is not a derived (zombie etc) monster.
-static bool _habitat_matches(bool orig_flies, habitat_type orig_hab,
+static bool _habitat_matches(bool orig_flies, EHabitatType orig_hab,
                              EMonsterType new_type)
 {
     if (monster_class_flies(new_type))
@@ -454,12 +454,12 @@ static bool _habitat_matches(bool orig_flies, habitat_type orig_hab,
     if (orig_flies)
         return false;
 
-    const habitat_type new_hab = mons_habitat_type(new_type, new_type, false);
+    const EHabitatType new_hab = mons_habitat_type(new_type, new_type, false);
 
     return (new_hab & orig_hab) == orig_hab;
 }
 
-static int _goal_hd(int orig_hd, poly_power_type ppt)
+static int _goal_hd(int orig_hd, EPolyPowerType ppt)
 {
     switch (ppt)
     {
@@ -474,7 +474,7 @@ static int _goal_hd(int orig_hd, poly_power_type ppt)
 }
 
 static int _poly_weight(int orig_hd, int orig_tier, EMonsterType new_species,
-                        poly_power_type ppt)
+                        EPolyPowerType ppt)
 {
     const int new_tier = mons_demon_tier(new_species);
     const int new_hd = mons_power(new_species);
@@ -493,7 +493,7 @@ static int _poly_weight(int orig_hd, int orig_tier, EMonsterType new_species,
     return 1 << (max_delta - total_delta);
 }
 
-static void _fill_poly_weights(const Monster &mons, poly_power_type ppt,
+static void _fill_poly_weights(const Monster &mons, EPolyPowerType ppt,
                                bool hab_match,
                                map<EMonsterType, int> &weights)
 {
@@ -509,7 +509,7 @@ static void _fill_poly_weights(const Monster &mons, poly_power_type ppt,
                             mons.props[ORIG_HD_KEY].get_int() :
                             mons.get_experience_level();
     const bool orig_flies = monster_inherently_flies(mons);
-    const habitat_type orig_hab
+    const EHabitatType orig_hab
         = mons_habitat_type(mons.type, mons_base_type(mons), false);
 
     for (EMonsterType mt = MONS_0; mt < NUM_MONSTERS; ++mt)
@@ -572,7 +572,7 @@ static EMonsterType _poly_from_set(Monster &mons)
 }
 
 static EMonsterType _concretize_target(Monster &mons, EMonsterType target,
-                                       poly_power_type ppt)
+                                       EPolyPowerType ppt)
 {
     switch (target)
     {
@@ -598,7 +598,7 @@ static EMonsterType _concretize_target(Monster &mons, EMonsterType target,
 // Relaxation still takes effect when needed, no matter what relpower
 // says.
 bool monster_polymorph(Monster* mons, EMonsterType targetc,
-                       poly_power_type power)
+                       EPolyPowerType power)
 {
     // Don't attempt to polymorph a monster that is busy using the stairs.
     if (mons->flags & MF_TAKING_STAIRS)
@@ -701,7 +701,7 @@ bool monster_polymorph(Monster* mons, EMonsterType targetc,
 
 bool mon_can_be_slimified(const Monster* mons)
 {
-    const mon_holy_type holi = mons->holiness();
+    const EMonHolyType holi = mons->holiness();
 
     return !mons->is_insubstantial()
            && !mons_is_tentacle_or_tentacle_segment(mons->type)

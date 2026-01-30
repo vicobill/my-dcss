@@ -841,7 +841,7 @@ void hints_monster_seen(const Monster& mon)
     Hints.hints_events[HINT_SEEN_MONSTER] = false;
     Hints.hints_just_triggered = true;
 
-    monster_info mi(&mon);
+    MonsterInfo mi(&mon);
 
     if (mi.has_unusual_items())
     {
@@ -851,7 +851,7 @@ void hints_monster_seen(const Monster& mon)
 
 #ifdef USE_TILE
     // need to highlight monster
-    const coord_def gc = mon.pos();
+    const Vector2Int gc = mon.pos();
     tiles.place_cursor(CURSOR_TUTORIAL, gc);
     tiles.add_text_tag(TAG_TUTORIAL, mi);
 #endif
@@ -953,7 +953,7 @@ void hints_first_item(const ItemDef &item)
     Hints.hints_just_triggered = true;
 
 #ifdef USE_TILE
-    const coord_def gc = item.pos;
+    const Vector2Int gc = item.pos;
     tiles.place_cursor(CURSOR_TUTORIAL, gc);
     tiles.add_text_tag(TAG_TUTORIAL, item.name(DESC_A), gc);
 #endif
@@ -962,7 +962,7 @@ void hints_first_item(const ItemDef &item)
                glyph_to_tagstr(get_item_glyph(item)));
 }
 
-static string _describe_portal(const coord_def &gc)
+static string _describe_portal(const Vector2Int &gc)
 {
     const EDungeonFeatureType feat = env.grid(gc);
     string text;
@@ -1062,7 +1062,7 @@ void tutorial_init_hints()
 }
 
 // Here most of the hints mode messages for various triggers are handled.
-void learned_something_new(hints_event_type seen_what, coord_def gc)
+void learned_something_new(hints_event_type seen_what, Vector2Int gc)
 {
     if (!crawl_state.game_is_hints_tutorial())
         return;
@@ -1670,7 +1670,7 @@ void learned_something_new(hints_event_type seen_what, coord_def gc)
 
     case HINT_SEEN_ZERO_EXP_MON:
     {
-        const monster_info* mi = env.map_knowledge(gc).monsterinfo();
+        const MonsterInfo* mi = env.map_knowledge(gc).monsterinfo();
 
         if (!mi)
             DELAY_EVENT;
@@ -2409,7 +2409,7 @@ string hints_describe_item(const ItemDef &item)
 //        but it's a lot more hit'n'miss now.
 bool hints_pos_interesting(int x, int y)
 {
-    return cloud_at(coord_def(x, y))
+    return cloud_at(Vector2Int(x, y))
            || _hints_feat_interesting(env.grid[x][y]);
 }
 
@@ -2439,7 +2439,7 @@ string hints_describe_pos(int x, int y)
 static void _hints_describe_feature(int x, int y, ostringstream& ostr)
 {
     const EDungeonFeatureType feat = env.grid[x][y];
-    const coord_def            where(x, y);
+    const Vector2Int            where(x, y);
 
     if (!ostr.str().empty())
         ostr << "\n\n";
@@ -2647,12 +2647,12 @@ static void _hints_describe_feature(int x, int y, ostringstream& ostr)
 
 static void _hints_describe_cloud(int x, int y, ostringstream& ostr)
 {
-    cloud_struct* cloud = cloud_at(coord_def(x, y));
+    cloud_struct* cloud = cloud_at(Vector2Int(x, y));
     if (!cloud)
         return;
 
     const string cname = cloud->cloud_name(true);
-    const cloud_type ctype = cloud->type;
+    const ECloudType ctype = cloud->type;
 
     if (!ostr.str().empty())
         ostr << "\n\n";
@@ -2698,7 +2698,7 @@ bool hints_monster_interesting(const Monster* mons)
     return mons_threat_level(*mons) >= MTHRT_TOUGH;
 }
 
-string hints_describe_monster(const monster_info& mi, bool has_stat_desc)
+string hints_describe_monster(const MonsterInfo& mi, bool has_stat_desc)
 {
     ostringstream ostr;
     bool dangerous = false;
@@ -2803,7 +2803,7 @@ string hints_describe_monster(const monster_info& mi, bool has_stat_desc)
             + "</" + colour_to_str(channel_to_colour(MSGCH_TUTORIAL)) + ">";
 }
 
-void hints_observe_cell(const coord_def& gc)
+void hints_observe_cell(const Vector2Int& gc)
 {
     if (feat_is_escape_hatch(env.grid(gc)))
         learned_something_new(HINT_SEEN_ESCAPE_HATCH, gc);

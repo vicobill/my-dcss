@@ -524,7 +524,7 @@ struct like_response
  *
  * Gets slotted into a very strange equation. It's weird.
  */
-static int _piety_bonus_for_holiness(mon_holy_type holiness)
+static int _piety_bonus_for_holiness(EMonHolyType holiness)
 {
     if (holiness & (MH_NATURAL | MH_PLANT | MH_NONLIVING))
         return -6;
@@ -548,7 +548,7 @@ static int _piety_bonus_for_holiness(mon_holy_type holiness)
  * @param special       A special-case function.
  * @return              An appropriate like_response.
  */
-static like_response _on_kill(const char* desc, mon_holy_type holiness,
+static like_response _on_kill(const char* desc, EMonHolyType holiness,
                               bool god_is_good = false,
                               special_piety_t special = nullptr,
                               bool really_like = false)
@@ -1150,7 +1150,7 @@ conduct_type god_hates_item_handling(const ItemDef& item)
  * @param kill_type         The category of damage source (eg: clouds)
  */
 void did_hurt_monster(const Monster &victim, int damage_done,
-                      EBeamType flavour, kill_method_type kill_type)
+                      EBeamType flavour, EKillMethodType kill_type)
 {
     if (flavour == BEAM_SHARED_PAIN
         || flavour == BEAM_STICKY_FLAME

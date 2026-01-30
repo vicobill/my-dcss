@@ -422,7 +422,7 @@ static bool _make_zig(ItemDef &zig)
     }
     for (int lev = 1; lev <= brdepth[BRANCH_ZIGGURAT]; lev++)
     {
-        if (is_level_on_stack(level_id(BRANCH_ZIGGURAT, lev))
+        if (is_level_on_stack(LevelId(BRANCH_ZIGGURAT, lev))
             || you.where_are_you == BRANCH_ZIGGURAT)
         {
             mpr("Finish your current ziggurat first!");
@@ -460,14 +460,14 @@ static int _gale_push_dist(const Actor* agent, const Actor* victim, int pow)
         return dist;
 }
 
-static double _angle_between(coord_def origin, coord_def p1, coord_def p2)
+static double _angle_between(Vector2Int origin, Vector2Int p1, Vector2Int p2)
 {
     double ang0 = atan2(p1.x - origin.x, p1.y - origin.y);
     double ang  = atan2(p2.x - origin.x, p2.y - origin.y);
     return min(fabs(ang - ang0), fabs(ang - ang0 + 2 * PI));
 }
 
-void wind_blast(Actor* agent, int pow, coord_def target)
+void wind_blast(Actor* agent, int pow, Vector2Int target)
 {
     vector<Actor *> act_list;
 
@@ -520,7 +520,7 @@ void wind_blast(Actor* agent, int pow, coord_def target)
     }
 
     // Now move clouds
-    vector<coord_def> cloud_list;
+    vector<Vector2Int> cloud_list;
     for (distance_iterator di(agent->pos(), true, false, radius + 2); di; ++di)
     {
         if (cloud_at(*di)
@@ -552,7 +552,7 @@ void wind_blast(Actor* agent, int pow, coord_def target)
         {
             if (wind_beam.path_taken[j] == cloud_list[i])
             {
-                coord_def newpos = wind_beam.path_taken[j+1];
+                Vector2Int newpos = wind_beam.path_taken[j+1];
                 if (!cell_is_solid(newpos)
                     && !cloud_at(newpos))
                 {
@@ -663,9 +663,9 @@ static ESpret _phantom_mirror(dist *target)
         return ESpret::abort;
     }
 
-    monster_info mi(victim);
-    habitat_type habitat = mons_habitat(*victim);
-    monclass_flags_t mf = M_NO_FLAGS;
+    MonsterInfo mi(victim);
+    EHabitatType habitat = mons_habitat(*victim);
+    EMonClassFlags mf = M_NO_FLAGS;
     if (mi.airborne())
         mf |= M_FLIES;
 
@@ -695,7 +695,7 @@ static ESpret _phantom_mirror(dist *target)
     mon->summoner = MID_PLAYER;
     mons_add_blame(mon, "mirrored by the player character");
     mon->add_ench(ENCH_PHANTOM_MIRROR);
-    mon->add_ench(mon_enchant(ENCH_DRAINED, &you, INFINITE_DURATION,
+    mon->add_ench(MonEnchant(ENCH_DRAINED, &you, INFINITE_DURATION,
                               div_rand_round(mon->get_experience_level(), 3)));
 
     mon->behaviour = BEH_SEEK;
@@ -724,9 +724,9 @@ static bool _valid_tremorstone_target(const Monster &m)
  * the targets
  * @return The cell in question.
  */
-static coord_def _find_tremorstone_target(bool& see_targets)
+static Vector2Int _find_tremorstone_target(bool& see_targets)
 {
-    coord_def com = {0, 0};
+    Vector2Int com = {0, 0};
     see_targets = false;
     int num = 0;
 
@@ -740,7 +740,7 @@ static coord_def _find_tremorstone_target(bool& see_targets)
         }
     }
 
-    coord_def target = {0, 0};
+    Vector2Int target = {0, 0};
     int distance = LOS_RADIUS * num;
     int ties = 0;
 
@@ -797,9 +797,9 @@ static coord_def _find_tremorstone_target(bool& see_targets)
  * @param center    The original target of the stone.
  * @return          The new, final origin of the stone's explosion.
  */
-static coord_def _fuzz_tremorstone_target(coord_def center)
+static Vector2Int _fuzz_tremorstone_target(Vector2Int center)
 {
-    coord_def chosen = center;
+    Vector2Int chosen = center;
     int seen = 1;
     for (adjacent_iterator ai(center); ai; ++ai)
         if (!cell_is_invalid_target(*ai) && one_chance_in(++seen))
@@ -835,7 +835,7 @@ int tremorstone_count(int pow)
 static ESpret _tremorstone()
 {
     bool see_target;
-    const coord_def center = _find_tremorstone_target(see_target);
+    const Vector2Int center = _find_tremorstone_target(see_target);
 
     TargeterRadius hitfunc(&you, LOS_NO_TRANS);
     auto vulnerable = [](const Actor *act) -> bool
@@ -873,7 +873,7 @@ static ESpret _tremorstone()
     return ESpret::success;
 }
 
-static const vector<random_pick_entry<cloud_type>> condenser_clouds =
+static const vector<random_pick_entry<ECloudType>> condenser_clouds =
 {
   { 0,   50, 200, FALL, CLOUD_MEPHITIC },
   { 0,  100, 125, PEAK, CLOUD_FIRE },
@@ -888,9 +888,9 @@ static ESpret _condenser()
 {
     const int pow = 15 + you.skill(SK_EVOCATIONS, 7) / 2;
 
-    random_picker<cloud_type, NUM_CLOUD_TYPES> cloud_picker;
+    random_picker<ECloudType, NUM_CLOUD_TYPES> cloud_picker;
 
-    set<coord_def> target_cells;
+    set<Vector2Int> target_cells;
     bool see_targets = false;
 
     for (radius_iterator di(you.pos(), LOS_NO_TRANS); di; ++di)
@@ -927,15 +927,15 @@ static ESpret _condenser()
         return ESpret::fail;
     }
 
-    vector<coord_def> target_list;
-    for (coord_def t : target_cells)
+    vector<Vector2Int> target_list;
+    for (Vector2Int t : target_cells)
         target_list.push_back(t);
     shuffle_array(target_list);
     bool did_something = false;
 
     for (auto p : target_list)
     {
-        cloud_type cloud = cloud_picker.pick(condenser_clouds, pow, CLOUD_NONE);
+        ECloudType cloud = cloud_picker.pick(condenser_clouds, pow, CLOUD_NONE);
 
         // Reroll misery clouds until we get something our god is okay with
         while (is_good_god(you.religion) && cloud == CLOUD_MISERY)
@@ -1278,7 +1278,7 @@ bool evoke_item(ItemDef& item, dist *preselect)
  * @param spell  The item being evoked.
  * @return       The displayed string.
  **/
-string target_evoke_desc(const monster_info& mi, const ItemDef& item)
+string target_evoke_desc(const MonsterInfo& mi, const ItemDef& item)
 {
     ESpellType spell;
     int power;
@@ -1372,7 +1372,7 @@ string evoke_noise_string(const ItemDef& item)
         return "";
 }
 
-dice_def pyromania_damage(bool random, bool max)
+DiceDef pyromania_damage(bool random, bool max)
 {
     const int power = max ? 2700 : you.skill(SK_EVOCATIONS, 100);
     if (random)

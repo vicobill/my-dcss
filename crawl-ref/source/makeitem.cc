@@ -35,7 +35,7 @@ static void _setup_fallback_randart(const int unrand_id,
                                     int &force_type,
                                     int &item_level);
 
-int create_item_named(string name, coord_def pos, string *error)
+int create_item_named(string name, Vector2Int pos, string *error)
 {
     trim_string(name);
 
@@ -274,15 +274,15 @@ static int _num_brand_tries(const ItemDef& item, int item_level)
     return 0;
 }
 
-brand_type determine_weapon_brand(const ItemDef& item, int item_level)
+EBrandType determine_weapon_brand(const ItemDef& item, int item_level)
 {
     // Forced ego.
     if (item.brand != 0)
-        return static_cast<brand_type>(item.brand);
+        return static_cast<EBrandType>(item.brand);
 
     const weapon_type wpn_type = static_cast<weapon_type>(item.sub_type);
     const int tries       = _num_brand_tries(item, item_level);
-    brand_type rc         = SPWPN_NORMAL;
+    EBrandType rc         = SPWPN_NORMAL;
 
     for (int count = 0; count < tries && rc == SPWPN_NORMAL; ++count)
         rc = choose_weapon_brand(wpn_type);
@@ -311,7 +311,7 @@ bool is_weapon_brand_ok(int type, int brand, bool /*strict*/)
     if (is_demonic_weapon_type(type) && brand == SPWPN_HOLY_WRATH)
         return false;
 
-    switch ((brand_type)brand)
+    switch ((EBrandType)brand)
     {
     // Universal brands.
     case SPWPN_NORMAL:
@@ -698,7 +698,7 @@ static void _generate_missile_item(ItemDef& item, int force_type,
 
 // Increment a given artprop on a given item while ensuring it doesn't overflow
 // sensible values.
-static void _increment_artprop(ItemDef& item, artefact_prop_type prop, int value)
+static void _increment_artprop(ItemDef& item, EArtefactPropType prop, int value)
 {
     ASSERT(value > 0);
 
@@ -787,7 +787,7 @@ static bool _try_make_armour_artefact(ItemDef& item, int force_type,
     // by itemspec, so we should try to honour that.
     if (old_ego > 0)
     {
-        artefact_prop_type prop = ego_to_artprop(static_cast<special_armour_type>(old_ego));
+        EArtefactPropType prop = ego_to_artprop(static_cast<special_armour_type>(old_ego));
 
         // This requires special handling since it maps to a *pair* of artprops at once.
         if (old_ego == SPARM_RESISTANCE)
@@ -1896,7 +1896,7 @@ static bool _ego_unrand_only(int base_type, int ego)
 {
     if (base_type == OBJ_WEAPONS)
     {
-        switch (static_cast<brand_type>(ego))
+        switch (static_cast<EBrandType>(ego))
         {
         case SPWPN_FOUL_FLAME:
         case SPWPN_ACID:
@@ -2354,7 +2354,7 @@ void lucky_upgrade_item(ItemDef& item)
 }
 
 // Drop a fresh net on the ground after an actor somehow escapes from it.
-void drop_net_at(const coord_def& pos)
+void drop_net_at(const Vector2Int& pos)
 {
     ItemDef item;
     item.base_type = OBJ_MISSILES;

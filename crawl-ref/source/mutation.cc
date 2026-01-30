@@ -3587,14 +3587,14 @@ void maybe_apply_bane_to_monster(Monster& mons)
         && one_chance_in(7))
     {
         simple_monster_message(mons, " is touched by paradox!");
-        mons.add_ench(mon_enchant(ENCH_PARADOX_TOUCHED, nullptr, INFINITE_DURATION));
+        mons.add_ench(MonEnchant(ENCH_PARADOX_TOUCHED, nullptr, INFINITE_DURATION));
     }
 
     // Give this one out to entire groups at once, since it does surprisingly
     // little to be given to just one monster in an entire group, on average.
     if (you.has_bane(BANE_WARDING) && one_chance_in(6))
     {
-        mons.add_ench(mon_enchant(ENCH_WARDING, nullptr, INFINITE_DURATION));
+        mons.add_ench(MonEnchant(ENCH_WARDING, nullptr, INFINITE_DURATION));
 
         // Cap the magnitude of number of things affects in extremely dense
         // situations, preferring
@@ -3609,7 +3609,7 @@ void maybe_apply_bane_to_monster(Monster& mons)
                 if (!testbits(mon2->flags, MF_SEEN) && !mon2->is_peripheral()
                     && mon2->attitude == ATT_HOSTILE)
                 {
-                    mon2->add_ench(mon_enchant(ENCH_WARDING, nullptr, INFINITE_DURATION));
+                    mon2->add_ench(MonEnchant(ENCH_WARDING, nullptr, INFINITE_DURATION));
                     if (--max_affected == 0)
                         break;
                 }

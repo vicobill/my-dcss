@@ -2099,7 +2099,7 @@ bool simple_monster_message(const Monster& mons, const char *event,
                             bool need_possessive,
                             msg_channel_type channel,
                             int param,
-                            description_level_type descrip)
+                            EDescriptionLevelType descrip)
 {
     if (you.see_cell(mons.pos())
         && (channel == MSGCH_MONSTER_SPELL || channel == MSGCH_FRIEND_SPELL

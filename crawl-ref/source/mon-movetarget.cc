@@ -27,8 +27,8 @@
 // will still be able to come nearer (and the mark will then be cleared).
 static void _mark_neighbours_target_unreachable(Monster* mon)
 {
-    const mon_intel_type intel = mons_intel(*mon);
-    habitat_type habitat = mons_habitat(*mon);
+    const EMonIntelType intel = mons_intel(*mon);
+    EHabitatType habitat = mons_habitat(*mon);
 
     for (radius_iterator ri(mon->pos(), 2, C_SQUARE); ri; ++ri)
     {
@@ -49,7 +49,7 @@ static void _mark_neighbours_target_unreachable(Monster* mon)
         if (mons_intel(*m) > intel)
             continue;
 
-        habitat_type other_habitat = mons_habitat(*m);
+        EHabitatType other_habitat = mons_habitat(*m);
 
         // Monsters of less restrictive habitats might prefer different routes.
         if ((habitat & other_habitat) != other_habitat)
@@ -100,7 +100,7 @@ bool try_pathfind(Monster* mon)
     if (!foe)
         return false;
 
-    const coord_def targpos = foe->pos();
+    const Vector2Int targpos = foe->pos();
 
     bool need_pathfind = !can_go_straight(mon, mon->pos(), targpos);
 
@@ -148,7 +148,7 @@ bool try_pathfind(Monster* mon)
     if (mon->is_travelling() && mon->travel_target == MTRAV_FOE)
     {
         const int len = mon->travel_path.size();
-        const coord_def targ = mon->travel_path[len - 1];
+        const Vector2Int targ = mon->travel_path[len - 1];
 
         // Current target still valid?
         if (can_go_straight(mon, targ, targpos))
@@ -218,7 +218,7 @@ bool try_pathfind(Monster* mon)
     return false;
 }
 
-static bool _is_level_exit(const coord_def& pos)
+static bool _is_level_exit(const Vector2Int& pos)
 {
     // All types of stairs.
     if (feat_is_stair(env.grid(pos)))
@@ -251,7 +251,7 @@ bool pacified_leave_level(Monster* mon)
 // Assesses how desirable a spot is to a merfolk avatar (preferring spaces
 // surrounded by water, at least one of which is deep, and with at least one
 // neighbour which is inhabitable without swimming or flight)
-static int _merfolk_avatar_water_score(coord_def p, bool& deep)
+static int _merfolk_avatar_water_score(Vector2Int p, bool& deep)
 {
     int score = 0;
     bool near_floor = false;
@@ -314,7 +314,7 @@ bool find_merfolk_avatar_water_target(Monster* mon)
 
     if (mon->travel_target == MTRAV_MERFOLK_AVATAR)
     {
-        coord_def targ_pos(mon->travel_path[mon->travel_path.size() - 1]);
+        Vector2Int targ_pos(mon->travel_path[mon->travel_path.size() - 1]);
 #ifdef DEBUG_PATHFIND
         mprf("merfolk avatar target is (%d, %d), dist = %d",
              targ_pos.x, targ_pos.y, (int) (mon->pos() - targ_pos).rdist());
@@ -324,7 +324,7 @@ bool find_merfolk_avatar_water_target(Monster* mon)
     }
 
     int best_water_count = 0;
-    coord_def best_target;
+    Vector2Int best_target;
 
     deep = false;
 
@@ -395,7 +395,7 @@ bool find_merfolk_avatar_water_target(Monster* mon)
 #ifdef WIZARD
             if (you.wizard)
             {
-                for (coord_def pos : mon->travel_path)
+                for (Vector2Int pos : mon->travel_path)
                     env.pgrid(pos) |= FPROP_HIGHLIGHT;
             }
 #endif
@@ -527,7 +527,7 @@ static bool _handle_monster_travelling(Monster* mon)
 
 static bool _choose_random_patrol_target_grid(Monster* mon)
 {
-    const mon_intel_type intel = mons_intel(*mon);
+    const EMonIntelType intel = mons_intel(*mon);
 
     // Zombies will occasionally just stand around.
     // This does not mean that they don't move every second turn. Rather,
@@ -699,13 +699,13 @@ void set_random_target(Monster* mon)
     mon->target = random_in_bounds(); // If we don't find anything better.
     for (int tries = 0; tries < 150; ++tries)
     {
-        coord_def delta;
+        Vector2Int delta;
         delta.x = random2(13) - 6;
         delta.y = random2(13) - 6;
         if (delta.origin())
             continue;
 
-        const coord_def newtarget = delta + mon->pos();
+        const Vector2Int newtarget = delta + mon->pos();
         if (!in_bounds(newtarget))
             continue;
 
@@ -752,7 +752,7 @@ static bool _band_wander_target(Monster * mon)
         return true;
     }
 
-    vector<coord_def> positions;
+    vector<Vector2Int> positions;
 
     for (radius_iterator r_it(mon->pos(), LOS_NO_TRANS, true); r_it; ++r_it)
     {
@@ -816,7 +816,7 @@ static bool _leader_wander_target(Monster * mon)
 static bool _herd_wander_target(Monster * mon)
 {
     vector<monster_iterator> friends;
-    map<int, vector<coord_def> > distance_positions;
+    map<int, vector<Vector2Int> > distance_positions;
 
     int dist_thresh = LOS_DEFAULT_RANGE + HERD_COMFORT_RANGE;
 
@@ -855,7 +855,7 @@ static bool _herd_wander_target(Monster * mon)
         if (count > 0)
             distance_positions[count].push_back(*r_it);
     }
-    map<int, vector<coord_def> >::reverse_iterator back =
+    map<int, vector<Vector2Int> >::reverse_iterator back =
         distance_positions.rbegin();
 
     if (back == distance_positions.rend())
@@ -965,10 +965,10 @@ void check_wander_target(Monster* mon, bool isPacified)
 
 struct cached_level_exit
 {
-    coord_def pos;
+    Vector2Int pos;
     int dist;
 
-    cached_level_exit(coord_def p = coord_def(-1, -1), int d = 0)
+    cached_level_exit(Vector2Int p = Vector2Int(-1, -1), int d = 0)
         : pos(p), dist(d)
     {
     }
@@ -980,12 +980,12 @@ struct cached_level_exit
 };
 
 static vector<cached_level_exit> _level_exit_cache;
-static level_id _level_exit_cache_id;
+static LevelId _level_exit_cache_id;
 
 static void _build_level_exit_cache()
 {
     _level_exit_cache.clear();
-    _level_exit_cache_id = level_id::current();
+    _level_exit_cache_id = LevelId::current();
 
     for (rectangle_iterator ri(1); ri; ++ri)
     {
@@ -1002,7 +1002,7 @@ bool mons_path_to_nearest_level_exit(Monster* mon)
     mon->travel_path.clear();
 
     // Rebuild list of level exits on the current floor, if needed.
-    if (_level_exit_cache.empty() || _level_exit_cache_id != level_id::current())
+    if (_level_exit_cache.empty() || _level_exit_cache_id != LevelId::current())
         _build_level_exit_cache();
 
     // Calculate distance to each exit from the current monster, then sort
@@ -1063,7 +1063,7 @@ end:
         set_random_target(mon);
 }
 
-static bool _can_safely_go_through(const Monster * mon, const coord_def p)
+static bool _can_safely_go_through(const Monster * mon, const Vector2Int p)
 {
     ASSERT(map_bounds(p));
 
@@ -1087,8 +1087,8 @@ static bool _can_safely_go_through(const Monster * mon, const coord_def p)
 //        where opacity_monmove() is fixed to include opacity_immob.
 //        Additionally wall monsters should be allowed to pathfind past
 //        stationary monsters in the corridor.
-bool can_go_straight(const Monster* mon, const coord_def& p1,
-                     const coord_def& p2)
+bool can_go_straight(const Monster* mon, const Vector2Int& p1,
+                     const Vector2Int& p2)
 {
     // If no distance, then trivially true
     if (p1 == p2)
@@ -1098,7 +1098,7 @@ bool can_go_straight(const Monster* mon, const coord_def& p1,
         return false;
 
     // XXX: Hack to improve results for now. See FIXME above.
-    ray_def ray;
+    RayDef ray;
     if (!find_ray(p1, p2, ray, opacity_mons_immob(mon)))
         return false;
 

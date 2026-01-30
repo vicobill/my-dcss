@@ -1,7 +1,7 @@
 #pragma once
 
-// This order is *critical*. Don't mess with it (see mon_enchant)
-enum kill_category
+// This order is *critical*. Don't mess with it (see MonEnchant)
+enum EKillCategory
 {
     KC_YOU,
     KC_FRIENDLY,

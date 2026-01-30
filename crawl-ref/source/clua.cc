@@ -507,7 +507,7 @@ int CLua::push_args(const char *format, va_list args, va_list *targ)
             push_monster(_state, va_arg(args, Monster*));
             break;
         case 'I':
-            lua_push_moninf(_state, va_arg(args, monster_info *));
+            lua_push_moninf(_state, va_arg(args, MonsterInfo *));
             break;
         case 'A':
             argc += push_activity_interrupt(_state,

@@ -93,7 +93,7 @@ int aux_to_hit()
 
 }
 
-static double _to_hit_hit_chance(const monster_info& mi, attack &atk, bool melee,
+static double _to_hit_hit_chance(const MonsterInfo& mi, attack &atk, bool melee,
                                  int to_land, bool is_aux = false)
 {
     if (to_land >= AUTOMATIC_HIT)
@@ -117,7 +117,7 @@ static double _to_hit_hit_chance(const monster_info& mi, attack &atk, bool melee
         // so we reproduce any possibly relevant effects here:
         adjusted_mhit += mi.lighting_modifiers();
 
-        // And this duplicates ranged_attack::post_roll_to_hit_modifiers().
+        // And this duplicates RangedAttack::post_roll_to_hit_modifiers().
         if (!melee && mi.is(MB_BULLSEYE_TARGET))
         {
             adjusted_mhit += calc_spell_power(SPELL_DIMENSIONAL_BULLSEYE)
@@ -136,7 +136,7 @@ static double _to_hit_hit_chance(const monster_info& mi, attack &atk, bool melee
     return hit_chance;
 }
 
-static bool _to_hit_is_invisible(const monster_info& mi)
+static bool _to_hit_is_invisible(const MonsterInfo& mi)
 {
     // Replicates player->visible_to(defender)
     if (mi.attitude == ATT_FRIENDLY)
@@ -148,11 +148,11 @@ static bool _to_hit_is_invisible(const monster_info& mi)
     return you.invisible() && !mi.can_see_invisible() && !you.in_water();
 }
 
-static double _to_hit_shield_chance(const monster_info& mi,
+static double _to_hit_shield_chance(const MonsterInfo& mi,
                                     bool melee, int to_land, bool penetrating)
 {
     // Duplicates more logic that is defined in attack::attack_shield_blocked, and
-    // melee_attack and ranged_attack classes, for real attacks, and also
+    // melee_attack and RangedAttack classes, for real attacks, and also
     // monster::shield_bonus (since it's randomised and loses some resolution
     // through division, it's more accurate to use floating point math here.)
 
@@ -195,11 +195,11 @@ static double _to_hit_shield_chance(const monster_info& mi,
 
 /**
  * Return the odds of a provided attack hitting a defender defined as a
- * monster_info, rounded to the nearest percent.
+ * MonsterInfo, rounded to the nearest percent.
  *
  * @return                  To-hit percent between 0 and 100 (inclusive).
  */
-int to_hit_pct(const monster_info& mi, attack &atk, bool melee,
+int to_hit_pct(const MonsterInfo& mi, attack &atk, bool melee,
                bool penetrating, int distance)
 {
     const int to_land = atk.calc_pre_roll_to_hit(false);
@@ -211,9 +211,9 @@ int to_hit_pct(const monster_info& mi, attack &atk, bool melee,
 
 /**
  * Return the odds of the player hitting a defender defined as a
- * monster_info with an auxiliary melee attack, rounded to the nearest percent.
+ * MonsterInfo with an auxiliary melee attack, rounded to the nearest percent.
  */
-int to_hit_pct_aux(const monster_info& mi, attack &atk)
+int to_hit_pct_aux(const MonsterInfo& mi, attack &atk)
 {
     const int to_land = aux_to_hit();
     const double hit_chance = _to_hit_hit_chance(mi, atk, true, to_land, true);
@@ -1122,7 +1122,7 @@ bool _monster_has_reachcleave(const Actor &attacker)
  * @param target the nominal target of the original attack.
  * @return whether there were cleave targets relative to the player and `target`.
  */
-bool force_player_cleave(coord_def target)
+bool force_player_cleave(Vector2Int target)
 {
     list<Actor*> cleave_targets;
     get_cleave_targets(you, target, cleave_targets);
@@ -1198,7 +1198,7 @@ bool weapon_multihits(const ItemDef *weap)
  * @param weapon         The weapon being used to make this attack.
  * @param reach_bonus    Bonus radius to be added to this calculation.
  */
-void get_cleave_targets(const Actor &attacker, const coord_def& def,
+void get_cleave_targets(const Actor &attacker, const Vector2Int& def,
                         list<Actor*> &targets, int which_attack,
                         bool force_cleaving, const ItemDef *weapon,
                         int reach_bonus)
@@ -1215,7 +1215,7 @@ void get_cleave_targets(const Actor &attacker, const coord_def& def,
     if (!force_cleaving && !attack_cleaves(attacker, weap))
         return;
 
-    const coord_def atk = attacker.pos();
+    const Vector2Int atk = attacker.pos();
     // Players in aqua form specifically do not get enormous cleaving, but
     // monsters with natural reach cleave for their while reach.
     const int cleave_radius = (attacker.is_monster() ? attacker.reach_range()
@@ -1290,7 +1290,7 @@ int weapon_min_delay(const ItemDef &weapon, bool check_speed)
 /// Adjust delay based on weapon brand.
 int weapon_adjust_delay(const ItemDef &weapon, int base, bool random)
 {
-    const brand_type brand = get_weapon_brand(weapon);
+    const EBrandType brand = get_weapon_brand(weapon);
     if (brand == SPWPN_SPEED)
         return random ? div_rand_round(base * 2, 3) : (base * 2) / 3;
     if (brand == SPWPN_HEAVY)
@@ -1304,7 +1304,7 @@ int mons_weapon_damage_rating(const ItemDef &launcher)
 }
 
 bool bad_attack(const Monster *mon, string& adj, string& suffix,
-                bool& would_cause_penance, coord_def attack_pos)
+                bool& would_cause_penance, Vector2Int attack_pos)
 {
     ASSERT(mon); // XXX: change to const monster &mon
     ASSERT(!crawl_state.game_is_arena());
@@ -1316,7 +1316,7 @@ bool bad_attack(const Monster *mon, string& adj, string& suffix,
     if (!could_harm(&you, mon))
         return false;
 
-    if (attack_pos == coord_def(0, 0))
+    if (attack_pos == Vector2Int(0, 0))
         attack_pos = you.pos();
 
     adj.clear();
@@ -1345,7 +1345,7 @@ bool bad_attack(const Monster *mon, string& adj, string& suffix,
         {
             adj = "your ally ";
 
-            monster_info mi(mon, MILEV_NAME);
+            MonsterInfo mi(mon, MILEV_NAME);
             if (!mi.is(MB_NAME_UNQUALIFIED))
                 adj += "the ";
         }
@@ -1353,7 +1353,7 @@ bool bad_attack(const Monster *mon, string& adj, string& suffix,
         {
             adj = "your ";
 
-            monster_info mi(mon, MILEV_NAME);
+            MonsterInfo mi(mon, MILEV_NAME);
             if (mi.is(MB_NAME_UNQUALIFIED))
                 adj += "ally ";
         }
@@ -1384,8 +1384,8 @@ bool bad_attack(const Monster *mon, string& adj, string& suffix,
 }
 
 bool stop_attack_prompt(const Monster* mon, bool beam_attack,
-                        coord_def beam_target, bool *prompted,
-                        coord_def attack_pos, bool check_only)
+                        Vector2Int beam_target, bool *prompted,
+                        Vector2Int attack_pos, bool check_only)
 {
     ASSERT(mon); // XXX: change to const monster &mon
     bool penance = false;
@@ -1517,7 +1517,7 @@ bool stop_attack_prompt(Targeter &hitfunc, const char* verb,
     }
 }
 
-string stop_summoning_reason(resists_t resists, monclass_flags_t flags)
+string stop_summoning_reason(resists_t resists, EMonClassFlags flags)
 {
     if (get_resist(resists, MR_RES_POISON) <= 0
         && you.duration[DUR_TOXIC_RADIANCE])
@@ -1533,19 +1533,19 @@ string stop_summoning_reason(resists_t resists, monclass_flags_t flags)
     return "";
 }
 
-bool warn_about_bad_targets(ESpellType spell, vector<coord_def> targets,
+bool warn_about_bad_targets(ESpellType spell, vector<Vector2Int> targets,
                             function<bool(const Monster&)> should_ignore,
                             const char* msg)
 {
     return warn_about_bad_targets(spell_title(spell), targets, should_ignore, msg);
 }
 
-bool warn_about_bad_targets(const char* source_name, vector<coord_def> targets,
+bool warn_about_bad_targets(const char* source_name, vector<Vector2Int> targets,
                             function<bool(const Monster&)> should_ignore,
                             const char* msg)
 {
     vector<const Monster*> bad_targets;
-    for (coord_def p : targets)
+    for (Vector2Int p : targets)
     {
         const Monster* mon = monster_at(p);
         if (!mon)
@@ -1600,7 +1600,7 @@ bool warn_about_bad_targets(const char* source_name, vector<coord_def> targets,
  * @param verb      The verb to be used in the prompt.
  * @return          True if the player wants to abort.
  */
-bool stop_summoning_prompt(resists_t resists, monclass_flags_t flags,
+bool stop_summoning_prompt(resists_t resists, EMonClassFlags flags,
                            string verb)
 {
     if (crawl_state.disables[DIS_CONFIRMATIONS]
@@ -1623,13 +1623,13 @@ bool stop_summoning_prompt(resists_t resists, monclass_flags_t flags,
     return true;
 }
 
-bool can_reach_attack_between(coord_def source, coord_def target, int range)
+bool can_reach_attack_between(Vector2Int source, Vector2Int target, int range)
 {
     // The foe should be on the map (not stepped from time).
     if (!in_bounds(target))
         return false;
 
-    const coord_def delta(target - source);
+    const Vector2Int delta(target - source);
     const int grid_distance(delta.rdist());
 
     // Unrand only - Rift is smite-targeted and up to 3 range.
@@ -1639,8 +1639,8 @@ bool can_reach_attack_between(coord_def source, coord_def target, int range)
                && grid_distance > 1 && grid_distance <= range;
     }
 
-    const coord_def first_middle(source + delta / 2);
-    const coord_def second_middle(target - delta / 2);
+    const Vector2Int first_middle(source + delta / 2);
+    const Vector2Int second_middle(target - delta / 2);
 
     return grid_distance == range
            // And with no dungeon furniture in the way of the reaching attack.
@@ -1648,11 +1648,11 @@ bool can_reach_attack_between(coord_def source, coord_def target, int range)
                || feat_is_reachable_past(env.grid(second_middle)));
 }
 
-dice_def spines_damage(EMonsterType mon)
+DiceDef spines_damage(EMonsterType mon)
 {
     if (mon == MONS_CACTUS_GIANT)
-        return dice_def(5, 8);
-    return dice_def(5, 4);
+        return DiceDef(5, 8);
+    return DiceDef(5, 4);
 }
 
 int archer_bonus_damage(int hd)

@@ -16,9 +16,9 @@ class  writer;
 class  CrawlHashTable;
 class  CrawlVector;
 struct ItemDef;
-struct coord_def;
+struct Vector2Int;
 struct level_pos;
-class  level_id;
+class  LevelId;
 class  dlua_chunk;
 class Monster;
 
@@ -90,11 +90,11 @@ public:
     CrawlStoreValue(const float &val);
     CrawlStoreValue(const string &val);
     CrawlStoreValue(const char* val);
-    CrawlStoreValue(const coord_def &val);
+    CrawlStoreValue(const Vector2Int &val);
     CrawlStoreValue(const ItemDef &val);
     CrawlStoreValue(const CrawlHashTable &val);
     CrawlStoreValue(const CrawlVector &val);
-    CrawlStoreValue(const level_id &val);
+    CrawlStoreValue(const LevelId &val);
     CrawlStoreValue(const level_pos &val);
     CrawlStoreValue(const Monster& val);
     CrawlStoreValue(const dlua_chunk &val);
@@ -126,11 +126,11 @@ public:
     int64_t        &get_int64();
     float          &get_float();
     string         &get_string();
-    coord_def      &get_coord();
+    Vector2Int      &get_coord();
     CrawlHashTable &get_table();
     CrawlVector    &get_vector();
     ItemDef       &get_item();
-    level_id       &get_level_id();
+    LevelId       &get_level_id();
     level_pos      &get_level_pos();
     Monster        &get_monster();
     dlua_chunk     &get_lua();
@@ -142,8 +142,8 @@ public:
     int64_t        get_int64()     const;
     float          get_float()     const;
     string         get_string()    const;
-    coord_def      get_coord()     const;
-    level_id       get_level_id()  const;
+    Vector2Int      get_coord()     const;
+    LevelId       get_level_id()  const;
     level_pos      get_level_pos() const;
 
     const CrawlHashTable& get_table()  const;
@@ -179,11 +179,11 @@ public:
     operator int64_t&();
     operator float&();
     operator string&();
-    operator coord_def&();
+    operator Vector2Int&();
     operator CrawlHashTable&();
     operator CrawlVector&();
     operator ItemDef&();
-    operator level_id&();
+    operator LevelId&();
     operator level_pos&();
     operator Monster& ();
     operator dlua_chunk&();
@@ -195,8 +195,8 @@ public:
     operator int64_t()     const;
     operator float()       const;
     operator string()      const;
-    operator coord_def()   const;
-    operator level_id()    const;
+    operator Vector2Int()   const;
+    operator LevelId()    const;
     operator level_pos()   const;
 
     // Assignment operators
@@ -208,11 +208,11 @@ public:
     CrawlStoreValue &operator = (const float &val);
     CrawlStoreValue &operator = (const string &val);
     CrawlStoreValue &operator = (const char* val);
-    CrawlStoreValue &operator = (const coord_def &val);
+    CrawlStoreValue &operator = (const Vector2Int &val);
     CrawlStoreValue &operator = (const CrawlHashTable &val);
     CrawlStoreValue &operator = (const CrawlVector &val);
     CrawlStoreValue &operator = (const ItemDef &val);
-    CrawlStoreValue &operator = (const level_id &val);
+    CrawlStoreValue &operator = (const LevelId &val);
     CrawlStoreValue &operator = (const level_pos &val);
     CrawlStoreValue &operator = (const Monster& val);
     CrawlStoreValue &operator = (const dlua_chunk &val);

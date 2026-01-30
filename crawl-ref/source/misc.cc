@@ -34,7 +34,7 @@ void transpose_with_monster(Monster* mon_to_swap)
 {
     Monster& mon(*mon_to_swap);
     ASSERT(mon.alive());
-    const coord_def newpos = mon.pos();
+    const Vector2Int newpos = mon.pos();
 
     if (you.stasis())
     {
@@ -129,7 +129,7 @@ int counted_monster_list::count() const
     return nmons;
 }
 
-string counted_monster_list::describe(description_level_type desc) const
+string counted_monster_list::describe(EDescriptionLevelType desc) const
 {
     string out;
 

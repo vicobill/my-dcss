@@ -60,7 +60,7 @@ struct ItemDef
     /// The location of the item. Items in player inventory are indicated by
     /// pos (-1, -1), items in monster inventory by (-2, -2), and items
     /// in shops by (0, y) for y >= 5.
-    coord_def pos;
+    Vector2Int pos;
     /// For floor items, index in the env.item array of the next item in the
     /// pile. NON_ITEM for the last item in a pile. For items in player
     /// inventory, instead the index into you.inv. For items in monster
@@ -74,7 +74,7 @@ struct ItemDef
     /// last in the player's inventory.
     short  slot;
 
-    level_id orig_place;
+    LevelId orig_place;
     short    orig_monnum;
 
     string inscription;
@@ -89,7 +89,7 @@ public:
     {
     }
 
-    string name(description_level_type descrip, bool terse = false,
+    string name(EDescriptionLevelType descrip, bool terse = false,
                 bool ident = false, bool with_inscription = true,
                 bool quantity_in_words = false) const;
     bool has_spells() const;
@@ -152,7 +152,7 @@ public:
     colour_t gem_colour() const;
 
 private:
-    string name_aux(description_level_type desc, bool terse, bool ident,
+    string name_aux(EDescriptionLevelType desc, bool terse, bool ident,
                     bool with_inscription) const;
 
     colour_t randart_colour() const;

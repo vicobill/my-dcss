@@ -35,7 +35,7 @@ string newgame_random_name();
 struct job_group
 {
     const char* name;   ///< Name of the group.
-    coord_def position; ///< Relative coordinates of the title.
+    Vector2Int position; ///< Relative coordinates of the title.
     int width;          ///< Column width.
     vector<job_type> jobs; ///< List of jobs in the group.
 
@@ -47,7 +47,7 @@ struct job_group
 struct species_group
 {
     const char* name;   ///< Name of the group.
-    coord_def position; ///< Relative coordinates of the title.
+    Vector2Int position; ///< Relative coordinates of the title.
     int width;          ///< Column width.
     vector<species_type> species_list; ///< List of species in the group.
 

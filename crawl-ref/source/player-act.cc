@@ -45,7 +45,7 @@ int Player::mindex() const
     return MHITYOU;
 }
 
-kill_category Player::kill_alignment() const
+EKillCategory Player::kill_alignment() const
 {
     return KC_YOU;
 }
@@ -71,7 +71,7 @@ player_vanishes::player_vanishes()
     : source(you.pos())
 {
     stop_channelling_spells();
-    you.move_to(coord_def(), MV_INTERNAL);
+    you.move_to(Vector2Int(), MV_INTERNAL);
 }
 
 player_vanishes::~player_vanishes()
@@ -88,11 +88,11 @@ player_vanishes::~player_vanishes()
     you.move_to(source, MV_INTERNAL);
 }
 
-void Player::set_position(const coord_def &c)
+void Player::set_position(const Vector2Int &c)
 {
     ASSERT(!crawl_state.game_is_arena());
 
-    const coord_def old_pos = pos();
+    const Vector2Int old_pos = pos();
     const bool real_move = (c != old_pos);
     Actor::set_position(c);
 
@@ -170,7 +170,7 @@ bool Player::is_habitable_feat(EDungeonFeatureType actual_grid) const
            && !is_feat_dangerous(actual_grid);
 }
 
-size_type Player::body_size(size_part_type psize, bool base) const
+size_type Player::body_size(EPartSizeType psize, bool base) const
 {
     const auto charsize = species::size(species, psize);
     if (base)
@@ -182,7 +182,7 @@ size_type Player::body_size(size_part_type psize, bool base) const
     }
 }
 
-vorpal_damage_type Player::damage_type(const ItemDef* wp) const
+EVorpalDamageType Player::damage_type(const ItemDef* wp) const
 {
     if (wp)
         return get_vorpal_type(*wp);
@@ -196,7 +196,7 @@ vorpal_damage_type Player::damage_type(const ItemDef* wp) const
 /**
  * What weapon brand does the player attack with in melee?
  */
-brand_type Player::damage_brand(const ItemDef* wpn) const
+EBrandType Player::damage_brand(const ItemDef* wpn) const
 {
     // confusing touch always overrides
     if (duration[DUR_CONFUSING_TOUCH])
@@ -213,16 +213,16 @@ brand_type Player::damage_brand(const ItemDef* wpn) const
     return get_form()->get_uc_brand();
 }
 
-static random_var _player_attack_delay(bool melee_only)
+static RandomVar _player_attack_delay(bool melee_only)
 {
     const ItemDef *primary = you.weapon();
-    const random_var primary_delay = you.attack_delay_with(primary, melee_only);
+    const RandomVar primary_delay = you.attack_delay_with(primary, melee_only);
 
     const ItemDef *offhand = you.offhand_weapon();
     if (!offhand || is_melee_weapon(*offhand) != is_melee_weapon(*primary))
         return primary_delay;
 
-    const random_var offhand_delay = you.attack_delay_with(offhand, melee_only);
+    const RandomVar offhand_delay = you.attack_delay_with(offhand, melee_only);
     return div_rand_round(primary_delay + offhand_delay, 2);
 }
 
@@ -230,11 +230,11 @@ static random_var _player_attack_delay(bool melee_only)
  * Return the delay caused by attacking with your weapon or this projectile.
  *
  * @param projectile  The projectile to be thrown, if any.
- * @return           A random_var representing the range of possible values of
+ * @return           A RandomVar representing the range of possible values of
  *                   attack delay. It can be casted to an int, in which case
  *                   its value is determined by the appropriate rolls.
  */
-random_var Player::attack_delay(const ItemDef *projectile) const
+RandomVar Player::attack_delay(const ItemDef *projectile) const
 {
     if (projectile && projectile->base_type == OBJ_MISSILES)
         return attack_delay_with(projectile);
@@ -244,14 +244,14 @@ random_var Player::attack_delay(const ItemDef *projectile) const
 
 // Return the delay caused by using the player's equipped weapon in melee, even
 // if they are ranged weapons!
-random_var Player::melee_attack_delay() const
+RandomVar Player::melee_attack_delay() const
 {
     return _player_attack_delay(true);
 }
 
-random_var Player::attack_delay_with(const ItemDef *weap, bool melee_only) const
+RandomVar Player::attack_delay_with(const ItemDef *weap, bool melee_only) const
 {
-    random_var attk_delay(15);
+    RandomVar attk_delay(15);
     // a semi-arbitrary multiplier, to minimize loss of precision from integer
     // math.
     const int DELAY_SCALE = 20;
@@ -264,19 +264,19 @@ random_var Player::attack_delay_with(const ItemDef *weap, bool melee_only) const
         // Thrown weapons use 10 + projectile damage to determine base delay.
         const ESkillType wpn_skill = SK_THROWING;
         const int projectile_delay = 10 + property(*weap, PWPN_DAMAGE) / 2;
-        attk_delay = random_var(projectile_delay);
-        attk_delay -= div_rand_round(random_var(you.skill(wpn_skill, 10)),
+        attk_delay = RandomVar(projectile_delay);
+        attk_delay -= div_rand_round(RandomVar(you.skill(wpn_skill, 10)),
                                      DELAY_SCALE);
 
         // apply minimum to weapon skill modification
         attk_delay = rv::max(attk_delay,
-                random_var(FASTEST_PLAYER_THROWING_SPEED));
+                RandomVar(FASTEST_PLAYER_THROWING_SPEED));
     }
     else if (!weap)
     {
         int sk = form_uses_xl() ? experience_level * 10 :
                                   skill(SK_UNARMED_COMBAT, 10);
-        attk_delay = random_var(10) - div_rand_round(random_var(sk), 27*2);
+        attk_delay = RandomVar(10) - div_rand_round(RandomVar(sk), 27*2);
     }
     else if (is_melee_weapon(*weap) || ranged_weapon_attack)
     {
@@ -286,14 +286,14 @@ random_var Player::attack_delay_with(const ItemDef *weap, bool melee_only) const
         const int wpn_sklev = min(you.skill(wpn_skill, 10),
                                   10 * weapon_min_delay_skill(*weap));
 
-        attk_delay = random_var(property(*weap, PWPN_SPEED));
+        attk_delay = RandomVar(property(*weap, PWPN_SPEED));
         if (is_unrandom_artefact(*weap, UNRAND_WOODCUTTERS_AXE))
             return attk_delay;
 
-        attk_delay -= div_rand_round(random_var(wpn_sklev), DELAY_SCALE);
+        attk_delay -= div_rand_round(RandomVar(wpn_sklev), DELAY_SCALE);
         // we should really use weapon_adjust_delay here,
-        // but we'd need to support random_var
-        const brand_type brand = get_weapon_brand(*weap);
+        // but we'd need to support RandomVar
+        const EBrandType brand = get_weapon_brand(*weap);
         if (brand == SPWPN_SPEED)
             attk_delay = div_rand_round(attk_delay * 2, 3);
         else if (brand == SPWPN_HEAVY)
@@ -301,17 +301,17 @@ random_var Player::attack_delay_with(const ItemDef *weap, bool melee_only) const
     }
 
     // At the moment it never gets this low anyway.
-    attk_delay = rv::max(attk_delay, random_var(3));
+    attk_delay = rv::max(attk_delay, RandomVar(3));
 
     attk_delay +=
-        div_rand_round(random_var(adjusted_shield_penalty(DELAY_SCALE)),
+        div_rand_round(RandomVar(adjusted_shield_penalty(DELAY_SCALE)),
                        DELAY_SCALE);
 
     // Slow attacks with ranged weapons, but not clumsy bashes.
     if (ranged_weapon_attack)
     {
         const int aevp = you.adjusted_body_armour_penalty(DELAY_SCALE, true);
-        attk_delay += div_rand_round(random_var(aevp), DELAY_SCALE);
+        attk_delay += div_rand_round(RandomVar(aevp), DELAY_SCALE);
     }
 
     if (you.duration[DUR_FINESSE])
@@ -325,7 +325,7 @@ random_var Player::attack_delay_with(const ItemDef *weap, bool melee_only) const
     }
 
     return rv::max(div_rand_round(attk_delay * player_speed(), BASELINE_DELAY),
-                   random_var(1));
+                   RandomVar(1));
 }
 
 // Returns the first item in the player's weapon slot.
@@ -378,7 +378,7 @@ ItemDef *Player::offhand_weapon() const
         return wpn[1];
 }
 
-string Player::name(description_level_type dt, bool, bool) const
+string Player::name(EDescriptionLevelType dt, bool, bool) const
 {
     switch (dt)
     {
@@ -393,7 +393,7 @@ string Player::name(description_level_type dt, bool, bool) const
     }
 }
 
-string Player::pronoun(pronoun_type pro, bool /*force_visible*/) const
+string Player::pronoun(EPronounType pro, bool /*force_visible*/) const
 {
     return decline_pronoun(GENDER_YOU, pro);
 }

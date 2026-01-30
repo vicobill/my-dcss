@@ -100,7 +100,7 @@ bool FTFontWrapper::configure_font()
 
     // Get maximum advance and other global metrics
     FT_Size_Metrics metrics = face->size->metrics;
-    m_max_advance   = coord_def(0,0);
+    m_max_advance   = Vector2Int(0,0);
     m_max_advance.x = metrics.max_advance >> 6;
     m_max_advance.y = (metrics.ascender-metrics.descender)>>6;
     m_ascender      = (metrics.ascender>>6);
@@ -112,7 +112,7 @@ bool FTFontWrapper::configure_font()
     m_max_height    = (face->bbox.yMax >> 6) - (face->bbox.yMin >> 6);
     m_min_offset    = 0;
 
-    charsz = coord_def(1,1);
+    charsz = Vector2Int(1,1);
     // Grow character size to power of 2
     while (charsz.x <= m_max_advance.x)
         charsz.x *= 2;
@@ -361,7 +361,7 @@ void FTFontWrapper::render_textblock(uint32_t x_pos, uint32_t y_pos,
     if (!chars || !colours || !width || !height || !m_atlas)
         return;
 
-    coord_def adv(max(-m_min_offset, 0), 0);
+    Vector2Int adv(max(-m_min_offset, 0), 0);
     uint32_t i = 0;
 
     ASSERT(m_buf);
@@ -657,8 +657,8 @@ formatted_string FTFontWrapper::split(const formatted_string &str,
  */
 void FTFontWrapper::render_tooltip(uint32_t px, uint32_t py,
                                   const formatted_string &text,
-                                  const coord_def &min_pos,
-                                  const coord_def &max_pos)
+                                  const Vector2Int &min_pos,
+                                  const Vector2Int &max_pos)
 {
     int outline = 7;
     const int wx = string_width(text);

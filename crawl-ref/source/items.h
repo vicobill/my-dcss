@@ -61,14 +61,14 @@ bool dec_mitm_item_quantity(int obj, int amount, bool player_action=true);
 void inc_inv_item_quantity(int obj, int amount);
 void inc_mitm_item_quantity(int obj, int amount);
 
-bool move_item_to_grid(int *const obj, const coord_def& p,
+bool move_item_to_grid(int *const obj, const Vector2Int& p,
                         bool silent = false);
-void move_item_stack_to_grid(const coord_def& from, const coord_def& to);
+void move_item_stack_to_grid(const Vector2Int& from, const Vector2Int& to);
 void note_inscribe_item(ItemDef &item);
 bool move_item_to_inv(ItemDef& item, bool quiet = false);
 bool move_item_to_inv(int obj, int quant_got, bool quiet = false);
 ItemDef* auto_assign_item_slot(ItemDef& item, bool quiet = false);
-void mark_items_non_pickup_at(const coord_def &pos);
+void mark_items_non_pickup_at(const Vector2Int &pos);
 void clear_item_pickup_flags(ItemDef &item);
 bool is_stackable_item(const ItemDef &item);
 bool items_similar(const ItemDef &item1, const ItemDef &item2);
@@ -76,7 +76,7 @@ bool items_stack(const ItemDef &item1, const ItemDef &item2);
 void get_gold(const ItemDef& item, int quant, bool quiet);
 
 ItemDef *find_floor_item(EObjectClassType cls, int sub_type = -1);
-int item_on_floor(const ItemDef &item, const coord_def& where);
+int item_on_floor(const ItemDef &item, const Vector2Int& where);
 
 void init_item(int item);
 
@@ -91,7 +91,7 @@ int get_mitm_slot(int reserve = 50);
 void unlink_item(int dest);
 void destroy_item(ItemDef &item, bool never_created = false);
 void destroy_item(int dest, bool never_created = false);
-void lose_item_stack(const coord_def& where);
+void lose_item_stack(const Vector2Int& where);
 
 string item_message(vector<const ItemDef *> const &items);
 void item_check();
@@ -109,16 +109,16 @@ bool item_is_worth_listing(const ItemDef& item);
 vector<ItemDef*> item_list_on_square(int obj);
 vector<const ItemDef*> const_item_list_on_square(int obj);
 
-int copy_item_to_grid(const ItemDef &item, const coord_def& p,
+int copy_item_to_grid(const ItemDef &item, const Vector2Int& p,
                       int quant_drop = -1,    // item.quantity by default
                       bool mark_dropped = false,
                       bool silent = false);
-coord_def item_pos(const ItemDef &item);
+Vector2Int item_pos(const ItemDef &item);
 
-bool move_top_item(const coord_def &src, const coord_def &dest);
+bool move_top_item(const Vector2Int &src, const Vector2Int &dest);
 
 // Get the top item in a given cell. If there are no items, return nullptr.
-const ItemDef* top_item_at(const coord_def& where);
+const ItemDef* top_item_at(const Vector2Int& where);
 
 void drop();
 
@@ -137,10 +137,10 @@ bool pickup_single_item(int link, int qty);
 bool drop_item(int item_dropped, int quant_drop);
 void drop_last();
 
-mon_inv_type get_mon_equip_slot(const Monster* mon, const ItemDef &item);
+EMonInvType get_mon_equip_slot(const Monster* mon, const ItemDef &item);
 
 void origin_reset(ItemDef &item);
-void origin_set(const coord_def& where);
+void origin_set(const Vector2Int& where);
 void origin_set_monster(ItemDef &item, const Monster* mons);
 bool origin_known(const ItemDef &item);
 bool origin_describable(const ItemDef &item);
@@ -182,7 +182,7 @@ bool get_item_by_name(ItemDef *item, const char* specs,
 
 bool get_item_by_exact_name(ItemDef &item, const char* name);
 
-void move_items(const coord_def r, const coord_def p);
+void move_items(const Vector2Int r, const Vector2Int p);
 EObjectClassType get_random_item_mimic_type();
 
 bool maybe_identify_base_type(ItemDef &item);
@@ -205,7 +205,7 @@ bool jewellery_is_redundant(const ItemDef& item);
 class stack_iterator : public iterator<forward_iterator_tag, ItemDef>
 {
 public:
-    explicit stack_iterator(const coord_def& pos, bool accessible = false);
+    explicit stack_iterator(const Vector2Int& pos, bool accessible = false);
     explicit stack_iterator(int start_link);
 
     bool operator==(const stack_iterator& rhs) const;
@@ -228,7 +228,7 @@ class mon_inv_iterator : public iterator<forward_iterator_tag, ItemDef>
 public:
     explicit mon_inv_iterator(Monster& _mon);
 
-    mon_inv_type slot() const
+    EMonInvType slot() const
     {
         return type;
     }
@@ -241,7 +241,7 @@ public:
     mon_inv_iterator operator ++ (int);
 private:
     Monster& mon;
-    mon_inv_type type;
+    EMonInvType type;
 };
 
 /** All non-removed item subtypes for the specified base type */

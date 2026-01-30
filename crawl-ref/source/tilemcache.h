@@ -64,7 +64,7 @@ class mcache_manager
 public:
     ~mcache_manager();
 
-    uint32_t register_monster(const monster_info& mon);
+    uint32_t register_monster(const MonsterInfo& mon);
     mcache_entry *get(tileidx_t idx);
 
     void clear_nonref();

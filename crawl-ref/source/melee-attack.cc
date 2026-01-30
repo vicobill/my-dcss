@@ -167,10 +167,10 @@ bool melee_attack::player_unrand_bad_attempt(bool check_only)
 // Freeze a random wall adjacent to our target. If all those are frozen, freeze
 // one adjacent to the player instead. Regardless of either, extend the duration
 // of all frozen walls nearby.
-static void _do_rime_yak_freeze(coord_def targ)
+static void _do_rime_yak_freeze(Vector2Int targ)
 {
-    vector<coord_def> new_spots;
-    vector<coord_def> frigid_spots;
+    vector<Vector2Int> new_spots;
+    vector<Vector2Int> frigid_spots;
 
     for (adjacent_iterator ai(targ); ai; ++ai)
     {
@@ -266,7 +266,7 @@ bool melee_attack::handle_phase_attempted()
     else if (defender && defender->is_monster()
              && defender->as_monster()->has_ench(ENCH_KINETIC_GRAPNEL))
     {
-        mon_enchant grapnel = defender->as_monster()->get_ench(ENCH_KINETIC_GRAPNEL);
+        MonEnchant grapnel = defender->as_monster()->get_ench(ENCH_KINETIC_GRAPNEL);
         if (grapnel.agent() == attacker)
         {
             to_hit = AUTOMATIC_HIT;
@@ -344,7 +344,7 @@ void melee_attack::handle_phase_blocked()
         && coinflip() && attacker->as_monster()->res_blind() <= 1)
     {
         const bool need_msg = !attacker->as_monster()->has_ench(ENCH_BLIND);
-        if (attacker->as_monster()->add_ench(mon_enchant(ENCH_BLIND, &you,
+        if (attacker->as_monster()->add_ench(MonEnchant(ENCH_BLIND, &you,
                                         random_range(3, 5) * BASELINE_DELAY))
             && need_msg)
         {
@@ -558,7 +558,7 @@ void melee_attack::apply_sign_of_ruin_effects()
             case BLIND:
                 if (defender->is_monster())
                 {
-                    defender->as_monster()->add_ench(mon_enchant(ENCH_BLIND, attacker,
+                    defender->as_monster()->add_ench(MonEnchant(ENCH_BLIND, attacker,
                                                     random_range(5, 8) * BASELINE_DELAY));
                     simple_monster_message(*defender->as_monster(), " is struck blind.");
                 }
@@ -651,7 +651,7 @@ void melee_attack::do_vampire_lifesteal()
 
 void melee_attack::handle_concussion_brand()
 {
-    const coord_def old_pos = defender->pos();
+    const Vector2Int old_pos = defender->pos();
     bool did_move = false;
     if (defender->stumble_away_from(attack_position, "concussive force"))
     {
@@ -661,7 +661,7 @@ void melee_attack::handle_concussion_brand()
     }
     else if (damage_done > 0)
     {
-        const coord_def back = defender->pos() + (defender->pos() - attacker->pos()).sgn();
+        const Vector2Int back = defender->pos() + (defender->pos() - attacker->pos()).sgn();
         if (feat_is_solid(env.grid(back)))
         {
             special_damage = random2(damage_done) * 3 / 4 + 1;
@@ -693,7 +693,7 @@ void melee_attack::handle_concussion_brand()
 
 static void _apply_flux_contam(Monster &m)
 {
-    const mon_enchant old_glow = m.get_ench(ENCH_CONTAM);
+    const MonEnchant old_glow = m.get_ench(ENCH_CONTAM);
 
     if (old_glow.degree >= 2)
     {
@@ -713,7 +713,7 @@ static void _apply_flux_contam(Monster &m)
         return;
     }
 
-    m.add_ench(mon_enchant(ENCH_CONTAM, &you, 0, 1));
+    m.add_ench(MonEnchant(ENCH_CONTAM, &you, 0, 1));
     if (!old_glow.degree)
         simple_monster_message(m, " begins to glow.");
     else
@@ -768,7 +768,7 @@ void melee_attack::maybe_do_mesmerism()
     if (defender->is_player())
         you.duration[DUR_MESMERISM_COOLDOWN] = random_range(150, 200) - you.skill(SK_EVOCATIONS, 2);
     else
-        defender->as_monster()->add_ench(mon_enchant(ENCH_ORB_COOLDOWN, defender, random_range(120, 200)));
+        defender->as_monster()->add_ench(MonEnchant(ENCH_ORB_COOLDOWN, defender, random_range(120, 200)));
 }
 
 static void _grow_mushrooms(const Monster& mon)
@@ -778,17 +778,17 @@ static void _grow_mushrooms(const Monster& mon)
     if (mon.type == MONS_NO_MONSTER || mon.is_firewood() || mon.wont_attack())
         return;
 
-    vector<coord_def> spots = get_wall_ring_spots(mon.pos(),
+    vector<Vector2Int> spots = get_wall_ring_spots(mon.pos(),
                                                   mon.pos() + (mon.pos() - you.pos()),
                                                   3);
 
-    mgen_data mgen = mgen_data(MONS_BURSTSHROOM, BEH_FRIENDLY, coord_def(),
+    mgen_data mgen = mgen_data(MONS_BURSTSHROOM, BEH_FRIENDLY, Vector2Int(),
                                MHITNOT, MG_FORCE_PLACE);
     mgen.hd = get_form()->get_level(1) / 2;
     mgen.set_summoned(&you, MON_SUMM_SPORE, 100, false);
 
     bool created = false;
-    for (coord_def spot : spots)
+    for (Vector2Int spot : spots)
     {
         if (actor_at(spot))
             continue;
@@ -888,7 +888,7 @@ bool melee_attack::handle_phase_hit()
     // works properly.
     if (attk_flavour == AF_REACH_CLEAVE_UGLY)
     {
-        attack_flavour flavours[] =
+        EAttackFlavour flavours[] =
             {AF_FIRE, AF_COLD, AF_ELEC, AF_POISON, AF_ACID, AF_ANTIMAGIC};
         attk_flavour = RANDOM_ELEMENT(flavours);
     }
@@ -937,7 +937,7 @@ bool melee_attack::handle_phase_hit()
     if (weapon && testbits(weapon->flags, ISFLAG_CHAOTIC)
         && defender->alive())
     {
-        unwind_var<brand_type> save_brand(damage_brand);
+        unwind_var<EBrandType> save_brand(damage_brand);
         damage_brand = SPWPN_CHAOS;
         apply_damage_brand();
     }
@@ -1009,7 +1009,7 @@ bool melee_attack::handle_phase_hit()
     if (attacker->is_player() && defender->alive() && defender->is_monster()
         && defender->as_monster()->has_ench(ENCH_CURSE_OF_AGONY))
     {
-        mon_enchant agony = defender->as_monster()->get_ench(ENCH_CURSE_OF_AGONY);
+        MonEnchant agony = defender->as_monster()->get_ench(ENCH_CURSE_OF_AGONY);
         torment_actor(defender, &you, TORMENT_AGONY);
         agony.degree -= 1;
 
@@ -1043,7 +1043,7 @@ bool melee_attack::handle_phase_hit()
         // Always upset monster regardless of damage.
         // However, successful stabs inhibit shouting.
         behaviour_event(defender->as_monster(), ME_WHACK, attacker,
-                        coord_def(), !stab_attempt);
+                        Vector2Int(), !stab_attempt);
 
         // [ds] Monster may disappear after behaviour event.
         if (!defender->alive())
@@ -1071,11 +1071,11 @@ static void _inflict_deathly_blight(Monster &m)
     const int dur = random_range(3, 6) * BASELINE_DELAY;
     bool worked = false;
     if (!m.stasis())
-        worked = m.add_ench(mon_enchant(ENCH_SLOW, &you, dur)) || worked;
+        worked = m.add_ench(MonEnchant(ENCH_SLOW, &you, dur)) || worked;
     if (mons_has_attacks(m))
-        worked = m.add_ench(mon_enchant(ENCH_WEAK, &you, dur)) || worked;
+        worked = m.add_ench(MonEnchant(ENCH_WEAK, &you, dur)) || worked;
     if (m.holiness() & (MH_NATURAL | MH_PLANT))
-        worked = m.add_ench(mon_enchant(ENCH_DRAINED, &you, dur, 2)) || worked;
+        worked = m.add_ench(MonEnchant(ENCH_DRAINED, &you, dur, 2)) || worked;
     if (worked && you.can_see(m))
         simple_monster_message(m, " decays.");
 }
@@ -1262,8 +1262,8 @@ static void _handle_werewolf_kill_bonus(const Monster& victim, bool takedown)
             {
                 mprf("%s freezes in fear!", mi->name(DESC_THE).c_str());
                 int dur = random_range(40, 70);
-                mi->add_ench(mon_enchant(ENCH_FEAR, &you, dur));
-                mi->add_ench(mon_enchant(ENCH_BOUND, &you, dur));
+                mi->add_ench(MonEnchant(ENCH_FEAR, &you, dur));
+                mi->add_ench(MonEnchant(ENCH_BOUND, &you, dur));
                 mi->props[FROZEN_IN_FEAR_KEY] = true;
                 behaviour_event(*mi, ME_SCARE, &you);
             }
@@ -1575,7 +1575,7 @@ bool melee_attack::run_monster_attack_set()
     const int nrounds = attacker->as_monster()->has_hydra_multi_attack()
         ? attacker->heads() + (attacker->type == MONS_DRAUGR)
         : MAX_NUM_ATTACKS;
-    coord_def pos = defender->pos();
+    Vector2Int pos = defender->pos();
 
     // Melee combat, tell attacker to wield its melee weapon.
     mon->wield_melee_weapon();
@@ -1669,7 +1669,7 @@ bool melee_attack::run_monster_attack_set()
     }
 
     if (charge_sunder)
-        mon->add_ench(mon_enchant(ENCH_SUNDER_CHARGE, attacker, random_range(30, 50), 1));
+        mon->add_ench(MonEnchant(ENCH_SUNDER_CHARGE, attacker, random_range(30, 50), 1));
 
     return success;
 }
@@ -2484,7 +2484,7 @@ static const AuxAttackType* const aux_attack_types[] =
 };
 
 
-/* Setup all unarmed (non attack_type) variables
+/* Setup all unarmed (non EAttackType) variables
  *
  * Clears any previous unarmed attack information and sets everything from
  * noise_factor to verb and damage. Called after player_aux_choose_uc_attack
@@ -2500,7 +2500,7 @@ void melee_attack::player_aux_setup(unarmed_attack_type atk)
     const AuxAttackType* const aux = aux_attack_types[atk - UNAT_FIRST_ATTACK];
 
     aux_damage = aux->get_damage(true);
-    damage_brand = (brand_type)aux->get_brand();
+    damage_brand = (EBrandType)aux->get_brand();
     aux_attack = aux->get_name();
     aux_verb = aux->get_verb();
 
@@ -2542,7 +2542,7 @@ bool melee_attack::player_aux_test_hit()
  */
 bool melee_attack::player_do_aux_attacks()
 {
-    unwind_var<brand_type> save_brand(damage_brand);
+    unwind_var<EBrandType> save_brand(damage_brand);
 
     for (int i = UNAT_FIRST_ATTACK; i <= UNAT_LAST_ATTACK; ++i)
     {
@@ -3099,7 +3099,7 @@ void melee_attack::sear_defender()
         if (!defender->as_monster()->has_ench(ENCH_FIRE_VULN))
             visible_effect = true;
         defender->as_monster()->add_ench(
-            mon_enchant(ENCH_FIRE_VULN, attacker,
+            MonEnchant(ENCH_FIRE_VULN, attacker,
                         (5 + random2(attk_damage)) * BASELINE_DELAY));
     }
 
@@ -3214,7 +3214,7 @@ static bool actor_can_lose_heads(const Actor* defender)
  * relevant for hydra defenders)
  *
  * @param dam           The damage done in the attack in question.
- * @param wpn_brand     The brand_type of the attack.
+ * @param wpn_brand     The EBrandType of the attack.
  * @return              Whether the attack will chop off a head.
  */
 bool melee_attack::attack_chops_heads(int dam)
@@ -3750,7 +3750,7 @@ bool melee_attack::mons_attack_effects()
     if (charge_pow > 0 && defender->alive() && defender->res_elec() <= 0)
     {
        int dmg = electrolunge_damage(charge_pow).roll();
-       int hurt = defender->apply_ac(dmg, 0, ac_type::half);
+       int hurt = defender->apply_ac(dmg, 0, AcType::half);
        inflict_damage(hurt, BEAM_ELECTRICITY);
     }
 
@@ -3789,7 +3789,7 @@ bool melee_attack::mons_attack_effects()
     return true;
 }
 
-static bool _attack_flavour_needs_living_defender(attack_flavour flavour)
+static bool _attack_flavour_needs_living_defender(EAttackFlavour flavour)
 {
     switch (flavour)
     {
@@ -3810,7 +3810,7 @@ static bool _attack_flavour_needs_living_defender(attack_flavour flavour)
     }
 }
 
-void melee_attack::mons_apply_attack_flavour(attack_flavour flavour)
+void melee_attack::mons_apply_attack_flavour(EAttackFlavour flavour)
 {
     if (!attacker->alive())
         return;
@@ -4007,7 +4007,7 @@ void melee_attack::mons_apply_attack_flavour(attack_flavour flavour)
                      defender->name(DESC_THE).c_str(),
                      defender->conj_verb("are").c_str());
             }
-            defender->as_monster()->add_ench(mon_enchant(ENCH_BARBS, attacker,
+            defender->as_monster()->add_ench(MonEnchant(ENCH_BARBS, attacker,
                                         random_range(5, 7) * BASELINE_DELAY, 1));
         }
         break;
@@ -4163,7 +4163,7 @@ void melee_attack::mons_apply_attack_flavour(attack_flavour flavour)
             if (vine->has_ench(ENCH_ANTIMAGIC)
                 && !defender->is_summoned() && !defender->is_firewood())
             {
-                mon_enchant me = vine->get_ench(ENCH_ANTIMAGIC);
+                MonEnchant me = vine->get_ench(ENCH_ANTIMAGIC);
                 vine->lose_ench_duration(me, random2(damage_done) + 1);
                 simple_monster_message(*attacker->as_monster(),
                                        spell_user
@@ -4212,7 +4212,7 @@ void melee_attack::mons_apply_attack_flavour(attack_flavour flavour)
         if (attacker->type == MONS_FIRE_VORTEX)
             attacker->as_monster()->suicide(-10);
 
-        special_damage = defender->apply_ac(base_damage, 0, ac_type::half);
+        special_damage = defender->apply_ac(base_damage, 0, AcType::half);
         special_damage = resist_adjust_damage(defender,
                                               BEAM_FIRE,
                                               special_damage);
@@ -4324,12 +4324,12 @@ void melee_attack::mons_apply_attack_flavour(attack_flavour flavour)
         if (mon->has_ench(ENCH_MIGHT))
         {
             mon->del_ench(ENCH_MIGHT, true);
-            mon->add_ench(mon_enchant(ENCH_BERSERK, mon, random_range(100, 200)));
+            mon->add_ench(MonEnchant(ENCH_BERSERK, mon, random_range(100, 200)));
             simple_monster_message(*mon, " enters a blood-rage!");
         }
         else
         {
-            mon->add_ench(mon_enchant(ENCH_MIGHT, mon, random_range(100, 200)));
+            mon->add_ench(MonEnchant(ENCH_MIGHT, mon, random_range(100, 200)));
             simple_monster_message(*mon, " tastes blood and grows stronger!");
         }
         break;
@@ -4452,7 +4452,7 @@ void melee_attack::mons_apply_attack_flavour(attack_flavour flavour)
             break;
 
         Monster* mdefender = defender->as_monster();
-        vector<enchant_type> effects;
+        vector<EEnchantType> effects;
 
         if (!mdefender->has_ench(ENCH_DRAINED) && defender->res_negative_energy() < 3)
             effects.push_back(ENCH_DRAINED);
@@ -4592,7 +4592,7 @@ void melee_attack::mons_do_eyeball_confusion()
                  mon->name(DESC_THE).c_str());
 
             if (!mon->clarity())
-                mon->add_ench(mon_enchant(ENCH_CONFUSION, &you, 30 + random2(100)));
+                mon->add_ench(MonEnchant(ENCH_CONFUSION, &you, 30 + random2(100)));
         }
     }
 }
@@ -4765,7 +4765,7 @@ void melee_attack::do_starlight()
         && adjacent(attacker->pos(), defender->pos())
         && x_chance_in_y(min(50, (95 - defender->get_hit_dice() * 4) / 5), 50))
     {
-        attacker->as_monster()->add_ench(mon_enchant(ENCH_BLIND, &you,
+        attacker->as_monster()->add_ench(MonEnchant(ENCH_BLIND, &you,
                                          random_range(4, 8) * BASELINE_DELAY));
 
         string msg = *random_iterator(dazzle_msgs);
@@ -4806,7 +4806,7 @@ void melee_attack::do_valour_beam()
 
     // Find a ray that starts at the defender, but from an angle relative to the
     // attacker (so that it plays nicely with Manifold Assault).
-    ray_def ray;
+    RayDef ray;
     if (!find_ray(attacker->pos(), defender->pos(), ray, opc_no_trans))
         return;
 
@@ -4850,8 +4850,8 @@ bool melee_attack::do_knockback(bool slippery)
 
     const int size_diff =
         attacker->body_size(PSIZE_BODY) - defender->body_size(PSIZE_BODY);
-    const coord_def old_pos = defender->pos();
-    const coord_def new_pos = old_pos + old_pos - attack_position;
+    const Vector2Int old_pos = defender->pos();
+    const Vector2Int new_pos = old_pos + old_pos - attack_position;
 
     if (!slippery && !x_chance_in_y(size_diff + 3, 6)
         // need a valid tile
@@ -4915,8 +4915,8 @@ bool melee_attack::do_drag()
     // Calculate what is 'backwards' from the attacker's perspective, relative
     // to the defender. (Remember, this can occur on reaching attacks, so
     // attacker and defender may be non-adjacent!)
-    const coord_def drag_shift = -(defender->pos() - attacker->pos()).sgn();
-    const coord_def new_defender_pos = defender->pos() + drag_shift;
+    const Vector2Int drag_shift = -(defender->pos() - attacker->pos()).sgn();
+    const Vector2Int new_defender_pos = defender->pos() + drag_shift;
 
     // Only move the attacker back if the defender was already adjacent and we
     // want to move them *into* the attacker's space.
@@ -4927,7 +4927,7 @@ bool melee_attack::do_drag()
     if (move_attacker && attacker->cannot_move())
         return false;
 
-    coord_def new_attacker_pos = (move_attacker ? attacker->pos() + drag_shift
+    Vector2Int new_attacker_pos = (move_attacker ? attacker->pos() + drag_shift
                                                 : attacker->pos());
 
     // Abort if there isn't habitable empty space at the endpoints of both the
@@ -4996,7 +4996,7 @@ void melee_attack::cleave_setup()
 
     // We need to get the list of the remaining potential targets now because
     // if the main target dies, its position will be lost.
-    get_cleave_targets(*attacker, defender ? defender->pos() : coord_def(),
+    get_cleave_targets(*attacker, defender ? defender->pos() : Vector2Int(),
                        cleave_targets, attack_number, false, weapon,
                        is_sunder ? 1 : 0);
 
@@ -5260,7 +5260,7 @@ bool coglin_spellmotor_attack()
     // (We have to manually add aqua form's reaching bonus, since it normally
     // doesn't apply to cleaving attacks.)
     list<Actor*> targets;
-    get_cleave_targets(you, coord_def(), targets, -1, true, nullptr,
+    get_cleave_targets(you, Vector2Int(), targets, -1, true, nullptr,
                        you.form == transformation::aqua ? 2 : 0);
 
     // Test that we have at least one valid non-prompting attack
@@ -5303,7 +5303,7 @@ bool spellclaws_attack(int spell_level)
 
     // Gather all possible targets in attack range
     list<Actor*> targets;
-    get_cleave_targets(you, coord_def(), targets, -1, true);
+    get_cleave_targets(you, Vector2Int(), targets, -1, true);
 
     // Then choose the one with the *most* current health (that wouldn't cause
     // a warning prompt for some reason).

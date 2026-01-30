@@ -10,7 +10,7 @@
 // step backward after an abyss shift.
 const int ABYSS_AREA_SHIFT_RADIUS = LOS_RADIUS + 2;
 const int ABYSSAL_RUNE_MIN_LEVEL = 3;
-extern const coord_def ABYSS_CENTRE;
+extern const Vector2Int ABYSS_CENTRE;
 
 /// How much XP does the player need to earn to spawn the next exit/stair?
 #define ABYSS_STAIR_XP_KEY "abyss_stair_xp" // not actually xp... complicated
@@ -26,11 +26,11 @@ const int EXIT_XP_COST = 10; // ref _reduce_abyss_xp_timer() for details
 
 struct AbyssState
 {
-    coord_def major_coord;
+    Vector2Int major_coord;
     uint32_t seed;
     uint32_t depth;
     double phase;
-    level_id level;
+    LevelId level;
     bool destroy_all_terrain;
 };
 
@@ -55,6 +55,6 @@ bool is_level_incorruptible_monster();
 void lugonu_corrupt_level(int power);
 void lugonu_corrupt_level_monster(const Monster &who);
 void run_corruption_effects(int duration);
-void splash_corruption(coord_def centre);
-void set_abyss_state(coord_def coord, uint32_t depth);
+void splash_corruption(Vector2Int centre);
+void set_abyss_state(Vector2Int coord, uint32_t depth);
 void destroy_abyss();

@@ -58,9 +58,9 @@
 #include "viewchar.h"
 #include "view.h"
 
-static bool _revert_terrain_to(coord_def pos, EDungeonFeatureType feat);
+static bool _revert_terrain_to(Vector2Int pos, EDungeonFeatureType feat);
 
-Actor* actor_at(const coord_def& c)
+Actor* actor_at(const Vector2Int& c)
 {
     if (!in_bounds(c))
         return nullptr;
@@ -397,14 +397,14 @@ bool feat_can_wall_jump_against(EDungeonFeatureType feat)
 
 /** Can you move into this cell in normal play?
  */
-bool cell_is_solid(const coord_def &c)
+bool cell_is_solid(const Vector2Int &c)
 {
     return feat_is_solid(env.grid(c));
 }
 
 /** Can spells and other abilities target this cell?
  */
-bool cell_is_invalid_target(const coord_def &c)
+bool cell_is_invalid_target(const Vector2Int &c)
 {
     return cell_is_solid(c) && !actor_at(c);
 }
@@ -471,7 +471,7 @@ bool feat_is_runed(EDungeonFeatureType feat)
 
 /** Is the original feature at this position runed, as in a runed door?
  */
-bool cell_is_runed(const coord_def &p)
+bool cell_is_runed(const Vector2Int &p)
 {
     // the orig_terrain call will check the actual terrain if there's no change
     return feat_is_runed(orig_terrain(p));
@@ -780,7 +780,7 @@ bool feat_is_shaftable(EDungeonFeatureType feat)
            && !feat_is_portal(feat);
 }
 
-int count_neighbours_with_func(const coord_def& c, bool (*checker)(EDungeonFeatureType))
+int count_neighbours_with_func(const Vector2Int& c, bool (*checker)(EDungeonFeatureType))
 {
     int count = 0;
     for (adjacent_iterator ai(c); ai; ++ai)
@@ -792,9 +792,9 @@ int count_neighbours_with_func(const coord_def& c, bool (*checker)(EDungeonFeatu
 }
 
 // For internal use by find_connected_identical only.
-static void _find_connected_identical(const coord_def &d,
+static void _find_connected_identical(const Vector2Int &d,
                                       EDungeonFeatureType ft,
-                                      set<coord_def>& out,
+                                      set<Vector2Int>& out,
                                       bool known_only)
 {
     if (env.grid(d) != ft || (known_only && !env.map_knowledge(d).known()))
@@ -811,15 +811,15 @@ static void _find_connected_identical(const coord_def &d,
 
     if (out.insert(d).second)
     {
-        _find_connected_identical(coord_def(d.x+1, d.y), ft, out, known_only);
-        _find_connected_identical(coord_def(d.x-1, d.y), ft, out, known_only);
-        _find_connected_identical(coord_def(d.x, d.y+1), ft, out, known_only);
-        _find_connected_identical(coord_def(d.x, d.y-1), ft, out, known_only);
+        _find_connected_identical(Vector2Int(d.x+1, d.y), ft, out, known_only);
+        _find_connected_identical(Vector2Int(d.x-1, d.y), ft, out, known_only);
+        _find_connected_identical(Vector2Int(d.x, d.y+1), ft, out, known_only);
+        _find_connected_identical(Vector2Int(d.x, d.y-1), ft, out, known_only);
     }
 }
 
 // Find all connected cells containing ft, starting at d.
-void find_connected_identical(const coord_def &d, set<coord_def>& out, bool known_only)
+void find_connected_identical(const Vector2Int &d, set<Vector2Int>& out, bool known_only)
 {
     string prop = env.markers.property_at(d, MAT_ANY, "connected_exclude");
 
@@ -883,7 +883,7 @@ unwind_slime_wall_precomputer::~unwind_slime_wall_precomputer()
         _slime_wall_precomputed_neighbour_mask.reset(nullptr);
 }
 
-bool slime_wall_neighbour(const coord_def& c)
+bool slime_wall_neighbour(const Vector2Int& c)
 {
     if (!(env.level_state & LSTATE_SLIMY_WALL))
         return false;
@@ -899,7 +899,7 @@ bool slime_wall_neighbour(const coord_def& c)
     return false;
 }
 
-int count_adjacent_slime_walls(const coord_def &pos)
+int count_adjacent_slime_walls(const Vector2Int &pos)
 {
     int count = 0;
     for (adjacent_iterator ai(pos); ai; ++ai)
@@ -945,7 +945,7 @@ void slime_wall_damage(Actor* act, int delay)
     }
 }
 
-int count_adjacent_icy_walls(const coord_def &pos)
+int count_adjacent_icy_walls(const Vector2Int &pos)
 {
     int count = 0;
     for (adjacent_iterator ai(pos); ai; ++ai)
@@ -956,7 +956,7 @@ int count_adjacent_icy_walls(const coord_def &pos)
 }
 
 // Could an actor standing at a given position see a wall next to a given cell?
-bool near_visible_wall(coord_def observer_pos, coord_def cell)
+bool near_visible_wall(Vector2Int observer_pos, Vector2Int cell)
 {
     if (!cell_see_cell(observer_pos, cell, LOS_NO_TRANS))
         return false;
@@ -1030,15 +1030,15 @@ bool feat_eliminates_items(EDungeonFeatureType feat)
             || feat == DNGN_DEEP_WATER && !species::likes_water(you.species);
 }
 
-static coord_def _dgn_find_nearest_square(
-    const coord_def &pos,
-    function<bool (const coord_def &)> acceptable,
-    function<bool (const coord_def &)> traversable = nullptr)
+static Vector2Int _dgn_find_nearest_square(
+    const Vector2Int &pos,
+    function<bool (const Vector2Int &)> acceptable,
+    function<bool (const Vector2Int &)> traversable = nullptr)
 {
     bool visited[GXM][GYM];
     memset(&visited, 0, sizeof(visited));
 
-    vector<coord_def> points[2];
+    vector<Vector2Int> points[2];
     int iter = 0;
     points[iter].push_back(pos);
 
@@ -1055,7 +1055,7 @@ static coord_def _dgn_find_nearest_square(
             visited[p.x][p.y] = true;
             for (adjacent_iterator ai(p); ai; ++ai)
             {
-                const coord_def np = coord_def(ai->x, ai->y);
+                const Vector2Int np = Vector2Int(ai->x, ai->y);
                 if (!in_bounds(np) || visited[np.x][np.y])
                     continue;
 
@@ -1070,10 +1070,10 @@ static coord_def _dgn_find_nearest_square(
         iter = !iter;
     }
 
-    return coord_def(0, 0); // Not found.
+    return Vector2Int(0, 0); // Not found.
 }
 
-static bool _item_safe_square(const coord_def &pos)
+static bool _item_safe_square(const Vector2Int &pos)
 {
     const EDungeonFeatureType feat = env.grid(pos);
     return feat_is_traversable(feat)
@@ -1081,22 +1081,22 @@ static bool _item_safe_square(const coord_def &pos)
             && !feat_destroys_items(feat);
 }
 
-static bool _item_traversable_square(const coord_def &pos)
+static bool _item_traversable_square(const Vector2Int &pos)
 {
     return !cell_is_solid(pos);
 }
 
-static bool _item_visible_square(const coord_def &pos)
+static bool _item_visible_square(const Vector2Int &pos)
 {
     return _item_safe_square(pos) && you.see_cell(pos) && you.pos() != pos;
 }
 
 // Moves an item on the floor to the nearest adjacent floor-space.
-static bool _dgn_shift_item(const coord_def &pos, ItemDef &item,
+static bool _dgn_shift_item(const Vector2Int &pos, ItemDef &item,
                             bool keep_visible)
 {
     // First try to avoid pushing things through solid features...
-    coord_def np = _dgn_find_nearest_square(pos,
+    Vector2Int np = _dgn_find_nearest_square(pos,
                                             keep_visible ? _item_visible_square
                                                          : _item_safe_square,
                                             _item_traversable_square);
@@ -1114,7 +1114,7 @@ static bool _dgn_shift_item(const coord_def &pos, ItemDef &item,
     return false;
 }
 
-static bool _is_feature_shift_target(const coord_def &pos)
+static bool _is_feature_shift_target(const Vector2Int &pos)
 {
     return env.grid(pos) == DNGN_FLOOR && !dungeon_events.has_listeners_at(pos)
            && !actor_at(pos);
@@ -1135,7 +1135,7 @@ static bool _is_feature_shift_target(const coord_def &pos)
 // 8. Vault id mask
 // 9. Map markers, dungeon listeners, shopping list
 //10. Player's knowledge
-void dgn_move_entities_at(coord_def src, coord_def dst,
+void dgn_move_entities_at(Vector2Int src, Vector2Int dst,
                           bool move_player,
                           bool move_monster,
                           bool move_items)
@@ -1177,8 +1177,8 @@ void dgn_move_entities_at(coord_def src, coord_def dst,
             {
                 if (mon->props.exists(BASE_POSITION_KEY))
                 {
-                    coord_def delta = dst - src;
-                    coord_def base_pos = mon->props[BASE_POSITION_KEY].get_coord();
+                    Vector2Int delta = dst - src;
+                    Vector2Int base_pos = mon->props[BASE_POSITION_KEY].get_coord();
                     base_pos += delta;
                     mon->props[BASE_POSITION_KEY].get_coord() = base_pos;
                 }
@@ -1226,20 +1226,20 @@ void dgn_move_entities_at(coord_def src, coord_def dst,
     StashTrack.move_stash(src, dst);
 }
 
-static bool _dgn_shift_feature(const coord_def &pos)
+static bool _dgn_shift_feature(const Vector2Int &pos)
 {
     const EDungeonFeatureType dfeat = env.grid(pos);
     if (!feat_is_critical(dfeat) && !env.markers.find(pos, MAT_ANY))
         return false;
 
-    const coord_def dest =
+    const Vector2Int dest =
         _dgn_find_nearest_square(pos, _is_feature_shift_target);
 
     dgn_move_entities_at(pos, dest, false, false, false);
     return true;
 }
 
-void dgn_check_terrain_items(const coord_def &pos, bool preserve_items,
+void dgn_check_terrain_items(const Vector2Int &pos, bool preserve_items,
                              bool keep_in_sight)
 {
     const EDungeonFeatureType feat = env.grid(pos);
@@ -1265,7 +1265,7 @@ void dgn_check_terrain_items(const coord_def &pos, bool preserve_items,
     }
 }
 
-static void _dgn_check_terrain_monsters(const coord_def &pos)
+static void _dgn_check_terrain_monsters(const Vector2Int &pos)
 {
     if (Monster* m = monster_at(pos))
         m->trigger_movement_effects();
@@ -1274,7 +1274,7 @@ static void _dgn_check_terrain_monsters(const coord_def &pos)
 // Clear blood or off of terrain that shouldn't have it. Also clear of blood if
 // a bloody wall has been dug out and replaced by a floor, or if a bloody floor
 // has been replaced by a wall.
-static void _dgn_check_terrain_covering(const coord_def &pos,
+static void _dgn_check_terrain_covering(const Vector2Int &pos,
                                      EDungeonFeatureType old_feat,
                                      EDungeonFeatureType new_feat)
 {
@@ -1299,7 +1299,7 @@ static void _dgn_check_terrain_covering(const coord_def &pos,
     }
 }
 
-static void _dgn_check_terrain_player(const coord_def pos)
+static void _dgn_check_terrain_player(const Vector2Int pos)
 {
     if (crawl_state.generating_level || !crawl_state.need_save)
         return; // don't reference player if they don't currently exist
@@ -1313,7 +1313,7 @@ static void _dgn_check_terrain_player(const coord_def pos)
         push_or_teleport_actor_from(pos);
 }
 
-static void _current_terrain_changed(coord_def pos,
+static void _current_terrain_changed(Vector2Int pos,
                                      EDungeonFeatureType nfeat,
                                      bool preserve_features,
                                      bool preserve_items,
@@ -1372,12 +1372,12 @@ static void _current_terrain_changed(coord_def pos,
                 ptrap->trigger(*act);
 }
 
-static void _permanent_terrain_changed(coord_def pos,
+static void _permanent_terrain_changed(Vector2Int pos,
                                        EDungeonFeatureType nfeat)
 {
     // XXX: do we ever call this with nfeat == DNGN_UNSEEN?
     if (nfeat != DNGN_UNSEEN)
-        unnotice_feature(level_pos(level_id::current(), pos));
+        unnotice_feature(level_pos(LevelId::current(), pos));
     env.level_map_mask(pos) &= ~MMT_MIMIC;
 }
 
@@ -1394,7 +1394,7 @@ static void _permanent_terrain_changed(coord_def pos,
  *                          & shouldn't check whether the player can actually
  *                          exist in the new feature.
  */
-void dungeon_terrain_changed(const coord_def &pos,
+void dungeon_terrain_changed(const Vector2Int &pos,
                              EDungeonFeatureType nfeat,
                              bool preserve_features,
                              bool preserve_items,
@@ -1408,7 +1408,7 @@ void dungeon_terrain_changed(const coord_def &pos,
                              wizmode, 0, 0);
 }
 
-void dungeon_change_base_terrain(coord_def pos, EDungeonFeatureType nfeat)
+void dungeon_change_base_terrain(Vector2Int pos, EDungeonFeatureType nfeat)
 {
     bool temp_terrain = false;
     for (map_marker* marker : env.markers.get_markers_at(pos))
@@ -1429,7 +1429,7 @@ void dungeon_change_base_terrain(coord_def pos, EDungeonFeatureType nfeat)
     _current_terrain_changed(pos, nfeat, false, true, false, 0, 0);
 }
 
-static void _announce_swap_real(coord_def orig_pos, coord_def dest_pos)
+static void _announce_swap_real(Vector2Int orig_pos, Vector2Int dest_pos)
 {
     const EDungeonFeatureType orig_feat = env.grid(dest_pos);
 
@@ -1482,7 +1482,7 @@ static void _announce_swap_real(coord_def orig_pos, coord_def dest_pos)
     mpr(str.str());
 }
 
-static void _announce_swap(coord_def pos1, coord_def pos2)
+static void _announce_swap(Vector2Int pos1, Vector2Int pos2)
 {
     if (!you.see_cell(pos1) && !you.see_cell(pos2))
         return;
@@ -1511,7 +1511,7 @@ static void _announce_swap(coord_def pos1, coord_def pos2)
         _announce_swap_real(pos2, pos1);
 }
 
-bool swap_features(const coord_def &pos1, const coord_def &pos2,
+bool swap_features(const Vector2Int &pos1, const Vector2Int &pos2,
                    bool swap_everything, bool announce)
 {
     ASSERT_IN_BOUNDS(pos1);
@@ -1550,12 +1550,12 @@ bool swap_features(const coord_def &pos1, const coord_def &pos2,
 
     // Find a temporary holding place for pos1 stuff to be moved to
     // before pos2 is moved to pos1.
-    coord_def temp(-1, -1);
+    Vector2Int temp(-1, -1);
     for (int x = X_BOUND_1 + 1; x < X_BOUND_2; x++)
     {
         for (int y = Y_BOUND_1 + 1; y < Y_BOUND_2; y++)
         {
-            coord_def pos(x, y);
+            Vector2Int pos(x, y);
             if (pos == pos1 || pos == pos2)
                 continue;
 
@@ -1718,7 +1718,7 @@ bool swap_features(const coord_def &pos1, const coord_def &pos2,
 
 static bool _ok_dest_cell(const Actor* orig_actor,
                           const EDungeonFeatureType orig_feat,
-                          const coord_def dest_pos)
+                          const Vector2Int dest_pos)
 {
     const EDungeonFeatureType dest_feat = env.grid(dest_pos);
 
@@ -1741,7 +1741,7 @@ static bool _ok_dest_cell(const Actor* orig_actor,
     return true;
 }
 
-bool slide_feature_over(const coord_def &src, coord_def preferred_dest,
+bool slide_feature_over(const Vector2Int &src, Vector2Int preferred_dest,
                         bool announce)
 {
     ASSERT_IN_BOUNDS(src);
@@ -1981,7 +1981,7 @@ const char *dungeon_feature_name(EDungeonFeatureType rfeat)
     return get_feature_def(rfeat).vaultname;
 }
 
-void destroy_wall(const coord_def& p)
+void destroy_wall(const Vector2Int& p)
 {
     if (!in_bounds(p))
         return;
@@ -2032,7 +2032,7 @@ const char* feat_type_name(EDungeonFeatureType feat)
     return "floor";
 }
 
-void set_terrain_changed(const coord_def p)
+void set_terrain_changed(const Vector2Int p)
 {
     if (cell_is_solid(p))
         delete_cloud(p);
@@ -2075,7 +2075,7 @@ void set_terrain_changed(const coord_def p)
  * Don't count: endless map borders, deep water, lava, and cells explicitly
  * marked. (player_view_update_at in view.cc updates the flags)
  */
-bool cell_triggers_conduct(const coord_def p)
+bool cell_triggers_conduct(const Vector2Int p)
 {
     return !(feat_is_endless(env.grid(p))
              || env.grid(p) == DNGN_LAVA
@@ -2111,7 +2111,7 @@ bool is_boring_terrain(EDungeonFeatureType feat)
     return false;
 }
 
-EDungeonFeatureType orig_terrain(coord_def pos)
+EDungeonFeatureType orig_terrain(Vector2Int pos)
 {
     const map_marker *mark = env.markers.find(pos, MAT_TERRAIN_CHANGE);
     if (!mark)
@@ -2124,14 +2124,14 @@ EDungeonFeatureType orig_terrain(coord_def pos)
     return terch->old_feature;
 }
 
-EDungeonFeatureType orig_terrain_no_mimic(coord_def pos)
+EDungeonFeatureType orig_terrain_no_mimic(Vector2Int pos)
 {
     if (base_feature_is_mimic_at(pos))
         return DNGN_FLOOR;
     return orig_terrain(pos);
 }
 
-void temp_change_terrain(coord_def pos, EDungeonFeatureType newfeat, int dur,
+void temp_change_terrain(Vector2Int pos, EDungeonFeatureType newfeat, int dur,
                          terrain_change_type type, int mid)
 {
     EDungeonFeatureType old_feat = env.grid(pos);
@@ -2196,7 +2196,7 @@ void temp_change_terrain(coord_def pos, EDungeonFeatureType newfeat, int dur,
     _current_terrain_changed(pos, newfeat, false, true, false, 0, 0);
 }
 
-static bool _revert_terrain_to(coord_def pos, EDungeonFeatureType feat)
+static bool _revert_terrain_to(Vector2Int pos, EDungeonFeatureType feat)
 {
     EDungeonFeatureType newfeat = feat;
     for (map_marker *marker : env.markers.get_markers_at(pos))
@@ -2255,7 +2255,7 @@ static bool _revert_terrain_to(coord_def pos, EDungeonFeatureType feat)
 
 // If ctype == NUM_TERRAIN_CHANGE_TYPES, will revert *all* terrain changes on
 // the given pos.
-bool revert_terrain_change(coord_def pos, terrain_change_type ctype)
+bool revert_terrain_change(Vector2Int pos, terrain_change_type ctype)
 {
     EDungeonFeatureType newfeat = DNGN_UNSEEN;
     uint16_t newfeat_flv = 0;
@@ -2309,7 +2309,7 @@ bool revert_terrain_change(coord_def pos, terrain_change_type ctype)
     return true;
 }
 
-bool is_temp_terrain(coord_def pos)
+bool is_temp_terrain(Vector2Int pos)
 {
     for (map_marker *marker : env.markers.get_markers_at(pos))
         if (marker->get_type() == MAT_TERRAIN_CHANGE)
@@ -2318,7 +2318,7 @@ bool is_temp_terrain(coord_def pos)
     return false;
 }
 
-bool plant_forbidden_at(const coord_def &p, bool connectivity_only)
+bool plant_forbidden_at(const Vector2Int &p, bool connectivity_only)
 {
     // .... Prevent this arrangement by never placing a plant in a way that
     // #P##  locally disconnects two adjacent cells. We scan clockwise around
@@ -2336,7 +2336,7 @@ bool plant_forbidden_at(const coord_def &p, bool connectivity_only)
     int passable = 0;
     for (int i = 0; i < 8; i++)
     {
-        coord_def q = p + Compass[i];
+        Vector2Int q = p + Compass[i];
 
         if (feat_is_traversable(env.grid(q), true))
         {
@@ -2383,10 +2383,10 @@ bool plant_forbidden_at(const coord_def &p, bool connectivity_only)
  *                       possible. If `push_actor` is true but there is no
  *                       actor at the position, will return an empty list.
  */
-vector<coord_def> get_push_spaces(const coord_def& pos, bool push_actor,
-                    const vector<coord_def>* excluded)
+vector<Vector2Int> get_push_spaces(const Vector2Int& pos, bool push_actor,
+                    const vector<Vector2Int>* excluded)
 {
-    vector<coord_def> results;
+    vector<Vector2Int> results;
     Actor *act = nullptr;
     if (push_actor)
     {
@@ -2396,7 +2396,7 @@ vector<coord_def> get_push_spaces(const coord_def& pos, bool push_actor,
     }
 
     EDungeonFeatureType starting_feat = env.grid(pos);
-    vector<coord_def> bad_spots; // used for items
+    vector<Vector2Int> bad_spots; // used for items
 
     for (adjacent_iterator ai(pos); ai; ++ai)
     {
@@ -2447,8 +2447,8 @@ vector<coord_def> get_push_spaces(const coord_def& pos, bool push_actor,
     return bad_spots;
 }
 
-bool has_push_spaces(const coord_def& pos, bool push_actor,
-                    const vector<coord_def>* excluded)
+bool has_push_spaces(const Vector2Int& pos, bool push_actor,
+                    const vector<Vector2Int>* excluded)
 {
     return !get_push_spaces(pos, push_actor, excluded).empty();
 }
@@ -2462,9 +2462,9 @@ bool has_push_spaces(const coord_def& pos, bool push_actor,
  * @return true if any items moved, false otherwise. (Will return false if there
  *         were no items.)
  */
-bool push_items_from(const coord_def& pos, const vector<coord_def>* excluded)
+bool push_items_from(const Vector2Int& pos, const vector<Vector2Int>* excluded)
 {
-    vector<coord_def> targets = get_push_spaces(pos, false, excluded);
+    vector<Vector2Int> targets = get_push_spaces(pos, false, excluded);
     bool result = false;
     if (targets.empty())
         return false;
@@ -2485,16 +2485,16 @@ bool push_items_from(const coord_def& pos, const vector<coord_def>* excluded)
  *
  * @return the new coordinates for the actor.
  */
-coord_def push_actor_from(const coord_def& pos,
-                          const vector<coord_def>* excluded, bool random)
+Vector2Int push_actor_from(const Vector2Int& pos,
+                          const vector<Vector2Int>* excluded, bool random)
 {
     Actor* act = actor_at(pos);
     if (!act)
-        return coord_def(0,0);
-    vector<coord_def> targets = get_push_spaces(pos, true, excluded);
+        return Vector2Int(0,0);
+    vector<Vector2Int> targets = get_push_spaces(pos, true, excluded);
     if (targets.empty())
-        return coord_def(0,0);
-    const coord_def newpos = random ? targets[random2(targets.size())]
+        return Vector2Int(0,0);
+    const Vector2Int newpos = random ? targets[random2(targets.size())]
                                     : targets.front();
     ASSERT(!newpos.origin());
     act->move_to(newpos, MV_INTERNAL);
@@ -2513,11 +2513,11 @@ coord_def push_actor_from(const coord_def& pos,
  *
  * @return the new coordinates for the actor.
  */
-coord_def push_or_teleport_actor_from(const coord_def& pos)
+Vector2Int push_or_teleport_actor_from(const Vector2Int& pos)
 {
     Actor* act = actor_at(pos);
     if (!act)
-        return coord_def(0,0);
+        return Vector2Int(0,0);
 
     if (push_actor_from(pos, nullptr, true).origin())
     {
@@ -2544,7 +2544,7 @@ coord_def push_or_teleport_actor_from(const coord_def& pos)
  *
  * @param dest The location of the door.
  */
-void dgn_close_door(const coord_def &dest)
+void dgn_close_door(const Vector2Int &dest)
 {
     if (!feat_is_open_door(env.grid(dest)))
         return;
@@ -2562,7 +2562,7 @@ void dgn_close_door(const coord_def &dest)
  *
  * @param dest The location of the door.
  */
-void dgn_open_door(const coord_def &dest)
+void dgn_open_door(const Vector2Int &dest)
 {
     if (!feat_is_closed_door(env.grid(dest)))
         return;
@@ -2581,7 +2581,7 @@ void dgn_open_door(const coord_def &dest)
  *
  * @param dest The location of the door.
  */
-void dgn_break_door(const coord_def &dest)
+void dgn_break_door(const Vector2Int &dest)
 {
     if (!feat_is_closed_door(env.grid(dest)))
         return;
@@ -2716,7 +2716,7 @@ void descent_crumble_stairs()
     env.properties[DESCENT_STAIRS_KEY] = true;
 }
 
-static void _descent_reveal_around(coord_def p)
+static void _descent_reveal_around(Vector2Int p)
 {
     force_show_update_at(p);
     view_update_at(p);
@@ -2748,7 +2748,7 @@ void descent_reveal_stairs()
     }
 }
 
-EDungeonFeatureType feat_at_no_mimic(coord_def pos)
+EDungeonFeatureType feat_at_no_mimic(Vector2Int pos)
 {
     if (current_feature_is_mimic_at(pos))
         return DNGN_FLOOR;

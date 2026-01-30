@@ -34,13 +34,13 @@
 static map<string, int> try_count;
 static map<string, int> use_count;
 static map<string, int> success_count;
-static vector<level_id> generated_levels;
+static vector<LevelId> generated_levels;
 static int branch_count;
-static map<level_id, int> level_mapcounts;
-static map< level_id, pair<int,int> > map_builds;
-static map< level_id, set<string> > level_mapsused;
+static map<LevelId, int> level_mapcounts;
+static map< LevelId, pair<int,int> > map_builds;
+static map< LevelId, set<string> > level_mapsused;
 
-typedef map< string, set<level_id> > mapname_place_map;
+typedef map< string, set<LevelId> > mapname_place_map;
 static mapname_place_map map_levelsused;
 static map<string, string> errors;
 static string last_error;
@@ -53,14 +53,14 @@ static map<string, int> veto_messages;
 void mapstat_report_map_build_start()
 {
     build_attempts++;
-    map_builds[level_id::current()].first++;
+    map_builds[LevelId::current()].first++;
 }
 
 void mapstat_report_map_veto(const string &message)
 {
     level_vetoes++;
     ++veto_messages[message];
-    map_builds[level_id::current()].second++;
+    map_builds[LevelId::current()].second++;
 }
 
 static bool _is_disconnected_level()
@@ -80,7 +80,7 @@ static bool _do_build_level()
     clear_messages();
     mprf("On %s; %d g, %d fail, %u err%s, %u uniq, "
          "%d try, %d (%.2f%%) vetos",
-         level_id::current().describe().c_str(), levels_tried, levels_failed,
+         LevelId::current().describe().c_str(), levels_tried, levels_failed,
          (uint32_t)errors.size(), last_error.empty() ? ""
          : (" (" + last_error + ")").c_str(), (uint32_t) use_count.size(),
          build_attempts, level_vetoes,
@@ -106,7 +106,7 @@ static bool _do_build_level()
         if (crawl_state.obj_stat_gen)
         {
             fprintf(stderr, "Level build failed on %s. Aborting.\n",
-                    level_id::current().describe().c_str());
+                    LevelId::current().describe().c_str());
             return false;
         }
         return true;
@@ -118,7 +118,7 @@ static bool _do_build_level()
             // objstat tallying of features, monsters, and shop items.
             if (crawl_state.obj_stat_gen)
             {
-                const coord_def pos(x, y);
+                const Vector2Int pos(x, y);
 
                 objstat_record_feature(env.grid[x][y], map_masked(pos, MMT_VAULT));
 
@@ -149,7 +149,7 @@ static bool _do_build_level()
                 objstat_record_item(item);
 
     magic_mapping(GDM, 100, true, true, false, true, false,
-                  coord_def(GXM/2, GYM/2));
+                  Vector2Int(GXM/2, GYM/2));
 
     // Dump the map of any disconnected level if this CLO is set.
     if (_is_disconnected_level() && crawl_state.map_stat_dump_disconnect)
@@ -165,7 +165,7 @@ static bool _do_build_level()
         FILE *fp = fopen_u("map.dump", "w");
         fprintf(fp, "Bad (disconnected) level (%s) on %s%s.\n\n",
                 env.level_build_method.c_str(),
-                level_id::current().describe().c_str(),
+                LevelId::current().describe().c_str(),
                 vaults.c_str());
 
         dump_map(fp, true);
@@ -173,7 +173,7 @@ static bool _do_build_level()
 
         mprf(MSGCH_ERROR,
              "Bad (disconnected) level on %s%s",
-             level_id::current().describe().c_str(),
+             LevelId::current().describe().c_str(),
              vaults.c_str());
 
         return false;
@@ -198,7 +198,7 @@ static void _dungeon_places()
         bool new_branch = true;
         for (int depth = 1; depth <= brdepth[it->id]; ++depth)
         {
-            level_id l(it->id, depth);
+            LevelId l(it->id, depth);
             if (SysEnv.map_gen_range && !SysEnv.map_gen_range->is_usable_in(l))
                 continue;
             generated_levels.push_back(l);
@@ -211,7 +211,7 @@ static void _dungeon_places()
 
 static bool _build_dungeon()
 {
-    for (const level_id &lid: generated_levels)
+    for (const LevelId &lid: generated_levels)
     {
         you.where_are_you = lid.branch;
         you.depth = lid.depth;
@@ -295,9 +295,9 @@ void mapstat_report_map_try(const map_def &map)
 void mapstat_report_map_use(const map_def &map)
 {
     use_count[map.name]++;
-    level_mapcounts[level_id::current()]++;
-    level_mapsused[level_id::current()].insert(map.name);
-    map_levelsused[map.name].insert(level_id::current());
+    level_mapcounts[LevelId::current()]++;
+    level_mapsused[LevelId::current()].insert(map.name);
+    map_levelsused[map.name].insert(LevelId::current());
 }
 
 void mapstat_report_map_success(const string &map_name)
@@ -333,7 +333,7 @@ static void _report_available_random_vaults(FILE *outf)
     }
 }
 
-static void _check_mapless(const level_id &lid, vector<level_id> &mapless)
+static void _check_mapless(const LevelId &lid, vector<LevelId> &mapless)
 {
     if (!level_mapsused.count(lid))
         mapless.push_back(lid);
@@ -356,7 +356,7 @@ static void _write_map_stats()
             fprintf(outf, "%s: %s\n", err.first.c_str(), err.second.c_str());
     }
 
-    vector<level_id> mapless;
+    vector<LevelId> mapless;
     for (branch_iterator it; it; ++it)
     {
         if (brdepth[it->id] == -1)
@@ -364,7 +364,7 @@ static void _write_map_stats()
 
         for (int dep = 1; dep <= brdepth[it->id]; ++dep)
         {
-            const level_id lid(it->id, dep);
+            const LevelId lid(it->id, dep);
             if (SysEnv.map_gen_range
                 && !SysEnv.map_gen_range->is_usable_in(lid))
             {
@@ -397,7 +397,7 @@ static void _write_map_stats()
     if (level_vetoes)
     {
         fprintf(outf, "\n\nMost vetoed levels:\n");
-        multimap<int, level_id> sortedvetos;
+        multimap<int, LevelId> sortedvetos;
         for (const auto &entry : map_builds)
         {
             if (!entry.second.second)

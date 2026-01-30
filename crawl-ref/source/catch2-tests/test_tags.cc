@@ -162,7 +162,7 @@ TEST_CASE( "Monster spell unmarshalling can remove removed spells", "[single-fil
         r.setMinorVersion(TAG_MINOR_TRACK_REGEN_ITEMS);
         const auto hd = 30;
 
-        monster_spells spells;
+        MonsterSpells spells;
         unmarshallSpells(r, spells, hd);
 
         REQUIRE(spells.empty());
@@ -180,7 +180,7 @@ TEST_CASE( "Monster spell unmarshalling can remove removed spells", "[single-fil
         r.setMinorVersion(TAG_MINOR_TRACK_REGEN_ITEMS);
         const auto hd = 30;
 
-        monster_spells spells;
+        MonsterSpells spells;
         unmarshallSpells(r, spells, hd);
 
         REQUIRE(spells.size() == 1);

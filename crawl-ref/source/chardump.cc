@@ -240,7 +240,7 @@ static void _sdump_transform(dump_params &par)
     if (you.form != transformation::none)
         text += get_form()->get_description(par.se) + "\n\n";}
 
-static branch_type single_portals[] =
+static EBranchType single_portals[] =
 {
     BRANCH_TROVE,
     BRANCH_SEWER,
@@ -357,7 +357,7 @@ static void _sdump_visits(dump_params &par)
     }
 
     vector<string> misc_portals;
-    for (branch_type br : single_portals)
+    for (EBranchType br : single_portals)
     {
         const PlaceInfo place_info = you.get_place_info(br);
         if (!place_info.num_visits)
@@ -1333,9 +1333,9 @@ static bool _sort_by_first(pair<int, FixedVector<int, 28> > a,
     return false;
 }
 
-static void _count_action(caction_type type, int subtype)
+static void _count_action(CactionType type, int subtype)
 {
-    pair<caction_type, int> pair(type, subtype);
+    pair<CactionType, int> pair(type, subtype);
     if (!you.action_count.count(pair))
         you.action_count[pair].init(0);
     you.action_count[pair][you.experience_level - 1]++;
@@ -1344,7 +1344,7 @@ static void _count_action(caction_type type, int subtype)
 /**
  * The alternate type is stored in the higher bytes.
  **/
-void count_action(caction_type type, int subtype, int auxtype)
+void count_action(CactionType type, int subtype, int auxtype)
 {
     ASSERT_RANGE(subtype, -32768, 32768);
     ASSERT_RANGE(auxtype, -32768, 32768);
@@ -1367,7 +1367,7 @@ pair<int, int> caction_extract_types(int compound_subtype)
                      int16_t(compound_subtype >> 16));
 }
 
-static string _describe_action(caction_type type)
+static string _describe_action(CactionType type)
 {
     switch (type)
     {
@@ -1465,7 +1465,7 @@ static const char* _attack_count_names[]
 };
 COMPILE_CHECK(ARRAYSZ(_attack_count_names) == NUM_ATTACK_COUNT_TYPES);
 
-static string _describe_action_subtype(caction_type type, int compound_subtype)
+static string _describe_action_subtype(CactionType type, int compound_subtype)
 {
     pair<int, int> types = caction_extract_types(compound_subtype);
     int subtype = types.first;
@@ -1595,7 +1595,7 @@ static string _describe_action_subtype(caction_type type, int compound_subtype)
     }
 }
 
-static caction_type _action_count_order[]
+static CactionType _action_count_order[]
 {
     CACT_ATTACK,
     CACT_MELEE,
@@ -1634,7 +1634,7 @@ static void _sdump_action_counts(dump_params &par)
 
     for (uint32_t index = 0; index < ARRAYSZ(_action_count_order); ++index)
     {
-        caction_type cact = _action_count_order[index];
+        CactionType cact = _action_count_order[index];
         vector<pair<int, FixedVector<int, 28> > > action_vec;
         for (const auto &entry : you.action_count)
         {
@@ -1655,12 +1655,12 @@ static void _sdump_action_counts(dump_params &par)
         {
             if (ac == action_vec.begin())
             {
-                const string act = _describe_action(caction_type(cact));
+                const string act = _describe_action(CactionType(cact));
                 par.text += make_stringf("%7.7s: ", act.c_str());
             }
             else
                 par.text.append(9, ' ');
-            par.text += chop_string(_describe_action_subtype(caction_type(cact), ac->first), 17);
+            par.text += chop_string(_describe_action_subtype(CactionType(cact), ac->first), 17);
             for (int lt = 0; lt < max_lt; lt++)
             {
                 int ltotal = 0;
@@ -1807,7 +1807,7 @@ void dump_map(FILE *fp, bool debug, bool dist, bool log)
 #ifdef COLOURED_DUMPS
                 size_t nv = 0;
                 for (auto &vault : env.level_vaults)
-                    if (vault->map.in_map(coord_def(x, y) - vault->pos))
+                    if (vault->map.in_map(Vector2Int(x, y) - vault->pos))
                         nv++;
 
                 int v = env.level_map_ids[x][y];
@@ -1823,7 +1823,7 @@ void dump_map(FILE *fp, bool debug, bool dist, bool log)
                     last_v = v;
                 }
 #endif
-                if (dist && you.pos() == coord_def(x, y))
+                if (dist && you.pos() == Vector2Int(x, y))
                     fputc('@', fp);
                 else if (testbits(env.pgrid[x][y], FPROP_HIGHLIGHT))
                     fputc('?', fp);
@@ -1873,7 +1873,7 @@ void dump_map(FILE *fp, bool debug, bool dist, bool log)
             for (int x = min_x; x <= max_x; ++x)
             {
                 fputs(OUTS(stringize_glyph(
-                           get_cell_glyph(coord_def(x, y)).ch)), fp);
+                           get_cell_glyph(Vector2Int(x, y)).ch)), fp);
             }
 
             fputc('\n', fp);

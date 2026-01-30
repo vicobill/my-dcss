@@ -64,7 +64,7 @@
 #include "xom.h"
 
 static void _god_smites_you(EGodType god, const char *message = nullptr,
-                            kill_method_type death_type = NUM_KILLBY);
+                            EKillMethodType death_type = NUM_KILLBY);
 static void _tso_blasts_cleansing_flame(const char *message = nullptr);
 
 static const char *_god_wrath_adjectives[] =
@@ -807,7 +807,7 @@ static bool _beogh_retribution()
 
                 item_colour(wpn);
 
-                ghost_demon newstats;
+                GhostDemon newstats;
                 newstats.init_dancing_weapon(wpn,
                                              you.experience_level * 50 / 9);
 
@@ -1228,7 +1228,7 @@ static bool _fedhas_summon_plants()
 
     // First, find places to place oklobs- not adjacent, but not on the edge
     // of LOS either to let people decide whether or not to kill the oklobs.
-    vector<coord_def> oklob_pos;
+    vector<Vector2Int> oklob_pos;
     for (radius_iterator ri(you.pos(), 5, C_SQUARE, LOS_NO_TRANS); ri; ++ri)
     {
         if (grid_distance(you.pos(), *ri) < radius)
@@ -1362,7 +1362,7 @@ static bool _dithmenos_retribution()
     case 1:
     {
         ESpellType spell = _get_hostile_shadow_spell();
-        coord_def pos = find_newmons_square(MONS_PLAYER_SHADOW, you.pos());
+        Vector2Int pos = find_newmons_square(MONS_PLAYER_SHADOW, you.pos());
         if (!pos.origin())
         {
             Monster* shadow = create_player_shadow(pos, false, spell);
@@ -1529,7 +1529,7 @@ static int _wu_jian_summon_weapons()
 
             item_colour(wpn);
 
-            ghost_demon newstats;
+            GhostDemon newstats;
             newstats.init_dancing_weapon(wpn, you.experience_level * 50 / 9);
 
             mon->set_ghost(newstats);
@@ -1684,7 +1684,7 @@ static bool _ignis_champion()
     {
         // Then, we add the ench. This makes it visible if it wasn't, since it's
         // both confusing and unfun for players otherwise.
-        mon->add_ench(mon_enchant(ENCH_FIRE_CHAMPION));
+        mon->add_ench(MonEnchant(ENCH_FIRE_CHAMPION));
         // Then we alert it last. It's just reacting, after all.
         behaviour_event(mon, ME_ALERT, &you);
         // Assign blame (so we can look up funny deaths)
@@ -1856,7 +1856,7 @@ static void _tso_blasts_cleansing_flame(const char *message)
 }
 
 static void _god_smites_you(EGodType god, const char *message,
-                            kill_method_type death_type)
+                            EKillMethodType death_type)
 {
     ASSERT(god != GOD_NO_GOD);
 
@@ -1916,7 +1916,7 @@ void gozag_abandon_shops_on_level()
         ASSERT(feat);
         if (feat->feat == DNGN_ABANDONED_SHOP)
         {
-            const coord_def pos = feat->pos;
+            const Vector2Int pos = feat->pos;
             // TODO: clear shop data out?
             dungeon_change_base_terrain(pos, DNGN_ABANDONED_SHOP);
             if (env.map_knowledge(pos).feat() == DNGN_ENTER_SHOP)

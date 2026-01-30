@@ -40,7 +40,7 @@ static void _make_simple_box(map_lines& map, int x1, int y1, int x2, int y2,
     // doors
     if (door_count > 0)
     {
-        vector<coord_def> cells;
+        vector<Vector2Int> cells;
         for (int x = x1; x <= x2; x++)
         {
             cells.emplace_back(x, y1);
@@ -169,7 +169,7 @@ static vector<int> _calculate_random_wall_distances(int first_value,
 //
 
 static void _draw_wall_t(vector<vector<char> >& map,
-                         vector<coord_def>& wall_cells,
+                         vector<Vector2Int>& wall_cells,
                          const vector<int>& di_t,
                          const vector<int>& in_t,
                          char wall_glyph)
@@ -204,7 +204,7 @@ static void _draw_wall_t(vector<vector<char> >& map,
 }
 
 static void _draw_wall_b(vector<vector<char> >& map,
-                         vector<coord_def>& wall_cells,
+                         vector<Vector2Int>& wall_cells,
                          const vector<int>& di_b,
                          const vector<int>& in_b,
                          char wall_glyph,
@@ -240,7 +240,7 @@ static void _draw_wall_b(vector<vector<char> >& map,
 }
 
 static void _draw_wall_l(vector<vector<char> >& map,
-                         vector<coord_def>& wall_cells,
+                         vector<Vector2Int>& wall_cells,
                          const vector<int>& di_l,
                          const vector<int>& in_l,
                          char wall_glyph)
@@ -275,7 +275,7 @@ static void _draw_wall_l(vector<vector<char> >& map,
 }
 
 static void _draw_wall_r(vector<vector<char> >& map,
-                         vector<coord_def>& wall_cells,
+                         vector<Vector2Int>& wall_cells,
                          const vector<int>& di_r,
                          const vector<int>& in_r,
                          char wall_glyph,
@@ -327,7 +327,7 @@ static void _flood_fill(vector<vector<char> >& map, int start_x, int start_y,
     // We will use a stack for the glyphs still to replace. We
     //  will replace glyphs as we add them to the stack to
     //  avoid adding them twice.
-    vector<coord_def> stack;
+    vector<Vector2Int> stack;
 
     map[start_x][start_y] = new_glyph;
     stack.emplace_back(start_x, start_y);
@@ -492,16 +492,16 @@ void make_irregular_box(map_lines& map, int x1, int y1, int x2, int y2,
         //  -> the box may stick out past these
         //
 
-        coord_def in_tl;
+        Vector2Int in_tl;
         in_tl.x = random2(in_x);
         in_tl.y = random2(in_y);
-        coord_def in_tr;
+        Vector2Int in_tr;
         in_tr.x = random2(in_x);
         in_tr.y = random2(in_y);
-        coord_def in_bl;
+        Vector2Int in_bl;
         in_bl.x = random2(in_x);
         in_bl.y = random2(in_y);
-        coord_def in_br;
+        Vector2Int in_br;
         in_br.x = random2(in_x);
         in_br.y = random2(in_y);
         _randomly_force_sum_below(in_tl.x, in_tr.x, size_x - MIN_IRREGULAR_SIZE);
@@ -575,7 +575,7 @@ void make_irregular_box(map_lines& map, int x1, int y1, int x2, int y2,
         //  use these to add doors.
         //
 
-        vector<coord_def> wall_cells;
+        vector<Vector2Int> wall_cells;
 
         _draw_wall_t(new_glyphs, wall_cells, di_t, in_t, wall_glyph);
         _draw_wall_b(new_glyphs, wall_cells, di_b, in_b, wall_glyph, size_y);

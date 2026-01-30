@@ -329,7 +329,7 @@ public:
 
 class PasswallDelay : public Delay
 {
-    coord_def dest;
+    Vector2Int dest;
     void start() override;
 
     void tick() override
@@ -339,7 +339,7 @@ class PasswallDelay : public Delay
 
     void finish() override;
 public:
-    PasswallDelay(int dur, coord_def pos) :
+    PasswallDelay(int dur, Vector2Int pos) :
                   Delay(dur), dest{pos}
     { }
 

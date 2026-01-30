@@ -22,7 +22,7 @@ static FixedVector<unique_ptr<base_colour_calc>, NUM_COLOURS> element_colours;
 static unordered_map<string, base_colour_calc*> element_colours_str;
 
 typedef vector< pair<int, int> > random_colour_map;
-typedef int (*randomized_element_colour_calculator)(int, const coord_def&,
+typedef int (*randomized_element_colour_calculator)(int, const Vector2Int&,
                                                     random_colour_map);
 
 struct random_element_colour_calc : public base_colour_calc
@@ -36,7 +36,7 @@ struct random_element_colour_calc : public base_colour_calc
             rand_max += pair.first;
     };
 
-    virtual int get(const coord_def& loc = coord_def(),
+    virtual int get(const Vector2Int& loc = Vector2Int(),
                     bool non_random = false) const override;
     int get_nth(int n) const override;
 
@@ -44,7 +44,7 @@ protected:
     random_colour_map rand_vals;
 };
 
-int base_colour_calc::rand(bool non_random, coord_def pos) const
+int base_colour_calc::rand(bool non_random, Vector2Int pos) const
 {
     if (non_random)
         return 0;
@@ -54,7 +54,7 @@ int base_colour_calc::rand(bool non_random, coord_def pos) const
     return hash32(data, sizeof(data)) % rand_max;
 }
 
-int element_colour_calc::get(const coord_def& loc, bool non_random) const
+int element_colour_calc::get(const Vector2Int& loc, bool non_random) const
 {
     return (*calc)(rand(non_random, loc), loc);
 }
@@ -64,7 +64,7 @@ int element_colour_calc::get_nth(int /*n*/) const
     return get(you.pos()); // arbitrary - hopefully unused
 }
 
-int random_element_colour_calc::get(const coord_def& loc, bool non_random) const
+int random_element_colour_calc::get(const Vector2Int& loc, bool non_random) const
 {
     const auto max_val = rand(non_random, loc);
     int accum = 0;
@@ -132,17 +132,17 @@ static bool _is_element_colour(int col)
     return col >= ETC_FIRE;
 }
 
-static int _etc_floor(int, const coord_def& loc)
+static int _etc_floor(int, const Vector2Int& loc)
 {
     return element_colour(env.floor_colour, loc, false);
 }
 
-static int _etc_rock(int, const coord_def& loc)
+static int _etc_rock(int, const Vector2Int& loc)
 {
     return element_colour(env.rock_colour, loc, false);
 }
 
-static int _etc_elven_brick(int, const coord_def& loc)
+static int _etc_elven_brick(int, const Vector2Int& loc)
 {
     if ((loc.x + loc.y) % 2)
         return WHITE;
@@ -155,7 +155,7 @@ static int _etc_elven_brick(int, const coord_def& loc)
     }
 }
 
-static int _etc_waves(int, const coord_def& loc)
+static int _etc_waves(int, const Vector2Int& loc)
 {
     // Shouldn't have this outside of Shoals, but it can happen.
     // See !lg lakren crash 8 .
@@ -171,7 +171,7 @@ static int _etc_waves(int, const coord_def& loc)
         return CYAN;
 }
 
-static int _etc_elemental(int rand, const coord_def& loc)
+static int _etc_elemental(int rand, const Vector2Int& loc)
 {
     int cycle = (you.elapsed_time / 200) % 4;
     switch (cycle)
@@ -197,10 +197,10 @@ static int _etc_elemental(int rand, const coord_def& loc)
     }
 }
 
-int get_disjunct_phase(const coord_def& loc)
+int get_disjunct_phase(const Vector2Int& loc)
 {
     static int turns = you.num_turns;
-    static coord_def centre = find_centre_for(loc,
+    static Vector2Int centre = find_centre_for(loc,
                                               area_centre_type::disjunction);
 
     if (turns != you.num_turns || (centre-loc).abs() > 15)
@@ -220,7 +220,7 @@ int get_disjunct_phase(const coord_def& loc)
     return 1 + (int) floor(dir * 2);
 }
 
-static int _etc_disjunction(int, const coord_def& loc)
+static int _etc_disjunction(int, const Vector2Int& loc)
 {
     switch (get_disjunct_phase(loc))
     {
@@ -235,10 +235,10 @@ static int _etc_disjunction(int, const coord_def& loc)
     }
 }
 
-static int _etc_liquefied(int, const coord_def& loc)
+static int _etc_liquefied(int, const Vector2Int& loc)
 {
     static int turns = you.num_turns;
-    static coord_def centre = find_centre_for(loc, area_centre_type::liquid);
+    static Vector2Int centre = find_centre_for(loc, area_centre_type::liquid);
 
     if (turns != you.num_turns || (centre-loc).abs() > 15)
     {
@@ -261,7 +261,7 @@ static int _etc_liquefied(int, const coord_def& loc)
         return phase ? YELLOW : BROWN;
 }
 
-static int _etc_tree(int, const coord_def& loc)
+static int _etc_tree(int, const Vector2Int& loc)
 {
     uint32_t h = loc.x;
     h+=h<<10; h^=h>>6;
@@ -271,13 +271,13 @@ static int _etc_tree(int, const coord_def& loc)
     return (h>>30) ? GREEN : LIGHTGREEN;
 }
 
-static int _etc_mangrove(int, const coord_def& loc)
+static int _etc_mangrove(int, const Vector2Int& loc)
 {
     const int col = _etc_tree(0, loc);
     return col == LIGHTGREEN ? BROWN : col;
 }
 
-static int _etc_vortex(int rand, const coord_def& loc)
+static int _etc_vortex(int rand, const Vector2Int& loc)
 {
     const cloud_info* cloud = env.map_knowledge(loc).cloudinfo();
     const bool phase = cloud ? (bool)cloud->variety : true;
@@ -294,18 +294,18 @@ static int _etc_vortex(int rand, const coord_def& loc)
     }
 }
 
-bool get_orb_phase(const coord_def& loc)
+bool get_orb_phase(const Vector2Int& loc)
 {
     int dist = (loc - env.orb_pos).abs();
     return (you.frame_no - dist*2/3)&4;
 }
 
-static int _etc_orb_glow(int, const coord_def& loc)
+static int _etc_orb_glow(int, const Vector2Int& loc)
 {
     return get_orb_phase(loc) ? LIGHTMAGENTA : MAGENTA;
 }
 
-int dam_colour(const monster_info& mi)
+int dam_colour(const MonsterInfo& mi)
 {
     switch (mi.dam)
     {
@@ -345,7 +345,7 @@ colour_t rune_colour(int type)
     }
 }
 
-static int _etc_random(int rand, const coord_def& /*loc*/)
+static int _etc_random(int rand, const Vector2Int& /*loc*/)
 {
     return 1 + rand % 15;
 }
@@ -670,7 +670,7 @@ void init_element_colours()
                        ));
 }
 
-int element_colour(int element, coord_def loc, bool no_random)
+int element_colour(int element, Vector2Int loc, bool no_random)
 {
     // pass regular colours through for safety.
     if (!_is_element_colour(element))
@@ -817,7 +817,7 @@ int str_to_colour(const string &str, int default_colour, bool accept_number,
     return (ret == NUM_TERM_COLOURS) ? default_colour : ret;
 }
 
-unsigned real_colour(unsigned raw_colour, const coord_def& loc)
+unsigned real_colour(unsigned raw_colour, const Vector2Int& loc)
 {
     // This order is important - is_element_colour() doesn't want to see the
     // munged colours returned by dos_brand, so it should always be done

@@ -1344,7 +1344,7 @@ static void _summon_dancing_weapon(int power)
     // Don't leave a trail of weapons behind. (Especially not randarts!)
     mon->flags |= MF_HARD_RESET;
 
-    ghost_demon newstats;
+    GhostDemon newstats;
     newstats.init_dancing_weapon(wpn, power / 4);
 
     mon->set_ghost(newstats);
@@ -1396,7 +1396,7 @@ static void _cloud_card(int power)
 {
     const int power_level = _get_power_level(power);
     bool something_happened = false;
-    cloud_type cloudy = CLOUD_DEBUGGING;
+    ECloudType cloudy = CLOUD_DEBUGGING;
 
     switch (power_level)
     {
@@ -1410,7 +1410,7 @@ static void _cloud_card(int power)
         cloudy = CLOUD_PETRIFY;
     }
 
-    vector<coord_def> cloud_pos;
+    vector<Vector2Int> cloud_pos;
     for (radius_iterator di(you.pos(), LOS_NO_TRANS); di; ++di)
     {
         Monster *mons = monster_at(*di);
@@ -1459,7 +1459,7 @@ static void _storm_card(int power)
 {
     const int power_level = _get_power_level(power);
 
-    wind_blast(&you, (power_level + 1) * 66, coord_def());
+    wind_blast(&you, (power_level + 1) * 66, Vector2Int());
     redraw_screen(); // Update monster positions
     update_screen();
 
@@ -1470,7 +1470,7 @@ static void _storm_card(int power)
     //
     // Once the possible targets are drawn, the result is deduplicated into a
     // set of targets.
-    vector<coord_def> target_draws (max_explosions, you.pos());
+    vector<Vector2Int> target_draws (max_explosions, you.pos());
     int valid_targets = 0;
     for (radius_iterator ri(you.pos(), LOS_NO_TRANS, true); ri; ++ri)
     {
@@ -1485,7 +1485,7 @@ static void _storm_card(int power)
         }
     }
 
-    unordered_set<coord_def> targets (target_draws.begin(), target_draws.end());
+    unordered_set<Vector2Int> targets (target_draws.begin(), target_draws.end());
     targets.erase(you.pos());
 
     bool heard = false;
@@ -1504,7 +1504,7 @@ static void _storm_card(int power)
         beam.thrower           = KILL_YOU;
         beam.is_explosion      = true;
         beam.ex_size           = 3;
-        beam.damage            = dice_def(3, 9 + 9 * power_level);
+        beam.damage            = DiceDef(3, 9 + 9 * power_level);
         beam.source = p;
         beam.target = p;
         beam.explode();

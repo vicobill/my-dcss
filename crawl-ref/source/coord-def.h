@@ -25,13 +25,13 @@ template <typename Z> static constexpr Z abs_ce(Z x)
     return x < 0 ? -x : x;
 }
 
-struct coord_def
+struct Vector2Int
 {
     int         x;
     int         y;
 
-    constexpr coord_def(int x_in, int y_in) : x(x_in), y(y_in) { }
-    constexpr coord_def() : coord_def(0,0) { }
+    constexpr Vector2Int(int x_in, int y_in) : x(x_in), y(y_in) { }
+    constexpr Vector2Int() : Vector2Int(0,0) { }
 
     void set(int xi, int yi)
     {
@@ -44,121 +44,121 @@ struct coord_def
         set(0, 0);
     }
 
-    constexpr int distance_from(const coord_def &b) const
+    constexpr int distance_from(const Vector2Int &b) const
     {
         return (b - *this).rdist();
     }
 
-    constexpr bool operator == (const coord_def &other) const
+    constexpr bool operator == (const Vector2Int &other) const
     {
         return x == other.x && y == other.y;
     }
 
-    constexpr bool operator != (const coord_def &other) const
+    constexpr bool operator != (const Vector2Int &other) const
     {
         return !operator == (other);
     }
 
-    constexpr bool operator <  (const coord_def &other) const
+    constexpr bool operator <  (const Vector2Int &other) const
     {
         return x < other.x || (x == other.x && y < other.y);
     }
 
-    constexpr bool operator >  (const coord_def &other) const
+    constexpr bool operator >  (const Vector2Int &other) const
     {
         return x > other.x || (x == other.x && y > other.y);
     }
 
-    constexpr bool operator<= (const coord_def &other) const
+    constexpr bool operator<= (const Vector2Int &other) const
     {
         return operator== (other) || operator< (other);
     }
 
-    constexpr bool operator>= (const coord_def &other) const
+    constexpr bool operator>= (const Vector2Int &other) const
     {
         return operator== (other) || operator> (other);
     }
 
-    const coord_def &operator += (const coord_def &other)
+    const Vector2Int &operator += (const Vector2Int &other)
     {
         x += other.x;
         y += other.y;
         return *this;
     }
 
-    const coord_def &operator += (int offset)
+    const Vector2Int &operator += (int offset)
     {
         x += offset;
         y += offset;
         return *this;
     }
 
-    const coord_def &operator -= (const coord_def &other)
+    const Vector2Int &operator -= (const Vector2Int &other)
     {
         x -= other.x;
         y -= other.y;
         return *this;
     }
 
-    const coord_def &operator -= (int offset)
+    const Vector2Int &operator -= (int offset)
     {
         x -= offset;
         y -= offset;
         return *this;
     }
 
-    const coord_def &operator /= (int div)
+    const Vector2Int &operator /= (int div)
     {
         x /= div;
         y /= div;
         return *this;
     }
 
-    const coord_def &operator *= (int mul)
+    const Vector2Int &operator *= (int mul)
     {
         x *= mul;
         y *= mul;
         return *this;
     }
 
-    constexpr coord_def operator + (const coord_def &other) const
+    constexpr Vector2Int operator + (const Vector2Int &other) const
     {
         return { x + other.x, y + other.y };
     }
 
-    constexpr coord_def operator + (int other) const
+    constexpr Vector2Int operator + (int other) const
     {
-        return *this + coord_def(other, other);
+        return *this + Vector2Int(other, other);
     }
 
-    constexpr coord_def operator - (const coord_def &other) const
+    constexpr Vector2Int operator - (const Vector2Int &other) const
     {
         return { x - other.x, y - other.y };
     }
 
-    constexpr coord_def operator -() const
+    constexpr Vector2Int operator -() const
     {
         return { -x, -y };
     }
 
-    constexpr coord_def operator - (int other) const
+    constexpr Vector2Int operator - (int other) const
     {
-        return *this - coord_def(other, other);
+        return *this - Vector2Int(other, other);
     }
 
-    constexpr coord_def operator / (int div) const
+    constexpr Vector2Int operator / (int div) const
     {
         return { x / div, y / div };
     }
 
-    constexpr coord_def operator * (int mul) const
+    constexpr Vector2Int operator * (int mul) const
     {
         return { x * mul, y * mul };
     }
 
-    constexpr coord_def sgn() const
+    constexpr Vector2Int sgn() const
     {
-        return coord_def(::sgn(x), ::sgn(y));
+        return Vector2Int(::sgn(x), ::sgn(y));
     }
 
     constexpr int abs() const
@@ -184,33 +184,33 @@ struct coord_def
 
     constexpr bool equals(const int xi, const int yi) const
     {
-        return *this == coord_def(xi, yi);
+        return *this == Vector2Int(xi, yi);
     }
 
-    const coord_def clamped(const coord_def &tl, const coord_def &br) const
+    const Vector2Int clamped(const Vector2Int &tl, const Vector2Int &br) const
     {
-        return coord_def(min(max(x, tl.x), br.x), min(max(y, tl.y), br.y));
+        return Vector2Int(min(max(x, tl.x), br.x), min(max(y, tl.y), br.y));
     }
 
-    const coord_def clamped(const pair<coord_def, coord_def> &bounds) const
+    const Vector2Int clamped(const pair<Vector2Int, Vector2Int> &bounds) const
     {
         return clamped(bounds.first, bounds.second);
     }
 };
 
-typedef pair<coord_def, int> coord_weight;
+typedef pair<Vector2Int, int> coord_weight;
 
-inline ostream& operator << (ostream& ostr, coord_def const& value)
+inline ostream& operator << (ostream& ostr, Vector2Int const& value)
 {
-    ostr << "coord_def(" << value.x << ", " << value.y << ")";
+    ostr << "Vector2Int(" << value.x << ", " << value.y << ")";
     return ostr;
 }
 
 namespace std {
     template <>
-    struct hash<coord_def>
+    struct hash<Vector2Int>
     {
-        constexpr size_t operator()(const coord_def& c) const
+        constexpr size_t operator()(const Vector2Int& c) const
         {
             // lazy assumption: no coordinate will ever be bigger than 2^16
             return (c.x << 16) + c.y;

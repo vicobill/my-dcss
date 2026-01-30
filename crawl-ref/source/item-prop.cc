@@ -306,7 +306,7 @@ static const armour_def Armour_prop[] =
 #undef DRAGON_ARMOUR
 };
 
-typedef pair<brand_type, int> brand_weight_tuple;
+typedef pair<EBrandType, int> brand_weight_tuple;
 
 /// The standard properties for a given weapon type. (E.g. falchions)
 struct weapon_def
@@ -329,7 +329,7 @@ struct weapon_def
     /// The smallest creature that can wield the weapon one-handed.
     size_type           min_1h_size;
 
-    /// A union of vorpal_damage_type flags (slash, crush, etc)
+    /// A union of EVorpalDamageType flags (slash, crush, etc)
     int                 dam_type;
     /// Used in *some* item generation code; higher = generated more often.
     int                 commonness;
@@ -827,7 +827,7 @@ struct staff_def
     ESkillType skill;
 
     int damage_mult;
-    ac_type ac_check;
+    AcType ac_check;
     EBeamType damage_type;
 };
 static int Staff_index[NUM_STAVES];
@@ -838,26 +838,26 @@ static const staff_def Staff_prop[] =
     { STAFF_POWER,       "power" },
 #endif
     { STAFF_FIRE,        "fire",        SK_FIRE_MAGIC,
-        63, ac_type::normal, BEAM_FIRE },
+        63, AcType::normal, BEAM_FIRE },
     { STAFF_COLD,        "cold",        SK_ICE_MAGIC,
-        63, ac_type::normal, BEAM_COLD },
+        63, AcType::normal, BEAM_COLD },
     { STAFF_ALCHEMY,     "alchemy",     SK_ALCHEMY,
-        63, ac_type::normal, BEAM_POISON },
+        63, AcType::normal, BEAM_POISON },
 #if TAG_MAJOR_VERSION == 34
     { STAFF_ENERGY,      "energy" },
 #endif
     { STAFF_NECROMANCY,  "necromancy",       SK_NECROMANCY,
-        63, ac_type::normal,   BEAM_NEG },
+        63, AcType::normal,   BEAM_NEG },
     { STAFF_CONJURATION, "conjuration", SK_CONJURATIONS,
-        50, ac_type::normal, BEAM_MMISSILE },
+        50, AcType::normal, BEAM_MMISSILE },
 #if TAG_MAJOR_VERSION == 34
     { STAFF_ENCHANTMENT, "enchantment" },
     { STAFF_SUMMONING,   "summoning" },
 #endif
     { STAFF_AIR,         "air",         SK_AIR_MAGIC,
-        50, ac_type::half,   BEAM_ELECTRICITY },
+        50, AcType::half,   BEAM_ELECTRICITY },
     { STAFF_EARTH,       "earth",       SK_EARTH_MAGIC,
-        63, ac_type::normal, BEAM_MMISSILE },
+        63, AcType::normal, BEAM_MMISSILE },
 #if TAG_MAJOR_VERSION == 34
     { STAFF_CHANNELLING,  "channelling" },
 #endif
@@ -934,7 +934,7 @@ struct gem_def
 {
     gem_type    id;
     const char *adj;
-    branch_type branch;
+    EBranchType branch;
     int         time_per_floor;
 };
 static int Gem_index[NUM_GEM_TYPES];
@@ -1215,14 +1215,14 @@ bool is_hard_helmet(const ItemDef &item)
  * @return          An appropriate brand. (e.g. fire, pain, venom, etc)
  *                  May be `SPWPN_NORMAL`.
  */
-brand_type choose_weapon_brand(weapon_type wpn_type)
+EBrandType choose_weapon_brand(weapon_type wpn_type)
 {
     const vector<brand_weight_tuple> weights
         = Weapon_prop[ Weapon_index[wpn_type] ].brand_weights;
     if (!weights.size())
         return SPWPN_NORMAL;
 
-    const brand_type *brand = random_choose_weighted(weights);
+    const EBrandType *brand = random_choose_weighted(weights);
     ASSERT(brand);
     return *brand;
 }
@@ -1269,7 +1269,7 @@ bool item_always_has_ego(const ItemDef &item)
     return item.sub_type == ARM_SCARF || item.sub_type == ARM_ORB;
 }
 
-brand_type get_weapon_brand(const ItemDef &item)
+EBrandType get_weapon_brand(const ItemDef &item)
 {
     // Weapon ego types are "brands", so we do the randart lookup here.
 
@@ -1278,12 +1278,12 @@ brand_type get_weapon_brand(const ItemDef &item)
         return SPWPN_NORMAL;
 
     if (is_artefact(item))
-        return static_cast<brand_type>(artefact_property(item, ARTP_BRAND));
+        return static_cast<EBrandType>(artefact_property(item, ARTP_BRAND));
 
-    return static_cast<brand_type>(item.brand);
+    return static_cast<EBrandType>(item.brand);
 }
 
-brand_type get_special_brand_for(weapon_type wpn_type)
+EBrandType get_special_brand_for(weapon_type wpn_type)
 {
     switch (item_attack_skill(OBJ_WEAPONS, wpn_type))
     {
@@ -1725,13 +1725,13 @@ int weapon_rarity(int w_type)
     return Weapon_prop[Weapon_index[w_type]].commonness;
 }
 
-vorpal_damage_type get_vorpal_type(const ItemDef &item)
+EVorpalDamageType get_vorpal_type(const ItemDef &item)
 {
     if (item.base_type != OBJ_WEAPONS)
         return DVORP_NONE;
 
     int vorp = Weapon_prop[Weapon_index[item.sub_type]].dam_type & DAMV_MASK;
-    return static_cast<vorpal_damage_type>(vorp);
+    return static_cast<EVorpalDamageType>(vorp);
 }
 
 int get_damage_type(const ItemDef &item)
@@ -2062,7 +2062,7 @@ int staff_damage_mult(stave_type s)
     return Staff_prop[Staff_index[s]].damage_mult;
 }
 
-ac_type staff_ac_check(stave_type s)
+AcType staff_ac_check(stave_type s)
 {
     ASSERT_RANGE(s, 0, NUM_STAVES);
     return Staff_prop[Staff_index[s]].ac_check;
@@ -2282,13 +2282,13 @@ int ammo_type_damage(int missile_type)
     return Missile_prop[ Missile_index[missile_type] ].dam;
 }
 
-branch_type branch_for_gem(gem_type gem)
+EBranchType branch_for_gem(gem_type gem)
 {
     ASSERT_RANGE(static_cast<int>(gem), 0, NUM_GEM_TYPES);
     return Gem_prop[ Gem_index[gem]].branch;
 }
 
-gem_type gem_for_branch(branch_type br)
+gem_type gem_for_branch(EBranchType br)
 {
     // XXX TODO: maybe bake a map in advance
     for (int i = 0; i < NUM_GEM_TYPES; i++)
@@ -2312,7 +2312,7 @@ int gem_time_limit(gem_type gem)
 {
     ASSERT_RANGE(static_cast<int>(gem), 0, NUM_GEM_TYPES);
     const int per_floor = Gem_prop[ Gem_index[gem]].time_per_floor;
-    const branch_type br = Gem_prop[ Gem_index[gem]].branch;
+    const EBranchType br = Gem_prop[ Gem_index[gem]].branch;
     const int floors = branches[br].numlevels;
     return per_floor * floors;
 }
@@ -2952,7 +2952,7 @@ bool gives_resistance(const ItemDef &item)
     // Check for randart resistances.
     for (int rap = 0; rap < ARTP_NUM_PROPERTIES; rap++)
     {
-        if (artefact_property(item, static_cast<artefact_prop_type>(rap))
+        if (artefact_property(item, static_cast<EArtefactPropType>(rap))
             && (rap == ARTP_FIRE
                 || rap == ARTP_COLD
                 || rap == ARTP_ELECTRICITY

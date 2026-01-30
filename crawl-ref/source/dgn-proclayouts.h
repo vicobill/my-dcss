@@ -20,18 +20,18 @@ EDungeonFeatureType sanitize_feature(EDungeonFeatureType feature,
 class ProceduralSample
 {
     public:
-        ProceduralSample(const coord_def _c, const EDungeonFeatureType _ft,
+        ProceduralSample(const Vector2Int _c, const EDungeonFeatureType _ft,
                          const uint32_t _cp, map_mask_type _m = MMT_NONE)
             : c(_c), ft(_ft), cp(_cp), m(_m)
         {
             ASSERT_RANGE(ft, DNGN_UNSEEN + 1, NUM_FEATURES);
         }
-        coord_def coord() const { return c; }
+        Vector2Int coord() const { return c; }
         EDungeonFeatureType feat() const { return ft; }
         uint32_t changepoint() const { return cp; }
         map_mask_type mask() const { return m; }
     private:
-        coord_def c;
+        Vector2Int c;
         EDungeonFeatureType ft;
         // A lower bound estimate of when this feat can change in terms of
         // absolute abyss depth. If you say that a feature might change by
@@ -56,7 +56,7 @@ class ProceduralSamplePQCompare
 class ProceduralLayout
 {
     public:
-        virtual ProceduralSample operator()(const coord_def &p,
+        virtual ProceduralSample operator()(const Vector2Int &p,
             const uint32_t offset = 0) const = 0;
         virtual ~ProceduralLayout() { }
 };
@@ -75,7 +75,7 @@ class ColumnLayout : public ProceduralLayout
             _row_space = (rs < 0 ? cs : rs);
         }
 
-        ProceduralSample operator()(const coord_def &p,
+        ProceduralSample operator()(const Vector2Int &p,
             const uint32_t offset = 0) const override;
     private:
         int _col_width, _col_space, _row_width, _row_space;
@@ -85,7 +85,7 @@ class DiamondLayout : public ProceduralLayout
 {
     public:
         DiamondLayout(int _w, int _s) : w(_w) , s(_s) { }
-        ProceduralSample operator()(const coord_def &p,
+        ProceduralSample operator()(const Vector2Int &p,
             const uint32_t offset = 0) const override;
     private:
         uint32_t w, s;
@@ -99,7 +99,7 @@ class WorleyLayout : public ProceduralLayout
             vector<const ProceduralLayout*> _layouts,
             const float _scale = 2.0) :
             seed(_seed), layouts(_layouts), scale(_scale) {}
-        ProceduralSample operator()(const coord_def &p,
+        ProceduralSample operator()(const Vector2Int &p,
             const uint32_t offset = 0) const override;
     private:
         const uint32_t seed;
@@ -118,7 +118,7 @@ class ChaosLayout : public ProceduralLayout
     public:
         ChaosLayout(uint32_t _seed, uint32_t _density = 450) :
             seed(_seed), baseDensity(_density) {}
-        ProceduralSample operator()(const coord_def &p,
+        ProceduralSample operator()(const Vector2Int &p,
             const uint32_t offset = 0) const override;
     private:
         const uint32_t seed;
@@ -131,7 +131,7 @@ class RoilingChaosLayout : public ProceduralLayout
     public:
         RoilingChaosLayout(uint32_t _seed, uint32_t _density = 450) :
             seed(_seed), density(_density) {}
-        ProceduralSample operator()(const coord_def &p,
+        ProceduralSample operator()(const Vector2Int &p,
             const uint32_t offset = 0) const override;
     private:
         const uint32_t seed;
@@ -143,7 +143,7 @@ class WastesLayout : public ProceduralLayout
 {
     public:
         WastesLayout() { };
-        ProceduralSample operator()(const coord_def &p,
+        ProceduralSample operator()(const Vector2Int &p,
             const uint32_t offset = 0) const override;
 };
 
@@ -152,7 +152,7 @@ class RiverLayout : public ProceduralLayout
     public:
         RiverLayout(uint32_t _seed, const ProceduralLayout &_layout) :
             seed(_seed), layout(_layout) {}
-        ProceduralSample operator()(const coord_def &p,
+        ProceduralSample operator()(const Vector2Int &p,
             const uint32_t offset = 0) const override;
     private:
         const uint32_t seed;
@@ -164,7 +164,7 @@ class NewAbyssLayout : public ProceduralLayout
 {
     public:
         NewAbyssLayout(uint32_t _seed) : seed(_seed) {}
-        ProceduralSample operator()(const coord_def &p,
+        ProceduralSample operator()(const Vector2Int &p,
             const uint32_t offset = 0) const override;
     private:
         const uint32_t seed;
@@ -175,9 +175,9 @@ class NewAbyssLayout : public ProceduralLayout
 class LevelLayout : public ProceduralLayout
 {
     public:
-        LevelLayout(level_id id, uint32_t _seed,
+        LevelLayout(LevelId id, uint32_t _seed,
             const ProceduralLayout &_layout);
-        ProceduralSample operator()(const coord_def &p,
+        ProceduralSample operator()(const Vector2Int &p,
             const uint32_t offset = 0) const override;
     private:
         feature_grid grid;
@@ -196,7 +196,7 @@ class ClampLayout : public ProceduralLayout
     public:
         ClampLayout(const ProceduralLayout &_layout, int _clamp, bool _bursty) :
             layout(_layout), clamp(_clamp), bursty(_bursty) {}
-        ProceduralSample operator()(const coord_def &p,
+        ProceduralSample operator()(const Vector2Int &p,
             const uint32_t offset = 0) const override;
     private:
         const ProceduralLayout &layout;
@@ -211,7 +211,7 @@ class NoiseLayout : public ProceduralLayout
 {
     public:
         NoiseLayout() { };
-        ProceduralSample operator()(const coord_def &p, const uint32_t offset = 0) const override;
+        ProceduralSample operator()(const Vector2Int &p, const uint32_t offset = 0) const override;
 
     protected:
         double _optimum_range(const double val, const double rstart, const double rend) const;
@@ -222,14 +222,14 @@ class ForestLayout : public NoiseLayout
 {
     public:
         ForestLayout() { };
-        ProceduralSample operator()(const coord_def &p, const uint32_t offset = 0) const override;
+        ProceduralSample operator()(const Vector2Int &p, const uint32_t offset = 0) const override;
 };
 
 class UnderworldLayout : public NoiseLayout
 {
     public:
         UnderworldLayout() { };
-        ProceduralSample operator()(const coord_def &p, const uint32_t offset = 0) const override;
+        ProceduralSample operator()(const Vector2Int &p, const uint32_t offset = 0) const override;
 };
 
 // ProceduralFunctions abstract a noise calculation for x,y,z coordinates (which could
@@ -239,7 +239,7 @@ class ProceduralFunction
 {
     public:
         // Not virtual!
-        double operator()(const coord_def &p, const uint32_t offset) const;
+        double operator()(const Vector2Int &p, const uint32_t offset) const;
         double operator()(double x, double y, double z) const;
 };
 
@@ -253,7 +253,7 @@ class SimplexFunction : public ProceduralFunction
               seed_x(_seed_x), seed_y(_seed_y), seed_z(_seed_z),
               octaves(_octaves) { };
 
-        double operator()(const coord_def &p, const uint32_t offset) const;
+        double operator()(const Vector2Int &p, const uint32_t offset) const;
         double operator()(double x, double y, double z) const;
 
     private:
@@ -273,7 +273,7 @@ class WorleyFunction : public ProceduralFunction
                         double _seed_x, double _seed_y, double _seed_z = 0)
             : scale_x(_scale_x), scale_y(_scale_y), scale_z(_scale_z),
               seed_x(_seed_x), seed_y(_seed_y), seed_z(_seed_z) { };
-        double operator()(const coord_def &p, const uint32_t offset) const;
+        double operator()(const Vector2Int &p, const uint32_t offset) const;
         double operator()(double x, double y, double z) const;
         worley::noise_datum datum(double x, double y, double z) const;
 

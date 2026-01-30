@@ -61,11 +61,11 @@
 #include "view.h"
 #include "xom.h"
 
-const coord_def ABYSS_CENTRE(GXM / 2, GYM / 2);
+const Vector2Int ABYSS_CENTRE(GXM / 2, GYM / 2);
 
 static const int ABYSSAL_RUNE_MAX_ROLL = 60;
 
-abyss_state abyssal_state;
+AbyssState abyssal_state;
 
 static ProceduralLayout *abyssLayout = nullptr, *levelLayout = nullptr;
 
@@ -82,17 +82,17 @@ static void _push_displaced_monster(Monster* mon);
 // If not_seen is true, don't place the feature where it can be seen from
 // the centre. Returns the chosen location, or INVALID_COORD if it
 // could not be placed.
-static coord_def _place_feature_near(const coord_def &centre,
+static Vector2Int _place_feature_near(const Vector2Int &centre,
                                      int radius,
                                      EDungeonFeatureType candidate,
                                      EDungeonFeatureType replacement,
                                      int tries)
 {
     /** 尝试多次，在指定范围内随机选择一个位置来放置 */
-    coord_def cp = INVALID_COORD;
+    Vector2Int cp = INVALID_COORD;
     for (int i = 0; i < tries; ++i)
     {
-        coord_def offset;
+        Vector2Int offset;
         offset.x = random_range(-radius, radius);
         offset.y = random_range(-radius, radius);
         cp = centre + offset;
@@ -135,7 +135,7 @@ static void _write_abyssal_features()
     {
         for (int y = -LOS_RADIUS; y <= LOS_RADIUS; y++)
         {
-            coord_def p(x, y);
+            Vector2Int p(x, y);
             const int dist = p.rdist();
             p += ABYSS_CENTRE;
 
@@ -183,7 +183,7 @@ static void _abyss_fixup_vault(const vault_placement *vp)
 {
     for (vault_place_iterator vi(*vp); vi; ++vi)
     {
-        const coord_def p(*vi);
+        const Vector2Int p(*vi);
         const EDungeonFeatureType feat(env.grid(p));
         if (feat_is_stair(feat)
             && feat != DNGN_EXIT_ABYSS
@@ -243,7 +243,7 @@ static void _abyss_postvault_fixup()
 
 // returns whether the abyssal rune is at `p`, updating map knowledge as a
 // side-effect
-static bool _sync_rune_knowledge(coord_def p)
+static bool _sync_rune_knowledge(Vector2Int p)
 {
     if (!in_bounds(p))
         return false;
@@ -280,10 +280,10 @@ static bool _sync_rune_knowledge(coord_def p)
 
 void clear_abyssal_rune_knowledge()
 {
-    coord_def &cur_loc = you.props[ABYSSAL_RUNE_LOC_KEY].get_coord();
+    Vector2Int &cur_loc = you.props[ABYSSAL_RUNE_LOC_KEY].get_coord();
     if (in_bounds(cur_loc) && !you.runes[RUNE_ABYSSAL])
         mpr("Your memory of the abyssal rune fades away.");
-    cur_loc = coord_def(-1,-1);
+    cur_loc = Vector2Int(-1,-1);
 }
 
 static void _update_abyssal_map_knowledge()
@@ -304,8 +304,8 @@ static void _update_abyssal_map_knowledge()
     }
 
     if (!you.props.exists(ABYSSAL_RUNE_LOC_KEY))
-        you.props[ABYSSAL_RUNE_LOC_KEY].get_coord() = coord_def(-1,-1);
-    coord_def &cur_loc = you.props[ABYSSAL_RUNE_LOC_KEY].get_coord();
+        you.props[ABYSSAL_RUNE_LOC_KEY].get_coord() = Vector2Int(-1,-1);
+    Vector2Int &cur_loc = you.props[ABYSSAL_RUNE_LOC_KEY].get_coord();
     const bool existed = in_bounds(cur_loc);
     if (existed && _sync_rune_knowledge(cur_loc))
         return; // still exists in the same place, no need to do anything more
@@ -313,7 +313,7 @@ static void _update_abyssal_map_knowledge()
     // now we need to check if a new or moved rune appeared
 
     bool detected = false;
-    cur_loc = coord_def(-1,-1);
+    cur_loc = Vector2Int(-1,-1);
     // check if a new one generated
     for (rectangle_iterator ri(MAPGEN_BORDER); ri; ++ri)
     {
@@ -360,7 +360,7 @@ static bool _abyss_place_rune(const map_bitmask &abyss_genlevel_mask)
     if (_abyss_place_rune_vault(abyss_genlevel_mask))
         return true;
 
-    coord_def chosen_spot;
+    Vector2Int chosen_spot;
     int places_found = 0;
 
     // Pick a random spot to drop the rune. We specifically do not use
@@ -368,7 +368,7 @@ static bool _abyss_place_rune(const map_bitmask &abyss_genlevel_mask)
     // non-rectangular region, and we want to place the rune fairly.
     for (rectangle_iterator ri(MAPGEN_BORDER); ri; ++ri)
     {
-        const coord_def p(*ri);
+        const Vector2Int p(*ri);
         if (abyss_genlevel_mask(p)
             && env.grid(p) == DNGN_FLOOR && env.igrid(p) == NON_ITEM
             && one_chance_in(++places_found))
@@ -404,7 +404,7 @@ void banished(const string &who)
 
     if (player_in_branch(BRANCH_ABYSS))
     {
-        if (level_id::current().depth < brdepth[BRANCH_ABYSS])
+        if (LevelId::current().depth < brdepth[BRANCH_ABYSS])
             down_stairs(DNGN_ABYSSAL_STAIR);
         else
         {
@@ -420,7 +420,7 @@ void banished(const string &who)
     run_animation(ANIMATION_BANISH, UA_BRANCH_ENTRY, false);
     push_features_to_abyss();
     floor_transition(DNGN_ENTER_ABYSS, orig_terrain(you.pos()),
-                     level_id(BRANCH_ABYSS), true);
+                     LevelId(BRANCH_ABYSS), true);
     // This is an honest abyss entry, mark milestone and take note
     // floor_transition will determine our final destination in the abyss
     const string what = make_stringf("Cast into level %d of the Abyss",
@@ -463,7 +463,7 @@ void push_features_to_abyss()
     {
         for (int y = -LOS_RADIUS; y <= LOS_RADIUS; y++)
         {
-            coord_def p(x, y);
+            Vector2Int p(x, y);
 
             p += you.pos();
 
@@ -476,7 +476,7 @@ void push_features_to_abyss()
     }
 }
 
-static bool _abyss_check_place_feat(coord_def p,
+static bool _abyss_check_place_feat(Vector2Int p,
                                     const int feat_chance,
                                     int *feats_wanted,
                                     bool *use_map,
@@ -545,7 +545,7 @@ static EDungeonFeatureType _abyss_pick_altar()
     return altar_for_god(god);
 }
 
-static bool _abyssal_rune_at(const coord_def p)
+static bool _abyssal_rune_at(const Vector2Int p)
 {
     for (stack_iterator si(p); si; ++si)
         if (si->is_type(OBJ_RUNES, RUNE_ABYSSAL))
@@ -611,7 +611,7 @@ public:
 static void _abyss_lose_monster(Monster& mons)
 {
     if (mons.needs_abyss_transit())
-        mons.set_transit(level_id(BRANCH_ABYSS));
+        mons.set_transit(LevelId(BRANCH_ABYSS));
     // make sure we don't end up with an invalid hep ancestor
     else if (hepliaklqana_ancestor() == mons.mid)
     {
@@ -628,8 +628,8 @@ static void _abyss_lose_monster(Monster& mons)
 // If a sanctuary exists and is in LOS, moves it to keep it in the
 // same place relative to the player's location after a shift. If the
 // sanctuary is not in player LOS, removes it.
-static void _abyss_move_sanctuary(const coord_def abyss_shift_start_centre,
-                                  const coord_def abyss_shift_end_centre)
+static void _abyss_move_sanctuary(const Vector2Int abyss_shift_start_centre,
+                                  const Vector2Int abyss_shift_end_centre)
 {
     if (env.sanctuary_time > 0 && in_bounds(env.sanctuary_pos))
     {
@@ -729,7 +729,7 @@ static void _push_items()
 // 8. Vault id mask
 // 9. Map markers
 
-static void _abyss_wipe_square_at(coord_def p, bool saveMonsters=false)
+static void _abyss_wipe_square_at(Vector2Int p, bool saveMonsters=false)
 {
     // Nuke terrain.
     destroy_shop_at(p);
@@ -795,13 +795,13 @@ static void _abyss_wipe_unmasked_area(const map_bitmask &abyss_preserve_mask)
 }
 
 // Moves everything at src to dst.
-static void _abyss_move_entities_at(coord_def src, coord_def dst)
+static void _abyss_move_entities_at(Vector2Int src, Vector2Int dst)
 {
     dgn_move_entities_at(src, dst, true, true, true);
 }
 
 // Move all vaults within the mask by the specified delta.
-static void _abyss_move_masked_vaults_by_delta(const coord_def delta)
+static void _abyss_move_masked_vaults_by_delta(const Vector2Int delta)
 {
     set<int> vault_indexes;
     for (rectangle_iterator ri(MAPGEN_BORDER); ri; ++ri)
@@ -815,7 +815,7 @@ static void _abyss_move_masked_vaults_by_delta(const coord_def delta)
     {
         vault_placement &vp(*env.level_vaults[i]);
 #ifdef DEBUG_DIAGNOSTICS
-        const coord_def oldp = vp.pos;
+        const Vector2Int oldp = vp.pos;
 #endif
         vp.pos += delta;
         dprf(DIAG_ABYSS, "Moved vault (%s) from (%d,%d)-(%d,%d)",
@@ -836,9 +836,9 @@ static void _abyss_move_masked_vaults_by_delta(const coord_def delta)
  * @param shift_area     A map_bitmask of the entire area being shifted.
 
  */
-static void _abyss_update_transporter(const coord_def &pos,
-                                      const coord_def &source_centre,
-                                      const coord_def &target_centre,
+static void _abyss_update_transporter(const Vector2Int &pos,
+                                      const Vector2Int &source_centre,
+                                      const Vector2Int &target_centre,
                                       const map_bitmask &shift_area)
 {
     if (env.grid(pos) != DNGN_TRANSPORTER)
@@ -868,24 +868,24 @@ static void _abyss_update_transporter(const coord_def &pos,
 // a) target can be truncated if not fully in bounds
 // b) source and target areas may overlap
 //
-static void _abyss_move_entities(coord_def target_centre,
+static void _abyss_move_entities(Vector2Int target_centre,
                                  map_bitmask *shift_area_mask)
 {
-    const coord_def source_centre = you.pos();
-    const coord_def delta = (target_centre - source_centre).sgn();
+    const Vector2Int source_centre = you.pos();
+    const Vector2Int delta = (target_centre - source_centre).sgn();
     const map_bitmask original_area_mask = *shift_area_mask;
 
     // When moving a region, walk backward to handle overlapping
     // ranges correctly.
-    coord_def direction = -delta;
+    Vector2Int direction = -delta;
 
     if (!direction.x)
         direction.x = 1;
     if (!direction.y)
         direction.y = 1;
 
-    coord_def start(MAPGEN_BORDER, MAPGEN_BORDER);
-    coord_def end(GXM - 1 - MAPGEN_BORDER, GYM - 1 - MAPGEN_BORDER);
+    Vector2Int start(MAPGEN_BORDER, MAPGEN_BORDER);
+    Vector2Int end(GXM - 1 - MAPGEN_BORDER, GYM - 1 - MAPGEN_BORDER);
 
     if (direction.x == -1)
         swap(start.x, end.x);
@@ -898,13 +898,13 @@ static void _abyss_move_entities(coord_def target_centre,
     {
         for (int x = start.x; x != end.x; x += direction.x)
         {
-            const coord_def src(x, y);
+            const Vector2Int src(x, y);
             if (!shift_area_mask->get(src))
                 continue;
 
             shift_area_mask->set(src, false);
 
-            const coord_def dst = src - source_centre + target_centre;
+            const Vector2Int dst = src - source_centre + target_centre;
             if (map_bounds_with_margin(dst, MAPGEN_BORDER))
             {
                 shift_area_mask->set(dst);
@@ -937,7 +937,7 @@ static void _abyss_expand_mask_to_cover_vault(map_bitmask *mask,
 
 // Identifies the smallest square around the given source that can be
 // shifted without breaking up any vaults.
-static void _abyss_identify_area_to_shift(coord_def source, int radius,
+static void _abyss_identify_area_to_shift(Vector2Int source, int radius,
                                           map_bitmask *mask)
 {
     mask->reset();
@@ -985,10 +985,10 @@ static void _abyss_identify_area_to_shift(coord_def source, int radius,
 // b) All points in the source and target areas are in bounds.
 static void _abyss_shift_level_contents_around_player(
     int radius,
-    coord_def target_centre,
+    Vector2Int target_centre,
     map_bitmask &abyss_destruction_mask)
 {
-    const coord_def source_centre = you.pos();
+    const Vector2Int source_centre = you.pos();
 
     abyssal_state.major_coord += (source_centre - ABYSS_CENTRE);
 
@@ -1038,7 +1038,7 @@ static void _abyss_generate_monsters(int nmonsters)
 
     for (int mcount = 0; mcount < nmonsters; mcount++)
     {
-        mg.cls = pick_random_monster(level_id::current());
+        mg.cls = pick_random_monster(LevelId::current());
         if (!invalid_monster_type(mg.cls))
             mons_place(mg);
     }
@@ -1080,18 +1080,18 @@ void save_abyss_uniques()
         if (mi->needs_abyss_transit()
             && !testbits(mi->flags, MF_TAKING_STAIRS))
         {
-            mi->set_transit(level_id(BRANCH_ABYSS));
+            mi->set_transit(LevelId(BRANCH_ABYSS));
         }
 }
 
-static bool _in_wastes(const coord_def &p)
+static bool _in_wastes(const Vector2Int &p)
 {
     return p.x > 0 && p.x < 0x7FFFFFF && p.y > 0 && p.y < 0x7FFFFFF;
 }
 
-static level_id _get_random_level()
+static LevelId _get_random_level()
 {
-    vector<level_id> levels;
+    vector<LevelId> levels;
     for (branch_iterator it; it; ++it)
     {
         if (it->id == BRANCH_VESTIBULE || it->id == BRANCH_ABYSS
@@ -1101,7 +1101,7 @@ static level_id _get_random_level()
         }
         for (int j = 1; j <= brdepth[it->id]; ++j)
         {
-            const level_id id(it->id, j);
+            const LevelId id(it->id, j);
             // for pregen, this will use levels the player hasn't seen yet
             if (is_existing_level(id))
                 levels.push_back(id);
@@ -1110,7 +1110,7 @@ static level_id _get_random_level()
     if (levels.empty())
     {
         // Let this fail later on.
-        return level_id(static_cast<branch_type>(BRANCH_DUNGEON), 1);
+        return LevelId(static_cast<EBranchType>(BRANCH_DUNGEON), 1);
     }
 
     return levels[hash_with_seed(levels.size(), abyssal_state.seed)];
@@ -1151,9 +1151,9 @@ const static RiverLayout rivers(1800, baseLayout);
 // This one is not fixed: [0] is a level pulled from the current game
 static vector<const ProceduralLayout*> complex_vec(2);
 
-static ProceduralSample _abyss_grid(const coord_def &p)
+static ProceduralSample _abyss_grid(const Vector2Int &p)
 {
-    const coord_def pt = p + abyssal_state.major_coord;
+    const Vector2Int pt = p + abyssal_state.major_coord;
 
     if (_in_wastes(pt))
     {
@@ -1164,14 +1164,14 @@ static ProceduralSample _abyss_grid(const coord_def &p)
 
     if (abyssLayout == nullptr)
     {
-        const level_id lid = _get_random_level();
+        const LevelId lid = _get_random_level();
         levelLayout = new LevelLayout(lid, 5, rivers);
         complex_vec[0] = levelLayout;
         complex_vec[1] = &rivers; // const
         abyssLayout = new WorleyLayout(23571113, complex_vec, 6.1f);
         if (is_existing_level(lid))
         {
-            auto &vault_list =  you.vault_list[level_id::current()];
+            auto &vault_list =  you.vault_list[LevelId::current()];
             vault_list.push_back("base: " + lid.describe(false));
         }
     }
@@ -1183,7 +1183,7 @@ static ProceduralSample _abyss_grid(const coord_def &p)
     return sample;
 }
 
-static cloud_type _cloud_from_feat(const EDungeonFeatureType &ft)
+static ECloudType _cloud_from_feat(const EDungeonFeatureType &ft)
 {
     switch (ft)
     {
@@ -1234,10 +1234,10 @@ static EDungeonFeatureType _veto_dangerous_terrain(EDungeonFeatureType feat)
     return feat;
 }
 
-static void _update_abyss_terrain(const coord_def &p,
+static void _update_abyss_terrain(const Vector2Int &p,
     const map_bitmask &abyss_genlevel_mask, bool morph)
 {
-    const coord_def rp = p - abyssal_state.major_coord;
+    const Vector2Int rp = p - abyssal_state.major_coord;
     // ignore dead coordinates
     if (!in_bounds(rp))
         return;
@@ -1295,7 +1295,7 @@ static void _update_abyss_terrain(const coord_def &p,
         env.grid(rp) = feat;
         if (feat == DNGN_FLOOR && in_los_bounds_g(rp))
         {
-            cloud_type cloud = _cloud_from_feat(currfeat);
+            ECloudType cloud = _cloud_from_feat(currfeat);
             int cloud_life = _in_wastes(abyssal_state.major_coord) ? 5 : 2;
             cloud_life += random2(2); // force a sequence point, just in case
             if (cloud != CLOUD_NONE)
@@ -1327,7 +1327,7 @@ static void _ensure_player_habitable(bool dig_instead)
     EDungeonFeatureType feat = env.grid(you.pos());
     if (!you.can_pass_through_feat(feat) || is_feat_dangerous(feat))
     {
-        const coord_def old_pos = you.pos();
+        const Vector2Int old_pos = you.pos();
         if (push_or_teleport_actor_from(you.pos()) == old_pos)
         {
             // Failing to move the player is legal only if we just placed a vault
@@ -1355,7 +1355,7 @@ static void _abyss_apply_terrain(const map_bitmask &abyss_genlevel_mask,
         while (!abyss_sample_queue.empty()
             && abyss_sample_queue.top().changepoint() < abyssal_state.depth)
         {
-            coord_def p = abyss_sample_queue.top().coord();
+            Vector2Int p = abyss_sample_queue.top().coord();
             _update_abyss_terrain(p, abyss_genlevel_mask, morph);
             abyss_sample_queue.pop();
         }
@@ -1365,8 +1365,8 @@ static void _abyss_apply_terrain(const map_bitmask &abyss_genlevel_mask,
     int delta = you.time_taken * (you.abyss_speed + 40) / 200;
     for (rectangle_iterator ri(MAPGEN_BORDER); ri; ++ri)
     {
-        const coord_def p(*ri);
-        const coord_def abyss_coord = p + abyssal_state.major_coord;
+        const Vector2Int p(*ri);
+        const Vector2Int abyss_coord = p + abyssal_state.major_coord;
         bool turned_to_floor = map_masked(p, MMT_TURNED_TO_FLOOR);
         if (used_queue && !turned_to_floor)
             continue;
@@ -1395,7 +1395,7 @@ static void _abyss_apply_terrain(const map_bitmask &abyss_genlevel_mask,
                                 _abyss_pick_altar(),
                                 abyss_genlevel_mask)
         ||
-        level_id::current().depth < brdepth[BRANCH_ABYSS]
+        LevelId::current().depth < brdepth[BRANCH_ABYSS]
         && _abyss_check_place_feat(p, 1750, nullptr, nullptr,
                                    DNGN_ABYSSAL_STAIR,
                                    abyss_genlevel_mask);
@@ -1418,7 +1418,7 @@ static int _abyss_place_vaults(const map_bitmask &abyss_genlevel_mask, bool plac
     int tries = 0;
     while (vaults_placed < maxvaults)
     {
-        const map_def *map = random_map_in_depth(level_id::current(), extra);
+        const map_def *map = random_map_in_depth(LevelId::current(), extra);
         if (map)
         {
             if (_abyss_place_map(map) && !map->is_extra_vault())
@@ -1498,7 +1498,7 @@ static void _initialize_abyss_state()
     abyss_sample_queue = sample_queue(ProceduralSamplePQCompare());
 }
 
-void set_abyss_state(coord_def coord, uint32_t depth)
+void set_abyss_state(Vector2Int coord, uint32_t depth)
 {
     abyssal_state.major_coord = coord;
     abyssal_state.depth = depth;
@@ -1544,7 +1544,7 @@ static void abyss_area_shift()
     // And allow monsters in transit another chance to return.
     place_transiting_monsters();
 
-    auto &vault_list =  you.vault_list[level_id::current()];
+    auto &vault_list =  you.vault_list[LevelId::current()];
 #ifdef DEBUG
     vault_list.push_back("[shift]");
 #endif
@@ -1762,7 +1762,7 @@ void abyss_teleport(bool wizard_tele)
     xom_abyss_feature_amusement_check xomcheck;
     dprf(DIAG_ABYSS, "New area Abyss teleport.");
 
-    if (level_id::current().depth < brdepth[BRANCH_ABYSS]
+    if (LevelId::current().depth < brdepth[BRANCH_ABYSS]
         && _abyss_force_descent() && !wizard_tele)
     {
         down_stairs(DNGN_ABYSSAL_STAIR);
@@ -1780,7 +1780,7 @@ void abyss_teleport(bool wizard_tele)
     forget_map(false);
     clear_excludes();
     gozag_move_level_gold_to_top();
-    auto &vault_list =  you.vault_list[level_id::current()];
+    auto &vault_list =  you.vault_list[LevelId::current()];
 #ifdef DEBUG
     vault_list.push_back("[tele]");
 #endif
@@ -1809,7 +1809,7 @@ struct corrupt_env
     }
 };
 
-static void _place_corruption_seed(const coord_def &pos, int duration)
+static void _place_corruption_seed(const Vector2Int &pos, int duration)
 {
     env.markers.add(new map_corruption_marker(pos, duration));
     // Corruption markers don't need activation, though we might
@@ -1832,7 +1832,7 @@ static void _initialise_level_corrupt_seeds(int power)
     // Other corruption seeds are not guaranteed
     for (int i = 0; i < nseeds; ++i)
     {
-        coord_def where;
+        Vector2Int where;
         int tries = 100;
         while (tries-- > 0)
         {
@@ -1858,7 +1858,7 @@ static bool _incorruptible(EMonsterType mt)
 // Create a corruption spawn at the given position. Returns false if further
 // monsters should not be placed near this spot (overcrowding), true if
 // more monsters can fit in.
-static bool _spawn_corrupted_servant_near(const coord_def &pos)
+static bool _spawn_corrupted_servant_near(const Vector2Int &pos)
 {
     // Chance to fail to place a monster (but allow continued attempts).
     if (x_chance_in_y(100, 200 + you.skill(SK_INVOCATIONS, 25)))
@@ -1871,13 +1871,13 @@ static bool _spawn_corrupted_servant_near(const coord_def &pos)
         offsetX += random2(3); // force a sequence point between random calls
         int offsetY = random2avg(4, 3);
         offsetY += random2(3); // ditto
-        coord_def p;
+        Vector2Int p;
         p.x = pos.x + random_choose(offsetX, -offsetX);
         p.y = pos.y + random_choose(offsetY, -offsetY);
         if (!in_bounds(p) || actor_at(p))
             continue;
 
-        EMonsterType mons = pick_monster(level_id(BRANCH_ABYSS), _incorruptible);
+        EMonsterType mons = pick_monster(LevelId(BRANCH_ABYSS), _incorruptible);
         ASSERT(mons);
         if (!monster_habitable_grid(mons, p))
             continue;
@@ -1892,17 +1892,17 @@ static bool _spawn_corrupted_servant_near(const coord_def &pos)
 
 static void _spawn_corrupted_servant_near_monster(const Monster &who)
 {
-    const coord_def pos = who.pos();
+    const Vector2Int pos = who.pos();
 
     // Thirty tries for a place.
     for (int i = 0; i < 30; ++i)
     {
-        coord_def p;
+        Vector2Int p;
         p.x = pos.x + random_choose(3, -3);
         p.y = pos.y + random_choose(3, -3);
         if (!in_bounds(p) || actor_at(p) || !cell_see_cell(pos, p, LOS_SOLID))
             continue;
-        EMonsterType mons = pick_monster(level_id(BRANCH_ABYSS), _incorruptible);
+        EMonsterType mons = pick_monster(LevelId(BRANCH_ABYSS), _incorruptible);
         ASSERT(mons);
         if (!monster_habitable_grid(mons, p))
             continue;
@@ -1947,7 +1947,7 @@ void run_corruption_effects(int duration)
     }
 }
 
-static bool _is_grid_corruptible(const coord_def &c)
+static bool _is_grid_corruptible(const Vector2Int &c)
 {
     if (c == you.pos())
         return false;
@@ -1985,7 +1985,7 @@ static bool _is_grid_corruptible(const coord_def &c)
 }
 
 // Returns true if the square has <= 4 traversable neighbours.
-static bool _is_crowded_square(const coord_def &c)
+static bool _is_crowded_square(const Vector2Int &c)
 {
     int neighbours = 0;
     for (int xi = -1; xi <= 1; ++xi)
@@ -1994,7 +1994,7 @@ static bool _is_crowded_square(const coord_def &c)
             if (!xi && !yi)
                 continue;
 
-            const coord_def n(c.x + xi, c.y + yi);
+            const Vector2Int n(c.x + xi, c.y + yi);
             if (!in_bounds(n) || !feat_is_traversable(env.grid(n)))
                 continue;
 
@@ -2006,7 +2006,7 @@ static bool _is_crowded_square(const coord_def &c)
 }
 
 // Returns true if the square has all opaque neighbours.
-static bool _is_sealed_square(const coord_def &c)
+static bool _is_sealed_square(const Vector2Int &c)
 {
     for (adjacent_iterator ai(c); ai; ++ai)
         if (!feat_is_opaque(env.grid(*ai)))
@@ -2015,12 +2015,12 @@ static bool _is_sealed_square(const coord_def &c)
     return true;
 }
 
-static void _recolour_wall(coord_def c, tileidx_t tile)
+static void _recolour_wall(Vector2Int c, tileidx_t tile)
 {
     tile_env.flv(c).wall_idx = store_tilename_get_index(tile_dngn_name(tile));
 }
 
-static void _corrupt_square_flavor(const corrupt_env &cenv, const coord_def &c)
+static void _corrupt_square_flavor(const corrupt_env &cenv, const Vector2Int &c)
 {
     EDungeonFeatureType feat = env.grid(c);
     int floor = cenv.pick_floor_colour();
@@ -2073,7 +2073,7 @@ static void _corrupt_square_flavor(const corrupt_env &cenv, const coord_def &c)
     }
 }
 
-static void _corrupt_square(const corrupt_env &cenv, const coord_def &c)
+static void _corrupt_square(const corrupt_env &cenv, const Vector2Int &c)
 {
     // Ask dungeon_change_terrain to preserve things that are not altars.
     // This only actually matters for malign gateways and features that happen
@@ -2133,7 +2133,7 @@ static void _corrupt_square(const corrupt_env &cenv, const coord_def &c)
     _corrupt_square_flavor(cenv, c);
 }
 
-static void _corrupt_square_monster(const corrupt_env &cenv, const coord_def &c)
+static void _corrupt_square_monster(const corrupt_env &cenv, const Vector2Int &c)
 {
     // See comment in _corrupt_square for details on this block. Note that
     // this function differs in that the changes to terrain are temporary
@@ -2177,7 +2177,7 @@ static void _corrupt_square_monster(const corrupt_env &cenv, const coord_def &c)
 
 static void _corrupt_level_features(const corrupt_env &cenv)
 {
-    vector<coord_def> corrupt_seeds;
+    vector<Vector2Int> corrupt_seeds;
 
     for (const map_marker *mark : env.markers.get_all(MAT_CORRUPTION_NEXUS))
         corrupt_seeds.push_back(mark->pos);
@@ -2185,7 +2185,7 @@ static void _corrupt_level_features(const corrupt_env &cenv)
     for (rectangle_iterator ri(MAPGEN_BORDER); ri; ++ri)
     {
         int idistance = GXM + GYM;
-        for (const coord_def &seed : corrupt_seeds)
+        for (const Vector2Int &seed : corrupt_seeds)
             idistance = min(idistance, (*ri - seed).rdist());
 
         const int ground_zero_radius = 2;
@@ -2312,8 +2312,8 @@ void lugonu_corrupt_level(int power)
 
     simple_god_message(" Hand of Corruption reaches out!", true);
     take_note(Note(NOTE_MESSAGE, 0, 0, make_stringf("Corrupted %s",
-              level_id::current().describe().c_str()).c_str()));
-    mark_corrupted_level(level_id::current());
+              LevelId::current().describe().c_str()).c_str()));
+    mark_corrupted_level(LevelId::current());
 
     flash_view(UA_PLAYER, MAGENTA);
 
@@ -2351,7 +2351,7 @@ void lugonu_corrupt_level_monster(const Monster &who)
 }
 
 /// Splash decorative corruption around the given space.
-void splash_corruption(coord_def centre)
+void splash_corruption(Vector2Int centre)
 {
     corrupt_env cenv;
     _corrupt_choose_colours(&cenv);
@@ -2361,7 +2361,7 @@ void splash_corruption(coord_def centre)
             _corrupt_square_flavor(cenv, *ai);
 }
 
-static void _cleanup_temp_terrain_at(coord_def pos)
+static void _cleanup_temp_terrain_at(Vector2Int pos)
 {
     for (map_marker *mark : env.markers.get_all(MAT_TERRAIN_CHANGE))
     {

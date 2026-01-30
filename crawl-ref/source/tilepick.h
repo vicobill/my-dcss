@@ -17,10 +17,10 @@
 
 struct Bolt;
 struct cloud_info;
-struct coord_def;
+struct Vector2Int;
 struct ItemDef;
 class Monster;
-struct monster_info;
+struct MonsterInfo;
 struct shop_struct;
 struct show_type;
 
@@ -30,23 +30,23 @@ bool is_door_tile(tileidx_t tile);
 TextureID get_tile_texture(tileidx_t idx);
 
 void apply_variations(const tile_flavour& flv, tileidx_t* bg,
-                      const coord_def& gc);
+                      const Vector2Int& gc);
 
 // Tile index lookup from Crawl data.
-tileidx_t tileidx_feature_for_cache(coord_def gc);
-tileidx_t tileidx_feature(const coord_def &gc);
+tileidx_t tileidx_feature_for_cache(Vector2Int gc);
+tileidx_t tileidx_feature(const Vector2Int &gc);
 tileidx_t tileidx_trap(trap_type type);
 tileidx_t tileidx_shop(const shop_struct *shop);
 tileidx_t tileidx_feature_base(EDungeonFeatureType feat);
 tileidx_t tileidx_out_of_bounds(int branch);
-void tileidx_out_of_los(tileidx_t *fg, tileidx_t *bg, tileidx_t *cloud, const coord_def& gc);
+void tileidx_out_of_los(tileidx_t *fg, tileidx_t *bg, tileidx_t *cloud, const Vector2Int& gc);
 
-tileidx_t tileidx_monster(const monster_info& mon);
-tileidx_t tileidx_draco_base(const monster_info& mon);
-tileidx_t tileidx_draco_job(const monster_info& mon);
+tileidx_t tileidx_monster(const MonsterInfo& mon);
+tileidx_t tileidx_draco_base(const MonsterInfo& mon);
+tileidx_t tileidx_draco_job(const MonsterInfo& mon);
 tileidx_t tileidx_player_mons();
 tileidx_t tileidx_player_shadow();
-tileidx_t tileidx_tentacle(const monster_info& mon);
+tileidx_t tileidx_tentacle(const MonsterInfo& mon);
 
 tileidx_t tileidx_item(const ItemDef &item);
 tileidx_t tileidx_item_projectile(const ItemDef &item);
@@ -54,24 +54,24 @@ tileidx_t tileidx_known_base_item(tileidx_t label);
 
 tileidx_t tileidx_cloud(const cloud_info &cl);
 tileidx_t tileidx_bolt(const Bolt &Bolt);
-tileidx_t vary_bolt_tile(tileidx_t tile, const coord_def& origin,
-                         const coord_def& target, const coord_def& pos);
+tileidx_t vary_bolt_tile(tileidx_t tile, const Vector2Int& origin,
+                         const Vector2Int& target, const Vector2Int& pos);
 tileidx_t vary_bolt_tile(tileidx_t tile, int dir = 0, int dist = 0);
-tileidx_t tileidx_zap(int colour, coord_def pos);
+tileidx_t tileidx_zap(int colour, Vector2Int pos);
 tileidx_t tileidx_spell(const ESpellType spell);
 tileidx_t tileidx_skill(const ESkillType skill, int train);
 tileidx_t tileidx_command(const command_type cmd);
 tileidx_t tileidx_gametype(const game_type gtype);
 tileidx_t tileidx_ability(const EAbilityType ability);
-tileidx_t tileidx_branch(const branch_type br);
+tileidx_t tileidx_branch(const EBranchType br);
 tileidx_t tileidx_player_job(const job_type job, bool recommended);
 tileidx_t tileidx_player_species(const species_type species, bool recommended);
 
 tileidx_t tileidx_known_brand(const ItemDef &item);
 
-tileidx_t tileidx_unseen_flag(const coord_def &gc);
+tileidx_t tileidx_unseen_flag(const Vector2Int &gc);
 
-set<tileidx_t> status_icons_for(const monster_info &mon);
+set<tileidx_t> status_icons_for(const MonsterInfo &mon);
 set<tileidx_t> status_icons_for_player();
 
 // Return the level of enchantment as an int. None is 0, Randart is 4.

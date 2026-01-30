@@ -6,6 +6,7 @@
 
 #include <stdlib.h>
 #include <vector>
+#include <stdint.h>
 
 namespace opengl
 {
@@ -13,7 +14,7 @@ namespace opengl
     bool check_texture_size(const char *name, int width, int height);
 }
 
-struct coord_def;
+struct Vector2Int;
 
 struct GLW_2VF
 {
@@ -144,8 +145,8 @@ public:
     virtual void set(const GLState& state) = 0;
     virtual void pixelstore_unpack_alignment(uint32_t bpp) = 0;
     virtual void reset_view_for_redraw() = 0;
-    virtual void reset_view_for_resize(const coord_def &m_windowsz,
-                                       const coord_def &m_drawablesz) = 0;
+    virtual void reset_view_for_resize(const Vector2Int &m_windowsz,
+                                       const Vector2Int &m_drawablesz) = 0;
     virtual void set_transform(const GLW_3VF &trans, const GLW_3VF &scale) = 0;
     virtual void reset_transform() = 0;
     virtual void get_transform(GLW_3VF *trans, GLW_3VF *scale) = 0;

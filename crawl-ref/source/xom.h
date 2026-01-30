@@ -113,8 +113,8 @@ void xom_take_action(xom_event_type action, int sever);
 void xom_maybe_reverts_banishment();
 void xom_check_lost_item(const ItemDef& item);
 void xom_check_destroyed_item(const ItemDef& item);
-void xom_death_message(const kill_method_type killed_by);
-bool xom_saves_your_life(const kill_method_type death_type);
+void xom_death_message(const EKillMethodType killed_by);
+bool xom_saves_your_life(const EKillMethodType death_type);
 void xom_new_level_noise_or_stealth();
 
 string xom_effect_to_name(xom_event_type effect);
@@ -123,6 +123,6 @@ string xom_effect_to_name(xom_event_type effect);
 void debug_xom_effects();
 #endif
 
-bool move_stair(coord_def stair_pos, bool away, bool allow_under);
+bool move_stair(Vector2Int stair_pos, bool away, bool allow_under);
 
 void validate_xom_events();

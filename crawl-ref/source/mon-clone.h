@@ -16,8 +16,8 @@ Monster *clone_mons(const Monster* orig, bool quiet = false,
                     bool* obvious = nullptr);
 
 Monster *clone_mons(const Monster* orig, bool quiet,
-                    bool* obvious, mon_attitude_type mon_att,
-                    coord_def place = coord_def());
+                    bool* obvious, EMonAttitudeType mon_att,
+                    Vector2Int place = Vector2Int());
 
 int mons_summon_illusion_from(Monster* mons, Actor *foe,
                                ESpellType spell_cast = SPELL_NO_SPELL,

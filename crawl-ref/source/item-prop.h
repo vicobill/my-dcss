@@ -84,15 +84,15 @@ iflags_t get_equip_desc(const ItemDef &item) PURE;
 bool  is_hard_helmet(const ItemDef &item) PURE;
 
 // ego items:
-brand_type choose_weapon_brand(weapon_type wpn_type);
+EBrandType choose_weapon_brand(weapon_type wpn_type);
 special_armour_type choose_armour_ego(armour_type arm_type);
 bool item_always_has_ego(const ItemDef &item) PURE;
 bool set_item_ego_type(ItemDef &item, EObjectClassType item_type,
                        int ego_type);
-brand_type get_weapon_brand(const ItemDef &item) PURE;
+EBrandType get_weapon_brand(const ItemDef &item) PURE;
 special_armour_type get_armour_ego_type(const ItemDef &item) PURE;
 special_missile_type get_ammo_brand(const ItemDef &item) PURE;
-brand_type get_special_brand_for(weapon_type wpn_type) PURE;
+EBrandType get_special_brand_for(weapon_type wpn_type) PURE;
 
 // staff functions:
 const char* staff_type_name(stave_type staff) PURE;
@@ -163,7 +163,7 @@ bool is_blessed_convertible(const ItemDef &item) PURE;
 bool convert2good(ItemDef &item);
 bool convert2bad(ItemDef &item);
 
-vorpal_damage_type get_vorpal_type(const ItemDef &item) PURE;
+EVorpalDamageType get_vorpal_type(const ItemDef &item) PURE;
 int get_damage_type(const ItemDef &item) PURE;
 int single_damage_type(const ItemDef &item) PURE;
 
@@ -192,8 +192,8 @@ int weapon_reach(const ItemDef &item) PURE;
 // gem functions:
 int gem_time_limit(gem_type gem) PURE;
 const char *gem_adj(gem_type gem) IMMUTABLE;
-branch_type branch_for_gem(gem_type gem) PURE;
-gem_type gem_for_branch(branch_type br) PURE;
+EBranchType branch_for_gem(gem_type gem) PURE;
+gem_type gem_for_branch(EBranchType br) PURE;
 
 // Macguffins
 bool item_is_unique_rune(const ItemDef &item) PURE;

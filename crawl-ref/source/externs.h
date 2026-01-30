@@ -85,22 +85,22 @@ typedef FixedArray<uint32_t, GXM, GYM> map_mask;
 typedef FixedBitArray<GXM, GYM> map_bitmask;
 
 struct ItemDef;
-struct coord_def;
-class level_id;
+struct Vector2Int;
+class LevelId;
 class map_marker;
 class Actor;
 class Player;
-class ghost_demon;
+class GhostDemon;
 
-constexpr coord_def INVALID_COORD {-1, -1};
-constexpr coord_def NO_CURSOR { INVALID_COORD };
+constexpr Vector2Int INVALID_COORD {-1, -1};
+constexpr Vector2Int NO_CURSOR { INVALID_COORD };
 
-typedef bool (*coord_predicate)(const coord_def &c);
+typedef bool (*coord_predicate)(const Vector2Int &c);
 
 struct run_check_dir
 {
     EDungeonFeatureType grid;
-    coord_def delta;
+    Vector2Int delta;
 };
 
 /**
@@ -150,7 +150,7 @@ DEF_ENUM_INC(EMonsterType);
 DEF_ENUM_INC(ESpellType);
 DEF_ENUM_INC(ESkillType);
 
-/// Exception indicating a bad level_id, level_range, or depth_range.
+/// Exception indicating a bad LevelId, level_range, or depth_range.
 struct bad_level_id : public runtime_error
 {
     explicit bad_level_id(const string &msg) : runtime_error(msg) {}
@@ -172,7 +172,7 @@ public:
     bool notified_mp_full;
     bool notified_hp_full;
     bool notified_ancestor_hp_full;
-    coord_def pos;
+    Vector2Int pos;
     int direction;
     int turns_passed;
     bool skip_autorest;
@@ -242,47 +242,47 @@ enum mon_spell_slot_flag
 
     MON_SPELL_LAST_FLAG = MON_SPELL_EVOKE,
 };
-DEF_BITFIELD(mon_spell_slot_flags, mon_spell_slot_flag, 12);
-const int MON_SPELL_LAST_EXPONENT = mon_spell_slot_flags::last_exponent;
-COMPILE_CHECK(mon_spell_slot_flags::exponent(MON_SPELL_LAST_EXPONENT)
+DEF_BITFIELD(EMonSpellSlotFlags, mon_spell_slot_flag, 12);
+const int MON_SPELL_LAST_EXPONENT = EMonSpellSlotFlags::last_exponent;
+COMPILE_CHECK(EMonSpellSlotFlags::exponent(MON_SPELL_LAST_EXPONENT)
               == MON_SPELL_LAST_FLAG);
 
-constexpr mon_spell_slot_flags MON_SPELL_TYPE_MASK
+constexpr EMonSpellSlotFlags MON_SPELL_TYPE_MASK
     = MON_SPELL_NATURAL | MON_SPELL_MAGICAL | MON_SPELL_WIZARD
       | MON_SPELL_PRIEST | MON_SPELL_VOCAL;
 
 // Doesn't make noise when cast (unless flagged with MON_SPELL_NOISY).
-constexpr mon_spell_slot_flags MON_SPELL_INNATE_MASK
+constexpr EMonSpellSlotFlags MON_SPELL_INNATE_MASK
     = MON_SPELL_NATURAL | MON_SPELL_MAGICAL;
 
 // Affected by antimagic.
-constexpr mon_spell_slot_flags MON_SPELL_ANTIMAGIC_MASK
+constexpr EMonSpellSlotFlags MON_SPELL_ANTIMAGIC_MASK
     = MON_SPELL_MAGICAL | MON_SPELL_WIZARD;
 
 // Affected by silence.
-constexpr mon_spell_slot_flags MON_SPELL_SILENCE_MASK
+constexpr EMonSpellSlotFlags MON_SPELL_SILENCE_MASK
     = MON_SPELL_WIZARD  | MON_SPELL_PRIEST  | MON_SPELL_VOCAL;
 
-struct mon_spell_slot
+struct MonSpellSlot
 {
     // Allow implicit conversion (and thus copy-initialization) from a
     // three-element initializer list, but not from a smaller list or
     // from a plain ESpellType.
-    constexpr mon_spell_slot(ESpellType spell_, uint8_t freq_,
-                             mon_spell_slot_flags flags_)
+    constexpr MonSpellSlot(ESpellType spell_, uint8_t freq_,
+                             EMonSpellSlotFlags flags_)
         : spell(spell_), freq(freq_), flags(flags_)
     { }
-    explicit constexpr mon_spell_slot(ESpellType spell_ = SPELL_NO_SPELL,
+    explicit constexpr MonSpellSlot(ESpellType spell_ = SPELL_NO_SPELL,
                                       uint8_t freq_ = 0)
-        : mon_spell_slot(spell_, freq_, MON_SPELL_NO_FLAGS)
+        : MonSpellSlot(spell_, freq_, MON_SPELL_NO_FLAGS)
     { }
 
     ESpellType spell;
     uint8_t freq;
-    mon_spell_slot_flags flags;
+    EMonSpellSlotFlags flags;
 };
 
-typedef vector<mon_spell_slot> monster_spells;
+typedef vector<MonSpellSlot> MonsterSpells;
 
 class InvEntry;
 typedef int (*item_sort_fn)(const InvEntry *a, const InvEntry *b);
@@ -336,7 +336,7 @@ typedef FixedArray<bool, NUM_OBJECT_CLASSES, MAX_SUBTYPES> id_arr;
 
 namespace quiver
 {
-    struct action_cycler;
+    struct ActionCycler;
 }
 
 // input and output to targeting actions
@@ -360,16 +360,16 @@ public:
                         // behavior when false depends on `target` and `find_target`.
                         // on output, whether an interactive Targeter was chosen.
 
-    coord_def target;   // input and output: target x,y or logical extension of beam to map edge
-    coord_def delta;    // input and output: delta x and y if direction - always -1,0,1
-    ray_def ray;        // output: ray chosen if necessary
+    Vector2Int target;   // input and output: target x,y or logical extension of beam to map edge
+    Vector2Int delta;    // input and output: delta x and y if direction - always -1,0,1
+    RayDef ray;        // output: ray chosen if necessary
     bool find_target;   // input: use the Targeter to find a target, possibly by modifying `target`.
                         // requests non-interactive mode, but does not override `interactive`.
-    const quiver::action_cycler *fire_context;
+    const quiver::ActionCycler *fire_context;
                             // input: if triggered from the action system, what the
                             // quiver was that triggered it. May be nullptr.
                             // sort of ugly to have this here...
-    int cmd_result;     // output: a resulting command. See quiver::action_cycler::target for
+    int cmd_result;     // output: a resulting command. See quiver::ActionCycler::target for
                         // which commands may be handled and how. This is an `int` for include
                         // order reasons, unfortunately
 };

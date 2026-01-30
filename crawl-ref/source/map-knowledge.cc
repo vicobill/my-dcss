@@ -24,7 +24,7 @@
 #include "viewchar.h"
 #include "viewmap.h"
 
-void set_terrain_mapped(const coord_def gc)
+void set_terrain_mapped(const Vector2Int gc)
 {
     map_cell* cell = &env.map_knowledge(gc);
     cell->flags &= (~MAP_CHANGED_FLAG);
@@ -60,7 +60,7 @@ void clear_map(bool clear_items, bool clear_mons)
 {
     for (rectangle_iterator ri(BOUNDARY_BORDER - 1); ri; ++ri)
     {
-        const coord_def p = *ri;
+        const Vector2Int p = *ri;
         map_cell& cell = env.map_knowledge(p);
         if (!cell.known() || cell.visible())
             continue;
@@ -103,7 +103,7 @@ static void _automap_from(int x, int y, int level)
     {
         magic_mapping(LOS_MAX_RANGE * level, 25,
                       true, false, true, false, true,
-                      coord_def(x,y));
+                      Vector2Int(x,y));
     }
 }
 
@@ -122,7 +122,7 @@ void reautomap_level()
                 _automap_from(x, y, passive);
 }
 
-void set_terrain_seen(const coord_def pos)
+void set_terrain_seen(const Vector2Int pos)
 {
     const EDungeonFeatureType feat = env.grid(pos);
     map_cell* cell = &env.map_knowledge(pos);
@@ -152,7 +152,7 @@ void set_terrain_seen(const coord_def pos)
 #endif
 }
 
-void set_terrain_visible(const coord_def c)
+void set_terrain_visible(const Vector2Int c)
 {
     map_cell* cell = &env.map_knowledge(c);
     set_terrain_seen(c);
@@ -186,7 +186,7 @@ static bool _floor_mf(map_feature mf)
            || mf == MF_LAVA;
 }
 
-bool is_explore_horizon(const coord_def& c)
+bool is_explore_horizon(const Vector2Int& c)
 {
     // Not useful when there's maprot destroying your exploration anyway.
     if (player_in_branch(BRANCH_ABYSS))
@@ -218,7 +218,7 @@ bool is_explore_horizon(const coord_def& c)
  * @param gc    The grid coordinate in question.
  * @return      The most important feature in the given coordinate.
  */
-map_feature get_cell_map_feature(const coord_def& gc)
+map_feature get_cell_map_feature(const Vector2Int& gc)
 {
     if (is_explore_horizon(gc))
         return MF_EXPLORE_HORIZON;
@@ -338,7 +338,7 @@ bool map_cell::update_cloud_state()
  *         may arise in weird limiting cases, like during levelgen or in
  *         tests).
  */
-std::pair<coord_def, coord_def> known_map_bounds() {
+std::pair<Vector2Int, Vector2Int> known_map_bounds() {
     int min_x = GXM, max_x = 0, min_y = 0, max_y = 0;
     bool found_y = false;
 
@@ -365,17 +365,17 @@ std::pair<coord_def, coord_def> known_map_bounds() {
     if (!found_y)
         min_x = max_x = min_y = max_y = -1;
 
-    return std::make_pair(coord_def(min_x, min_y), coord_def(max_x, max_y));
+    return std::make_pair(Vector2Int(min_x, min_y), Vector2Int(max_x, max_y));
 }
 
 /**
  * Are the given coordinates in the minimal bounding box of the known map?
- * @param p A coord_def to test.
+ * @param p A Vector2Int to test.
  * @return True if p is in the bounding box, false otherwise.
  */
-bool in_known_map_bounds(const coord_def& p)
+bool in_known_map_bounds(const Vector2Int& p)
 {
-    std::pair<coord_def, coord_def> b = known_map_bounds();
+    std::pair<Vector2Int, Vector2Int> b = known_map_bounds();
     return p.x >= b.first.x && p.y >= b.first.y
         && p.x <= b.second.x && p.y <= b.second.y;
 }
@@ -433,7 +433,7 @@ static const FixedArray<uint8_t, GXM, GYM>& _tile_difficulties(bool random)
 // Returns true if it succeeded.
 bool magic_mapping(int map_radius, int proportion, bool suppress_msg,
                    bool force, bool deterministic, bool full_info,
-                   bool range_falloff, coord_def origin, bool respect_no_automap)
+                   bool range_falloff, Vector2Int origin, bool respect_no_automap)
 {
     if (!force && !is_map_persistent())
     {
@@ -461,7 +461,7 @@ bool magic_mapping(int map_radius, int proportion, bool suppress_msg,
                             map_radius, C_SQUARE);
          ri; ++ri)
     {
-        coord_def pos = *ri;
+        Vector2Int pos = *ri;
 
         if (respect_no_automap && env.pgrid(pos) & FPROP_NO_AUTOMAP)
             continue;

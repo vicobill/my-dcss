@@ -104,6 +104,6 @@ class crawl_view_buffer;
 
 // For a given location, pack any waves/ink/wall shadow tiles
 // that require knowledge of the surrounding env cells.
-void pack_cell_overlays(const coord_def &gc, crawl_view_buffer &vbuf);
+void pack_cell_overlays(const Vector2Int &gc, crawl_view_buffer &vbuf);
 
 #endif // TILECELL_H

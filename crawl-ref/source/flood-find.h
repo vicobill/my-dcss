@@ -20,20 +20,20 @@ public:
                                                 bool _check_traversable = true);
 
     void add_feat(int feat);
-    void add_point(const coord_def &pos);
-    coord_def find_first_from(const coord_def &c, const map_mask &vlts);
-    bool points_connected_from(const coord_def &start);
-    bool any_point_connected_from(const coord_def &start);
-    bool has_exit_from(const coord_def &start);
+    void add_point(const Vector2Int &pos);
+    Vector2Int find_first_from(const Vector2Int &c, const map_mask &vlts);
+    bool points_connected_from(const Vector2Int &start);
+    bool any_point_connected_from(const Vector2Int &start);
+    bool has_exit_from(const Vector2Int &start);
 
     bool did_leave_vault() const { return left_vault; }
 
 protected:
-    bool path_flood(const coord_def &c, const coord_def &dc) override;
+    bool path_flood(const Vector2Int &c, const Vector2Int &dc) override;
 protected:
     bool point_hunt, want_exit, no_vault, check_traversable;
     bool needed_features[NUM_FEATURES];
-    vector<coord_def> needed_points;
+    vector<Vector2Int> needed_points;
     bool left_vault;
     const map_mask *vaults;
 
@@ -60,9 +60,9 @@ void flood_find<fgrd, bound_check>::add_feat(int feat)
 }
 
 template <typename fgrd, typename bound_check>
-coord_def
+Vector2Int
 flood_find<fgrd, bound_check>::find_first_from(
-    const coord_def &c,
+    const Vector2Int &c,
     const map_mask &vlts)
 {
     set_floodseed(c);
@@ -71,14 +71,14 @@ flood_find<fgrd, bound_check>::find_first_from(
 }
 
 template <typename fgrd, typename bound_check>
-void flood_find<fgrd, bound_check>::add_point(const coord_def &c)
+void flood_find<fgrd, bound_check>::add_point(const Vector2Int &c)
 {
     needed_points.push_back(c);
 }
 
 template <typename fgrd, typename bound_check>
 bool flood_find<fgrd, bound_check>::points_connected_from(
-    const coord_def &sp)
+    const Vector2Int &sp)
 {
     if (needed_points.empty())
         return true;
@@ -89,7 +89,7 @@ bool flood_find<fgrd, bound_check>::points_connected_from(
 
 template <typename fgrd, typename bound_check>
 bool flood_find<fgrd, bound_check>::any_point_connected_from(
-    const coord_def &sp)
+    const Vector2Int &sp)
 {
     if (needed_points.empty())
         return true;
@@ -101,17 +101,17 @@ bool flood_find<fgrd, bound_check>::any_point_connected_from(
 
 template <typename fgrd, typename bound_check>
 bool flood_find<fgrd, bound_check>::has_exit_from(
-    const coord_def &sp)
+    const Vector2Int &sp)
 {
     want_exit = true;
     set_floodseed(sp);
-    return pathfind(RMODE_CONNECTIVITY) == coord_def(-1, -1);
+    return pathfind(RMODE_CONNECTIVITY) == Vector2Int(-1, -1);
 }
 
 template <typename fgrd, typename bound_check>
 bool flood_find<fgrd, bound_check>::path_flood(
-    const coord_def &c,
-    const coord_def &dc)
+    const Vector2Int &c,
+    const Vector2Int &dc)
 {
     UNUSED(c); // XXX: why is this parameter unused?
 
@@ -120,7 +120,7 @@ bool flood_find<fgrd, bound_check>::path_flood(
         if (want_exit)
         {
             greedy_dist = 100;
-            greedy_place = coord_def(-1, -1);
+            greedy_place = Vector2Int(-1, -1);
             return true;
         }
         return false;
@@ -131,7 +131,7 @@ bool flood_find<fgrd, bound_check>::path_flood(
 
     if (!needed_points.empty())
     {
-        vector<coord_def>::iterator i = find(needed_points.begin(),
+        vector<Vector2Int>::iterator i = find(needed_points.begin(),
                                              needed_points.end(), dc);
         if (i != needed_points.end())
         {
@@ -148,7 +148,7 @@ bool flood_find<fgrd, bound_check>::path_flood(
         if (want_exit)
         {
             greedy_dist = 100;
-            greedy_place = coord_def(-1, -1);
+            greedy_place = Vector2Int(-1, -1);
             return true;
         }
         return false;

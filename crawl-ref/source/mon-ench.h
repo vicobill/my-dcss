@@ -17,56 +17,56 @@ class Monster;
 
 void update_mons_cloud_ring(Monster* mons);
 
-class mon_enchant
+class MonEnchant
 {
 public:
-    enchant_type  ench;
+    EEnchantType  ench;
     int           degree;   // Used for various internal information that
-                            // differs in meaning based on enchant_type
+                            // differs in meaning based on EEnchantType
                             // (eg: poison intensity, number of Curse of Agony
                             // charges, summon source for ENCH_SUMMON....)
     int           duration, maxduration;
-    kill_category who;      // Source's alignment.
+    EKillCategory who;      // Source's alignment.
     mid_t         source;   // Who set this enchantment?
 
-    ench_aura_type  ench_is_aura; // Whether the source is a passive aura
+    EnchAuraType  ench_is_aura; // Whether the source is a passive aura
                                   // that needs regular checking.
 
 public:
-    mon_enchant(enchant_type e = ENCH_NONE,
+    MonEnchant(EEnchantType e = ENCH_NONE,
                 const Actor *whose = 0,
                 int dur = 0, int deg = 0,
-                ench_aura_type ench_is_aura = AURA_NO);
+                EnchAuraType ench_is_aura = AURA_NO);
 
-    killer_type killer() const;
+    EKillerType killer() const;
     int kill_agent() const;
     Actor* agent() const;
 
     operator string () const;
-    const char *kill_category_desc(kill_category) const;
-    void merge_killer(kill_category who, mid_t whos);
+    const char *kill_category_desc(EKillCategory) const;
+    void merge_killer(EKillCategory who, mid_t whos);
     void cap_degree();
 
-    void set_duration(const Monster* mons, const mon_enchant *exist);
+    void set_duration(const Monster* mons, const MonEnchant *exist);
 
-    bool operator < (const mon_enchant &other) const
+    bool operator < (const MonEnchant &other) const
     {
         return ench < other.ench;
     }
 
-    bool operator == (const mon_enchant &other) const
+    bool operator == (const MonEnchant &other) const
     {
         // NOTE: This does *not* check who/degree.
         return ench == other.ench;
     }
 
-    mon_enchant &operator += (const mon_enchant &other);
-    mon_enchant operator + (const mon_enchant &other) const;
+    MonEnchant &operator += (const MonEnchant &other);
+    MonEnchant operator + (const MonEnchant &other) const;
 
 private:
     int modded_speed(const Monster* mons, int hdplus) const;
-    int calc_duration(const Monster* mons, const mon_enchant *added) const;
+    int calc_duration(const Monster* mons, const MonEnchant *added) const;
 };
 
-enchant_type name_to_ench(const char *name);
+EEnchantType name_to_ench(const char *name);
 int summ_dur(int degree);

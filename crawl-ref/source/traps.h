@@ -28,20 +28,20 @@ struct trap_def;
 bool chaos_lace_criteria(Monster* mon);
 
 const char* held_status(Actor *act = nullptr);
-vector<coord_def> find_golubria_on_level();
+vector<Vector2Int> find_golubria_on_level();
 
 EDungeonFeatureType trap_feature(trap_type type) IMMUTABLE;
 trap_type trap_type_from_feature(EDungeonFeatureType type);
 
-void destroy_trap(const coord_def& pos);
-trap_def* trap_at(const coord_def& where);
-trap_type get_trap_type(const coord_def& where);
+void destroy_trap(const Vector2Int& pos);
+trap_def* trap_at(const Vector2Int& where);
+trap_type get_trap_type(const Vector2Int& where);
 
 bool is_valid_shaft_level(bool respect_brflags = true);
 void set_shafted();
 void roll_trap_effects();
 void do_trap_effects();
-level_id generic_shaft_dest(level_id place);
+LevelId generic_shaft_dest(LevelId place);
 
 int       trap_rate_for_place();
 trap_type random_trap_for_place(bool dispersal_ok = true);

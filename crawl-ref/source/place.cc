@@ -13,7 +13,7 @@
 
 // Prepositional form of branch level name. For example, "in the
 // Vestibule of Hell" or "on level 3 of the Dungeon".
-string prep_branch_level_name(level_id id)
+string prep_branch_level_name(LevelId id)
 {
     string place = id.describe(true, true);
     if (!place.empty() && place != "Pandemonium")
@@ -22,13 +22,13 @@ string prep_branch_level_name(level_id id)
                                     : "in " + place;
 }
 
-bool single_level_branch(branch_type branch)
+bool single_level_branch(EBranchType branch)
 {
     return branch >= 0 && branch < NUM_BRANCHES
            && brdepth[branch] == 1;
 }
 
-int absdungeon_depth(branch_type branch, int subdepth)
+int absdungeon_depth(EBranchType branch, int subdepth)
 {
     // Necropolis always counts as the same depth of whatever location it was
     // entered from.
@@ -46,9 +46,9 @@ int absdungeon_depth(branch_type branch, int subdepth)
         return branches[branch].absdepth + subdepth - 1;
 }
 
-vector<level_id> all_dungeon_ids()
+vector<LevelId> all_dungeon_ids()
 {
-    vector<level_id> out;
+    vector<LevelId> out;
     for (branch_iterator it; it; ++it)
     {
         for (int depth = 1; depth <= brdepth[it->id]; depth++)
@@ -57,7 +57,7 @@ vector<level_id> all_dungeon_ids()
     return out;
 }
 
-bool is_level_on_stack(level_id lev)
+bool is_level_on_stack(LevelId lev)
 {
     for (int i = you.level_stack.size() - 1; i >= 0; i--)
         if (you.level_stack[i].id == lev)

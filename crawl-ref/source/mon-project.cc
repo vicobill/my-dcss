@@ -56,7 +56,7 @@ ESpret cast_iood(Actor *caster, int pow, Bolt *beam, float vx, float vy,
     Monster *mon = place_monster(mgen_data(orb_type,
                 (is_player) ? BEH_FRIENDLY :
                     ((Monster*)caster)->friendly() ? BEH_FRIENDLY : BEH_HOSTILE,
-                coord_def(),
+                Vector2Int(),
                 mtarg).set_summoned(caster, SPELL_IOOD, 0, false, false), true, true);
     if (!mon)
     {
@@ -81,7 +81,7 @@ ESpret cast_iood(Actor *caster, int pow, Bolt *beam, float vx, float vy,
     {
         beam->choose_ray();
 #ifdef DEBUG_DIAGNOSTICS
-        const coord_def pos = caster->pos();
+        const Vector2Int pos = caster->pos();
         dprf("beam (%d,%d)+t*(%d,%d)  ray (%f,%f)+t*(%f,%f)",
             pos.x, pos.y, beam->target.x - pos.x, beam->target.y - pos.y,
             beam->ray.r.start.x - 0.5, beam->ray.r.start.y - 0.5,
@@ -154,7 +154,7 @@ ESpret cast_iood(Actor *caster, int pow, Bolt *beam, float vx, float vy,
  *                          to the player's position.
  * @return                  The mindex of a valid target for the IOOD.
  */
-static int _burst_iood_target(const coord_def& pos, double iood_angle)
+static int _burst_iood_target(const Vector2Int& pos, double iood_angle)
 {
     int closest_foe = MHITNOT;
     double closest_angle = 100;
@@ -174,7 +174,7 @@ static int _burst_iood_target(const coord_def& pos, double iood_angle)
         }
 
         // Calculate the angle to this target.
-        const coord_def delta = mi->pos() - pos;
+        const Vector2Int delta = mi->pos() - pos;
         const double angle = atan2(delta.x, delta.y);
         const double abs_angle_diff = abs(angle - fmod(iood_angle, PI * 2));
         const double angle_diff = (abs_angle_diff > PI) ?
@@ -199,7 +199,7 @@ static int _burst_iood_target(const coord_def& pos, double iood_angle)
     return closest_foe;
 }
 
-void cast_iood_burst(int pow, int power_level, coord_def target)
+void cast_iood_burst(int pow, int power_level, Vector2Int target)
 {
     const Monster* mons = monster_at(target);
     const int preferred_foe = mons && you.can_see(*mons) ?
@@ -299,7 +299,7 @@ static bool _iood_shielded(Monster& mon, Actor &victim)
     return pro_block >= con_block;
 }
 
-dice_def iood_damage(int pow, int dist, bool random)
+DiceDef iood_damage(int pow, int dist, bool random)
 {
     int flat = 60;
 
@@ -309,11 +309,11 @@ dice_def iood_damage(int pow, int dist, bool random)
                      : pow * dist * 3 / 10;
         flat = flat * dist * 3 / 10;
     }
-    return dice_def(9, random ? div_rand_round(flat + pow, 12)
+    return DiceDef(9, random ? div_rand_round(flat + pow, 12)
                               : (flat + pow) / 12 );
 }
 
-static void _iood_common_beam_setup(Monster& orb, const coord_def& pos, Bolt& beam)
+static void _iood_common_beam_setup(Monster& orb, const Vector2Int& pos, Bolt& beam)
 {
     beam.attitude = orb.attitude;
 
@@ -402,7 +402,7 @@ static void _annihilation_explode_setup(Monster& globe, Bolt& beam)
     beam.name = "annihilating " + beam.get_short_name();
 }
 
-static bool _iood_hit(Monster& mon, const coord_def &pos, bool big_boom = false)
+static bool _iood_hit(Monster& mon, const Vector2Int &pos, bool big_boom = false)
 {
     Bolt beam;
     _iood_common_beam_setup(mon, pos, beam);
@@ -471,7 +471,7 @@ bool iood_act(Monster& mon, bool no_trail)
 
     if (foe)
     {
-        const coord_def target = foe->pos();
+        const Vector2Int target = foe->pos();
         float dx = target.x - x;
         float dy = target.y - y;
         _normalize(dx, dy);
@@ -484,7 +484,7 @@ bool iood_act(Monster& mon, bool no_trail)
         // realistic (strafing!), but since the game has no non-cheesy
         // means of waiting a small fraction of a turn, we don't want it.
         const int old_t_pos = mon.props[IOOD_TPOS].get_short();
-        const coord_def rpos(static_cast<int>(round(x)), static_cast<int>(round(y)));
+        const Vector2Int rpos(static_cast<int>(round(x)), static_cast<int>(round(y)));
         if (old_t_pos && old_t_pos != (256 * target.x + target.y)
             && (rpos - target).rdist() <= 1
             // ... but following an orb is ok.
@@ -514,8 +514,8 @@ bool iood_act(Monster& mon, bool no_trail)
     }
 
 move_again:
-    coord_def starting_pos = (mon.pos() == coord_def()) ?
-                                                coord_def(x, y) : mon.pos();
+    Vector2Int starting_pos = (mon.pos() == Vector2Int()) ?
+                                                Vector2Int(x, y) : mon.pos();
 
     x += vx;
     y += vy;
@@ -530,7 +530,7 @@ move_again:
         mon.props[TILE_NUM_KEY].get_short() = mon.props[IOOD_DIST].get_int();
 #endif
 
-    const coord_def pos(static_cast<int>(round(x)), static_cast<int>(round(y)));
+    const Vector2Int pos(static_cast<int>(round(x)), static_cast<int>(round(y)));
     if (!in_bounds(pos))
     {
         _iood_stop(mon);
@@ -558,7 +558,7 @@ move_again:
         else if (mon.type == MONS_GLOBE_OF_ANNIHILATION)
         {
             // Flavor trail based on the type of destruction involved
-            cloud_type ctype = CLOUD_FLAME; // Gehenna
+            ECloudType ctype = CLOUD_FLAME; // Gehenna
             if (mon.colour == LIGHTGREY)
                 ctype = CLOUD_DUST;         // Dis
             else if (mon.colour == LIGHTBLUE)

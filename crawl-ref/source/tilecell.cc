@@ -104,21 +104,21 @@ void packed_cell::add_overlay(int tileidx)
     }
 }
 
-typedef bool (*map_predicate) (const coord_def&, crawl_view_buffer& vbuf);
+typedef bool (*map_predicate) (const Vector2Int&, crawl_view_buffer& vbuf);
 
-static coord_def overlay_directions[] =
+static Vector2Int overlay_directions[] =
 {
-    coord_def(0, -1),
-    coord_def(1, 0),
-    coord_def(0, 1),
-    coord_def(-1, 0),
-    coord_def(-1, -1),
-    coord_def(1, -1),
-    coord_def(1, 1),
-    coord_def(-1, 1)
+    Vector2Int(0, -1),
+    Vector2Int(1, 0),
+    Vector2Int(0, 1),
+    Vector2Int(-1, 0),
+    Vector2Int(-1, -1),
+    Vector2Int(1, -1),
+    Vector2Int(1, 1),
+    Vector2Int(-1, 1)
 };
 
-static void _add_directional_overlays(const coord_def& gc, crawl_view_buffer& vbuf,
+static void _add_directional_overlays(const Vector2Int& gc, crawl_view_buffer& vbuf,
                                       tileidx_t tile, map_predicate pred,
                                       uint8_t tile_mask = 0xFF)
 {
@@ -160,12 +160,12 @@ static void _add_directional_overlays(const coord_def& gc, crawl_view_buffer& vb
     }
 }
 
-static bool _feat_has_ink(coord_def gc, crawl_view_buffer& vbuf)
+static bool _feat_has_ink(Vector2Int gc, crawl_view_buffer& vbuf)
 {
     return vbuf(gc).tile.map_knowledge.cloud() == CLOUD_INK;
 }
 
-static void _pack_shoal_waves(const coord_def &gc, crawl_view_buffer& vbuf)
+static void _pack_shoal_waves(const Vector2Int &gc, crawl_view_buffer& vbuf)
 {
     auto& cell = vbuf(gc).tile;
 
@@ -369,7 +369,7 @@ static void _pack_shoal_waves(const coord_def &gc, crawl_view_buffer& vbuf)
     }
 }
 
-static EDungeonFeatureType _safe_feat(coord_def gc, crawl_view_buffer& vbuf)
+static EDungeonFeatureType _safe_feat(Vector2Int gc, crawl_view_buffer& vbuf)
 {
     if (gc.x < 0 || gc.x >= vbuf.size().x || gc.y < 0 || gc.y >= vbuf.size().y)
         return DNGN_UNSEEN;
@@ -377,7 +377,7 @@ static EDungeonFeatureType _safe_feat(coord_def gc, crawl_view_buffer& vbuf)
     return vbuf(gc).tile.map_knowledge.feat();
 }
 
-static bool _is_seen_land(coord_def gc, crawl_view_buffer& vbuf)
+static bool _is_seen_land(Vector2Int gc, crawl_view_buffer& vbuf)
 {
     const auto feat = _safe_feat(gc, vbuf);
 
@@ -385,7 +385,7 @@ static bool _is_seen_land(coord_def gc, crawl_view_buffer& vbuf)
            && feat != DNGN_MANGROVE;
 }
 
-static bool _is_seen_shallow(coord_def gc, crawl_view_buffer& vbuf)
+static bool _is_seen_shallow(Vector2Int gc, crawl_view_buffer& vbuf)
 {
     const auto feat = _safe_feat(gc, vbuf);
 
@@ -395,7 +395,7 @@ static bool _is_seen_shallow(coord_def gc, crawl_view_buffer& vbuf)
     return feat == DNGN_SHALLOW_WATER || feat == DNGN_MANGROVE;
 }
 
-static void _pack_default_waves(const coord_def &gc, crawl_view_buffer& vbuf)
+static void _pack_default_waves(const Vector2Int &gc, crawl_view_buffer& vbuf)
 {
     auto& cell = vbuf(gc).tile;
     // Any tile on water with an adjacent solid tile will get an extra
@@ -423,9 +423,9 @@ static void _pack_default_waves(const coord_def &gc, crawl_view_buffer& vbuf)
         }
     }
 
-    bool north = _is_seen_land(coord_def(gc.x, gc.y - 1), vbuf);
-    bool west  = _is_seen_land(coord_def(gc.x - 1, gc.y), vbuf);
-    bool east  = _is_seen_land(coord_def(gc.x + 1, gc.y), vbuf);
+    bool north = _is_seen_land(Vector2Int(gc.x, gc.y - 1), vbuf);
+    bool west  = _is_seen_land(Vector2Int(gc.x - 1, gc.y), vbuf);
+    bool east  = _is_seen_land(Vector2Int(gc.x + 1, gc.y), vbuf);
 
     if (north || west || east)
     {
@@ -442,14 +442,14 @@ static void _pack_default_waves(const coord_def &gc, crawl_view_buffer& vbuf)
     }
 }
 
-static bool _is_seen_wall(coord_def gc, crawl_view_buffer& vbuf)
+static bool _is_seen_wall(Vector2Int gc, crawl_view_buffer& vbuf)
 {
     const auto feat = _safe_feat(gc, vbuf);
     return (feat_is_opaque(feat) || feat_is_wall(feat))
            && !feat_is_tree(feat) && feat != DNGN_UNSEEN;
 }
 
-static void _pack_wall_shadows(const coord_def &gc, crawl_view_buffer& vbuf,
+static void _pack_wall_shadows(const Vector2Int &gc, crawl_view_buffer& vbuf,
                                tileidx_t tile)
 {
     if (_is_seen_wall(gc, vbuf) || _safe_feat(gc, vbuf) == DNGN_GRATE)
@@ -462,44 +462,44 @@ static void _pack_wall_shadows(const coord_def &gc, crawl_view_buffer& vbuf,
     int offset;
 
     // orthogonals
-    if (_is_seen_wall(coord_def(gc.x - 1, gc.y), vbuf))
+    if (_is_seen_wall(Vector2Int(gc.x - 1, gc.y), vbuf))
     {
-        offset = _is_seen_wall(coord_def(gc.x - 1, gc.y - 1), vbuf) ? 0 : 5;
+        offset = _is_seen_wall(Vector2Int(gc.x - 1, gc.y - 1), vbuf) ? 0 : 5;
         cell.add_overlay(tile + offset);
         nw = 1;
     }
-    if (_is_seen_wall(coord_def(gc.x, gc.y - 1), vbuf))
+    if (_is_seen_wall(Vector2Int(gc.x, gc.y - 1), vbuf))
     {
         cell.add_overlay(tile + 2);
         ne = 1;
         nw = 1;
     }
-    if (_is_seen_wall(coord_def(gc.x + 1, gc.y), vbuf))
+    if (_is_seen_wall(Vector2Int(gc.x + 1, gc.y), vbuf))
     {
-        offset = _is_seen_wall(coord_def(gc.x + 1, gc.y - 1), vbuf) ? 4 : 6;
+        offset = _is_seen_wall(Vector2Int(gc.x + 1, gc.y - 1), vbuf) ? 4 : 6;
         cell.add_overlay(tile + offset);
         ne = 1;
     }
 
     // corners
-    if (nw == 0 && _is_seen_wall(coord_def(gc.x - 1, gc.y - 1), vbuf))
+    if (nw == 0 && _is_seen_wall(Vector2Int(gc.x - 1, gc.y - 1), vbuf))
         cell.add_overlay(tile + 1);
-    if (ne == 0 && _is_seen_wall(coord_def(gc.x + 1, gc.y - 1), vbuf))
+    if (ne == 0 && _is_seen_wall(Vector2Int(gc.x + 1, gc.y - 1), vbuf))
         cell.add_overlay(tile + 3);
 }
 
-static bool _is_seen_slimy_wall(const coord_def& gc, crawl_view_buffer &vbuf)
+static bool _is_seen_slimy_wall(const Vector2Int& gc, crawl_view_buffer &vbuf)
 {
     return _safe_feat(gc, vbuf) == DNGN_SLIMY_WALL;
 }
 
-static bool _is_seen_icy_wall(const coord_def& gc, crawl_view_buffer &vbuf)
+static bool _is_seen_icy_wall(const Vector2Int& gc, crawl_view_buffer &vbuf)
 {
     return feat_is_wall(_safe_feat(gc, vbuf))
            && vbuf(gc).tile.map_knowledge.flags & MAP_ICY;
 }
 
-void pack_cell_overlays(const coord_def &gc, crawl_view_buffer &vbuf)
+void pack_cell_overlays(const Vector2Int &gc, crawl_view_buffer &vbuf)
 {
     auto& cell = vbuf(gc).tile;
 

@@ -107,11 +107,11 @@ static command_type _get_action(int key, vector<command_type> actions);
 static void _print_bar(int value, int scale, const string &name,
                        ostringstream &result, int base_value = INT_MAX);
 
-static void _describe_mons_to_hit(const monster_info& mi, ostringstream &result);
+static void _describe_mons_to_hit(const MonsterInfo& mi, ostringstream &result);
 static string _describe_weapon_brand(const ItemDef &item);
 
 struct property_descriptor;
-static const property_descriptor & _get_artp_desc_data(artefact_prop_type p);
+static const property_descriptor & _get_artp_desc_data(EArtefactPropType p);
 
 static string _describe_talisman(const ItemDef &item, bool verbose);
 static string _describe_talisman_form(transformation form_type);
@@ -312,7 +312,7 @@ enum class prop_note
 
 struct property_descriptor
 {
-    artefact_prop_type property;
+    EArtefactPropType property;
     const char* desc;           // If it contains %d, will be replaced by value.
     prop_note display_type;
 };
@@ -488,7 +488,7 @@ static const vector<property_descriptor> & _get_all_artp_desc_data()
     return data;
 }
 
-static string _randart_prop_abbrev(artefact_prop_type prop, int val)
+static string _randart_prop_abbrev(EArtefactPropType prop, int val)
 {
     const property_descriptor &ann = _get_artp_desc_data(prop);
     switch (ann.display_type)
@@ -509,7 +509,7 @@ static string _randart_prop_abbrev(artefact_prop_type prop, int val)
     return "buggy";
 }
 
-static const vector<artefact_prop_type> artprop_annotation_order =
+static const vector<EArtefactPropType> artprop_annotation_order =
 {
     // (Generally) negative attributes
     // These come first, so they don't get chopped off!
@@ -620,7 +620,7 @@ static vector<string> _randart_propnames(const ItemDef& item,
         {
             // XXX: Ugly hack for adding a comma if needed.
             bool extra_props = false;
-            for (const artefact_prop_type &other_prop : artprop_annotation_order)
+            for (const EArtefactPropType &other_prop : artprop_annotation_order)
                 if (other_prop != ARTP_BRAND)
                 {
                     extra_props = true;
@@ -641,7 +641,7 @@ static vector<string> _randart_propnames(const ItemDef& item,
     if (is_unrandom_artefact(item) && entry && entry->inscrip != nullptr)
         propnames.push_back(entry->inscrip);
 
-    for (const artefact_prop_type &prop : artprop_annotation_order)
+    for (const EArtefactPropType &prop : artprop_annotation_order)
     {
         const int val = proprt[prop];
         if (val == 0)
@@ -721,10 +721,10 @@ static const char* _jewellery_base_ability_description(int subtype)
     return "";
 }
 
-static const unordered_map<artefact_prop_type, property_descriptor, std::hash<int>> & _get_artp_desc_data_map()
+static const unordered_map<EArtefactPropType, property_descriptor, std::hash<int>> & _get_artp_desc_data_map()
 {
     static bool init = false;
-    static unordered_map<artefact_prop_type, property_descriptor, std::hash<int>> data_map;
+    static unordered_map<EArtefactPropType, property_descriptor, std::hash<int>> data_map;
     if (!init)
     {
         for (const auto &d : _get_all_artp_desc_data())
@@ -734,7 +734,7 @@ static const unordered_map<artefact_prop_type, property_descriptor, std::hash<in
     return data_map;
 }
 
-static const property_descriptor & _get_artp_desc_data(artefact_prop_type p)
+static const property_descriptor & _get_artp_desc_data(EArtefactPropType p)
 {
     const auto &data_map = _get_artp_desc_data_map();
     ASSERT(data_map.count(p));
@@ -743,7 +743,7 @@ static const property_descriptor & _get_artp_desc_data(artefact_prop_type p)
 
 static const int MAX_ARTP_NAME_LEN = 10;
 
-static string _padded_artp_name(artefact_prop_type prop, int val)
+static string _padded_artp_name(EArtefactPropType prop, int val)
 {
     // XX it would be nice to use a dynamic pad, but annoyingly, the constant
     // is used separately for egos.
@@ -759,7 +759,7 @@ void desc_randart_props(const ItemDef &item, vector<string> &lines)
     if (!item.is_identified())
         return;
 
-    for (artefact_prop_type prop : artprop_annotation_order)
+    for (EArtefactPropType prop : artprop_annotation_order)
     {
         const int stval = proprt[prop];
         if (stval == 0)
@@ -1216,7 +1216,7 @@ static string _describe_mutant_beast_facets(const CrawlVector &facets)
  *              mature strength. It flies and flits around unpredictably, and
  *              its breath has a tendency to ignite when angered."
  */
-static string _describe_mutant_beast(const monster_info &mi)
+static string _describe_mutant_beast(const MonsterInfo &mi)
 {
     const int xl = mi.props[MUTANT_BEAST_TIER].get_short();
     const int tier = mutant_beast_tier(xl);
@@ -1443,7 +1443,7 @@ string damage_rating(const ItemDef *item, int *rating_value)
     if (item && !thrown && !is_weapon(*item))
         return "0.";
 
-    brand_type brand = SPWPN_NORMAL;
+    EBrandType brand = SPWPN_NORMAL;
     if (!item)
         brand = get_form()->get_uc_brand();
     else if (item->is_identified() && !thrown)
@@ -1516,7 +1516,7 @@ string damage_rating(const ItemDef *item, int *rating_value)
         dmg_brand_desc.c_str());
 }
 
-static string _weapon_ego_key(brand_type ego)
+static string _weapon_ego_key(EBrandType ego)
 {
     string verbose_ego_name = lowercase_first(brand_type_name(ego, false));
     string terse_ego_name = lowercase_first(brand_type_name(ego, true));
@@ -1628,7 +1628,7 @@ static void _append_weapon_stats(string &description, const ItemDef &item)
     const string brand_desc = _describe_weapon_brand(item);
     if (!brand_desc.empty())
     {
-        const brand_type brand = get_weapon_brand(item);
+        const EBrandType brand = get_weapon_brand(item);
         string brand_name = uppercase_first(brand_type_name(brand, true));
         // Hack to match artefact prop formatting.
 
@@ -1766,7 +1766,7 @@ static string _describe_weapon_brand(const ItemDef &item)
     const int damtype = get_vorpal_type(item);
     const bool blade = !ranged && damtype == DVORP_SLICING || damtype == DVORP_CHOPPING;
 
-    const brand_type ego = get_weapon_brand(item);
+    const EBrandType ego = get_weapon_brand(item);
     string ego_key = _weapon_ego_key(ego);
     string ego_desc = getEgoString(ego_key);
 
@@ -1786,7 +1786,7 @@ static string _describe_weapon_brand(const ItemDef &item)
 
     if (ego == SPWPN_VALOUR)
     {
-        dice_def dmg = zap_damage(ZAP_VALOUR_BEAM, property(item, PWPN_DAMAGE), false, false);
+        DiceDef dmg = zap_damage(ZAP_VALOUR_BEAM, property(item, PWPN_DAMAGE), false, false);
         ego_desc += make_stringf("The beam does %dd%d damage.", dmg.num, dmg.size);
     }
 
@@ -2243,8 +2243,8 @@ static string _orb_ego_details(special_armour_type ego)
 
         case SPARM_STARDUST:
         {
-            dice_def base_dam = zap_damage(ZAP_SHOOTING_STAR, stardust_orb_power(0), false, false);
-            dice_def max_dam = zap_damage(ZAP_SHOOTING_STAR, stardust_orb_power(0, true), false, false);
+            DiceDef base_dam = zap_damage(ZAP_SHOOTING_STAR, stardust_orb_power(0), false, false);
+            DiceDef max_dam = zap_damage(ZAP_SHOOTING_STAR, stardust_orb_power(0, true), false, false);
             return make_stringf("\n\nBase shooting star damage: %dd%d (max %dd%d) + 25%% per MP spent"
                                 "\nShooting stars conjured: 1 + 1 per visible enemy, up to %d (%d at max skill)",
                                     base_dam.num, base_dam.size,
@@ -3066,7 +3066,7 @@ string get_item_description(const ItemDef &item,
     return description.str();
 }
 
-string get_cloud_desc(cloud_type cloud, bool include_title)
+string get_cloud_desc(ECloudType cloud, bool include_title)
 {
     if (cloud == CLOUD_NONE)
         return "";
@@ -3086,7 +3086,7 @@ typedef struct {
     tile_def tile;
 } extra_feature_desc;
 
-static vector<extra_feature_desc> _get_feature_extra_descs(const coord_def &pos)
+static vector<extra_feature_desc> _get_feature_extra_descs(const Vector2Int &pos)
 {
     vector<extra_feature_desc> ret;
     const EDungeonFeatureType feat = env.map_knowledge(pos).feat();
@@ -3188,7 +3188,7 @@ static string _feat_action_desc(const vector<command_type>& actions,
         ", or ") + ".";
 }
 
-static vector<command_type> _allowed_feat_actions(const coord_def &pos)
+static vector<command_type> _allowed_feat_actions(const Vector2Int &pos)
 {
     vector<command_type> actions;
 
@@ -3232,7 +3232,7 @@ static string _esc_cmd_to_str(command_type cmd)
         return s;
 }
 
-void get_feature_desc(const coord_def &pos, describe_info &inf, bool include_extra)
+void get_feature_desc(const Vector2Int &pos, describe_info &inf, bool include_extra)
 {
     EDungeonFeatureType feat = env.map_knowledge(pos).feat();
 
@@ -3438,7 +3438,7 @@ void get_feature_desc(const coord_def &pos, describe_info &inf, bool include_ext
     inf.quote = getQuoteString(db_name);
 }
 
-static bool _do_feat_action(const coord_def &pos, const command_type action)
+static bool _do_feat_action(const Vector2Int &pos, const command_type action)
 {
     if (action == CMD_NO_CMD)
         return true;
@@ -3477,7 +3477,7 @@ static bool _do_feat_action(const coord_def &pos, const command_type action)
 /*
  * @return: true if the game should stay in any outer mode (e.g. `xv`).
  */
-bool describe_feature_wide(const coord_def& pos, bool do_actions)
+bool describe_feature_wide(const Vector2Int& pos, bool do_actions)
 {
     typedef struct {
         string title, body, quote;
@@ -3836,16 +3836,16 @@ static command_type _get_action(int key, vector<command_type> actions)
     return CMD_NO_CMD;
 }
 
-static level_id _item_level_id(const ItemDef &item)
+static LevelId _item_level_id(const ItemDef &item)
 {
-    level_id loc;
+    LevelId loc;
     // set on stash search only
-    if (!item.props.exists("level_id"))
+    if (!item.props.exists("LevelId"))
         return loc;
 
     try
     {
-        loc = level_id::parse_level_id(item.props["level_id"].get_string());
+        loc = LevelId::parse_level_id(item.props["LevelId"].get_string());
     }
     catch (const bad_level_id&)
     {
@@ -3874,9 +3874,9 @@ static bool _do_action(ItemDef &item, const command_type action)
     case CMD_MAP_GOTO_TARGET:
         if (in_bounds(item.pos))
         {
-            level_id loc = _item_level_id(item); // stash search handling
+            LevelId loc = _item_level_id(item); // stash search handling
             if (!loc.is_valid())
-                loc = level_id::current(); // may still be during an excursion
+                loc = LevelId::current(); // may still be during an excursion
             level_pos target(loc, item.pos);
             start_translevel_travel(target);
             return false;
@@ -3979,8 +3979,8 @@ command_type describe_item_popup(const ItemDef &item,
         name = uppercase_first(name);
 
     string desc = "";
-    level_id loc = _item_level_id(item);
-    if (loc.is_valid() && loc != level_id::current())
+    LevelId loc = _item_level_id(item);
+    if (loc.is_valid() && loc != LevelId::current())
     {
         // should be off-level stash search only
         desc += make_stringf("It can be found on %s.\n\n",
@@ -4373,7 +4373,7 @@ string get_skill_description(ESkillType skill, bool need_title)
 
 /// How much ench_power do we think a monster casts this spell with, given a
 /// certain spellpower?
-static int _mon_hex_pow(const ESpellType spell, const monster_info* mi, bool is_wand)
+static int _mon_hex_pow(const ESpellType spell, const MonsterInfo* mi, bool is_wand)
 {
     int pow = is_wand ? mons_wand_power(mi->hd, spell)
                       : mons_power_for_hd(spell, mi->spell_hd());
@@ -4390,7 +4390,7 @@ static int _mon_hex_pow(const ESpellType spell, const monster_info* mi, bool is_
  * What are the odds of the given spell, cast by a monster with the given
  * spell_hd, affecting the player?
  */
-int hex_chance(const ESpellType spell, const monster_info* mi, bool is_wand)
+int hex_chance(const ESpellType spell, const MonsterInfo* mi, bool is_wand)
 {
     const int pow = _mon_hex_pow(spell, mi, is_wand);
     const int will = apply_willpower_bypass(*mi, you.willpower());
@@ -4607,7 +4607,7 @@ string player_spell_desc(ESpellType spell)
  * @param description   Set to the description & details of the spell.
  */
 static void _get_spell_description(const ESpellType spell,
-                                  const monster_info *mon_owner,
+                                  const MonsterInfo *mon_owner,
                                   string &description)
 {
     description.reserve(500);
@@ -4745,7 +4745,7 @@ void get_spell_desc(const ESpellType spell, describe_info &inf)
  * @param mon_owner If this spell is being examined from a monster's
  *                  description, 'mon_owner' is that monster. Else, null.
  */
-void describe_spell(ESpellType spell, const monster_info *mon_owner,
+void describe_spell(ESpellType spell, const MonsterInfo *mon_owner,
                     const ItemDef* item)
 {
     UNUSED(item);
@@ -4940,7 +4940,7 @@ void describe_bane(bane_type bane)
     show_description(inf);
 }
 
-static string _describe_draconian(const monster_info& mi)
+static string _describe_draconian(const MonsterInfo& mi)
 {
     string description;
     const int subsp = mi.draconian_subspecies();
@@ -4999,7 +4999,7 @@ static string _describe_draconian(const monster_info& mi)
     return description;
 }
 
-static const char* _get_resist_name(mon_resist_flags res_type)
+static const char* _get_resist_name(EMonResistFlags res_type)
 {
     switch (res_type)
     {
@@ -5028,7 +5028,7 @@ static const char* _get_resist_name(mon_resist_flags res_type)
     }
 }
 
-static const char* _get_threat_desc(mon_threat_level_type threat)
+static const char* _get_threat_desc(EMonThreatLevelType threat)
 {
     switch (threat)
     {
@@ -5041,9 +5041,9 @@ static const char* _get_threat_desc(mon_threat_level_type threat)
     }
 }
 
-static string _flavour_base_desc(attack_flavour flavour)
+static string _flavour_base_desc(EAttackFlavour flavour)
 {
-    static const map<attack_flavour, string> base_descs = {
+    static const map<EAttackFlavour, string> base_descs = {
         { AF_ACID,              "acid damage"},
         { AF_REACH_TONGUE,      "acid damage" },
         { AF_BLINK,             "blink self" },
@@ -5109,7 +5109,7 @@ static string _flavour_base_desc(attack_flavour flavour)
 
 struct mon_attack_info
 {
-    mon_attack_def definition;
+    MonAttackDef definition;
     const ItemDef* weapon;
     bool operator < (const mon_attack_info &other) const
     {
@@ -5128,7 +5128,7 @@ struct mon_attack_info
  * @return          The melee weapon being used by the monster for the given
  *                  attack, if any.
  */
-static const ItemDef* _weapon_for_attack(const monster_info& mi, int atk)
+static const ItemDef* _weapon_for_attack(const MonsterInfo& mi, int atk)
 {
     // XXX: duplicates monster::weapon()
     if (mi.type == MONS_DRAUGR && atk > 0)
@@ -5145,9 +5145,9 @@ static const ItemDef* _weapon_for_attack(const monster_info& mi, int atk)
     return nullptr;
 }
 
-static mon_attack_info _atk_info(const monster_info& mi, int i)
+static mon_attack_info _atk_info(const MonsterInfo& mi, int i)
 {
-    const mon_attack_def &attack = mi.attack[i];
+    const MonAttackDef &attack = mi.attack[i];
     const ItemDef* weapon = nullptr;
     // XXX: duplicates monster::weapon()
     if (attack.type == AT_HIT || attack.type == AT_WEAP_ONLY)
@@ -5157,7 +5157,7 @@ static mon_attack_info _atk_info(const monster_info& mi, int i)
 }
 
 // Return a string describing the maximum damage from a monster's weapon brand
-static string _brand_damage_string(const monster_info &mi, brand_type brand,
+static string _brand_damage_string(const MonsterInfo &mi, EBrandType brand,
                                    int dam, int wpn_base_dmg = 0)
 {
     const char * name = brand_type_name(brand, true);
@@ -5190,7 +5190,7 @@ static string _brand_damage_string(const monster_info &mi, brand_type brand,
             break;
         case SPWPN_VALOUR:
         {
-            const dice_def dmg = zap_damage(ZAP_VALOUR_BEAM, wpn_base_dmg, true, false);
+            const DiceDef dmg = zap_damage(ZAP_VALOUR_BEAM, wpn_base_dmg, true, false);
             brand_dam = dmg.num * dmg.size;
             break;
         }
@@ -5217,7 +5217,7 @@ static int _staff_max_damage(stave_type staff, int staff_skill, int evo_skill)
 }
 
 // Describe the damage from a monster's magical staff
-static string _monster_staff_damage_string(const monster_info &mi,
+static string _monster_staff_damage_string(const MonsterInfo &mi,
                                            stave_type staff)
 {
     // From monster::skill
@@ -5247,7 +5247,7 @@ static string _monster_staff_damage_string(const monster_info &mi,
 struct mon_attack_desc_info
 {
     map<mon_attack_info, int> attack_counts;
-    brand_type special_flavour;
+    EBrandType special_flavour;
     bool has_any_flavour;
     bool flavour_without_dam;
     bool plural;
@@ -5259,13 +5259,13 @@ struct mon_attack_desc_info
     vector<string> bonus_descriptions;
 };
 
-static void _check_attack_counts_and_flavours(const monster_info &mi,
+static void _check_attack_counts_and_flavours(const MonsterInfo &mi,
                                               mon_attack_desc_info &di)
 {
     for (int i = 0; i < MAX_NUM_ATTACKS; i++)
     {
         mon_attack_info attack_info = _atk_info(mi, i);
-        const mon_attack_def &attack = attack_info.definition;
+        const MonAttackDef &attack = attack_info.definition;
         if (attack.type == AT_NONE)
             break; // assumes there are no gaps in attack arrays
 
@@ -5316,8 +5316,8 @@ static void _check_attack_counts_and_flavours(const monster_info &mi,
     }
 }
 
-static void _add_attack_flavour_desc(string& desc, attack_flavour flavour,
-                                     const mon_attack_def &attack,
+static void _add_attack_flavour_desc(string& desc, EAttackFlavour flavour,
+                                     const MonAttackDef &attack,
                                      mon_attack_desc_info &di, int flav_dam, int real_dam,
                                      int attk_mult)
 {
@@ -5359,10 +5359,10 @@ static void _add_attack_flavour_desc(string& desc, attack_flavour flavour,
 }
 
 // Get all the info required to form one row of the table of attacks.
-static void _attacks_table_row(const monster_info &mi, mon_attack_desc_info &di,
+static void _attacks_table_row(const MonsterInfo &mi, mon_attack_desc_info &di,
                                const mon_attack_info &info, const ItemDef* wpn)
 {
-    const mon_attack_def &attack = info.definition;
+    const MonAttackDef &attack = info.definition;
     const bool ranged = wpn && is_range_weapon(*wpn);
 
     int attk_mult = di.attack_counts[info];
@@ -5502,7 +5502,7 @@ static void _attacks_table_row(const monster_info &mi, mon_attack_desc_info &di,
 
 // Get all the info required to form an attacks table row for the monster's
 // throwing weapons, if applicable.
-static void _attacks_table_row_throwing(const monster_info &mi,
+static void _attacks_table_row_throwing(const MonsterInfo &mi,
                                         mon_attack_desc_info &di)
 {
     ItemDef *quiv = mi.inv[MSLOT_MISSILE].get();
@@ -5552,7 +5552,7 @@ static void _attacks_table_row_throwing(const monster_info &mi,
     {
         // Missile attacks use the damage number of a monster's first attack
         const mon_attack_info info = _atk_info(mi, 0);
-        const mon_attack_def &attack = info.definition;
+        const MonAttackDef &attack = info.definition;
         int dam = attack.damage;
         dam += property(*quiv, PWPN_DAMAGE) - 1;
         dam += max(mi.slaying(), 0);
@@ -5618,7 +5618,7 @@ static void _build_table_of_attacks(mon_attack_desc_info &di,
 
 // Get a description of the monster's to-hit, the player's to-hit against
 // the monster, and a table of attacks, for the monster description.
-static string _monster_attacks_description(const monster_info& mi)
+static string _monster_attacks_description(const MonsterInfo& mi)
 {
     // Spectral weapons use the wielder's stats to attack, so displaying
     // their 'monster' damage here is just misleading.
@@ -5633,7 +5633,7 @@ static string _monster_attacks_description(const monster_info& mi)
     if (mi.props.exists(SPECIAL_WEAPON_KEY))
     {
         ASSERT(mi.type == MONS_PANDEMONIUM_LORD || mons_is_pghost(mi.type));
-        di.special_flavour = (brand_type) mi.props[SPECIAL_WEAPON_KEY].get_int();
+        di.special_flavour = (EBrandType) mi.props[SPECIAL_WEAPON_KEY].get_int();
     }
 
     di.has_any_flavour = false;
@@ -5691,7 +5691,7 @@ static string _monster_attacks_description(const monster_info& mi)
 #define SPELL_LIST_BEGIN "[SPELL_LIST_BEGIN]"
 #define SPELL_LIST_END "[SPELL_LIST_END]"
 
-static string _monster_spells_description(const monster_info& mi, bool mark_spells)
+static string _monster_spells_description(const MonsterInfo& mi, bool mark_spells)
 {
     // Show monster spells and spell-like abilities.
     if (!mi.has_spells())
@@ -5717,7 +5717,7 @@ static string _monster_spells_description(const monster_info& mi, bool mark_spel
     return description.to_colour_string();
 }
 
-static string _monster_notice_chance(const monster_info& mi)
+static string _monster_notice_chance(const MonsterInfo& mi)
 {
     ostringstream result;
 
@@ -5769,7 +5769,7 @@ static void _describe_aux_hit_chance(ostringstream &result, vector<string>& auxe
  * @param distance          Distance from which the attack is being made. If not
  *                          provided, assume distance between player and the target.
  */
-void describe_to_hit(const monster_info &mi, ostringstream &result,
+void describe_to_hit(const MonsterInfo &mi, ostringstream &result,
                      const ItemDef *weapon, bool verbose, attack *source,
                      int distance)
 {
@@ -5808,7 +5808,7 @@ void describe_to_hit(const monster_info &mi, ostringstream &result,
     }
     else
     {
-        ranged_attack attk(&you, nullptr, weapon, false);
+        RangedAttack attk(&you, nullptr, weapon, false);
         const bool penetrating = is_penetrating_attack(*weapon);
         acc_pct = to_hit_pct(mi, attk, false, penetrating, distance_from);
     }
@@ -5845,7 +5845,7 @@ void describe_hit_chance(int hit_chance, ostringstream &result, const ItemDef *w
     }
 }
 
-static bool _visible_to(const monster_info& mi)
+static bool _visible_to(const MonsterInfo& mi)
 {
     // XXX: this duplicates player::visible_to
     const bool invis_to = you.invisible() && !mi.can_see_invisible()
@@ -5859,7 +5859,7 @@ static bool _visible_to(const monster_info& mi)
  * @param mi[in]            Player-visible info about the monster in question.
  * @param result[in,out]    The stringstream to append to.
  */
-static void _describe_mons_to_hit(const monster_info& mi, ostringstream &result)
+static void _describe_mons_to_hit(const MonsterInfo& mi, ostringstream &result)
 {
     if (crawl_state.game_is_arena() || !crawl_state.need_save)
         return;
@@ -5988,7 +5988,7 @@ static string _build_bar(int value, int scale)
  *
  * @param mi[in]            Player-visible info about the monster in question.
  */
-static string _describe_monster_wl(const monster_info& mi)
+static string _describe_monster_wl(const MonsterInfo& mi)
 {
     const int will = mi.willpower();
     if (will == WILL_INVULN)
@@ -6006,7 +6006,7 @@ static string _describe_monster_wl(const monster_info& mi)
  * @param mi[in]            Player-visible info about the monster in question.
  * @return                  The habitat description.
  */
-string _monster_habitat_description(const monster_info& mi)
+string _monster_habitat_description(const MonsterInfo& mi)
 {
     const EMonsterType type = mons_is_draconian_job(mi.type)
                               ? mi.draconian_subspecies()
@@ -6050,7 +6050,7 @@ const char* get_size_adj(const size_type size, bool ignore_medium)
     return size_adj[size];
 }
 
-static string _monster_current_target_description(const monster_info &mi)
+static string _monster_current_target_description(const MonsterInfo &mi)
 {
     // is it morally wrong to use pos to get the actual monster? Possibly...
     if (!in_bounds(mi.pos) || !monster_at(mi.pos))
@@ -6218,7 +6218,7 @@ string desc_resist(int level, int max, bool immune, bool allow_spacing)
     return sym;
 }
 
-static string _res_name(mon_resist_flags res)
+static string _res_name(EMonResistFlags res)
 {
     switch (res)
     {
@@ -6233,7 +6233,7 @@ static string _res_name(mon_resist_flags res)
 }
 
 static void _desc_mon_resist(TablePrinter &pr,
-                             resists_t resist_set, mon_resist_flags res)
+                             resists_t resist_set, EMonResistFlags res)
 {
     const int level = get_resist(resist_set, res);
     const int max = (res == MR_RES_POISON || res == MR_RES_ELEC) ? 1 : 3; // lies
@@ -6243,33 +6243,33 @@ static void _desc_mon_resist(TablePrinter &pr,
 
 static void _add_resist_desc(TablePrinter &pr, resists_t resist_set)
 {
-    const mon_resist_flags common_resists[] =
+    const EMonResistFlags common_resists[] =
         { MR_RES_FIRE, MR_RES_COLD, MR_RES_POISON, MR_RES_NEG, MR_RES_ELEC };
 
     bool found = false;
-    for (mon_resist_flags rflags : common_resists)
+    for (EMonResistFlags rflags : common_resists)
         if (get_resist(resist_set, rflags))
             found = true;
     if (!found)
         return;
 
     pr.AddRow();
-    for (mon_resist_flags rflags : common_resists)
+    for (EMonResistFlags rflags : common_resists)
         _desc_mon_resist(pr, resist_set, rflags);
 }
 
 static void _desc_mon_death_explosion(ostringstream &result,
-                                      const monster_info &mi)
+                                      const MonsterInfo &mi)
 {
     if (mi.type == MONS_LURKING_HORROR)
         return; // no damage number
-    const dice_def dam = mon_explode_dam(mi.type, mi.hd);
+    const DiceDef dam = mon_explode_dam(mi.type, mi.hd);
     result << "Explosion damage: " << dam.num << "d" << dam.size << "\n";
 }
 
 // Describe a monster's (intrinsic) resistances, speed and a few other
 // attributes.
-static string _monster_stat_description(const monster_info& mi, bool mark_spells)
+static string _monster_stat_description(const MonsterInfo& mi, bool mark_spells)
 {
     if (mons_is_sensed(mi.type) || mons_is_projectile(mi.type))
         return "";
@@ -6335,7 +6335,7 @@ static string _monster_stat_description(const monster_info& mi, bool mark_spells
         }
     }
 
-    const mon_resist_flags special_resists[] =
+    const EMonResistFlags special_resists[] =
     {
         MR_RES_STEAM,     MR_RES_CORR,
         MR_RES_DAMNATION, MR_RES_MIASMA,  MR_RES_TORMENT,
@@ -6346,7 +6346,7 @@ static string _monster_stat_description(const monster_info& mi, bool mark_spells
     vector<string> base_resists;
     vector<string> suscept;
 
-    for (mon_resist_flags rflags : special_resists)
+    for (EMonResistFlags rflags : special_resists)
     {
         int level = get_resist(resist, rflags);
 
@@ -6505,7 +6505,7 @@ static string _monster_stat_description(const monster_info& mi, bool mark_spells
 
     if (mi.type == MONS_STAR_JELLY)
     {
-        dice_def dmg = zap_damage(ZAP_SHOOTING_STAR, 150, true, false);
+        DiceDef dmg = zap_damage(ZAP_SHOOTING_STAR, 150, true, false);
         result << "Shooting star damage: " << dmg.num << "d" << dmg.size << " (x3)\n";
     }
 
@@ -6547,7 +6547,7 @@ static string _monster_stat_description(const monster_info& mi, bool mark_spells
 
     if (mi.type == MONS_BATTLESPHERE)
     {
-        const dice_def dam = battlesphere_damage_from_hd(mi.hd);
+        const DiceDef dam = battlesphere_damage_from_hd(mi.hd);
         result << "Projectile damage: " << dam.num << "d" << dam.size << "\n";
     }
 
@@ -6577,7 +6577,7 @@ static string _monster_stat_description(const monster_info& mi, bool mark_spells
     return result.str();
 }
 
-branch_type serpent_of_hell_branch(EMonsterType m)
+EBranchType serpent_of_hell_branch(EMonsterType m)
 {
     switch (m)
     {
@@ -6599,14 +6599,14 @@ string serpent_of_hell_flavour(EMonsterType m)
     return lowercase_string(branches[serpent_of_hell_branch(m)].shortname);
 }
 
-static string _desc_foxfire_dam(const monster_info &mi)
+static string _desc_foxfire_dam(const MonsterInfo &mi)
 {
     Bolt beam;
     zappy(ZAP_FOXFIRE, mi.hd, mi.attitude != ATT_FRIENDLY, beam);
     return make_stringf("%dd%d", beam.damage.num, beam.damage.size);
 }
 
-static string _desc_shooting_star_dam(const monster_info &mi)
+static string _desc_shooting_star_dam(const MonsterInfo &mi)
 {
     Bolt beam;
     zappy(ZAP_SHOOTING_STAR, mi.hd, mi.attitude != ATT_FRIENDLY, beam);
@@ -6614,7 +6614,7 @@ static string _desc_shooting_star_dam(const monster_info &mi)
 }
 
 // Fetches the monster's database description and reads it into inf.
-void get_monster_db_desc(const monster_info& mi, describe_info &inf,
+void get_monster_db_desc(const MonsterInfo& mi, describe_info &inf,
                          bool &has_stat_desc, bool mark_spells)
 {
     if (inf.title.empty())
@@ -6804,7 +6804,7 @@ void get_monster_db_desc(const monster_info& mi, describe_info &inf,
         else if (mi.is(MB_MINION))
             inf.body << "created by magic and is temporary. ";
 
-        // TODO: hacks; convert angered_by_attacks to a monster_info check
+        // TODO: hacks; convert angered_by_attacks to a MonsterInfo check
         // (but on the other hand, it is really limiting to not have access
         // to the monster...)
         if (!mi.pos.origin() && monster_at(mi.pos)
@@ -6884,7 +6884,7 @@ void get_monster_db_desc(const monster_info& mi, describe_info &inf,
     inf.body << holiness_description(mi.holi);
     inf.body << ".";
 
-    const monster_spells &hspell_pass = mons.spells;
+    const MonsterSpells &hspell_pass = mons.spells;
     bool found_spell = false;
 
     for (uint32_t i = 0; i < hspell_pass.size(); ++i)
@@ -6940,7 +6940,7 @@ void get_monster_db_desc(const monster_info& mi, describe_info &inf,
 #endif
 }
 
-static formatted_string _get_monster_status_descriptions(const monster_info& mi)
+static formatted_string _get_monster_status_descriptions(const MonsterInfo& mi)
 {
     vector<string> descriptors = get_monster_status_descriptors(mi);
     if (descriptors.empty())
@@ -6966,7 +6966,7 @@ static formatted_string _get_monster_status_descriptions(const monster_info& mi)
     return formatted_string::parse_string(out.str());
 }
 
-int describe_monster(const monster_info &mi, const string& /*footer*/)
+int describe_monster(const MonsterInfo &mi, const string& /*footer*/)
 {
     bool has_stat_desc = false;
     describe_info inf;
@@ -7201,7 +7201,7 @@ string short_ghost_description(const Monster *mon, bool abbrev)
 {
     ASSERT(mons_is_pghost(mon->type));
 
-    const ghost_demon &ghost = *(mon->ghost);
+    const GhostDemon &ghost = *(mon->ghost);
     const char* rank = xl_rank_names[ghost_level_to_rank(ghost.xl)];
 
     string desc = make_stringf("%s %s %s", rank,
@@ -7222,7 +7222,7 @@ string short_ghost_description(const Monster *mon, bool abbrev)
 // Describes the current ghost's previous owner. The caller must
 // prepend "The apparition of" or whatever and append any trailing
 // punctuation that's wanted.
-string get_ghost_description(const monster_info &mi, bool concise)
+string get_ghost_description(const MonsterInfo &mi, bool concise)
 {
     ostringstream gstr;
 
@@ -7364,10 +7364,10 @@ static void _maybe_note_armour_modifier(vector<vector<string>>& items,
 }
 
 static void _maybe_note_form_dice(vector<vector<string>>& items,
-                                  function<dice_def(int)> func, string label,
+                                  function<DiceDef(int)> func, string label,
                                   const int skill[3], const string suffix = "")
 {
-    dice_def data[3];
+    DiceDef data[3];
     for (int i = 0; i < 3; ++i)
         data[i] = func(skill[i]);
 
@@ -7387,7 +7387,7 @@ static void _maybe_note_form_dice(vector<vector<string>>& items,
 static void _maybe_note_airstrike_damage(vector<vector<string>>& items,
                                          const int skill[3])
 {
-    dice_def data[3][2];
+    DiceDef data[3][2];
     for (int i = 0; i < 3; ++i)
     {
         data[i][0] = player_airstrike_melee_damage(0, skill[i]);
@@ -7444,7 +7444,7 @@ static void _maybe_populate_form_table(vector<vector<string>>& items,
     items.push_back(labels);
 }
 
-static void _desc_form_resist(TablePrinter& pr, mon_resist_flags resist, int amount)
+static void _desc_form_resist(TablePrinter& pr, EMonResistFlags resist, int amount)
 {
     // Don't bother mentioning non-existant resists
     if (amount == 0)
@@ -7708,14 +7708,14 @@ static string _describe_talisman(const ItemDef &item, bool verbose)
  * Provide auto-generated information about the given cloud type. Describe
  * opacity & related factors.
  *
- * @param cloud_type        The cloud_type in question.
+ * @param ECloudType        The ECloudType in question.
  * @return e.g. "\nThis cloud is opaque; one tile will not block vision, but
  *      multiple will. \n\nClouds of this kind the player makes will vanish very
  *      quickly once outside the player's sight."
  */
-string extra_cloud_info(cloud_type cloud_type)
+string extra_cloud_info(ECloudType ECloudType)
 {
-    const bool opaque = is_opaque_cloud(cloud_type);
+    const bool opaque = is_opaque_cloud(ECloudType);
     const string opacity_info = !opaque ? "" :
         "\nThis cloud is opaque; one tile will not block vision, but "
         "multiple will.\n";

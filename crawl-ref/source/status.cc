@@ -39,7 +39,7 @@ void init_duration_index()
 
     for (unsigned i = 0; i < ARRAYSZ(duration_data); ++i)
     {
-        duration_type dur = duration_data[i].dur;
+        EDurationType dur = duration_data[i].dur;
         ASSERT_RANGE(dur, 0, NUM_DURATIONS);
         // Catch redefinitions.
         ASSERT(duration_index[dur] == -1);
@@ -47,7 +47,7 @@ void init_duration_index()
     }
 }
 
-static const duration_def* _lookup_duration(duration_type dur)
+static const duration_def* _lookup_duration(EDurationType dur)
 {
     ASSERT_RANGE(dur, 0, NUM_DURATIONS);
     if (duration_index[dur] == -1)
@@ -56,12 +56,12 @@ static const duration_def* _lookup_duration(duration_type dur)
         return &duration_data[duration_index[dur]];
 }
 
-const char *duration_name(duration_type dur)
+const char *duration_name(EDurationType dur)
 {
     return _lookup_duration(dur)->name();
 }
 
-duration_type duration_by_name(const string &name)
+EDurationType duration_by_name(const string &name)
 {
     string match_str = lowercase_string(name);
     for (int i = 0; i < NUM_DURATIONS; i++)
@@ -93,12 +93,12 @@ duration_type duration_by_name(const string &name)
  * Vector of all durations with flag
  *
  */
-vector<duration_type> all_duration_with_flag(uint64_t flag)
+vector<EDurationType> all_duration_with_flag(uint64_t flag)
 {
-    vector<duration_type> durations_with_flag = {};
+    vector<EDurationType> durations_with_flag = {};
     for (int i = 0; i < NUM_DURATIONS; i++)
     {
-        duration_type type = (duration_type) duration_index[i];
+        EDurationType type = (EDurationType) duration_index[i];
         const duration_def* def = _lookup_duration(type);
         if (def && def->duration_has_flag(flag)) {
             durations_with_flag.push_back(type);
@@ -107,17 +107,17 @@ vector<duration_type> all_duration_with_flag(uint64_t flag)
     return durations_with_flag;
 }
 
-bool duration_dispellable(duration_type dur)
+bool duration_dispellable(EDurationType dur)
 {
     return _lookup_duration(dur)->duration_has_flag(D_DISPELLABLE);
 }
 
-bool duration_negative(duration_type dur)
+bool duration_negative(EDurationType dur)
 {
     return _lookup_duration(dur)->duration_has_flag(D_NEGATIVE);
 }
 
-bool duration_extended_by_attacks(duration_type dur)
+bool duration_extended_by_attacks(EDurationType dur)
 {
     return _lookup_duration(dur)->duration_has_flag(D_ATTACK_EXTENDED);
 }
@@ -167,13 +167,13 @@ static void _mark_expiring(status_info& inf, bool expiring)
 
 /**
  * Populate a status_info struct from the duration_data struct corresponding
- * to the given duration_type.
+ * to the given EDurationType.
  *
  * @param[in] dur    The duration in question.
  * @param[out] inf   The status_info struct to be filled.
  * @return           Whether a duration_data struct was found.
  */
-static bool _fill_inf_from_ddef(duration_type dur, status_info& inf)
+static bool _fill_inf_from_ddef(EDurationType dur, status_info& inf)
 {
     const duration_def* ddef = _lookup_duration(dur);
     if (!ddef)
@@ -215,7 +215,7 @@ bool fill_status_info(int status, status_info& inf)
     // for the simple durations.
     if (status >= 0 && status < NUM_DURATIONS)
     {
-        duration_type dur = static_cast<duration_type>(status);
+        EDurationType dur = static_cast<EDurationType>(status);
 
         if (!you.duration[dur])
             return false;
@@ -712,14 +712,14 @@ bool fill_status_info(int status, status_info& inf)
         vector<const char *> places;
         for (int i = 0; i < NUM_BRANCHES; i++)
         {
-            branch_type br = gozag_fixup_branch(static_cast<branch_type>(i));
+            EBranchType br = gozag_fixup_branch(static_cast<EBranchType>(i));
 
             if (branch_bribe[br] > 0)
             {
-                if (player_in_branch(static_cast<branch_type>(i)))
+                if (player_in_branch(static_cast<EBranchType>(i)))
                     bribe = branch_bribe[br];
 
-                places.push_back(branches[static_cast<branch_type>(i)]
+                places.push_back(branches[static_cast<EBranchType>(i)]
                                  .longname);
             }
         }
@@ -771,7 +771,7 @@ bool fill_status_info(int status, status_info& inf)
 
     case STATUS_CLOUD:
     {
-        cloud_type cloud = cloud_type_at(you.pos());
+        ECloudType cloud = cloud_type_at(you.pos());
         if (Options.cloud_status && cloud != CLOUD_NONE)
         {
             inf.light_text = "Cloud";
@@ -1019,7 +1019,7 @@ bool fill_status_info(int status, status_info& inf)
         break;
 
     case STATUS_TESSERACT:
-        if (level_id::current() == level_id(BRANCH_ZOT, 5)
+        if (LevelId::current() == LevelId(BRANCH_ZOT, 5)
             && you.props.exists(TESSERACT_SPAWN_COUNTER_KEY))
         {
             const int count = you.props[TESSERACT_SPAWN_COUNTER_KEY].get_int();
@@ -1371,7 +1371,7 @@ static void _describe_channelled_spell(status_info& inf)
  * @param dur   The duration in question (e.g. DUR_PETRIFIED).
  * @return      Whether the duration's end_msg is non-null.
  */
-bool duration_decrements_normally(duration_type dur)
+bool duration_decrements_normally(EDurationType dur)
 {
     return _lookup_duration(dur)->decr.end.msg != nullptr;
 }
@@ -1382,7 +1382,7 @@ bool duration_decrements_normally(duration_type dur)
  * @param dur   The duration in question (e.g. DUR_PETRIFIED).
  * @return      A message to print for the duration when it ends.
  */
-const char *duration_end_message(duration_type dur)
+const char *duration_end_message(EDurationType dur)
 {
     return _lookup_duration(dur)->decr.end.msg;
 }
@@ -1394,7 +1394,7 @@ const char *duration_end_message(duration_type dur)
  * @param dur   The duration in question (e.g. DUR_PETRIFIED).
  * @return      A message to print.
  */
-const char *duration_expire_message(duration_type dur)
+const char *duration_expire_message(EDurationType dur)
 {
     return _lookup_duration(dur)->decr.expire_msg.msg;
 }
@@ -1406,7 +1406,7 @@ const char *duration_expire_message(duration_type dur)
  * @param dur   The duration in question (e.g. DUR_PETRIFIED).
  * @return      A random value to reduce the remaining duration by; may be 0.
  */
-int duration_expire_offset(duration_type dur)
+int duration_expire_offset(EDurationType dur)
 {
     return _lookup_duration(dur)->decr.expire_msg.offset();
 }
@@ -1419,7 +1419,7 @@ int duration_expire_offset(duration_type dur)
  * @return      The maximum number of remaining turns at which the duration
  *              is considered 'expiring'; may be 0.
  */
-int duration_expire_point(duration_type dur)
+int duration_expire_point(EDurationType dur)
 {
     return _lookup_duration(dur)->expire_threshold * BASELINE_DELAY;
 }
@@ -1430,7 +1430,7 @@ int duration_expire_point(duration_type dur)
  * @param dur   The duration in question (e.g. DUR_PETRIFIED).
  * @return      The appropriate message channel, e.g. MSGCH_RECOVERY.
  */
-msg_channel_type duration_expire_chan(duration_type dur)
+msg_channel_type duration_expire_chan(EDurationType dur)
 {
     return _lookup_duration(dur)->decr.recovery ? MSGCH_RECOVERY
                                                 : MSGCH_DURATION;
@@ -1441,7 +1441,7 @@ msg_channel_type duration_expire_chan(duration_type dur)
  *
  * @param dur   The duration in question (e.g. DUR_PETRIFIED).
  */
-void duration_end_effect(duration_type dur)
+void duration_end_effect(EDurationType dur)
 {
     if (_lookup_duration(dur)->decr.end.on_end)
         _lookup_duration(dur)->decr.end.on_end();

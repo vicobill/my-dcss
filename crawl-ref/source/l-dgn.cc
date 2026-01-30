@@ -577,7 +577,7 @@ typedef
     map_flood_finder;
 
 static int dgn_map_pathfind(lua_State *ls, int minargs,
-                            bool (map_flood_finder::*f)(const coord_def &))
+                            bool (map_flood_finder::*f)(const Vector2Int &))
 {
     MAP(ls, 1, map);
     const int nargs = lua_gettop(ls);
@@ -595,12 +595,12 @@ static int dgn_map_pathfind(lua_State *ls, int minargs,
 
     for (int i = 4; i < nargs; i += 2)
     {
-        const coord_def c(luaL_safe_checkint(ls, i),
+        const Vector2Int c(luaL_safe_checkint(ls, i),
                           luaL_safe_checkint(ls, i + 1));
         finder.add_point(c);
     }
 
-    const coord_def pos(luaL_safe_checkint(ls, 2), luaL_safe_checkint(ls, 3));
+    const Vector2Int pos(luaL_safe_checkint(ls, 2), luaL_safe_checkint(ls, 3));
     PLUARET(boolean, (finder.*f)(pos));
 }
 
@@ -629,7 +629,7 @@ static int _dgn_count_tele_zones(lua_State *ls)
     PLUARET(integer, dgn_count_tele_zones(true));
 }
 
-static void dlua_push_coordinates(lua_State *ls, const coord_def &c)
+static void dlua_push_coordinates(lua_State *ls, const Vector2Int &c)
 {
     lua_pushinteger(ls, c.x);
     lua_pushinteger(ls, c.y);
@@ -638,7 +638,7 @@ static void dlua_push_coordinates(lua_State *ls, const coord_def &c)
 static int dgn_gly_point(lua_State *ls)
 {
     MAP(ls, 1, map);
-    coord_def c = map->find_first_glyph(*luaL_checkstring(ls, 2));
+    Vector2Int c = map->find_first_glyph(*luaL_checkstring(ls, 2));
     if (c.x != -1 && c.y != -1)
     {
         dlua_push_coordinates(ls, c);
@@ -650,9 +650,9 @@ static int dgn_gly_point(lua_State *ls)
 static int dgn_gly_points(lua_State *ls)
 {
     MAP(ls, 1, map);
-    vector<coord_def> cs = map->find_glyph(*luaL_checkstring(ls, 2));
+    vector<Vector2Int> cs = map->find_glyph(*luaL_checkstring(ls, 2));
 
-    for (coord_def c : cs)
+    for (Vector2Int c : cs)
         dlua_push_coordinates(ls, c);
     return cs.size() * 2;
 }
@@ -827,7 +827,7 @@ static int dgn_register_listener(lua_State *ls)
     unsigned mask = luaL_safe_checkint(ls, 1);
     MAPMARKER(ls, 2, mark);
     map_lua_marker *listener = dynamic_cast<map_lua_marker*>(mark);
-    coord_def pos;
+    Vector2Int pos;
     // Was a position supplied?
     if (lua_gettop(ls) == 4)
     {
@@ -843,7 +843,7 @@ static int dgn_remove_listener(lua_State *ls)
 {
     MAPMARKER(ls, 1, mark);
     map_lua_marker *listener = dynamic_cast<map_lua_marker*>(mark);
-    coord_def pos;
+    Vector2Int pos;
     // Was a position supplied?
     if (lua_gettop(ls) == 3)
     {
@@ -888,7 +888,7 @@ static int dgn_terrain_changed(lua_State *ls)
         lua_isboolean(ls, 4)? lua_toboolean(ls, 4) : true;
     const bool preserve_items =
         lua_isboolean(ls, 5)? lua_toboolean(ls, 5) : true;
-    dungeon_terrain_changed(coord_def(luaL_safe_checkint(ls, 1),
+    dungeon_terrain_changed(Vector2Int(luaL_safe_checkint(ls, 1),
                                        luaL_safe_checkint(ls, 2)),
                             type, preserve_features, preserve_items);
     return 0;
@@ -903,7 +903,7 @@ static int dgn_fprop_changed(lua_State *ls)
     else if (lua_isstring(ls, 3))
         prop = str_to_fprop(lua_tostring(ls, 3));
 
-    coord_def pos = coord_def(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2));
+    Vector2Int pos = Vector2Int(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2));
 
     if (in_bounds(pos) && prop != FPROP_NONE)
     {
@@ -935,7 +935,7 @@ static int dgn_fprop_at(lua_State *ls)
     else if (lua_isstring(ls, 3))
         prop = str_to_fprop(lua_tostring(ls, 3));
 
-    coord_def pos = coord_def(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2));
+    Vector2Int pos = Vector2Int(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2));
 
     if (in_bounds(pos) && prop != FPROP_NONE)
         lua_pushboolean(ls, testbits(env.pgrid(pos), prop));
@@ -967,7 +967,7 @@ static int lua_dgn_set_branch_epilogue(lua_State *ls)
     if (!branch_name)
         return 0;
 
-    branch_type br = branch_by_abbrevname(branch_name);
+    EBranchType br = branch_by_abbrevname(branch_name);
     if (br == NUM_BRANCHES)
     {
         luaL_error(ls, make_stringf("unknown branch: '%s'.", branch_name).c_str());
@@ -1116,11 +1116,11 @@ static int dgn_random_walk(lua_State *ls)
         return 0;
     }
 
-    dlua_push_coordinates(ls, random_walk(coord_def(x, y), dist));
+    dlua_push_coordinates(ls, random_walk(Vector2Int(x, y), dist));
     return 2;
 }
 
-static kill_category dgn_kill_name_to_category(string name)
+static EKillCategory dgn_kill_name_to_category(string name)
 {
     if (name.empty())
         return KC_OTHER;
@@ -1146,10 +1146,10 @@ static int dgn_apply_area_cloud(lua_State *ls)
     const int pow_rolls = luaL_safe_checkint(ls, 5);
     const int size      = luaL_safe_checkint(ls, 6);
 
-    const cloud_type ctype = cloud_name_to_type(luaL_checkstring(ls, 7));
+    const ECloudType ctype = cloud_name_to_type(luaL_checkstring(ls, 7));
     const char*      kname = lua_isstring(ls, 8) ? luaL_checkstring(ls, 8)
     : "";
-    const kill_category kc = dgn_kill_name_to_category(kname);
+    const EKillCategory kc = dgn_kill_name_to_category(kname);
 
     const int spread_rate = lua_isnumber(ls, 9) ? luaL_safe_checkint(ls, 9) : -1;
     const int excl_rad = lua_isnumber(ls, 10) ? luaL_safe_checkint(ls, 10) : -1;
@@ -1218,14 +1218,14 @@ static int dgn_apply_area_cloud(lua_State *ls)
     }
 
     apply_area_cloud(
-        [pow_min, pow_max, pow_rolls](coord_def where, int /*pow*/,
-                                      int spreadrate, cloud_type type,
+        [pow_min, pow_max, pow_rolls](Vector2Int where, int /*pow*/,
+                                      int spreadrate, ECloudType type,
                                       const Actor* agent, int exclrad)
         {
             const int pow = random_range(pow_min, pow_max, pow_rolls);
             place_cloud(type, where, pow, agent, spreadrate, exclrad);
             return 1;
-        }, coord_def(x, y), 0, size, ctype, 0, spread_rate, excl_rad);
+        }, Vector2Int(x, y), 0, size, ctype, 0, spread_rate, excl_rad);
 
     return 0;
 }
@@ -1244,11 +1244,11 @@ static int dgn_place_cloud(lua_State *ls)
 {
     const int x         = luaL_safe_checkint(ls, 1);
     const int y         = luaL_safe_checkint(ls, 2);
-    const cloud_type ctype = cloud_name_to_type(luaL_checkstring(ls, 3));
+    const ECloudType ctype = cloud_name_to_type(luaL_checkstring(ls, 3));
     const int cl_range      = luaL_safe_checkint(ls, 4);
     const char*      kname = lua_isstring(ls, 5) ? luaL_checkstring(ls, 5)
     : "";
-    const kill_category kc = dgn_kill_name_to_category(kname);
+    const EKillCategory kc = dgn_kill_name_to_category(kname);
 
     const int spread_rate = lua_isnumber(ls, 6) ? luaL_safe_checkint(ls, 6) : -1;
 
@@ -1287,7 +1287,7 @@ static int dgn_place_cloud(lua_State *ls)
         return 0;
     }
 
-    place_cloud(ctype, coord_def(x, y), cl_range, 0, spread_rate, excl_rad);
+    place_cloud(ctype, Vector2Int(x, y), cl_range, 0, spread_rate, excl_rad);
 
     return 0;
 }
@@ -1305,9 +1305,9 @@ LUAFN(dgn_noisy)
 
 static int _dgn_place_transporter(lua_State *ls)
 {
-    const coord_def trans_pos = coord_def(luaL_safe_checkint(ls, 1),
+    const Vector2Int trans_pos = Vector2Int(luaL_safe_checkint(ls, 1),
                                          luaL_safe_checkint(ls, 2));
-    const coord_def dest_pos = coord_def(luaL_safe_checkint(ls, 3),
+    const Vector2Int dest_pos = Vector2Int(luaL_safe_checkint(ls, 3),
                                         luaL_safe_checkint(ls, 4));
 
     dgn_place_transporter(trans_pos, dest_pos);
@@ -1351,8 +1351,8 @@ static int dgn_register_lua_marker(lua_State *ls)
 static unique_ptr<lua_datum> _dgn_map_safe_bounds_fn;
 
 static bool _lua_map_place_valid(const map_def &map,
-                                 const coord_def &c,
-                                 const coord_def &size)
+                                 const Vector2Int &c,
+                                 const Vector2Int &size)
 {
     dprf("lua_map_place_invalid: (%d,%d) (%d,%d)",
          c.x, c.y, size.x, size.y);
@@ -1486,14 +1486,14 @@ LUARET1(dgn_last_builder_error, string, crawl_state.last_builder_error.c_str())
 
 LUAFN(dgn_map_in_depth)
 {
-    const level_id lid = dlua_level_id(ls, 1);
+    const LevelId lid = dlua_level_id(ls, 1);
     const bool mini = _lua_boolean(ls, 2, true);
     return _lua_push_map(ls, random_map_in_depth(lid, mini));
 }
 
 LUAFN(dgn_map_by_place)
 {
-    const level_id lid = dlua_level_id(ls, 1);
+    const LevelId lid = dlua_level_id(ls, 1);
     const bool mini = _lua_boolean(ls, 2, false);
     return _lua_push_map(ls, random_map_for_place(lid, mini));
 }
@@ -1503,7 +1503,7 @@ LUAFN(_dgn_place_map)
     MAP(ls, 1, map);
     const bool check_collision = _lua_boolean(ls, 2, true);
     const bool no_exits = _lua_boolean(ls, 3, false);
-    coord_def where(-1, -1);
+    Vector2Int where(-1, -1);
     if (lua_isnumber(ls, 4) && lua_isnumber(ls, 5))
     {
         COORDS(c, 4, 5);
@@ -1599,7 +1599,7 @@ LUAFN(_dgn_find_marker_position_by_prop)
 {
     const char *prop = luaL_checkstring(ls, 1);
     const string value(lua_gettop(ls) >= 2 ? luaL_checkstring(ls, 2) : "");
-    const coord_def place = find_marker_position_by_prop(prop, value);
+    const Vector2Int place = find_marker_position_by_prop(prop, value);
     if (map_bounds(place))
         dlua_push_coordinates(ls, place);
     else
@@ -1615,7 +1615,7 @@ LUAFN(_dgn_find_marker_positions_by_prop)
     const char *prop = luaL_checkstring(ls, 1);
     const string value(lua_gettop(ls) >= 2 ? luaL_checkstring(ls, 2) : "");
     const unsigned limit(lua_gettop(ls) >= 3 ? luaL_safe_checkint(ls, 3) : 0);
-    const vector<coord_def> places = find_marker_positions_by_prop(prop, value,
+    const vector<Vector2Int> places = find_marker_positions_by_prop(prop, value,
                                                                    limit);
     clua_gentable(ls, places, clua_pushpoint);
     return 1;
@@ -1642,7 +1642,7 @@ LUAFN(_dgn_marker_at_pos)
     const int x = luaL_safe_checkint(ls, 1);
     const int y = luaL_safe_checkint(ls, 2);
 
-    coord_def p(x, y);
+    Vector2Int p(x, y);
 
     map_marker* marker = env.markers.find(p);
 
@@ -1741,7 +1741,7 @@ LUAFN(_dgn_inspect_map)
     vault_placement &vp(*static_cast<vault_placement*>(lua_touserdata(ls, 1)));
 
     // Not using the COORDS macro because it checks against in_bounds which will fail 0,0 (!)
-    coord_def c;
+    Vector2Int c;
     c.x = luaL_safe_checkint(ls, 2);
     c.y = luaL_safe_checkint(ls, 3);
 

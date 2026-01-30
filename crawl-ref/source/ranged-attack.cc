@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief ranged_attack class and associated ranged_attack methods
+ * @brief RangedAttack class and associated RangedAttack methods
  */
 
 #include "AppHdr.h"
@@ -28,7 +28,7 @@
 #include "unwind.h"
 #include "xom.h"
 
-ranged_attack::ranged_attack(Actor *attk, Actor *defn,
+RangedAttack::RangedAttack(Actor *attk, Actor *defn,
                              const ItemDef *wpn,
                              bool tele, Actor *blame)
     : ::attack(attk, defn, blame), range_used(0), reflected(false),
@@ -67,7 +67,7 @@ ranged_attack::ranged_attack(Actor *attk, Actor *defn,
     needs_message = defender_visible;
 }
 
-int ranged_attack::post_roll_to_hit_modifiers(int mhit, bool random)
+int RangedAttack::post_roll_to_hit_modifiers(int mhit, bool random)
 {
     int modifiers = attack::post_roll_to_hit_modifiers(mhit, random);
 
@@ -87,7 +87,7 @@ int ranged_attack::post_roll_to_hit_modifiers(int mhit, bool random)
     return modifiers;
 }
 
-bool ranged_attack::attack()
+bool RangedAttack::attack()
 {
     if (!handle_phase_attempted())
         return false;
@@ -152,13 +152,13 @@ bool ranged_attack::attack()
 }
 
 // XXX: Are there any cases where this might fail?
-bool ranged_attack::handle_phase_attempted()
+bool RangedAttack::handle_phase_attempted()
 {
     attacker->attacking(defender);
     return true;
 }
 
-void ranged_attack::handle_phase_blocked()
+void RangedAttack::handle_phase_blocked()
 {
     ASSERT(!ignores_shield());
     string punctuation = ".";
@@ -201,7 +201,7 @@ void ranged_attack::handle_phase_blocked()
     attack::handle_phase_blocked();
 }
 
-void ranged_attack::handle_phase_dodged()
+void RangedAttack::handle_phase_dodged()
 {
     did_hit = false;
 
@@ -252,7 +252,7 @@ static bool _jelly_eat_missile(const string& proj_name, int damage_done)
     return false;
 }
 
-bool ranged_attack::handle_phase_hit()
+bool RangedAttack::handle_phase_hit()
 {
     perceived_attack = true;
 
@@ -317,7 +317,7 @@ bool ranged_attack::handle_phase_hit()
 
         if (testbits(weapon->flags, ISFLAG_CHAOTIC) && defender->alive())
         {
-            unwind_var<brand_type> save_brand(damage_brand);
+            unwind_var<EBrandType> save_brand(damage_brand);
             damage_brand = SPWPN_CHAOS;
             if (apply_damage_brand(make_stringf("the %s", proj_name.c_str()).c_str()))
                 return false;
@@ -334,23 +334,23 @@ bool ranged_attack::handle_phase_hit()
     if (attacker->is_player() && defender->is_monster())
     {
         behaviour_event(defender->as_monster(), ME_WHACK, attacker,
-                        coord_def());
+                        Vector2Int());
     }
 
     return true;
 }
 
-bool ranged_attack::throwing() const
+bool RangedAttack::throwing() const
 {
     return SK_THROWING == wpn_skill;
 }
 
-bool ranged_attack::using_weapon() const
+bool RangedAttack::using_weapon() const
 {
     return true;
 }
 
-int ranged_attack::weapon_damage() const
+int RangedAttack::weapon_damage() const
 {
     int dam = property(*weapon, PWPN_DAMAGE);
 
@@ -360,13 +360,13 @@ int ranged_attack::weapon_damage() const
     return dam;
 }
 
-int ranged_attack::calc_mon_to_hit_base()
+int RangedAttack::calc_mon_to_hit_base()
 {
     ASSERT(attacker->is_monster());
     return mon_to_hit_base(attacker->get_hit_dice(), attacker->as_monster()->is_archer());
 }
 
-int ranged_attack::apply_damage_modifiers(int damage)
+int RangedAttack::apply_damage_modifiers(int damage)
 {
     ASSERT(attacker->is_monster());
 
@@ -389,7 +389,7 @@ int ranged_attack::apply_damage_modifiers(int damage)
     return damage;
 }
 
-int ranged_attack::player_apply_final_multipliers(int damage, bool /*aux*/)
+int RangedAttack::player_apply_final_multipliers(int damage, bool /*aux*/)
 {
     if (!throwing())
         damage = apply_rev_penalty(damage);
@@ -401,7 +401,7 @@ int ranged_attack::player_apply_final_multipliers(int damage, bool /*aux*/)
     return damage;
 }
 
-bool ranged_attack::mulch_bonus() const
+bool RangedAttack::mulch_bonus() const
 {
     return will_mulch
         && throwing()
@@ -409,19 +409,19 @@ bool ranged_attack::mulch_bonus() const
         && weapon->sub_type != MI_STONE;
 }
 
-bool ranged_attack::did_net() const
+bool RangedAttack::did_net() const
 {
     return _did_net;
 }
 
-int ranged_attack::player_apply_postac_multipliers(int damage)
+int RangedAttack::player_apply_postac_multipliers(int damage)
 {
     if (mulch_bonus())
         return div_rand_round(damage * 4, 3);
     return damage;
 }
 
-bool ranged_attack::ignores_shield()
+bool RangedAttack::ignores_shield()
 {
     if (defender->is_player() && player_omnireflects())
         return false;
@@ -429,7 +429,7 @@ bool ranged_attack::ignores_shield()
     return is_penetrating_attack(*weapon);
 }
 
-special_missile_type ranged_attack::random_chaos_missile_brand()
+special_missile_type RangedAttack::random_chaos_missile_brand()
 {
     special_missile_type brand = SPMSL_NORMAL;
     // Assuming chaos always wants to be flashy and fancy, and thus
@@ -518,7 +518,7 @@ special_missile_type ranged_attack::random_chaos_missile_brand()
     return brand;
 }
 
-bool ranged_attack::dart_check(special_missile_type type)
+bool RangedAttack::dart_check(special_missile_type type)
 {
     if (defender->holiness() & (MH_UNDEAD | MH_NONLIVING))
     {
@@ -575,7 +575,7 @@ bool ranged_attack::dart_check(special_missile_type type)
 
 }
 
-int ranged_attack::dart_duration_roll(special_missile_type type)
+int RangedAttack::dart_duration_roll(special_missile_type type)
 {
     // Leaving monster poison the same by separating it from player poison
     if (type == SPMSL_POISONED && attacker->is_monster())
@@ -599,7 +599,7 @@ int ranged_attack::dart_duration_roll(special_missile_type type)
     return 5 + random2(base_power);
 }
 
-bool ranged_attack::apply_missile_brand()
+bool RangedAttack::apply_missile_brand()
 {
     if (weapon->base_type != OBJ_MISSILES)
         return false;
@@ -708,7 +708,7 @@ bool ranged_attack::apply_missile_brand()
             if (!dmon->has_ench(ENCH_BLINKITIS))
             {
                 simple_monster_message(*dmon, " becomes untethered in space!");
-                dmon->add_ench(mon_enchant(ENCH_BLINKITIS, attacker,
+                dmon->add_ench(MonEnchant(ENCH_BLINKITIS, attacker,
                                            random_range(3, 4) * BASELINE_DELAY));
                 // Trigger immediately once so that monster can't make an attack
                 // before it activates.
@@ -733,7 +733,7 @@ bool ranged_attack::apply_missile_brand()
             else
             {
                 Monster* mon = defender->as_monster();
-                mon->add_ench(mon_enchant(ENCH_BLIND, attacker,
+                mon->add_ench(MonEnchant(ENCH_BLIND, attacker,
                                           damage_done * BASELINE_DELAY));
             }
         }
@@ -768,33 +768,33 @@ bool ranged_attack::apply_missile_brand()
     return !defender->alive();
 }
 
-bool ranged_attack::check_unrand_effects()
+bool RangedAttack::check_unrand_effects()
 {
     return false;
 }
 
-bool ranged_attack::mons_attack_effects()
+bool RangedAttack::mons_attack_effects()
 {
     return true;
 }
 
-void ranged_attack::player_stab_check()
+void RangedAttack::player_stab_check()
 {
     stab_attempt = false;
     stab_bonus = 0;
 }
 
-bool ranged_attack::player_good_stab()
+bool RangedAttack::player_good_stab()
 {
     return false;
 }
 
-void ranged_attack::set_attack_verb(int/* damage*/)
+void RangedAttack::set_attack_verb(int/* damage*/)
 {
     attack_verb = !mulch_bonus() && is_penetrating_attack(*weapon) ? "pierces through" : "hits";
 }
 
-void ranged_attack::announce_hit()
+void RangedAttack::announce_hit()
 {
     if (!needs_message)
         return;
@@ -808,7 +808,7 @@ void ranged_attack::announce_hit()
          attack_strength_punctuation(damage_done).c_str());
 }
 
-string ranged_attack::projectile_name() const
+string RangedAttack::projectile_name() const
 {
     return proj_name;
 }

@@ -147,13 +147,13 @@ static void _moveto_maybe_repel_stairs()
     }
 }
 
-bool check_moveto_cloud(const coord_def& p, const string &move_verb,
+bool check_moveto_cloud(const Vector2Int& p, const string &move_verb,
                         bool *prompted)
 {
     if (you.confused())
         return true;
 
-    const cloud_type ctype = env.map_knowledge(p).cloud();
+    const ECloudType ctype = env.map_knowledge(p).cloud();
     // Don't prompt if already in a cloud of the same type.
     if (is_damaging_cloud(ctype, true, cloud_is_yours_at(p))
         && ctype != cloud_type_at(you.pos())
@@ -190,7 +190,7 @@ bool check_moveto_cloud(const coord_def& p, const string &move_verb,
     return true;
 }
 
-bool check_moveto_trap(const coord_def& p, const string &move_verb,
+bool check_moveto_trap(const Vector2Int& p, const string &move_verb,
                        bool *prompted)
 {
     // Boldly go into the unknown (for ranged move prompts)
@@ -235,7 +235,7 @@ bool check_moveto_trap(const coord_def& p, const string &move_verb,
     return true;
 }
 
-static bool _check_moveto_dangerous(const coord_def& p, const string& msg)
+static bool _check_moveto_dangerous(const Vector2Int& p, const string& msg)
 {
     if (you.can_swim() && feat_is_water(env.grid(p))
         || you.airborne() || !is_feat_dangerous(env.grid(p)))
@@ -255,7 +255,7 @@ static bool _check_moveto_dangerous(const coord_def& p, const string& msg)
     return false;
 }
 
-static bool _check_moveto_binding_sigil(coord_def p, const string &move_verb,
+static bool _check_moveto_binding_sigil(Vector2Int p, const string &move_verb,
                                         const string &msg, bool *prompted)
 {
     if (env.grid(p) == DNGN_BINDING_SIGIL && !you.is_binding_sigil_immune())
@@ -279,7 +279,7 @@ static bool _check_moveto_binding_sigil(coord_def p, const string &move_verb,
     return true;
 }
 
-bool check_moveto_terrain(const coord_def& p, const string &move_verb,
+bool check_moveto_terrain(const Vector2Int& p, const string &move_verb,
                           const string &msg, bool *prompted)
 {
     // Boldly go into the unknown (for ranged move prompts)
@@ -346,7 +346,7 @@ bool check_moveto_terrain(const coord_def& p, const string &move_verb,
     return true;
 }
 
-bool check_moveto_exclusions(const vector<coord_def> &areas,
+bool check_moveto_exclusions(const vector<Vector2Int> &areas,
                              const string &move_verb,
                              bool *prompted)
 {
@@ -378,7 +378,7 @@ bool check_moveto_exclusions(const vector<coord_def> &areas,
     return true;
 }
 
-bool check_moveto_exclusion(const coord_def& p, const string &move_verb,
+bool check_moveto_exclusion(const Vector2Int& p, const string &move_verb,
                             bool *prompted)
 {
     return check_moveto_exclusions({p}, move_verb, prompted);
@@ -394,7 +394,7 @@ bool check_moveto_exclusion(const coord_def& p, const string &move_verb,
  *                   purposes of barbs causing damage and ice spells expiring
  * @return If true, continue with the move, otherwise cancel it
  */
-bool check_moveto(const coord_def& p, const string &move_verb, bool physically)
+bool check_moveto(const Vector2Int& p, const string &move_verb, bool physically)
 {
     return !(physically && cancel_harmful_move(physically))
            && check_moveto_terrain(p, move_verb, "")
@@ -403,7 +403,7 @@ bool check_moveto(const coord_def& p, const string &move_verb, bool physically)
            && check_moveto_exclusion(p, move_verb);
 }
 
-static bool _check_move_over_terrain(coord_def p, const string& move_verb)
+static bool _check_move_over_terrain(Vector2Int p, const string& move_verb)
 {
     // Boldly go into the unknown (for ranged move prompts)
     if (!env.map_knowledge(p).known())
@@ -415,7 +415,7 @@ static bool _check_move_over_terrain(coord_def p, const string& move_verb)
     return _check_moveto_binding_sigil(p, move_verb, "", nullptr);
 }
 
-bool check_move_over(coord_def p, const string& move_verb)
+bool check_move_over(Vector2Int p, const string& move_verb)
 {
     return _check_move_over_terrain(p, move_verb)
         && check_moveto_trap(p, move_verb);
@@ -423,7 +423,7 @@ bool check_move_over(coord_def p, const string& move_verb)
 
 // Returns true if this is a valid swap for this monster. If true, then
 // the valid location is set in loc. (Otherwise loc becomes garbage.)
-bool swap_check(Monster* mons, coord_def &loc, bool quiet)
+bool swap_check(Monster* mons, Vector2Int &loc, bool quiet)
 {
     loc = you.pos();
 
@@ -577,7 +577,7 @@ static bool _valid_entanglement_target(const Monster& mon, bool check_no_tele)
            && (!check_no_tele || !(env.pgrid(mon.pos()) & FPROP_NO_TELE_INTO));
 }
 
-static void _check_spatial_entanglement(const coord_def& oldpos)
+static void _check_spatial_entanglement(const Vector2Int& oldpos)
 {
     if (!one_chance_in(3))
         return;
@@ -620,7 +620,7 @@ static void _check_spatial_entanglement(const coord_def& oldpos)
     if (!mon)
         return;
 
-    coord_def spot;
+    Vector2Int spot;
     if (!find_habitable_spot_near(you.pos(), mon->type, 3, spot, 1, &you))
         return;
 
@@ -634,7 +634,7 @@ static void _check_spatial_entanglement(const coord_def& oldpos)
         behaviour_event(mon, ME_ALERT, &you, you.pos());
 }
 
-bool Player::move_to(const coord_def& newpos, EMovementType flags, bool defer_finalisation)
+bool Player::move_to(const Vector2Int& newpos, EMovementType flags, bool defer_finalisation)
 {
     ASSERT(!crawl_state.game_is_arena());
 
@@ -684,7 +684,7 @@ void Player::finalise_movement(const Actor* /*to_blame*/)
     if (!move_needs_finalisation || pending_revival)
         return;
 
-    const coord_def start_pos = pos();
+    const Vector2Int start_pos = pos();
 
     if (!(last_move_flags & MV_PRESERVE_CONSTRICTION))
         clear_invalid_constrictions();
@@ -1153,7 +1153,7 @@ bool Player::has_good_stab() const
     return you.weapon_is_good_stab(weapon) || you.weapon_is_good_stab(offhand);
 }
 
-bool player_can_hear(const coord_def& p, int hear_distance)
+bool player_can_hear(const Vector2Int& p, int hear_distance)
 {
     return !silenced(p)
            && !silenced(you.pos())
@@ -2381,7 +2381,7 @@ void forget_map(bool rot)
     const int scalar = 0xFF;
     for (rectangle_iterator ri(0); ri; ++ri)
     {
-        const coord_def &p = *ri;
+        const Vector2Int &p = *ri;
         if (!env.map_knowledge(p).known() || you.see_cell(p))
             continue;
 
@@ -3411,7 +3411,7 @@ int player_stealth()
 }
 
 // Is a given duration about to expire?
-bool dur_expiring(duration_type dur)
+bool dur_expiring(EDurationType dur)
 {
     const int value = you.duration[dur];
     if (value <= 0)
@@ -3794,7 +3794,7 @@ int Player::slaying(bool throwing, bool random) const
 // a given property. Slow if any randarts are worn, so avoid where
 // possible. If `matches' is non-nullptr, items with nonzero property are
 // pushed onto *matches.
-int Player::scan_artefacts(artefact_prop_type which_property,
+int Player::scan_artefacts(EArtefactPropType which_property,
                            vector<const ItemDef *> *matches) const
 {
     // First, fetch the property total from our cache.
@@ -4293,7 +4293,7 @@ int contam_max_damage()
     const bool severe = you.magic_contamination >= 2000;
     const int pow = severe ? you.experience_level * 3 / 2
                            : you.experience_level;
-    dice_def dmg = zap_damage(ZAP_CONTAM_EXPLOSION, pow, false, false);
+    DiceDef dmg = zap_damage(ZAP_CONTAM_EXPLOSION, pow, false, false);
 
     return dmg.size * dmg.num;
 }
@@ -5558,8 +5558,8 @@ Player::Player()
     global_info = PlaceInfo();
     global_info.assert_validity();
 
-    m_quiver_history = quiver::ammo_history();
-    quiver_action = quiver::action_cycler();
+    m_quiver_history = quiver::AmmoHistory();
+    quiver_action = quiver::ActionCycler();
 
     props.clear();
 
@@ -5581,7 +5581,7 @@ Player::Player()
 
     travel_x         = 0;
     travel_y         = 0;
-    travel_z         = level_id();
+    travel_z         = LevelId();
 
     running.clear();
     received_weapon_warning = false;
@@ -5855,7 +5855,7 @@ bool Player::can_water_walk() const
            || you.props.exists(TEMP_WATERWALK_KEY);
 }
 
-int Player::visible_igrd(const coord_def &where) const
+int Player::visible_igrd(const Vector2Int &where) const
 {
     if (feat_eliminates_items(env.grid(where)))
         return NON_ITEM;
@@ -6573,7 +6573,7 @@ void Player::refresh_rampage_hints()
     if (!rampage)
         return;
 
-    for (coord_def delta : Compass)
+    for (Vector2Int delta : Compass)
     {
         if (!(delta.x || delta.y))
             continue;
@@ -6831,7 +6831,7 @@ bool Player::heal(int amount)
 }
 
 /**
- * What is the player's (current) mon_holy_type category?
+ * What is the player's (current) EMonHolyType category?
  * Stays up to date with god for evil/unholy
  * Nonliving (statues, etc), undead, or alive.
  *
@@ -6839,9 +6839,9 @@ bool Player::heal(int amount)
  * @param incl_forms Whether to take the player's current form into account.
  * @return          The player's holiness category.
  */
-mon_holy_type Player::holiness(bool temp, bool incl_form) const
+EMonHolyType Player::holiness(bool temp, bool incl_form) const
 {
-    mon_holy_type holi;
+    EMonHolyType holi;
 
     if (species::undead_type(species) == US_UNDEAD)
         holi = MH_UNDEAD;
@@ -7313,7 +7313,7 @@ void Player::teleport(bool now, bool wizard_tele)
 }
 
 int Player::hurt(const Actor *agent, int amount, EBeamType flavour,
-                 kill_method_type kill_type, string source, string aux,
+                 EKillMethodType kill_type, string source, string aux,
                  bool /*cleanup_dead*/, bool /*attacker_effects*/)
 {
     // We ignore cleanup_dead here.
@@ -8042,7 +8042,7 @@ bool Player::is_skeletal() const
     return false;
 }
 
-void Player::shiftto(const coord_def &c)
+void Player::shiftto(const Vector2Int &c)
 {
     crawl_view.shift_player_to(c);
     set_position(c);
@@ -8305,7 +8305,7 @@ void Player::set_gold(int amount)
     }
 }
 
-void Player::increase_duration(duration_type dur, int turns, int cap,
+void Player::increase_duration(EDurationType dur, int turns, int cap,
                                const char* msg)
 {
     if (msg)
@@ -8321,16 +8321,16 @@ void Player::increase_duration(duration_type dur, int turns, int cap,
         duration[dur] = cap;
 }
 
-void Player::set_duration(duration_type dur, int turns,
+void Player::set_duration(EDurationType dur, int turns,
                           int cap, const char * msg)
 {
     duration[dur] = 0;
     increase_duration(dur, turns, cap, msg);
 }
 
-void Player::goto_place(const level_id &lid)
+void Player::goto_place(const LevelId &lid)
 {
-    where_are_you = static_cast<branch_type>(lid.branch);
+    where_are_you = static_cast<EBranchType>(lid.branch);
     depth = lid.depth;
     ASSERT_RANGE(depth, 1, brdepth[where_are_you] + 1);
 }
@@ -8538,7 +8538,7 @@ bool Player::floodify(const Actor* attacker, int dur, const char* substance)
  * @param p the coordinates of the cell to check. Defaults to player position.
  * @return whether the player is in immediate danger.
  */
-bool need_expiration_warning(duration_type dur, EDungeonFeatureType feat)
+bool need_expiration_warning(EDurationType dur, EDungeonFeatureType feat)
 {
     if (!is_feat_dangerous(feat, true) || !dur_expiring(dur))
         return false;
@@ -8553,7 +8553,7 @@ bool need_expiration_warning(duration_type dur, EDungeonFeatureType feat)
     return false;
 }
 
-bool need_expiration_warning(duration_type dur, coord_def p)
+bool need_expiration_warning(EDurationType dur, Vector2Int p)
 {
     return need_expiration_warning(dur, env.grid(p));
 }
@@ -8564,7 +8564,7 @@ bool need_expiration_warning(EDungeonFeatureType feat)
            || need_expiration_warning(DUR_TRANSFORMATION, feat);
 }
 
-bool need_expiration_warning(coord_def p)
+bool need_expiration_warning(Vector2Int p)
 {
     return need_expiration_warning(env.grid(p));
 }
@@ -8788,10 +8788,10 @@ void Player::rev_up(int dur)
     you.did_trigger(DID_REV_UP);
 }
 
-void player_open_door(coord_def doorpos)
+void player_open_door(Vector2Int doorpos)
 {
     // Finally, open the closed door!
-    set<coord_def> all_door;
+    set<Vector2Int> all_door;
     find_connected_identical(doorpos, all_door);
     const char *adj, *noun;
     get_door_description(all_door.size(), &adj, &noun);
@@ -8921,7 +8921,7 @@ void player_open_door(coord_def doorpos)
         mprf(verb, adj, noun);
     }
 
-    vector<coord_def> excludes;
+    vector<Vector2Int> excludes;
     for (const auto &dc : all_door)
     {
         if (cell_is_runed(dc))
@@ -8951,7 +8951,7 @@ void player_open_door(coord_def doorpos)
     you.turn_is_over = true;
 }
 
-void player_close_door(coord_def doorpos)
+void player_close_door(Vector2Int doorpos)
 {
     // Finally, close the opened door!
     string berserk_close = env.markers.property_at(doorpos, MAT_ANY,
@@ -8968,9 +8968,9 @@ void player_close_door(coord_def doorpos)
                                                 "door_description_adjective");
     const string door_desc_noun = env.markers.property_at(doorpos, MAT_ANY,
                                                 "door_description_noun");
-    set<coord_def> all_door;
+    set<Vector2Int> all_door;
     find_connected_identical(doorpos, all_door);
-    const auto door_vec = vector<coord_def>(all_door.begin(), all_door.end());
+    const auto door_vec = vector<Vector2Int>(all_door.begin(), all_door.end());
 
     const char *adj, *noun;
     get_door_description(all_door.size(), &adj, &noun);
@@ -8985,7 +8985,7 @@ void player_close_door(coord_def doorpos)
         waynoun = noun;
     }
 
-    for (const coord_def& dc : all_door)
+    for (const Vector2Int& dc : all_door)
     {
         if (Monster* mon = monster_at(dc))
         {
@@ -9021,7 +9021,7 @@ void player_close_door(coord_def doorpos)
     const int you_old_top_item = env.igrid(you.pos());
 
     bool items_moved = false;
-    for (const coord_def& dc : all_door)
+    for (const Vector2Int& dc : all_door)
         items_moved |= push_items_from(dc, &door_vec);
 
     // TODO: if only one thing moved, use that item's name
@@ -9093,8 +9093,8 @@ void player_close_door(coord_def doorpos)
         }
     }
 
-    vector<coord_def> excludes;
-    for (const coord_def& dc : all_door)
+    vector<Vector2Int> excludes;
+    for (const Vector2Int& dc : all_door)
     {
         // Once opened, formerly runed doors become normal doors.
         dgn_close_door(dc);
@@ -9269,7 +9269,7 @@ void refresh_meek_bonus()
     you.redraw_armour_class = true;
 }
 
-static bool _ench_triggers_trickster(enchant_type ench)
+static bool _ench_triggers_trickster(EEnchantType ench)
 {
     switch (ench)
     {
@@ -9331,7 +9331,7 @@ static int _trickster_max_boost()
 }
 
 // Increment AC boost when applying a negative status effect to a monster.
-void trickster_trigger(const Monster& victim, enchant_type ench)
+void trickster_trigger(const Monster& victim, EEnchantType ench)
 {
     if (!_ench_triggers_trickster(ench))
         return;

@@ -4,7 +4,7 @@
 
 #include "attack.h"
 #include "fight.h"
-#include "item-prop-enum.h" // vorpal_damage_type
+#include "item-prop-enum.h" // EVorpalDamageType
 #include "random-var.h"
 #include "tag-version.h"
 
@@ -72,7 +72,7 @@ public:
                                   // upset their god.
     wu_jian_attack_type wu_jian_attack;
     int wu_jian_number_of_targets;
-    coord_def attack_position;
+    Vector2Int attack_position;
     ItemDef *mutable_wpn;
 
 public:
@@ -168,7 +168,7 @@ private:
 private:
     // Monster-attack specific stuff
     bool mons_attack_effects() override;
-    void mons_apply_attack_flavour(attack_flavour flavour = AF_PLAIN);
+    void mons_apply_attack_flavour(EAttackFlavour flavour = AF_PLAIN);
     string mons_attack_verb();
     string mons_attack_desc();
     // TODO: Unify do_poison and poison_monster
@@ -232,7 +232,7 @@ private:
 
     bool is_attacking_hostiles;
 
-    vorpal_damage_type damage_type;
+    EVorpalDamageType damage_type;
 
     // Is a special stab against a sleeping monster by a Dithmenos player
     // shadow (affects messaging).

@@ -81,7 +81,7 @@ class map_lines;
 int dgn_map_add_transform(lua_State *ls,
                           string (map_lines::*add)(const string &s));
 
-struct monster_info;
-void lua_push_moninf(lua_State *ls, monster_info *mi);
+struct MonsterInfo;
+void lua_push_moninf(lua_State *ls, MonsterInfo *mi);
 
-int lua_push_shop_items_at(lua_State *ls, const coord_def &s);
+int lua_push_shop_items_at(lua_State *ls, const Vector2Int &s);

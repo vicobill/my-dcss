@@ -55,11 +55,11 @@ static int targeting_behaviour_get_key()
                                    false);
 }
 
-coord_def prompt_compass_direction()
+Vector2Int prompt_compass_direction()
 {
     mprf(MSGCH_PROMPT, "Which direction?");
 
-    coord_def delta = {0, 0};
+    Vector2Int delta = {0, 0};
     bool cancel = false;
 
     mouse_control mc(MOUSE_MODE_TARGET_DIR);
@@ -80,7 +80,7 @@ coord_def prompt_compass_direction()
             continue;
         else if (cmd == CMD_TARGET_MOUSE_SELECT)
         {
-            const coord_def &gc = tiles.get_cursor();
+            const Vector2Int &gc = tiles.get_cursor();
             if (gc == NO_CURSOR)
                 continue;
 
@@ -116,5 +116,5 @@ coord_def prompt_compass_direction()
     tiles.place_cursor(CURSOR_MOUSE, NO_CURSOR);
 #endif
 
-    return cancel ? coord_def(0, 0) : delta;
+    return cancel ? Vector2Int(0, 0) : delta;
 }

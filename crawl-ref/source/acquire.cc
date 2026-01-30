@@ -1214,7 +1214,7 @@ static string _why_reject(const ItemDef &item, int agent)
 
 int acquirement_create_item(EObjectClassType class_wanted,
                             int agent, bool quiet,
-                            const coord_def &pos,
+                            const Vector2Int &pos,
                             int force_ego)
 {
     ASSERT(class_wanted != OBJ_RANDOM);
@@ -1414,7 +1414,7 @@ int acquirement_create_item(EObjectClassType class_wanted,
     ASSERT(!is_useless_item(env.item[thing_created], false) || agent == GOD_XOM);
     ASSERT(!god_hates_item(env.item[thing_created]));
 
-    // If we have a zero coord_def, don't move the item to the grid. Used for
+    // If we have a zero Vector2Int, don't move the item to the grid. Used for
     // generating scroll of acquirement items.
     if (pos.origin())
         return thing_created;

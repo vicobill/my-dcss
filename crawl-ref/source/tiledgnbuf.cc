@@ -107,7 +107,7 @@ void DungeonCellBuffer::add(const packed_cell &cell, int x, int y)
     }
 }
 
-void DungeonCellBuffer::add_monster(const monster_info &mon, int x, int y)
+void DungeonCellBuffer::add_monster(const MonsterInfo &mon, int x, int y)
 {
     tileidx_t t    = tileidx_monster(mon);
     tileidx_t t0   = t & TILE_FLAG_MASK;

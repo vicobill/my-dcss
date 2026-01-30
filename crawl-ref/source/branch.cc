@@ -10,13 +10,13 @@
 #include "tag-version.h"
 #include "travel.h"
 
-FixedVector<level_id, NUM_BRANCHES> brentry;
+FixedVector<LevelId, NUM_BRANCHES> brentry;
 FixedVector<int, NUM_BRANCHES> brdepth;
 FixedVector<int, NUM_BRANCHES> branch_bribe;
-branch_type root_branch;
+EBranchType root_branch;
 
 /// A save-compat ordering for branches.
-static const branch_type logical_branch_order[] = {
+static const EBranchType logical_branch_order[] = {
     BRANCH_DUNGEON,
     BRANCH_TEMPLE,
     BRANCH_LAIR,
@@ -67,7 +67,7 @@ static const branch_type logical_branch_order[] = {
 COMPILE_CHECK(ARRAYSZ(logical_branch_order) == NUM_BRANCHES);
 
 /// Branches ordered loosely by challenge level.
-static const branch_type danger_branch_order[] = {
+static const EBranchType danger_branch_order[] = {
     BRANCH_TEMPLE,
     BRANCH_BAZAAR,
     BRANCH_TROVE,
@@ -115,7 +115,7 @@ COMPILE_CHECK(ARRAYSZ(danger_branch_order) == NUM_BRANCHES);
 
 static const int number_of_branch_swap_pairs = 2;
 
-static const branch_type swap_branches[number_of_branch_swap_pairs][2] =
+static const EBranchType swap_branches[number_of_branch_swap_pairs][2] =
 {
     {BRANCH_SHOALS, BRANCH_SWAMP},
     {BRANCH_SPIDER, BRANCH_SNAKE}
@@ -126,7 +126,7 @@ branch_iterator::branch_iterator(branch_iterator_type type) :
 {
 }
 
-const branch_type* branch_iterator::branch_order() const
+const EBranchType* branch_iterator::branch_order() const
 {
     if (iter_type == branch_iterator_type::danger)
         return danger_branch_order;
@@ -165,11 +165,11 @@ branch_iterator branch_iterator::operator++(int)
     return copy;
 }
 
-vector<branch_type> random_choose_disabled_branches()
+vector<EBranchType> random_choose_disabled_branches()
 {
     // You will get one of Shoals/Swamp and one of Spider/Snake.
     // This way you get one "water" branch and one "poison" branch.
-    vector<branch_type> disabled_branch;
+    vector<EBranchType> disabled_branch;
 
     for (int i=0; i < number_of_branch_swap_pairs; i++)
         disabled_branch.push_back(swap_branches[i][random_choose(0,1)]);
@@ -196,28 +196,28 @@ bool at_branch_bottom()
     return brdepth[you.where_are_you] == you.depth;
 }
 
-level_id current_level_parent()
+LevelId current_level_parent()
 {
     // Never called from X[], we don't have to support levels you're not on.
     if (!you.level_stack.empty())
         return you.level_stack.back().id;
 
-    return find_up_level(level_id::current());
+    return find_up_level(LevelId::current());
 }
 
-bool is_hell_subbranch(branch_type branch)
+bool is_hell_subbranch(EBranchType branch)
 {
     return branch >= BRANCH_FIRST_HELL
            && branch <= BRANCH_LAST_HELL
            && branch != BRANCH_VESTIBULE; // XX not needed?
 }
 
-bool is_hell_branch(branch_type branch)
+bool is_hell_branch(EBranchType branch)
 {
     return is_hell_subbranch(branch) || branch == BRANCH_VESTIBULE;
 }
 
-bool is_random_subbranch(branch_type branch)
+bool is_random_subbranch(EBranchType branch)
 {
     for (int i=0; i < number_of_branch_swap_pairs; i++)
     {
@@ -236,23 +236,23 @@ bool is_connected_branch(const Branch *branch)
     return !testbits(branch->branch_flags, brflag::no_x_level_travel);
 }
 
-bool is_connected_branch(branch_type branch)
+bool is_connected_branch(EBranchType branch)
 {
     ASSERT_RANGE(branch, 0, NUM_BRANCHES);
     return is_connected_branch(&branches[branch]);
 }
 
-bool is_connected_branch(level_id place)
+bool is_connected_branch(LevelId place)
 {
     return is_connected_branch(place.branch);
 }
 
-bool branch_has_rune(branch_type branch)
+bool branch_has_rune(EBranchType branch)
 {
     return !branches[branch].runes.empty();
 }
 
-branch_type branch_by_abbrevname(const string &branch, branch_type err)
+EBranchType branch_by_abbrevname(const string &branch, EBranchType err)
 {
     for (branch_iterator it; it; ++it)
         if (it->abbrevname && it->abbrevname == branch)
@@ -261,7 +261,7 @@ branch_type branch_by_abbrevname(const string &branch, branch_type err)
     return err;
 }
 
-branch_type branch_by_shortname(const string &branch)
+EBranchType branch_by_shortname(const string &branch)
 {
     for (branch_iterator it; it; ++it)
         if (it->shortname && it->shortname == branch)
@@ -270,7 +270,7 @@ branch_type branch_by_shortname(const string &branch)
     return NUM_BRANCHES;
 }
 
-int ambient_noise(branch_type branch)
+int ambient_noise(EBranchType branch)
 {
     switch (branches[branch].ambient_noise)
     {
@@ -285,12 +285,12 @@ int ambient_noise(branch_type branch)
     };
 }
 
-branch_type get_branch_at(const coord_def& pos)
+EBranchType get_branch_at(const Vector2Int& pos)
 {
-    return level_id::current().get_next_level_id(pos).branch;
+    return LevelId::current().get_next_level_id(pos).branch;
 }
 
-bool branch_is_unfinished(branch_type branch)
+bool branch_is_unfinished(EBranchType branch)
 {
 #if TAG_MAJOR_VERSION == 34
     if (branch == BRANCH_DWARF
@@ -306,7 +306,7 @@ bool branch_is_unfinished(branch_type branch)
     return false;
 }
 
-branch_type parent_branch(branch_type branch)
+EBranchType parent_branch(EBranchType branch)
 {
     if (brentry[branch].is_valid())
         return brentry[branch].branch;
@@ -314,7 +314,7 @@ branch_type parent_branch(branch_type branch)
     return branches[branch].parent_branch;
 }
 
-vector<branch_type> descent_parents(branch_type branch)
+vector<EBranchType> descent_parents(EBranchType branch)
 {
     return branches[branch].descent_parents;
 }
@@ -325,7 +325,7 @@ vector<branch_type> descent_parents(branch_type branch)
  * @param branch The branch in question.
  * @returns      A string describing how noisy or quiet the branch is.
  */
-string branch_noise_desc(branch_type br)
+string branch_noise_desc(EBranchType br)
 {
     string desc;
     const int noise = ambient_noise(br);
@@ -349,7 +349,7 @@ string branch_noise_desc(branch_type br)
  *                       hasn't picked it up yet.
  * @returns a string mentioning all applicable runes.
  */
-string branch_rune_desc(branch_type br, bool remaining_only)
+string branch_rune_desc(EBranchType br, bool remaining_only)
 {
     string desc;
     vector<string> rune_names;
@@ -369,7 +369,7 @@ string branch_rune_desc(branch_type br, bool remaining_only)
     return desc;
 }
 
-branch_type rune_location(rune_type rune)
+EBranchType rune_location(rune_type rune)
 {
     for (const auto& br : branches)
         if (find(br.runes.begin(), br.runes.end(), rune) != br.runes.end())

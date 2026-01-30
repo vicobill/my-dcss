@@ -2,7 +2,7 @@
 
 #include "tag-version.h"
 
-enum caction_type    // Primary categorization of counted actions.
+enum CactionType    // Primary categorization of counted actions.
 {                    // A subtype and auxtype will also be given in each case:
     CACT_MELEE,      // weapon subtype or unrand index
                      //   subtype = -1 for unarmed or aux attacks
@@ -29,7 +29,7 @@ enum caction_type    // Primary categorization of counted actions.
     CACT_RIPOSTE,    // as CACT_MELEE
 #endif
     CACT_FORM,       // transformation
-    CACT_ATTACK,     // attack_count_type
+    CACT_ATTACK,     // EAttackCountType
     CACT_DRINK,      // potion_type
     CACT_READ,       // scroll_type
     NUM_CACTIONS,
@@ -38,7 +38,7 @@ enum caction_type    // Primary categorization of counted actions.
 // A list of different manners of launching attacks that are not already counted
 // unambiguously by some other action count (ie: you can already see how many
 // times you cast Manifold Assault or Bestial Takedown via spell/ability counts).
-enum attack_count_type
+enum EAttackCountType
 {
     ATTACK_NORMAL,
     ATTACK_LUNGE,

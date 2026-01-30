@@ -29,7 +29,7 @@ static inline int noise_is_audible(int noise_intensity_millis)
 
 struct noise_t
 {
-    coord_def noise_source;
+    Vector2Int noise_source;
 
     string noise_player_msg;
 
@@ -43,7 +43,7 @@ struct noise_t
 
     bool fake_noise;
 
-    noise_t(coord_def _noise_source = coord_def(),
+    noise_t(Vector2Int _noise_source = Vector2Int(),
             string _noise_player_msg = "",
             int _noise_intensity_millis = 0,
             mid_t _noise_producer_mid = MID_NOBODY,
@@ -71,7 +71,7 @@ struct noise_t
 struct noise_cell
 {
     // The cell from which the noise reached this cell (delta)
-    coord_def neighbour_delta;
+    Vector2Int neighbour_delta;
 
     int16_t noise_id;
     int noise_intensity_millis;
@@ -82,7 +82,7 @@ struct noise_cell
     bool apply_noise(int noise_intensity_millis,
                      int noise_id,
                      int travel_distance,
-                     const coord_def &neighbour_delta);
+                     const Vector2Int &neighbour_delta);
 
     bool silent() const
     {
@@ -100,7 +100,7 @@ struct noise_cell
     //  * If the original position is the same as the new position, returns 4.
     // This number is used to multiply the noise attenuation for noise passing
     // through this cell.
-    int turn_angle(const coord_def &next_delta) const;
+    int turn_angle(const Vector2Int &next_delta) const;
 };
 
 class noise_grid
@@ -123,21 +123,21 @@ public:
 #ifdef DEBUG_NOISE_PROPAGATION
     void dump_noise_grid(const string &filename) const;
     void write_noise_grid(FILE *outf) const;
-    void write_cell(FILE *outf, coord_def p, int ch) const;
+    void write_cell(FILE *outf, Vector2Int p, int ch) const;
 #endif
 
 private:
     bool propagate_noise_to_neighbour(int base_attenuation,
                                       int travel_distance,
                                       const noise_cell &cell,
-                                      const coord_def &pos,
-                                      const coord_def &next_position);
-    void apply_noise_effects(const coord_def &pos,
+                                      const Vector2Int &pos,
+                                      const Vector2Int &next_position);
+    void apply_noise_effects(const Vector2Int &pos,
                              int noise_intensity_millis,
                              const noise_t &noise);
 
-    coord_def noise_perceived_position(Actor *act,
-                                       const coord_def &affected_position,
+    Vector2Int noise_perceived_position(Actor *act,
+                                       const Vector2Int &affected_position,
                                        const noise_t &noise) const;
 
 private:

@@ -56,9 +56,9 @@ static int dgn_feature_desc(lua_State *ls)
 {
     const EDungeonFeatureType feat =
     static_cast<EDungeonFeatureType>(luaL_safe_checkint(ls, 1));
-    const description_level_type dtype =
+    const EDescriptionLevelType dtype =
         lua_isnumber(ls, 2)?
-        static_cast<description_level_type>(luaL_safe_checkint(ls, 2)) :
+        static_cast<EDescriptionLevelType>(luaL_safe_checkint(ls, 2)) :
             description_type_by_name(lua_tostring(ls, 2));
     const bool need_stop = lua_isboolean(ls, 3)? lua_toboolean(ls, 3) : false;
     const string s = feature_description(feat, NUM_TRAPS, "", dtype)
@@ -69,12 +69,12 @@ static int dgn_feature_desc(lua_State *ls)
 
 static int dgn_feature_desc_at(lua_State *ls)
 {
-    const description_level_type dtype =
+    const EDescriptionLevelType dtype =
         lua_isnumber(ls, 3) ?
-        static_cast<description_level_type>(luaL_safe_checkint(ls, 3)) :
+        static_cast<EDescriptionLevelType>(luaL_safe_checkint(ls, 3)) :
             description_type_by_name(lua_tostring(ls, 3));
     const bool need_stop = lua_isboolean(ls, 4)? lua_toboolean(ls, 4) : false;
-    const string s = feature_description_at(coord_def(luaL_safe_checkint(ls, 1),
+    const string s = feature_description_at(Vector2Int(luaL_safe_checkint(ls, 1),
                                                       luaL_safe_checkint(ls, 2)),
                                             false, dtype)
         + (need_stop ? "." : "");

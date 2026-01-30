@@ -19,14 +19,14 @@ public:
     ~SDLWrapper();
 
     // Class functions
-    virtual int init(coord_def *m_windowsz)
+    virtual int init(Vector2Int *m_windowsz)
         override;
 
     // Environment state functions
     virtual void set_window_title(const char *title) override;
     virtual bool set_window_icon(const char* icon_name) override;
 #ifdef TARGET_OS_WINDOWS
-    virtual void set_window_placement(coord_def *m_windowsz);
+    virtual void set_window_placement(Vector2Int *m_windowsz);
 #endif
     virtual unsigned char get_mod_state() const override;
     virtual void set_mod_state(tiles_key_mod mod) override;
@@ -48,7 +48,7 @@ public:
 
     // Display functions
     virtual bool init_hidpi() override;
-    virtual void resize(coord_def &m_windowsz) override;
+    virtual void resize(Vector2Int &m_windowsz) override;
     virtual void swap_buffers() override;
     virtual int screen_width() const override;
     virtual int screen_height() const override;

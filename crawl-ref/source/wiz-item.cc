@@ -249,7 +249,7 @@ static void _tweak_randart(ItemDef &item)
         if (i == ARTP_METABOLISM || i == ARTP_ACCURACY || i == ARTP_TWISTER)
             continue;
 #endif
-        auto prop = (artefact_prop_type)i;
+        auto prop = (EArtefactPropType)i;
         choices.emplace_back(WizardEntry(choice, artp_name(prop), i));
 
         if (choice == 'z')
@@ -264,14 +264,14 @@ static void _tweak_randart(ItemDef &item)
     auto menu = WizardMenu("Change which field (ESC to exit)?", choices);
     if (!menu.run(true))
         return;
-    auto prop = static_cast<artefact_prop_type>(menu.result());
+    auto prop = static_cast<EArtefactPropType>(menu.result());
 
     switch (artp_value_type(prop))
     {
     case ARTP_VAL_BOOL:
         mprf(MSGCH_PROMPT, "Toggling %s to %s.", artp_name(prop),
              props[prop] ? "off" : "on");
-        artefact_set_property(item, static_cast<artefact_prop_type>(prop),
+        artefact_set_property(item, static_cast<EArtefactPropType>(prop),
                              !props[prop]);
         break;
 
@@ -286,7 +286,7 @@ static void _tweak_randart(ItemDef &item)
                  artp_name(prop));
             return;
         }
-        artefact_set_property(item, static_cast<artefact_prop_type>(prop),
+        artefact_set_property(item, static_cast<EArtefactPropType>(prop),
                              val);
         break;
     }
@@ -294,7 +294,7 @@ static void _tweak_randart(ItemDef &item)
     {
         mprf(MSGCH_PROMPT, "%s was %d.", artp_name(prop), props[prop]);
         const int val = prompt_for_int("New value? ", false);
-        artefact_set_property(item, static_cast<artefact_prop_type>(prop),
+        artefact_set_property(item, static_cast<EArtefactPropType>(prop),
                              val);
         break;
     }
@@ -328,7 +328,7 @@ static void _tweak_randart(ItemDef &item)
 
         // XXX: validate ego further? (is_weapon_brand_ok etc)
 
-        artefact_set_property(item, static_cast<artefact_prop_type>(prop),
+        artefact_set_property(item, static_cast<EArtefactPropType>(prop),
                               ego);
         break;
     }
@@ -687,7 +687,7 @@ void wizard_list_items()
     mpr("");
     mpr("Floor items (stacks only show top item):");
 
-    const coord_def start(1,1), end(GXM-1, GYM-1);
+    const Vector2Int start(1,1), end(GXM-1, GYM-1);
     for (rectangle_iterator ri(start, end); ri; ++ri)
     {
         int item = env.igrid(*ri);
@@ -816,7 +816,7 @@ static void _debug_acquirement_stats()
         }
 
         const int item_index = acquirement_create_item(type, AQ_WIZMODE, true,
-                coord_def(0, 0));
+                Vector2Int(0, 0));
 
         if (item_index == NON_ITEM || !env.item[item_index].defined())
         {
@@ -983,7 +983,7 @@ static void _debug_acquirement_stats()
         fprintf(ostat, "Egos (including artefacts):\n");
         for (int i = 0; i < NUM_SPECIAL_WEAPONS; ++i)
         {
-            const brand_type brand = static_cast<brand_type>(i);
+            const EBrandType brand = static_cast<EBrandType>(i);
             if (ego_quants[i] > 0)
             {
                 fprintf(ostat, "%14s: %5.2f\n", brand_type_name(brand, false),
@@ -1190,7 +1190,7 @@ static void _debug_randart_stats()
         int ind, tries = 0;
         do
         {
-            ind = dgn_place_item(ispec, coord_def(0, 0));
+            ind = dgn_place_item(ispec, Vector2Int(0, 0));
             if (ind != NON_ITEM
                 && (!is_random_artefact(env.item[ind])
                     || env.item[ind].base_type == OBJ_BOOKS))
@@ -1222,7 +1222,7 @@ static void _debug_randart_stats()
         int num_good_props = 0, num_bad_props = 0;
         for (int j = 0; j < ARTP_NUM_PROPERTIES; ++j)
         {
-            const auto prop = static_cast<artefact_prop_type>(j);
+            const auto prop = static_cast<EArtefactPropType>(j);
             const int val = proprt[prop];
             if (!val)
                 continue;
@@ -1305,7 +1305,7 @@ static void _debug_randart_stats()
 
     for (int i = 0; i < ARTP_NUM_PROPERTIES; ++i)
     {
-        const auto prop = static_cast<artefact_prop_type>(i);
+        const auto prop = static_cast<EArtefactPropType>(i);
 
         const int total_props_of_type = good_props[i] + bad_props[i];
         if (!total_props_of_type)

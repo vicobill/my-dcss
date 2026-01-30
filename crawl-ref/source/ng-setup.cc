@@ -664,7 +664,7 @@ static void _setup_generic(const newgame_def& ng,
     // happening. This needs to happen after you.save is created.
     if (normal_dungeon_setup && you.deterministic_levelgen &&
         !crawl_state.game_is_descent() && // disables temple
-        !pregen_dungeon(level_id(BRANCH_TEMPLE, 1)))
+        !pregen_dungeon(LevelId(BRANCH_TEMPLE, 1)))
     {
         die("Builder failure while trying to generate temple!");
     }

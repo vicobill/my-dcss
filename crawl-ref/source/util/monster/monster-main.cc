@@ -25,7 +25,7 @@
 #include "tag-version.h"
 #include "version.h"
 
-const coord_def MONSTER_PLACE(20, 20);
+const Vector2Int MONSTER_PLACE(20, 20);
 
 const string CANG = "cang";
 
@@ -53,7 +53,7 @@ static int bgr[8] = {0, 4, 2, 6, 1, 5, 3, 7};
 static string colour(int colour, string text, bool bg = false)
 {
     if (_is_element_colour(colour))
-        colour = element_colour(colour, coord_def(), true);
+        colour = element_colour(colour, Vector2Int(), true);
 
     if (isatty(1))
     {
@@ -170,7 +170,7 @@ static string monster_speed(const Monster& mon, int speed_min, int speed_max)
     else
         speed += to_string(speed_max);
 
-    const mon_energy_usage& cost = mons_energy(mon);
+    const MonEnergyUsage& cost = mons_energy(mon);
     string qualifiers;
 
     bool skip_action = false;
@@ -244,13 +244,13 @@ static void initialize_crawl()
     you.species = SP_HUMAN;
 }
 
-static string dice_def_string(dice_def dice)
+static string dice_def_string(DiceDef dice)
 {
     return dice.num == 1 ? make_stringf("d%d", dice.size) :
                            make_stringf("%dd%d", dice.num, dice.size);
 }
 
-static dice_def mi_calc_iood_damage(Monster* mons)
+static DiceDef mi_calc_iood_damage(Monster* mons)
 {
     const int pow = mons_power_for_hd(SPELL_IOOD, mons->get_hit_dice());
     return iood_damage(pow, INFINITE_DISTANCE);
@@ -274,7 +274,7 @@ static string mi_calc_antimagic_gaze_drain(Monster* mons)
 static string mi_calc_airstrike_damage(Monster* mons, ESpellType spell_cast)
 {
     const int pow = mons_power_for_hd(spell_cast, mons->get_hit_dice());
-    dice_def dice = base_airstrike_damage(pow);
+    DiceDef dice = base_airstrike_damage(pow);
     return make_stringf("%dd%d+(%d/space)", dice.num, dice.size,
                         spell_cast == SPELL_SLEETSTRIKE ? 3 : 2);
 }
@@ -295,7 +295,7 @@ static string mi_calc_chain_lightning_damage(Monster* mons)
     const ESpellType spell = SPELL_CHAIN_LIGHTNING;
     const zap_type zap = spell_to_zap(spell);
     const int pow = mons_power_for_hd(spell, mons->spell_hd(spell));
-    const dice_def dice = zap_damage(zap, pow, true, false);
+    const DiceDef dice = zap_damage(zap, pow, true, false);
     return dice_def_string(dice);
 }
 
@@ -333,7 +333,7 @@ static string mi_calc_irradiate_damage(const Monster &mon)
 static string mi_calc_resonance_strike_damage(Monster* mons)
 {
     const int pow = mons->spell_hd(SPELL_RESONANCE_STRIKE);
-    dice_def dice = resonance_strike_base_damage(pow);
+    DiceDef dice = resonance_strike_base_damage(pow);
     return describe_resonance_strike_dam(dice);
 }
 
@@ -444,7 +444,7 @@ static string shorten_spell_name(string name)
     return name;
 }
 
-static string _spell_flag_string(const mon_spell_slot& slot)
+static string _spell_flag_string(const MonSpellSlot& slot)
 {
     string flags;
 
@@ -568,10 +568,10 @@ static inline void set_min_max(int num, int& min, int& max)
 static string monster_symbol(const Monster& mon)
 {
     string symbol;
-    const monsterentry* me = mon.find_monsterentry();
+    const MonsterEntry* me = mon.find_monsterentry();
     if (me)
     {
-        monster_info mi(&mon, MILEV_NAME);
+        MonsterInfo mi(&mon, MILEV_NAME);
         symbol += me->basechar;
         symbol = colour(mi.colour(), symbol);
     }
@@ -919,12 +919,12 @@ int main(int argc, char* argv[])
     const bool nonbase =
         mons_species(mon.type) == MONS_DRACONIAN && mon.type != MONS_DRACONIAN;
 
-    const monsterentry* me =
+    const MonsterEntry* me =
         shapeshifter ? get_monster_data(spec_type) : mon.find_monsterentry();
 
-    const monsterentry* mbase =
+    const MonsterEntry* mbase =
         nonbase ? get_monster_data(draconian_subspecies(mon))
-                : (monsterentry*)0;
+                : (MonsterEntry*)0;
 
     if (me)
     {
@@ -980,7 +980,7 @@ int main(int argc, char* argv[])
             int attack_num = x;
             if (mon.has_hydra_multi_attack())
                 attack_num = x == 0 ? x : x + mon.number - 1;
-            mon_attack_def attk = mons_attack_spec(mon, attack_num);
+            MonAttackDef attk = mons_attack_spec(mon, attack_num);
             if (attk.type)
             {
                 if (monsterattacks.empty())

@@ -47,8 +47,8 @@ static inline void put_colour_ch(int colour, char32_t ch)
     putwch(ch);
 }
 
-struct coord_def;
-coord_def cgetpos(GotoRegion region = GOTO_CRT);
+struct Vector2Int;
+Vector2Int cgetpos(GotoRegion region = GOTO_CRT);
 void cgotoxy(int x, int y, GotoRegion region = GOTO_CRT);
 GotoRegion get_cursor_region();
 void set_cursor_region(GotoRegion region);
@@ -71,5 +71,5 @@ struct save_cursor_pos
 
 private:
     GotoRegion region;
-    coord_def pos;
+    Vector2Int pos;
 };

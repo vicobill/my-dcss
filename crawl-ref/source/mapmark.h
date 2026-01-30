@@ -24,12 +24,12 @@
 class reader;
 class writer;
 
-void remove_markers_and_listeners_at(coord_def p);
+void remove_markers_and_listeners_at(Vector2Int p);
 
 bool marker_vetoes_operation(const char *op);
-coord_def find_marker_position_by_prop(const string &prop,
+Vector2Int find_marker_position_by_prop(const string &prop,
                                        const string &expected = "");
-vector<coord_def> find_marker_positions_by_prop(const string &prop,
+vector<Vector2Int> find_marker_positions_by_prop(const string &prop,
                                                 const string &expected = "",
                                                 unsigned maxresults = 0);
 vector<map_marker*> find_markers_by_prop(const string &prop,
@@ -51,7 +51,7 @@ struct bad_map_marker : public runtime_error
 class map_marker
 {
 public:
-    map_marker(map_marker_type type, const coord_def &pos);
+    map_marker(map_marker_type type, const Vector2Int &pos);
     virtual ~map_marker();
 
     map_marker_type get_type() const { return type; }
@@ -69,7 +69,7 @@ public:
     static map_marker *parse_marker(const string &text, const string &ctx = "");
 
 public:
-    coord_def pos;
+    Vector2Int pos;
 
 protected:
     map_marker_type type;
@@ -83,7 +83,7 @@ protected:
 class map_feature_marker : public map_marker
 {
 public:
-    map_feature_marker(const coord_def &pos = coord_def(0, 0),
+    map_feature_marker(const Vector2Int &pos = Vector2Int(0, 0),
                        EDungeonFeatureType feat = DNGN_UNSEEN);
     map_feature_marker(const map_feature_marker &other);
     void write(writer &) const override;
@@ -101,7 +101,7 @@ public:
 class map_corruption_marker : public map_marker
 {
 public:
-    map_corruption_marker(const coord_def &pos = coord_def(0, 0),
+    map_corruption_marker(const Vector2Int &pos = Vector2Int(0, 0),
                           int dur = 0);
 
     void write(writer &) const override;
@@ -118,7 +118,7 @@ public:
 class map_tomb_marker : public map_marker
 {
 public:
-    map_tomb_marker(const coord_def& pos = coord_def(0, 0),
+    map_tomb_marker(const Vector2Int& pos = Vector2Int(0, 0),
                     int dur = 0, int src = 0, int targ = 0);
 
     void write(writer &) const override;
@@ -135,7 +135,7 @@ public:
 class map_malign_gateway_marker : public map_marker
 {
 public:
-    map_malign_gateway_marker (const coord_def& pos = coord_def(0, 0),
+    map_malign_gateway_marker (const Vector2Int& pos = Vector2Int(0, 0),
                     int dur = 0, bool ip = false, string caster = "",
                     beh_type bh = BEH_HOSTILE, EGodType gd = GOD_NO_GOD,
                     int pow = 0);
@@ -162,10 +162,10 @@ public:
 class map_phoenix_marker : public map_marker
 {
 public:
-    map_phoenix_marker (const coord_def& pos = coord_def(0, 0),
+    map_phoenix_marker (const Vector2Int& pos = Vector2Int(0, 0),
                     int dur = 0, int mnum = 0, beh_type bh = BEH_HOSTILE,
-                    mon_attitude_type at = ATT_HOSTILE, EGodType gd = GOD_NO_GOD,
-                    coord_def cp = coord_def(-1, -1)
+                    EMonAttitudeType at = ATT_HOSTILE, EGodType gd = GOD_NO_GOD,
+                    Vector2Int cp = Vector2Int(-1, -1)
                     );
 
     void write (writer &) const override;
@@ -179,9 +179,9 @@ public:
     int duration;
     int mon_num;
     beh_type behaviour;
-    mon_attitude_type attitude;
+    EMonAttitudeType attitude;
     EGodType god;
-    coord_def corpse_pos;
+    Vector2Int corpse_pos;
 };
 
 
@@ -189,7 +189,7 @@ public:
 class map_door_seal_marker : public map_marker
 {
 public:
-    map_door_seal_marker (const coord_def& pos = coord_def(0, 0),
+    map_door_seal_marker (const Vector2Int& pos = Vector2Int(0, 0),
                     int dur = 0, int mnum = 0,
                     EDungeonFeatureType oldfeat = DNGN_CLOSED_DOOR);
 
@@ -211,7 +211,7 @@ public:
 class map_terrain_change_marker : public map_marker
 {
 public:
-    map_terrain_change_marker (const coord_def& pos = coord_def(0, 0),
+    map_terrain_change_marker (const Vector2Int& pos = Vector2Int(0, 0),
                     EDungeonFeatureType oldfeat = DNGN_FLOOR,
                     EDungeonFeatureType newfeat = DNGN_FLOOR,
                     uint16_t flv_oldfeat = 0,
@@ -225,7 +225,7 @@ public:
     string debug_describe() const override;
 
     static map_marker *read(reader &, map_marker_type);
-    static bool any_at(coord_def pos, function<bool(map_terrain_change_marker&)> predicate);
+    static bool any_at(Vector2Int pos, function<bool(map_terrain_change_marker&)> predicate);
 
 public:
     int duration;
@@ -241,8 +241,8 @@ public:
 class map_cloud_spreader_marker : public map_marker
 {
 public:
-    map_cloud_spreader_marker(const coord_def &pos = coord_def(0, 0),
-                              cloud_type type = CLOUD_NONE,
+    map_cloud_spreader_marker(const Vector2Int &pos = Vector2Int(0, 0),
+                              ECloudType type = CLOUD_NONE,
                               int speed = 10, int amount = 35,
                               int max_radius = LOS_DEFAULT_RANGE,
                               int dur = 10, Actor* agent = nullptr);
@@ -255,14 +255,14 @@ public:
     static map_marker *read(reader &, map_marker_type);
 
 public:
-    cloud_type ctype;
+    ECloudType ctype;
     int speed;
     int remaining;
     int max_rad;
     int duration;
     int speed_increment;
     mid_t agent_mid;
-    kill_category kcat;
+    EKillCategory kcat;
 };
 
 // A marker powered by Lua.
@@ -306,7 +306,7 @@ private:
 class map_wiz_props_marker : public map_marker
 {
 public:
-    map_wiz_props_marker(const coord_def &pos = coord_def(0, 0));
+    map_wiz_props_marker(const Vector2Int &pos = Vector2Int(0, 0));
     map_wiz_props_marker(const map_wiz_props_marker &other);
     void write(writer &) const override;
     void read(reader &) override;
@@ -326,9 +326,9 @@ class map_position_marker : public map_marker
 {
 
 public:
-    map_position_marker(const coord_def &pos = coord_def(0, 0),
+    map_position_marker(const Vector2Int &pos = Vector2Int(0, 0),
                         EDungeonFeatureType feat = DNGN_UNSEEN,
-                        const coord_def _dest = INVALID_COORD);
+                        const Vector2Int _dest = INVALID_COORD);
     map_position_marker(const map_position_marker &other);
     void write(writer &) const override;
     void read(reader &) override;
@@ -338,7 +338,7 @@ public:
 
 public:
     EDungeonFeatureType feat;
-    coord_def dest;
+    Vector2Int dest;
 
 };
 
@@ -354,20 +354,20 @@ public:
     void clear_need_activate();
     void init_all();
     void activate_all(bool verbose = true);
-    void activate_markers_at(coord_def p);
+    void activate_markers_at(Vector2Int p);
     void add(map_marker *marker);
     void remove(map_marker *marker);
-    void remove_markers_at(const coord_def &c, map_marker_type type = MAT_ANY);
-    map_marker *find(const coord_def &c, map_marker_type type = MAT_ANY);
+    void remove_markers_at(const Vector2Int &c, map_marker_type type = MAT_ANY);
+    map_marker *find(const Vector2Int &c, map_marker_type type = MAT_ANY);
     map_marker *find(map_marker_type type);
-    void move(const coord_def &from, const coord_def &to);
-    void move_marker(map_marker *marker, const coord_def &to);
+    void move(const Vector2Int &from, const Vector2Int &to);
+    void move_marker(map_marker *marker, const Vector2Int &to);
     vector<map_marker*> get_all(map_marker_type type = MAT_ANY);
     vector<map_marker*> get_all(const string &key, const string &val = "");
-    vector<map_marker*> get_markers_at(const coord_def &c);
-    string property_at(const coord_def &c, map_marker_type type,
+    vector<map_marker*> get_markers_at(const Vector2Int &c);
+    string property_at(const Vector2Int &c, map_marker_type type,
                        const string &key);
-    string property_at(const coord_def &c, map_marker_type type,
+    string property_at(const Vector2Int &c, map_marker_type type,
                        const char *key)
     { return property_at(c, type, string(key)); }
     void clear();
@@ -376,8 +376,8 @@ public:
     void read(reader &);
 
 private:
-    typedef multimap<coord_def, map_marker *> dgn_marker_map;
-    typedef pair<coord_def, map_marker *> dgn_pos_marker;
+    typedef multimap<Vector2Int, map_marker *> dgn_marker_map;
+    typedef pair<Vector2Int, map_marker *> dgn_pos_marker;
 
     void init_from(const map_markers &);
     void unlink_marker(const map_marker *);
@@ -388,6 +388,6 @@ private:
     bool have_inactive_markers;
 };
 
-map_position_marker *get_position_marker_at(const coord_def &pos,
+map_position_marker *get_position_marker_at(const Vector2Int &pos,
                                             EDungeonFeatureType feat);
-coord_def get_transporter_dest(const coord_def &pos);
+Vector2Int get_transporter_dest(const Vector2Int &pos);

@@ -46,8 +46,8 @@ static const int HELL_MON_DIE_SIZE = 6;
 
 struct Branch
 {
-    branch_type id;
-    branch_type parent_branch;
+    EBranchType id;
+    EBranchType parent_branch;
 
     int mindepth;               // min/max possible parent depth for this branch
     int maxdepth;
@@ -71,7 +71,7 @@ struct Branch
     branch_noise ambient_noise; // affects noise loudness
     int mon_die_size;           // size of the dice to roll to determine mons/floor
 
-    vector<branch_type> descent_parents; // descent parent branches
+    vector<EBranchType> descent_parents; // descent parent branches
     string_set uniq_map_tags;   // buniq_* maps used in this branch
 };
 
@@ -93,7 +93,7 @@ public:
     branch_iterator operator++(int);
 
 private:
-    const branch_type* branch_order() const;
+    const EBranchType* branch_order() const;
 
 private:
     branch_iterator_type iter_type;
@@ -101,39 +101,39 @@ private:
 };
 
 extern const Branch branches[NUM_BRANCHES];
-extern FixedVector<level_id, NUM_BRANCHES> brentry;
+extern FixedVector<LevelId, NUM_BRANCHES> brentry;
 extern FixedVector<int, NUM_BRANCHES> brdepth;
 extern FixedVector<int, NUM_BRANCHES> branch_bribe;
-extern branch_type root_branch;
+extern EBranchType root_branch;
 
 const Branch& your_branch();
 
 bool at_branch_bottom();
-bool is_hell_subbranch(branch_type branch);
-bool is_hell_branch(branch_type branch);
-bool is_random_subbranch(branch_type branch);
+bool is_hell_subbranch(EBranchType branch);
+bool is_hell_branch(EBranchType branch);
+bool is_random_subbranch(EBranchType branch);
 bool is_connected_branch(const Branch *branch);
-bool is_connected_branch(branch_type branch);
-bool is_connected_branch(level_id place);
-bool branch_has_rune(branch_type branch);
-level_id current_level_parent();
+bool is_connected_branch(EBranchType branch);
+bool is_connected_branch(LevelId place);
+bool branch_has_rune(EBranchType branch);
+LevelId current_level_parent();
 
-branch_type branch_by_abbrevname(const string &branch, branch_type err = NUM_BRANCHES);
-branch_type branch_by_shortname(const string &branch);
+EBranchType branch_by_abbrevname(const string &branch, EBranchType err = NUM_BRANCHES);
+EBranchType branch_by_shortname(const string &branch);
 
-int ambient_noise(branch_type branch = you.where_are_you);
+int ambient_noise(EBranchType branch = you.where_are_you);
 
-branch_type get_branch_at(const coord_def& pos);
-bool branch_is_unfinished(branch_type branch);
+EBranchType get_branch_at(const Vector2Int& pos);
+bool branch_is_unfinished(EBranchType branch);
 
-branch_type parent_branch(branch_type branch);
-vector<branch_type> descent_parents(branch_type branch);
+EBranchType parent_branch(EBranchType branch);
+vector<EBranchType> descent_parents(EBranchType branch);
 
-string branch_noise_desc(branch_type br);
-string branch_rune_desc(branch_type br, bool remaining_only);
-branch_type rune_location(rune_type rune);
+string branch_noise_desc(EBranchType br);
+string branch_rune_desc(EBranchType br, bool remaining_only);
+EBranchType rune_location(rune_type rune);
 
-vector<branch_type> random_choose_disabled_branches();
+vector<EBranchType> random_choose_disabled_branches();
 
 bool vaults_is_locked();
 void lock_vaults();

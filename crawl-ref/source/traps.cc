@@ -110,7 +110,7 @@ void trap_def::reveal()
     env.grid(pos) = feature();
 }
 
-string trap_def::name(description_level_type desc) const
+string trap_def::name(EDescriptionLevelType desc) const
 {
     if (type >= NUM_TRAPS)
         return "buggy";
@@ -193,8 +193,8 @@ bool chaos_lace_criteria (Monster* mon) {
 // get a buff, look for the two or three highest-HD valid monsters without the
 // buff, then give it to each of them. Returns the affected monsters the
 // player can see for messaging purposes per-trap afterwards.
-static vector<Monster*> _find_and_buff_trap_targets(enchant_type enchant,
-                                                    coord_def pos, int time)
+static vector<Monster*> _find_and_buff_trap_targets(EEnchantType enchant,
+                                                    Vector2Int pos, int time)
 {
     vector<Monster*> options;
     vector<Monster*> buffed;
@@ -233,7 +233,7 @@ static vector<Monster*> _find_and_buff_trap_targets(enchant_type enchant,
                                YELLOW, MAGENTA), 120, TILE_BOLT_CHAOS_BUFF);
                 }
 
-                mons->add_ench(mon_enchant(enchant, nullptr, time));
+                mons->add_ench(MonEnchant(enchant, nullptr, time));
 
                 // Traps effects are established as trap-los centric,
                 // so don't inform players of monsters out of sight.
@@ -265,10 +265,10 @@ const char* held_status(Actor *act)
         return "caught in a web";
 }
 
-vector<coord_def> find_golubria_on_level()
+vector<Vector2Int> find_golubria_on_level()
 {
-    vector<coord_def> ret;
-    for (rectangle_iterator ri(coord_def(0, 0), coord_def(GXM-1, GYM-1)); ri; ++ri)
+    vector<Vector2Int> ret;
+    for (rectangle_iterator ri(Vector2Int(0, 0), Vector2Int(GXM-1, GYM-1)); ri; ++ri)
     {
         trap_def *trap = trap_at(*ri);
         if (trap && trap->type == TRAP_GOLUBRIA)
@@ -284,11 +284,11 @@ enum class passage_type
     none,
 };
 
-static passage_type _find_other_passage_side(coord_def& to)
+static passage_type _find_other_passage_side(Vector2Int& to)
 {
-    vector<coord_def> clear_passages;
+    vector<Vector2Int> clear_passages;
     bool has_blocks = false;
-    for (coord_def passage : find_golubria_on_level())
+    for (Vector2Int passage : find_golubria_on_level())
     {
         if (passage != to)
         {
@@ -326,8 +326,8 @@ static const vector<pair<function<void ()>, int>> zot_effects = {
                   mpr("You sense a hostile presence.");
          }, 3 },
     { [] {
-             coord_def pt = find_gateway_location(&you);
-             if (pt != coord_def(0, 0))
+             Vector2Int pt = find_gateway_location(&you);
+             if (pt != Vector2Int(0, 0))
                  create_malign_gateway(pt, BEH_HOSTILE, "a Zot trap", 150);
          }, 1 },
     { [] {
@@ -371,13 +371,13 @@ void trap_def::trigger(Actor& triggerer)
         return;
 
     // Store the position now in case it gets cleared in between.
-    const coord_def p(pos);
+    const Vector2Int p(pos);
 
     switch (type)
     {
     case TRAP_GOLUBRIA:
     {
-        coord_def to = p;
+        Vector2Int to = p;
         passage_type search_result = _find_other_passage_side(to);
         if (search_result == passage_type::free)
         {
@@ -769,13 +769,13 @@ void trap_def::trigger(Actor& triggerer)
         destroy(know_trap_destroyed);
 }
 
-void destroy_trap(const coord_def& pos)
+void destroy_trap(const Vector2Int& pos)
 {
     if (trap_def* ptrap = trap_at(pos))
         ptrap->destroy();
 }
 
-trap_def* trap_at(const coord_def& pos)
+trap_def* trap_at(const Vector2Int& pos)
 {
     if (!feat_is_trap(env.grid(pos)))
         return nullptr;
@@ -788,7 +788,7 @@ trap_def* trap_at(const coord_def& pos)
     return &it->second;
 }
 
-trap_type get_trap_type(const coord_def& pos)
+trap_type get_trap_type(const Vector2Int& pos)
 {
     if (trap_def* ptrap = trap_at(pos))
         return ptrap->type;
@@ -901,8 +901,8 @@ bool is_valid_shaft_level(bool respect_brflags)
 {
     // Important: We are sometimes called before the level has been loaded
     // or generated, so should not depend on properties of the level itself,
-    // but only on its level_id.
-    const level_id place = level_id::current();
+    // but only on its LevelId.
+    const LevelId place = LevelId::current();
     if (crawl_state.game_is_sprint())
         return false;
 
@@ -936,7 +936,7 @@ void set_shafted()
  */
 static bool _is_valid_shaft_effect_level()
 {
-    const level_id place = level_id::current();
+    const LevelId place = LevelId::current();
     const Branch &branch = branches[place.branch];
 
     // Don't shaft the player when we can't, or when we already did once this game
@@ -1055,7 +1055,7 @@ void do_trap_effects()
     learned_something_new(HINT_MALEVOLENCE);
 }
 
-level_id generic_shaft_dest(level_id place)
+LevelId generic_shaft_dest(LevelId place)
 {
     if (!is_connected_branch(place))
         return place;
@@ -1297,7 +1297,7 @@ bool Monster::trap_in_net(bool real, bool quiet)
         return false;
     }
 
-    add_ench(mon_enchant(ENCH_HELD, nullptr, 0, NET_STARTING_DURABILITY));
+    add_ench(MonEnchant(ENCH_HELD, nullptr, 0, NET_STARTING_DURABILITY));
     if (!quiet && you.see_cell(pos()))
     {
         if (!visible_to(&you))

@@ -3,7 +3,7 @@
 #include "enum.h" // DEF_BITFIELD
 #include "tag-version.h"
 
-struct coord_def;
+struct Vector2Int;
 
 /**
  * @brief 定义特性属性类型的枚举
@@ -47,9 +47,9 @@ enum feature_property_type
 };
 DEF_BITFIELD(terrain_property_t, feature_property_type);
 
-bool is_sanctuary(const coord_def& p);
-bool is_bloodcovered(const coord_def& p);
-bool is_tide_immune(const coord_def &p);
+bool is_sanctuary(const Vector2Int& p);
+bool is_bloodcovered(const Vector2Int& p);
+bool is_tide_immune(const Vector2Int &p);
 feature_property_type str_to_fprop(const string &str);
-bool is_icecovered(const coord_def& p);
-bool is_blasphemy(const coord_def& p);
+bool is_icecovered(const Vector2Int& p);
+bool is_blasphemy(const Vector2Int& p);

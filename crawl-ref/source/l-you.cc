@@ -299,7 +299,7 @@ static int you_unarmed_ego(lua_State *ls)
     if (lua_isboolean(ls, 1))
         terse = lua_toboolean(ls, 1);
 
-    brand_type brand = get_form()->get_uc_brand();
+    EBrandType brand = get_form()->get_uc_brand();
     const string s = brand_type_name(brand, terse);
     if (!s.empty())
     {
@@ -595,13 +595,13 @@ LUARET1(you_lives, integer, you.lives)
  * @treturn string
  * @function where
  */
-LUARET1(you_where, string, level_id::current().describe().c_str())
+LUARET1(you_where, string, LevelId::current().describe().c_str())
 
 /*** What branch are you in?
  * @treturn string
  * @function branch
  */
-LUARET1(you_branch, string, level_id::current().describe(false, false).c_str())
+LUARET1(you_branch, string, LevelId::current().describe(false, false).c_str())
 
 /*** Your current depth in that branch.
  * @treturn int
@@ -706,7 +706,7 @@ LUARET1(you_los, integer, get_los_radius())
  * @function see_cell
  */
 LUARET1(you_see_cell_rel, boolean,
-        you.see_cell(coord_def(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2)) + you.pos()))
+        you.see_cell(Vector2Int(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2)) + you.pos()))
 
 /*** Can you see this cell without looking through a window?
  * Checks line of sight treating transparent rock and stone as opaque.
@@ -717,7 +717,7 @@ LUARET1(you_see_cell_rel, boolean,
  * @function see_cell_no_trans
  */
 LUARET1(you_see_cell_no_trans_rel, boolean,
-        you.see_cell_no_trans(coord_def(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2)) + you.pos()))
+        you.see_cell_no_trans(Vector2Int(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2)) + you.pos()))
 
 /*** Can you see this cell without something solid in the way?
  * Checks line of sight treating all solid features as opaque.
@@ -729,7 +729,7 @@ LUARET1(you_see_cell_no_trans_rel, boolean,
  */
 LUARET1(you_see_cell_solid_rel, boolean,
         cell_see_cell(you.pos(),
-                      (coord_def(luaL_safe_checkint(ls, 1),
+                      (Vector2Int(luaL_safe_checkint(ls, 1),
                                  luaL_safe_checkint(ls, 2)) + you.pos()),
                       LOS_SOLID))
 
@@ -744,7 +744,7 @@ LUARET1(you_see_cell_solid_rel, boolean,
  */
 LUARET1(you_see_cell_solid_see_rel, boolean,
         cell_see_cell(you.pos(),
-                      (coord_def(luaL_safe_checkint(ls, 1),
+                      (Vector2Int(luaL_safe_checkint(ls, 1),
                                  luaL_safe_checkint(ls, 2)) + you.pos()),
                       LOS_SOLID_SEE))
 
@@ -1222,10 +1222,10 @@ LUAFN(you_temp_mutation)
 LUAFN(you_is_level_on_stack)
 {
     string levname = luaL_checkstring(ls, 1);
-    level_id lev;
+    LevelId lev;
     try
     {
-        lev = level_id::parse_level_id(levname);
+        lev = LevelId::parse_level_id(levname);
     }
     catch (const bad_level_id &err)
     {
@@ -1591,21 +1591,21 @@ void cluaopen_you(lua_State *ls)
 //
 
 LUARET1(you_can_hear_pos, boolean,
-        player_can_hear(coord_def(luaL_safe_checkint(ls,1), luaL_safe_checkint(ls, 2))))
+        player_can_hear(Vector2Int(luaL_safe_checkint(ls,1), luaL_safe_checkint(ls, 2))))
 LUARET1(you_x_pos, integer, you.pos().x)
 LUARET1(you_y_pos, integer, you.pos().y)
 LUARET2(you_pos, integer, you.pos().x, you.pos().y)
 
 LUARET1(you_see_cell, boolean,
-        you.see_cell(coord_def(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2))))
+        you.see_cell(Vector2Int(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2))))
 LUARET1(you_see_cell_no_trans, boolean,
-        you.see_cell_no_trans(coord_def(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2))))
+        you.see_cell_no_trans(Vector2Int(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2))))
 
 LUAWRAP(you_stop_running, stop_running())
 
 LUAFN(you_moveto)
 {
-    const coord_def place(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2));
+    const Vector2Int place(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2));
     ASSERT(map_bounds(place));
     you.move_to(place, MV_INTERNAL);
     return 0;
@@ -1613,7 +1613,7 @@ LUAFN(you_moveto)
 
 LUAFN(you_teleport_to)
 {
-    const coord_def place(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2));
+    const Vector2Int place(luaL_safe_checkint(ls, 1), luaL_safe_checkint(ls, 2));
     bool move_monsters = false;
     if (lua_gettop(ls) == 3)
         move_monsters = lua_toboolean(ls, 3);

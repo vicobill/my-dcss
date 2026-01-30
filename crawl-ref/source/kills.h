@@ -14,7 +14,7 @@
 #include "kill-dump-options-type.h"
 
 class Monster;
-struct monster_info;
+struct MonsterInfo;
 class reader;
 class writer;
 
@@ -22,7 +22,7 @@ class writer;
 struct kill_monster_desc
 {
     kill_monster_desc(const Monster*);
-    kill_monster_desc(const monster_info&);
+    kill_monster_desc(const MonsterInfo&);
     kill_monster_desc() { }
 
     void save(writer&) const;
@@ -61,8 +61,8 @@ public:
     void save(writer&) const;
     void load(reader&);
 
-    void add_kill(const Monster* mon, level_id place);
-    void add_place(level_id place, bool force = false);
+    void add_kill(const Monster* mon, LevelId place);
+    void add_place(LevelId place, bool force = false);
 
     void merge(const kill_def &k, bool unique_monster);
 
@@ -73,7 +73,7 @@ public:
     int            exp;      // Experience gained for slaying the beast.
                              // Only set *once*, even for shapeshifters.
 
-    vector<level_id> places; // Places where we've killed the beast.
+    vector<LevelId> places; // Places where we've killed the beast.
 private:
     string append_places(const kill_monster_desc &md, const string &name) const;
 };
@@ -92,7 +92,7 @@ public:
 
     string ghost_name;
     int exp;
-    level_id place;
+    LevelId place;
 };
 
 // This is the structure that Lua sees.
@@ -106,7 +106,7 @@ struct kill_exp
     EMonsterType monnum; // Number of the beast
     int modifier;        // Nature of the beast
 
-    vector<level_id> places;
+    vector<LevelId> places;
 
     kill_exp(const kill_def &k, const kill_monster_desc &md)
         : nkills(k.kills), exp(k.exp), base_name(k.base_name(md)),
@@ -141,7 +141,7 @@ public:
 
     int get_kills(vector<kill_exp> &v) const;
     int num_kills(const Monster* mon) const;
-    int num_kills(const monster_info& mon) const;
+    int num_kills(const MonsterInfo& mon) const;
 private:
     int num_kills(kill_monster_desc desc) const;
 
@@ -165,17 +165,17 @@ public:
     void load(reader&);
 
     // Number of kills, by category.
-    int num_kills(const Monster* mon, kill_category cat) const;
-    int num_kills(const monster_info& mon, kill_category cat) const;
+    int num_kills(const Monster* mon, EKillCategory cat) const;
+    int num_kills(const MonsterInfo& mon, EKillCategory cat) const;
     // Number of kills, any category.
     int num_kills(const Monster* mon) const;
-    int num_kills(const monster_info& mon) const;
+    int num_kills(const MonsterInfo& mon) const;
 
     int total_kills() const;
 
     string kill_info() const;
 private:
-    const char *category_name(kill_category kc) const;
+    const char *category_name(EKillCategory kc) const;
 
     Kills categorized_kills[KC_NCATEGORIES];
 private:

@@ -98,7 +98,7 @@ private:
                                     // the player
     uint8_t     dlvl;               // dungeon level (relative)
     short       absdepth;           // 1-based absolute depth
-    branch_type branch;             // dungeon branch
+    EBranchType branch;             // dungeon branch
     string      map;                // the vault (if any) the player is in
     string      mapdesc;            // DESC: of the vault the player is in.
     string      killer_map;         // the vault (if any) that placed the killer

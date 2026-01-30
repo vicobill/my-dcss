@@ -2378,7 +2378,7 @@ void MenuEntry::wrap_text(int width)
     linebreak_string(text, width, true, indent);
 }
 
-MonsterMenuEntry::MonsterMenuEntry(const string &str, const monster_info* mon,
+MonsterMenuEntry::MonsterMenuEntry(const string &str, const MonsterInfo* mon,
                                    int hotkey) :
     MenuEntry(str, MEL_ITEM, 1, hotkey)
 {
@@ -2386,7 +2386,7 @@ MonsterMenuEntry::MonsterMenuEntry(const string &str, const monster_info* mon,
     quantity = 1;
 }
 
-FeatureMenuEntry::FeatureMenuEntry(const string &str, const coord_def p,
+FeatureMenuEntry::FeatureMenuEntry(const string &str, const Vector2Int p,
                                    int hotkey) :
     MenuEntry(str, MEL_ITEM, 1, hotkey)
 {
@@ -2442,14 +2442,14 @@ bool MonsterMenuEntry::get_tiles(vector<tile_def>& tileset) const
     if (!Options.tile_menu_icons)
         return false;
 
-    monster_info* m = (monster_info*)(data);
+    MonsterInfo* m = (MonsterInfo*)(data);
     if (!m)
         return false;
 
     MenuEntry::get_tiles(tileset);
 
     const bool    fake = m->props.exists(FAKE_MON_KEY);
-    const coord_def c  = m->pos;
+    const Vector2Int c  = m->pos;
     tileidx_t       ch = TILE_FLOOR_NORMAL;
 
     if (!fake)
@@ -2554,7 +2554,7 @@ bool MonsterMenuEntry::get_tiles(vector<tile_def>& tileset) const
     }
 
     string damage_desc;
-    mon_dam_level_type damage_level = m->dam;
+    EMonDamLevelType damage_level = m->dam;
 
     switch (damage_level)
     {

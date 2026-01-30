@@ -108,7 +108,7 @@ unordered_set<string> parse_tags(const string &tags);
 bool parse_int(const char *s, int &i);
 
 // String 'descriptions'
-description_level_type description_type_by_name(const char *desc);
+EDescriptionLevelType description_type_by_name(const char *desc);
 
 bool shell_safe(const char *file);
 
@@ -273,7 +273,7 @@ static inline bool testbits(enum_bitfield<E, Exp> flags, E test)
     return (flags & test) == test;
 }
 
-coord_def cgetsize(GotoRegion region = GOTO_CRT);
+Vector2Int cgetsize(GotoRegion region = GOTO_CRT);
 void cscroll(int n, GotoRegion region);
 
 string untag_tiles_console(string s);

@@ -286,7 +286,7 @@ public:
 
     KillMaster kills;
 
-    branch_type where_are_you;
+    EBranchType where_are_you;
     int depth;
 
     EGodType religion;
@@ -330,7 +330,7 @@ public:
     uint8_t normal_vision;        // how far the species gets to see
     uint8_t current_vision;       // current sight radius (cells)
 
-    set<coord_def> rampage_hints; // TODO: move this somewhere else
+    set<Vector2Int> rampage_hints; // TODO: move this somewhere else
 
     int real_time() { return real_time_ms.count() / 1000; }
     chrono::milliseconds real_time_ms;       // real time played
@@ -357,7 +357,7 @@ public:
     set<string> uniq_map_tags_abyss;
     set<string> uniq_map_names_abyss;
     // All maps, by level.
-    map<level_id, vector<string> > vault_list;
+    map<LevelId, vector<string> > vault_list;
 
     // The randomly chosen orb type to populate Zot with on this seed.
     EMonsterType zot_orb_monster;
@@ -370,9 +370,9 @@ public:
 
     PietyInfo piety_info;
 
-    quiver::ammo_history m_quiver_history;
+    quiver::AmmoHistory m_quiver_history;
 
-    quiver::action_cycler quiver_action;
+    quiver::ActionCycler quiver_action;
 
     // monsters mesmerising player; should be protected, but needs to be saved
     // and restored.
@@ -398,7 +398,7 @@ public:
     mid_t last_mid;
 
     // Count of various types of actions made.
-    map<pair<caction_type, int>, FixedVector<int, 27> > action_count;
+    map<pair<CactionType, int>, FixedVector<int, 27> > action_count;
 
     // Which branches have been noted to have been left during this game.
     FixedBitVector<NUM_BRANCHES> branches_left;
@@ -420,14 +420,14 @@ public:
     // Non-saved UI state:
     // -------------------
     mid_t          prev_targ;
-    coord_def      prev_grd_targ;
+    Vector2Int      prev_grd_targ;
     // Examining spell library spells for Sif Muna's ability
     bool           divine_exegesis;
 
     // Coordinates of last travel target; note that this is never used by
     // travel itself, only by the level-map to remember the last travel target.
     short travel_x, travel_y;
-    level_id travel_z;
+    LevelId travel_z;
 
     runrest running;                    // Nonzero if running/traveling.
 
@@ -464,7 +464,7 @@ public:
 
     // Position from which the player made an involuntary shout this turn.
     // (To reduce message spam when encountering many monsters at once.)
-    coord_def shouted_pos;
+    Vector2Int shouted_pos;
 
     // If true, player has triggered a trap effect by exploring.
     bool trapped;
@@ -537,7 +537,7 @@ public:
 
 protected:
     FixedVector<PlaceInfo, NUM_BRANCHES> branch_info;
-    map<level_id, LevelXPInfo> level_xp_info;
+    map<LevelId, LevelXPInfo> level_xp_info;
 
 public:
     Player();
@@ -548,18 +548,18 @@ public:
     void init_skills();
 
     // Set player position without updating view geometry.
-    void set_position(const coord_def &c) override;
+    void set_position(const Vector2Int &c) override;
 
-    bool move_to(const coord_def& newpos, EMovementType flags = MV_DEFAULT,
+    bool move_to(const Vector2Int& newpos, EMovementType flags = MV_DEFAULT,
                  bool defer_finalisation = false) override;
     void finalise_movement(const Actor* to_blame = nullptr) override;
 
     // Move the player during an abyss shift.
-    void shiftto(const coord_def &c);
-    bool blink_to(const coord_def& c, bool quiet = false) override;
+    void shiftto(const Vector2Int &c);
+    bool blink_to(const Vector2Int& c, bool quiet = false) override;
 
-    void set_level_visited(const level_id &level);
-    bool level_visited(const level_id &level);
+    void set_level_visited(const LevelId &level);
+    bool level_visited(const LevelId &level);
 
     int stat(stat_type stat, bool nonneg = true, bool innate_only = false) const;
     int strength(bool nonneg = true) const;
@@ -572,7 +572,7 @@ public:
     bool in_liquid() const;
     bool can_swim(bool permanently = false) const;
     bool can_water_walk() const;
-    int visible_igrd(const coord_def&) const;
+    int visible_igrd(const Vector2Int&) const;
     int rampaging() const override;
     bool is_banished() const override;
     bool is_sufficiently_rested(bool starting=false) const; // Up to rest_wait_percent HP and MP.
@@ -588,10 +588,10 @@ public:
     bool nightvision() const override;
     bool may_pruneify() const;
     int reach_range(bool include_weapon = true) const override;
-    bool see_cell(const coord_def& p) const override;
+    bool see_cell(const Vector2Int& p) const override;
 
     // Is c in view but behind a transparent wall?
-    bool trans_wall_blocking(const coord_def &c) const;
+    bool trans_wall_blocking(const Vector2Int &c) const;
 
     bool is_icy() const override;
     bool is_fiery() const override;
@@ -605,7 +605,7 @@ public:
     void add_beholder(Monster& mon, bool forced = false, int dur = 0);
     bool beheld() const;
     bool beheld_by(const Monster& mon) const;
-    Monster* get_beholder(const coord_def &pos) const;
+    Monster* get_beholder(const Vector2Int &pos) const;
     Monster* get_any_beholder() const;
     void remove_beholder(Monster& mon);
     void clear_beholders();
@@ -617,7 +617,7 @@ public:
     bool add_fearmonger(const Monster* mon);
     bool afraid() const;
     bool afraid_of(const Monster* mon) const;
-    Monster* get_fearmonger(const coord_def &pos) const;
+    Monster* get_fearmonger(const Vector2Int &pos) const;
     Monster* get_any_fearmonger() const;
     void remove_fearmonger(const Monster* mon);
     void clear_fearmongers();
@@ -627,7 +627,7 @@ public:
     bool made_nervous_by(const Monster *mons);
     bool is_nervous();
 
-    kill_category kill_alignment() const override;
+    EKillCategory kill_alignment() const override;
 
     bool has_spell(ESpellType spell) const override;
     bool has_any_spells() const;
@@ -677,13 +677,13 @@ public:
     bool        can_burrow() const override;
     bool        is_habitable_feat(EDungeonFeatureType actual_grid) const
         override;
-    size_type   body_size(size_part_type psize = PSIZE_TORSO,
+    size_type   body_size(EPartSizeType psize = PSIZE_TORSO,
                           bool base = false) const override;
-    brand_type  damage_brand(const ItemDef* weapon) const;
-    vorpal_damage_type damage_type(const ItemDef* weapon) const;
-    random_var  attack_delay(const ItemDef *projectile = nullptr) const override;
-    random_var  melee_attack_delay() const override;
-    random_var  attack_delay_with(const ItemDef *weapon, bool melee_only = false) const;
+    EBrandType  damage_brand(const ItemDef* weapon) const;
+    EVorpalDamageType damage_type(const ItemDef* weapon) const;
+    RandomVar  attack_delay(const ItemDef *projectile = nullptr) const override;
+    RandomVar  melee_attack_delay() const override;
+    RandomVar  attack_delay_with(const ItemDef *weapon, bool melee_only = false) const;
     int         constriction_damage(constrict_type typ) const override;
 
     int       has_claws(bool allow_tran = true) const override;
@@ -724,7 +724,7 @@ public:
     int wearing(EObjectClassType obj_type, int sub_type,
                 bool count_plus = 0, bool check_attuned = false) const override;
     int wearing_ego(EObjectClassType obj_type, int ego) const override;
-    int scan_artefacts(artefact_prop_type which_property,
+    int scan_artefacts(EArtefactPropType which_property,
                        vector<const ItemDef *> *matches = nullptr) const override;
     bool unrand_equipped(int unrand_index, bool include_melded = false) const override;
 
@@ -745,9 +745,9 @@ public:
 
     bool can_wear_barding(bool temp = false) const;
 
-    string name(description_level_type type, bool force_visible = false,
+    string name(EDescriptionLevelType type, bool force_visible = false,
                 bool force_article = false) const override;
-    string pronoun(pronoun_type pro, bool force_visible = false) const override;
+    string pronoun(EPronounType pro, bool force_visible = false) const override;
     string conj_verb(const string &verb) const override;
     string base_hand_name(bool plural, bool temp, bool *can_plural=nullptr) const;
     string hand_name(bool plural, bool *can_plural = nullptr) const override;
@@ -816,19 +816,19 @@ public:
     void sentinel_mark(bool trap = false);
     int hurt(const Actor *attacker, int amount,
              EBeamType flavour = BEAM_MISSILE,
-             kill_method_type kill_type = KILLED_BY_MONSTER,
+             EKillMethodType kill_type = KILLED_BY_MONSTER,
              string source = "",
              string aux = "",
              bool cleanup_dead = true,
              bool attacker_effects = true) override;
 
     bool wont_attack() const override { return true; };
-    mon_attitude_type temp_attitude() const override { return ATT_FRIENDLY; };
-    mon_attitude_type real_attitude() const override { return ATT_FRIENDLY; };
+    EMonAttitudeType temp_attitude() const override { return ATT_FRIENDLY; };
+    EMonAttitudeType real_attitude() const override { return ATT_FRIENDLY; };
 
     EMonsterType mons_species(bool zombie_base = false) const override;
 
-    mon_holy_type holiness(bool temp = true, bool incl_form = true) const override;
+    EMonHolyType holiness(bool temp = true, bool incl_form = true) const override;
     bool undead_or_demonic(bool temp = true) const override;
     bool evil() const override;
     bool is_holy() const override;
@@ -992,13 +992,13 @@ public:
     ////////////////////////////////////////////////////////////////
 
     PlaceInfo& get_place_info() const ; // Current place info
-    PlaceInfo& get_place_info(branch_type branch) const;
+    PlaceInfo& get_place_info(EBranchType branch) const;
     void clear_place_info();
 
     LevelXPInfo& get_level_xp_info();
-    LevelXPInfo& get_level_xp_info(const level_id &lev);
+    LevelXPInfo& get_level_xp_info(const LevelId &lev);
 
-    void goto_place(const level_id &level);
+    void goto_place(const LevelId &level);
 
     void set_place_info(PlaceInfo info);
     // Returns copies of the PlaceInfo; modifying the vector won't
@@ -1016,9 +1016,9 @@ public:
     void del_gold(int delta);
     void set_gold(int amount);
 
-    void increase_duration(duration_type dur, int turns, int cap = 0,
+    void increase_duration(EDurationType dur, int turns, int cap = 0,
                            const char* msg = nullptr);
-    void set_duration(duration_type dur, int turns, int cap = 0,
+    void set_duration(EDurationType dur, int turns, int cap = 0,
                       const char *msg = nullptr);
 
     bool attempt_escape() override;
@@ -1046,32 +1046,32 @@ struct ItemDef;
 
 class player_vanishes
 {
-    coord_def source;
+    Vector2Int source;
 public:
     player_vanishes();
     ~player_vanishes();
 };
 
-bool check_moveto(const coord_def& p, const string &move_verb = "step",
+bool check_moveto(const Vector2Int& p, const string &move_verb = "step",
                   bool physically = true);
-bool check_moveto_terrain(const coord_def& p, const string &move_verb,
+bool check_moveto_terrain(const Vector2Int& p, const string &move_verb,
                           const string &msg = "", bool *prompted = nullptr);
-bool check_moveto_cloud(const coord_def& p, const string &move_verb = "step",
+bool check_moveto_cloud(const Vector2Int& p, const string &move_verb = "step",
                         bool *prompted = nullptr);
-bool check_moveto_exclusions(const vector<coord_def> &areas,
+bool check_moveto_exclusions(const vector<Vector2Int> &areas,
                              const string &move_verb = "step",
                              bool *prompted = nullptr);
-bool check_moveto_exclusion(const coord_def& p,
+bool check_moveto_exclusion(const Vector2Int& p,
                             const string &move_verb = "step",
                             bool *prompted = nullptr);
-bool check_moveto_trap(const coord_def& p, const string &move_verb = "step",
+bool check_moveto_trap(const Vector2Int& p, const string &move_verb = "step",
         bool *prompted = nullptr);
 
-bool check_move_over(coord_def p, const string& move_verb);
+bool check_move_over(Vector2Int p, const string& move_verb);
 
-bool swap_check(Monster* mons, coord_def &loc, bool quiet = false);
+bool swap_check(Monster* mons, Vector2Int &loc, bool quiet = false);
 
-void move_player_to_grid(const coord_def& p, bool stepped);
+void move_player_to_grid(const Vector2Int& p, bool stepped);
 
 bool is_map_persistent();
 bool player_in_connected_branch();
@@ -1083,7 +1083,7 @@ static inline bool player_in_branch(int branch)
 }
 
 bool berserk_check_wielded_weapon();
-bool player_can_hear(const coord_def& p, int hear_distance = 999);
+bool player_can_hear(const Vector2Int& p, int hear_distance = 999);
 
 void update_acrobat_status();
 bool player_acrobatic();
@@ -1163,7 +1163,7 @@ int player_monster_detect_radius();
 uint32_t exp_needed(int lev, int exp_apt = -99);
 bool will_gain_life(int lev);
 
-bool dur_expiring(duration_type dur);
+bool dur_expiring(EDurationType dur);
 void display_char_status();
 
 void forget_map(bool rot = false);
@@ -1276,7 +1276,7 @@ void dec_channel_player(int delay);
 void dec_frozen_ramparts(int delay);
 void reset_rampage_heal_duration();
 void apply_rampage_heal(int distance_moved);
-void trickster_trigger(const Monster& victim, enchant_type ench);
+void trickster_trigger(const Monster& victim, EEnchantType ench);
 int trickster_bonus();
 int enkindle_max_charges();
 void maybe_harvest_memory(const Monster& victim);
@@ -1286,8 +1286,8 @@ bool flight_allowed(bool quiet = false, string *fail_reason = nullptr);
 void fly_player(int pow, bool already_flying = false);
 void float_player();
 bool land_player(bool quiet = false);
-void player_open_door(coord_def doorpos);
-void player_close_door(coord_def doorpos);
+void player_open_door(Vector2Int doorpos);
+void player_close_door(Vector2Int doorpos);
 
 void player_end_berserk();
 
@@ -1298,10 +1298,10 @@ bool is_feat_dangerous(EDungeonFeatureType feat, bool permanently = false,
                        bool ignore_flight = false);
 void enable_emergency_flight();
 
-bool need_expiration_warning(duration_type dur, EDungeonFeatureType feat);
+bool need_expiration_warning(EDurationType dur, EDungeonFeatureType feat);
 bool need_expiration_warning(EDungeonFeatureType feat);
-bool need_expiration_warning(duration_type dur, coord_def p = you.pos());
-bool need_expiration_warning(coord_def p = you.pos());
+bool need_expiration_warning(EDurationType dur, Vector2Int p = you.pos());
+bool need_expiration_warning(Vector2Int p = you.pos());
 
 bool player_has_orb();
 bool player_on_orb_run();

@@ -48,9 +48,9 @@ struct cloud_info
                    killer(KILL_NONE)
     { }
 
-    cloud_info(cloud_type t, colour_t c,
-               uint8_t dur, uint16_t til, coord_def gc,
-               killer_type kill)
+    cloud_info(ECloudType t, colour_t c,
+               uint8_t dur, uint16_t til, Vector2Int gc,
+               EKillerType kill)
         : type(t), colour(c), variety(dur), tile(til), pos(gc), killer(kill)
     { }
 
@@ -68,15 +68,15 @@ struct cloud_info
     }
 
 
-    cloud_type type:8;
+    ECloudType type:8;
     colour_t colour;
     // for clouds with duration: decay/20, clamped to 0-3
     // for vortex clouds: the vortex phase
     uint8_t variety;
     // TODO: should this be tileidx_t?
     uint16_t tile;
-    coord_def pos;
-    killer_type killer;
+    Vector2Int pos;
+    EKillerType killer;
 };
 
 /*
@@ -112,7 +112,7 @@ struct map_cell
         _trap = o._trap;
         _cloud = o._cloud ? make_unique<cloud_info>(*o._cloud) : nullptr;
         _item = o._item ? make_unique<ItemDef>(*o._item) : nullptr;
-        _mons = o._mons ? make_unique<monster_info>(*o._mons) : nullptr;
+        _mons = o._mons ? make_unique<MonsterInfo>(*o._mons) : nullptr;
 
         return *this;
     }
@@ -136,7 +136,7 @@ struct map_cell
 
     friend bool operator==(const map_cell &lhs, const map_cell &rhs) {
         // TODO: consider providing a proper equality operator
-        // ItemDef and monster_info currently lack such operators
+        // ItemDef and MonsterInfo currently lack such operators
         // Which makes it impossible for map_cell to provide one
         // As far as I can tell, packed_cell is the only user of this
         // And packed_cell operator== doesn't *seem* to be used
@@ -221,15 +221,15 @@ struct map_cell
         return _mons ? _mons->type : MONS_NO_MONSTER;
     }
 
-    monster_info* monsterinfo() const
+    MonsterInfo* monsterinfo() const
     {
         return _mons.get();
     }
 
-    void set_monster(const monster_info& mi)
+    void set_monster(const MonsterInfo& mi)
     {
         clear_monster();
-        _mons = make_unique<monster_info>(mi);
+        _mons = make_unique<MonsterInfo>(mi);
     }
 
     bool detected_monster() const
@@ -245,7 +245,7 @@ struct map_cell
     void set_detected_monster(EMonsterType mons)
     {
         clear_monster();
-        _mons = make_unique<monster_info>(MONS_SENSED);
+        _mons = make_unique<MonsterInfo>(MONS_SENSED);
         _mons->base_type = mons;
         flags |= MAP_DETECTED_MONSTER;
     }
@@ -263,7 +263,7 @@ struct map_cell
         flags &= ~(MAP_DETECTED_MONSTER | MAP_INVISIBLE_MONSTER);
     }
 
-    cloud_type cloud() const
+    ECloudType cloud() const
     {
         return _cloud ? _cloud->type : CLOUD_NONE;
     }
@@ -342,5 +342,5 @@ private:
     trap_type _trap:8;
     unique_ptr<cloud_info> _cloud;
     unique_ptr<ItemDef> _item;
-    unique_ptr<monster_info> _mons;
+    unique_ptr<MonsterInfo> _mons;
 };

@@ -78,14 +78,14 @@ void monster_pathfind::set_range(int r)
         range = r;
 }
 
-coord_def monster_pathfind::next_pos(const coord_def &c) const
+Vector2Int monster_pathfind::next_pos(const Vector2Int &c) const
 {
     return c + Compass[prev[c.x][c.y]];
 }
 
 // The main method in the monster_pathfind class.
 // Returns true if a path was found, else false.
-bool monster_pathfind::init_pathfind(const Monster* mon, coord_def dest,
+bool monster_pathfind::init_pathfind(const Monster* mon, Vector2Int dest,
                                      bool diag, bool msg, bool pass_unmapped)
 {
     mons   = mon;
@@ -115,7 +115,7 @@ bool monster_pathfind::init_pathfind(const Monster* mon, coord_def dest,
     return start_pathfind(msg);
 }
 
-bool monster_pathfind::init_pathfind(coord_def src, coord_def dest, bool doors,
+bool monster_pathfind::init_pathfind(Vector2Int src, Vector2Int dest, bool doors,
                                      bool diag, bool no_actors, bool msg)
 {
     start  = src;
@@ -137,7 +137,7 @@ void monster_pathfind::fill_traversability(const Monster* mon, int _range,
 {
     mons   = mon;
     start  = mon->pos();
-    target = coord_def();
+    target = Vector2Int();
     pos    = start;
     allow_diagonals = true;
     traverse_unmapped = false;
@@ -202,7 +202,7 @@ bool monster_pathfind::start_pathfind(bool msg)
 // Returns true as soon as we encounter the target.
 bool monster_pathfind::calc_path_to_neighbours()
 {
-    coord_def npos;
+    Vector2Int npos;
     int distance, old_dist, total;
 
     // For each point, we look at all neighbour points. Check the orthogonals
@@ -320,7 +320,7 @@ bool monster_pathfind::get_best_position()
             if (i > min_length)
                 min_length = i;
 
-            vector<coord_def> &vec = hash[i];
+            vector<Vector2Int> &vec = hash[i];
             // Pick the last position pushed into the vector as it's most
             // likely to be close to the target.
             pos = vec[vec.size()-1];
@@ -344,12 +344,12 @@ bool monster_pathfind::get_best_position()
 
 // Using the prev vector backtrack from start to target to find all steps to
 // take along the shortest path.
-vector<coord_def> monster_pathfind::backtrack()
+vector<Vector2Int> monster_pathfind::backtrack()
 {
 #ifdef DEBUG_PATHFIND
     mpr("Backtracking...");
 #endif
-    vector<coord_def> path;
+    vector<Vector2Int> path;
     pos = target;
     path.push_back(pos);
 
@@ -384,15 +384,15 @@ vector<coord_def> monster_pathfind::backtrack()
 // This is done because Crawl's pathfinding - once a target is in sight and easy
 // reach - is both very robust and natural, especially if we want to flexibly
 // avoid plants and other monsters in the way.
-vector<coord_def> monster_pathfind::calc_waypoints()
+vector<Vector2Int> monster_pathfind::calc_waypoints()
 {
-    vector<coord_def> path = backtrack();
+    vector<Vector2Int> path = backtrack();
 
     // If no path found, nothing to be done.
     if (path.empty())
         return path;
 
-    vector<coord_def> waypoints;
+    vector<Vector2Int> waypoints;
     pos = path[0];
 
 #ifdef DEBUG_PATHFIND
@@ -421,7 +421,7 @@ vector<coord_def> monster_pathfind::calc_waypoints()
     return waypoints;
 }
 
-bool monster_pathfind::traversable_memoized(const coord_def& p)
+bool monster_pathfind::traversable_memoized(const Vector2Int& p)
 {
     if (traversable_cache[p.x][p.y] == maybe_bool::maybe)
         traversable_cache[p.x][p.y] = traversable(p);
@@ -432,12 +432,12 @@ bool monster_pathfind::traversable_memoized(const coord_def& p)
 // reachable in some fashion, this can be used after pathfinding calculations
 // are done to determine whether this space was somehow reachable within the
 // pathfinding range.
-bool monster_pathfind::is_reachable(const coord_def& p)
+bool monster_pathfind::is_reachable(const Vector2Int& p)
 {
     return dist[p.x][p.y] <= range && bool(traversable_cache[p.x][p.y]);
 }
 
-bool monster_pathfind::traversable(const coord_def& p)
+bool monster_pathfind::traversable(const Vector2Int& p)
 {
     const EDungeonFeatureType feat = env.grid(p);
     if (!traverse_unmapped && feat == DNGN_UNSEEN)
@@ -476,12 +476,12 @@ bool monster_pathfind::traversable(const coord_def& p)
 
 // Checks whether a given monster can pass over a certain position, respecting
 // its preferred habit and capability of flight or opening doors.
-bool monster_pathfind::mons_traversable(const coord_def& p)
+bool monster_pathfind::mons_traversable(const Vector2Int& p)
 {
     return mons_can_traverse(*mons, p, traverse_in_sight);
 }
 
-int monster_pathfind::travel_cost(coord_def npos)
+int monster_pathfind::travel_cost(Vector2Int npos)
 {
     if (mons)
         return mons_travel_cost(npos);
@@ -491,7 +491,7 @@ int monster_pathfind::travel_cost(coord_def npos)
 
 // Assumes that grids that really cannot be entered don't even get here.
 // (Checked by traversable().)
-int monster_pathfind::mons_travel_cost(coord_def npos)
+int monster_pathfind::mons_travel_cost(Vector2Int npos)
 {
     ASSERT(grid_distance(pos, npos) <= 1);
 
@@ -529,23 +529,23 @@ int monster_pathfind::mons_travel_cost(coord_def npos)
 }
 
 // The estimated cost to reach a grid is simply max(dx, dy).
-int monster_pathfind::estimated_cost(coord_def p)
+int monster_pathfind::estimated_cost(Vector2Int p)
 {
     return fill_range ? grid_distance(p, start) : grid_distance(p, target);
 }
 
-void monster_pathfind::add_new_pos(coord_def npos, int total)
+void monster_pathfind::add_new_pos(Vector2Int npos, int total)
 {
     hash[total].push_back(npos);
 }
 
-void monster_pathfind::update_pos(coord_def npos, int total)
+void monster_pathfind::update_pos(Vector2Int npos, int total)
 {
     // Find hash position of old distance and delete it,
     // then call_add_new_pos.
     int old_total = dist[npos.x][npos.y] + estimated_cost(npos);
 
-    vector<coord_def> &vec = hash[old_total];
+    vector<Vector2Int> &vec = hash[old_total];
     for (uint32_t i = 0; i < vec.size(); i++)
     {
         if (vec[i] == npos)
@@ -572,7 +572,7 @@ bool monster_pathfind::find_fallback(int need_lof_range, int ignore_lof_range)
         return false;
 
     int best_dist = LOS_RADIUS + 1;
-    coord_def best_pos;
+    Vector2Int best_pos;
     for (distance_iterator di(target, false, true, LOS_RADIUS); di; ++di)
     {
         const int d = grid_distance(target, *di);

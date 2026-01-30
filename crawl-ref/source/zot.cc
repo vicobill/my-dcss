@@ -37,7 +37,7 @@ static int _old_zot_clock(const string& branch_name) {
 #endif
 
 // Returns -1 if the player hasn't been in this branch before.
-static int& _zot_clock_for(branch_type br)
+static int& _zot_clock_for(EBranchType br)
 {
     CrawlHashTable &branch_clock = you.props["ZOT_AUTS"];
     const string branch_name = is_hell_branch(br) ? "Hells" : branches[br].abbrevname;
@@ -62,7 +62,7 @@ static int& _zot_clock()
     return _zot_clock_for(you.where_are_you);
 }
 
-static bool _zot_clock_active_in(branch_type br)
+static bool _zot_clock_active_in(EBranchType br)
 {
     return br != BRANCH_ABYSS && !zot_immune() && !crawl_state.game_is_sprint();
 }
@@ -79,7 +79,7 @@ bool zot_immune()
     return player_has_orb() || you.zigs_completed;
 }
 
-int turns_until_zot_in(branch_type br)
+int turns_until_zot_in(EBranchType br)
 {
     const int aut = (MAX_ZOT_CLOCK - _zot_clock_for(br));
     if (have_passive(passive_t::slow_zot))
@@ -100,7 +100,7 @@ static int _zot_lifespan_div()
 
 // A scale from 0 to 3 of how much danger the player is in of
 // reaching the end of the zot clock. 0 is no danger, 3 is almost dead.
-int bezotting_level_in(branch_type br)
+int bezotting_level_in(EBranchType br)
 {
     if (!_zot_clock_active_in(br))
         return 0;
@@ -124,7 +124,7 @@ int bezotting_level()
 
 // If the player was in the given branch, would they see warnings for
 // nearing the end of the zot clock?
-bool bezotted_in(branch_type br)
+bool bezotted_in(EBranchType br)
 {
     return bezotting_level_in(br) > 0;
 }
@@ -336,7 +336,7 @@ void incr_gem_clock()
     if (!gem_clock_active())
         return;
 
-    const branch_type br = you.where_are_you;
+    const EBranchType br = you.where_are_you;
     const gem_type gem = gem_for_branch(br);
     if (gem == NUM_GEM_TYPES || you.gems_shattered[gem])
         return;

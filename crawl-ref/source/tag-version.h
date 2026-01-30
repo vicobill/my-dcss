@@ -35,7 +35,7 @@ enum tag_minor_version
     TAG_MINOR_AUTOINSCRIPTIONS,    // Artefact inscriptions are added on the fly
     TAG_MINOR_UNCANCELLABLES,      // Restart uncancellable questions upon save load
     TAG_MINOR_DEEP_ABYSS,          // Multi-level abyss
-    TAG_MINOR_COORD_SERIALIZER,    // Serialize coord_def as int
+    TAG_MINOR_COORD_SERIALIZER,    // Serialize Vector2Int as int
     TAG_MINOR_REMOVE_ABYSS_SEED,   // Remove the abyss seed.
     TAG_MINOR_REIFY_SUBVAULTS,     // Save subvaults with level for attribution
     TAG_MINOR_VEHUMET_SPELL_GIFT,  // Vehumet gift spells instead of books
@@ -67,7 +67,7 @@ enum tag_minor_version
     TAG_MINOR_WAR_DOG_REMOVAL,     // War dogs become wolves, then disappear
     TAG_MINOR_CANARIES,            // Canaries in save files.
     TAG_MINOR_CHIMERA_GHOST_DEMON, // Use ghost demon
-    TAG_MINOR_MONSTER_PARTS,       // Flag the presence of ghost_demon (and more)
+    TAG_MINOR_MONSTER_PARTS,       // Flag the presence of GhostDemon (and more)
     TAG_MINOR_OPTIONAL_PARTS,      // Make three big monster structs optional.
     TAG_MINOR_SHORT_SPELL_TYPE,    // Spell types changed to short instead of byte
     TAG_MINOR_FORGOTTEN_MAP,       // X^F can be undone.
@@ -88,7 +88,7 @@ enum tag_minor_version
     TAG_MINOR_DEMONSPAWN,          // Save compat wrt demonspawn enemies.
     TAG_MINOR_EVENT_TIMERS,        // "Every 20 turn" effects are less deterministic.
     TAG_MINOR_EVENT_TIMER_FIX,     // Correct event timers in transferred games
-    TAG_MINOR_MONINFO_ENERGY,      // Energy usage in monster_info
+    TAG_MINOR_MONINFO_ENERGY,      // Energy usage in MonsterInfo
     TAG_MINOR_BOOK_ID,             // Track spellbooks you've identified
     TAG_MINOR_MISC_SHOP_CHANGE,    // Wand and gadget shops merged
     TAG_MINOR_HORN_GERYON_CHANGE,  // Horn of geryon changed to an xp-evoker
@@ -99,7 +99,7 @@ enum tag_minor_version
     TAG_MINOR_FIX_FEAT_SHIFT,      // Fix feature shifts from the last tag.
     TAG_MINOR_FUNGUS_FORM,         // Removed confusing touch duration from fungus form.
     TAG_MINOR_STEALTH_RESCALE,     // Item properties: rescaled Stealth, removed Hunger.
-    TAG_MINOR_ATTACK_DESCS,        // Added attacks to monster_info.
+    TAG_MINOR_ATTACK_DESCS,        // Added attacks to MonsterInfo.
     TAG_MINOR_BRIBE_BRANCH,        // Bribe branch tracking
     TAG_MINOR_CLOUD_OWNER,         // Track owners of clouds in map knowledge
     TAG_MINOR_NO_POTION_HEAL,      // Made MUT_NO_POTION_HEAL a normal bad mutation.
@@ -126,13 +126,13 @@ enum tag_minor_version
     TAG_MINOR_RU_SACRIFICES,       // Store Ru sacrifices in an array for coloration
     TAG_MINOR_IS_UNDEAD,           // Remove the old "is_undead" player field
     TAG_MINOR_REMOVE_MON_AC_EV,    // Remove the old "ac" & "ev" monster fields
-    TAG_MINOR_DISPLAY_MON_AC_EV,   // Marshall & unmarshall ac/ev in monster_info
+    TAG_MINOR_DISPLAY_MON_AC_EV,   // Marshall & unmarshall ac/ev in MonsterInfo
     TAG_MINOR_PLACE_UNPACK,        // Some packed places are level_ids.
     TAG_MINOR_NO_JUMP,             // Removal of jump-attack.
     TAG_MINOR_MONSTER_SPELL_SLOTS, // Introduce monster spell slot flags/freqs
     TAG_MINOR_ARB_SPELL_SLOTS,     // Arbitrary number of monster spell slots.
     TAG_MINOR_CUT_CUTLASSES,       // Turn crummy cutlasses into real rapiers.
-    TAG_MINOR_NO_GHOST_SPELLCASTER,// Remove an unused field in ghost_demon
+    TAG_MINOR_NO_GHOST_SPELLCASTER,// Remove an unused field in GhostDemon
     TAG_MINOR_MID_BEHOLDERS,       // you.beholders and fearmongers store mids
     TAG_MINOR_REMOVE_ITEM_COLOUR,  // don't store item colour as state
     TAG_MINOR_CORPSE_CRASH,        // don't crash when loading corpses
@@ -142,7 +142,7 @@ enum tag_minor_version
     TAG_MINOR_MON_COLOUR_LOOKUP,   // monster colour lookup when possible
     TAG_MINOR_CONSUM_APPEARANCE,   // Stop storing item appearance in .plus
     TAG_MINOR_NEG_IDESC,           // Fix a sign conversion error
-    TAG_MINOR_GHOST_ENERGY,        // ghost_demon has move_energy field
+    TAG_MINOR_GHOST_ENERGY,        // GhostDemon has move_energy field
     TAG_MINOR_TENTACLE_MID,        // Use mids for tentacle code
     TAG_MINOR_CORPSE_COLOUR,       // Fix corpses with invalid colour.
     TAG_MINOR_MANGLE_CORPSES,      // Turn NEVER_HIDE corpses into MANGLED_CORPSEs
@@ -178,7 +178,7 @@ enum tag_minor_version
     TAG_MINOR_NO_TWISTER,          // Remove ARTP_TWISTER
     TAG_MINOR_NO_ZOTDEF,           // remove zotdef, along with zot_points and zotdef_wave_name
     TAG_MINOR_SAVED_PIETY,         // allowed good-god piety to survive through an atheist period
-    TAG_MINOR_GHOST_SINV,          // marshall ghost_demon sinv
+    TAG_MINOR_GHOST_SINV,          // marshall GhostDemon sinv
     TAG_MINOR_ID_STATES,           // turn item_type_id_state_type into a bool
     TAG_MINOR_MON_HD_INFO,         // store player-known monster HD info
     TAG_MINOR_NO_LEVEL_FLAGS,      // remove a field of env
@@ -193,7 +193,7 @@ enum tag_minor_version
     TAG_MINOR_UNSHOPINFO,          // Fixup after revert of previous
     TAG_MINOR_UNUNSHOPINFO,        // Restoration of the tag two before
     TAG_MINOR_MESSAGE_REPEATS,     // Rewrite the way message repeats work
-    TAG_MINOR_GHOST_NOSINV,        // don't marshall ghost_demon sinv
+    TAG_MINOR_GHOST_NOSINV,        // don't marshall GhostDemon sinv
     TAG_MINOR_NO_DRACO_TYPE,       // don't marshall mon-info draco_type
     TAG_MINOR_DEMONIC_SPELLS,      // merge demonic spells into magical spells
     TAG_MINOR_MUMMY_RESTORATION,   // remove mummy self-restoration ability
@@ -304,7 +304,7 @@ enum tag_minor_version
     TAG_MINOR_COGLIN_NO_JEWELLERY, // Remove all jewellery from Coglins
     TAG_MINOR_TALISMANS_SEEN,      // Keep track of seen talismans
     TAG_MINOR_FIX_APOSTLE_DAMAGE,  // Fix damage tracking of banished apostles
-    TAG_MINOR_MON_AURA_REFACTORING,// Mark enchantments from passive auras in mon_enchant
+    TAG_MINOR_MON_AURA_REFACTORING,// Mark enchantments from passive auras in MonEnchant
     TAG_MINOR_GRAVE_CLAW_CHARGES,  // Add stockpiling of Grave Claw charges
     TAG_MINOR_ENDLESS_DIVINE_SHIELD, // Make Divine Shield not expire with time
     TAG_MINOR_NEGATIVE_DIVINE_SHIELD, // Fix negative Divine Shield charges

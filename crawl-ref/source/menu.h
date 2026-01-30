@@ -213,7 +213,7 @@ public:
 class MonsterMenuEntry : public MenuEntry
 {
 public:
-    MonsterMenuEntry(const string &str, const monster_info* mon, int hotkey);
+    MonsterMenuEntry(const string &str, const MonsterInfo* mon, int hotkey);
 
 #ifdef USE_TILE
     virtual bool get_tiles(vector<tile_def>& tileset) const override;
@@ -233,10 +233,10 @@ public:
 class FeatureMenuEntry : public MenuEntry
 {
 public:
-    coord_def            pos;
+    Vector2Int            pos;
     EDungeonFeatureType feat;
 
-    FeatureMenuEntry(const string &str, const coord_def p, int hotkey);
+    FeatureMenuEntry(const string &str, const Vector2Int p, int hotkey);
     FeatureMenuEntry(const string &str, const EDungeonFeatureType f,
                      int hotkey);
 

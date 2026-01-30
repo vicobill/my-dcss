@@ -283,7 +283,7 @@ static const char * const _pronoun_declension[][NUM_PRONOUN_CASES] =
     { "they", "their", "themself", "them" }, // neutral
 };
 
-const char *decline_pronoun(gender_type gender, pronoun_type variant)
+const char *decline_pronoun(gender_type gender, EPronounType variant)
 {
     COMPILE_CHECK(ARRAYSZ(_pronoun_declension) == NUM_GENDERS);
     ASSERT_RANGE(gender, 0, NUM_GENDERS);
@@ -406,7 +406,7 @@ string article_a(const string &name, bool lowercase)
     }
 }
 
-string apply_description(description_level_type desc, const string &name,
+string apply_description(EDescriptionLevelType desc, const string &name,
                          int quantity, bool in_words)
 {
     switch (desc)
@@ -424,7 +424,7 @@ string apply_description(description_level_type desc, const string &name,
     }
 }
 
-string thing_do_grammar(description_level_type dtype, string desc,
+string thing_do_grammar(EDescriptionLevelType dtype, string desc,
                         bool ignore_case)
 {
     // Avoid double articles.

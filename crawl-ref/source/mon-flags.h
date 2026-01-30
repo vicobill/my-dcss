@@ -7,7 +7,7 @@
 #define BIT(x) ((uint64_t)1<<(x))
 
 /// Properties of the monster class (other than resists/vulnerabilities).
-enum monclass_flag_type : uint64_t
+enum EMonClassFlags : uint64_t
 {
     M_NO_FLAGS = 0,
 
@@ -197,10 +197,10 @@ enum monclass_flag_type : uint64_t
     /// monster is immune to damage from outside of melee range
     M_WARDED            = BIT(62),
 };
-DEF_BITFIELD(monclass_flags_t, monclass_flag_type);
+DEF_BITFIELD(EMonClassFlags, EMonClassFlags);
 
 /// Properties of specific monsters.
-enum monster_flag_type : uint64_t
+enum EMonsterFlags : uint64_t
 {
     MF_NO_FLAGS           = 0,
     /// no XP/piety from killing (even if the monster type would otherwise)
@@ -322,11 +322,11 @@ enum monster_flag_type : uint64_t
     MF_TESSERACT_SPAWN    = BIT(45),
 
 };
-DEF_BITFIELD(monster_flags_t, monster_flag_type);
+DEF_BITFIELD(EMonsterFlags, EMonsterFlags);
 
-constexpr monster_flags_t MF_NAME_MASK = MF_NAME_REPLACE;
-constexpr monster_flags_t MF_MELEE_MASK = MF_FIGHTER | MF_TWO_WEAPONS
+constexpr EMonsterFlags MF_NAME_MASK = MF_NAME_REPLACE;
+constexpr EMonsterFlags MF_MELEE_MASK = MF_FIGHTER | MF_TWO_WEAPONS
                                         | MF_ARCHER;
-constexpr monster_flags_t MF_ALL_NAMES = MF_NAME_MASK | MF_NAME_DESCRIPTOR
+constexpr EMonsterFlags MF_ALL_NAMES = MF_NAME_MASK | MF_NAME_DESCRIPTOR
                                        | MF_NAME_DEFINITE | MF_NAME_SPECIES
                                        | MF_NAME_ZOMBIE | MF_NAME_NOCORPSE;

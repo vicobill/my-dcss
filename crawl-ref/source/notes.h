@@ -92,7 +92,7 @@ struct Note
     NOTE_TYPES type;
     int first, second;
     int turn = you.num_turns;
-    level_id place = level_id::current();
+    LevelId place = LevelId::current();
 
     string name;
     string desc;

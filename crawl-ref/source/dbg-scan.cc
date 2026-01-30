@@ -52,7 +52,7 @@ void debug_item_scan()
     for (rectangle_iterator ri(0); ri; ++ri)
     {
         // Unlinked temporary items.
-        if (*ri == coord_def())
+        if (*ri == Vector2Int())
             continue;
 
         // Looking for infinite stacks (ie more links than items allowed)
@@ -218,15 +218,15 @@ static void _announce_level_prob(bool warned)
     }
 }
 
-static bool _inside_vault(const vault_placement& place, const coord_def &pos)
+static bool _inside_vault(const vault_placement& place, const Vector2Int &pos)
 {
-    const coord_def delta = pos - place.pos;
+    const Vector2Int delta = pos - place.pos;
 
     return delta.x >= 0 && delta.y >= 0
            && delta.x < place.size.x && delta.y < place.size.y;
 }
 
-static vector<string> _in_vaults(const coord_def &pos)
+static vector<string> _in_vaults(const Vector2Int &pos)
 {
     vector<string> out;
 
@@ -241,7 +241,7 @@ static vector<string> _in_vaults(const coord_def &pos)
     return out;
 }
 
-static string _vault_desc(const coord_def pos)
+static string _vault_desc(const Vector2Int pos)
 {
     int mi = env.level_map_ids(pos);
     if (mi == INVALID_MAP_INDEX)
@@ -253,7 +253,7 @@ static string _vault_desc(const coord_def pos)
     {
         if (_inside_vault(*vault, pos))
         {
-            coord_def br = vault->pos + vault->size - 1;
+            Vector2Int br = vault->pos + vault->size - 1;
             out += make_stringf(" [vault: %s (%d,%d)-(%d,%d) (%dx%d)]",
                         vault->map_name_at(pos).c_str(),
                         vault->pos.x, vault->pos.y,
@@ -267,7 +267,7 @@ static string _vault_desc(const coord_def pos)
 
 void debug_mons_scan()
 {
-    vector<coord_def> bogus_pos;
+    vector<Vector2Int> bogus_pos;
     vector<int>       bogus_idx;
 
     bool warned = false;
@@ -287,7 +287,7 @@ void debug_mons_scan()
             }
 
             const Monster* m = &env.mons[mons];
-            const coord_def pos(x, y);
+            const Vector2Int pos(x, y);
             if (m->pos() != pos)
             {
                 bogus_pos.push_back(pos);
@@ -328,7 +328,7 @@ void debug_mons_scan()
             continue;
 
         ASSERT(m->mid > 0);
-        coord_def pos = m->pos();
+        Vector2Int pos = m->pos();
 
         if (invalid_monster_type(m->type))
         {
@@ -568,7 +568,7 @@ void debug_mons_scan()
 
     for (uint32_t i = 0; i < bogus_pos.size(); ++i)
     {
-        const coord_def pos = bogus_pos[i];
+        const Vector2Int pos = bogus_pos[i];
         const int       idx = bogus_idx[i];
         const Monster* mon = &env.mons[idx];
 

@@ -2,7 +2,7 @@
 
 #include "tag-version.h"
 
-struct monster_info;
+struct MonsterInfo;
 
 // various elemental colour schemes... used for abstracting random
 // short lists. When adding colours, please also add their names in
@@ -71,7 +71,7 @@ enum element_type
     NUM_COLOURS
 };
 
-typedef int (*element_colour_calculator)(int, const coord_def&);
+typedef int (*element_colour_calculator)(int, const Vector2Int&);
 
 struct base_colour_calc
 {
@@ -82,7 +82,7 @@ struct base_colour_calc
     element_type type;
     string name;
 
-    virtual int get(const coord_def& loc = coord_def(),
+    virtual int get(const Vector2Int& loc = Vector2Int(),
                     bool non_random = false) const = 0;
     /// If this is a sequence of colours, get the nth one (modulo), ignoring
     /// weights. Otherwise, pick a random colour for the player's position.
@@ -91,7 +91,7 @@ struct base_colour_calc
 protected:
     int rand_max {120}; // 0-119 is the range of randomness promised to
                         // Lua colour functions.
-    int rand(bool non_random, coord_def pos) const;
+    int rand(bool non_random, Vector2Int pos) const;
 };
 
 
@@ -102,7 +102,7 @@ struct element_colour_calc : public base_colour_calc
         : base_colour_calc(_type, _name), calc(_calc) {}
     virtual ~element_colour_calc() {}
 
-    int get(const coord_def& loc = coord_def(),
+    int get(const Vector2Int& loc = Vector2Int(),
             bool non_random = false) const override;
     int get_nth(int n) const override;
 
@@ -122,13 +122,13 @@ bool is_low_colour(colour_t colour) IMMUTABLE;
 bool is_high_colour(colour_t colour) IMMUTABLE;
 colour_t make_low_colour(colour_t colour) IMMUTABLE;
 colour_t make_high_colour(colour_t colour) IMMUTABLE;
-int element_colour(int element, coord_def loc, bool no_random = false);
-int get_disjunct_phase(const coord_def& loc);
-bool get_orb_phase(const coord_def& loc);
-int dam_colour(const monster_info&);
+int element_colour(int element, Vector2Int loc, bool no_random = false);
+int get_disjunct_phase(const Vector2Int& loc);
+bool get_orb_phase(const Vector2Int& loc);
+int dam_colour(const MonsterInfo&);
 colour_t rune_colour(int type);
 
 // Applies ETC_ colour substitutions
-unsigned real_colour(unsigned raw_colour, const coord_def& loc);
+unsigned real_colour(unsigned raw_colour, const Vector2Int& loc);
 
 string colourize_str(string base, colour_t col);

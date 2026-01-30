@@ -29,7 +29,7 @@ public:
     {
         return data[x + y * mwidth];
     }
-    Z &operator () (coord_def c)
+    Z &operator () (Vector2Int c)
     {
         return (*this)(c.x, c.y);
     }
@@ -37,7 +37,7 @@ public:
     {
         return data[x + y * mwidth];
     }
-    const Z &operator () (coord_def c) const
+    const Z &operator () (Vector2Int c) const
     {
         return (*this)(c.x, c.y);
     }

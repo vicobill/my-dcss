@@ -121,7 +121,7 @@
  * @return  True if the duration ended, false otherwise.
  */
 
-static bool _decrement_a_duration(duration_type dur, int delay,
+static bool _decrement_a_duration(EDurationType dur, int delay,
                                  const char* endmsg = nullptr,
                                  int exploss = 0,
                                  const char* expmsg = nullptr,
@@ -311,7 +311,7 @@ int current_horror_level()
             continue;
         }
 
-        const mon_threat_level_type threat_level = mons_threat_level(**mi);
+        const EMonThreatLevelType threat_level = mons_threat_level(**mi);
         if (threat_level == MTHRT_NASTY)
             horror_level += 3;
         else if (threat_level == MTHRT_TOUGH)
@@ -735,7 +735,7 @@ static void _handle_trickster_decay(int delay)
  * @param dur       The duration in question.
  * @param delay     How much to decrement the duration by.
  */
-static void _decrement_simple_duration(duration_type dur, int delay)
+static void _decrement_simple_duration(EDurationType dur, int delay)
 {
     if (_decrement_a_duration(dur, delay, duration_end_message(dur),
                              duration_expire_offset(dur),
@@ -1103,8 +1103,8 @@ static void _decrement_durations()
 
     // these should be after decr_ambrosia, transforms, liquefying, etc.
     for (int i = 0; i < NUM_DURATIONS; ++i)
-        if (duration_decrements_normally((duration_type) i))
-            _decrement_simple_duration((duration_type) i, delay);
+        if (duration_decrements_normally((EDurationType) i))
+            _decrement_simple_duration((EDurationType) i, delay);
 }
 
 static void _handle_emergency_flight()

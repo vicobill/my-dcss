@@ -36,7 +36,7 @@ bool simple_monster_message(const Monster& mons, const char *event,
                             bool need_possessive = false,
                             msg_channel_type channel = MSGCH_PLAIN,
                             int param = 0,
-                            description_level_type descrip = DESC_THE);
+                            EDescriptionLevelType descrip = DESC_THE);
 
 string god_speaker(EGodType which_deity = you.religion);
 void simple_god_message(const char *event, bool need_possessive = false,

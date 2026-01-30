@@ -7,7 +7,7 @@ TEST_CASE( "is_random_subbranch_test", "[single-file]" ) {
 
     for (branch_iterator it; it; ++it)
     {
-        branch_type branch = it->id;
+        EBranchType branch = it->id;
 
         CAPTURE(branch);
 

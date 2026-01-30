@@ -6,10 +6,10 @@
 #include "fixedarray.h"
 
 // Sets height to the given height, iff the env.heightmap is already initialized
-void dgn_height_set_at(const coord_def &c, int height = 0);
+void dgn_height_set_at(const Vector2Int &c, int height = 0);
 
 // The caller is responsible for ensuring that env.heightmap is set.
-static inline short &dgn_height_at(const coord_def &c)
+static inline short &dgn_height_at(const Vector2Int &c)
 {
     return (*env.heightmap)(c);
 }
@@ -23,11 +23,11 @@ const int DGN_UNDEFINED_HEIGHT = -10000;
 int resolve_range(int_range range, int nrolls = 1);
 
 void dgn_initialise_heightmap(int initial_height = 0);
-void dgn_smooth_height_at(coord_def c, int radius = 1,
+void dgn_smooth_height_at(Vector2Int c, int radius = 1,
                           int max_height = DGN_UNDEFINED_HEIGHT);
 void dgn_smooth_heights(int radius = 1, int npasses = 1);
 
-void dgn_island_centred_at(const coord_def &c,
+void dgn_island_centred_at(const Vector2Int &c,
                            // Number of times to raise heights of
                            // points near c.
                            int n_points,
@@ -63,7 +63,7 @@ public:
     int atoll_roll;
 
     // The positions of the primary centre of each island.
-    vector<coord_def> islands;
+    vector<Vector2Int> islands;
 
     // The square of the minimum distance that must separate any two
     // island centres. This is not intended to prevent island overlap, only
@@ -90,9 +90,9 @@ public:
 
 public:
     void build(int nislands);
-    coord_def pick_and_remove_random_island();
+    Vector2Int pick_and_remove_random_island();
 
 private:
-    coord_def pick_island_spot();
+    Vector2Int pick_island_spot();
     void build_island();
 };

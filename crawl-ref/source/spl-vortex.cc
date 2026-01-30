@@ -30,7 +30,7 @@
 #include "terrain.h"
 #include "transform.h"
 
-static bool _airtight(coord_def c)
+static bool _airtight(Vector2Int c)
 {
     // Broken by 6f473416 -- we should re-allow the wind through grates.
 
@@ -45,28 +45,28 @@ static bool _airtight(coord_def c)
 */
 class WindSystem
 {
-    coord_def org;
+    Vector2Int org;
     SquareArray<int, POLAR_VORTEX_RADIUS+1> depth;
     SquareArray<bool, POLAR_VORTEX_RADIUS+1> cut, wind;
-    int visit(coord_def c, int d, coord_def parent);
-    void pass_wind(coord_def c);
+    int visit(Vector2Int c, int d, Vector2Int parent);
+    void pass_wind(Vector2Int c);
 public:
-    WindSystem(coord_def _org);
-    bool has_wind(coord_def c);
+    WindSystem(Vector2Int _org);
+    bool has_wind(Vector2Int c);
 };
 
-WindSystem::WindSystem(coord_def _org)
+WindSystem::WindSystem(Vector2Int _org)
     : org(_org)
 {
     depth.init(-1);
     cut.init(false);
-    visit(org, 0, coord_def(0,0));
-    cut(coord_def(0,0)) = false;
+    visit(org, 0, Vector2Int(0,0));
+    cut(Vector2Int(0,0)) = false;
     wind.init(false);
     pass_wind(org);
 }
 
-int WindSystem::visit(coord_def c, int d, coord_def parent)
+int WindSystem::visit(Vector2Int c, int d, Vector2Int parent)
 {
     depth(c - org) = d;
     int low = d;
@@ -90,7 +90,7 @@ int WindSystem::visit(coord_def c, int d, coord_def parent)
     return low;
 }
 
-void WindSystem::pass_wind(coord_def c)
+void WindSystem::pass_wind(Vector2Int c)
 {
     wind(c - org) = true;
     depth(c - org) = -1;
@@ -102,7 +102,7 @@ void WindSystem::pass_wind(coord_def c)
             pass_wind(*ai);
 }
 
-bool WindSystem::has_wind(coord_def c)
+bool WindSystem::has_wind(Vector2Int c)
 {
     ASSERT(grid_distance(c, org) <= POLAR_VORTEX_RADIUS); // might say no instead
     return wind(c - org);
@@ -175,18 +175,18 @@ static double _get_ang(int x, int y)
     }
 }
 
-static coord_def _rotate(coord_def org, coord_def from,
-                         vector<coord_def> &avail, int rdur)
+static Vector2Int _rotate(Vector2Int org, Vector2Int from,
+                         vector<Vector2Int> &avail, int rdur)
 {
     if (avail.empty())
         return from;
 
-    coord_def best = from;
+    Vector2Int best = from;
     double hiscore = DBL_MAX;
 
     double dist0 = (from - org).rdist();
     double ang0 = _get_ang(from.x - org.x, from.y - org.y) - rdur * 0.01 * 4 / 3;
-    for (coord_def pos : avail)
+    for (Vector2Int pos : avail)
     {
         double dist = (pos - org).rdist();
         double distdiff = fabs(dist - dist0);
@@ -233,11 +233,11 @@ static int _age_needed(int r)
     return sqr(r) * 7 / 5;
 }
 
-dice_def polar_vortex_dice(int pow, bool random)
+DiceDef polar_vortex_dice(int pow, bool random)
 {
     if (random)
-        return dice_def(12, div_rand_round(pow, 15));
-    return dice_def(12, pow / 15);
+        return DiceDef(12, div_rand_round(pow, 15));
+    return DiceDef(12, pow / 15);
 }
 
 void polar_vortex_damage(Actor *caster, int dur)
@@ -253,18 +253,18 @@ void polar_vortex_damage(Actor *caster, int dur)
     else
         // XXX TODO: use the normal spellpower calc functions
         pow = caster->as_monster()->get_hit_dice() * 4;
-    const coord_def org = caster->pos();
+    const Vector2Int org = caster->pos();
     int noise = 0;
     WindSystem winds(org);
 
-    const coord_def old_player_pos = you.pos();
-    coord_def new_player_pos = old_player_pos;
+    const Vector2Int old_player_pos = you.pos();
+    Vector2Int new_player_pos = old_player_pos;
 
     int age = _vortex_age(caster);
     ASSERT(age >= 0);
 
-    vector<coord_def>     move_avail; // legal destinations
-    map<mid_t, coord_def> move_dest;  // chosen destination
+    vector<Vector2Int>     move_avail; // legal destinations
+    map<mid_t, Vector2Int> move_dest;  // chosen destination
     int rdurs[POLAR_VORTEX_RADIUS + 1];    // durations at radii
     int cnt_open = 0;
     int cnt_all  = 0;
@@ -300,7 +300,7 @@ void polar_vortex_damage(Actor *caster, int dur)
 
         noise = max(div_rand_round(r * rdur * 3, 100), noise);
 
-        vector<coord_def> clouds;
+        vector<Vector2Int> clouds;
         for (; dam_i && dam_i.radius() == r; ++dam_i)
         {
             bool veto =
@@ -351,7 +351,7 @@ void polar_vortex_damage(Actor *caster, int dur)
                         {
                             // fly the monster so you get only one attempt
                             // at tossing them into water/lava
-                            mon_enchant ench(ENCH_FLIGHT, caster, 20);
+                            MonEnchant ench(ENCH_FLIGHT, caster, 20);
                             if (mon->has_ench(ENCH_FLIGHT))
                                 mon->update_ench(ench);
                             else
@@ -378,7 +378,7 @@ void polar_vortex_damage(Actor *caster, int dur)
                         const int post_res_dmg
                             = resist_adjust_damage(victim, BEAM_ICE, base_dmg);
                         const int post_ac_dmg
-                            = victim->apply_ac(post_res_dmg, 0, ac_type::proportional);
+                            = victim->apply_ac(post_res_dmg, 0, AcType::proportional);
                         dprf("damage done: %d", post_ac_dmg);
                         if (caster->is_player())
                             majin_bo_vampirism(*victim->as_monster(), post_ac_dmg);
@@ -428,7 +428,7 @@ void polar_vortex_damage(Actor *caster, int dur)
             // Temporarily move to (0,0) to allow permutations.
             if (env.mgrid(act->pos()) == act->mindex())
                 env.mgrid(act->pos()) = NON_MONSTER;
-            act->set_position(coord_def());
+            act->set_position(Vector2Int());
             if (act->is_player())
                 stop_delay(true);
         }
@@ -441,9 +441,9 @@ void polar_vortex_damage(Actor *caster, int dur)
     for (auto &entry : move_dest)
     {
         const int r = entry.second.distance_from(org);
-        coord_def dest = _rotate(org, entry.second, move_avail, rdurs[r]);
+        Vector2Int dest = _rotate(org, entry.second, move_avail, rdurs[r]);
         // Only one monster per destination.
-        erase_if(move_avail, [&dest](const coord_def& p) { return p == dest; });
+        erase_if(move_avail, [&dest](const Vector2Int& p) { return p == dest; });
         entry.second = dest;
     }
 
@@ -451,7 +451,7 @@ void polar_vortex_damage(Actor *caster, int dur)
     for (auto &entry : move_dest)
         if (Actor* act = actor_by_mid(entry.first)) // should still be alive...
         {
-            const coord_def newpos = entry.second;
+            const Vector2Int newpos = entry.second;
             ASSERT(!actor_at(newpos));
             act->move_to(newpos, MV_DEFAULT, true);
             ASSERT(act->pos() == newpos);

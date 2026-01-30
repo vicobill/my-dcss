@@ -54,7 +54,7 @@ static bool _blessing_healing(Monster* mon)
 }
 
 static bool _increase_ench_duration(Monster* mon,
-                                    mon_enchant ench,
+                                    MonEnchant ench,
                                     const int increase)
 {
     // Durations are saved as 16-bit signed ints, so clamp at the largest such.
@@ -75,7 +75,7 @@ static bool _tso_blessing_extend_stay(Monster* mon)
     if (!mon->has_ench(ENCH_SUMMON_TIMER))
         return false;
 
-    mon_enchant timer = mon->get_ench(ENCH_SUMMON_TIMER);
+    MonEnchant timer = mon->get_ench(ENCH_SUMMON_TIMER);
 
     // These numbers are tenths of a player turn. Holy monsters get a
     // much bigger boost than random beasties, which get at most double

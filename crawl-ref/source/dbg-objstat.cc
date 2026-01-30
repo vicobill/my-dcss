@@ -96,13 +96,13 @@ public:
     bool held_mons;
 };
 
-static level_id all_lev(NUM_BRANCHES, -1);
-static set<level_id> stat_levels;
+static LevelId all_lev(NUM_BRANCHES, -1);
+static set<LevelId> stat_levels;
 static int num_branches = 0;
 static int num_levels = 0;
 
 // Ex: item_recs[level][item.base_type][item.sub_type][field]
-static map<level_id, map<item_base_type, map<int, map<string, int> > > >
+static map<LevelId, map<item_base_type, map<int, map<string, int> > > >
        item_recs;
 static map<item_base_type, vector<string> > item_fields = {
     { ITEM_GOLD,
@@ -174,7 +174,7 @@ enum stat_category_type
 };
 
 // Ex: brand_recs[level][item.base_type][item.sub_type][CATEGORY_ALL][brand];
-static map<level_id, map<item_base_type, map<int, map<stat_category_type,
+static map<LevelId, map<item_base_type, map<int, map<stat_category_type,
             map<int, int> > > > > brand_recs;
 static map<item_base_type, vector<string> > brand_fields = {
     {ITEM_WEAPONS,
@@ -186,7 +186,7 @@ static map<item_base_type, vector<string> > brand_fields = {
 
 static set<EMonsterType> objstat_monsters;
 // Ex: monster_recs[level][mc]["Num"]
-static map<level_id, map<EMonsterType, map <string, int> > > monster_recs;
+static map<LevelId, map<EMonsterType, map <string, int> > > monster_recs;
 static const vector<string> monster_fields = {
     "Num", "NumVault", "NumInBranch", "NumMin", "NumMax", "NumSD", "NumOOD",
     "MonsHD", "MonsHP", "MonsXP", "TotalXP", "TotalXPVault",
@@ -195,14 +195,14 @@ static const vector<string> monster_fields = {
 
 static set<EDungeonFeatureType> objstat_features;
 typedef map<EDungeonFeatureType, map <string, int> > feature_stats;
-static map<level_id, feature_stats> feature_recs;
+static map<LevelId, feature_stats> feature_recs;
 static const vector<string> feature_fields = {
     "Num", "NumVault", "NumMin", "NumMax", "NumSD",
 };
 
 static set<ESpellType> objstat_spells;
 // Ex: spell_recs[level][spell]["Num"]
-static map<level_id, map<ESpellType, map<string, int> > > spell_recs;
+static map<LevelId, map<ESpellType, map<string, int> > > spell_recs;
 static const vector<string> spell_fields = {
     "Num", "NumVault", "NumShop", "NumArte", "NumMin", "NumMax", "NumSD",
     "Chance", "ChanceVault", "ChanceShop", "ChanceArte"
@@ -484,7 +484,7 @@ static string _item_name(item_base_type base_type, int sub_type)
     return item.name(desc_type, true, true);
 }
 
-static string _level_name(const level_id &lev)
+static string _level_name(const LevelId &lev)
 {
     if (lev.branch == NUM_BRANCHES)
         return "AllLevels";
@@ -629,13 +629,13 @@ static void _init_stats()
 
 static void _record_item_stat(const objstat_item &item, string field, int value)
 {
-    const level_id cur_lev = level_id::current();
+    const LevelId cur_lev = LevelId::current();
 
     bool need_all = false;
     if (stat_levels.count(all_lev))
         need_all = true;
 
-    const level_id br_lev = level_id(cur_lev.branch, -1);
+    const LevelId br_lev = LevelId(cur_lev.branch, -1);
     bool need_branch = false;
     if (stat_levels.count(br_lev))
         need_branch = true;
@@ -665,13 +665,13 @@ static void _record_item_stat(const objstat_item &item, string field, int value)
 static void _record_item_brand_category(const objstat_item &item,
         stat_category_type cat)
 {
-    const level_id cur_lev = level_id::current();
+    const LevelId cur_lev = LevelId::current();
 
     bool need_all = false;
     if (stat_levels.count(all_lev))
         need_all = true;
 
-    const level_id br_lev = level_id(cur_lev.branch, -1);
+    const LevelId br_lev = LevelId(cur_lev.branch, -1);
     bool need_branch = false;
     if (stat_levels.count(br_lev))
         need_branch = true;
@@ -733,13 +733,13 @@ static void _record_item_brand(const objstat_item &item)
 
 static void _record_spell_stat(ESpellType spell, string field, int value)
 {
-    const level_id cur_lev = level_id::current();
+    const LevelId cur_lev = LevelId::current();
 
     bool need_all = false;
     if (stat_levels.count(all_lev))
         need_all = true;
 
-    const level_id br_lev = level_id(cur_lev.branch, -1);
+    const LevelId br_lev = LevelId(cur_lev.branch, -1);
     bool need_branch = false;
     if (stat_levels.count(br_lev))
         need_branch = true;
@@ -883,13 +883,13 @@ void objstat_record_item(const ItemDef &item)
 
 static void _record_monster_stat(EMonsterType mc, string field, int value)
 {
-    const level_id cur_lev = level_id::current();
+    const LevelId cur_lev = LevelId::current();
 
     bool need_all = false;
     if (stat_levels.count(all_lev))
         need_all = true;
 
-    const level_id br_lev = level_id(cur_lev.branch, -1);
+    const LevelId br_lev = LevelId(cur_lev.branch, -1);
     bool need_branch = false;
     if (stat_levels.count(br_lev))
         need_branch = true;
@@ -936,7 +936,7 @@ void objstat_record_monster(const Monster *mons)
         _record_monster_stat(type, "TotalXPVault", exp_value(*mons));
     }
 
-    const level_id cur_lev = level_id::current();
+    const LevelId cur_lev = LevelId::current();
     const int avg_depth = monster_pop_depth_avg(cur_lev.branch, type);
     if (avg_depth >= 0)
     {
@@ -956,13 +956,13 @@ void objstat_record_monster(const Monster *mons)
 static void _record_feature_stat(EDungeonFeatureType feat_type, string field,
         int value)
 {
-    const level_id cur_lev = level_id::current();
+    const LevelId cur_lev = LevelId::current();
 
     bool need_all = false;
     if (stat_levels.count(all_lev))
         need_all = true;
 
-    const level_id br_lev = level_id(cur_lev.branch, -1);
+    const LevelId br_lev = LevelId(cur_lev.branch, -1);
     bool need_branch = false;
     if (stat_levels.count(br_lev))
         need_branch = true;
@@ -1195,7 +1195,7 @@ static void _write_stat(map<string, int> &stats, const string &field)
     fprintf(stat_outf, "%s", output.str().c_str());
 }
 
-static void _write_level_item_brand_stats(const level_id &level,
+static void _write_level_item_brand_stats(const LevelId &level,
         item_base_type base_type, int sub_type)
 {
     for (int i = 0; i < NUM_STAT_CATEGORIES; i++)
@@ -1229,7 +1229,7 @@ static void _write_level_item_brand_stats(const level_id &level,
     }
 }
 
-static void _write_level_item_stats(const level_id &level,
+static void _write_level_item_stats(const LevelId &level,
         item_base_type base_type, int sub_type)
 {
     // Don't print stats if no instances.
@@ -1286,7 +1286,7 @@ static void _write_monster_stats(EMonsterType mc)
     else
         mons_name = mons_type_name(mc, DESC_PLAIN);
 
-    for (const level_id &level: stat_levels)
+    for (const LevelId &level: stat_levels)
     {
         if (monster_recs[level][mc]["Num"] < 1)
             continue;
@@ -1305,7 +1305,7 @@ static void _write_feature_stats(EDungeonFeatureType feat_type)
 {
     const char *feat_name = get_feature_def(feat_type).name;
 
-    for (const level_id &level : stat_levels)
+    for (const LevelId &level : stat_levels)
     {
         if (feature_recs[level][feat_type]["Num"] < 1)
             continue;
@@ -1327,7 +1327,7 @@ static void _write_spell_stats(ESpellType spell)
     else
         spell_name = spell_title(spell);
 
-    for (const level_id &level : stat_levels)
+    for (const LevelId &level : stat_levels)
     {
         if (spell_recs[level][spell]["Num"] < 1)
             continue;
@@ -1406,17 +1406,17 @@ void objstat_generate_stats()
         if (brdepth[it->id] == -1)
             continue;
 
-        const branch_type br = it->id;
+        const EBranchType br = it->id;
 #if TAG_MAJOR_VERSION == 34
         // Don't want to include Forest since it doesn't generate
         if (br == BRANCH_FOREST)
             continue;
 #endif
-        vector<level_id> levels;
+        vector<LevelId> levels;
         int branch_level_count = 0;
         for (int dep = 1; dep <= brdepth[br]; ++dep)
         {
-            const level_id lid(br, dep);
+            const LevelId lid(br, dep);
             if (SysEnv.map_gen_range
                 && !SysEnv.map_gen_range->is_usable_in(lid))
             {
@@ -1432,7 +1432,7 @@ void objstat_generate_stats()
             ++num_branches;
             // Multiple levels for this branch, so we do a branch-wise summary.
             if (branch_level_count > 1)
-                stat_levels.insert(level_id(br, -1));
+                stat_levels.insert(LevelId(br, -1));
 
         }
     }

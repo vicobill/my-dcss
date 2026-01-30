@@ -60,7 +60,7 @@ static void _do_msg(Actor& target, string player_msg, string mon_seen_msg,
 static void _ouch(Actor& target, const Actor * source, int dam,
                   const string cause)
 {
-    killer_type kt;
+    EKillerType kt;
 
     if (source && source->is_player())
         kt = KILL_YOU_MISSILE;

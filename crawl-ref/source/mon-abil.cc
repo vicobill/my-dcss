@@ -80,9 +80,9 @@ void draconian_change_colour(Monster* drac)
     drac->colour = mons_class_colour(drac->base_monster);
 
     // Get rid of the old breath weapon first.
-    monster_spells oldspells = drac->spells;
+    MonsterSpells oldspells = drac->spells;
     drac->spells.clear();
-    for (const mon_spell_slot &slot : oldspells)
+    for (const MonSpellSlot &slot : oldspells)
         if (!(slot.flags & MON_SPELL_BREATH))
             drac->spells.push_back(slot);
 
@@ -97,8 +97,8 @@ void boris_covet_orb(Monster* boris)
     if (boris->observable())
         simple_monster_message(*boris, " is empowered by the presence of the orb!");
 
-    boris->add_ench(mon_enchant(ENCH_HASTE, boris, INFINITE_DURATION));
-    boris->add_ench(mon_enchant(ENCH_EMPOWERED_SPELLS, boris, INFINITE_DURATION));
+    boris->add_ench(MonEnchant(ENCH_HASTE, boris, INFINITE_DURATION));
+    boris->add_ench(MonEnchant(ENCH_EMPOWERED_SPELLS, boris, INFINITE_DURATION));
 }
 
 bool ugly_thing_mutate(Monster& ugly, bool force)
@@ -146,7 +146,7 @@ bool ugly_thing_mutate(Monster& ugly, bool force)
 
 // Returns whether an enchantment should be given to split monsters and inherited on merge.
 // TODO: This list is definitely incomplete.
-static bool _should_share_ench(enchant_type type)
+static bool _should_share_ench(EEnchantType type)
 {
     return type != ENCH_HELD
            && type != ENCH_CONSTRICTED
@@ -180,7 +180,7 @@ void merge_ench_durations(Monster& initial, Monster& merge_to, bool usehd)
     int merge_to_count = usehd ? merge_to.get_hit_dice() : merge_to.blob_size;
     int total_count = initial_count + merge_to_count;
 
-    mon_enchant_list &from_ench = initial.enchantments;
+    MonEnchantList &from_ench = initial.enchantments;
 
     for (auto &entry : from_ench)
     {
@@ -188,7 +188,7 @@ void merge_ench_durations(Monster& initial, Monster& merge_to, bool usehd)
             continue;
 
         // Does the other creature have this enchantment as well?
-        const mon_enchant temp = merge_to.get_ench(entry.first);
+        const MonEnchant temp = merge_to.get_ench(entry.first);
         // If not, use duration 0 for their part of the average.
         const bool no_initial = temp.ench == ENCH_NONE;
         const int duration = no_initial ? 0 : temp.duration;
@@ -221,7 +221,7 @@ void merge_ench_durations(Monster& initial, Monster& merge_to, bool usehd)
 // Scale current slymdra HP based on head count.
 void slymdra_scale_hp(Monster& slymdra)
 {
-    const monsterentry *m_ent = get_monster_data(MONS_SLYMDRA);
+    const MonsterEntry *m_ent = get_monster_data(MONS_SLYMDRA);
     const int new_avg_hp = div_rand_round(m_ent->avg_hp_10x * slymdra.get_hit_dice(), m_ent->HD);
     const int hp = hit_points(new_avg_hp) + SLYMDRA_HP_PER_HEAD * slymdra.num_heads;
 
@@ -241,7 +241,7 @@ static void _stats_from_blob_count(Monster* slime, float max_per_blob,
 // Create a new slime creature at 'target', and split 'thing''s hp and
 // merge count with the new monster.
 // Returns the new slime (nullptr if it fails).
-static Monster* _do_split(Monster* thing, const coord_def & target, bool quiet = false)
+static Monster* _do_split(Monster* thing, const Vector2Int & target, bool quiet = false)
 {
     ASSERT(thing); // XXX: change to monster &thing
     ASSERT(thing->alive());
@@ -295,7 +295,7 @@ static Monster* _do_split(Monster* thing, const coord_def & target, bool quiet =
     if (thing->type == MONS_SLYMDRA)
     {
         --thing->num_heads;
-        const monsterentry *m_ent = get_monster_data(MONS_SLYMDRA);
+        const MonsterEntry *m_ent = get_monster_data(MONS_SLYMDRA);
 
         const int new_avg_hp = div_rand_round(m_ent->avg_hp_10x * thing->get_hit_dice(), m_ent->HD);
         const int hp = hit_points(new_avg_hp) + SLYMDRA_HP_PER_HEAD * thing->num_heads;
@@ -332,7 +332,7 @@ static Monster* _do_split(Monster* thing, const coord_def & target, bool quiet =
 // monster has already moved this turn.
 static void _lose_turn(Monster* mons, bool has_gone)
 {
-    const monsterentry* entry = get_monster_data(mons->type);
+    const MonsterEntry* entry = get_monster_data(mons->type);
 
     // We want to find out if mons will move next time it has a turn
     // (assuming for the sake of argument the next delay is 10). If it's
@@ -513,7 +513,7 @@ static bool _slime_merge(Monster* thing)
     return false;
 }
 
-static bool _slime_can_spawn(const coord_def target)
+static bool _slime_can_spawn(const Vector2Int target)
 {
     return monster_habitable_grid(MONS_SLIME_CREATURE, target)
            && !actor_at(target);
@@ -530,11 +530,11 @@ static Monster *_slime_split(Monster* thing, bool force_split, bool quiet = fals
         return 0;
     }
 
-    const coord_def origin  = thing->pos();
+    const Vector2Int origin  = thing->pos();
 
     const Actor* foe        = thing->get_foe();
     const bool has_foe      = (foe != nullptr && thing->can_see(*foe));
-    const coord_def foe_pos = (has_foe ? foe->position : coord_def(0,0));
+    const Vector2Int foe_pos = (has_foe ? foe->position : Vector2Int(0,0));
     const int old_dist      = (has_foe ? grid_distance(origin, foe_pos) : 0);
 
     if ((has_foe && old_dist > 1) && !force_split)
@@ -592,7 +592,7 @@ static bool _slime_split_merge(Monster* thing)
 }
 
 // Splits and polymorphs merged slime creatures.
-bool slime_creature_polymorph(Monster& slime, poly_power_type power)
+bool slime_creature_polymorph(Monster& slime, EPolyPowerType power)
 {
     ASSERT(slime.type == MONS_SLIME_CREATURE);
 
@@ -646,7 +646,7 @@ static int _slymdra_split(Monster& slymdra, int count = -1, bool quiet = false)
     return num_splits;
 }
 
-bool slymdra_polymorph(Monster& slymdra, poly_power_type power)
+bool slymdra_polymorph(Monster& slymdra, EPolyPowerType power)
 {
     ASSERT(slymdra.type == MONS_SLYMDRA);
     int count = _slymdra_split(slymdra, -1, true);
@@ -747,7 +747,7 @@ static void _starcursed_scream(Monster* mon, Actor* target)
 
     for (Monster *voice : chorus)
         if (voice->alive())
-            voice->add_ench(mon_enchant(ENCH_SCREAMED, voice, 1));
+            voice->add_ench(MonEnchant(ENCH_SCREAMED, voice, 1));
 }
 
 static bool _will_starcursed_scream(Monster* mon)
@@ -836,7 +836,7 @@ static bool _worthy_sacrifice(Monster* soul, const Monster* target)
  * @return      Whether the monster was revived/reknitted, or whether it
  *              remains dead (dying?).
  */
-bool lost_soul_revive(Monster& mons, killer_type killer)
+bool lost_soul_revive(Monster& mons, EKillerType killer)
 {
     if (killer == KILL_RESET
         || killer == KILL_RESET_KEEP_ITEMS
@@ -874,7 +874,7 @@ bool lost_soul_revive(Monster& mons, killer_type killer)
         mons.heal(mons.max_hit_points);
         mons.timeout_enchantments();
 
-        coord_def newpos = mi->pos();
+        Vector2Int newpos = mi->pos();
         if (was_alive)
         {
             mons.move_to(newpos, MV_INTERNAL);
@@ -946,7 +946,7 @@ void treant_release_fauna(Monster& mons)
     }
 }
 
-static bool _adj_to_tree(coord_def p)
+static bool _adj_to_tree(Vector2Int p)
 {
     for (adjacent_iterator ai(p); ai; ++ai)
         if (feat_is_tree(env.grid(*ai)))
@@ -954,9 +954,9 @@ static bool _adj_to_tree(coord_def p)
     return false;
 }
 
-static coord_def _find_nearer_tree(coord_def cur_loc, coord_def target)
+static Vector2Int _find_nearer_tree(Vector2Int cur_loc, Vector2Int target)
 {
-    coord_def p = {0, 0};
+    Vector2Int p = {0, 0};
     int seen = 0;
     // don't bother teleporting to something that's at the same distance
     // from the target as you already are
@@ -991,7 +991,7 @@ static void _weeping_skull_cloud_aura(Monster* mons)
         return;
 
     // Generate list of valid cloud spots.
-    vector<coord_def> pos;
+    vector<Vector2Int> pos;
 
     for (radius_iterator ri(mons->pos(), LOS_NO_TRANS); ri; ++ri)
     {
@@ -1011,7 +1011,7 @@ static void _weeping_skull_cloud_aura(Monster* mons)
 
 void seismosaurus_egg_hatch(Monster* mons)
 {
-    mon_enchant hatch = mons->get_ench(ENCH_HATCHING);
+    MonEnchant hatch = mons->get_ench(ENCH_HATCHING);
     hatch.duration -= 1;
 
     if (hatch.duration  == 4)
@@ -1035,7 +1035,7 @@ void seismosaurus_egg_hatch(Monster* mons)
         mons->heal(mons->max_hit_points);
         mons->set_hit_dice(old_hd);
 
-        mon_enchant timer = mons->get_ench(ENCH_SUMMON_TIMER);
+        MonEnchant timer = mons->get_ench(ENCH_SUMMON_TIMER);
         timer.duration = random_range(40, 55) * BASELINE_DELAY;
         mons->update_ench(timer);
         mons->del_ench(ENCH_HATCHING);
@@ -1256,7 +1256,7 @@ bool mon_special_ability(Monster* mons)
                 beem.target = foe->pos();
                 setup_mons_cast(mons, beem, SPELL_THORN_VOLLEY);
 
-                targeting_tracer tracer;
+                TargetingTracer tracer;
                 fire_tracer(mons, tracer, beem);
                 if (mons_should_fire(beem, tracer))
                 {
@@ -1302,8 +1302,8 @@ bool mon_special_ability(Monster* mons)
         if (!foe || !mons->can_see(*foe) || feat_is_water(env.grid(foe->pos())))
             break;
 
-        const coord_def targ = foe->pos();
-        coord_def spot;
+        const Vector2Int targ = foe->pos();
+        Vector2Int spot;
         if (!find_habitable_spot_near(targ, MONS_ELECTRIC_EEL, 3, spot)
             || targ.distance_from(spot) >= targ.distance_from(mons->pos()))
         {
@@ -1332,7 +1332,7 @@ bool mon_special_ability(Monster* mons)
         if (dist < 3)
             break;
 
-        const coord_def target = _find_nearer_tree(mons->pos(), foe->pos());
+        const Vector2Int target = _find_nearer_tree(mons->pos(), foe->pos());
         if (target.origin() || !mons->move_to(target, MV_DELIBERATE | MV_TRANSLOCATION, true))
             break;
 
@@ -1399,7 +1399,7 @@ bool egg_is_incubating(const Monster& egg)
     if (!egg.has_ench(ENCH_HATCHING))
         return false;
 
-    mon_enchant hatch = egg.get_ench(ENCH_HATCHING);
+    MonEnchant hatch = egg.get_ench(ENCH_HATCHING);
 
     // Check if we're near our 'parent'
     const Actor* parent = hatch.agent();
@@ -1514,7 +1514,7 @@ bool pyrrhic_recollection(Monster& nobody)
 
     // If this was a phantom mirror copy, allow it to revive, but don't wipe out
     // its summon timer at the same time, to keep it from having unlimited duration.
-    mon_enchant summon_timer;
+    MonEnchant summon_timer;
     if (nobody.has_ench(ENCH_SUMMON_TIMER))
     {
         summon_timer = nobody.get_ench(ENCH_SUMMON_TIMER);
@@ -1528,14 +1528,14 @@ bool pyrrhic_recollection(Monster& nobody)
     // is that the effects can linger into other phases. It would really be
     // nice if there was a general 'clear *negative* status effects on a monster,
     // but we don't have that at the moment.
-    mon_enchant haste = nobody.get_ench(ENCH_HASTE);
-    mon_enchant might = nobody.get_ench(ENCH_MIGHT);
+    MonEnchant haste = nobody.get_ench(ENCH_HASTE);
+    MonEnchant might = nobody.get_ench(ENCH_MIGHT);
     nobody.timeout_enchantments();
     nobody.add_ench(summon_timer);
     nobody.add_ench(haste);
     nobody.add_ench(might);
 
-    nobody.add_ench(mon_enchant(ENCH_PYRRHIC_RECOLLECTION, &nobody, random_range(300, 500)));
+    nobody.add_ench(MonEnchant(ENCH_PYRRHIC_RECOLLECTION, &nobody, random_range(300, 500)));
 
     // Don't immediately expire summons (we want them to stick around into the next phase),
     // but at least make them time out a bit faster.
@@ -1543,7 +1543,7 @@ bool pyrrhic_recollection(Monster& nobody)
     {
         if (mi->was_created_by(nobody))
         {
-            mon_enchant timer = mi->get_ench(ENCH_SUMMON_TIMER);
+            MonEnchant timer = mi->get_ench(ENCH_SUMMON_TIMER);
             timer.duration = timer.duration / 3;
             mi->update_ench(timer);
         }
@@ -1569,7 +1569,7 @@ void solar_ember_blast()
     if (!ember->has_ench(ENCH_SPELL_CHARGED))
     {
         simple_monster_message(*ember, " glows brighter.");
-        ember->add_ench(mon_enchant(ENCH_SPELL_CHARGED, ember, random_range(70, 90)));
+        ember->add_ench(MonEnchant(ENCH_SPELL_CHARGED, ember, random_range(70, 90)));
         you.did_trigger(DID_SOLAR_EMBER);
         return;
     }
@@ -1587,7 +1587,7 @@ void solar_ember_blast()
 
     Bolt beam;
     beam.flavour = BEAM_FIRE;
-    dice_def dmg = get_form()->get_special_damage();
+    DiceDef dmg = get_form()->get_special_damage();
     for (Monster* mon : targs)
     {
         if (!mon->alive())
@@ -1611,7 +1611,7 @@ void solar_ember_blast()
 static bool _make_tesseract_spawn(bool near_player, bool outside_vault = false)
 {
     mgen_data mg(one_chance_in(6) ? MONS_ORB_GUARDIAN : WANDERING_MONSTER);
-    mg.place = level_id::current();
+    mg.place = LevelId::current();
     mg.place.depth = 7;
     mg.flags |= MG_FORBID_BANDS;
     mg.extra_flags |= (MF_HARD_RESET | MF_TESSERACT_SPAWN);
@@ -1625,7 +1625,7 @@ static bool _make_tesseract_spawn(bool near_player, bool outside_vault = false)
         int tries = 500;
         while (--tries > 0)
         {
-            coord_def pos = random_in_bounds();
+            Vector2Int pos = random_in_bounds();
             if (!monster_habitable_grid(mg.cls, pos))
                 continue;
 
@@ -1680,7 +1680,7 @@ void activate_tesseracts()
         }
 
         behaviour_event(*mi, ME_ALERT);
-        env.map_knowledge(mi->pos()).set_monster(monster_info(*mi));
+        env.map_knowledge(mi->pos()).set_monster(MonsterInfo(*mi));
         set_terrain_seen(mi->pos());
         view_update_at(mi->pos());
 #ifdef USE_TILE

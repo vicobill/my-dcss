@@ -17,7 +17,7 @@
 
 #define WIZ_LAST_FEATURE_TYPE_PROP "last_created_feature"
 EDungeonFeatureType wizard_select_feature(bool mimic, bool allow_fprop=false);
-bool wizard_create_feature(const coord_def& pos = you.pos(),
+bool wizard_create_feature(const Vector2Int& pos = you.pos(),
                                     EDungeonFeatureType feat=DNGN_UNSEEN,
                                     bool mimic=false);
 bool wizard_create_feature(dist &target, EDungeonFeatureType feat, bool mimic);
@@ -29,12 +29,12 @@ void wizard_interlevel_travel();
 void wizard_list_levels();
 void wizard_recreate_level();
 void wizard_clear_used_vaults();
-bool debug_make_trap(const coord_def& pos = you.pos(),
+bool debug_make_trap(const Vector2Int& pos = you.pos(),
                      trap_type trap = TRAP_UNASSIGNED);
-bool debug_make_shop(const coord_def& pos = you.pos());
+bool debug_make_shop(const Vector2Int& pos = you.pos());
 void debug_place_map(bool primary);
 void wizard_primary_vault();
 void debug_test_explore();
 void wizard_abyss_speed();
 
-bool is_wizard_travel_target(const level_id l);
+bool is_wizard_travel_target(const LevelId l);

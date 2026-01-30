@@ -71,7 +71,7 @@ enum class tide_dir
 
 static tide_dir _shoals_tide_direction;
 static Monster* tide_caller = nullptr;
-static coord_def tide_caller_pos;
+static Vector2Int tide_caller_pos;
 static int tide_called_turns = 0;
 static int tide_called_peak = 0;
 static int shoals_plant_quota = 0;
@@ -85,7 +85,7 @@ static EDungeonFeatureType _shoals_feature_by_height(int height)
         : DNGN_DEEP_WATER;
 }
 
-static EDungeonFeatureType _shoals_feature_at(const coord_def &c)
+static EDungeonFeatureType _shoals_feature_at(const Vector2Int &c)
 {
     const int height = dgn_height_at(c);
     return _shoals_feature_by_height(height);
@@ -162,7 +162,7 @@ static void _shoals_init_islands(int depth)
 
 static void _shoals_build_cliff()
 {
-    const coord_def cliffc = dgn_random_point_in_margin(_shoals_margin * 2);
+    const Vector2Int cliffc = dgn_random_point_in_margin(_shoals_margin * 2);
     const int length = random_range(6, 15);
     const double angle = dgn_degrees_to_radians(random2(360));
     const int_range n_cliff_points(40, 60);
@@ -172,10 +172,10 @@ static void _shoals_build_cliff()
     for (int i = 0; i < length; i += 3)
     {
         const int distance = i - length / 2;
-        coord_def place =
-            cliffc + coord_def(static_cast<int>(distance * cos(angle)),
+        Vector2Int place =
+            cliffc + Vector2Int(static_cast<int>(distance * cos(angle)),
                                static_cast<int>(distance * sin(angle)));
-        coord_def fuzz;
+        Vector2Int fuzz;
         fuzz.x = random_range(-2, 2);
         fuzz.y = random_range(-2, 2);
 
@@ -223,12 +223,12 @@ static void _shoals_postbuild_apply_level()
 }
 
 // Returns all points in deep water with an adjacent square in shallow water.
-static vector<coord_def> _shoals_water_depth_change_points()
+static vector<Vector2Int> _shoals_water_depth_change_points()
 {
-    vector<coord_def> points;
+    vector<Vector2Int> points;
     for (rectangle_iterator ri(1); ri; ++ri)
     {
-        coord_def c(*ri);
+        Vector2Int c(*ri);
         if (env.grid(c) == DNGN_DEEP_WATER
             && dgn_has_adjacent_feat(c, DNGN_SHALLOW_WATER))
         {
@@ -238,35 +238,35 @@ static vector<coord_def> _shoals_water_depth_change_points()
     return points;
 }
 
-static inline void _shoals_deepen_water_at(coord_def p, int distance)
+static inline void _shoals_deepen_water_at(Vector2Int p, int distance)
 {
     dgn_height_at(p) -= distance * 7;
 }
 
 static void _shoals_deepen_water()
 {
-    vector<coord_def> pages[2];
+    vector<Vector2Int> pages[2];
     int current_page = 0;
     pages[current_page] = _shoals_water_depth_change_points();
     FixedArray<bool, GXM, GYM> seen_points(false);
 
-    for (const coord_def &pos : pages[current_page])
+    for (const Vector2Int &pos : pages[current_page])
         seen_points(pos) = true;
 
     int distance = 0;
     while (!pages[current_page].empty())
     {
         const int next_page = !current_page;
-        vector<coord_def> &cpage(pages[current_page]);
-        vector<coord_def> &npage(pages[next_page]);
-        for (const coord_def &c : cpage)
+        vector<Vector2Int> &cpage(pages[current_page]);
+        vector<Vector2Int> &npage(pages[next_page]);
+        for (const Vector2Int &c : cpage)
         {
             if (distance)
                 _shoals_deepen_water_at(c, distance);
 
             for (adjacent_iterator ai(c); ai; ++ai)
             {
-                const coord_def adj(*ai);
+                const Vector2Int adj(*ai);
                 if (!seen_points(adj)
                     && (adj - c).abs() == 1
                     && env.grid(adj) == DNGN_DEEP_WATER)
@@ -296,39 +296,39 @@ static void _shoals_deepen_edges()
     {
         for (int x = 1; x <= edge; ++x)
         {
-            dgn_height_at(coord_def(x, y)) -= deepen_by;
-            dgn_height_at(coord_def(GXM - 1 - x, y)) -= deepen_by;
+            dgn_height_at(Vector2Int(x, y)) -= deepen_by;
+            dgn_height_at(Vector2Int(GXM - 1 - x, y)) -= deepen_by;
         }
     }
     for (int x = 1; x < GXM - 2; ++x)
     {
         for (int y = 1; y <= edge; ++y)
         {
-            dgn_height_at(coord_def(x, y)) -= deepen_by;
-            dgn_height_at(coord_def(x, GYM - 1 - y)) -= deepen_by;
+            dgn_height_at(Vector2Int(x, y)) -= deepen_by;
+            dgn_height_at(Vector2Int(x, GYM - 1 - y)) -= deepen_by;
         }
     }
 }
 
 static int _shoals_contiguous_feature_flood(
     FixedArray<short, GXM, GYM> &rmap,
-    coord_def c,
+    Vector2Int c,
     EDungeonFeatureType feat,
     int nregion,
     int size_limit)
 {
-    vector<coord_def> visit(1, c);
+    vector<Vector2Int> visit(1, c);
     int npoints = 1;
     for (size_t i = 0; i < visit.size() && npoints < size_limit; ++i)
     {
-        const coord_def p(visit[i]);
+        const Vector2Int p(visit[i]);
         rmap(p) = nregion;
 
         if (npoints < size_limit)
         {
             for (adjacent_iterator ai(p); ai && npoints < size_limit; ++ai)
             {
-                const coord_def adj(*ai);
+                const Vector2Int adj(*ai);
                 if (in_bounds(adj) && !rmap(adj) && env.grid(adj) == feat
                     && !map_masked(adj, MMT_VAULT))
                 {
@@ -342,20 +342,20 @@ static int _shoals_contiguous_feature_flood(
     return npoints;
 }
 
-static coord_def _shoals_region_center(
+static Vector2Int _shoals_region_center(
     FixedArray<short, GXM, GYM> &rmap,
-    coord_def c)
+    Vector2Int c)
 {
     const int nregion(rmap(c));
     int nseen = 0;
 
     double cx = 0.0, cy = 0.0;
-    vector<coord_def> visit(1, c);
+    vector<Vector2Int> visit(1, c);
     FixedArray<bool, GXM, GYM> visited(false);
     // visit can be modified by push_back during this loop
     for (size_t i = 0; i < visit.size(); ++i)
     {
-        const coord_def p(visit[i]);
+        const Vector2Int p(visit[i]);
         visited(p) = true;
 
         ++nseen;
@@ -372,7 +372,7 @@ static coord_def _shoals_region_center(
 
         for (adjacent_iterator ai(p); ai; ++ai)
         {
-            const coord_def adj(*ai);
+            const Vector2Int adj(*ai);
             if (in_bounds(adj) && !visited(adj) && rmap(adj) == nregion)
             {
                 visited(adj) = true;
@@ -381,10 +381,10 @@ static coord_def _shoals_region_center(
         }
     }
 
-    const coord_def cgravity(static_cast<int>(cx), static_cast<int>(cy));
-    coord_def closest_to_center;
+    const Vector2Int cgravity(static_cast<int>(cx), static_cast<int>(cy));
+    Vector2Int closest_to_center;
     int closest_distance = 0;
-    for (const coord_def &p : visit)
+    for (const Vector2Int &p : visit)
     {
         const int dist2 = (p - cgravity).abs();
         if (closest_to_center.origin() || closest_distance > dist2)
@@ -399,9 +399,9 @@ static coord_def _shoals_region_center(
 struct weighted_region
 {
     int weight;
-    coord_def pos;
+    Vector2Int pos;
 
-    weighted_region(int _weight, coord_def _pos) : weight(_weight), pos(_pos)
+    weighted_region(int _weight, Vector2Int _pos) : weight(_weight), pos(_pos)
     {
     }
 };
@@ -415,7 +415,7 @@ _shoals_point_feat_cluster(EDungeonFeatureType feat,
     int region = 1;
     for (rectangle_iterator ri(1); ri; ++ri)
     {
-        coord_def c(*ri);
+        Vector2Int c(*ri);
         if (!region_map(c) && env.grid(c) == feat
             && !map_masked(c, MMT_VAULT))
         {
@@ -432,17 +432,17 @@ _shoals_point_feat_cluster(EDungeonFeatureType feat,
     return regions;
 }
 
-static coord_def _shoals_pick_region(
+static Vector2Int _shoals_pick_region(
     grid_short &region_map,
     const vector<weighted_region> &regions)
 {
     if (regions.empty())
-        return coord_def();
+        return Vector2Int();
     return _shoals_region_center(region_map,
                                  regions[random2(regions.size())].pos);
 }
 
-static void _shoals_make_plant_at(coord_def p)
+static void _shoals_make_plant_at(Vector2Int p)
 {
     if (shoals_plant_quota > 0) // a bad person could post-decrement here...
     {
@@ -456,7 +456,7 @@ static bool _shoals_plantworthy_feat(EDungeonFeatureType feat)
     return feat == DNGN_SHALLOW_WATER || feat == DNGN_FLOOR;
 }
 
-static void _shoals_make_plant_near(coord_def c, int radius,
+static void _shoals_make_plant_near(Vector2Int c, int radius,
                                     EDungeonFeatureType preferred_feat,
                                     grid_bool *verboten)
 {
@@ -466,7 +466,7 @@ static void _shoals_make_plant_near(coord_def c, int radius,
     const int ntries = 5;
     for (int i = 0; i < ntries; ++i)
     {
-        const coord_def plant_place(
+        const Vector2Int plant_place(
             dgn_random_point_from(c, random2(1 + radius), _shoals_margin));
         if (!plant_place.origin()
             && !monster_at(plant_place)
@@ -484,7 +484,7 @@ static void _shoals_make_plant_near(coord_def c, int radius,
     }
 }
 
-static void _shoals_plant_cluster(coord_def c, int nplants, int radius,
+static void _shoals_plant_cluster(Vector2Int c, int nplants, int radius,
                                   EDungeonFeatureType favoured_feat,
                                   grid_bool *verboten)
 {
@@ -492,7 +492,7 @@ static void _shoals_plant_cluster(coord_def c, int nplants, int radius,
         _shoals_make_plant_near(c, radius, favoured_feat, verboten);
 }
 
-static void _shoals_plant_supercluster(coord_def c,
+static void _shoals_plant_supercluster(Vector2Int c,
                                        EDungeonFeatureType favoured_feat,
                                        grid_bool *verboten = nullptr)
 {
@@ -503,7 +503,7 @@ static void _shoals_plant_supercluster(coord_def c,
     const int nadditional_clusters(max(0, random_range(-1, 4, 2)));
     for (int i = 0; i < nadditional_clusters; ++i)
     {
-        const coord_def satellite(
+        const Vector2Int satellite(
             dgn_random_point_from(c, random_range(2, 12), _shoals_margin));
         if (!satellite.origin())
         {
@@ -515,7 +515,7 @@ static void _shoals_plant_supercluster(coord_def c,
     }
 }
 
-static void _shoals_generate_water_plants(coord_def mangrove_central)
+static void _shoals_generate_water_plants(Vector2Int mangrove_central)
 {
     if (!mangrove_central.origin())
         _shoals_plant_supercluster(mangrove_central, DNGN_SHALLOW_WATER);
@@ -538,12 +538,12 @@ struct coord_dbl
     }
 };
 
-static coord_def _int_coord(const coord_dbl &c)
+static Vector2Int _int_coord(const coord_dbl &c)
 {
-    return coord_def(static_cast<int>(c.x), static_cast<int>(c.y));
+    return Vector2Int(static_cast<int>(c.x), static_cast<int>(c.y));
 }
 
-static vector<coord_def> _shoals_windshadows(grid_bool &windy)
+static vector<Vector2Int> _shoals_windshadows(grid_bool &windy)
 {
     const int wind_angle_degrees = random2(360);
     const double wind_angle(dgn_degrees_to_radians(wind_angle_degrees));
@@ -565,14 +565,14 @@ static vector<coord_def> _shoals_windshadows(grid_bool &windy)
     // wind_points can be modified during this loop via emplace_back
     for (size_t i = 0; i < wind_points.size(); ++i)
     {
-        const coord_def here(_int_coord(wind_points[i]));
+        const Vector2Int here(_int_coord(wind_points[i]));
         windy(here) = true;
 
         coord_dbl next = wind_points[i] + wi;
         while (_int_coord(next) == here)
             next += wi;
 
-        const coord_def nextp(_int_coord(next));
+        const Vector2Int nextp(_int_coord(next));
         if (in_bounds(nextp) && !windy(nextp) && !cell_is_solid(nextp))
         {
             windy(nextp) = true;
@@ -587,10 +587,10 @@ static vector<coord_def> _shoals_windshadows(grid_bool &windy)
             windy(*ri) = true;
 
     // Now we know the places in the wind shadow:
-    vector<coord_def> wind_shadows;
+    vector<Vector2Int> wind_shadows;
     for (rectangle_iterator ri(1); ri; ++ri)
     {
-        const coord_def p(*ri);
+        const Vector2Int p(*ri);
         if (!windy(p) && env.grid(p) == DNGN_FLOOR
             && (dgn_has_adjacent_feat(p, DNGN_STONE_WALL)
                 || dgn_has_adjacent_feat(p, DNGN_ROCK_WALL)))
@@ -601,14 +601,14 @@ static vector<coord_def> _shoals_windshadows(grid_bool &windy)
     return wind_shadows;
 }
 
-static void _shoals_generate_wind_sheltered_plants(vector<coord_def> &places,
+static void _shoals_generate_wind_sheltered_plants(vector<Vector2Int> &places,
                                                    grid_bool &windy)
 {
     if (places.empty())
         return;
 
     const int chosen = random2(places.size());
-    const coord_def spot = places[random2(places.size())];
+    const Vector2Int spot = places[random2(places.size())];
     places.erase(places.begin() + chosen);
 
     _shoals_plant_supercluster(spot, DNGN_FLOOR, &windy);
@@ -636,7 +636,7 @@ void dgn_shoals_generate_flora()
 
         for (int i = 0; i < n_water_clusters; ++i)
         {
-            const coord_def p(_shoals_pick_region(region_map, regions));
+            const Vector2Int p(_shoals_pick_region(region_map, regions));
             _shoals_generate_water_plants(p);
         }
     }
@@ -644,7 +644,7 @@ void dgn_shoals_generate_flora()
     if (n_wind_clusters)
     {
         grid_bool windy(false);
-        vector<coord_def> wind_shadows = _shoals_windshadows(windy);
+        vector<Vector2Int> wind_shadows = _shoals_windshadows(windy);
         for (int i = 0; i < n_wind_clusters; ++i)
             _shoals_generate_wind_sheltered_plants(wind_shadows, windy);
     }
@@ -679,7 +679,7 @@ void shoals_postprocess_level()
 
     for (rectangle_iterator ri(1); ri; ++ri)
     {
-        const coord_def c(*ri);
+        const Vector2Int c(*ri);
         if (!(env.level_map_mask(c) & MMT_VAULT))
             continue;
 
@@ -703,7 +703,7 @@ void shoals_postprocess_level()
     shoals_apply_tides(0, true);
 }
 
-static void _shoals_clamp_height_at(const coord_def &c,
+static void _shoals_clamp_height_at(const Vector2Int &c,
                                      int clamp_height = SHT_ROCK - 1)
 {
     if (!in_bounds(c))
@@ -713,37 +713,37 @@ static void _shoals_clamp_height_at(const coord_def &c,
         dgn_height_at(c) = clamp_height;
 }
 
-static void _shoals_connect_smooth_height_at(const coord_def &c)
+static void _shoals_connect_smooth_height_at(const Vector2Int &c)
 {
     if (map_bounds_with_margin(c, 3))
         dgn_smooth_height_at(c, 1);
 }
 
-static void _shoals_connecting_point_smooth(const coord_def &c, int radius)
+static void _shoals_connecting_point_smooth(const Vector2Int &c, int radius)
 {
     for (int dy = 0; dy < radius; ++dy)
     {
         for (int dx = 0; dx < radius; ++dx)
         {
-            _shoals_connect_smooth_height_at(c + coord_def(dy, dx));
+            _shoals_connect_smooth_height_at(c + Vector2Int(dy, dx));
             if (dy)
-                _shoals_connect_smooth_height_at(c + coord_def(-dy, dx));
+                _shoals_connect_smooth_height_at(c + Vector2Int(-dy, dx));
             if (dx)
-                _shoals_connect_smooth_height_at(c + coord_def(dy, -dx));
+                _shoals_connect_smooth_height_at(c + Vector2Int(dy, -dx));
             if (dx && dy)
-                _shoals_connect_smooth_height_at(c + coord_def(-dy, -dx));
+                _shoals_connect_smooth_height_at(c + Vector2Int(-dy, -dx));
         }
     }
 }
 
 static void _shoals_connecting_point_clamp_height(
-    const coord_def &c, int radius)
+    const Vector2Int &c, int radius)
 {
     if (!in_bounds(c))
         return;
 
-    for (rectangle_iterator ri(c - coord_def(radius, radius),
-                               c + coord_def(radius, radius)); ri; ++ri)
+    for (rectangle_iterator ri(c - Vector2Int(radius, radius),
+                               c + Vector2Int(radius, radius)); ri; ++ri)
     {
         _shoals_clamp_height_at(*ri);
     }
@@ -753,17 +753,17 @@ static void _shoals_connecting_point_clamp_height(
         dgn_height_at(c) = min_height_threshold;
 }
 
-bool dgn_shoals_connect_point(const coord_def &point)
+bool dgn_shoals_connect_point(const Vector2Int &point)
 {
     flood_find<feature_grid, coord_predicate> ff(env.grid, in_bounds, true,
                                                  false);
     ff.add_feat(DNGN_FLOOR);
 
-    const coord_def target = ff.find_first_from(point, env.level_map_mask);
+    const Vector2Int target = ff.find_first_from(point, env.level_map_mask);
     if (!in_bounds(target))
         return false;
 
-    const vector<coord_def> track =
+    const vector<Vector2Int> track =
         dgn_join_the_dots_pathfind(point, target, MMT_VAULT);
 
     if (!track.empty())
@@ -794,12 +794,12 @@ bool dgn_shoals_connect_point(const coord_def &point)
 
         for (int i = track.size() - 1; i >= 0; --i)
         {
-            const coord_def &p(track[i]);
+            const Vector2Int &p(track[i]);
             _shoals_connecting_point_smooth(p, radius + 2);
         }
         for (int i = track.size() - 1; i >= 0; --i)
         {
-            const coord_def &p(track[i]);
+            const Vector2Int &p(track[i]);
             _shoals_connecting_point_clamp_height(p, radius + 2);
         }
 
@@ -829,13 +829,13 @@ static void _shoals_run_tide(int &tide, int &acc)
         acc = in_decel_margin? acc / 2 : acc * 2;
 }
 
-static void _shoals_tide_wash_blood_away_at(coord_def c)
+static void _shoals_tide_wash_blood_away_at(Vector2Int c)
 {
     env.pgrid(c) &= ~FPROP_BLOODY;
 }
 
 static void _shoals_apply_tide_feature_at(
-    coord_def c,
+    Vector2Int c,
     EDungeonFeatureType feat)
 {
     const EDungeonFeatureType current_feat = env.grid(c);
@@ -862,7 +862,7 @@ static tide_dir _shoals_feature_tide_height_change(
     return height_delta < 0 ? tide_dir::rising : tide_dir::falling;
 }
 
-static void _shoals_apply_tide_at(coord_def c, int tide)
+static void _shoals_apply_tide_at(Vector2Int c, int tide)
 {
     if (is_tide_immune(c))
         return;
@@ -888,7 +888,7 @@ static void _shoals_apply_tide_at(coord_def c, int tide)
     _shoals_apply_tide_feature_at(c, newfeat);
 }
 
-static int _shoals_tide_at(coord_def pos, int base_tide)
+static int _shoals_tide_at(Vector2Int pos, int base_tide)
 {
     if (!tide_caller)
         return base_tide;
@@ -900,14 +900,14 @@ static int _shoals_tide_at(coord_def pos, int base_tide)
     return base_tide + max(0, tide_called_peak - pos.rdist() * 3);
 }
 
-static vector<coord_def> _shoals_extra_tide_seeds()
+static vector<Vector2Int> _shoals_extra_tide_seeds()
 {
     return find_marker_positions_by_prop("tide_seed");
 }
 
 static void _shoals_apply_tide(int tide)
 {
-    vector<coord_def> pages[2];
+    vector<Vector2Int> pages[2];
     int current_page = 0;
 
     // Start from corners of the map.
@@ -917,7 +917,7 @@ static void _shoals_apply_tide(int tide)
     pages[current_page].emplace_back(GXM - 2, GYM - 2);
 
     // Find any extra seeds -- markers with tide_seed="y".
-    const vector<coord_def> extra_seeds(_shoals_extra_tide_seeds());
+    const vector<Vector2Int> extra_seeds(_shoals_extra_tide_seeds());
     pages[current_page].insert(pages[current_page].end(),
                                extra_seeds.begin(), extra_seeds.end());
 
@@ -926,10 +926,10 @@ static void _shoals_apply_tide(int tide)
     while (!pages[current_page].empty())
     {
         int next_page = !current_page;
-        vector<coord_def> &cpage(pages[current_page]);
-        vector<coord_def> &npage(pages[next_page]);
+        vector<Vector2Int> &cpage(pages[current_page]);
+        vector<Vector2Int> &npage(pages[next_page]);
 
-        for (const coord_def &c : cpage)
+        for (const Vector2Int &c : cpage)
         {
             const EDungeonFeatureType herefeat(env.grid(c));
             const bool was_wet = _shoals_tide_passable_feat(herefeat);
@@ -947,7 +947,7 @@ static void _shoals_apply_tide(int tide)
             {
                 for (adjacent_iterator ai(c); ai; ++ai)
                 {
-                    coord_def adj(*ai);
+                    Vector2Int adj(*ai);
                     if (!in_bounds(adj))
                         continue;
                     if (!seen_points(adj))

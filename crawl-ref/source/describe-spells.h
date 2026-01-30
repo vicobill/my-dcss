@@ -31,14 +31,14 @@ struct spellbook_contents
 typedef vector<spellbook_contents> spellset;
 
 spellset item_spellset(const ItemDef &item);
-spellset monster_spellset(const monster_info &mi);
+spellset monster_spellset(const MonsterInfo &mi);
 vector<pair<ESpellType,char>> map_chars_to_spells(const spellset &spells);
 void describe_spellset(const spellset &spells,
                        const ItemDef* const source_item,
                        formatted_string &description,
-                       const monster_info *mon_owner = nullptr);
+                       const MonsterInfo *mon_owner = nullptr);
 void write_spellset(const spellset &spells,
                        const ItemDef* const source_item,
-                       const monster_info *mon_owner = nullptr);
+                       const MonsterInfo *mon_owner = nullptr);
 string describe_item_spells(const ItemDef &item);
 string terse_spell_list(const ItemDef &item);

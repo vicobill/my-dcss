@@ -37,7 +37,7 @@ void did_god_conduct(conduct_type thing_done, int level, bool known = true,
 void set_attack_conducts(god_conduct_trigger conduct[3], const Monster &mon,
                          bool known = true);
 void did_hurt_monster(const Monster &victim, int damage_done,
-                      EBeamType flavour, kill_method_type kill_type);
+                      EBeamType flavour, EKillMethodType kill_type);
 
 void god_conduct_turn_start();
 

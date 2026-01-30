@@ -298,8 +298,8 @@ static void _set_unique_item_existence(int art, bool exists)
                 // note that unrands that generate in the abyss and get left
                 // there will convert to UNIQ_LOST_IN_ABYSS, but they don't
                 // get this automatically.
-                || level_id::current().branch == BRANCH_TROVE
-                || level_id::current().branch == BRANCH_ABYSS
+                || LevelId::current().branch == BRANCH_TROVE
+                || LevelId::current().branch == BRANCH_ABYSS
             ? UNIQ_EXISTS_NONLEVELGEN
             : UNIQ_EXISTS;
     you.unique_items[art - UNRAND_START] = status;
@@ -335,7 +335,7 @@ void populate_armour_intrinsic_artps(const armour_type arm,
     proprt[ARTP_REGENERATION] += armour_type_prop(arm, ARMF_REGENERATION);
 }
 
-static map<stave_type, artefact_prop_type> staff_resist_artps = {
+static map<stave_type, EArtefactPropType> staff_resist_artps = {
     { STAFF_FIRE,         ARTP_FIRE },
     { STAFF_COLD,         ARTP_COLD },
     { STAFF_ALCHEMY,      ARTP_POISON },
@@ -344,7 +344,7 @@ static map<stave_type, artefact_prop_type> staff_resist_artps = {
     // nothing for conj or earth
 };
 
-static map<stave_type, artefact_prop_type> staff_enhancer_artps = {
+static map<stave_type, EArtefactPropType> staff_enhancer_artps = {
     { STAFF_FIRE,           ARTP_ENHANCE_FIRE },
     { STAFF_COLD,           ARTP_ENHANCE_ICE },
     { STAFF_ALCHEMY,        ARTP_ENHANCE_ALCHEMY },
@@ -357,7 +357,7 @@ static map<stave_type, artefact_prop_type> staff_enhancer_artps = {
 static void _populate_staff_intrinsic_artps(stave_type staff,
                                             artefact_properties_t &proprt)
 {
-    artefact_prop_type *prop = map_find(staff_resist_artps, staff);
+    EArtefactPropType *prop = map_find(staff_resist_artps, staff);
     if (prop)
         proprt[*prop] += 1;
     prop = map_find(staff_enhancer_artps, staff);
@@ -370,7 +370,7 @@ struct intrinsic_artp
 {
     // The artp for the item's intrinsic value (e.g. ARTP_AC for
     // RING_PROTECTION).
-    artefact_prop_type  type;
+    EArtefactPropType  type;
     // The intrinsic value of the artp (e.g. '9' for RING_MAGICAL_POWER).
     int                 value;
     // Does this item use its plus value for this intrinsic property?
@@ -605,7 +605,7 @@ static void _add_randart_weapon_brand(const ItemDef &item,
 
 // Are any of the given set of artefact properties in the set of intrinsic and
 // extant artefact properties for an item?
-static bool _any_artps_in_item_props(const vector<artefact_prop_type> &artps,
+static bool _any_artps_in_item_props(const vector<EArtefactPropType> &artps,
                                      const artefact_properties_t &intrinsic_props,
                                      const artefact_properties_t &extant_props)
 {
@@ -631,7 +631,7 @@ static bool _any_artps_in_item_props(const vector<artefact_prop_type> &artps,
  * @return              Whether it is okay to randomly select the given artprop
  *                      to put on this item.
  */
-static bool _artp_can_randomly_generate(artefact_prop_type prop, const ItemDef& item)
+static bool _artp_can_randomly_generate(EArtefactPropType prop, const ItemDef& item)
 {
     const EObjectClassType item_class = item.base_type;
     // Categorise items by whether they're quick to swap or not. Some artefact
@@ -729,7 +729,7 @@ static bool _artp_can_randomly_generate(artefact_prop_type prop, const ItemDef& 
  *                          violate any other special constraints (e.g. no
  *                          slaying on weapons); false otherwise.
  */
-static bool _artp_can_go_on_item(artefact_prop_type prop, int prop_val,
+static bool _artp_can_go_on_item(EArtefactPropType prop, int prop_val,
                                  const ItemDef &item,
                                  const artefact_properties_t &intrinsic_props,
                                  const artefact_properties_t &extant_props)
@@ -1044,7 +1044,7 @@ COMPILE_CHECK(ARRAYSZ(artp_data) == ARTP_NUM_PROPERTIES);
  * @return      true if the ARTP is ever generated as a 'good' prop; false
  *              otherwise.
  */
-bool artp_potentially_good(artefact_prop_type prop)
+bool artp_potentially_good(EArtefactPropType prop)
 {
     return artp_data[prop].gen_good_value != nullptr;
 }
@@ -1058,7 +1058,7 @@ bool artp_potentially_good(artefact_prop_type prop)
  * @return      true if the ARTP is ever generated as a 'bad' prop; false
  *              otherwise.
  */
-bool artp_potentially_bad(artefact_prop_type prop)
+bool artp_potentially_bad(EArtefactPropType prop)
 {
     return artp_data[prop].gen_bad_value != nullptr;
 }
@@ -1072,7 +1072,7 @@ bool artp_potentially_bad(artefact_prop_type prop)
  * @return          An artefact_value_type describing that values the prop
  *                  accepts.
  */
-artefact_value_type artp_value_type(artefact_prop_type prop)
+artefact_value_type artp_value_type(EArtefactPropType prop)
 {
     ASSERT_RANGE(prop, 0, ARRAYSZ(artp_data));
     return artp_data[prop].value_types;
@@ -1087,7 +1087,7 @@ artefact_value_type artp_value_type(artefact_prop_type prop)
  * @return          True is the value is in the valid range for the prop, false
  *                  otherwise.
  */
-bool artp_value_is_valid(artefact_prop_type prop, int value)
+bool artp_value_is_valid(EArtefactPropType prop, int value)
 {
     switch (artp_value_type(prop))
     {
@@ -1109,7 +1109,7 @@ bool artp_value_is_valid(artefact_prop_type prop, int value)
  * @param prop      The artp in question.
  * @return          A name; e.g. rCorr, Slay, HP, etc.
  */
-const char *artp_name(artefact_prop_type prop)
+const char *artp_name(EArtefactPropType prop)
 {
     ASSERT_RANGE(prop, 0, ARRAYSZ(artp_data));
     return artp_data[prop].name;
@@ -1122,12 +1122,12 @@ const char *artp_name(artefact_prop_type prop)
  * @return          The type of artp. The value ARTP_NUM_PROPERTIES is returned
  *                  if there is no match.
  */
-artefact_prop_type artp_type_from_name(const string &name)
+EArtefactPropType artp_type_from_name(const string &name)
 {
     const auto prop_name = lowercase_string(name);
     for (int i = 0; i < ARTP_NUM_PROPERTIES; ++i)
     {
-        const auto prop = static_cast<artefact_prop_type>(i);
+        const auto prop = static_cast<EArtefactPropType>(i);
         const string pname = artp_name(prop);
         if (lowercase_string(pname) == prop_name)
             return prop;
@@ -1143,7 +1143,7 @@ artefact_prop_type artp_type_from_name(const string &name)
  * @return          The corresponding artefact property type
  *                  (or ARTP_NUM_PROPERTIES, if no artprop has the same function.)
  */
-artefact_prop_type ego_to_artprop(special_armour_type ego)
+EArtefactPropType ego_to_artprop(special_armour_type ego)
 {
     switch (ego)
     {
@@ -1183,7 +1183,7 @@ artefact_prop_type ego_to_artprop(special_armour_type ego)
  * @return bool                 True if the property could be added, false
  *                              otherwise.
  */
-static bool _add_good_randart_prop(artefact_prop_type prop, const ItemDef &item,
+static bool _add_good_randart_prop(EArtefactPropType prop, const ItemDef &item,
                                    const artefact_properties_t &intrinsic_props,
                                    artefact_properties_t &item_props)
 {
@@ -1300,10 +1300,10 @@ static void _get_randart_properties(const ItemDef &item,
 
     // Initialize a vector of weighted artefact properties. Don't add any
     // properties that are already fixed.
-    vector<pair<artefact_prop_type, int>> art_prop_weights;
+    vector<pair<EArtefactPropType, int>> art_prop_weights;
     for (int i = 0; i < ARTP_NUM_PROPERTIES; ++i)
     {
-        const artefact_prop_type prop = static_cast<artefact_prop_type>(i);
+        const EArtefactPropType prop = static_cast<EArtefactPropType>(i);
         const string prop_name = artp_name(prop);
         if ((!fixed_props || !fixed_props->exists(prop_name))
             && _artp_can_randomly_generate(prop, item))
@@ -1322,7 +1322,7 @@ static void _get_randart_properties(const ItemDef &item,
              && item_props[ARTP_BRAND] == SPARM_NORMAL)
     {
         special_armour_type ego = choose_armour_ego(static_cast<armour_type>(item.sub_type));
-        artefact_prop_type prop = ego_to_artprop(ego);
+        EArtefactPropType prop = ego_to_artprop(ego);
 
         // Egos that have no corresponding artprop can stay intact (to allow
         // ego-only properties to still generate on randarts), while other
@@ -1336,11 +1336,11 @@ static void _get_randart_properties(const ItemDef &item,
     // 'enhance' count is not guaranteed to be used.
     while (good > 0 || bad > 0)
     {
-        const artefact_prop_type *prop_ptr
+        const EArtefactPropType *prop_ptr
             = random_choose_weighted(art_prop_weights);
         ASSERTM(prop_ptr, "all %d randart properties have weight 0?",
                 (int) art_prop_weights.size());
-        const artefact_prop_type prop = *prop_ptr;
+        const EArtefactPropType prop = *prop_ptr;
 
         // Should we try to generate a good or bad version of the prop?
         const bool can_gen_good = good > 0
@@ -1481,7 +1481,7 @@ void artefact_properties(const ItemDef &item,
     }
 }
 
-int artefact_property(const ItemDef &item, artefact_prop_type prop)
+int artefact_property(const ItemDef &item, EArtefactPropType prop)
 {
     ASSERT(is_artefact(item));
     ASSERT(item.base_type != OBJ_BOOKS);
@@ -2375,7 +2375,7 @@ void unrand_reacts()
     }
 }
 
-void unrand_death_effects(Monster* mons, killer_type killer)
+void unrand_death_effects(Monster* mons, EKillerType killer)
 {
     if (you.equipment.do_unrand_death_effects == 0)
         return;
@@ -2401,7 +2401,7 @@ void unrand_death_effects(Monster* mons, killer_type killer)
     }
 }
 
-void artefact_set_property(ItemDef &item, artefact_prop_type prop, int val)
+void artefact_set_property(ItemDef &item, EArtefactPropType prop, int val)
 {
     ASSERT(is_artefact(item));
     ASSERT(item.props.exists(ARTEFACT_PROPS_KEY));

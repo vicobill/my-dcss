@@ -45,9 +45,9 @@ bool Actor::will_trigger_shaft() const
                     || as_monster()->type == MONS_ORC_APOSTLE));
 }
 
-level_id Actor::shaft_dest() const
+LevelId Actor::shaft_dest() const
 {
-    return generic_shaft_dest(level_id::current());
+    return generic_shaft_dest(LevelId::current());
 }
 
 // Give hands required to wield weapon.
@@ -61,12 +61,12 @@ bool Actor::can_pass_through(int x, int y) const
     return can_pass_through_feat(env.grid[x][y]);
 }
 
-bool Actor::can_pass_through(const coord_def &c) const
+bool Actor::can_pass_through(const Vector2Int &c) const
 {
     return can_pass_through_feat(env.grid(c));
 }
 
-bool Actor::is_habitable(const coord_def &_pos) const
+bool Actor::is_habitable(const Vector2Int &_pos) const
 {
     return is_habitable_feat(env.grid(_pos));
 }
@@ -132,9 +132,9 @@ int Actor::check_willpower(const Actor* source, int power) const
     return wlchance - wlch2;
 }
 
-void Actor::set_position(const coord_def &c)
+void Actor::set_position(const Vector2Int &c)
 {
-    const coord_def oldpos = position;
+    const Vector2Int oldpos = position;
     position = c;
     los_actor_moved(this, oldpos);
     areas_actor_moved(this, oldpos);
@@ -170,7 +170,7 @@ bool Actor::can_hibernate(bool holi_only, bool intrinsic_only) const
 
 bool Actor::can_sleep(bool holi_only) const
 {
-    const mon_holy_type holi = holiness();
+    const EMonHolyType holi = holiness();
     if (holi & (MH_UNDEAD | MH_NONLIVING | MH_PLANT))
         return false;
 
@@ -201,17 +201,17 @@ int Actor::get_res(int res) const
 {
     switch (res)
     {
-    case MR_RES_ELEC:      return res_elec();
-    case MR_RES_POISON:    return res_poison();
-    case MR_RES_FIRE:      return res_fire();
-    case MR_RES_COLD:      return res_cold();
-    case MR_RES_NEG:       return res_negative_energy();
-    case MR_RES_MIASMA:    return res_miasma();
-    case MR_RES_CORR:      return res_corr();
-    case MR_RES_TORMENT:   return res_torment();
-    case MR_RES_PETRIFY:   return res_petrify();
-    case MR_RES_DAMNATION: return res_damnation();
-    case MR_RES_STEAM:     return res_steam();
+    case EMonResistFlags::MR_RES_ELEC:      return res_elec();
+    case EMonResistFlags::MR_RES_POISON:    return res_poison();
+    case EMonResistFlags::MR_RES_FIRE:      return res_fire();
+    case EMonResistFlags::MR_RES_COLD:      return res_cold();
+    case EMonResistFlags::MR_RES_NEG:       return res_negative_energy();
+    case EMonResistFlags::MR_RES_MIASMA:    return res_miasma();
+    case EMonResistFlags::MR_RES_CORR:      return res_corr();
+    case EMonResistFlags::MR_RES_TORMENT:   return res_torment();
+    case EMonResistFlags::MR_RES_PETRIFY:   return res_petrify();
+    case EMonResistFlags::MR_RES_DAMNATION: return res_damnation();
+    case EMonResistFlags::MR_RES_STEAM:     return res_steam();
     default:
         ASSERT(false);
         return -1;
@@ -619,7 +619,7 @@ void Actor::clear_invalid_constrictions(bool move)
     if (!constricting)
         return;
 
-    const coord_def last_pos = last_move_pos.origin() ? pos() : last_move_pos;
+    const Vector2Int last_pos = last_move_pos.origin() ? pos() : last_move_pos;
     for (int i = constricting->size() - 1; i >= 0; --i)
     {
         const Actor * const constrictee = actor_by_mid((*constricting)[i]);
@@ -658,7 +658,7 @@ void Actor::start_constricting(Actor &whom, constrict_type ctype, int duration)
         if (whom.is_player())
             you.duration[DUR_CONSTRICTED] = duration * BASELINE_DELAY;
         else
-            whom.as_monster()->add_ench(mon_enchant(ENCH_CONSTRICTED, this, duration * BASELINE_DELAY));
+            whom.as_monster()->add_ench(MonEnchant(ENCH_CONSTRICTED, this, duration * BASELINE_DELAY));
     }
 }
 
@@ -881,7 +881,7 @@ string Actor::describe_props() const
                 break;
             case SV_COORD:
             {
-                coord_def coord = val.get_coord();
+                Vector2Int coord = val.get_coord();
                 oss << "(" << coord.x << ", " << coord.y << ")";
                 break;
             }
@@ -925,7 +925,7 @@ string Actor::resist_margin_phrase(int margin) const
                         conj_verb(resist_messages[index][1]).c_str());
 }
 
-void Actor::collide(coord_def newpos, const Actor *agent, int damage)
+void Actor::collide(Vector2Int newpos, const Actor *agent, int damage)
 {
     Actor *other = actor_at(newpos);
     // TODO: should the first of these check agent?
@@ -1035,21 +1035,21 @@ bool Actor::knockback(const Actor &cause, int dist, int dmg, string source_name)
     if (is_stationary() || resists_dislodge("being knocked back"))
         return false;
 
-    const coord_def source = cause.pos();
-    const coord_def oldpos = pos();
+    const Vector2Int source = cause.pos();
+    const Vector2Int oldpos = pos();
 
     if (source == oldpos)
         return false;
 
-    ray_def ray;
+    RayDef ray;
     fallback_ray(source, oldpos, ray);
     while (ray.pos() != oldpos)
         ray.advance();
 
-    coord_def newpos = oldpos;
+    Vector2Int newpos = oldpos;
     for (int dist_travelled = 0; dist_travelled < dist; ++dist_travelled)
     {
-        const ray_def oldray(ray);
+        const RayDef oldray(ray);
 
         ray.advance();
 
@@ -1089,36 +1089,36 @@ bool Actor::knockback(const Actor &cause, int dist, int dmg, string source_name)
     return true;
 }
 
-coord_def Actor::stumble_pos(coord_def targ) const
+Vector2Int Actor::stumble_pos(Vector2Int targ) const
 {
     if (is_stationary() || resists_dislodge("") || targ == pos())
-        return coord_def();
+        return Vector2Int();
 
-    const coord_def oldpos = pos();
-    ray_def ray;
+    const Vector2Int oldpos = pos();
+    RayDef ray;
     fallback_ray(oldpos, targ, ray);
     if (!ray.advance()) // !?
-        return coord_def();
+        return Vector2Int();
 
-    const coord_def back_dir = oldpos - ray.pos();
-    const coord_def newpos = oldpos + back_dir;
+    const Vector2Int back_dir = oldpos - ray.pos();
+    const Vector2Int newpos = oldpos + back_dir;
     if (!adjacent(newpos, oldpos)) // !?
-        return coord_def();
+        return Vector2Int();
 
     if (!in_bounds(newpos) || !is_habitable(newpos))
-        return coord_def();
+        return Vector2Int();
 
     const Actor* other = actor_at(newpos);
     if (other && can_see(*other))
-        return coord_def();
+        return Vector2Int();
 
     return newpos;
 }
 
 // Returns true if this actor actually moved.
-bool Actor::stumble_away_from(coord_def targ, string src)
+bool Actor::stumble_away_from(Vector2Int targ, string src)
 {
-    const coord_def newpos = stumble_pos(targ);
+    const Vector2Int newpos = stumble_pos(targ);
 
     if (newpos.origin()
         || actor_at(newpos)
@@ -1160,7 +1160,7 @@ void Actor::trigger_movement_effects(EMovementType mvflags, const Actor* to_blam
 void Actor::clear_deferred_move()
 {
     move_needs_finalisation = false;
-    last_move_pos = coord_def();
+    last_move_pos = Vector2Int();
     last_move_flags = MV_DEFAULT;
 }
 

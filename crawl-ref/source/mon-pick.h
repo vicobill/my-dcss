@@ -12,24 +12,24 @@
 typedef random_pick_entry<EMonsterType> PopEntry;
 
 typedef bool (*mon_pick_vetoer)(EMonsterType);
-typedef bool (*mon_pick_pos_vetoer)(EMonsterType, coord_def);
+typedef bool (*mon_pick_pos_vetoer)(EMonsterType, Vector2Int);
 
-bool monster_in_population(branch_type branch, EMonsterType m, bool check_noncore=true);
-int monster_probability(level_id place, EMonsterType m);
-int monster_pop_depth_avg(branch_type branch, EMonsterType m);
-int monster_how_ood(branch_type branch, int depth, EMonsterType m);
+bool monster_in_population(EBranchType branch, EMonsterType m, bool check_noncore=true);
+int monster_probability(LevelId place, EMonsterType m);
+int monster_pop_depth_avg(EBranchType branch, EMonsterType m);
+int monster_how_ood(EBranchType branch, int depth, EMonsterType m);
 
-EMonsterType pick_monster(level_id place, mon_pick_vetoer veto = nullptr);
+EMonsterType pick_monster(LevelId place, mon_pick_vetoer veto = nullptr);
 EMonsterType pick_monster_from(const vector<PopEntry>& fpop, int depth,
                                mon_pick_vetoer = nullptr);
-EMonsterType pick_monster_no_rarity(branch_type branch);
-EMonsterType pick_monster_by_hash(branch_type branch, uint32_t hash);
+EMonsterType pick_monster_no_rarity(EBranchType branch);
+EMonsterType pick_monster_by_hash(EBranchType branch, uint32_t hash);
 EMonsterType pick_monster_all_branches(int absdepth0, mon_pick_vetoer veto = nullptr);
-int branch_ood_cap(branch_type branch);
-int branch_zombie_cap(branch_type branch);
-bool branch_has_monsters(branch_type branch);
-const vector<PopEntry>& fish_population(branch_type br, bool lava);
-const vector<PopEntry>& zombie_population(branch_type br);
+int branch_ood_cap(EBranchType branch);
+int branch_zombie_cap(EBranchType branch);
+bool branch_has_monsters(EBranchType branch);
+const vector<PopEntry>& fish_population(EBranchType br, bool lava);
+const vector<PopEntry>& zombie_population(EBranchType br);
 
 void debug_monpick();
 
@@ -55,14 +55,14 @@ private:
 class positioned_monster_picker : public monster_picker
 {
 public:
-    positioned_monster_picker(const coord_def &_pos,
+    positioned_monster_picker(const Vector2Int &_pos,
                               mon_pick_pos_vetoer _posveto = nullptr)
         : monster_picker(), pos(_pos), posveto(_posveto) { };
 
     virtual bool veto(EMonsterType mon) override;
 
 protected:
-    const coord_def &pos;
+    const Vector2Int &pos;
 
 private:
     mon_pick_pos_vetoer posveto;
@@ -71,7 +71,7 @@ private:
 class zombie_picker : public positioned_monster_picker
 {
 public:
-    zombie_picker(const coord_def &_pos, EMonsterType _ztype)
+    zombie_picker(const Vector2Int &_pos, EMonsterType _ztype)
         : positioned_monster_picker(_pos),
           zombie_kind(_ztype)
           { };
@@ -82,7 +82,7 @@ private:
     EMonsterType zombie_kind;
 };
 
-EMonsterType pick_monster(level_id place, monster_picker &picker,
+EMonsterType pick_monster(LevelId place, monster_picker &picker,
                           mon_pick_vetoer veto = nullptr);
 EMonsterType pick_monster_all_branches(int absdepth0, monster_picker &picker,
                                        mon_pick_vetoer veto = nullptr);

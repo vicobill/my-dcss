@@ -68,7 +68,7 @@ static int _inferno_power(int hd)
     return min(hd * 10, 200);
 }
 
-static dice_def _inferno_damage(int hd)
+static DiceDef _inferno_damage(int hd)
 {
     Bolt beam;
     zappy(ZAP_FIRE_STORM, _inferno_power(hd), true, beam);
@@ -83,9 +83,9 @@ static void _setup_inferno_explosion(Bolt & beam, const Monster& origin)
     beam.refine_for_explosion();
 }
 
-static dice_def _blazeheart_damage(int hd)
+static DiceDef _blazeheart_damage(int hd)
 {
-    return dice_def(3, 6 + hd);
+    return DiceDef(3, 6 + hd);
 }
 
 static void _setup_blazeheart_core_explosion(Bolt & beam, const Monster& origin)
@@ -104,9 +104,9 @@ static void _setup_blazeheart_core_explosion(Bolt & beam, const Monster& origin)
     beam.origin_spell = SPELL_FORGE_BLAZEHEART_GOLEM;
 }
 
-static dice_def _spore_damage(int hd)
+static DiceDef _spore_damage(int hd)
 {
-    return dice_def(3, 5 + hd);
+    return DiceDef(3, 5 + hd);
 }
 
 void setup_spore_explosion(Bolt & beam, const Monster& origin)
@@ -119,10 +119,10 @@ void setup_spore_explosion(Bolt & beam, const Monster& origin)
     beam.ex_size = 1;
 }
 
-dice_def ball_lightning_damage(int hd, bool random)
+DiceDef ball_lightning_damage(int hd, bool random)
 {
     const int plus = random ? div_rand_round(hd * 5, 4) : hd * 5 / 4;
-    return dice_def(3, 5 + plus);
+    return DiceDef(3, 5 + plus);
 }
 
 static void _setup_lightning_explosion(Bolt & beam, const Monster& origin)
@@ -138,10 +138,10 @@ static void _setup_lightning_explosion(Bolt & beam, const Monster& origin)
         beam.origin_spell = SPELL_CONJURE_BALL_LIGHTNING;
 }
 
-dice_def prism_damage(int hd, bool fully_powered)
+DiceDef prism_damage(int hd, bool fully_powered)
 {
     const int dice = fully_powered ? 3 : 2;
-    return dice_def(dice, 5 + div_rand_round(hd * 7, 4));
+    return DiceDef(dice, 5 + div_rand_round(hd * 7, 4));
 }
 
 static void _setup_prism_explosion(Bolt& beam, const Monster& origin)
@@ -169,9 +169,9 @@ static void _setup_shadow_prism_explosion(Bolt& beam, const Monster& origin)
     beam.origin_spell = SPELL_SHADOW_PRISM;
 }
 
-static dice_def _bennu_damage(int hd)
+static DiceDef _bennu_damage(int hd)
 {
-    return dice_def(3, 5 + hd * 5 / 4);
+    return DiceDef(3, 5 + hd * 5 / 4);
 }
 
 static void _setup_bennu_explosion(Bolt& beam, const Monster& origin)
@@ -191,9 +191,9 @@ static void _setup_inner_flame_explosion(Bolt & beam, const Monster& origin,
     _setup_base_explosion(beam, origin);
     const int size   = origin.body_size(PSIZE_BODY);
     beam.flavour     = BEAM_FIRE;
-    beam.damage      = (size > SIZE_LARGE) ? dice_def(3, 25) :
-                       (size > SIZE_TINY)  ? dice_def(3, 20) :
-                                             dice_def(3, 15);
+    beam.damage      = (size > SIZE_LARGE) ? DiceDef(3, 25) :
+                       (size > SIZE_TINY)  ? DiceDef(3, 20) :
+                                             DiceDef(3, 15);
     beam.name        = "fiery explosion";
     beam.colour      = RED;
     beam.ex_size     = (size > SIZE_LARGE) ? 2 : 1;
@@ -209,7 +209,7 @@ static void _setup_haemoclasm_explosion(Bolt& beam, const Monster& origin)
 {
     _setup_base_explosion(beam, origin);
     beam.flavour     = BEAM_HAEMOCLASM;
-    beam.damage      = dice_def(3, 5 + origin.max_hit_points / 3);
+    beam.damage      = DiceDef(3, 5 + origin.max_hit_points / 3);
     beam.name        = "rain of gore";
     beam.hit_verb    = "batters";
     beam.colour      = RED;
@@ -220,9 +220,9 @@ static void _setup_haemoclasm_explosion(Bolt& beam, const Monster& origin)
     beam.source_id   = MID_PLAYER;
 }
 
-static dice_def _bloated_husk_damage(int hd)
+static DiceDef _bloated_husk_damage(int hd)
 {
-    return dice_def(8, hd);
+    return DiceDef(8, hd);
 }
 
 static void _setup_bloated_husk_explosion(Bolt & beam, const Monster& origin)
@@ -237,9 +237,9 @@ static void _setup_bloated_husk_explosion(Bolt & beam, const Monster& origin)
 
 }
 
-static dice_def _sporangium_damage(int)
+static DiceDef _sporangium_damage(int)
 {
-    return dice_def(3, 20);
+    return DiceDef(3, 20);
 }
 
 static void _setup_sporangium_explosion(Bolt & beam, const Monster& origin)
@@ -256,7 +256,7 @@ static void _setup_sporangium_explosion(Bolt & beam, const Monster& origin)
 
 struct monster_explosion {
     function<void(Bolt&, const Monster&)> prep_explode;
-    function<dice_def(int)> damage;
+    function<DiceDef(int)> damage;
     string sanct_effect;
 };
 
@@ -324,14 +324,14 @@ bool monster_explodes(const Monster &mons)
     return true;
 }
 
-dice_def mon_explode_dam(EMonsterType mc, int hd)
+DiceDef mon_explode_dam(EMonsterType mc, int hd)
 {
     auto it = explosions.find(mc);
     ASSERT(it != explosions.end());
     return it->second.damage(hd);
 }
 
-bool explode_monster(Monster* mons, killer_type killer, bool pet_kill)
+bool explode_monster(Monster* mons, EKillerType killer, bool pet_kill)
 {
     if (mons->hit_points <= -15
         || killer == KILL_RESET || killer == KILL_RESET_KEEP_ITEMS
@@ -375,7 +375,7 @@ bool explode_monster(Monster* mons, killer_type killer, bool pet_kill)
         if (killer == KILL_TIMEOUT)
             return false;
 
-        mon_enchant i_f = mons->get_ench(ENCH_INNER_FLAME);
+        MonEnchant i_f = mons->get_ench(ENCH_INNER_FLAME);
         ASSERT(i_f.ench == ENCH_INNER_FLAME);
         agent = actor_by_mid(i_f.source);
         _setup_inner_flame_explosion(beam, *mons, agent);

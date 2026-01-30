@@ -50,10 +50,10 @@ DEF_BITFIELD(areaprops, areaprop);
 struct area_centre
 {
     area_centre_type type;
-    coord_def centre;
+    Vector2Int centre;
     int radius;
 
-    explicit area_centre (area_centre_type t, coord_def c, int r) : type(t), centre(c), radius(r) { }
+    explicit area_centre (area_centre_type t, Vector2Int c, int r) : type(t), centre(c), radius(r) { }
 };
 
 typedef FixedArray<areaprops, GXM, GYM> propgrid_t;
@@ -69,12 +69,12 @@ static bool _agrid_valid = false;
 /// \brief If true, the level has no area effect
 static bool no_areas = false;
 
-static void _set_agrid_flag(const coord_def& p, areaprop f)
+static void _set_agrid_flag(const Vector2Int& p, areaprop f)
 {
     _agrid(p) |= f;
 }
 
-static bool _check_agrid_flag(const coord_def& p, areaprop f)
+static bool _check_agrid_flag(const Vector2Int& p, areaprop f)
 {
     return bool(_agrid(p) & f);
 }
@@ -91,7 +91,7 @@ void invalidate_agrid(bool recheck_new)
         no_areas = false;
 }
 
-void areas_actor_moved(const Actor* act, const coord_def& oldpos)
+void areas_actor_moved(const Actor* act, const Vector2Int& oldpos)
 {
     UNUSED(oldpos);
     if (act->alive() &&
@@ -233,7 +233,7 @@ static void _update_agrid()
     _agrid_valid = true;
 }
 
-static area_centre_type _get_first_area(const coord_def& f)
+static area_centre_type _get_first_area(const Vector2Int& f)
 {
     areaprops a = _agrid(f);
     if (a & areaprop::silence)
@@ -248,21 +248,21 @@ static area_centre_type _get_first_area(const coord_def& f)
     return area_centre_type::none;
 }
 
-coord_def find_centre_for(const coord_def& f, area_centre_type at)
+Vector2Int find_centre_for(const Vector2Int& f, area_centre_type at)
 {
     if (!map_bounds(f))
-        return coord_def(-1, -1);
+        return Vector2Int(-1, -1);
 
     if (!_agrid_valid)
         _update_agrid();
 
     if (!_agrid(f))
-        return coord_def(-1, -1);
+        return Vector2Int(-1, -1);
 
     if (_agrid_centres.empty())
-        return coord_def(-1, -1);
+        return Vector2Int(-1, -1);
 
-    coord_def possible = coord_def(-1, -1);
+    Vector2Int possible = Vector2Int(-1, -1);
     int dist = 0;
 
     // Unspecified area type; settle for the first valid one.
@@ -295,7 +295,7 @@ coord_def find_centre_for(const coord_def& f, area_centre_type at)
 ///////////////
 // Sanctuary
 
-static void _remove_sanctuary_property(const coord_def& where)
+static void _remove_sanctuary_property(const Vector2Int& where)
 {
     env.pgrid(where) &= ~(FPROP_SANCTUARY_1 | FPROP_SANCTUARY_2);
 }
@@ -374,7 +374,7 @@ void decrease_sanctuary_radius()
     }
 }
 
-void create_sanctuary(const coord_def& center, int time)
+void create_sanctuary(const Vector2Int& center, int time)
 {
     env.sanctuary_pos  = center;
     env.sanctuary_time = time;
@@ -390,7 +390,7 @@ void create_sanctuary(const coord_def& center, int time)
     int shape = random2(4);
     for (radius_iterator ri(center, radius, C_SQUARE); ri; ++ri)
     {
-        const coord_def pos = *ri;
+        const Vector2Int pos = *ri;
         const int dist = grid_distance(center, pos);
 
         if (testbits(env.pgrid(pos), FPROP_BLOODY) && you.see_cell(pos))
@@ -535,7 +535,7 @@ int Monster::demon_silence_radius() const
 }
 
 /// Check if a coordinate is silenced
-bool silenced(const coord_def& p)
+bool silenced(const Vector2Int& p)
 {
     if (!map_bounds(p))
         return false;
@@ -547,7 +547,7 @@ bool silenced(const coord_def& p)
 /////////////
 // Halos
 
-bool haloed(const coord_def& p)
+bool haloed(const Vector2Int& p)
 {
     if (!map_bounds(p))
         return false;
@@ -656,7 +656,7 @@ int Monster::liquefying_radius() const
     return shrinking_aoe_range(moddur);
 }
 
-bool liquefied(const coord_def& p, bool ledas_only)
+bool liquefied(const Vector2Int& p, bool ledas_only)
 {
     if (!map_bounds(p))
         return false;
@@ -677,7 +677,7 @@ bool liquefied(const coord_def& p, bool ledas_only)
 // Orb's glow
 //
 
-bool orb_haloed(const coord_def& p)
+bool orb_haloed(const Vector2Int& p)
 {
     if (!map_bounds(p))
         return false;
@@ -691,7 +691,7 @@ bool orb_haloed(const coord_def& p)
 // Quad damage glow
 //
 
-bool quad_haloed(const coord_def& p)
+bool quad_haloed(const Vector2Int& p)
 {
     if (!map_bounds(p))
         return false;
@@ -705,7 +705,7 @@ bool quad_haloed(const coord_def& p)
 // Disjunction Glow
 //
 
-bool disjunction_haloed(const coord_def& p)
+bool disjunction_haloed(const Vector2Int& p)
 {
     if (!map_bounds(p))
         return false;
@@ -719,7 +719,7 @@ bool disjunction_haloed(const coord_def& p)
 // Umbra
 //
 
-bool umbraed(const coord_def& p)
+bool umbraed(const Vector2Int& p)
 {
     if (!map_bounds(p))
         return false;

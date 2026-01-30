@@ -75,7 +75,7 @@ static bool _mons_hostile(const Monster* mon)
 
 string unpacifiable_reason(const Monster& mon)
 {
-    return unpacifiable_reason(monster_info(&mon));
+    return unpacifiable_reason(MonsterInfo(&mon));
 }
 
 /**
@@ -87,7 +87,7 @@ string unpacifiable_reason(const Monster& mon)
  *              e.g. "You cannot pacify this monster while she is sleeping!"
  *              If the monster *can* be pacified, returns the empty string.
  */
-string unpacifiable_reason(const monster_info& mi)
+string unpacifiable_reason(const MonsterInfo& mi)
 {
     // I was thinking of jellies when I wrote this, but maybe we shouldn't
     // exclude zombies and such... (jpeg)
@@ -97,7 +97,7 @@ string unpacifiable_reason(const monster_info& mi)
         return "You cannot pacify mindless monsters!";
     }
 
-    const mon_holy_type holiness = mi.holi;
+    const EMonHolyType holiness = mi.holi;
 
     if (holiness & MH_NONLIVING)
         return "You cannot pacify nonliving monsters!";
@@ -127,7 +127,7 @@ string unpacifiable_reason(const monster_info& mi)
  * @return          A value to divide the healing the player does against the
  *                  monster by; e.g. 3.
  */
-static int _pacification_heal_div(mon_holy_type holiness)
+static int _pacification_heal_div(EMonHolyType holiness)
 {
     if (holiness & MH_HOLY)
         return 2;
@@ -189,7 +189,7 @@ static int _pacification_hp(EMonsterType mc)
 static ESpret _try_to_pacify(Monster &mon, int healed, int pow,
                                  bool fail)
 {
-    const monster_info mi(&mon);
+    const MonsterInfo mi(&mon);
     const string illegal_reason = unpacifiable_reason(mi);
     if (!illegal_reason.empty())
     {
@@ -299,7 +299,7 @@ bool heal_monster(Monster& patient, int amount)
  * The reason for the + 1 in the inequality is that if the die is only one
  * larger than monster hp, the min of two distinct rolls is guaranteed to lose.
  */
-static int _pacify_chance(const monster_info& mi, const int pow, int scale)
+static int _pacify_chance(const MonsterInfo& mi, const int pow, int scale)
 {
     const int sides = _pacification_sides(mi.type, pow);
     const int target = _pacification_hp(mi.type);
@@ -311,7 +311,7 @@ static int _pacify_chance(const monster_info& mi, const int pow, int scale)
          / (sides * sides - sides);
 }
 
-static vector<string> _desc_pacify_chance(const monster_info& mi, const int pow)
+static vector<string> _desc_pacify_chance(const MonsterInfo& mi, const int pow)
 {
     vector<string> descs;
 
@@ -384,13 +384,13 @@ ESpret cast_healing(int pow, bool fail)
  *
  * @return The dispellable effects that currently exist on the player.
  */
-static vector<duration_type> _dispellable_player_buffs()
+static vector<EDurationType> _dispellable_player_buffs()
 {
-    vector<duration_type> dispellables;
+    vector<EDurationType> dispellables;
     for (uint32_t i = 0; i < NUM_DURATIONS; ++i)
     {
         const int dur = you.duration[i];
-        if (dur <= 0 || !duration_dispellable((duration_type) i))
+        if (dur <= 0 || !duration_dispellable((EDurationType) i))
             continue;
         if (i == DUR_TRANSFORMATION && (you.form == you.default_form
                                         || you.form == transformation::slaughter))
@@ -405,7 +405,7 @@ static vector<duration_type> _dispellable_player_buffs()
         else if (i == DUR_SENTINEL_MARK && aura_is_active_on_player(OPHAN_MARK_KEY))
             continue;
 
-        dispellables.push_back((duration_type) i);
+        dispellables.push_back((EDurationType) i);
         // this includes some buffs that won't be reduced in duration -
         // anything already at 1 aut, or flight/transform while <= 11 aut
         // that's probably not an actual problem
@@ -448,7 +448,7 @@ string describe_player_cancellation(bool debuffs_only)
     if (!debuffs_only && you.magic_contamination > 0)
         effects.push_back("as magically contaminated");
 
-    vector<duration_type> buffs = _dispellable_player_buffs();
+    vector<EDurationType> buffs = _dispellable_player_buffs();
     for (auto duration : buffs)
     {
         if (duration == DUR_TRANSFORMATION)
@@ -503,7 +503,7 @@ void debuff_player(bool ignore_resistance)
     bool need_msg = false;
 
     // find the list of debuffable effects currently active
-    vector<duration_type> buffs = _dispellable_player_buffs();
+    vector<EDurationType> buffs = _dispellable_player_buffs();
 
     if (!buffs.empty() & !ignore_resistance && you.has_mutation(MUT_INVIOLATE_MAGIC))
     {
@@ -560,10 +560,10 @@ void debuff_player(bool ignore_resistance)
   *                     Assumed to be empty when passed in.
   */
 static void _dispellable_monster_buffs(const Monster &mon,
-                                       vector<enchant_type> &buffs)
+                                       vector<EEnchantType> &buffs)
 {
     // Dispel all magical enchantments...
-    for (enchant_type ench : dispellable_enchantments)
+    for (EEnchantType ench : dispellable_enchantments)
     {
         // except for permaconfusion.
         if (ench == ENCH_CONFUSION && mons_class_flag(mon.type, M_CONFUSED))
@@ -589,7 +589,7 @@ static void _dispellable_monster_buffs(const Monster &mon,
  */
 bool monster_is_debuffable(const Monster &mon)
 {
-    vector<enchant_type> buffs;
+    vector<EEnchantType> buffs;
     _dispellable_monster_buffs(mon, buffs);
     return !buffs.empty();
 }
@@ -606,12 +606,12 @@ bool monster_can_be_unravelled(const Monster& mon)
  */
 void debuff_monster(Monster &mon)
 {
-    vector<enchant_type> buffs;
+    vector<EEnchantType> buffs;
     _dispellable_monster_buffs(mon, buffs);
     if (buffs.empty())
         return;
 
-    for (enchant_type buff : buffs)
+    for (EEnchantType buff : buffs)
         mon.del_ench(buff, true, buff != ENCH_PETRIFYING);
     // We generally want to set effect = true so that enchantments get cleaned
     // up - invisible monsters reappear, etc. However, the only thing that
@@ -681,14 +681,14 @@ static void _fuzz_detect_creatures(int pow, int *fuzz_radius, int *fuzz_chance)
         *fuzz_chance = 10;
 }
 
-static void _mark_detected_creature(coord_def where, const Monster& mon,
+static void _mark_detected_creature(Vector2Int where, const Monster& mon,
                                     int fuzz_chance, int fuzz_radius)
 {
     if (fuzz_radius && x_chance_in_y(fuzz_chance, 100))
     {
         const int fuzz_diam = 2 * fuzz_radius + 1;
 
-        coord_def place;
+        Vector2Int place;
         // Try five times to find a valid placement, else we attempt to place
         // the monster where it really is (and may fail).
         for (int itry = 0; itry < 5; ++itry)
@@ -740,7 +740,7 @@ int detect_creatures(int pow, bool telepathic)
 
 ESpret cast_tomb(int pow, Actor* victim, int source, bool fail)
 {
-    const coord_def& where = victim->pos();
+    const Vector2Int& where = victim->pos();
     int number_built = 0;
 
     // This is a very dubious set. Maybe we should just use !(feat_is_solid)?
@@ -754,10 +754,10 @@ ESpret cast_tomb(int pow, Actor* victim, int source, bool fail)
     bool proceed;
     string targname;
 
-    vector<coord_def> veto_spots(8);
+    vector<Vector2Int> veto_spots(8);
     for (adjacent_iterator ai(where); ai; ++ai)
         veto_spots.push_back(*ai);
-    const vector<coord_def> adj_spots = veto_spots;
+    const vector<Vector2Int> adj_spots = veto_spots;
 
     if (zin)
     {
@@ -774,7 +774,7 @@ ESpret cast_tomb(int pow, Actor* victim, int source, bool fail)
             if (Actor *act = actor_at(*ai))
             {
                 // Can't push ourselves.
-                vector<coord_def> push_targets = get_push_spaces(*ai, true, &veto_spots);
+                vector<Vector2Int> push_targets = get_push_spaces(*ai, true, &veto_spots);
                 if (act->is_player() || push_targets.empty())
                 {
                     success = false;
@@ -833,7 +833,7 @@ ESpret cast_tomb(int pow, Actor* victim, int source, bool fail)
         // The tile is occupied.
         if (zin && actor_at(*ai))
         {
-            coord_def newpos = push_actor_from(*ai, &veto_spots, false);
+            Vector2Int newpos = push_actor_from(*ai, &veto_spots, false);
             ASSERT(!newpos.origin());
             veto_spots.push_back(newpos);
         }
@@ -932,12 +932,12 @@ ESpret cast_tomb(int pow, Actor* victim, int source, bool fail)
 
 // Add 6 to this. Damage ranges from 9-12 (avg 10) at 0 invo,
 // to 9-78 at 27 invo.
-dice_def beogh_smiting_dice(int pow, bool allow_random)
+DiceDef beogh_smiting_dice(int pow, bool allow_random)
 {
     if (allow_random)
-        return dice_def(3, div_rand_round(pow, 8));
+        return DiceDef(3, div_rand_round(pow, 8));
     else
-        return dice_def(3, pow / 8);
+        return DiceDef(3, pow / 8);
 }
 
 ESpret cast_smiting(int pow, Monster* mons, bool fail)
@@ -1006,7 +1006,7 @@ void holy_word_player(holy_word_source_type source)
 
     const char *aux = "holy word";
 
-    kill_method_type type = KILLED_BY_SOMETHING;
+    EKillMethodType type = KILLED_BY_SOMETHING;
     if (crawl_state.is_god_acting())
         type = KILLED_BY_DIVINE_WRATH;
 
@@ -1030,7 +1030,7 @@ void holy_word_player(holy_word_source_type source)
     return;
 }
 
-void holy_word_monsters(coord_def where, int pow, holy_word_source_type source,
+void holy_word_monsters(Vector2Int where, int pow, holy_word_source_type source,
                         Actor *attacker)
 {
     pow = min(300, pow);
@@ -1067,7 +1067,7 @@ void holy_word_monsters(coord_def where, int pow, holy_word_source_type source,
     mons->daze(random_range(4, 7));
 }
 
-void holy_word(int pow, holy_word_source_type source, const coord_def& where,
+void holy_word(int pow, holy_word_source_type source, const Vector2Int& where,
                bool silent, Actor *attacker)
 {
     if (!silent && attacker)
@@ -1139,7 +1139,7 @@ int torment_player(const Actor *attacker, torment_source_type taux)
 
     mpr("Your body is wracked with pain!");
 
-    kill_method_type type = KILLED_BY_BEAM;
+    EKillMethodType type = KILLED_BY_BEAM;
     if (crawl_state.is_god_acting())
         type = KILLED_BY_DIVINE_WRATH;
     else if (taux == TORMENT_MISCAST)
@@ -1261,7 +1261,7 @@ int torment_actor(Actor* victim, Actor *attacker, torment_source_type taux)
     return hploss;
 }
 
-void torment(Actor *attacker, torment_source_type taux, const coord_def& where)
+void torment(Actor *attacker, torment_source_type taux, const Vector2Int& where)
 {
     for (radius_iterator ri(where, LOS_NO_TRANS); ri; ++ri)
         if (actor_at(*ri))
@@ -1270,11 +1270,11 @@ void torment(Actor *attacker, torment_source_type taux, const coord_def& where)
 
 void setup_cleansing_flame_beam(Bolt &beam, int pow,
                                 cleansing_flame_source caster,
-                                coord_def where, Actor *attacker)
+                                Vector2Int where, Actor *attacker)
 {
     beam.flavour      = BEAM_HOLY;
     beam.glyph        = dchar_glyph(DCHAR_FIRED_BURST);
-    beam.damage       = dice_def(2, pow);
+    beam.damage       = DiceDef(2, pow);
     beam.target       = where;
     beam.name         = "golden flame";
     beam.colour       = YELLOW;
@@ -1306,7 +1306,7 @@ void setup_cleansing_flame_beam(Bolt &beam, int pow,
     }
 }
 
-void cleansing_flame(int pow, cleansing_flame_source caster, coord_def where,
+void cleansing_flame(int pow, cleansing_flame_source caster, Vector2Int where,
                      Actor *attacker)
 {
     Bolt beam;

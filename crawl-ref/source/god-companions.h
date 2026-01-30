@@ -18,7 +18,7 @@ using std::vector;
 struct companion
 {
     follower mons;
-    level_id level;
+    LevelId level;
     int timestamp;
 
     companion() : mons(), level() { }
@@ -44,7 +44,7 @@ struct apostle_data
     apostle_state state;
 
     // Where the apostle died (if they are dead)
-    level_id corpse_location;
+    LevelId corpse_location;
 
     // Piety this follower will contribute when we resolve vengeance for them
     int vengeance_bonus;
@@ -71,7 +71,7 @@ void add_companion(Monster* mons);
 void remove_companion(Monster* mons);
 void remove_bound_soul_companion();
 void remove_all_companions(EGodType god);
-void move_companion_to(const Monster* mons, const level_id lid);
+void move_companion_to(const Monster* mons, const LevelId lid);
 
 void update_companions();
 
@@ -106,7 +106,7 @@ void beogh_progress_vengeance();
 void beogh_progress_resurrection(int amount);
 void beogh_resurrect_followers(bool end_ostracism_only = false);
 
-bool tile_has_valid_bfb_corpse(const coord_def pos);
+bool tile_has_valid_bfb_corpse(const Vector2Int pos);
 
 string apostle_short_description(int slot);
 

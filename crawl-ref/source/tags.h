@@ -23,13 +23,13 @@ using std::vector;
 
 struct player_save_info;
 struct show_type;
-struct monster_info;
+struct MonsterInfo;
 struct map_cell;
-class ghost_demon;
+class GhostDemon;
 struct ItemDef;
 class Monster;
-struct mon_spell_slot;
-typedef vector<mon_spell_slot> monster_spells;
+struct MonSpellSlot;
+typedef vector<MonSpellSlot> MonsterSpells;
 
 enum tag_type   // used during save/load process to identify data blocks
 {
@@ -99,10 +99,10 @@ void marshallUByte   (writer &, uint8_t);
 void marshallBoolean (writer &, bool);
 void marshallString  (writer &, const string &);
 void marshallString4 (writer &, const string &);
-void marshallCoord   (writer &, const coord_def &);
+void marshallCoord   (writer &, const Vector2Int &);
 void marshallItem    (writer &, const ItemDef &, bool info = false);
 void marshallMonster (writer &, const Monster&);
-void marshall_level_id(writer& th, const level_id& id);
+void marshall_level_id(writer& th, const LevelId& id);
 void marshallUnsigned(writer& th, uint64_t v);
 void marshallSigned(writer& th, int64_t v);
 
@@ -160,11 +160,11 @@ uint8_t     unmarshallUByte   (reader &);
 bool        unmarshallBoolean (reader &);
 string      unmarshallString  (reader &);
 void        unmarshallString4 (reader &, string&);
-coord_def   unmarshallCoord   (reader &);
+Vector2Int   unmarshallCoord   (reader &);
 void        unmarshallItem    (reader &, ItemDef &item);
 void        unmarshallMonster (reader &, Monster& item);
 EDungeonFeatureType unmarshallFeatureType(reader &);
-level_id    unmarshall_level_id(reader& th);
+LevelId    unmarshall_level_id(reader& th);
 
 uint64_t unmarshallUnsigned(reader& th);
 template<typename T>
@@ -185,7 +185,7 @@ void unmarshallMapCell (reader &, map_cell& cell);
 
 FixedVector<ESpellType, MAX_KNOWN_SPELLS> unmarshall_player_spells(reader &th);
 
-void unmarshallSpells(reader &, monster_spells &
+void unmarshallSpells(reader &, MonsterSpells &
 #if TAG_MAJOR_VERSION == 34
                              , unsigned hd
 #endif
@@ -207,8 +207,8 @@ void tag_write(tag_type tagID, writer &outf);
 player_save_info tag_read_char_info(reader &th, uint8_t format, uint8_t major,
                                                                 uint32_t minor);
 
-vector<ghost_demon> tag_read_ghosts(reader &th);
-void tag_write_ghosts(writer &th, const vector<ghost_demon> &ghosts);
+vector<GhostDemon> tag_read_ghosts(reader &th);
+void tag_write_ghosts(writer &th, const vector<GhostDemon> &ghosts);
 
 /* ***********************************************************************
  * misc

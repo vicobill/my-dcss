@@ -112,7 +112,7 @@ enum makename_type
 void display_runes();
 
 string quant_name(const ItemDef &item, int quant,
-                  description_level_type des, bool terse = false);
+                  EDescriptionLevelType des, bool terse = false);
 
 bool item_type_known(const ItemDef &item);
 bool item_type_known(const EObjectClassType base_type, const int sub_type);
@@ -133,9 +133,9 @@ string make_name(uint32_t seed = rng::get_uint32(),
 string make_name_randgen();
 void make_name_tests();
 
-const char* brand_type_name(brand_type brand, bool terse) PURE;
-const char* brand_type_adj(brand_type brand) PURE;
-const char* weapon_brand_name(const ItemDef& item, bool terse, brand_type override_brand = SPWPN_NORMAL) PURE;
+const char* brand_type_name(EBrandType brand, bool terse) PURE;
+const char* brand_type_adj(EBrandType brand) PURE;
+const char* weapon_brand_name(const ItemDef& item, bool terse, EBrandType override_brand = SPWPN_NORMAL) PURE;
 const char* special_armour_type_name(special_armour_type ego, bool terse);
 const char* armour_ego_name(const ItemDef& item, bool terse);
 const char* missile_brand_name(const ItemDef& item, mbn_type t);
@@ -148,7 +148,7 @@ bool identify_item_type(EObjectClassType basetype, int subtype);
 
 string item_prefix(const ItemDef &item, bool temp = true);
 string menu_colour_item_name(const ItemDef &item,
-                                   description_level_type desc);
+                                   EDescriptionLevelType desc);
 
 void            init_item_name_cache();
 item_kind item_kind_by_name(const string &name);
@@ -159,17 +159,17 @@ const char* rune_type_name(short p);
 
 bool   is_named_corpse(const ItemDef &corpse);
 string get_corpse_name(const ItemDef &corpse,
-                       monster_flags_t *name_type = nullptr);
+                       EMonsterFlags *name_type = nullptr);
 const char *base_type_string(EObjectClassType type);
 const char *base_type_string(const ItemDef &item);
 
 string sub_type_string(const ItemDef &item, bool known = true);
 
 string ego_type_string(const ItemDef &item, bool terse = false);
-string ghost_brand_name(brand_type brand, EMonsterType mtype);
+string ghost_brand_name(EBrandType brand, EMonsterType mtype);
 string weapon_brand_desc(const char *body, const ItemDef &weap,
                          bool terse = false,
-                         brand_type override_brand = SPWPN_NORMAL);
+                         EBrandType override_brand = SPWPN_NORMAL);
 
 const char* potion_type_name(int potiontype);  //used in xom.cc
 const char* scroll_type_name(int scrolltype);

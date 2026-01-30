@@ -13,7 +13,7 @@
 class Actor;
 class Monster;
 struct Bolt;
-struct dice_def;
+struct DiceDef;
 
 #define OLD_ARMS_KEY "old_arms"
 #define OLD_ARMS_ALT_KEY "old_arms_alt"
@@ -24,12 +24,12 @@ bool is_valid_mon_spell(ESpellType spell);
 
 void prayer_of_brilliance(Monster* agent);
 
-bool mons_should_cloud_cone(Monster* agent, int power, const coord_def pos);
+bool mons_should_cloud_cone(Monster* agent, int power, const Vector2Int pos);
 
-dice_def waterstrike_damage(int spell_hd);
-dice_def resonance_strike_base_damage(int spell_hd);
+DiceDef waterstrike_damage(int spell_hd);
+DiceDef resonance_strike_base_damage(int spell_hd);
 
-dice_def eruption_damage();
+DiceDef eruption_damage();
 
 bool handle_mon_spell(Monster* mons);
 
@@ -42,16 +42,16 @@ int mons_wand_power(int hd, ESpellType spell);
 Bolt mons_spell_beam(const Monster* mons, ESpellType spell_cast, int power,
                      bool check_validity = false);
 void mons_cast(Monster* mons, Bolt pbolt, ESpellType spell_cast,
-               mon_spell_slot_flags slot_flags, bool do_noise = true);
+               EMonSpellSlotFlags slot_flags, bool do_noise = true);
 bool is_mons_cast_possible(Monster& mons, ESpellType spell);
 bool try_mons_cast(Monster& mons, ESpellType spell);
 void mons_cast_noise(Monster* mons, const Bolt &pbolt,
-                     ESpellType spell_cast, mon_spell_slot_flags slot_flags);
+                     ESpellType spell_cast, EMonSpellSlotFlags slot_flags);
 bool setup_mons_cast(const Monster* mons, Bolt &pbolt, ESpellType spell_cast,
                      bool evoke = false,
                      bool check_validity = false);
 
-void mons_cast_flay(Monster &caster, mon_spell_slot, Bolt&);
+void mons_cast_flay(Monster &caster, MonSpellSlot, Bolt&);
 bool _should_recall(Monster* caller);
 bool mons_word_of_recall(Monster* mons, int recall_target, int min_dist = 0);
 void setup_breath_timeout(Monster* mons);

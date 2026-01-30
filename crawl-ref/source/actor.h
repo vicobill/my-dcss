@@ -40,7 +40,7 @@ public:
     virtual const Monster* as_monster() const = 0;
     virtual const Player* as_player() const = 0;
 
-    virtual kill_category kill_alignment() const = 0;
+    virtual EKillCategory kill_alignment() const = 0;
     virtual EGodType  deity() const = 0;
 
     virtual bool      alive() const = 0;
@@ -55,22 +55,22 @@ public:
     virtual bool is_firewood() const = 0;
     virtual bool is_peripheral() const = 0;
 
-    virtual bool move_to(const coord_def& newpos, EMovementType flags = MV_DEFAULT,
+    virtual bool move_to(const Vector2Int& newpos, EMovementType flags = MV_DEFAULT,
                          bool defer_finalisation = false) = 0;
     virtual void finalise_movement(const Actor* to_blame = nullptr) = 0;
     void trigger_movement_effects(EMovementType mvflags = MV_DEFAULT,
                                   const Actor* to_blame = nullptr);
     void clear_deferred_move();
 
-    virtual void set_position(const coord_def &c);
-    const coord_def& pos() const { return position; }
+    virtual void set_position(const Vector2Int &c);
+    const Vector2Int& pos() const { return position; }
 
     virtual void self_destruct() { }
 
     // Blink the actor to the destination. c should be a
     // valid target, though the method returns false
     // if the blink fails.
-    virtual bool blink_to(const coord_def &c, bool quiet = false) = 0;
+    virtual bool blink_to(const Vector2Int &c, bool quiet = false) = 0;
 
     virtual bool      swimming() const = 0;
     virtual bool      floundering() const = 0;
@@ -83,13 +83,13 @@ public:
 
     virtual bool can_pass_through_feat(EDungeonFeatureType grid) const = 0;
     virtual bool can_pass_through(int x, int y) const;
-    virtual bool can_pass_through(const coord_def &c) const;
+    virtual bool can_pass_through(const Vector2Int &c) const;
     virtual bool can_burrow() const = 0;
 
     virtual bool is_habitable_feat(EDungeonFeatureType actual_grid) const = 0;
-    virtual bool is_habitable(const coord_def &pos) const;
+    virtual bool is_habitable(const Vector2Int &pos) const;
 
-    virtual size_type body_size(size_part_type psize = PSIZE_TORSO,
+    virtual size_type body_size(EPartSizeType psize = PSIZE_TORSO,
                                 bool base = false) const = 0;
 
     virtual ItemDef *weapon(int which_attack = -1) const = 0;
@@ -98,8 +98,8 @@ public:
         return weapon(0);
     }
     virtual ItemDef *offhand_weapon() const { return nullptr; }
-    virtual random_var attack_delay(const ItemDef *projectile = nullptr) const = 0;
-    virtual random_var melee_attack_delay() const = 0;
+    virtual RandomVar attack_delay(const ItemDef *projectile = nullptr) const = 0;
+    virtual RandomVar melee_attack_delay() const = 0;
     virtual int has_claws(bool allow_tran = true) const = 0;
     virtual ItemDef *shield() const = 0;
     virtual ItemDef *offhand_item() const = 0;
@@ -108,17 +108,17 @@ public:
                         bool count_plus = 0, bool check_attuned = false) const = 0;
     virtual int wearing_ego(EObjectClassType obj_type, int ego) const = 0;
     int wearing_jewellery(int sub_type) const;
-    virtual int scan_artefacts(artefact_prop_type which_property,
+    virtual int scan_artefacts(EArtefactPropType which_property,
                                vector<const ItemDef *> *matches = nullptr) const = 0;
     virtual bool unrand_equipped(int unrand_index, bool include_melded = false) const = 0;
 
     virtual hands_reqd_type hands_reqd(const ItemDef &item,
                                        bool base = false) const;
 
-    virtual string name(description_level_type type,
+    virtual string name(EDescriptionLevelType type,
                         bool force_visible = false,
                         bool force_article = false) const = 0;
-    virtual string pronoun(pronoun_type which_pronoun,
+    virtual string pronoun(EPronounType which_pronoun,
                            bool force_visible = false) const = 0;
     virtual string conj_verb(const string &verb) const = 0;
     virtual string hand_name(bool plural, bool *can_plural = nullptr) const = 0;
@@ -140,8 +140,8 @@ public:
     virtual bool visible_to(const Actor *looker) const = 0;
 
     // Is the given cell within LOS of the actor?
-    virtual bool see_cell(const coord_def &c) const;
-    virtual bool see_cell_no_trans(const coord_def &c) const;
+    virtual bool see_cell(const Vector2Int &c) const;
+    virtual bool see_cell_no_trans(const Vector2Int &c) const;
 
     // Can the actor actually see the target?
     virtual bool can_see(const Actor &target) const;
@@ -166,7 +166,7 @@ public:
                        int pow = 3) = 0;
     virtual int  hurt(const Actor *attacker, int amount,
                       EBeamType flavour = BEAM_MISSILE,
-                      kill_method_type kill_type = KILLED_BY_MONSTER,
+                      EKillMethodType kill_type = KILLED_BY_MONSTER,
                       string source = "",
                       string aux = "",
                       bool cleanup_dead = true,
@@ -242,7 +242,7 @@ public:
 
     virtual EMonsterType mons_species(bool zombie_base = false) const = 0;
 
-    virtual mon_holy_type holiness(bool temp = true, bool incl_form = true) const = 0;
+    virtual EMonHolyType holiness(bool temp = true, bool incl_form = true) const = 0;
     virtual bool undead_or_demonic(bool temp = true) const = 0;
     virtual bool holy_wrath_susceptible() const;
     virtual bool is_holy() const = 0;
@@ -360,16 +360,16 @@ public:
     }
 
     virtual bool wont_attack() const = 0;
-    virtual mon_attitude_type temp_attitude() const = 0;
-    virtual mon_attitude_type real_attitude() const = 0;
+    virtual EMonAttitudeType temp_attitude() const = 0;
+    virtual EMonAttitudeType real_attitude() const = 0;
 
     virtual bool has_spell(ESpellType spell) const = 0;
 
     virtual bool     will_trigger_shaft() const;
-    virtual level_id shaft_dest() const;
+    virtual LevelId shaft_dest() const;
     virtual bool     do_shaft() = 0;
 
-    coord_def position;
+    Vector2Int position;
 
     CrawlHashTable props;
 
@@ -388,7 +388,7 @@ public:
 
     // Volatile state related to movement finalisation (should not be serialised)
     bool move_needs_finalisation;
-    coord_def last_move_pos;
+    Vector2Int last_move_pos;
     EMovementType last_move_flags;
 
     void start_constricting(Actor &whom, constrict_type type, int duration = 0);
@@ -419,10 +419,10 @@ public:
 
     string resist_margin_phrase(int margin) const;
 
-    void collide(coord_def newpos, const Actor *agent, int damage);
+    void collide(Vector2Int newpos, const Actor *agent, int damage);
     bool knockback(const Actor &cause, int dist, int pow, string source_name);
-    coord_def stumble_pos(coord_def targ) const;
-    bool stumble_away_from(coord_def targ, string src = "");
+    Vector2Int stumble_pos(Vector2Int targ) const;
+    bool stumble_away_from(Vector2Int targ, string src = "");
 
     static const Actor *ensure_valid_actor(const Actor *act);
     static Actor *ensure_valid_actor(Actor *act);

@@ -66,7 +66,7 @@
 //
 // Note: This does not apply movement finalisation, relying on the caller to do
 //       this later themselves!
-void player_displace_monster(Monster* mons, const coord_def &loc)
+void player_displace_monster(Monster* mons, const Vector2Int &loc)
 {
     ASSERT(map_bounds(loc));
     ASSERT(monster_habitable_grid(mons, loc));
@@ -90,11 +90,11 @@ void player_displace_monster(Monster* mons, const coord_def &loc)
 
 // Check squares adjacent to player for given feature and return how
 // many there are. If there's only one, return the dx and dy.
-static int _check_adjacent(EDungeonFeatureType feat, coord_def& delta)
+static int _check_adjacent(EDungeonFeatureType feat, Vector2Int& delta)
 {
     int num = 0;
 
-    set<coord_def> doors;
+    set<Vector2Int> doors;
     for (adjacent_iterator ai(you.pos(), true); ai; ++ai)
     {
         if (env.grid(*ai) == feat)
@@ -107,7 +107,7 @@ static int _check_adjacent(EDungeonFeatureType feat, coord_def& delta)
                     continue;
 
                 // Check if it's part of a gate. If so, remember all its doors.
-                set<coord_def> all_door;
+                set<Vector2Int> all_door;
                 find_connected_identical(*ai, all_door);
                 doors.insert(begin(all_door), end(all_door));
             }
@@ -217,7 +217,7 @@ void remove_ice_movement()
     }
 }
 
-static void _mark_potential_pursuers(coord_def new_pos)
+static void _mark_potential_pursuers(Vector2Int new_pos)
 {
     if (you.attribute[ATTR_SERPENTS_LASH]           // too fast!
         || wu_jian_move_triggers_attacks(new_pos)   // too cool!
@@ -226,7 +226,7 @@ static void _mark_potential_pursuers(coord_def new_pos)
         return;
     }
 
-    const coord_def orig_pos = you.pos();
+    const Vector2Int orig_pos = you.pos();
     for (radius_iterator ri(you.pos(), LOS_NO_TRANS); ri; ++ri)
     {
         // Only randomize energy for monsters you're moving away from.
@@ -244,7 +244,7 @@ static void _mark_potential_pursuers(coord_def new_pos)
     }
 }
 
-bool apply_cloud_trail(const coord_def old_pos)
+bool apply_cloud_trail(const Vector2Int old_pos)
 {
     if (you.duration[DUR_CLOUD_TRAIL])
     {
@@ -252,7 +252,7 @@ bool apply_cloud_trail(const coord_def old_pos)
             return false;
         else
         {
-            auto cloud = static_cast<cloud_type>(
+            auto cloud = static_cast<ECloudType>(
                 you.props[XOM_CLOUD_TRAIL_TYPE_KEY].get_int());
             ASSERT(cloud != CLOUD_NONE);
             place_cloud(cloud, old_pos, random_range(3, 10), &you, 0, -1);
@@ -335,7 +335,7 @@ bool cancel_confused_move(bool stationary)
 // Opens doors.
 // If move is !::origin, it carries a specific direction for the
 // door to be opened (eg if you type ctrl + dir).
-void open_door_action(coord_def move)
+void open_door_action(Vector2Int move)
 {
     ASSERT(!crawl_state.game_is_arena());
     ASSERT(!crawl_state.arena_suspended);
@@ -353,7 +353,7 @@ void open_door_action(coord_def move)
         return;
     }
 
-    coord_def delta;
+    Vector2Int delta;
 
     // The player hasn't picked a direction yet.
     if (move.origin())
@@ -383,7 +383,7 @@ void open_door_action(coord_def move)
         delta = move;
 
     // We got a valid direction.
-    const coord_def doorpos = you.pos() + delta;
+    const Vector2Int doorpos = you.pos() + delta;
 
     if (door_vetoed(doorpos))
     {
@@ -437,7 +437,7 @@ void open_door_action(coord_def move)
     }
 }
 
-void close_door_action(coord_def move)
+void close_door_action(Vector2Int move)
 {
     if (you.attribute[ATTR_HELD])
     {
@@ -451,7 +451,7 @@ void close_door_action(coord_def move)
         return;
     }
 
-    coord_def delta;
+    Vector2Int delta;
 
     if (move.origin())
     {
@@ -482,7 +482,7 @@ void close_door_action(coord_def move)
     else
         delta = move;
 
-    const coord_def doorpos = you.pos() + delta;
+    const Vector2Int doorpos = you.pos() + delta;
     const EDungeonFeatureType feat = (in_bounds(doorpos) ? env.grid(doorpos)
                                                           : DNGN_UNSEEN);
 
@@ -542,7 +542,7 @@ bool prompt_descent_shortcut(EDungeonFeatureType ftype)
     return true;
 }
 
-static coord_def _rampage_destination(coord_def move, Monster* target)
+static Vector2Int _rampage_destination(Vector2Int move, Monster* target)
 {
     const int dist = min(grid_distance(you.pos(), target->pos()) - 1,
                          you.rampaging());
@@ -550,7 +550,7 @@ static coord_def _rampage_destination(coord_def move, Monster* target)
 }
 
 /// What can the player rampage towards in the given direction, if anything?
-Monster* get_rampage_target(coord_def move)
+Monster* get_rampage_target(Vector2Int move)
 {
     if (!you.rampaging())
         return nullptr;
@@ -567,7 +567,7 @@ Monster* get_rampage_target(coord_def move)
     ASSERT(move.rdist() == 1);
 
     const int tracer_range = you.current_vision;
-    const coord_def tracer_target = you.pos() + (move * tracer_range);
+    const Vector2Int tracer_target = you.pos() + (move * tracer_range);
 
     Bolt beam;
     beam.range           = LOS_RADIUS;
@@ -583,7 +583,7 @@ Monster* get_rampage_target(coord_def move)
     beam.fire();
 
     // Iterate the tracer to see if the first visible target is a hostile mons.
-    for (coord_def p : beam.path_taken)
+    for (Vector2Int p : beam.path_taken)
     {
         if (!you.see_cell_no_trans(p))
             return nullptr;
@@ -610,7 +610,7 @@ Monster* get_rampage_target(coord_def move)
 
         // Do the more expensive fear/mesmerize checks last.
         // Messaging for these occurs in the movement code when relevant.
-        const coord_def dest = _rampage_destination(move, mon);
+        const Vector2Int dest = _rampage_destination(move, mon);
         // Don't rampage if it would take us away from a beholder,
         // or toward a fearmonger.
         if (you.get_beholder(dest) || you.get_fearmonger(dest))
@@ -620,7 +620,7 @@ Monster* get_rampage_target(coord_def move)
     return nullptr;
 }
 
-static void _handle_trying_to_move_into_unpassable_terrain(coord_def targ)
+static void _handle_trying_to_move_into_unpassable_terrain(Vector2Int targ)
 {
     if (env.grid(targ) == DNGN_OPEN_SEA)
         mpr("The ferocious winds and tides of the open sea thwart your progress.");
@@ -662,7 +662,7 @@ static void _handle_trying_to_move_into_unpassable_terrain(coord_def targ)
 // appropriate warning prompts) and possibly abort entirely if they try to
 // stumble into a wall or lava).
 // Returns true if movement handling should continue after this point.
-static bool _adjust_confused_movement(coord_def& move)
+static bool _adjust_confused_movement(Vector2Int& move)
 {
     if (you.cannot_move())
     {
@@ -693,7 +693,7 @@ static bool _adjust_confused_movement(coord_def& move)
         }
     }
 
-    const coord_def new_targ = you.pos() + move;
+    const Vector2Int new_targ = you.pos() + move;
 
     // Test if our new location is somewhere we cannot move, and abort early if so.
     if (!in_bounds(new_targ) || !you.can_pass_through(new_targ))
@@ -737,7 +737,7 @@ static string _get_move_verb(bool is_rampage)
            : walk_verb_to_present(lowercase_first(species::walking_verb(you.species)));
 }
 
-static bool _cannot_step_into(const coord_def& pos)
+static bool _cannot_step_into(const Vector2Int& pos)
 {
     return !you.can_pass_through(pos)
             && (!you.digging
@@ -748,12 +748,12 @@ static bool _cannot_step_into(const coord_def& pos)
 
 // Handles the player trying to move/attack/swap into a given location.
 // Returns true if handling of further steps should continue after this.
-static bool _handle_player_step(const coord_def& targ, int& delay, bool rampaging,
+static bool _handle_player_step(const Vector2Int& targ, int& delay, bool rampaging,
                                 bool& did_move, bool& did_attack, bool& did_open_door)
 {
-    const coord_def initial_pos = you.pos();
+    const Vector2Int initial_pos = you.pos();
     Monster* mon = monster_at(targ);
-    coord_def mon_swap_dest;
+    Vector2Int mon_swap_dest;
     bool fedhas_move = false;
 
     // First, check for fighting a monster.
@@ -942,7 +942,7 @@ static bool _handle_player_step(const coord_def& targ, int& delay, bool rampagin
     return true;
 }
 
-void move_player_action(coord_def move)
+void move_player_action(Vector2Int move)
 {
     ASSERT(!crawl_state.game_is_arena() && !crawl_state.arena_suspended);
 
@@ -980,7 +980,7 @@ void move_player_action(coord_def move)
     const bool rampage_attack = mon_target && grid_distance(you.pos(), mon_target->pos()) == num_steps;
 
     // Now, calculate any warnings we want to give the player for each step they will take.
-    coord_def targ = you.pos();
+    Vector2Int targ = you.pos();
     string move_verb = _get_move_verb(num_steps > 1);
     const int end_step = rampage_attack ? num_steps - 2 : num_steps - 1;
     for (int i = 0; i < num_steps; ++i)
@@ -996,7 +996,7 @@ void move_player_action(coord_def move)
 
         if (Monster* mon_at = monster_at(targ))
         {
-            coord_def dummy;
+            Vector2Int dummy;
             if (you.can_see(*mon_at)
                 && !mon_at->wont_attack()
                    || !(fedhas_passthrough(mon_at)
@@ -1031,7 +1031,7 @@ void move_player_action(coord_def move)
     // Now, we can assume the player has been fully prompted for any movement,
     // so take each step in order (tracking whether we actually moved or attack,
     // and how much time it took to move through each space).
-    const coord_def initial_pos = you.pos();
+    const Vector2Int initial_pos = you.pos();
     targ = you.pos();
     int delay = 0;
     int steps_taken = 0;

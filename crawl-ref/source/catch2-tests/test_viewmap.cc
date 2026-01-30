@@ -8,7 +8,7 @@
 #include "map-knowledge.h"
 
 TEST_CASE( "Test map search path generation works", "[single-file]" ) {
-    const auto search_path = search_path_around_point(coord_def(50, 50));
+    const auto search_path = search_path_around_point(Vector2Int(50, 50));
 
     SECTION ("Search path has the right size.") {
         // The current location is not included.
@@ -25,34 +25,34 @@ TEST_CASE( "Test basic key controls work", "[single-file]" ) {
         for (int j = 49; j <= 51; j++)
             env.map_knowledge[i][j].flags |= MAP_GRID_KNOWN;
 
-    state.lpos.pos = coord_def(50, 50);
+    state.lpos.pos = Vector2Int(50, 50);
 
     SECTION ("Panning the map down works.") {
         state = process_map_command(CMD_MAP_MOVE_DOWN, state);
 
-        REQUIRE( state.lpos.pos == coord_def(50, 51));
+        REQUIRE( state.lpos.pos == Vector2Int(50, 51));
     }
 
     SECTION ("Panning the map left works.") {
         state = process_map_command(CMD_MAP_MOVE_LEFT, state);
 
-        REQUIRE( state.lpos.pos == coord_def(49, 50));
+        REQUIRE( state.lpos.pos == Vector2Int(49, 50));
     }
 
     SECTION ("Panning the map right works.") {
         state = process_map_command(CMD_MAP_MOVE_RIGHT, state);
 
-        REQUIRE( state.lpos.pos == coord_def(51, 50));
+        REQUIRE( state.lpos.pos == Vector2Int(51, 50));
     }
 
     SECTION ("Panning the map up works.") {
         state = process_map_command(CMD_MAP_MOVE_UP, state);
 
-        REQUIRE( state.lpos.pos == coord_def(50, 49));
+        REQUIRE( state.lpos.pos == Vector2Int(50, 49));
     }
 
     SECTION ("Panning out of known map bounds clamps to known map bounds.") {
-        state.lpos.pos = coord_def(49, 49);
+        state.lpos.pos = Vector2Int(49, 49);
         state = process_map_command(CMD_MAP_MOVE_LEFT, state);
         state.lpos.pos = state.lpos.pos.clamped(known_map_bounds());
 
@@ -73,7 +73,7 @@ TEST_CASE( "Test basic key controls work", "[single-file]" ) {
     }
 
     SECTION ("The current position is kept within the known map bounds.") {
-        state.lpos.pos = coord_def(-100, 1000);
+        state.lpos.pos = Vector2Int(-100, 1000);
 
         REQUIRE(map_bounds(state.lpos.pos) == false);
 

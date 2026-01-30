@@ -92,7 +92,7 @@ void wizard_place_stairs(bool down)
     dungeon_terrain_changed(you.pos(), stairs);
 }
 
-static level_id _wizard_level_target = level_id();
+static LevelId _wizard_level_target = LevelId();
 
 void wizard_level_travel(bool down)
 {
@@ -123,10 +123,10 @@ void wizard_level_travel(bool down)
     else
         up_stairs(stairs, false);
 
-    _wizard_level_target = level_id();
+    _wizard_level_target = LevelId();
 }
 
-bool is_wizard_travel_target(const level_id l)
+bool is_wizard_travel_target(const LevelId l)
 {
     return _wizard_level_target.is_valid() && l == _wizard_level_target;
 }
@@ -157,9 +157,9 @@ static void _wizard_go_to_level(const level_pos &pos)
             you.level_stack.push_back(level_pos::current());
     }
 
-    const level_id old_level = level_id::current();
+    const LevelId old_level = LevelId::current();
 
-    you.where_are_you = static_cast<branch_type>(pos.id.branch);
+    you.where_are_you = static_cast<EBranchType>(pos.id.branch);
     you.depth         = pos.id.depth;
     _wizard_level_target = pos.id;
 
@@ -174,7 +174,7 @@ static void _wizard_go_to_level(const level_pos &pos)
 
     // Tell stash-tracker and travel that we've changed levels.
     trackers_init_new_level();
-    _wizard_level_target = level_id();
+    _wizard_level_target = LevelId();
 }
 
 void wizard_interlevel_travel()
@@ -271,14 +271,14 @@ EDungeonFeatureType wizard_select_feature(bool mimic, bool allow_fprop)
     return feat;
 }
 
-bool wizard_create_feature(const coord_def& pos, EDungeonFeatureType feat, bool mimic)
+bool wizard_create_feature(const Vector2Int& pos, EDungeonFeatureType feat, bool mimic)
 {
     dist t;
     t.target = pos;
     return wizard_create_feature(t, feat, mimic);
 }
 
-static void _connect_door(coord_def pos)
+static void _connect_door(Vector2Int pos)
 {
     if (map_bounds(pos) && feat_is_door(env.grid(pos)))
         tile_init_flavour(pos);
@@ -322,7 +322,7 @@ bool wizard_create_feature(dist &target, EDungeonFeatureType feat, bool mimic)
             if (target.isCancel || !target.isValid)
                 return false;
         }
-        coord_def &pos = target.target;
+        Vector2Int &pos = target.target;
 
         bool done = false;
         bool success = false;
@@ -346,10 +346,10 @@ bool wizard_create_feature(dist &target, EDungeonFeatureType feat, bool mimic)
             // Update gate tiles, if existing.
             if (feat_is_door(old_feat) || feat_is_door(feat))
             {
-                _connect_door(pos - coord_def(1, 0));
-                _connect_door(pos + coord_def(1, 0));
-                _connect_door(pos - coord_def(0, 1));
-                _connect_door(pos + coord_def(0, 1));
+                _connect_door(pos - Vector2Int(1, 0));
+                _connect_door(pos + Vector2Int(1, 0));
+                _connect_door(pos - Vector2Int(0, 1));
+                _connect_door(pos + Vector2Int(0, 1));
             }
             if (pos == you.pos() && cell_is_solid(pos))
                 you.wizmode_teleported_into_rock = true;
@@ -467,7 +467,7 @@ void wizard_map_level()
     }
 }
 
-bool debug_make_trap(const coord_def& pos, trap_type trap)
+bool debug_make_trap(const Vector2Int& pos, trap_type trap)
 {
     if (env.grid(pos) != DNGN_FLOOR)
     {
@@ -506,7 +506,7 @@ bool debug_make_trap(const coord_def& pos, trap_type trap)
     return true;
 }
 
-bool debug_make_shop(const coord_def& pos)
+bool debug_make_shop(const Vector2Int& pos)
 {
     if (env.grid(pos) != DNGN_FLOOR)
     {
@@ -585,14 +585,14 @@ static void debug_load_map_by_name(string name, bool primary)
         }
     }
 
-    coord_def where(-1, -1);
+    Vector2Int where(-1, -1);
     if (place_on_us)
     {
         if (toplace->orient == MAP_FLOAT || toplace->orient == MAP_NONE)
         {
-            coord_def size = toplace->map.size();
-            coord_def tl   = you.pos() - (size / 2) - coord_def(-1, -1);
-            coord_def br   = you.pos() + (size / 2) + coord_def(-1, -1);
+            Vector2Int size = toplace->map.size();
+            Vector2Int tl   = you.pos() - (size / 2) - Vector2Int(-1, -1);
+            Vector2Int br   = you.pos() + (size / 2) + Vector2Int(-1, -1);
 
             for (rectangle_iterator ri(tl, br); ri; ++ri)
             {
@@ -617,8 +617,8 @@ static void debug_load_map_by_name(string name, bool primary)
     if (primary)
     {
         if (toplace->orient == MAP_ENCOMPASS
-            && !toplace->is_usable_in(level_id::current())
-            && !toplace->place.is_usable_in(level_id::current())
+            && !toplace->is_usable_in(LevelId::current())
+            && !toplace->place.is_usable_in(LevelId::current())
             && !yesno("Warning: this is an encompass vault not designed "
                        "for this location; placing it with &P may result in "
                        "crashes and save corruption. Continue?", true, 'y'))
@@ -757,7 +757,7 @@ void debug_test_explore()
     forget_map();
 
     // Remember where we are now.
-    const coord_def where = you.pos();
+    const Vector2Int where = you.pos();
 
     const int explore_turns = _debug_time_explore();
 
@@ -782,7 +782,7 @@ void wizard_list_levels()
 
     travel_cache.update_daction_counters();
 
-    vector<level_id> levs = travel_cache.known_levels();
+    vector<LevelId> levs = travel_cache.known_levels();
 
     mpr("Known levels:");
     for (uint32_t i = 0; i < levs.size(); i++)
@@ -824,7 +824,7 @@ void wizard_recreate_level()
         }
     }
 
-    level_id lev = level_id::current();
+    LevelId lev = LevelId::current();
     _wizard_level_target = lev;
     EDungeonFeatureType stair_taken = DNGN_STONE_STAIRS_DOWN_I;
 

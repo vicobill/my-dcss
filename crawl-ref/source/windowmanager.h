@@ -145,7 +145,7 @@ public:
     static void shutdown();
 
     // Class functions
-    virtual int init(coord_def *m_windowsz) = 0;
+    virtual int init(Vector2Int *m_windowsz) = 0;
 
     // Environment state functions
     virtual void set_window_title(const char *title) = 0;
@@ -170,7 +170,7 @@ public:
 
     // Display functions
     virtual bool init_hidpi() = 0;
-    virtual void resize(coord_def &m_windowsz) = 0;
+    virtual void resize(Vector2Int &m_windowsz) = 0;
     virtual void swap_buffers() = 0;
     virtual int screen_width() const = 0;
     virtual int screen_height() const = 0;

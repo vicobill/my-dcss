@@ -77,7 +77,7 @@ DungeonRegion::DungeonRegion(const TileRegionInit &init) :
     TileRegion(init),
     m_cx_to_gx(0),
     m_cy_to_gy(0),
-    m_last_clicked_grid(coord_def()),
+    m_last_clicked_grid(Vector2Int()),
     m_buf_dngn(init.im),
     m_font_dx(0), m_font_dy(0)
 {
@@ -91,7 +91,7 @@ DungeonRegion::~DungeonRegion()
 }
 
 void DungeonRegion::load_dungeon(const crawl_view_buffer &vbuf,
-                                 const coord_def &gc_at_vbuf_centre)
+                                 const Vector2Int &gc_at_vbuf_centre)
 {
     m_dirty = true;
 
@@ -103,10 +103,10 @@ void DungeonRegion::load_dungeon(const crawl_view_buffer &vbuf,
     for (int y = 0; y < m_vbuf.size().y; ++y)
         for (int x = 0; x < m_vbuf.size().x; ++x)
         {
-            coord_def gc(x + m_cx_to_gx, y + m_cy_to_gy);
+            Vector2Int gc(x + m_cx_to_gx, y + m_cy_to_gy);
 
             if (map_bounds(gc))
-                pack_cell_overlays(coord_def(x, y), m_vbuf);
+                pack_cell_overlays(Vector2Int(x, y), m_vbuf);
         }
 
     place_cursor(CURSOR_TUTORIAL, m_cursor[CURSOR_TUTORIAL]);
@@ -114,11 +114,11 @@ void DungeonRegion::load_dungeon(const crawl_view_buffer &vbuf,
 
 void DungeonRegion::pack_cursor(cursor_type type, uint32_t tile)
 {
-    const coord_def &gc = m_cursor[type];
+    const Vector2Int &gc = m_cursor[type];
     if (gc == NO_CURSOR || !on_screen(gc))
         return;
 
-    const coord_def ep(gc.x - m_cx_to_gx, gc.y - m_cy_to_gy);
+    const Vector2Int ep(gc.x - m_cx_to_gx, gc.y - m_cy_to_gy);
     m_buf_dngn.add_icons_tile(tile, ep.x, ep.y);
 }
 
@@ -198,7 +198,7 @@ void DungeonRegion::pack_buffers()
     if (m_vbuf.empty())
         return;
 
-    coord_def m_vbuf_sz = m_vbuf.size();
+    Vector2Int m_vbuf_sz = m_vbuf.size();
     ASSERT(m_vbuf_sz.x == crawl_view.viewsz.x);
     ASSERT(m_vbuf_sz.y == crawl_view.viewsz.y);
 
@@ -262,7 +262,7 @@ void DungeonRegion::render()
 
     glmanager->reset_scissor();
 
-    unordered_set<coord_def> tag_coords;
+    unordered_set<Vector2Int> tag_coords;
 
     for (int t = TAG_MAX - 1; t >= 0; t--)
     {
@@ -277,7 +277,7 @@ void DungeonRegion::render()
                 continue;
             tag_coords.insert(tag.gc);
 
-            coord_def pc;
+            Vector2Int pc;
             to_screen_coords(tag.gc, &pc);
             // center this coord, which is at the top left of gc's cell
             pc.x += dx / 2;
@@ -320,7 +320,7 @@ void DungeonRegion::draw_minibars()
         // FIXME: to_screen_coords could be made into two versions: one
         // that gives coords by pixel (the current one), one that gives
         // them by grid.
-        coord_def player_on_screen;
+        Vector2Int player_on_screen;
         to_screen_coords(you.pos(), &player_on_screen);
         player_on_screen.x = (player_on_screen.x-sx)/dx;
         player_on_screen.y = (player_on_screen.y-sy)/dy;
@@ -481,7 +481,7 @@ int DungeonRegion::handle_mouse(wm_mouse_event &event)
 
         int cx, cy;
         mouse_pos(event.px, event.py, cx, cy);
-        const coord_def gc(cx + m_cx_to_gx, cy + m_cy_to_gy);
+        const Vector2Int gc(cx + m_cx_to_gx, cy + m_cy_to_gy);
         tiles.place_cursor(CURSOR_MOUSE, gc);
 
         return CK_MOUSE_CLICK;
@@ -500,7 +500,7 @@ int DungeonRegion::handle_mouse(wm_mouse_event &event)
 
     bool on_map = mouse_pos(event.px, event.py, cx, cy);
 
-    const coord_def gc(cx + m_cx_to_gx, cy + m_cy_to_gy);
+    const Vector2Int gc(cx + m_cx_to_gx, cy + m_cy_to_gy);
     tiles.place_cursor(CURSOR_MOUSE, gc);
 
     if (event.event == wm_mouse_event::MOVE)
@@ -641,7 +641,7 @@ int DungeonRegion::handle_mouse(wm_mouse_event &event)
     return tile_click_cell(gc, event.mod);
 }
 
-int tile_click_cell(const coord_def &gc, uint8_t mod)
+int tile_click_cell(const Vector2Int &gc, uint8_t mod)
 {
     Monster* mon = monster_at(gc);
     if (mon && you.can_see(*mon))
@@ -673,7 +673,7 @@ int tile_click_cell(const coord_def &gc, uint8_t mod)
     return CK_MOUSE_CMD;
 }
 
-void DungeonRegion::to_screen_coords(const coord_def &gc, coord_def *pc) const
+void DungeonRegion::to_screen_coords(const Vector2Int &gc, Vector2Int *pc) const
 {
     int cx = gc.x - m_cx_to_gx;
     int cy = gc.y - m_cy_to_gy;
@@ -682,7 +682,7 @@ void DungeonRegion::to_screen_coords(const coord_def &gc, coord_def *pc) const
     pc->y = sy + oy + cy * dy;
 }
 
-bool DungeonRegion::on_screen(const coord_def &gc) const
+bool DungeonRegion::on_screen(const Vector2Int &gc) const
 {
     int x = gc.x - m_cx_to_gx;
     int y = gc.y - m_cy_to_gy;
@@ -690,9 +690,9 @@ bool DungeonRegion::on_screen(const coord_def &gc) const
     return x >= 0 && x < mx && y >= 0 && y < my;
 }
 
-void DungeonRegion::place_cursor(cursor_type type, const coord_def &gc)
+void DungeonRegion::place_cursor(cursor_type type, const Vector2Int &gc)
 {
-    coord_def result = gc;
+    Vector2Int result = gc;
 
     // If we're only looking for a direction, put the mouse
     // cursor next to the player to let them know that their
@@ -700,20 +700,20 @@ void DungeonRegion::place_cursor(cursor_type type, const coord_def &gc)
     if (mouse_control::current_mode() == MOUSE_MODE_TARGET_DIR
         && type == CURSOR_MOUSE && gc != NO_CURSOR)
     {
-        coord_def delta = gc - you.pos();
+        Vector2Int delta = gc - you.pos();
 
         int ax = abs(delta.x);
         int ay = abs(delta.y);
 
         result = you.pos();
         if (1000 * ay < 414 * ax)
-            result += (delta.x > 0) ? coord_def(1, 0) : coord_def(-1, 0);
+            result += (delta.x > 0) ? Vector2Int(1, 0) : Vector2Int(-1, 0);
         else if (1000 * ax < 414 * ay)
-            result += (delta.y > 0) ? coord_def(0, 1) : coord_def(0, -1);
+            result += (delta.y > 0) ? Vector2Int(0, 1) : Vector2Int(0, -1);
         else if (delta.x > 0)
-            result += (delta.y > 0) ? coord_def(1, 1) : coord_def(1, -1);
+            result += (delta.y > 0) ? Vector2Int(1, 1) : Vector2Int(1, -1);
         else if (delta.x < 0)
-            result += (delta.y > 0) ? coord_def(-1, 1) : coord_def(-1, -1);
+            result += (delta.y > 0) ? Vector2Int(-1, 1) : Vector2Int(-1, -1);
     }
 
     if (m_cursor[type] != result)
@@ -721,7 +721,7 @@ void DungeonRegion::place_cursor(cursor_type type, const coord_def &gc)
         m_dirty = true;
         m_cursor[type] = result;
         if (type == CURSOR_MOUSE)
-            m_last_clicked_grid = coord_def();
+            m_last_clicked_grid = Vector2Int();
     }
 }
 
@@ -737,7 +737,7 @@ bool DungeonRegion::update_tip_text(string &tip)
 
     if (m_cursor[CURSOR_MOUSE] == NO_CURSOR)
         return false;
-    const coord_def gc = m_cursor[CURSOR_MOUSE];
+    const Vector2Int gc = m_cursor[CURSOR_MOUSE];
     if (!map_bounds(gc) || !crawl_view.in_viewport_g(gc))
         return false;
 
@@ -751,7 +751,7 @@ bool DungeonRegion::update_tip_text(string &tip)
 
         if (you.see_cell(gc))
         {
-            const coord_def ep = grid2show(gc);
+            const Vector2Int ep = grid2show(gc);
 
             tip += make_stringf("GC(%d, %d) EP(%d, %d)\n",
                                 gc.x, gc.y, ep.x, ep.y);
@@ -776,7 +776,7 @@ bool DungeonRegion::update_tip_text(string &tip)
         if (map_index != INVALID_MAP_INDEX)
         {
             const vault_placement &vp(*env.level_vaults[map_index]);
-            const coord_def br = vp.pos + vp.size - 1;
+            const Vector2Int br = vp.pos + vp.size - 1;
             tip += make_stringf("Vault: %s (%d,%d)-(%d,%d) (%dx%d)\n\n",
                                  vp.map_name_at(gc).c_str(),
                                  vp.pos.x, vp.pos.y,
@@ -821,7 +821,7 @@ bool DungeonRegion::update_tip_text(string &tip)
         if (!m_vbuf.empty())
         {
             const screen_cell_t *vbuf = m_vbuf;
-            const coord_def vc(gc.x - m_cx_to_gx, gc.y - m_cy_to_gy);
+            const Vector2Int vc(gc.x - m_cx_to_gx, gc.y - m_cy_to_gy);
             const screen_cell_t &cell = vbuf[crawl_view.viewsz.x * vc.y + vc.x];
             tip += tile_debug_string(cell.tile.fg, cell.tile.bg, 'V');
         }
@@ -855,7 +855,7 @@ static void _add_tip(string &tip, string text)
     tip += text;
 }
 
-bool tile_dungeon_tip(const coord_def &gc, string &tip)
+bool tile_dungeon_tip(const Vector2Int &gc, string &tip)
 {
     // TODO: these are not formatted very nicely
     const ItemDef *weapon = you.weapon();
@@ -1052,7 +1052,7 @@ bool DungeonRegion::update_alt_text(string &alt)
     if (mouse_control::current_mode() != MOUSE_MODE_COMMAND)
         return false;
 
-    const coord_def &gc = m_cursor[CURSOR_MOUSE];
+    const Vector2Int &gc = m_cursor[CURSOR_MOUSE];
 
     if (gc == NO_CURSOR)
         return false;
@@ -1094,7 +1094,7 @@ void DungeonRegion::clear_text_tags(text_tag_type type)
 }
 
 void DungeonRegion::add_text_tag(text_tag_type type, const string &tag,
-                                 const coord_def &gc)
+                                 const Vector2Int &gc)
 {
     TextTag t;
     t.tag = tag;

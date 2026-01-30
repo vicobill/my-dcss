@@ -53,7 +53,7 @@
 #include "viewchar.h"
 #include "view.h"
 
-static shared_ptr<quiver::action> _fire_prompt_for_item();
+static shared_ptr<quiver::VAction> _fire_prompt_for_item();
 static int  _get_dart_chance(const int hd);
 static bool _thrown_object_destroyed(const ItemDef &item);
 
@@ -67,7 +67,7 @@ bool is_penetrating_attack(const ItemDef& weapon)
 class fire_target_behaviour : public targeting_behaviour
 {
 public:
-    fire_target_behaviour(quiver::action &a)
+    fire_target_behaviour(quiver::VAction &a)
         : action(a),
           need_redraw(false)
     {
@@ -81,7 +81,7 @@ public:
     virtual bool should_redraw() const override { return need_redraw; }
     virtual void clear_redraw()        override { need_redraw = false; }
     virtual void update_top_prompt(string* p_top_prompt) override;
-    virtual vector<string> get_monster_desc(const monster_info& mi) override;
+    virtual vector<string> get_monster_desc(const MonsterInfo& mi) override;
 
     bool targeted() override;
 
@@ -100,7 +100,7 @@ private:
     void display_help();
     void set_prompt();
 
-    quiver::action &action;
+    quiver::VAction &action;
     string prompt;
     string internal_prompt;
     bool need_redraw;
@@ -110,13 +110,13 @@ private:
 // spells/actions that don't have something custom
 // Maybe should be a method of action, it's in throw.cc for historical reasons;
 // could be moved out of here if fire_target_behaviour is exposed.
-void untargeted_fire(quiver::action &a)
+void untargeted_fire(quiver::VAction &a)
 {
     if (!a.is_enabled())
     {
         // should this happen for targeted actions too?
         a.target.isValid = false;
-        // trigger() is called for messaging in action_cycler::do_target
+        // trigger() is called for messaging in ActionCycler::do_target
         return;
     }
 
@@ -157,7 +157,7 @@ void fire_target_behaviour::set_prompt()
     ostringstream msg;
 
 
-    if (action == quiver::action())
+    if (action == quiver::VAction())
         internal_prompt = "No action selected";
     else
     {
@@ -190,7 +190,7 @@ void fire_target_behaviour::display_help()
     set_prompt();
 }
 
-vector<string> fire_target_behaviour::get_monster_desc(const monster_info& mi)
+vector<string> fire_target_behaviour::get_monster_desc(const MonsterInfo& mi)
 {
     vector<string> descs;
     ItemDef* item = active_item();
@@ -244,7 +244,7 @@ vector<string> fire_target_behaviour::get_monster_desc(const monster_info& mi)
  *    @return       The percentage chance for the player to affect the monster,
  *                  rounded down.
  *
- *  This chance is rolled in ranged_attack::dart_check using this formula for
+ *  This chance is rolled in RangedAttack::dart_check using this formula for
  *  success:
  *      if hd < 15, fixed 3% chance to succeed regardless of roll
  *      else, or if the 3% chance fails,
@@ -270,7 +270,7 @@ static int _get_dart_chance(const int hd)
 // Returns an item slot, or -1 on abort/failure
 // On failure, returns error text, if any.
 // TODO: consolidate with menu code in quiver.cc?
-static shared_ptr<quiver::action> _fire_prompt_for_item()
+static shared_ptr<quiver::VAction> _fire_prompt_for_item()
 {
     if (inv_count() < 1)
         return nullptr;
@@ -288,7 +288,7 @@ static shared_ptr<quiver::action> _fire_prompt_for_item()
         // more specific message if you try to use them, and some have a
         // prompt or the like (e.g. scroll of fear).
         mpr("You have nothing you can fire or use right now.");
-        return make_shared<quiver::action>(); // hack: prevent "Ok, then."
+        return make_shared<quiver::VAction>(); // hack: prevent "Ok, then."
     }
 
     // does it actually make sense that felid can't toss things?
@@ -356,7 +356,7 @@ bool fire_warn_if_impossible(bool silent, ItemDef *weapon)
     return false;
 }
 
-class ammo_only_action_cycler : public quiver::action_cycler
+class ammo_only_action_cycler : public quiver::ActionCycler
 {
 public:
     // TODO: this could be much fancier, and perhaps allow reselecting an item
@@ -365,7 +365,7 @@ public:
     // Possibly refactor most of fire_item_no_quiver into this class?
 
     ammo_only_action_cycler()
-        : quiver::action_cycler::action_cycler()
+        : quiver::ActionCycler::ActionCycler()
     {
 
     }
@@ -413,7 +413,7 @@ void fire_item_no_quiver(dist *target)
     }
 
     // This is kind of inelegant, but the following has two effects:
-    // * For interactive targeting, use the action_cycler interface, which is
+    // * For interactive targeting, use the ActionCycler interface, which is
     //   more general (though right now this generality is mostly unused).
     // * Ensure that the regular fire history isn't affected by this call.
     ammo_only_action_cycler q;
@@ -435,13 +435,13 @@ static bool _returning(const ItemDef &item)
 }
 
 ranged_attack_beam::ranged_attack_beam(Actor& agent, ItemDef& item)
-    : atk(ranged_attack(&agent, nullptr, &item))
+    : atk(RangedAttack(&agent, nullptr, &item))
 {
     initialise_beam(agent, item);
 }
 
 ranged_attack_beam::ranged_attack_beam(Actor& agent, ItemDef& item, Bolt& _beam)
-    : beam(_beam), atk(ranged_attack(&agent, nullptr, &item))
+    : beam(_beam), atk(RangedAttack(&agent, nullptr, &item))
 {
     initialise_beam(agent, item);
 }
@@ -474,7 +474,7 @@ void ranged_attack_beam::initialise_beam(Actor &agent, ItemDef &item)
     }
 
     // Arbitrary damage for the tracer (will be unused when fired for real)
-    beam.damage       = dice_def(10, 10);
+    beam.damage       = DiceDef(10, 10);
     beam.range        = you.current_vision;
     beam.source_id    = agent.mid;
     beam.source       = agent.pos();
@@ -491,7 +491,7 @@ void ranged_attack_beam::initialise_beam(Actor &agent, ItemDef &item)
         entry->launch(&beam);
 }
 
-static void _handle_cannon_fx(Actor &act, const ItemDef &weapon, coord_def targ)
+static void _handle_cannon_fx(Actor &act, const ItemDef &weapon, Vector2Int targ)
 {
     if (!weapon.is_type(OBJ_WEAPONS, WPN_HAND_CANNON))
         return;
@@ -585,7 +585,7 @@ static bool _trace_player_ranged_attacks(vector<ranged_attack_beam>& atks, bool 
     if (you.confused())
         return false;
 
-    player_beam_tracer tracer;
+    PlayerBeamTracer tracer;
     bool using_mule = false;
     for (size_t i = 0; i < atks.size(); ++i)
     {
@@ -605,7 +605,7 @@ static bool _trace_player_ranged_attacks(vector<ranged_attack_beam>& atks, bool 
     // Warn about Mule potentially knocking the player back into a trap.
     if (using_mule)
     {
-        const coord_def back = you.stumble_pos(atks[0].beam.target);
+        const Vector2Int back = you.stumble_pos(atks[0].beam.target);
         if (!back.origin()
             && back != you.pos()
             && !check_moveto(back, "potentially stumble back", false))
@@ -655,7 +655,7 @@ static void _fire_player_ranged_attacks(vector<ranged_attack_beam>& atks)
 }
 
 // Aim and then perform a standard ranged attack, either by autofight or the quiver interface.
-void aim_player_ranged_attack(quiver::action &a)
+void aim_player_ranged_attack(quiver::VAction &a)
 {
     ASSERT(a.get_item() >= 0);
     ItemDef* item = &you.inv[a.get_item()];
@@ -703,7 +703,7 @@ void aim_player_ranged_attack(quiver::action &a)
 
 // Make the player immediately perform a ranged attack at a given target, optionally
 // with a specific projectile. Does not handle spending time.
-bool do_player_ranged_attack(const coord_def& targ, ItemDef* thrown_projectile, bool auto_abort)
+bool do_player_ranged_attack(const Vector2Int& targ, ItemDef* thrown_projectile, bool auto_abort)
 {
     vector<ranged_attack_beam> atks = _construct_player_ranged_beams(thrown_projectile);
     for (ranged_attack_beam& atk : atks)
@@ -760,17 +760,17 @@ static void _player_shoot(ranged_attack_beam &pbolt)
     if (crawl_state.game_is_hints())
         Hints.hints_throw_counter++;
 
-    const coord_def target = pbolt.beam.target;
+    const Vector2Int target = pbolt.beam.target;
 
     // XXX: Firing via beam will never hit a target outside our vision range,
-    //      so create the ranged_attack manually when bumping into something
+    //      so create the RangedAttack manually when bumping into something
     //      during the start of Primordial Nightfall
     if (you.current_vision == 0)
     {
         Monster* mon = monster_at(target);
         if (mon && mon->alive())
         {
-            ranged_attack attk(&you, mon, &item, false, &you);
+            RangedAttack attk(&you, mon, &item, false, &you);
             attk.will_mulch = will_mulch;
             attk.attack();
         }
@@ -849,7 +849,7 @@ bool mons_throw(Monster* mons, ranged_attack_beam& ratk, bool teleport, bool was
     // came into view and the screen hasn't been updated yet.
     viewwindow();
     update_screen();
-    const coord_def target = beam.target;
+    const Vector2Int target = beam.target;
     if (teleport)
     {
         beam.use_target_as_pos = true;

@@ -231,7 +231,7 @@ NORETURN void screen_end_game(string text, game_exit exit)
     game_ended(exit); // TODO: is this the right exit condition?
 }
 
-static game_exit _kill_method_to_exit(kill_method_type kill)
+static game_exit _kill_method_to_exit(EKillMethodType kill)
 {
     switch (kill)
     {
@@ -278,7 +278,7 @@ NORETURN void end_game(scorefile_entry &se)
     crawl_state.need_save       = false;
     crawl_state.updating_scores = true;
 
-    const kill_method_type death_type = (kill_method_type) se.get_death_type();
+    const EKillMethodType death_type = (EKillMethodType) se.get_death_type();
 
     const bool non_death = death_type == KILLED_BY_QUITTING
                         || death_type == KILLED_BY_WINNING
@@ -300,7 +300,7 @@ NORETURN void end_game(scorefile_entry &se)
 
     // Never generate bones files of wizard or tutorial characters -- bwr
     if (!non_death && !crawl_state.game_is_tutorial() && !you.wizard)
-        save_ghosts(ghost_demon::find_ghosts());
+        save_ghosts(GhostDemon::find_ghosts());
 
     for (auto &item : you.inv)
         if (item.defined() && !item.is_identified())

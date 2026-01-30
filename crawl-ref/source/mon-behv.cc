@@ -47,7 +47,7 @@ static void _guess_invis_foe_pos(Monster* mon)
     const Actor* foe          = mon->get_foe();
     const int    guess_radius = 2;
 
-    vector<coord_def> possibilities;
+    vector<Vector2Int> possibilities;
 
     // NOTE: This depends on ignoring clouds, so that cells hidden by
     // opaque clouds are included as a possibility for the foe's location.
@@ -110,7 +110,7 @@ static bool _mon_tries_regain_los(Monster* mon)
 // a line of fire to the target, we choose the closest one to regain LOS as
 // fast as possible. If several cells are eligible, we choose the one closest
 // to ideal_range (too far = easier to escape, too close = easier to ambush).
-static void _set_firing_pos(Monster* mon, coord_def target)
+static void _set_firing_pos(Monster* mon, Vector2Int target)
 {
     const int ideal_range = min(LOS_DEFAULT_RANGE / 2, mon->threat_range());
     const int current_distance = mon->pos().distance_from(target);
@@ -120,12 +120,12 @@ static void _set_firing_pos(Monster* mon, coord_def target)
 
     int best_distance = INT_MAX;
     int best_distance_to_ideal_range = INT_MAX;
-    coord_def best_pos(0, 0);
+    Vector2Int best_pos(0, 0);
 
     for (distance_iterator di(mon->pos(), true, true, LOS_RADIUS);
          di; ++di)
     {
-        const coord_def p(*di);
+        const Vector2Int p(*di);
         const int range = p.distance_from(target);
         const int distance = p.distance_from(mon->pos());
 
@@ -486,7 +486,7 @@ void handle_behaviour(Monster* mon)
             proxFoe = proxPlayer;   // Take invis into account.
         }
 
-        coord_def foepos = coord_def(0,0);
+        Vector2Int foepos = Vector2Int(0,0);
         if (afoe)
             foepos = afoe->pos();
 
@@ -917,7 +917,7 @@ void handle_behaviour(Monster* mon)
     }
 }
 
-static bool _mons_check_foe(Monster* mon, const coord_def& p,
+static bool _mons_check_foe(Monster* mon, const Vector2Int& p,
                             bool friendly, bool neutral)
 {
     // We don't check for the player here because otherwise wandering
@@ -955,7 +955,7 @@ void set_nearest_monster_foe(Monster* mon, bool also_use_player_vision)
     const bool friendly = mon->friendly();
     const bool neutral  = mon->neutral();
 
-    coord_def center = mon->pos();
+    Vector2Int center = mon->pos();
     bool second_pass = false;
 
     while (true)
@@ -1000,7 +1000,7 @@ void set_nearest_monster_foe(Monster* mon, bool also_use_player_vision)
  * @param allow_shout whether the monster can shout in reaction.
  */
 void behaviour_event(Monster* mon, mon_event_type event, const Actor *src,
-                     coord_def src_pos, bool allow_shout)
+                     Vector2Int src_pos, bool allow_shout)
 {
     if (!mon->alive())
         return;
@@ -1412,7 +1412,7 @@ void make_mons_stop_fleeing(Monster* mon)
         behaviour_event(mon, ME_CORNERED);
 }
 
-beh_type attitude_creation_behavior(mon_attitude_type att)
+beh_type attitude_creation_behavior(EMonAttitudeType att)
 {
     switch (att)
     {
@@ -1523,7 +1523,7 @@ bool monster_needs_los(const Monster* mons)
 // if this is a monster that requires that to attack.
 //
 // Returns true if the monster can attack the specified target.
-bool monster_los_is_valid(const Monster* mons, const coord_def &p)
+bool monster_los_is_valid(const Monster* mons, const Vector2Int &p)
 {
     if (crawl_state.game_is_arena())
         return true;

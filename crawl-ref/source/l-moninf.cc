@@ -31,15 +31,15 @@
 
 #define MONINF_METATABLE "monster.info"
 
-void lua_push_moninf(lua_State *ls, monster_info *mi)
+void lua_push_moninf(lua_State *ls, MonsterInfo *mi)
 {
-    monster_info **miref =
-        clua_new_userdata<monster_info *>(ls, MONINF_METATABLE);
-    *miref = new monster_info(*mi);
+    MonsterInfo **miref =
+        clua_new_userdata<MonsterInfo *>(ls, MONINF_METATABLE);
+    *miref = new MonsterInfo(*mi);
 }
 
 #define MONINF(ls, n, var) \
-    monster_info *var = *(monster_info **) \
+    MonsterInfo *var = *(MonsterInfo **) \
         luaL_checkudata(ls, n, MONINF_METATABLE); \
     if (!var) \
         return 0
@@ -331,7 +331,7 @@ static int moninf_get_ev(lua_State *ls)
 static int moninf_get_target_desc(lua_State *ls)
 {
     MONINF(ls, 1, mi);
-    coord_def mp(mi->pos.x, mi->pos.y);
+    Vector2Int mp(mi->pos.x, mi->pos.y);
     dist moves;
     moves.target = mp;
     direction_chooser_args args;
@@ -425,7 +425,7 @@ LUAFN(moninf_get_holiness)
     {
         string holi = luaL_checkstring(ls, 2);
         lowercase(holi);
-        mon_holy_type arg = holiness_by_name(holi);
+        EMonHolyType arg = holiness_by_name(holi);
         if (arg == MH_NONE)
         {
             luaL_argerror(ls, 2, (string("no such holiness: '")
@@ -474,7 +474,7 @@ LUAFN(moninf_get_avg_local_depth)
 LUAFN(moninf_get_avg_local_prob)
 {
     MONINF(ls, 1, mi);
-    PLUARET(integer, monster_probability(level_id::current(), mi->type));
+    PLUARET(integer, monster_probability(LevelId::current(), mi->type));
 }
 
 
@@ -562,7 +562,7 @@ LUAFN(moninf_get_spells)
         return 1;
     }
 
-    const vector<mon_spell_slot> &unique_slots = get_unique_spells(*mi);
+    const vector<MonSpellSlot> &unique_slots = get_unique_spells(*mi);
     vector<string> spell_titles;
 
     bool abjuration = false;
@@ -954,7 +954,7 @@ static const struct luaL_Reg moninf_lib[] =
 
 // XXX: unify with directn.cc/h
 // This uses relative coordinates with origin the player.
-bool in_show_bounds(const coord_def &s)
+bool in_show_bounds(const Vector2Int &s)
 {
     return s.rdist() <= ENV_SHOW_OFFSET;
 }
@@ -970,7 +970,7 @@ bool in_show_bounds(const coord_def &s)
 LUAFN(mi_get_monster_at)
 {
     COORDSHOW(s, 1, 2)
-    coord_def p = player2grid(s);
+    Vector2Int p = player2grid(s);
     if (!you.see_cell(p))
         return 0;
     if (env.mgrid(p) == NON_MONSTER)
@@ -978,7 +978,7 @@ LUAFN(mi_get_monster_at)
     Monster* m = &env.mons[env.mgrid(p)];
     if (!m->visible_to(&you))
         return 0;
-    monster_info mi(m);
+    MonsterInfo mi(m);
     lua_push_moninf(ls, &mi);
     return 1;
 }
@@ -993,7 +993,7 @@ static const struct luaL_Reg mon_lib[] =
 void cluaopen_moninf(lua_State *ls)
 {
     clua_register_metatable(ls, MONINF_METATABLE, moninf_lib,
-                            lua_object_gc<monster_info>);
+                            lua_object_gc<MonsterInfo>);
 
     lua_newtable(ls);
     luaL_setfuncs(ls, mon_lib, 0);

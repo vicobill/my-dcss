@@ -74,7 +74,7 @@ static void _maybe_identify_pack_item()
 // quant_name is useful since it prints out a different number of items
 // than the item actually contains.
 string quant_name(const ItemDef &item, int quant,
-                  description_level_type des, bool terse)
+                  EDescriptionLevelType des, bool terse)
 {
     // item_name now requires a "real" item, so we'll mangle a tmp
     ItemDef tmp = item;
@@ -133,7 +133,7 @@ static string _item_inscription(const ItemDef &item)
                                              ", ").c_str());
 }
 
-string ItemDef::name(description_level_type descrip, bool terse, bool ident,
+string ItemDef::name(EDescriptionLevelType descrip, bool terse, bool ident,
                       bool with_inscription, bool quantity_in_words) const
 {
     if (descrip == DESC_NONE)
@@ -169,7 +169,7 @@ string ItemDef::name(description_level_type descrip, bool terse, bool ident,
     if (terse && descrip != DESC_DBNAME)
         descrip = DESC_PLAIN;
 
-    monster_flags_t corpse_flags;
+    EMonsterFlags corpse_flags;
 
     // no "a dragon scales"
     const bool always_plural = armour_is_hide(*this)
@@ -485,7 +485,7 @@ COMPILE_CHECK(ARRAYSZ(weapon_brands_terse) == NUM_SPECIAL_WEAPONS);
 COMPILE_CHECK(ARRAYSZ(weapon_brands_verbose) == NUM_SPECIAL_WEAPONS);
 COMPILE_CHECK(ARRAYSZ(weapon_brands_adj) == NUM_SPECIAL_WEAPONS);
 
-static const set<brand_type> brand_prefers_adj =
+static const set<EBrandType> brand_prefers_adj =
             { SPWPN_VAMPIRISM, SPWPN_ANTIMAGIC, SPWPN_HEAVY, SPWPN_SPECTRAL, SPWPN_DEVIOUS };
 
 /**
@@ -495,7 +495,7 @@ static const set<brand_type> brand_prefers_adj =
  * @param bool              Whether to use a terse or verbose name.
  * @return                  The name of the given brand.
  */
-const char* brand_type_name(brand_type brand, bool terse)
+const char* brand_type_name(EBrandType brand, bool terse)
 {
     if (brand < 0 || brand >= NUM_SPECIAL_WEAPONS)
         return terse ? "buggy" : "bugginess";
@@ -503,7 +503,7 @@ const char* brand_type_name(brand_type brand, bool terse)
     return (terse ? weapon_brands_terse : weapon_brands_verbose)[brand];
 }
 
-const char* brand_type_adj(brand_type brand)
+const char* brand_type_adj(EBrandType brand)
 {
     if (brand < 0 || brand >= NUM_SPECIAL_WEAPONS)
         return "buggy";
@@ -520,9 +520,9 @@ const char* brand_type_adj(brand_type brand)
  * @return                  The name of the given item's brand.
  */
 const char* weapon_brand_name(const ItemDef& item, bool terse,
-                              brand_type override_brand)
+                              EBrandType override_brand)
 {
-    const brand_type brand = override_brand ? override_brand : get_weapon_brand(item);
+    const EBrandType brand = override_brand ? override_brand : get_weapon_brand(item);
 
     return brand_type_name(brand, terse);
 }
@@ -1325,13 +1325,13 @@ string sub_type_string(const ItemDef &item, bool known)
  *
  * There's no actual weapon info, just brand, so we have to improvise...
  *
- * @param brand     The brand_type used by the ghost or pan lord.
+ * @param brand     The EBrandType used by the ghost or pan lord.
  * @param mtype     Monster type; determines whether the fake weapon is
  *                  described as a `weapon` or a `touch`.
  * @return          The name of the ghost's weapon (e.g. "weapon of flaming",
  *                  "antimagic weapon"). SPWPN_NORMAL returns "".
  */
-string ghost_brand_name(brand_type brand, EMonsterType mtype)
+string ghost_brand_name(EBrandType brand, EMonsterType mtype)
 {
     if (brand == SPWPN_NORMAL)
         return "";
@@ -1373,7 +1373,7 @@ string ego_type_string(const ItemDef &item, bool terse)
 /**
  * When naming the given item, should the base name be used?
  */
-static bool _use_basename(const ItemDef &item, description_level_type desc,
+static bool _use_basename(const ItemDef &item, EDescriptionLevelType desc,
                           bool ident)
 {
     const bool know_type = ident || item.is_identified();
@@ -1415,7 +1415,7 @@ static string _cosmetic_text(const ItemDef &weap)
  * as appropriate.
  */
 string weapon_brand_desc(const char *body, const ItemDef &weap,
-                         bool terse, brand_type override_brand)
+                         bool terse, EBrandType override_brand)
 {
 
     const string brand_name = weapon_brand_name(weap, terse, override_brand);
@@ -1426,7 +1426,7 @@ string weapon_brand_desc(const char *body, const ItemDef &weap,
     if (terse)
         return make_stringf("%s (%s)", body, brand_name.c_str());
 
-    const brand_type brand = override_brand ? override_brand :
+    const EBrandType brand = override_brand ? override_brand :
                              get_weapon_brand(weap);
 
     if (brand_prefers_adj.count(brand))
@@ -1456,7 +1456,7 @@ string weapon_brand_desc(const char *body, const ItemDef &weap,
  * @return              A name for the weapon.
  *                      TODO: example
  */
-static string _name_weapon(const ItemDef &weap, description_level_type desc,
+static string _name_weapon(const ItemDef &weap, EDescriptionLevelType desc,
                            bool terse, bool ident, bool inscr)
 {
     const bool dbname   = (desc == DESC_DBNAME);
@@ -1532,7 +1532,7 @@ static string _name_weapon(const ItemDef &weap, description_level_type desc,
 
 // Note that "terse" is only currently used for the "in hand" listing on
 // the game screen.
-string ItemDef::name_aux(description_level_type desc, bool terse, bool ident,
+string ItemDef::name_aux(EDescriptionLevelType desc, bool terse, bool ident,
                           bool with_inscription) const
 {
     // Shortcuts
@@ -1896,9 +1896,9 @@ string ItemDef::name_aux(description_level_type desc, bool terse, bool ident,
         if (dbname && item_typ == CORPSE_SKELETON)
             return "decaying skeleton";
 
-        monster_flags_t name_flags;
+        EMonsterFlags name_flags;
         const string _name = get_corpse_name(*this, &name_flags);
-        const monster_flags_t name_type = name_flags & MF_NAME_MASK;
+        const EMonsterFlags name_type = name_flags & MF_NAME_MASK;
 
         if (!_name.empty() && name_type == MF_NAME_ADJECTIVE)
             buff << _name << " ";
@@ -2341,7 +2341,7 @@ void RuneMenu::set_normal_runes()
     // Add the runes in order of challenge (semi-arbitrary).
     for (branch_iterator it(branch_iterator_type::danger); it; ++it)
     {
-        const branch_type br = it->id;
+        const EBranchType br = it->id;
         if (!connected_branch_can_exist(br))
             continue;
 
@@ -2381,7 +2381,7 @@ void RuneMenu::set_gems()
     // Add the gems in order of challenge (semi-arbitrary).
     for (branch_iterator it(branch_iterator_type::danger); it; ++it)
     {
-        const branch_type br = it->id;
+        const EBranchType br = it->id;
         if (!connected_branch_can_exist(br))
             continue;
         const gem_type gem = gem_for_branch(br);
@@ -3623,7 +3623,7 @@ string item_prefix(const ItemDef &item, bool temp)
  * @param desc The description level to use for the name string
  * @return A string containing the item's name surrounded by colour tags
  */
-string menu_colour_item_name(const ItemDef &item, description_level_type desc)
+string menu_colour_item_name(const ItemDef &item, EDescriptionLevelType desc)
 {
     const string cprf      = item_prefix(item, false);
     const string item_name = item.name(desc);
@@ -3735,7 +3735,7 @@ bool is_named_corpse(const ItemDef &corpse)
     return corpse.props.exists(CORPSE_NAME_KEY);
 }
 
-string get_corpse_name(const ItemDef &corpse, monster_flags_t *name_type)
+string get_corpse_name(const ItemDef &corpse, EMonsterFlags *name_type)
 {
     ASSERT(corpse.base_type == OBJ_CORPSES);
 

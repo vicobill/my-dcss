@@ -11,7 +11,7 @@
  * (It'll just be blown away on the next compile.)
  */
 
-static monsterentry mondata[] =
+static MonsterEntry mondata[] =
 {
 
 // Use this to replace removed monsters, to retain save compatibility.

@@ -40,11 +40,11 @@
 
 static noise_grid _noise_grid;
 static void _monster_apply_noise(Monster *mons,
-                                 const coord_def &apparent_source,
+                                 const Vector2Int &apparent_source,
                                  int noise_intensity_millis);
 
 /// By default, what database lookup key corresponds to each shout type?
-static const map<shout_type, string> default_msg_keys = {
+static const map<EShoutType, string> default_msg_keys = {
     { S_SILENT,         "" },
     { S_SHOUT,          "__SHOUT" },
     { S_BARK,           "__BARK" },
@@ -90,7 +90,7 @@ static string _shout_key(const Monster &mons)
     // Search for player ghost shout by the ghost's job.
     if (mons.type == MONS_PLAYER_GHOST)
     {
-        const ghost_demon &ghost = *(mons.ghost);
+        const GhostDemon &ghost = *(mons.ghost);
         const string ghost_job         = get_job_name(ghost.job);
         return ghost_job + " player ghost";
     }
@@ -128,7 +128,7 @@ bool monster_attempt_shout(Monster &mon)
     if (mon.cannot_act() || mon.asleep() || mon.has_ench(ENCH_DUMB))
         return false;
 
-    const shout_type shout = mons_shouts(mon.type, false);
+    const EShoutType shout = mons_shouts(mon.type, false);
 
     // Silent monsters can give noiseless "visual shouts" if the
     // player can see them, in which case silence isn't checked for.
@@ -148,11 +148,11 @@ bool monster_attempt_shout(Monster &mon)
  * Have a monster perform a specific shout.
  *
  * @param mons      The monster in question.
- * @param shout    The shout_type to use.
+ * @param shout    The EShoutType to use.
  */
 void monster_shout(Monster &mons, int shout)
 {
-    shout_type s_type = static_cast<shout_type>(shout);
+    EShoutType s_type = static_cast<EShoutType>(shout);
     mon_acting mact(&mons);
 
     // less specific, more specific.
@@ -249,7 +249,7 @@ int monster_perception(Monster* mons)
     return monster_perception(mons->get_hit_dice(), mons_intel(*mons), mons->asleep());
 }
 
-int monster_perception(int HD, mon_intel_type intel, bool is_asleep)
+int monster_perception(int HD, EMonIntelType intel, bool is_asleep)
 {
     // Intelligent monsters are better at noticing the player, and those who are
     // awake are significantly moreso.
@@ -423,7 +423,7 @@ static void _set_friendly_foes(bool allow_patrol = false)
         if (you.pet_target != MHITNOT && mi->behaviour == BEH_WITHDRAW)
         {
             mi->behaviour = BEH_SEEK;
-            mi->patrol_point = coord_def(0, 0);
+            mi->patrol_point = Vector2Int(0, 0);
         }
         mi->foe = (allow_patrol && mi->is_patrolling() ? int{MHITNOT}
                                                        : you.pet_target);
@@ -436,7 +436,7 @@ static void _set_allies_patrol_point(bool clear = false)
     {
         if (!_follows_orders(*mi))
             continue;
-        mi->patrol_point = (clear ? coord_def(0, 0) : mi->pos());
+        mi->patrol_point = (clear ? Vector2Int(0, 0) : mi->pos());
         if (!clear)
             mi->behaviour = BEH_WANDER;
         else
@@ -445,11 +445,11 @@ static void _set_allies_patrol_point(bool clear = false)
     }
 }
 
-static void _set_allies_withdraw(const coord_def &target)
+static void _set_allies_withdraw(const Vector2Int &target)
 {
-    coord_def delta = target - you.pos();
+    Vector2Int delta = target - you.pos();
     float mult = float(LOS_DEFAULT_RANGE * 3) / (float)max(abs(delta.x), abs(delta.y));
-    coord_def rally_point = clamp_in_bounds(coord_def(delta.x * mult, delta.y * mult) + you.pos());
+    Vector2Int rally_point = clamp_in_bounds(Vector2Int(delta.x * mult, delta.y * mult) + you.pos());
 
     for (monster_near_iterator mi(you.pos()); mi; ++mi)
     {
@@ -764,7 +764,7 @@ void apply_noises()
 
 // noisy() has a messaging service for giving messages to the player
 // as appropriate.
-bool noisy(int original_loudness, const coord_def& where,
+bool noisy(int original_loudness, const Vector2Int& where,
            const char *msg, mid_t who, bool fake_noise)
 {
     ASSERT_IN_BOUNDS(where);
@@ -832,13 +832,13 @@ bool noisy(int original_loudness, const coord_def& where,
     return false;
 }
 
-bool noisy(int loudness, const coord_def& where, mid_t who)
+bool noisy(int loudness, const Vector2Int& where, mid_t who)
 {
     return noisy(loudness, where, nullptr, who);
 }
 
 // This fakes noise even through silence.
-bool fake_noisy(int loudness, const coord_def& where)
+bool fake_noisy(int loudness, const Vector2Int& where)
 {
     return noisy(loudness, where, nullptr, MID_NOBODY, true);
 }
@@ -848,7 +848,7 @@ bool fake_noisy(int loudness, const coord_def& where)
 
 // Currently noise attenuation depends solely on the feature in question.
 // Permarock walls are assumed to completely kill noise.
-static int _noise_attenuation_millis(const coord_def &pos)
+static int _noise_attenuation_millis(const Vector2Int &pos)
 {
     const EDungeonFeatureType feat = env.grid(pos);
 
@@ -877,7 +877,7 @@ bool noise_cell::can_apply_noise(int _noise_intensity_millis) const
 bool noise_cell::apply_noise(int _noise_intensity_millis,
                              int _noise_id,
                              int _noise_travel_distance,
-                             const coord_def &_neighbour_delta)
+                             const Vector2Int &_neighbour_delta)
 {
     if (can_apply_noise(_noise_intensity_millis))
     {
@@ -890,7 +890,7 @@ bool noise_cell::apply_noise(int _noise_intensity_millis,
     return false;
 }
 
-int noise_cell::turn_angle(const coord_def &next_delta) const
+int noise_cell::turn_angle(const Vector2Int &next_delta) const
 {
     if (neighbour_delta.origin())
         return 0;
@@ -930,7 +930,7 @@ void noise_grid::register_noise(const noise_t &noise)
         cells(noise.noise_source).apply_noise(noise.noise_intensity_millis,
                                               noise_index,
                                               0,
-                                              coord_def(0, 0));
+                                              Vector2Int(0, 0));
     }
 }
 
@@ -943,7 +943,7 @@ void noise_grid::propagate_noise()
     dprf(DIAG_NOISE, "noise_grid: %u noises to apply",
          (uint32_t)noises.size());
 #endif
-    vector<coord_def> noise_perimeter[2];
+    vector<Vector2Int> noise_perimeter[2];
     int circ_index = 0;
 
     for (const noise_t &noise : noises)
@@ -952,10 +952,10 @@ void noise_grid::propagate_noise()
     int travel_distance = 0;
     while (!noise_perimeter[circ_index].empty())
     {
-        const vector<coord_def> &perimeter(noise_perimeter[circ_index]);
-        vector<coord_def> &next_perimeter(noise_perimeter[!circ_index]);
+        const vector<Vector2Int> &perimeter(noise_perimeter[circ_index]);
+        vector<Vector2Int> &next_perimeter(noise_perimeter[!circ_index]);
         ++travel_distance;
-        for (const coord_def &p : perimeter)
+        for (const Vector2Int &p : perimeter)
         {
             const noise_cell &cell(cells(p));
 
@@ -977,7 +977,7 @@ void noise_grid::propagate_noise()
                         {
                             if (xi || yi)
                             {
-                                const coord_def next_position(p.x + xi,
+                                const Vector2Int next_position(p.x + xi,
                                                               p.y + yi);
                                 if (in_bounds(next_position))
                                 {
@@ -1014,8 +1014,8 @@ void noise_grid::propagate_noise()
 bool noise_grid::propagate_noise_to_neighbour(int base_attenuation,
                                               int travel_distance,
                                               const noise_cell &cell,
-                                              const coord_def &current_pos,
-                                              const coord_def &next_pos)
+                                              const Vector2Int &current_pos,
+                                              const Vector2Int &next_pos)
 {
     noise_cell &neighbour(cells(next_pos));
     if (!neighbour.can_apply_noise(cell.noise_intensity_millis
@@ -1045,7 +1045,7 @@ bool noise_grid::propagate_noise_to_neighbour(int base_attenuation,
     return false;
 }
 
-void noise_grid::apply_noise_effects(const coord_def &pos,
+void noise_grid::apply_noise_effects(const Vector2Int &pos,
                                      int noise_intensity_millis,
                                      const noise_t &noise)
 {
@@ -1070,7 +1070,7 @@ void noise_grid::apply_noise_effects(const coord_def &pos,
             && !mons_is_deep_asleep(*mons)
             && mons->mid != noise.noise_producer_mid)
         {
-            const coord_def perceived_position =
+            const Vector2Int perceived_position =
                 noise_perceived_position(mons, pos, noise);
             _monster_apply_noise(mons, perceived_position,
                                  noise_intensity_millis);
@@ -1101,8 +1101,8 @@ void noise_grid::apply_noise_effects(const coord_def &pos,
 //    Thus, if the noise has travelled in a straight line, the observer
 //    will know the exact origin, 100% of the time, even if the
 //    observer is all the way across the level.
-coord_def noise_grid::noise_perceived_position(Actor *act,
-                                               const coord_def &affected_pos,
+Vector2Int noise_grid::noise_perceived_position(Actor *act,
+                                               const Vector2Int &affected_pos,
                                                const noise_t &noise) const
 {
     const int noise_travel_distance = cells(affected_pos).noise_travel_distance;
@@ -1127,22 +1127,22 @@ coord_def noise_grid::noise_perceived_position(Actor *act,
         75 * extra_distance_covered / cell_grid_distance
         : 0;
 
-    const coord_def noise_centroid =
+    const Vector2Int noise_centroid =
         target_weight?
         (noise.noise_source * source_weight + affected_pos * target_weight)
         / (source_weight + target_weight)
         : noise.noise_source;
 
     const int fuzz = extra_distance_covered;
-    coord_def fuzz_rnd;
+    Vector2Int fuzz_rnd;
     fuzz_rnd.x = random_range(-fuzz, fuzz, 2);
     fuzz_rnd.y = random_range(-fuzz, fuzz, 2);
-    const coord_def perceived_point =
+    const Vector2Int perceived_point =
         fuzz?
         noise_centroid + fuzz_rnd
         : noise_centroid;
 
-    const coord_def final_perceived_point =
+    const Vector2Int final_perceived_point =
         !in_bounds(perceived_point)?
         clamp_in_bounds(perceived_point)
         : perceived_point;
@@ -1216,7 +1216,7 @@ static void _write_noise_grid_css(FILE *outf)
             _noise_intensity_styles().c_str());
 }
 
-void noise_grid::write_cell(FILE *outf, coord_def p, int ch) const
+void noise_grid::write_cell(FILE *outf, Vector2Int p, int ch) const
 {
     const int intensity = min(25, cells(p).noise_intensity_millis / 1000);
     if (intensity)
@@ -1241,8 +1241,8 @@ void noise_grid::write_noise_grid(FILE *outf) const
     {
         for (int x = 0; x < GXM; ++x)
         {
-            coord_def p(x, y);
-            if (you.pos() == coord_def(x, y))
+            Vector2Int p(x, y);
+            if (you.pos() == Vector2Int(x, y))
                 write_cell(outf, p, '@');
             else
                 write_cell(outf, p, get_feature_def(env.grid[x][y]).symbol());
@@ -1265,7 +1265,7 @@ void noise_grid::dump_noise_grid(const string &filename) const
 #endif
 
 static void _monster_apply_noise(Monster *mons,
-                                 const coord_def &apparent_source,
+                                 const Vector2Int &apparent_source,
                                  int noise_intensity_millis)
 {
 #ifdef DEBUG_NOISE_PROPAGATION

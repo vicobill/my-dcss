@@ -3,7 +3,7 @@
 #include "tag-version.h"
 
 // Adding slots breaks saves. YHBW.
-enum mon_inv_type           // env.mons[].inv[]
+enum EMonInvType           // env.mons[].inv[]
 {
     MSLOT_WEAPON,           // Primary weapon (melee)
     MSLOT_ALT_WEAPON,       // Alternate weapon, ranged or second melee weapon
@@ -19,7 +19,7 @@ enum mon_inv_type           // env.mons[].inv[]
     MSLOT_MISCELLANY,
 
     // [ds] Last monster gear slot that the player can observe by examining
-    // the monster; i.e. the last slot that goes into monster_info.
+    // the monster; i.e. the last slot that goes into MonsterInfo.
     MSLOT_LAST_VISIBLE_SLOT = MSLOT_MISCELLANY,
 
 #if TAG_MAJOR_VERSION == 34

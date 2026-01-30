@@ -47,7 +47,7 @@ LUAFN(debug_goto_place)
 {
     try
     {
-        const level_id id = level_id::parse_level_id(luaL_checkstring(ls, 1));
+        const LevelId id = LevelId::parse_level_id(luaL_checkstring(ls, 1));
         const int bind_entrance =
             lua_isnumber(ls, 2)? luaL_safe_checkint(ls, 2) : -1;
 
@@ -84,7 +84,7 @@ LUAFN(debug_enter_dungeon)
     you.where_are_you = BRANCH_DUNGEON;
     you.depth = 1;
 
-    load_level(DNGN_STONE_STAIRS_DOWN_I, LOAD_START_GAME, level_id());
+    load_level(DNGN_STONE_STAIRS_DOWN_I, LOAD_START_GAME, LevelId());
     return 0;
 }
 
@@ -159,8 +159,8 @@ LUAFN(_debug_test_explore)
 
 LUAFN(debug_bouncy_beam)
 {
-    coord_def source;
-    coord_def target;
+    Vector2Int source;
+    Vector2Int target;
 
     source.x = luaL_safe_checkint(ls, 1);
     source.y = luaL_safe_checkint(ls, 2);
@@ -458,8 +458,8 @@ LUAFN(debug_check_moncasts)
             m1->foe = m2->mindex();
         else
             m1->foe = MHITNOT;
-        const mon_spell_slot slot(spell, 255, MON_SPELL_NO_FLAGS);
-        unwind_var<monster_spells> override(m1->spells, { slot });
+        const MonSpellSlot slot(spell, 255, MON_SPELL_NO_FLAGS);
+        unwind_var<MonsterSpells> override(m1->spells, { slot });
         dprf("Forcing %s to cast %s", m1->name(DESC_THE, true).c_str(),
                                                 spell_title(spell));
         handle_mon_spell(m1);

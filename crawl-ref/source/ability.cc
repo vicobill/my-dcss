@@ -1476,7 +1476,7 @@ static string _ability_damage_string(EAbilityType ability)
     // Zin: vitalisation
     // TSO: divine shield
 
-    dice_def dam;
+    DiceDef dam;
 
     switch (ability)
     {
@@ -2042,7 +2042,7 @@ static bool _check_ability_possible(const AbilityDef& abil, bool quiet = false)
 
     case ABIL_FEDHAS_WALL_OF_BRIARS:
     {
-        vector<coord_def> spaces = find_briar_spaces(true);
+        vector<Vector2Int> spaces = find_briar_spaces(true);
         if (spaces.empty())
         {
             if (!quiet)
@@ -2094,7 +2094,7 @@ static bool _check_ability_possible(const AbilityDef& abil, bool quiet = false)
 
     case ABIL_QAZLAL_ELEMENTAL_FORCE:
     {
-        vector<coord_def> clouds = find_elemental_targets();
+        vector<Vector2Int> clouds = find_elemental_targets();
         if (clouds.empty())
         {
             if (!quiet)
@@ -2560,7 +2560,7 @@ private:
     EAbilityType abil;
 };
 
-static vector<string> _desc_slouch_damage(const monster_info& mi)
+static vector<string> _desc_slouch_damage(const MonsterInfo& mi)
 {
     if (!monster_at(mi.pos) || !you.can_see(*monster_at(mi.pos)))
         return vector<string>{};
@@ -2570,28 +2570,28 @@ static vector<string> _desc_slouch_damage(const monster_info& mi)
         return vector<string>{make_stringf("damage: %dd3 / 2", slouch_damage(monster_at(mi.pos)))};
 }
 
-static vector<string> _desc_bind_soul_hp(const monster_info& mi)
+static vector<string> _desc_bind_soul_hp(const MonsterInfo& mi)
 {
     if (!monster_at(mi.pos) || !yred_can_bind_soul(monster_at(mi.pos)))
         return vector<string>{};
     return vector<string>{make_stringf("hp as a bound soul: ~%d", yred_get_bound_soul_hp(mi.type, true))};
 }
 
-static vector<string> _desc_marionette_spells(const monster_info& mi)
+static vector<string> _desc_marionette_spells(const MonsterInfo& mi)
 {
     if (mi.is(MB_SHADOWLESS) || mi.is(MB_SUMMONED) || mi.attitude != ATT_HOSTILE)
         return vector<string>();
 
-    vector<mon_spell_slot> spells = get_unique_spells(mi);
+    vector<MonSpellSlot> spells = get_unique_spells(mi);
     int num_spells = spells.size();
     int num_usable_spells = monster_at(mi.pos)->props[DITHMENOS_MARIONETTE_SPELLS_KEY].get_int();
 
     return vector<string>{make_stringf("%d/%d spells usable", num_usable_spells, num_spells)};
 }
 
-static vector<coord_def> _find_shadowslip_affected()
+static vector<Vector2Int> _find_shadowslip_affected()
 {
-    vector<coord_def> targs;
+    vector<Vector2Int> targs;
 
     Monster* shadow = dithmenos_get_player_shadow();
 
@@ -2616,9 +2616,9 @@ static vector<coord_def> _find_shadowslip_affected()
     return targs;
 }
 
-static vector<coord_def> _find_carnage_servant_targets()
+static vector<Vector2Int> _find_carnage_servant_targets()
 {
-    vector<coord_def> targs;
+    vector<Vector2Int> targs;
 
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
         if (!mi->wont_attack() && !mi->is_firewood() && you.can_see(**mi))
@@ -3196,7 +3196,7 @@ public:
     targeter_banishment() : targeter_multimonster(&you)
     { }
 
-    bool affects_monster(const monster_info& mon)
+    bool affects_monster(const MonsterInfo& mon)
     {
         return !(mon.type == MONS_ROYAL_JELLY
                  || mon.props.exists(ORIGINAL_TYPE_KEY)
@@ -3575,7 +3575,7 @@ static ESpret _do_ability(const AbilityDef& abil, bool fail, dist *target,
 
         int pain = you.hp / 3;
         dec_hp(pain, false);
-        mons->add_ench(mon_enchant(ENCH_SOUL_RIPE, &you, INFINITE_DURATION, pain));
+        mons->add_ench(MonEnchant(ENCH_SOUL_RIPE, &you, INFINITE_DURATION, pain));
         mprf("You wrap your dark will around %s soul!",
               mons->name(DESC_ITS).c_str());
         break;
@@ -3931,7 +3931,7 @@ static ESpret _do_ability(const AbilityDef& abil, bool fail, dist *target,
         break;
 
     case ABIL_QAZLAL_UPHEAVAL:
-        return qazlal_upheaval(coord_def(), false, fail, target);
+        return qazlal_upheaval(Vector2Int(), false, fail, target);
 
     case ABIL_QAZLAL_ELEMENTAL_FORCE:
         return qazlal_elemental_force(fail);

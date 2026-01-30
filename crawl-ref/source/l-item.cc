@@ -406,11 +406,11 @@ IDEF(cursed)
 
 static string _item_name(lua_State *ls, ItemDef* item)
 {
-    description_level_type ndesc = DESC_PLAIN;
+    EDescriptionLevelType ndesc = DESC_PLAIN;
     if (lua_type(ls, 1) == LUA_TSTRING)
         ndesc = description_type_by_name(lua_tostring(ls, 1));
     else if (lua_type(ls, 1) == LUA_TNUMBER)
-        ndesc = static_cast<description_level_type>(luaL_safe_checkint(ls, 1));
+        ndesc = static_cast<EDescriptionLevelType>(luaL_safe_checkint(ls, 1));
     const bool terse = lua_toboolean(ls, 2);
     return item->name(ndesc, terse);
 }
@@ -845,10 +845,10 @@ IDEF(artprops)
 
     for (int i = 0; i < ARTP_NUM_PROPERTIES; ++i)
     {
-        int value = artefact_property(*item, (artefact_prop_type)i);
+        int value = artefact_property(*item, (EArtefactPropType)i);
         if (value)
         {
-            lua_pushstring(ls, artp_name((artefact_prop_type)i));
+            lua_pushstring(ls, artp_name((EArtefactPropType)i));
             lua_pushinteger(ls, value);
             lua_settable(ls, -3);
         }
@@ -1482,10 +1482,10 @@ static int l_item_inslot(lua_State *ls)
  */
 static int l_item_get_items_at(lua_State *ls)
 {
-    coord_def s;
+    Vector2Int s;
     s.x = luaL_safe_checkint(ls, 1);
     s.y = luaL_safe_checkint(ls, 2);
-    coord_def p = player2grid(s);
+    Vector2Int p = player2grid(s);
 
     if (!map_bounds(p))
         return 0;
@@ -1519,7 +1519,7 @@ static int l_item_get_items_at(lua_State *ls)
     return 1;
 }
 
-int lua_push_shop_items_at(lua_State *ls, const coord_def &s)
+int lua_push_shop_items_at(lua_State *ls, const Vector2Int &s)
 {
     // also used in l-dgnit.cc
     shop_struct *shop = shop_at(s);
