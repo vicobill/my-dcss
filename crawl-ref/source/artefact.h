@@ -28,7 +28,7 @@
 #define VICTORY_CONDUCT_KEY "victory_conduct"
 
 struct Bolt;
-struct item_def;
+struct ItemDef;
 class Actor;
 class CrawlVector;
 class Monster;
@@ -62,9 +62,9 @@ struct unrandart_entry
 
     int pref_max_level;
 
-    object_class_type base_type;
+    EObjectClassType base_type;
     uint8_t           sub_type;
-    object_class_type fallback_base_type;
+    EObjectClassType fallback_base_type;
     uint8_t           fallback_sub_type;
     int               fallback_brand;
     short             plus;
@@ -76,64 +76,64 @@ struct unrandart_entry
 
     short prpty[ART_PROPERTIES];
 
-    void (*equip_func)(item_def* item, bool* show_msgs, bool unmeld);
-    void (*unequip_func)(item_def* item, bool* show_msgs);
-    void (*world_reacts_func)(item_def* item);
-    void (*melee_effects)(item_def* item, Actor* attacker,
+    void (*equip_func)(ItemDef* item, bool* show_msgs, bool unmeld);
+    void (*unequip_func)(ItemDef* item, bool* show_msgs);
+    void (*world_reacts_func)(ItemDef* item);
+    void (*melee_effects)(ItemDef* item, Actor* attacker,
                           Actor* defender, bool mondied, int damage);
     void (*launch)(Bolt* beam);
-    void (*death_effects)(item_def* item, Monster* mons, killer_type killer);
+    void (*death_effects)(ItemDef* item, Monster* mons, killer_type killer);
 };
 
-bool is_artefact(const item_def &item);
-bool is_random_artefact(const item_def &item);
-bool is_unrandom_artefact(const item_def &item, int which = 0);
-bool is_special_unrandom_artefact(const item_def &item);
+bool is_artefact(const ItemDef &item);
+bool is_random_artefact(const ItemDef &item);
+bool is_unrandom_artefact(const ItemDef &item, int which = 0);
+bool is_special_unrandom_artefact(const ItemDef &item);
 
-void artefact_fixup_props(item_def &item);
+void artefact_fixup_props(ItemDef &item);
 
 unique_item_status_type get_unique_item_status(int unrand_index);
-void set_unique_item_status(const item_def& item,
+void set_unique_item_status(const ItemDef& item,
                             unique_item_status_type status);
 
-string get_artefact_base_name(const item_def &item, bool terse = false);
-string get_artefact_name(const item_def &item, bool force_known = false);
+string get_artefact_base_name(const ItemDef &item, bool terse = false);
+string get_artefact_name(const ItemDef &item, bool force_known = false);
 
-void set_artefact_name(item_def &item, const string &name);
+void set_artefact_name(ItemDef &item, const string &name);
 
-string make_artefact_name(const item_def &item, bool appearance = false);
-string replace_name_parts(const string &name_in, const item_def& item);
+string make_artefact_name(const ItemDef &item, bool appearance = false);
+string replace_name_parts(const string &name_in, const ItemDef& item);
 
 int find_okay_unrandart(uint8_t aclass, uint8_t atype, int item_level,
                         bool in_abyss);
 
 typedef FixedVector< int, ART_PROPERTIES >  artefact_properties_t;
 
-void artefact_desc_properties(const item_def         &item,
+void artefact_desc_properties(const ItemDef         &item,
                               artefact_properties_t  &proprt);
 
-void artefact_properties(const item_def &item,
+void artefact_properties(const ItemDef &item,
                               artefact_properties_t  &proprt);
 void populate_armour_intrinsic_artps(const armour_type arm,
                                      artefact_properties_t &proprt);
 
-int artefact_property(const item_def &item, artefact_prop_type prop);
+int artefact_property(const ItemDef &item, artefact_prop_type prop);
 
-bool make_item_randart(item_def &item, bool ignore_mundane = false);
-void make_ashenzari_randart(item_def &item);
-bool make_item_unrandart(item_def &item, int unrand_index);
-void setup_unrandart(item_def &item, bool creating = true);
+bool make_item_randart(ItemDef &item, bool ignore_mundane = false);
+void make_ashenzari_randart(ItemDef &item);
+bool make_item_unrandart(ItemDef &item, int unrand_index);
+void setup_unrandart(ItemDef &item, bool creating = true);
 
 void fill_gizmo_properties(CrawlVector& gizmos);
 
-bool randart_is_bad(const item_def &item);
-bool randart_is_bad(const item_def &item, artefact_properties_t &proprt);
+bool randart_is_bad(const ItemDef &item);
+bool randart_is_bad(const ItemDef &item, artefact_properties_t &proprt);
 
-int find_unrandart_index(const item_def& artefact);
+int find_unrandart_index(const ItemDef& artefact);
 
 const unrandart_entry* get_unrand_entry(int unrand_index);
 
-void artefact_set_property(item_def           &item,
+void artefact_set_property(ItemDef           &item,
                            artefact_prop_type  prop,
                            int                 val);
 
@@ -161,6 +161,6 @@ int extant_unrandart_by_exact_name(string name);
 void unrand_reacts();
 void unrand_death_effects(Monster* mons, killer_type killer);
 
-bool item_type_can_be_artefact(object_class_type typ);
+bool item_type_can_be_artefact(EObjectClassType typ);
 
-bool are_fixed_props_ok(item_def& item);
+bool are_fixed_props_ok(ItemDef& item);

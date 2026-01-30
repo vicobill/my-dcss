@@ -239,7 +239,7 @@ void tile_colour::change_lum(int lum_percent)
 
 #ifdef USE_TILE
 bool write_png(const char *filename, tile_colour *pixels,
-               unsigned int width, unsigned int height)
+               uint32_t width, uint32_t height)
 {
     FILE *fp = fopen(filename, "wb");
     if (!fp)
@@ -276,7 +276,7 @@ bool write_png(const char *filename, tile_colour *pixels,
                  compression_type, filter_method);
 
     png_bytep* row_pointers = (png_bytep*)malloc(sizeof(png_bytep) * height);
-    for (unsigned int y = 0; y < height; y++)
+    for (uint32_t y = 0; y < height; y++)
         row_pointers[y] = (png_byte*)&pixels[y * width];
 
     png_set_rows(png_ptr, info_ptr, row_pointers);

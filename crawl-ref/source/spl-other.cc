@@ -206,7 +206,7 @@ bool try_recall(mid_t mid)
     return true;
 }
 
-static bool _feat_is_passwallable(dungeon_feature_type feat)
+static bool _feat_is_passwallable(EDungeonFeatureType feat)
 {
     // Worked stone walls are out, they're not diggable and
     // are used for impassable walls...
@@ -551,7 +551,7 @@ ESpret cast_sigil_of_binding(int pow, bool fail, bool tracer)
         bool non_adj = false;
         if (!sigil_pos_d1.empty())
         {
-            for (unsigned int i = 0; i < sigil_pos_d2.size(); ++i)
+            for (uint32_t i = 0; i < sigil_pos_d2.size(); ++i)
             {
                 // Skip adjacent grids on first pass
                 if (grid_distance(sigil_pos_d1[0], sigil_pos_d2[i]) <= 1)
@@ -679,7 +679,7 @@ static void _fire_spike_launcher(Monster* target, const coord_def& origin)
     spike.hit_verb = "skewers";
     spike.thrower = KILL_YOU;
 
-    dungeon_feature_type feat = orig_terrain(origin);
+    EDungeonFeatureType feat = orig_terrain(origin);
     switch (feat)
     {
         case DNGN_STONE_WALL:

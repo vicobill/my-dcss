@@ -23,7 +23,7 @@
 // dungeon or branch levels to exist.
 
 MockPlayerYouTestsFixture::MockPlayerYouTestsFixture() {
-    you = player();
+    you = Player();
     newgame_def game_choices;
     game_choices.name = "TestChar";
     game_choices.type = GAME_TYPE_NORMAL;
@@ -37,7 +37,7 @@ MockPlayerYouTestsFixture::MockPlayerYouTestsFixture() {
 
     setup_game(game_choices, false);
 
-    if (item_def* armour = you.body_armour())
+    if (ItemDef* armour = you.body_armour())
         unequip_item(*armour);
 
     destroy_items_in_player_inventory();
@@ -52,8 +52,8 @@ MockPlayerYouTestsFixture::~MockPlayerYouTestsFixture() {
 
 void destroy_items_in_player_inventory(){
 
-    vector<item_def*> eq = you.equipment.get_slot_items(SLOT_ALL_EQUIPMENT, true);
-    for (item_def* item : eq)
+    vector<ItemDef*> eq = you.equipment.get_slot_items(SLOT_ALL_EQUIPMENT, true);
+    for (ItemDef* item : eq)
         unequip_item(*item);
 
     // XXX: This is apparently how you destroy items in inventory?

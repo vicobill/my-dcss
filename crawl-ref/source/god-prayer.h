@@ -10,4 +10,4 @@
 string god_prayer_reaction();
 void try_god_conversion(EGodType god);
 
-int zin_tithe(const item_def& item, int quant, bool converting = false);
+int zin_tithe(const ItemDef& item, int quant, bool converting = false);

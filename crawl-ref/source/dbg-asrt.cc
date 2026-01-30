@@ -93,7 +93,7 @@ static void _dump_compilation_info(FILE* file)
     fprintf(file, ">>>>>>>>>>>\n\n");
 }
 
-extern abyss_state abyssal_state;
+extern AbyssState abyssal_state;
 
 static void _dump_level_info(FILE* file)
 {
@@ -186,7 +186,7 @@ static void _dump_player(FILE *file)
     if (!you.delay_queue.empty())
     {
         fprintf(file, "Delayed (%u):\n",
-                (unsigned int)you.delay_queue.size());
+                (uint32_t)you.delay_queue.size());
         for (const auto &delay : you.delay_queue)
         {
             fprintf(file, "    type:     %s", delay->name());
@@ -310,7 +310,7 @@ static void _dump_player(FILE *file)
     fprintf(file, "Inventory bugs:\n");
     for (int i = 0; i < ENDOFPACK; ++i)
     {
-        item_def &item(you.inv[i]);
+        ItemDef &item(you.inv[i]);
 
         if (item.base_type == OBJ_UNASSIGNED && item.quantity != 0)
         {
@@ -356,7 +356,7 @@ static void _dump_player(FILE *file)
     fprintf(file, "\n");
 
     fprintf(file, "Equipment:\n");
-    for (player_equip_entry& entry : you.equipment.items)
+    for (PlayerEquipEntry& entry : you.equipment.items)
     {
         fprintf(file, "    eq slot #%d, inv slot #%d", entry.slot, entry.item);
         if (entry.item < 0 || entry.item >= MAX_GEAR)
@@ -374,7 +374,7 @@ static void _dump_player(FILE *file)
     if (in_bounds(you.pos()) && monster_at(you.pos()))
     {
         fprintf(file, "Standing on same square as: ");
-        const unsigned short midx = env.mgrid(you.pos());
+        const uint16_t midx = env.mgrid(you.pos());
 
         if (invalid_monster_index(midx))
             fprintf(file, "invalid monster index %d\n", (int) midx);
@@ -394,7 +394,7 @@ static void _debug_marker_scan()
 {
     vector<map_marker*> markers = env.markers.get_all();
 
-    for (unsigned int i = 0; i < markers.size(); ++i)
+    for (uint32_t i = 0; i < markers.size(); ++i)
     {
         map_marker* marker = markers[i];
 
@@ -433,7 +433,7 @@ static void _debug_marker_scan()
     {
         vector<map_marker*> at_pos = env.markers.get_markers_at(*ri);
 
-        for (unsigned int i = 0; i < at_pos.size(); ++i)
+        for (uint32_t i = 0; i < at_pos.size(); ++i)
         {
             map_marker *marker = at_pos[i];
 
@@ -461,7 +461,7 @@ static void _debug_dump_markers()
 {
     vector<map_marker*> markers = env.markers.get_all();
 
-    for (unsigned int i = 0; i < markers.size(); ++i)
+    for (uint32_t i = 0; i < markers.size(); ++i)
     {
         map_marker* marker = markers[i];
 
@@ -479,7 +479,7 @@ static void _debug_dump_lua_markers(FILE *file)
 {
     vector<map_marker*> markers = env.markers.get_all();
 
-    for (unsigned int i = 0; i < markers.size(); ++i)
+    for (uint32_t i = 0; i < markers.size(); ++i)
     {
         map_marker* marker = markers[i];
 

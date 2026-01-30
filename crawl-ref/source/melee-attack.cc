@@ -142,8 +142,8 @@ bool melee_attack::would_prompt_player()
     if (!attacker->is_player())
         return false;
 
-    item_def* w1 = primary_weapon();
-    item_def* w2 = offhand_weapon();
+    ItemDef* w1 = primary_weapon();
+    ItemDef* w2 = offhand_weapon();
     bool penance;
     return w1 && needs_handle_warning(*w1, OPER_ATTACK, penance, false)
            || w2 && needs_handle_warning(*w2, OPER_ATTACK, penance, false)
@@ -158,8 +158,8 @@ bool melee_attack::player_unrand_bad_attempt(bool check_only)
     if (!you.can_see(*defender))
         return false;
 
-    item_def* primary = primary_weapon();
-    item_def* offhand = offhand_weapon();
+    ItemDef* primary = primary_weapon();
+    ItemDef* offhand = offhand_weapon();
 
     return ::player_unrand_bad_attempt(primary, offhand, defender, check_only);
 }
@@ -590,7 +590,7 @@ void melee_attack::try_parry_disarm()
         && one_chance_in(50 + defender->get_experience_level() * 2
                          - you.get_experience_level()))
     {
-        item_def *wpn = defender->as_monster()->disarm();
+        ItemDef *wpn = defender->as_monster()->disarm();
         if (wpn)
         {
             mprf("You knock %s out of %s grip!",
@@ -1332,17 +1332,17 @@ void melee_attack::handle_spectral_brand()
     schedule_spectral_weapon_fineff(*attacker, *defender, mutable_wpn);
 }
 
-item_def *melee_attack::primary_weapon() const
+ItemDef *melee_attack::primary_weapon() const
 {
-    item_def *weap = attacker->weapon(0);
+    ItemDef *weap = attacker->weapon(0);
     if (!weap || is_range_weapon(*weap))
         return nullptr;
     return weap;
 }
 
-item_def *melee_attack::offhand_weapon() const
+ItemDef *melee_attack::offhand_weapon() const
 {
-    item_def *offhand = attacker->offhand_weapon();
+    ItemDef *offhand = attacker->offhand_weapon();
     if (!offhand || is_range_weapon(*offhand))
         return nullptr;
     return offhand;
@@ -1492,7 +1492,7 @@ bool melee_attack::do_followup_attacks(list<Actor*>& targets, bool is_cleaving)
     return success;
 }
 
-void melee_attack::set_weapon(item_def *wpn)
+void melee_attack::set_weapon(ItemDef *wpn)
 {
     weapon = mutable_wpn = wpn;
     if (const Monster* mons = attacker->as_monster())
@@ -1512,7 +1512,7 @@ void melee_attack::set_weapon(item_def *wpn)
 }
 
 // Perform a player attack with a specific weapon.
-bool melee_attack::swing_with(item_def &wpn)
+bool melee_attack::swing_with(ItemDef &wpn)
 {
     const bool reaching = weapon_reach(wpn) > 1
                             || you.form == transformation::aqua;
@@ -1676,8 +1676,8 @@ bool melee_attack::run_monster_attack_set()
 
 bool melee_attack::run_player_attack_set()
 {
-    item_def *primary = you.weapon();
-    item_def *offhand = you.offhand_weapon();
+    ItemDef *primary = you.weapon();
+    ItemDef *offhand = you.offhand_weapon();
     if (!primary || !offhand)
     {
         // Don't launch UC attacks when you have an offhand weapon.
@@ -1688,8 +1688,8 @@ bool melee_attack::run_player_attack_set()
 
     ASSERT(!attack_number);
 
-    item_def *first_weapon = primary;
-    item_def *second_weapon = offhand;
+    ItemDef *first_weapon = primary;
+    ItemDef *second_weapon = offhand;
     if (coinflip())
     {
         first_weapon = offhand;
@@ -3561,7 +3561,7 @@ string melee_attack::mons_attack_verb()
 
     if (attacker->type == MONS_HAUNTED_ARMOUR)
     {
-        if (item_def* armour = attacker->as_monster()->body_armour())
+        if (ItemDef* armour = attacker->as_monster()->body_armour())
         {
             switch (armour->sub_type)
             {
@@ -4605,7 +4605,7 @@ void melee_attack::mons_do_tendril_disarm()
         && one_chance_in(5)
         && !x_chance_in_y(mon->get_hit_dice(), 35))
     {
-        item_def* mons_wpn = mon->disarm();
+        ItemDef* mons_wpn = mon->disarm();
         if (mons_wpn)
         {
             mprf("Your tendrils lash around %s %s and pull it to the ground!",

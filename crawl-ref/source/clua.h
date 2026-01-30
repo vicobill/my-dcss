@@ -173,7 +173,7 @@ private:
     lua_State *_state;
     typedef set<string> sfset;
     sfset sourced_files;
-    unsigned int uniqindex;
+    uint32_t uniqindex;
 
     vector<lua_shutdown_listener*> shutdown_listeners;
 
@@ -228,7 +228,7 @@ private:
     string pattern;
     string lua_fn_name;
 
-    static unsigned int lfndx;
+    static uint32_t lfndx;
 
     bool translate() const;
     void pre_pattern(string &pat, string &fn) const;

@@ -289,7 +289,7 @@ namespace
             else
                 ::sort(items.begin(), items.end(), _compare_mon_toughness);
 
-            for (unsigned int i = 0, size = items.size(); i < size; i++)
+            for (uint32_t i = 0, size = items.size(); i < size; i++)
             {
                 const char letter = index_to_letter(i % 52);
 
@@ -347,7 +347,7 @@ vector<string> LookupType::get_desc_keys(string regex) const
     tmp.insert(tmp.end(), body_matches.begin(), body_matches.end());
     sort(tmp.begin(), tmp.end());
     vector<string> all_matches;
-    for (unsigned int i = 0, size = tmp.size(); i < size; i++)
+    for (uint32_t i = 0, size = tmp.size(); i < size; i++)
         if (i == 0 || all_matches[all_matches.size() - 1] != tmp[i])
             all_matches.push_back(tmp[i]);
 
@@ -542,7 +542,7 @@ static bool _passive_filter(string key, string /*body*/)
 
 static void _recap_mon_keys(vector<string> &keys)
 {
-    for (unsigned int i = 0, size = keys.size(); i < size; i++)
+    for (uint32_t i = 0, size = keys.size(); i < size; i++)
     {
         if (!_is_soh(keys[i]))
         {
@@ -555,7 +555,7 @@ static void _recap_mon_keys(vector<string> &keys)
 
 static void _recap_item_keys(vector<string> &keys)
 {
-    for (unsigned int i = 0, size = keys.size(); i < size; i++)
+    for (uint32_t i = 0, size = keys.size(); i < size; i++)
     {
         const int unrand_idx = extant_unrandart_by_exact_name(keys[i]);
         if (unrand_idx)
@@ -570,7 +570,7 @@ static void _recap_item_keys(vector<string> &keys)
  */
 static void _recap_spell_keys(vector<string> &keys)
 {
-    for (unsigned int i = 0, size = keys.size(); i < size; i++)
+    for (uint32_t i = 0, size = keys.size(); i < size; i++)
     {
         // first, strip " spell"
         const string key_name = keys[i].substr(0, keys[i].length() - 6);
@@ -597,9 +597,9 @@ static void _recap_ability_keys(vector<string> &keys)
 
 static void _recap_feat_keys(vector<string> &keys)
 {
-    for (unsigned int i = 0, size = keys.size(); i < size; i++)
+    for (uint32_t i = 0, size = keys.size(); i < size; i++)
     {
-        dungeon_feature_type type = feat_by_desc(keys[i]);
+        EDungeonFeatureType type = feat_by_desc(keys[i]);
         if (type == DNGN_ENTER_SHOP)
             keys[i] = "A shop";
         else
@@ -675,7 +675,7 @@ static MenuEntry* _monster_menu_gen(char letter, const string &str,
     return new MonsterMenuEntry(title, &mslot, letter);
 }
 
-static bool _make_item_fake_unrandart(item_def &item, int unrand_index)
+static bool _make_item_fake_unrandart(ItemDef &item, int unrand_index)
 {
     // fill in the item info without marking the unrand as actually generated
     // use API rather than unwinds so that sanity checks don't need to be
@@ -693,7 +693,7 @@ static bool _make_item_fake_unrandart(item_def &item, int unrand_index)
 static MenuEntry* _item_menu_gen(char letter, const string &str, string &key)
 {
     MenuEntry* me = _simple_menu_gen(letter, str, key);
-    item_def item;
+    ItemDef item;
     item_kind kind = item_kind_by_name(key);
     if (kind.base_type == OBJ_UNASSIGNED)
         _make_item_fake_unrandart(item, extant_unrandart_by_exact_name(key));
@@ -716,7 +716,7 @@ static MenuEntry* _feature_menu_gen(char letter, const string &str, string &key)
     MenuEntry* me = new MenuEntry(str, MEL_ITEM, 1, letter);
     me->data = &key;
 
-    const dungeon_feature_type feat = feat_by_desc(str);
+    const EDungeonFeatureType feat = feat_by_desc(str);
     if (feat)
     {
         const tileidx_t idx = tileidx_feature_base(feat);
@@ -921,7 +921,7 @@ void LookupType::display_keys(vector<string> &key_list) const
     const bool doing_mons = type == "monster";
     vector<monster_info> monster_list(key_list.size());
     int letter_i = 0;
-    for (unsigned int i = 0, size = key_list.size(); i < size; i++)
+    for (uint32_t i = 0, size = key_list.size(); i < size; i++)
     {
         const char letter = index_to_letter(letter_i % 52);
         string &key = key_list[i];
@@ -1197,7 +1197,7 @@ static int _describe_item(const string &key, const string &suffix,
                            string /*footer*/)
 {
     const string item_name = key.substr(0, key.size() - suffix.size());
-    item_def item;
+    ItemDef item;
     if (!get_item_by_exact_name(item, item_name.c_str()))
     {
         const int unrand_idx = extant_unrandart_by_exact_name(item_name);
@@ -1216,7 +1216,7 @@ static int _describe_feature(const string &key, const string &suffix,
                              string /*footer*/)
 {
     const string feat_name = key.substr(0, key.size() - suffix.size());
-    const dungeon_feature_type feat = feat_by_desc(feat_name);
+    const EDungeonFeatureType feat = feat_by_desc(feat_name);
     describe_feature_type(feat);
     return 0;
 }

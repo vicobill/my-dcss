@@ -360,7 +360,7 @@ static cglyph_t _get_ray_glyph(const coord_def& pos, int colour, int glych,
         colour = mcol;
     }
     return {static_cast<char32_t>(glych),
-            static_cast<unsigned short>(real_colour(colour, pos))};
+            static_cast<uint16_t>(real_colour(colour, pos))};
 }
 
 // Unseen monsters in shallow water show a "strange disturbance".
@@ -477,7 +477,7 @@ public:
 class FullViewInvEntry : public InvEntry
 {
 public:
-    FullViewInvEntry(const item_def &i)
+    FullViewInvEntry(const ItemDef &i)
         : InvEntry(i)
     { }
 
@@ -512,7 +512,7 @@ namespace
 }
 
 static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
-                                     vector<item_def *> const &list_items,
+                                     vector<ItemDef *> const &list_items,
                                      vector<coord_def> const &list_features,
                                      string selectverb,
                                      bool examine_only = false,
@@ -611,7 +611,7 @@ static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
             vector<formatted_string> fss;
             formatted_string::parse_string_to_multiple(str, fss);
             MenuEntry *me = nullptr;
-            for (unsigned int j = 0; j < fss.size(); ++j)
+            for (uint32_t j = 0; j < fss.size(); ++j)
             {
                 if (j == 0)
                     me = new MonsterMenuEntry(prefix.str() + fss[j].tostring(), &mi, hotkey++);
@@ -633,7 +633,7 @@ static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
     if (!list_items.empty())
     {
         vector<InvEntry*> all_items;
-        for (const item_def *item : list_items)
+        for (const ItemDef *item : list_items)
         {
             all_items.push_back(full_view
                                 ? new FullViewInvEntry(*item)
@@ -731,7 +731,7 @@ static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
             // Get selected item.
             const InvEntry *ie = dynamic_cast<const InvEntry *>(&sel);
             ASSERT(ie);
-            item_def* i = static_cast<item_def*>(ie->data);
+            ItemDef* i = static_cast<ItemDef*>(ie->data);
             ASSERT(i);
             if (!describe_item(*i))
             {
@@ -776,7 +776,7 @@ static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
         else if (quant == 2)
         {
             // Get selected item.
-            item_def* i = static_cast<item_def*>(sel.data);
+            ItemDef* i = static_cast<ItemDef*>(sel.data);
             target = i->pos;
         }
         else
@@ -811,7 +811,7 @@ static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
     return target;
 }
 
-static void _get_nearby_items(vector<item_def *> &list_items,
+static void _get_nearby_items(vector<ItemDef *> &list_items,
                                 bool need_path, int range, Targeter *hitfunc)
 {
     // Grab all items known (or thought) to be in the stashes in view.
@@ -827,10 +827,10 @@ static void _get_nearby_items(vector<item_def *> &list_items,
         if (oid == NON_ITEM)
             continue;
 
-        const vector<item_def *> items = item_list_on_square(
+        const vector<ItemDef *> items = item_list_on_square(
                                                    you.visible_igrd(*ri));
 
-        for (item_def * item : items)
+        for (ItemDef * item : items)
             list_items.push_back(item);
     }
 }
@@ -880,7 +880,7 @@ static void _get_nearby_features(vector<coord_def> &list_features,
 void full_describe_view()
 {
     vector<monster_info> list_mons;
-    vector<item_def *> list_items;
+    vector<ItemDef *> list_items;
     vector<coord_def> list_features;
     // Get monsters via the monster_info, sorted by difficulty.
     get_monster_info(list_mons);
@@ -1148,7 +1148,7 @@ void direction_chooser::fill_object_cycle_points()
         if (needs_path && _blocked_ray(*ri))
             continue;
 
-        const item_def * const item = top_item_at(*ri);
+        const ItemDef * const item = top_item_at(*ri);
         if (item && !item_is_stationary(*item))
             cycle_pos.push_back(*ri);
     }
@@ -1321,7 +1321,7 @@ coord_def direction_chooser::find_default_object_target()
     // fall back on the nearest object if there aren't any.
     for (coord_def pos : cycle_pos)
     {
-        const item_def * const item = top_item_at(pos);
+        const ItemDef * const item = top_item_at(pos);
         if (item_needs_autopickup(*item))
             return pos;
     }
@@ -1650,7 +1650,7 @@ bool direction_chooser::select(bool allow_out_of_range, bool endpoint)
 
 bool direction_chooser::pickup_item()
 {
-    item_def *ii = nullptr;
+    ItemDef *ii = nullptr;
     if (in_bounds(target()))
         ii = env.map_knowledge(target()).item();
     if (!ii || !ii->is_valid(true))
@@ -1662,8 +1662,8 @@ bool direction_chooser::pickup_item()
 
     // From this point, if there's no item, we'll fake one. False info means
     // it's out of bounds and taken, or a mimic.
-    item_def *item = 0;
-    unsigned short it = env.igrid(target());
+    ItemDef *item = 0;
+    uint16_t it = env.igrid(target());
     if (it != NON_ITEM)
     {
         item = &env.item[it];
@@ -1740,7 +1740,7 @@ void direction_chooser::print_target_description(bool &did_cloud) const
 
 static string _cell_interesting_terrain_description(const coord_def& pos)
 {
-    const dungeon_feature_type feature = env.grid(pos);
+    const EDungeonFeatureType feature = env.grid(pos);
 
     // Only features which can make you lose the item are interesting.
     // FIXME: extract the naming logic from here and use
@@ -1883,7 +1883,7 @@ void direction_chooser::print_target_object_description() const
     if (!you.see_cell(target()))
         return;
 
-    const item_def* item = top_item_at(target());
+    const ItemDef* item = top_item_at(target());
     if (!item)
         return;
 
@@ -1920,7 +1920,7 @@ void direction_chooser::print_items_description() const
 
 string cell_floor_description(const coord_def& pos, bool boring_too)
 {
-    const dungeon_feature_type feat = env.grid(pos);
+    const EDungeonFeatureType feat = env.grid(pos);
     if (!boring_too && feat == DNGN_FLOOR)
         return "";
 
@@ -2269,7 +2269,7 @@ void direction_chooser::move_to_you()
 void direction_chooser::full_describe()
 {
     vector <monster_info> list_mons;
-    vector<item_def *> list_items;
+    vector<ItemDef *> list_items;
     vector<coord_def> list_features;
 
     vector <Monster *> nearby_mons = get_nearby_monsters(true, false, false,
@@ -2774,17 +2774,17 @@ bool full_describe_square(const coord_def &c, bool cleanup)
     if (!map_bounds(c))
         return false;
     vector<monster_info> list_mons;
-    vector<item_def *> list_items;
+    vector<ItemDef *> list_items;
     vector<coord_def> list_features;
     int quantity = 0;
     bool action_taken = false;
 
     const monster_info *mi = env.map_knowledge(c).monsterinfo();
-    const dungeon_feature_type feat = env.map_knowledge(c).feat();
+    const EDungeonFeatureType feat = env.map_knowledge(c).feat();
 
     // warning: we use pointers to the elements of this vector past here for
     // the stash list case
-    vector<item_def> stash_items;
+    vector<ItemDef> stash_items;
 
     // get the real items if we are describing the player's position, so that
     // actions can work.
@@ -2795,7 +2795,7 @@ bool full_describe_square(const coord_def &c, bool cleanup)
         // otherwise, use stash info. These are item copies, not the real
         // things.
         stash_items = item_list_in_stash(c);
-        for (item_def &i: stash_items)
+        for (ItemDef &i: stash_items)
             list_items.push_back(&i);
     }
     quantity += list_items.size();
@@ -2944,19 +2944,19 @@ static void _describe_oos_feature(const coord_def& where)
 }
 
 // Returns a vector of features matching the given pattern.
-vector<dungeon_feature_type> features_by_desc(const base_pattern &pattern)
+vector<EDungeonFeatureType> features_by_desc(const base_pattern &pattern)
 {
-    vector<dungeon_feature_type> features;
+    vector<EDungeonFeatureType> features;
 
     if (pattern.valid())
     {
         for (int i = 0; i < NUM_FEATURES; ++i)
         {
             string fdesc =
-                feature_description(static_cast<dungeon_feature_type>(i)) + ".";
+                feature_description(static_cast<EDungeonFeatureType>(i)) + ".";
 
             if (pattern.matches(fdesc))
-                features.push_back(dungeon_feature_type(i));
+                features.push_back(EDungeonFeatureType(i));
         }
     }
     return features;
@@ -2964,7 +2964,7 @@ vector<dungeon_feature_type> features_by_desc(const base_pattern &pattern)
 
 void describe_floor()
 {
-    dungeon_feature_type grid = env.map_knowledge(you.pos()).feat();
+    EDungeonFeatureType grid = env.map_knowledge(you.pos()).feat();
 
     const char* prefix = "There is ";
     string feat;
@@ -3000,7 +3000,7 @@ void describe_floor()
         _walk_on_decor(grid);
 }
 
-void _walk_on_decor(dungeon_feature_type new_grid)
+void _walk_on_decor(EDungeonFeatureType new_grid)
 {
     string messageLookup = "";
     string decorLine = "";
@@ -3083,7 +3083,7 @@ void _walk_on_decor(dungeon_feature_type new_grid)
     }
 }
 
-static string _base_feature_desc(dungeon_feature_type grid, trap_type trap,
+static string _base_feature_desc(EDungeonFeatureType grid, trap_type trap,
                                  level_id place = level_id::current())
 {
     if (feat_is_trap(grid) && trap != NUM_TRAPS)
@@ -3114,7 +3114,7 @@ static string _base_feature_desc(dungeon_feature_type grid, trap_type trap,
         return get_feature_def(grid).name;
 }
 
-string feature_description(dungeon_feature_type grid, trap_type trap,
+string feature_description(EDungeonFeatureType grid, trap_type trap,
                            const string & cover_desc,
                            description_level_type dtype,
                            level_id place)
@@ -3134,7 +3134,7 @@ string feature_description(dungeon_feature_type grid, trap_type trap,
 
 string raw_feature_description(const coord_def &where)
 {
-    dungeon_feature_type feat = env.grid(where);
+    EDungeonFeatureType feat = env.grid(where);
 
     vault_placement *lv = dgn_vault_at(where);
     if (!lv)
@@ -3153,7 +3153,7 @@ string raw_feature_description(const coord_def &where)
 string feature_description_at(const coord_def& where, bool covering,
                               description_level_type dtype)
 {
-    dungeon_feature_type grid = env.map_knowledge(where).feat();
+    EDungeonFeatureType grid = env.map_knowledge(where).feat();
     trap_type trap = env.map_knowledge(where).trap();
 
     string marker_desc = env.markers.property_at(where, MAT_ANY,
@@ -3293,8 +3293,8 @@ static string _describe_monster_weapon(const monster_info& mi)
 {
     string desc = "";
     string name1, name2;
-    const item_def *weap = mi.inv[MSLOT_WEAPON].get();
-    const item_def *alt  = mi.inv[MSLOT_ALT_WEAPON].get();
+    const ItemDef *weap = mi.inv[MSLOT_WEAPON].get();
+    const ItemDef *alt  = mi.inv[MSLOT_ALT_WEAPON].get();
 
     if (weap)
         name1 = weap->name(DESC_A, false, false, true, false);
@@ -3306,7 +3306,7 @@ static string _describe_monster_weapon(const monster_info& mi)
 
     if (name1 == name2 && weap && !name1.empty())
     {
-        item_def dup = *weap;
+        ItemDef dup = *weap;
         ++dup.quantity;
         name1 = dup.name(DESC_A, false, false, true, true);
         name2.clear();
@@ -3492,13 +3492,13 @@ string get_monster_equipment_desc(const monster_info& mi,
     if (level == DESC_WEAPON)
         return desc + weap;
 
-    item_def* mon_wpn = mi.inv[MSLOT_WEAPON].get();
-    item_def* mon_arm = mi.inv[MSLOT_ARMOUR].get();
-    item_def* mon_shd = mi.inv[MSLOT_SHIELD].get();
-    item_def* mon_qvr = mi.inv[MSLOT_MISSILE].get();
-    item_def* mon_alt = mi.inv[MSLOT_ALT_WEAPON].get();
-    item_def* mon_wnd = mi.inv[MSLOT_WAND].get();
-    item_def* mon_rng = mi.inv[MSLOT_JEWELLERY].get();
+    ItemDef* mon_wpn = mi.inv[MSLOT_WEAPON].get();
+    ItemDef* mon_arm = mi.inv[MSLOT_ARMOUR].get();
+    ItemDef* mon_shd = mi.inv[MSLOT_SHIELD].get();
+    ItemDef* mon_qvr = mi.inv[MSLOT_MISSILE].get();
+    ItemDef* mon_alt = mi.inv[MSLOT_ALT_WEAPON].get();
+    ItemDef* mon_wnd = mi.inv[MSLOT_WAND].get();
+    ItemDef* mon_rng = mi.inv[MSLOT_JEWELLERY].get();
 
 #define uninteresting(x) (x && !item_is_worth_listing(*x))
     // For encounter messages, only list interesting items
@@ -3648,7 +3648,7 @@ static void _debug_describe_feature_at(const coord_def &where)
     string height_desc;
     if (env.heightmap)
         height_desc = make_stringf(" (height: %d)", (*env.heightmap)(where));
-    const dungeon_feature_type feat = env.grid(where);
+    const EDungeonFeatureType feat = env.grid(where);
 
     string vault;
     const int map_index = env.level_map_ids(where);

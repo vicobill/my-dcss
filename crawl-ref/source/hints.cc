@@ -51,9 +51,9 @@
 
 using namespace ui;
 
-static species_type _get_hints_species(unsigned int type);
-static job_type     _get_hints_job(unsigned int type);
-static bool         _hints_feat_interesting(dungeon_feature_type feat);
+static species_type _get_hints_species(uint32_t type);
+static job_type     _get_hints_job(uint32_t type);
+static bool         _hints_feat_interesting(EDungeonFeatureType feat);
 static void         _hints_describe_cloud(int x, int y, ostringstream& ostr);
 static void         _hints_describe_feature(int x, int y, ostringstream& ostr);
 static void         _hints_healing_reminder();
@@ -287,7 +287,7 @@ void hints_load_game()
     Hints.hints_travel   = true;
 }
 
-static species_type _get_hints_species(unsigned int type)
+static species_type _get_hints_species(uint32_t type)
 {
     switch (type)
     {
@@ -303,7 +303,7 @@ static species_type _get_hints_species(unsigned int type)
     }
 }
 
-static job_type _get_hints_job(unsigned int type)
+static job_type _get_hints_job(uint32_t type)
 {
     switch (type)
     {
@@ -380,8 +380,8 @@ static void _replace_static_tags(string &text)
             if (item == item_class_name(type, true))
                 break;
 
-        item_def dummy;
-        dummy.base_type = static_cast<object_class_type>(type);
+        ItemDef dummy;
+        dummy.base_type = static_cast<EObjectClassType>(type);
         dummy.sub_type = 0;
         if (item == "amulet") // yay shared item classes
             dummy.base_type = OBJ_JEWELLERY, dummy.sub_type = AMU_FAITH;
@@ -690,7 +690,7 @@ static void _hints_healing_reminder()
 
 // Give a message if you see, pick up or inspect an item type for the
 // first time.
-void taken_new_item(object_class_type item_type)
+void taken_new_item(EObjectClassType item_type)
 {
     switch (item_type)
     {
@@ -930,7 +930,7 @@ void hints_monster_seen(const Monster& mon)
     }
 }
 
-void hints_first_item(const item_def &item)
+void hints_first_item(const ItemDef &item)
 {
     // Happens if monster is standing on dropped corpse or item.
     if (monster_at(item.pos))
@@ -964,7 +964,7 @@ void hints_first_item(const item_def &item)
 
 static string _describe_portal(const coord_def &gc)
 {
-    const dungeon_feature_type feat = env.grid(gc);
+    const EDungeonFeatureType feat = env.grid(gc);
     string text;
     string glyph_tagstr = glyph_to_tagstr(get_cell_glyph(gc));
 
@@ -1973,7 +1973,7 @@ string hints_memorise_info()
     return text.str();
 }
 
-static string _hints_abilities(const item_def& item)
+static string _hints_abilities(const ItemDef& item)
 {
     string str = "To do this, ";
 
@@ -2009,7 +2009,7 @@ static string _hints_abilities(const item_def& item)
     return str;
 }
 
-static string _hints_throw_stuff(const item_def &item)
+static string _hints_throw_stuff(const ItemDef &item)
 {
     string result;
 
@@ -2038,7 +2038,7 @@ static string _hints_throw_stuff(const item_def &item)
 
 // num_old_talents describes the number of activatable abilities you had
 // before putting on this item.
-void check_item_hint(const item_def &item, unsigned int num_old_talents)
+void check_item_hint(const ItemDef &item, uint32_t num_old_talents)
 {
     if (Hints.hints_events[HINT_NEW_ABILITY_ITEM]
         && your_talents().size() > num_old_talents)
@@ -2054,7 +2054,7 @@ void check_item_hint(const item_def &item, unsigned int num_old_talents)
 
 // Explains the most important commands necessary to use an item, and mentions
 // special effects, etc.
-string hints_describe_item(const item_def &item)
+string hints_describe_item(const ItemDef &item)
 {
     ostringstream ostr;
     ostr << "<" << colour_to_str(channel_to_colour(MSGCH_TUTORIAL)) << ">";
@@ -2413,7 +2413,7 @@ bool hints_pos_interesting(int x, int y)
            || _hints_feat_interesting(env.grid[x][y]);
 }
 
-static bool _hints_feat_interesting(dungeon_feature_type feat)
+static bool _hints_feat_interesting(EDungeonFeatureType feat)
 {
     // Altars and branch entrances are always interesting.
     return feat_is_altar(feat)
@@ -2438,7 +2438,7 @@ string hints_describe_pos(int x, int y)
 
 static void _hints_describe_feature(int x, int y, ostringstream& ostr)
 {
-    const dungeon_feature_type feat = env.grid[x][y];
+    const EDungeonFeatureType feat = env.grid[x][y];
     const coord_def            where(x, y);
 
     if (!ostr.str().empty())
@@ -2827,7 +2827,7 @@ void hints_observe_cell(const coord_def& gc)
     const int it = you.visible_igrd(gc);
     if (it != NON_ITEM)
     {
-        const item_def& item(env.item[it]);
+        const ItemDef& item(env.item[it]);
 
         if (Options.feature_item_highlight != CHATTR_NORMAL
             && (is_feature('>', gc) || is_feature('<', gc)))

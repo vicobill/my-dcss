@@ -12,7 +12,7 @@ class Monster;
 
 bool base_feature_is_mimic_at(coord_def c);
 bool current_feature_is_mimic_at(coord_def c);
-item_def* item_mimic_at(const coord_def &c);
+ItemDef* item_mimic_at(const coord_def &c);
 bool mimic_at(const coord_def &c);
 
 #define ORIGINAL_TYPE_KEY "original_type"
@@ -29,7 +29,7 @@ enum poly_power_type
 void monster_drop_things(
     Monster* mons,
     bool mark_item_origins = false,
-    bool (*suitable)(const item_def& item) = always_true<const item_def &>);
+    bool (*suitable)(const ItemDef& item) = always_true<const ItemDef &>);
 
 void change_monster_type(Monster* mons, EMonsterType targetc, bool do_seen=true);
 void init_poly_set(Monster *mons);

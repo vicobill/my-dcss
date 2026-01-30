@@ -47,8 +47,8 @@ bool GenericTexture::load_texture(const char *filename,
     return success;
 }
 
-bool GenericTexture::load_texture(unsigned char *pixels, unsigned int new_width,
-                                  unsigned int new_height,
+bool GenericTexture::load_texture(unsigned char *pixels, uint32_t new_width,
+                                  uint32_t new_height,
                                   MipMapOptions mip_opt,
                                   int offsetx, int offsety)
 {

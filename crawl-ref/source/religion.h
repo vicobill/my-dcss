@@ -126,7 +126,7 @@ bool faith_has_penalty();
 void mons_make_god_gift(Monster& mon, EGodType god = you.religion);
 bool mons_is_god_gift(const Monster& mon, EGodType god = you.religion);
 
-bool yred_random_servant(unsigned int threshold, bool force_hostile = false, int num = 1);
+bool yred_random_servant(uint32_t threshold, bool force_hostile = false, int num = 1);
 bool yred_reap_chance();
 bool is_yred_undead_follower(const Monster& mon);
 bool is_apostle_follower(const Monster& mon);
@@ -142,8 +142,8 @@ string hepliaklqana_ally_name();
 int hepliaklqana_ally_hp();
 
 void upgrade_hepliaklqana_ancestor(bool quiet_force = false);
-void upgrade_hepliaklqana_weapon(EMonsterType mtyp, item_def &item);
-void upgrade_hepliaklqana_shield(const Monster& ancestor, item_def &item);
+void upgrade_hepliaklqana_weapon(EMonsterType mtyp, ItemDef &item);
+void upgrade_hepliaklqana_shield(const Monster& ancestor, ItemDef &item);
 
 string makhleb_mark_name();
 void makhleb_initialize_marks();

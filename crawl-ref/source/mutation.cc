@@ -56,7 +56,7 @@ static string _future_mutation_description(EMutationType mut, int levels);
 
 struct body_facet_def
 {
-    equipment_slot slot;
+    EEquipmentSlot slot;
     EMutationType mut;
 };
 
@@ -289,7 +289,7 @@ void init_mut_index()
     for (int i = 0; i < NUM_MUTATIONS; ++i)
         mut_index[i] = -1;
 
-    for (unsigned int i = 0; i < ARRAYSZ(mut_data); ++i)
+    for (uint32_t i = 0; i < ARRAYSZ(mut_data); ++i)
     {
         const EMutationType mut = mut_data[i].mutation;
         ASSERT_RANGE(mut, 0, NUM_MUTATIONS);
@@ -304,14 +304,14 @@ void init_mut_index()
 
     // Add dummy data for removed mutations
     vector<EMutationType> removed_muts = get_removed_mutations();
-    for (unsigned int i = 0; i < removed_muts.size(); ++i)
+    for (uint32_t i = 0; i < removed_muts.size(); ++i)
         mut_index[removed_muts[i]] = ARRAYSZ(mut_data) - 1;
 
     // this is all a bit silly but ok
     for (int i = 0; i < MUT_NON_MUTATION - CATEGORY_MUTATIONS; ++i)
         category_mut_index[i] = -1;
 
-    for (unsigned int i = 0; i < ARRAYSZ(category_mut_data); ++i)
+    for (uint32_t i = 0; i < ARRAYSZ(category_mut_data); ++i)
     {
         const EMutationType mut = category_mut_data[i].mutation;
         ASSERT_RANGE(mut, CATEGORY_MUTATIONS, MUT_NON_MUTATION);
@@ -321,7 +321,7 @@ void init_mut_index()
 
     for (int i = 0; i < NUM_BANES; ++i)
         bane_index[i] = -1;
-    for (unsigned int i = 0; i < ARRAYSZ(bane_data); ++i)
+    for (uint32_t i = 0; i < ARRAYSZ(bane_data); ++i)
         bane_index[bane_data[i].type] = i;
 }
 
@@ -1201,7 +1201,7 @@ private:
                 describe_item_popup(*you.active_talisman());
             else if (you.form == transformation::flux)
             {
-                item_def bauble;
+                ItemDef bauble;
                 bauble.base_type = OBJ_BAUBLES;
                 bauble.sub_type = BAUBLE_FLUX;
                 bauble.quantity = 1;
@@ -1373,9 +1373,9 @@ int mut_check_conflict(EMutationType mut, bool innate_only)
 
 static void _maybe_remove_equipment(EMutationType mut)
 {
-    vector<item_def*> to_remove = you.equipment.get_forced_removal_list();
+    vector<ItemDef*> to_remove = you.equipment.get_forced_removal_list();
 
-    for (item_def* item : to_remove)
+    for (ItemDef* item : to_remove)
     {
         if (mut == MUT_MISSING_HAND)
         {
@@ -1477,7 +1477,7 @@ static int _handle_conflicting_mutations(EMutationType mutation,
     return 0;
 }
 
-static equipment_slot _eq_type_for_mut(EMutationType mutat)
+static EEquipmentSlot _eq_type_for_mut(EMutationType mutat)
 {
     if (!is_body_facet(mutat))
         return SLOT_UNUSED;
@@ -1500,9 +1500,9 @@ static bool _ashenzari_blocks(EMutationType mutat)
     // remove a cursed item.
     you.mutation[mutat] += 1;
 
-    item_def* cursed_item = nullptr;
-    vector<item_def*> items = you.equipment.get_forced_removal_list();
-    for (item_def* item : items)
+    ItemDef* cursed_item = nullptr;
+    vector<ItemDef*> items = you.equipment.get_forced_removal_list();
+    for (ItemDef* item : items)
     {
         if (item->cursed())
         {
@@ -1526,7 +1526,7 @@ static bool _ashenzari_blocks(EMutationType mutat)
 /// Do you have an existing mutation in the same body slot? (E.g., gloves, helmet...)
 static bool _body_facet_blocks(EMutationType mutat)
 {
-    const equipment_slot eq_type = _eq_type_for_mut(mutat);
+    const EEquipmentSlot eq_type = _eq_type_for_mut(mutat);
     if (eq_type == SLOT_UNUSED)
         return false;
 
@@ -1940,7 +1940,7 @@ bool mutate(EMutationType which_mutation, const string &reason, bool failMsg,
     ASSERT(rc == 0);
 
 #ifdef USE_TILE_LOCAL
-    const unsigned int old_talents = your_talents().size();
+    const uint32_t old_talents = your_talents().size();
 #endif
 
     const int levels = (which_mutation == RANDOM_CORRUPT_MUTATION
@@ -2833,7 +2833,7 @@ typedef decltype(facet_def().muts) mut_array_t;
 static bool _slot_is_unique(const mut_array_t &mut,
                             set<const facet_def *> facets_used)
 {
-    set<equipment_slot> slots;
+    set<EEquipmentSlot> slots;
 
     // find the equipment slot(s) used by mut
     for (const body_facet_def &facet : _body_facets)
@@ -2939,7 +2939,7 @@ _order_ds_mutations(vector<demon_mutation_info> muts)
     vector<int> times;
     FixedVector<int, 1000> time_slots;
     time_slots.init(-1);
-    for (unsigned int i = 0; i < muts.size(); i++)
+    for (uint32_t i = 0; i < muts.size(); i++)
     {
         int first = max(0, muts[i].when);
         int last = min(100, muts[i].when + 100);
@@ -2953,7 +2953,7 @@ _order_ds_mutations(vector<demon_mutation_info> muts)
         times.push_back(k);
 
         // Don't reorder mutations within a facet.
-        for (unsigned int j = i; j > 0; j--)
+        for (uint32_t j = i; j > 0; j--)
         {
             if (muts[j].facet == muts[j-1].facet && times[j] < times[j-1])
             {

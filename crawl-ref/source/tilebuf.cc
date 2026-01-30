@@ -65,7 +65,7 @@ void VertBuffer::add_primitive(const GLWPrim &rect)
     m_vert_buf->add(rect);
 }
 
-unsigned int VertBuffer::size() const
+uint32_t VertBuffer::size() const
 {
     return m_vert_buf->size();
 }

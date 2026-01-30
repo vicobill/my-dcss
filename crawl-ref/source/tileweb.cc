@@ -73,13 +73,13 @@
 
 //#define DEBUG_WEBSOCKETS
 
-static unsigned int get_milliseconds()
+static uint32_t get_milliseconds()
 {
     // This is Unix-only, but so is Webtiles at the moment.
     timeval tv;
     gettimeofday(&tv, nullptr);
 
-    return ((unsigned int) tv.tv_sec) * 1000 + tv.tv_usec / 1000;
+    return ((uint32_t) tv.tv_sec) * 1000 + tv.tv_usec / 1000;
 }
 
 TilesFramework tiles;
@@ -216,7 +216,7 @@ void TilesFramework::finish_message()
         fragments++;
 #endif
 
-        for (unsigned int i = 0; i < m_dest_addrs.size(); ++i)
+        for (uint32_t i = 0; i < m_dest_addrs.size(); ++i)
         {
             int retries = 30;
             ssize_t sent = 0;
@@ -1052,9 +1052,9 @@ template<class T> static bool _update_int(bool force, T& current, T next,
 static bool _update_statuses(player_info& c)
 {
     bool changed = false;
-    unsigned int counter = 0;
+    uint32_t counter = 0;
     status_info inf;
-    for (unsigned int status = 0; status <= STATUS_LAST_STATUS; ++status)
+    for (uint32_t status = 0; status <= STATUS_LAST_STATUS; ++status)
     {
         if (!fill_status_info(status, inf)) // this will reset inf itself
             continue;
@@ -1287,10 +1287,10 @@ void TilesFramework::_send_player(bool force_full)
     }
 
     json_open_object("inv");
-    for (unsigned int i = 0; i < ENDOFPACK; ++i)
+    for (uint32_t i = 0; i < ENDOFPACK; ++i)
     {
         json_open_object(to_string(i));
-        item_def item = you.inv[i];
+        ItemDef item = you.inv[i];
         if (you.corrosion_amount() && is_weapon(item)
             && you.equipment.find_equipped_slot(item) != SLOT_UNUSED)
         {
@@ -1308,8 +1308,8 @@ void TilesFramework::_send_player(bool force_full)
                 you.quiver_action.get()->quiver_description().to_colour_string(LIGHTGRAY),
                 "quiver_desc");
 
-    item_def* weapon = you.weapon();
-    item_def* offhand = you.offhand_weapon();
+    ItemDef* weapon = you.weapon();
+    ItemDef* offhand = you.offhand_weapon();
     _update_int(force_full, c.weapon_index, (int8_t) (weapon ? weapon->link : -1), "weapon_index");
     _update_int(force_full, c.offhand_index, (int8_t) (offhand ? offhand->link : -1), "offhand_index");
     _update_int(force_full, c.offhand_weapon, (bool) offhand, "offhand_weapon");
@@ -1329,9 +1329,9 @@ void TilesFramework::_send_player(bool force_full)
 }
 
 // Checks if an item should be displayed on the action panel
-static int _useful_consumable_order(const item_def &item, const string &name)
+static int _useful_consumable_order(const ItemDef &item, const string &name)
 {
-    const vector<object_class_type> &base_types = Options.action_panel;
+    const vector<EObjectClassType> &base_types = Options.action_panel;
     const auto order = std::find(base_types.begin(), base_types.end(),
                                                             item.base_type);
 
@@ -1360,8 +1360,8 @@ static int _useful_consumable_order(const item_def &item, const string &name)
     return (order - base_types.begin()) * 5 + subsort;
 }
 
-// Returns the name of an item_def field to display on the action panel
-static string _qty_field_name(const item_def &item)
+// Returns the name of an ItemDef field to display on the action panel
+static string _qty_field_name(const ItemDef &item)
 {
     if (item.base_type == OBJ_MISCELLANY && item.sub_type != MISC_ZIGGURAT
         || item.base_type == OBJ_WANDS)
@@ -1372,7 +1372,7 @@ static string _qty_field_name(const item_def &item)
         return "quantity";
 }
 
-void TilesFramework::_send_item(item_def& current, const item_def& next,
+void TilesFramework::_send_item(ItemDef& current, const ItemDef& next,
                                 bool& current_uselessness,
                                 bool force_full)
 {
@@ -1466,7 +1466,7 @@ void TilesFramework::_send_item(item_def& current, const item_def& next,
 
         // We have to check identification flags directly for exactly the case
         // of gaining item type knowledge of items the player already had.
-        // Because item_def::is_identified() includes item knowledge, the old
+        // Because ItemDef::is_identified() includes item knowledge, the old
         // copy of the item will appear to already be identified, but its tile
         // should be updated regardless.
         const bool id_state_changed = (current.flags & ISFLAG_IDENTIFIED)
@@ -1517,7 +1517,7 @@ void TilesFramework::send_doll(const dolls_data &doll, bool submerged, bool ghos
 
         const int ymax = flags[p] == TILEP_FLAG_CUT_BOTTOM ? 18 : TILE_Y;
         tiles.json_write_comma();
-        tiles.write_message("[%u,%d]", (unsigned int) doll.parts[p], ymax);
+        tiles.write_message("[%u,%d]", (uint32_t) doll.parts[p], ymax);
     }
     tiles.json_close_array();
 }
@@ -1547,7 +1547,7 @@ void TilesFramework::send_mcache(mcache_entry *entry, bool submerged, bool send)
     for (int i = 0; i < draw_info_count; i++)
     {
         tiles.json_write_comma();
-        tiles.write_message("[%u,%d,%d]", (unsigned int) dinfo[i].idx,
+        tiles.write_message("[%u,%d,%d]", (uint32_t) dinfo[i].idx,
                             dinfo[i].ofs_x, dinfo[i].ofs_y);
     }
 
@@ -1658,7 +1658,7 @@ void TilesFramework::_send_cell(const coord_def &gc,
             // XXX: Encode spell school overlays for parchments.
             if (fg_idx >= TILE_PARCHMENT_LOW && fg_idx <= TILE_PARCHMENT_HIGH)
             {
-                const item_def* item = next_pc.map_knowledge.item();
+                const ItemDef* item = next_pc.map_knowledge.item();
                 if (item)
                 {
                     ESpellType spell = static_cast<ESpellType>(item->plus);
@@ -1787,15 +1787,15 @@ void TilesFramework::_send_cell(const coord_def &gc,
                     monster_info minfo(MONS_PLAYER, MONS_PLAYER);
                     minfo.props[MONSTER_TILE_KEY] =
                         int(last_player_doll.parts[TILEP_PART_BASE]);
-                    item_def *item;
+                    ItemDef *item;
                     if (item = you.equipment.get_first_slot_item(SLOT_WEAPON))
                     {
-                        item = new item_def(*item);
+                        item = new ItemDef(*item);
                         minfo.inv[MSLOT_WEAPON].reset(item);
                     }
                     if (item = you.equipment.get_first_slot_item(SLOT_OFFHAND))
                     {
-                        item = new item_def(*item);
+                        item = new ItemDef(*item);
                         minfo.inv[MSLOT_SHIELD].reset(item);
                     }
                     tileidx_t mcache_idx = mcache.register_monster(minfo);
@@ -1814,7 +1814,7 @@ void TilesFramework::_send_cell(const coord_def &gc,
             if (fg_changed)
             {
                 json_write_comma();
-                write_message("\"doll\":[[%u,%d]]", (unsigned int) fg_idx, TILE_Y);
+                write_message("\"doll\":[[%u,%d]]", (uint32_t) fg_idx, TILE_Y);
                 json_write_null("mcache");
             }
         }
@@ -2410,9 +2410,9 @@ void TilesFramework::set_need_redraw()
     m_need_redraw = true;
 }
 
-bool TilesFramework::need_redraw(unsigned int min_tick_delay) const
+bool TilesFramework::need_redraw(uint32_t min_tick_delay) const
 {
-    unsigned int ticks_passed = (get_milliseconds() - m_last_tick_redraw);
+    uint32_t ticks_passed = (get_milliseconds() - m_last_tick_redraw);
     if (ticks_passed < min_tick_delay)
         return false;
 

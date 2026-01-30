@@ -155,7 +155,7 @@ bool FTFontWrapper::configure_font()
         for (int x = 0; x < m_max_advance.x; x++)
             for (int y = 0; y < m_max_advance.y; y++)
             {
-                unsigned int idx = x + y * m_max_advance.x;
+                uint32_t idx = x + y * m_max_advance.x;
                 idx *= 4;
                 pixels[idx]     = 255;
                 pixels[idx + 1] = 255;
@@ -174,7 +174,7 @@ bool FTFontWrapper::configure_font()
     return true;
 }
 
-bool FTFontWrapper::load_font(const char *font_name, unsigned int font_size)
+bool FTFontWrapper::load_font(const char *font_name, uint32_t font_size)
 {
     FT_Error error;
     FT_Library library = FontLibrary::get();
@@ -219,7 +219,7 @@ bool FTFontWrapper::load_font(const char *font_name, unsigned int font_size)
     return configure_font();
 }
 
-bool FTFontWrapper::resize(unsigned int size)
+bool FTFontWrapper::resize(uint32_t size)
 {
     fsize = size;
     return configure_font();
@@ -259,7 +259,7 @@ FTFontWrapper::GlyphInfo& FTFontWrapper::get_glyph_info(char32_t ch)
     return glyph;
 }
 
-void FTFontWrapper::load_glyph(unsigned int c, char32_t uchar)
+void FTFontWrapper::load_glyph(uint32_t c, char32_t uchar)
 {
     // get on with rendering the new glyph
     FT_Error error;
@@ -285,8 +285,8 @@ void FTFontWrapper::load_glyph(unsigned int c, char32_t uchar)
         ASSERT(bmp->num_grays == 256);
 
         // Horizontal offset stored in m_atlas and handled when drawing
-        const unsigned int offset_x = 0;
-        const unsigned int offset_y = 0;
+        const uint32_t offset_x = 0;
+        const uint32_t offset_y = 0;
         memset(pixels, 0, sizeof(unsigned char) * 4 * charsz.x * charsz.y);
 
         // Some fonts have wrong size info
@@ -297,7 +297,7 @@ void FTFontWrapper::load_glyph(unsigned int c, char32_t uchar)
         for (ftint x = 0; x < bmp->width; x++)
             for (ftint y = 0; y < bmp->rows; y++)
             {
-                unsigned int idx = offset_x + x + (offset_y + y) * charsz.x;
+                uint32_t idx = offset_x + x + (offset_y + y) * charsz.x;
                 idx *= 4;
                 if (x < bmp->width && y < bmp->rows)
                 {
@@ -318,17 +318,17 @@ void FTFontWrapper::load_glyph(unsigned int c, char32_t uchar)
     }
 }
 
-unsigned int FTFontWrapper::map_unicode(char *ch)
+uint32_t FTFontWrapper::map_unicode(char *ch)
 {
     char32_t c;
     utf8towc(&c, ch);
     return map_unicode(c);
 }
 
-unsigned int FTFontWrapper::map_unicode(char32_t uchar)
+uint32_t FTFontWrapper::map_unicode(char32_t uchar)
 {
-    unsigned int c = MAX_GLYPHS;
-    for (unsigned int i = 1; i < MAX_GLYPHS; i++)
+    uint32_t c = MAX_GLYPHS;
+    for (uint32_t i = 1; i < MAX_GLYPHS; i++)
         if (m_atlas[i].uchar == uchar)
         {
             c = i;
@@ -352,26 +352,26 @@ unsigned int FTFontWrapper::map_unicode(char32_t uchar)
     return c;
 }
 
-void FTFontWrapper::render_textblock(unsigned int x_pos, unsigned int y_pos,
+void FTFontWrapper::render_textblock(uint32_t x_pos, uint32_t y_pos,
                                      char32_t *chars,
                                      uint8_t *colours,
-                                     unsigned int width, unsigned int height,
+                                     uint32_t width, uint32_t height,
                                      bool drop_shadow)
 {
     if (!chars || !colours || !width || !height || !m_atlas)
         return;
 
     coord_def adv(max(-m_min_offset, 0), 0);
-    unsigned int i = 0;
+    uint32_t i = 0;
 
     ASSERT(m_buf);
     m_buf->clear();
     n_subst = 0;
 
     float texcoord_dy = (float)m_max_advance.y / (float)m_tex.height();
-    for (unsigned int y = 0; y < height; y++)
+    for (uint32_t y = 0; y < height; y++)
     {
-        for (unsigned int x = 0; x < width; x++)
+        for (uint32_t x = 0; x < width; x++)
         {
             GlyphInfo &glyph = get_glyph_info(chars[i]);
             uint8_t col_bg = colours[i] >> 4;
@@ -393,7 +393,7 @@ void FTFontWrapper::render_textblock(unsigned int x_pos, unsigned int y_pos,
 
             if (glyph.renderable)
             {
-                unsigned int c = map_unicode(chars[i]);
+                uint32_t c = map_unicode(chars[i]);
                 int this_width = glyph.width;
 
                 float tex_x = (float)(c % GLYPHS_PER_ROWCOL) / (float)GLYPHS_PER_ROWCOL;
@@ -432,7 +432,7 @@ void FTFontWrapper::render_textblock(unsigned int x_pos, unsigned int y_pos,
     draw_m_buf(x_pos, y_pos, drop_shadow);
 }
 
-void FTFontWrapper::draw_m_buf(unsigned int x_pos, unsigned int y_pos,
+void FTFontWrapper::draw_m_buf(uint32_t x_pos, uint32_t y_pos,
                                bool drop_shadow)
 {
     if (!m_buf->size())
@@ -488,13 +488,13 @@ static void _draw_box(int x_pos, int y_pos, int width, int height, VColour colou
     buf->draw(state);
 }
 
-unsigned int FTFontWrapper::string_height(const formatted_string &str, bool logical) const
+uint32_t FTFontWrapper::string_height(const formatted_string &str, bool logical) const
 {
     string temp = str.tostring();
     return string_height(temp.c_str(), logical);
 }
 
-unsigned int FTFontWrapper::string_height(const char *text, bool logical) const
+uint32_t FTFontWrapper::string_height(const char *text, bool logical) const
 {
     int height = 1;
     for (char *itr = (char *)text; *itr; itr = next_glyph(itr))
@@ -504,19 +504,19 @@ unsigned int FTFontWrapper::string_height(const char *text, bool logical) const
     return max_height(height, logical);
 }
 
-unsigned int FTFontWrapper::string_width(const formatted_string &str, bool logical)
+uint32_t FTFontWrapper::string_width(const formatted_string &str, bool logical)
 {
     string temp = str.tostring();
     return string_width(temp.c_str(), logical);
 }
 
-unsigned int FTFontWrapper::string_width(const char *text, bool logical)
+uint32_t FTFontWrapper::string_width(const char *text, bool logical)
 {
-    unsigned int base_width = max(-m_min_offset, 0);
-    unsigned int max_str_width = 0;
+    uint32_t base_width = max(-m_min_offset, 0);
+    uint32_t max_str_width = 0;
 
-    unsigned int width = base_width;
-    unsigned int adjust = 0;
+    uint32_t width = base_width;
+    uint32_t adjust = 0;
     for (char *itr = (char *)text; *itr; itr = next_glyph(itr))
     {
         if (*itr == '\n')
@@ -573,8 +573,8 @@ static int _find_newline(const char *s)
 }
 
 formatted_string FTFontWrapper::split(const formatted_string &str,
-                                      unsigned int max_str_width,
-                                      unsigned int max_str_height)
+                                      uint32_t max_str_width,
+                                      uint32_t max_str_height)
 {
     int max_lines = display_density.logical_to_device(max_str_height)
                                                         / char_height(false);
@@ -655,7 +655,7 @@ formatted_string FTFontWrapper::split(const formatted_string &str,
  * @param min_pos the top-left boundary of the screen
  * @param max_pos the bottom-right boundary of the screen
  */
-void FTFontWrapper::render_tooltip(unsigned int px, unsigned int py,
+void FTFontWrapper::render_tooltip(uint32_t px, uint32_t py,
                                   const formatted_string &text,
                                   const coord_def &min_pos,
                                   const coord_def &max_pos)
@@ -700,7 +700,7 @@ void FTFontWrapper::render_tooltip(unsigned int px, unsigned int py,
  * @param text the string to render
  * @param font_colour the text colour to use
  */
-void FTFontWrapper::render_string(unsigned int px, unsigned int py,
+void FTFontWrapper::render_string(uint32_t px, uint32_t py,
                                   const formatted_string &text)
 {
     glmanager->reset_transform();
@@ -717,7 +717,7 @@ void FTFontWrapper::render_string(unsigned int px, unsigned int py,
  * @param text the string to render
  * @param font_colour the text colour to use
  */
-void FTFontWrapper::render_hover_string(unsigned int px, unsigned int py,
+void FTFontWrapper::render_hover_string(uint32_t px, uint32_t py,
                                   const formatted_string &text)
 {
     const int wx = string_width(text);
@@ -871,7 +871,7 @@ void FTFontWrapper::store(FontBuffer &buf, float &x, float &y,
         return;
     }
 
-    unsigned int c = map_unicode(ch);
+    uint32_t c = map_unicode(ch);
     int this_width = glyph.width;
 
     float pos_sx = x + glyph.offset * density_mult;
@@ -928,7 +928,7 @@ void FTFontWrapper::store(FontBuffer &buf, float &x, float &y,
  * This will round up if a font uses logically fractional advances! It is
  * better to use max_width or string_width if you need multiple characters.
  */
-unsigned int FTFontWrapper::char_width(bool logical) const
+uint32_t FTFontWrapper::char_width(bool logical) const
 {
     return max_width(1, logical);
 }
@@ -939,7 +939,7 @@ unsigned int FTFontWrapper::char_width(bool logical) const
  * This will round up if a font uses logically fractional advances! It is
  * better to use max_height or string_height if you need multiple characters.
  */
-unsigned int FTFontWrapper::char_height(bool logical) const
+uint32_t FTFontWrapper::char_height(bool logical) const
 {
     return max_height(1, logical);
 }
@@ -950,7 +950,7 @@ unsigned int FTFontWrapper::char_height(bool logical) const
  * This will take into account sub-logical-pixel advances. For non-fixed-width
  * fonts use string_width.
  */
-unsigned int FTFontWrapper::max_width(int length, bool logical) const
+uint32_t FTFontWrapper::max_width(int length, bool logical) const
 {
     const int device_length = m_max_advance.x * length;
 
@@ -964,7 +964,7 @@ unsigned int FTFontWrapper::max_width(int length, bool logical) const
  * This will take into account sub-logical-pixel advances. For non-fixed-width
  * fonts use string_height.
  */
-unsigned int FTFontWrapper::max_height(int length, bool logical) const
+uint32_t FTFontWrapper::max_height(int length, bool logical) const
 {
     const int device_height = m_max_advance.y * length;
 

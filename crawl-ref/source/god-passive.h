@@ -275,10 +275,10 @@ void jiyva_eat_offlevel_items();
 
 void ash_check_bondage();
 void ash_id_inventory();
-void ash_id_item(item_def& item, bool silent = true);
+void ash_id_item(ItemDef& item, bool silent = true);
 int ash_detect_portals(bool all);
 EMonsterType ash_monster_tier(const Monster *mon);
-unsigned int ash_skill_point_boost(ESkillType sk, int scaled_skill);
+uint32_t ash_skill_point_boost(ESkillType sk, int scaled_skill);
 int ash_skill_boost(ESkillType sk, int scale);
 bool ash_has_skill_boost(ESkillType sk);
 void ash_scrying();

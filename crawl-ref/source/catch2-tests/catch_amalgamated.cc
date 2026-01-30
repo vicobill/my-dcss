@@ -101,7 +101,7 @@ namespace {
 using Catch::Benchmark::Detail::sample;
 
      template <typename URng, typename Estimator>
-     sample resample(URng& rng, unsigned int resamples, std::vector<double>::iterator first, std::vector<double>::iterator last, Estimator& estimator) {
+     sample resample(URng& rng, uint32_t resamples, std::vector<double>::iterator first, std::vector<double>::iterator last, Estimator& estimator) {
          auto n = static_cast<size_t>(last - first);
          std::uniform_int_distribution<decltype(n)> dist(0, n - 1);
 
@@ -285,7 +285,7 @@ namespace Catch {
             }
 
 
-            bootstrap_analysis analyse_samples(double confidence_level, unsigned int n_resamples, std::vector<double>::iterator first, std::vector<double>::iterator last) {
+            bootstrap_analysis analyse_samples(double confidence_level, uint32_t n_resamples, std::vector<double>::iterator first, std::vector<double>::iterator last) {
                 CATCH_INTERNAL_START_WARNINGS_SUPPRESSION
                 CATCH_INTERNAL_SUPPRESS_GLOBALS_WARNINGS
                 static std::random_device entropy;
@@ -522,7 +522,7 @@ namespace Catch {
         }
 
         struct bazelShardingOptions {
-            unsigned int shardIndex, shardCount;
+            uint32_t shardIndex, shardCount;
             std::string shardFilePath;
         };
 
@@ -558,14 +558,14 @@ namespace Catch {
             if ( !shardIndex ) {
                 Catch::cerr()
                     << "Warning: could not parse 'TEST_SHARD_INDEX' ('" << bazelShardIndex
-                    << "') as unsigned int.\n";
+                    << "') as uint32_t.\n";
                 return {};
             }
             auto shardTotal = parseUInt( bazelShardTotal );
             if ( !shardTotal ) {
                 Catch::cerr()
                     << "Warning: could not parse 'TEST_TOTAL_SHARD' ('"
-                    << bazelShardTotal << "') as unsigned int.\n";
+                    << bazelShardTotal << "') as uint32_t.\n";
                 return {};
             }
 
@@ -688,8 +688,8 @@ namespace Catch {
     double Config::minDuration() const                 { return m_data.minDuration; }
     TestRunOrder Config::runOrder() const              { return m_data.runOrder; }
     uint32_t Config::rngSeed() const                   { return m_data.rngSeed; }
-    unsigned int Config::shardCount() const            { return m_data.shardCount; }
-    unsigned int Config::shardIndex() const            { return m_data.shardIndex; }
+    uint32_t Config::shardCount() const            { return m_data.shardCount; }
+    uint32_t Config::shardIndex() const            { return m_data.shardIndex; }
     ColourMode Config::defaultColourMode() const       { return m_data.defaultColourMode; }
     bool Config::shouldDebugBreak() const              { return m_data.shouldDebugBreak; }
     int Config::abortAfter() const                     { return m_data.abortAfter; }
@@ -698,9 +698,9 @@ namespace Catch {
 
     bool Config::skipBenchmarks() const                           { return m_data.skipBenchmarks; }
     bool Config::benchmarkNoAnalysis() const                      { return m_data.benchmarkNoAnalysis; }
-    unsigned int Config::benchmarkSamples() const                 { return m_data.benchmarkSamples; }
+    uint32_t Config::benchmarkSamples() const                 { return m_data.benchmarkSamples; }
     double Config::benchmarkConfidenceInterval() const            { return m_data.benchmarkConfidenceInterval; }
-    unsigned int Config::benchmarkResamples() const               { return m_data.benchmarkResamples; }
+    uint32_t Config::benchmarkResamples() const               { return m_data.benchmarkResamples; }
     std::chrono::milliseconds Config::benchmarkWarmupTime() const { return std::chrono::milliseconds(m_data.benchmarkWarmupTime); }
 
     void Config::readBazelEnvVars() {
@@ -1671,8 +1671,8 @@ namespace Catch {
     auto Timer::getElapsedMicroseconds() const -> uint64_t {
         return getElapsedNanoseconds()/1000;
     }
-    auto Timer::getElapsedMilliseconds() const -> unsigned int {
-        return static_cast<unsigned int>(getElapsedMicroseconds()/1000);
+    auto Timer::getElapsedMilliseconds() const -> uint32_t {
+        return static_cast<uint32_t>(getElapsedMicroseconds()/1000);
     }
     auto Timer::getElapsedSeconds() const -> double {
         return getElapsedMicroseconds()/1000000.0;
@@ -1873,7 +1873,7 @@ std::string StringMaker<long long>::convert(long long value) {
     return rss.str();
 }
 
-std::string StringMaker<unsigned int>::convert(unsigned int value) {
+std::string StringMaker<uint32_t>::convert(uint32_t value) {
     return ::Catch::Detail::stringify(static_cast<unsigned long long>(value));
 }
 std::string StringMaker<unsigned long>::convert(unsigned long value) {
@@ -1898,7 +1898,7 @@ std::string StringMaker<signed char>::convert(signed char value) {
     } else if (value == '\t') {
         return "'\\t'";
     } else if ('\0' <= value && value < ' ') {
-        return ::Catch::Detail::stringify(static_cast<unsigned int>(value));
+        return ::Catch::Detail::stringify(static_cast<uint32_t>(value));
     } else {
         char chstr[] = "' '";
         chstr[1] = value;
@@ -1987,11 +1987,11 @@ namespace Catch {
 namespace Catch {
 
     Version::Version
-        (   unsigned int _majorVersion,
-            unsigned int _minorVersion,
-            unsigned int _patchNumber,
+        (   uint32_t _majorVersion,
+            uint32_t _minorVersion,
+            uint32_t _patchNumber,
             char const * const _branchName,
-            unsigned int _buildNumber )
+            uint32_t _buildNumber )
     :   majorVersion( _majorVersion ),
         minorVersion( _minorVersion ),
         patchNumber( _patchNumber ),
@@ -4364,7 +4364,7 @@ namespace Catch {
     {}
 
     // This may need protecting if threading support is added
-    unsigned int MessageInfo::globalCount = 0;
+    uint32_t MessageInfo::globalCount = 0;
 
 } // end namespace Catch
 
@@ -4514,10 +4514,10 @@ namespace Catch {
 
 namespace Catch {
 
-    Optional<unsigned int> parseUInt(std::string const& input, int base) {
+    Optional<uint32_t> parseUInt(std::string const& input, int base) {
         auto trimmed = trim( input );
         // std::stoull is annoying and accepts numbers starting with '-',
-        // it just negates them into unsigned int
+        // it just negates them into uint32_t
         if ( trimmed.empty() || trimmed[0] == '-' ) {
             return {};
         }
@@ -4534,10 +4534,10 @@ namespace Catch {
                 return {};
             }
             // Too large
-            if ( ret > std::numeric_limits<unsigned int>::max() ) {
+            if ( ret > std::numeric_limits<uint32_t>::max() ) {
                 return {};
             }
-            return static_cast<unsigned int>(ret);
+            return static_cast<uint32_t>(ret);
         } CATCH_CATCH_ANON( std::exception const& ) {
             // There was a larger issue with the input, e.g. the parsed
             // number would be too large to fit within ull.
@@ -5571,7 +5571,7 @@ namespace Catch {
         sharedRng().seed(config.rngSeed());
     }
 
-    unsigned int rngSeed() {
+    uint32_t rngSeed() {
         return getCurrentContext().getConfig()->rngSeed();
     }
 

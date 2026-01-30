@@ -17,7 +17,7 @@
 #include "makeitem.h"
 #include "mon-util.h"
 
-bool is_rottable(const item_def &it)
+bool is_rottable(const ItemDef &it)
 {
     return it.defined()
         && !is_shop_item(it)
@@ -32,7 +32,7 @@ bool is_rottable(const item_def &it)
  * @param mitm_index    The slot of the corpse in the floor item array.
  * @param rot_time      The amount of time to rot the corpse for.
  */
-static void _maybe_rot_corpse(item_def &it, int mitm_index, int rot_time)
+static void _maybe_rot_corpse(ItemDef &it, int mitm_index, int rot_time)
 {
     if (!is_rottable(it))
         return;
@@ -64,7 +64,7 @@ void rot_corpses(int elapsedTime)
 
     for (int mitm_index = 0; mitm_index < MAX_ITEMS; ++mitm_index)
     {
-        item_def &it = env.item[mitm_index];
+        ItemDef &it = env.item[mitm_index];
         _maybe_rot_corpse(it, mitm_index, rot_time);
     }
 }
@@ -74,7 +74,7 @@ void rot_corpses(int elapsedTime)
  *  @param item the corpse to be turned into a skeleton.
  *  @returns whether a valid skeleton could be made.
  */
-bool turn_corpse_into_skeleton(item_def &item)
+bool turn_corpse_into_skeleton(ItemDef &item)
 {
     ASSERT(item.base_type == OBJ_CORPSES);
     ASSERT(item.sub_type == CORPSE_BODY);

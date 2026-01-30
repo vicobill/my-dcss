@@ -72,7 +72,7 @@ enum item_base_type
     ITEM_IGNORE = 100,
 };
 
-// Holds item data needed for item statistics and maps values from item_def
+// Holds item data needed for item statistics and maps values from ItemDef
 // where changes are needed.
 class objstat_item
 {
@@ -81,7 +81,7 @@ public:
     {
     }
 
-    objstat_item(const item_def &item);
+    objstat_item(const ItemDef &item);
 
     item_base_type base_type;
     int sub_type;
@@ -193,8 +193,8 @@ static const vector<string> monster_fields = {
     "RelativeDepth", "DistanceOOD",
 };
 
-static set<dungeon_feature_type> objstat_features;
-typedef map<dungeon_feature_type, map <string, int> > feature_stats;
+static set<EDungeonFeatureType> objstat_features;
+typedef map<EDungeonFeatureType, map <string, int> > feature_stats;
 static map<level_id, feature_stats> feature_recs;
 static const vector<string> feature_fields = {
     "Num", "NumVault", "NumMin", "NumMax", "NumSD",
@@ -208,7 +208,7 @@ static const vector<string> spell_fields = {
     "Chance", "ChanceVault", "ChanceShop", "ChanceArte"
 };
 
-static item_base_type _item_base_type(const item_def &item)
+static item_base_type _item_base_type(const ItemDef &item)
 {
     item_base_type type;
     switch (item.base_type)
@@ -267,9 +267,9 @@ static item_base_type _item_base_type(const item_def &item)
     return type;
 }
 
-static object_class_type _item_orig_base_type(item_base_type base_type)
+static EObjectClassType _item_orig_base_type(item_base_type base_type)
 {
-    object_class_type type;
+    EObjectClassType type;
     switch (base_type)
     {
     case ITEM_GOLD:
@@ -419,10 +419,10 @@ static bool _item_tracks_shop(item_base_type base_type)
     return base_type != ITEM_GOLD;
 }
 
-static item_def _dummy_item(item_base_type base_type, int sub_type,
+static ItemDef _dummy_item(item_base_type base_type, int sub_type,
         int brand = 0)
 {
-    item_def dummy_item;
+    ItemDef dummy_item;
 
     dummy_item.base_type = _item_orig_base_type(base_type);
     if (sub_type == _item_max_sub_type(base_type))
@@ -446,7 +446,7 @@ static string _brand_name(item_base_type base_type, int sub_type, int brand)
         return "none";
 
     string brand_name = "";
-    const item_def dummy_item = _dummy_item(base_type, sub_type, brand);
+    const ItemDef dummy_item = _dummy_item(base_type, sub_type, brand);
     switch (base_type)
     {
     case ITEM_WEAPONS:
@@ -477,7 +477,7 @@ static string _item_name(item_base_type base_type, int sub_type)
             return "Theme Artefact Book";
     }
 
-    const item_def item = _dummy_item(base_type, sub_type);
+    const ItemDef item = _dummy_item(base_type, sub_type);
     auto desc_type = DESC_DBNAME;
     if (base_type == ITEM_MANUALS)
         desc_type = DESC_QUALNAME;
@@ -496,7 +496,7 @@ static string _level_name(const level_id &lev)
                         lev.depth);
 }
 
-objstat_item::objstat_item(const item_def &item)
+objstat_item::objstat_item(const ItemDef &item)
 {
     base_type = _item_base_type(item);
 
@@ -563,7 +563,7 @@ static void _init_features()
 {
     for (int i = 0; i < NUM_FEATURES; i++)
     {
-        const dungeon_feature_type feat = static_cast<dungeon_feature_type>(i);
+        const EDungeonFeatureType feat = static_cast<EDungeonFeatureType>(i);
 
         if (is_valid_feature_type(feat))
             objstat_features.insert(feat);
@@ -815,7 +815,7 @@ static void _record_parchment_spells(const objstat_item &item)
     }
 }
 
-void objstat_record_item(const item_def &item)
+void objstat_record_item(const ItemDef &item)
 {
     const objstat_item objs_item(item);
 
@@ -953,7 +953,7 @@ void objstat_record_monster(const Monster *mons)
     }
 }
 
-static void _record_feature_stat(dungeon_feature_type feat_type, string field,
+static void _record_feature_stat(EDungeonFeatureType feat_type, string field,
         int value)
 {
     const level_id cur_lev = level_id::current();
@@ -976,7 +976,7 @@ static void _record_feature_stat(dungeon_feature_type feat_type, string field,
         feature_recs[br_lev][feat_type][field] += value;
 }
 
-void objstat_record_feature(dungeon_feature_type feat, bool in_vault)
+void objstat_record_feature(EDungeonFeatureType feat, bool in_vault)
 {
     if (!objstat_features.count(feat))
         return;
@@ -1301,7 +1301,7 @@ static void _write_monster_stats(EMonsterType mc)
     }
 }
 
-static void _write_feature_stats(dungeon_feature_type feat_type)
+static void _write_feature_stats(EDungeonFeatureType feat_type)
 {
     const char *feat_name = get_feature_def(feat_type).name;
 

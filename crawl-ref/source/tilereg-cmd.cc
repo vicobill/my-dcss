@@ -56,7 +56,7 @@ void CommandRegion::draw_tag()
 
 int CommandRegion::handle_mouse(wm_mouse_event &event)
 {
-    unsigned int item_idx;
+    uint32_t item_idx;
     if (!place_cursor(event, item_idx))
         return 0;
 
@@ -90,7 +90,7 @@ bool CommandRegion::update_tip_text(string& tip)
     if (m_cursor == NO_CURSOR)
         return false;
 
-    unsigned int item_idx = cursor_index();
+    uint32_t item_idx = cursor_index();
     if (item_idx >= m_items.size() || m_items[item_idx].empty())
         return false;
 
@@ -114,12 +114,12 @@ bool CommandRegion::update_alt_text(string &alt)
     if (m_cursor == NO_CURSOR)
         return false;
 
-    unsigned int item_idx = cursor_index();
+    uint32_t item_idx = cursor_index();
     if (item_idx >= m_items.size() || m_items[item_idx].empty())
         return false;
 
     if (m_last_clicked_item >= 0
-        && item_idx == (unsigned int) m_last_clicked_item)
+        && item_idx == (uint32_t) m_last_clicked_item)
     {
         return false;
     }
@@ -141,7 +141,7 @@ bool CommandRegion::update_alt_text(string &alt)
 
 void CommandRegion::pack_buffers()
 {
-    unsigned int i = 0;
+    uint32_t i = 0;
     for (int y = 0; y < my; y++)
     {
         if (i >= m_items.size())

@@ -41,7 +41,7 @@
 
 struct item_wrapper
 {
-    item_def *item;
+    ItemDef *item;
     bool temp; // whether `item` is being memory managed by this object or
                // elsewhere; if true, will be deleted on gc.
     int turn;
@@ -54,7 +54,7 @@ struct item_wrapper
     }
 };
 
-void clua_push_item(lua_State *ls, item_def *item)
+void clua_push_item(lua_State *ls, ItemDef *item)
 {
     item_wrapper *iw = clua_new_userdata<item_wrapper>(ls, ITEM_METATABLE);
     iw->item = item;
@@ -62,17 +62,17 @@ void clua_push_item(lua_State *ls, item_def *item)
     iw->turn = you.num_turns;
 }
 
-// Push a (wrapped) temporary item_def. A copy of the item will be allocated,
+// Push a (wrapped) temporary ItemDef. A copy of the item will be allocated,
 // then deleted when the wrapper is GCed.
-static void _clua_push_item_temp(lua_State *ls, const item_def &item)
+static void _clua_push_item_temp(lua_State *ls, const ItemDef &item)
 {
     item_wrapper *iw = clua_new_userdata<item_wrapper>(ls, ITEM_METATABLE);
-    iw->item = new item_def(item);
+    iw->item = new ItemDef(item);
     iw->temp = true;
     iw->turn = you.num_turns;
 }
 
-item_def *clua_get_item(lua_State *ls, int ndx)
+ItemDef *clua_get_item(lua_State *ls, int ndx)
 {
     item_wrapper *iwrap =
         clua_get_userdata<item_wrapper>(ls, ITEM_METATABLE, ndx);
@@ -98,7 +98,7 @@ static void _lua_push_inv_items(lua_State *ls = nullptr)
         ls = clua.state();
     lua_newtable(ls);
     int index = 0;
-    for (item_def &item : you.inv)
+    for (ItemDef &item : you.inv)
     {
         if (item.defined())
         {
@@ -109,10 +109,10 @@ static void _lua_push_inv_items(lua_State *ls = nullptr)
 }
 
 #define IDEF(name)                                                      \
-    static int l_item_##name(lua_State *ls, item_def *item)             \
+    static int l_item_##name(lua_State *ls, ItemDef *item)             \
 
 #define IDEFN(name, closure)                    \
-    static int l_item_##name(lua_State *ls, item_def *item) \
+    static int l_item_##name(lua_State *ls, ItemDef *item) \
     {                                                                   \
         clua_push_item(ls, item);                                            \
         lua_pushcclosure(ls, l_item_##closure, 1);                      \
@@ -120,7 +120,7 @@ static void _lua_push_inv_items(lua_State *ls = nullptr)
     }
 
 #define ITEM(name, ndx) \
-    item_def *name = clua_get_item(ls, ndx)
+    ItemDef *name = clua_get_item(ls, ndx)
 
 #define UDATA_ITEM(name) ITEM(name, lua_upvalueindex(1))
 
@@ -316,7 +316,7 @@ static int l_item_do_subtype(lua_State *ls)
         // existing scripts.
         if (armour_slots && item->base_type == OBJ_ARMOUR)
         {
-            equipment_slot slot = get_armour_slot(*item);
+            EEquipmentSlot slot = get_armour_slot(*item);
             if (slot == SLOT_BODY_ARMOUR)
                 s = "body";
             else
@@ -404,7 +404,7 @@ IDEF(cursed)
     return 1;
 }
 
-static string _item_name(lua_State *ls, item_def* item)
+static string _item_name(lua_State *ls, ItemDef* item)
 {
     description_level_type ndesc = DESC_PLAIN;
     if (lua_type(ls, 1) == LUA_TSTRING)
@@ -476,13 +476,13 @@ static int l_item_do_stacks(lua_State *ls)
         const bool any_stack =
             is_stackable_item(*first)
             && any_of(begin(you.inv), end(you.inv),
-                      [first] (const item_def &item) -> bool
+                      [first] (const ItemDef &item) -> bool
                       {
                           return items_stack(*first, item);
                       })
          || first->base_type == OBJ_WANDS
             && any_of(begin(you.inv), end(you.inv),
-                      [first] (const item_def &item) -> bool
+                      [first] (const ItemDef &item) -> bool
                       {
                           return item.is_type(OBJ_WANDS, first->sub_type);
                       });
@@ -533,7 +533,7 @@ IDEF(equip_type)
     if (!item || !item->defined())
         return 0;
 
-    equipment_slot eq = get_item_slot(*item);
+    EEquipmentSlot eq = get_item_slot(*item);
 
     if (eq != SLOT_UNUSED)
         lua_pushstring(ls, lowercase_string(equip_slot_name(eq)).c_str());
@@ -1263,7 +1263,7 @@ static int l_item_swap_slots(lua_State *ls)
     return 0;
 }
 
-static item_def *dmx_get_item(lua_State *ls, int ndx, int subndx)
+static ItemDef *dmx_get_item(lua_State *ls, int ndx, int subndx)
 {
     if (lua_istable(ls, ndx))
     {
@@ -1291,7 +1291,7 @@ static int dmx_get_qty(lua_State *ls, int ndx, int subndx)
     return qty;
 }
 
-static bool l_item_pickup2(item_def *item, int qty)
+static bool l_item_pickup2(ItemDef *item, int qty)
 {
     if (!item || in_inventory(*item))
         return false;
@@ -1339,7 +1339,7 @@ static int l_item_pickup(lua_State *ls)
         for (int i = 1; ; ++i)
         {
             lua_rawgeti(ls, 1, i);
-            item_def *item = dmx_get_item(ls, -1, 1);
+            ItemDef *item = dmx_get_item(ls, -1, 1);
             int qty = dmx_get_qty(ls, -1, 2);
             lua_pop(ls, 1);
 
@@ -1387,7 +1387,7 @@ static int l_item_equipped_at(lua_State *ls)
     if (slot < SLOT_WEAPON || slot >= NUM_EQUIP_SLOTS || index < 0)
         return 0;
 
-    vector<item_def*> eq = you.equipment.get_slot_items(static_cast<equipment_slot>(slot), true);
+    vector<ItemDef*> eq = you.equipment.get_slot_items(static_cast<EEquipmentSlot>(slot), true);
     if ((int)eq.size() <= index)
         lua_pushnil(ls);
     else
@@ -1419,7 +1419,7 @@ static int l_slot_is_available(lua_State *ls)
     if (slot < SLOT_WEAPON || slot >= NUM_EQUIP_SLOTS)
         return false;
 
-    const vector<equipment_slot>& alt_slots = get_alternate_slots(static_cast<equipment_slot>(slot));
+    const vector<EEquipmentSlot>& alt_slots = get_alternate_slots(static_cast<EEquipmentSlot>(slot));
     for (const auto& alt_slot : alt_slots)
     {
         if (you.equipment.num_slots[alt_slot] <= 0)
@@ -1500,7 +1500,7 @@ static int l_item_get_items_at(lua_State *ls)
 
     lua_newtable(ls);
 
-    const vector<item_def> items = item_list_in_stash(p);
+    const vector<ItemDef> items = item_list_in_stash(p);
     int index = 0;
     for (const auto &it : items)
     {
@@ -1529,7 +1529,7 @@ int lua_push_shop_items_at(lua_State *ls, const coord_def &s)
 
     lua_newtable(ls);
 
-    const vector<item_def> items = shop->stock;
+    const vector<ItemDef> items = shop->stock;
     int index = 0;
     for (const auto &item : items)
     {
@@ -1617,7 +1617,7 @@ static int l_item_acquirement_items(lua_State *ls)
     lua_newtable(ls);
 
     int index = 0;
-    for (const item_def &item : acq_items)
+    for (const ItemDef &item : acq_items)
     {
         _clua_push_item_temp(ls, item);
         lua_rawseti(ls, -2, ++index);
@@ -1692,7 +1692,7 @@ LUAFN(l_item_for_set)
     return 1;
 }
 
-static bool _item_pickable(object_class_type base, int sub)
+static bool _item_pickable(EObjectClassType base, int sub)
 {
     return !item_excluded_from_set(base, sub);
 }
@@ -1719,7 +1719,7 @@ LUAFN(l_item_pickable)
 struct ItemAccessor
 {
     const char *attribute;
-    int (*accessor)(lua_State *ls, item_def *item);
+    int (*accessor)(lua_State *ls, ItemDef *item);
 };
 
 static ItemAccessor item_attrs[] =

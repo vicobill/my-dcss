@@ -48,7 +48,7 @@
  * position based on the last travel update. Used when drawing the console map.
  *
  * @param p The position.
- * @returns An unsigned int value for the colour.
+ * @returns An uint32_t value for the colour.
 */
 static unsigned _get_travel_colour(const coord_def& p)
 {
@@ -125,7 +125,7 @@ bool is_feature(char32_t feature, const coord_def& where)
     if (!env.map_knowledge(where).known() && !you.see_cell(where) && !_is_player_defined_feature(feature))
         return false;
 
-    dungeon_feature_type grid = env.map_knowledge(where).feat();
+    EDungeonFeatureType grid = env.map_knowledge(where).feat();
 
     switch (feature)
     {
@@ -372,7 +372,7 @@ class feature_list
 
     vector<cglyph_t> data[NUM_GROUPS];
 
-    static group feat_dir(dungeon_feature_type feat)
+    static group feat_dir(EDungeonFeatureType feat)
     {
         switch (feat_stair_direction(feat))
         {
@@ -387,7 +387,7 @@ class feature_list
 
     group get_group(const coord_def& gc)
     {
-        dungeon_feature_type feat = env.map_knowledge(gc).feat();
+        EDungeonFeatureType feat = env.map_knowledge(gc).feat();
 
         if (feat_is_staircase(feat) || feat_is_escape_hatch(feat))
             return feat_dir(feat);
@@ -1413,7 +1413,7 @@ static cglyph_t _get_feat_glyph(const coord_def& gc)
 {
     // XXX: it's unclear whether we want to display all features
     // or just those not obscured by remembered/detected stuff.
-    dungeon_feature_type feat = env.map_knowledge(gc).feat();
+    EDungeonFeatureType feat = env.map_knowledge(gc).feat();
     const bool terrain_seen = env.map_knowledge(gc).seen();
     const feature_def &fdef = get_feature_def(feat);
     cglyph_t g;

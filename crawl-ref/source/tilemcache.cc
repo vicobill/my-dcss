@@ -155,7 +155,7 @@ mcache_manager::~mcache_manager()
     clear_all();
 }
 
-unsigned int mcache_manager::register_monster(const monster_info& minf)
+uint32_t mcache_manager::register_monster(const monster_info& minf)
 {
     // TODO enne - is it worth it to search against all mcache entries?
     // TODO enne - pool mcache types to avoid too much alloc/dealloc?
@@ -186,7 +186,7 @@ unsigned int mcache_manager::register_monster(const monster_info& minf)
 
     tileidx_t idx = ~0;
 
-    for (unsigned int i = 0; i < m_entries.size(); i++)
+    for (uint32_t i = 0; i < m_entries.size(); i++)
     {
         if (!m_entries[i])
         {
@@ -245,15 +245,15 @@ mcache_monster::mcache_monster(const monster_info& mon)
     mtype = mon.type;
     m_mon_tile = tileidx_monster(mon) & TILE_FLAG_MASK;
 
-    const item_def* mon_weapon = mon.inv[MSLOT_WEAPON].get();
+    const ItemDef* mon_weapon = mon.inv[MSLOT_WEAPON].get();
     m_equ_tile = (mon_weapon != nullptr) ? tilep_equ_weapon(*mon_weapon) : 0;
     if (!mons_class_wields_two_weapons(mon.type))
     {
-        const item_def* mon_shield = mon.inv[MSLOT_SHIELD].get();
+        const ItemDef* mon_shield = mon.inv[MSLOT_SHIELD].get();
         m_shd_tile = (mon_shield != nullptr) ? tilep_equ_shield(*mon_shield) : 0;
         return;
     }
-    const item_def* mon_weapon2 = mon.inv[MSLOT_ALT_WEAPON].get();
+    const ItemDef* mon_weapon2 = mon.inv[MSLOT_ALT_WEAPON].get();
     if (!mon_weapon2)
     {
         m_shd_tile = 0;
@@ -1495,7 +1495,7 @@ mcache_draco::mcache_draco(const monster_info& mon)
     ASSERT(mcache_draco::valid(mon));
 
     m_mon_tile = tileidx_draco_base(mon);
-    const item_def* mon_wep = mon.inv[MSLOT_WEAPON].get();
+    const ItemDef* mon_wep = mon.inv[MSLOT_WEAPON].get();
     m_equ_tile = (mon_wep != nullptr) ? tilep_equ_weapon(*mon_wep) : 0;
     mon_wep = mon.inv[MSLOT_SHIELD].get();
     m_shd_tile = (mon_wep != nullptr) ? tilep_equ_shield(*mon_wep) : 0;
@@ -1684,7 +1684,7 @@ mcache_armour::mcache_armour(const monster_info& mon)
 
     m_mon_tile = tileidx_monster(mon) & TILE_FLAG_MASK;
 
-    const item_def* mon_armour = mon.inv[MSLOT_ARMOUR].get();
+    const ItemDef* mon_armour = mon.inv[MSLOT_ARMOUR].get();
     if (mon_armour)
         m_arm_tile = tilep_equ_armour(*mon_armour);
     else

@@ -90,7 +90,7 @@ void player_displace_monster(Monster* mons, const coord_def &loc)
 
 // Check squares adjacent to player for given feature and return how
 // many there are. If there's only one, return the dx and dy.
-static int _check_adjacent(dungeon_feature_type feat, coord_def& delta)
+static int _check_adjacent(EDungeonFeatureType feat, coord_def& delta)
 {
     int num = 0;
 
@@ -264,7 +264,7 @@ bool apply_cloud_trail(const coord_def old_pos)
 
 bool cancel_confused_move(bool stationary)
 {
-    dungeon_feature_type dangerous = DNGN_FLOOR;
+    EDungeonFeatureType dangerous = DNGN_FLOOR;
     Monster *bad_mons = 0;
     string bad_suff, bad_adj;
     bool penance = false;
@@ -401,7 +401,7 @@ void open_door_action(coord_def move)
         return;
     }
 
-    const dungeon_feature_type feat = (in_bounds(doorpos) ? env.grid(doorpos)
+    const EDungeonFeatureType feat = (in_bounds(doorpos) ? env.grid(doorpos)
                                                           : DNGN_UNSEEN);
     switch (feat)
     {
@@ -483,7 +483,7 @@ void close_door_action(coord_def move)
         delta = move;
 
     const coord_def doorpos = you.pos() + delta;
-    const dungeon_feature_type feat = (in_bounds(doorpos) ? env.grid(doorpos)
+    const EDungeonFeatureType feat = (in_bounds(doorpos) ? env.grid(doorpos)
                                                           : DNGN_UNSEEN);
 
     switch (feat)
@@ -512,7 +512,7 @@ void close_door_action(coord_def move)
 
 // Maybe prompt to enter a portal, return true if we should enter the
 // portal, false if the user said no at the prompt.
-bool prompt_dangerous_portal(dungeon_feature_type ftype)
+bool prompt_dangerous_portal(EDungeonFeatureType ftype)
 {
     switch (ftype)
     {
@@ -531,7 +531,7 @@ bool prompt_dangerous_portal(dungeon_feature_type ftype)
     }
 }
 
-bool prompt_descent_shortcut(dungeon_feature_type ftype)
+bool prompt_descent_shortcut(EDungeonFeatureType ftype)
 {
     if (ftype == DNGN_ENTER_DEPTHS && !player_in_branch(BRANCH_SLIME)
         || ftype == DNGN_ENTER_SLIME && !player_in_branch(BRANCH_VAULTS))
@@ -651,7 +651,7 @@ static void _handle_trying_to_move_into_unpassable_terrain(coord_def targ)
         map_cell& knowledge = env.map_knowledge(targ);
         if (!knowledge.mapped() || knowledge.changed())
         {
-            dungeon_feature_type newfeat = env.grid(targ);
+            EDungeonFeatureType newfeat = env.grid(targ);
             knowledge.set_feature(newfeat, env.grid_colours(targ), TRAP_UNASSIGNED);
             set_terrain_mapped(targ);
         }

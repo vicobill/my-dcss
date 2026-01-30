@@ -288,7 +288,7 @@ void fixup_randbook_disciplines(spschool &discipline_1,
  * @param owner             The name of the book's owner, if any. Cosmetic.
  * @param subject           The subject of the book, if any. Cosmetic.
  */
-void build_themed_book(item_def &book, themed_spell_filter filter,
+void build_themed_book(ItemDef &book, themed_spell_filter filter,
                        function<spschool()> get_discipline,
                        int num_spells, string owner, string subject)
 {
@@ -390,7 +390,7 @@ static void _get_spell_list(vector<ESpellType> &spells, int level,
     }
 }
 
-static void _make_book_randart(item_def &book)
+static void _make_book_randart(ItemDef &book)
 {
     if (is_artefact(book))
         return;
@@ -489,7 +489,7 @@ static string _gen_randlevel_name(int level, EGodType god)
     return apostrophised_owner + bookname;
 }
 
-void _set_book_spell_list(item_def &book, vector<ESpellType> spells)
+void _set_book_spell_list(ItemDef &book, vector<ESpellType> spells)
 {
     ASSERT(!spells.empty());
     sort(begin(spells), end(spells), _compare_spells);
@@ -515,7 +515,7 @@ void _set_book_spell_list(item_def &book, vector<ESpellType> spells)
  * @param god            Is this a gift from Sif Muna?
  * @return             Whether the book was successfully transformed.
  */
-bool make_book_level_randart(item_def &book, int level, bool sif)
+bool make_book_level_randart(ItemDef &book, int level, bool sif)
 {
     ASSERT(book.base_type == OBJ_BOOKS);
 
@@ -650,7 +650,7 @@ bool make_book_level_randart(item_def &book, int level, bool sif)
  * @param spells            The spells to fill the book with.
  *                          Not passed by reference since we want to sort it.
  */
-void init_book_theme_randart(item_def &book, vector<ESpellType> spells)
+void init_book_theme_randart(ItemDef &book, vector<ESpellType> spells)
 {
     book.sub_type = BOOK_RANDART_THEME;
     _make_book_randart(book);
@@ -666,7 +666,7 @@ void init_book_theme_randart(item_def &book, vector<ESpellType> spells)
  * @param owner             The book's owner; e.g. "Xom". May be empty.
  * @param subject           The subject of the book. May be empty.
  */
-void name_book_theme_randart(item_def &book, spschool discipline_1,
+void name_book_theme_randart(ItemDef &book, spschool discipline_1,
                              spschool discipline_2,
                              string owner, string subject)
 {
@@ -1044,7 +1044,7 @@ static void _choose_themed_randbook_spells(weighted_spells &possible_spells,
  * @param book[out]     The book to be turned into a randbook.
  * @param agent         The entity creating the item; possibly a god.
  */
-void acquire_themed_randbook(item_def &book, int agent)
+void acquire_themed_randbook(ItemDef &book, int agent)
 {
     weighted_spells possible_spells;
     _get_weighted_randbook_spells(possible_spells, agent);

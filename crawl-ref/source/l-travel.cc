@@ -88,7 +88,7 @@ LUAFN(l_feature_is_traversable)
     const string &name = luaL_checkstring(ls, 1);
     const bool assume_flight = lua_isboolean(ls, 1) ? lua_toboolean(ls, 1)
                                                     : false;
-    const dungeon_feature_type feat = dungeon_feature_by_name(name);
+    const EDungeonFeatureType feat = dungeon_feature_by_name(name);
     PLUARET(boolean, feat_is_traversable_now(feat, false, assume_flight));
 }
 
@@ -100,7 +100,7 @@ LUAFN(l_feature_is_traversable)
 LUAFN(l_feature_is_solid)
 {
     const string &name = luaL_checkstring(ls, 1);
-    const dungeon_feature_type feat = dungeon_feature_by_name(name);
+    const EDungeonFeatureType feat = dungeon_feature_by_name(name);
     PLUARET(boolean, feat_is_solid(feat));
 }
 

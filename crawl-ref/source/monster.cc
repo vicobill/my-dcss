@@ -286,7 +286,7 @@ bool Monster::swimming(bool energy_cost) const
     if (airborne())
         return false;
 
-    const dungeon_feature_type grid = env.grid(pos());
+    const EDungeonFeatureType grid = env.grid(pos());
     const habitat_type habitat = mons_habitat(*this);
 
     if ((energy_cost || (habitat & HT_DEEP_WATER)) && feat_is_water(grid))
@@ -303,7 +303,7 @@ bool Monster::swimming(bool energy_cost) const
 
 bool Monster::extra_balanced_at(const coord_def p) const
 {
-    const dungeon_feature_type grid = env.grid(p);
+    const EDungeonFeatureType grid = env.grid(p);
     return grid == DNGN_SHALLOW_WATER
            && (mons_genus(type) == MONS_NAGA // tails, not feet
                || mons_genus(type) == MONS_SALAMANDER
@@ -326,7 +326,7 @@ bool Monster::extra_balanced() const
  */
 bool Monster::floundering_at(const coord_def p) const
 {
-    const dungeon_feature_type grid = env.grid(p);
+    const EDungeonFeatureType grid = env.grid(p);
     return (liquefied(p)
             || (feat_is_water(grid)
                 // Use core_only to detect giant non-water monsters in
@@ -341,12 +341,12 @@ bool Monster::floundering() const
     return floundering_at(pos());
 }
 
-bool Monster::can_pass_through_feat(dungeon_feature_type grid) const
+bool Monster::can_pass_through_feat(EDungeonFeatureType grid) const
 {
     return mons_class_can_pass(mons_base_type(*this), grid);
 }
 
-bool Monster::is_habitable_feat(dungeon_feature_type feat) const
+bool Monster::is_habitable_feat(EDungeonFeatureType feat) const
 {
     return monster_habitable_feat(this, feat);
 }
@@ -403,7 +403,7 @@ int Monster::ghost_umbra_radius() const
 
 brand_type Monster::damage_brand(int which_attack) const
 {
-    const item_def *mweap = weapon(which_attack);
+    const ItemDef *mweap = weapon(which_attack);
 
     if (!mweap)
         return ghost_brand();
@@ -414,7 +414,7 @@ brand_type Monster::damage_brand(int which_attack) const
 
 vorpal_damage_type Monster::damage_type(int which_attack) const
 {
-    const item_def *mweap = weapon(which_attack);
+    const ItemDef *mweap = weapon(which_attack);
 
     if (!mweap)
     {
@@ -436,9 +436,9 @@ vorpal_damage_type Monster::damage_type(int which_attack) const
  * @return            The time taken by an attack with the monster's weapon
  *                    and the given projectile, in aut.
  */
-random_var Monster::attack_delay(const item_def *projectile) const
+random_var Monster::attack_delay(const ItemDef *projectile) const
 {
-    const item_def* weap = weapon();
+    const ItemDef* weap = weapon();
     if (!weap || (projectile && is_throwable(this, *projectile)))
         return random_var(10);
 
@@ -469,14 +469,14 @@ int Monster::has_claws(bool /*allow_tran*/) const
     return 0;
 }
 
-item_def *Monster::missiles() const
+ItemDef *Monster::missiles() const
 {
     return inv[MSLOT_MISSILE] != NON_ITEM ? &env.item[inv[MSLOT_MISSILE]] : nullptr;
 }
 
-item_def *Monster::launcher() const
+ItemDef *Monster::launcher() const
 {
-    item_def *weap = mslot_item(MSLOT_WEAPON);
+    ItemDef *weap = mslot_item(MSLOT_WEAPON);
     if (weap && is_range_weapon(*weap))
         return weap;
 
@@ -491,7 +491,7 @@ static int _mons_offhand_weapon_index(const Monster* m)
     return m->inv[MSLOT_ALT_WEAPON];
 }
 
-item_def *Monster::weapon(int which_attack) const
+ItemDef *Monster::weapon(int which_attack) const
 {
     const mon_attack_def attk = mons_attack_spec(*this, which_attack);
     if (attk.type != AT_HIT && attk.type != AT_WEAP_ONLY)
@@ -532,10 +532,10 @@ item_def *Monster::weapon(int which_attack) const
  *
  * @return A melee weapon that the monster is holding, or null.
  */
-item_def *Monster::melee_weapon() const
+ItemDef *Monster::melee_weapon() const
 {
-    item_def* first_weapon = mslot_item(MSLOT_WEAPON);
-    item_def* second_weapon = mslot_item(MSLOT_ALT_WEAPON);
+    ItemDef* first_weapon = mslot_item(MSLOT_WEAPON);
+    ItemDef* second_weapon = mslot_item(MSLOT_ALT_WEAPON);
     const bool primary_is_melee = first_weapon
                                   && is_melee_weapon(*first_weapon);
     const bool secondary_is_melee = second_weapon
@@ -553,7 +553,7 @@ item_def *Monster::melee_weapon() const
  * If this is an animated object with some properties determined by an item,
  * return that item.
  */
-item_def *Monster::get_defining_object() const
+ItemDef *Monster::get_defining_object() const
 {
     // could ASSERT on the inventory checks, but wizmode placement doesn't
     // really guarantee these items
@@ -569,7 +569,7 @@ item_def *Monster::get_defining_object() const
 }
 
 // Give hands required to wield weapon.
-hands_reqd_type Monster::hands_reqd(const item_def &item, bool base) const
+hands_reqd_type Monster::hands_reqd(const ItemDef &item, bool base) const
 {
     if (mons_genus(type) == MONS_FORMICID)
         return HANDS_ONE;
@@ -584,7 +584,7 @@ hands_reqd_type Monster::hands_reqd(const item_def &item, bool base) const
  * @return                  Whether the monster could potentially wield the
  *                          item.
  */
-bool Monster::could_wield(const item_def &item) const
+bool Monster::could_wield(const ItemDef &item) const
 {
     ASSERT(item.defined());
 
@@ -686,7 +686,7 @@ static bool _needs_ranged_attack(const Monster* mon)
     return true;
 }
 
-bool Monster::can_use_missile(const item_def &item) const
+bool Monster::can_use_missile(const ItemDef &item) const
 {
     return _needs_ranged_attack(this) && is_throwable(this, item);
 }
@@ -701,7 +701,7 @@ bool Monster::can_use_missile(const item_def &item) const
  * @param item      The wand in question.
  * @return          Whether the monster will bother picking up the wand.
  */
-bool Monster::likes_wand(const item_def &item) const
+bool Monster::likes_wand(const ItemDef &item) const
 {
     ASSERT(item.base_type == OBJ_WANDS);
     if (item.sub_type == WAND_DIGGING)
@@ -716,7 +716,7 @@ bool Monster::likes_wand(const item_def &item) const
     return wand_charge_value(item.sub_type) + get_hit_dice() * 6 <= 72;
 }
 
-void Monster::equip_weapon_message(item_def &item)
+void Monster::equip_weapon_message(ItemDef &item)
 {
     const string str = " wields " +
                        item.name(DESC_A, false, false, true, false) + ".";
@@ -786,7 +786,7 @@ void Monster::equip_weapon_message(item_def &item)
  *
  * @return              The AC provided by wearing the given item.
  */
-int Monster::armour_bonus(const item_def &item) const
+int Monster::armour_bonus(const ItemDef &item) const
 {
     ASSERT(!is_shield(item));
 
@@ -799,14 +799,14 @@ int Monster::armour_bonus(const item_def &item) const
     return armour_ac + armour_plus;
 }
 
-void Monster::equip_armour_message(item_def &item)
+void Monster::equip_armour_message(ItemDef &item)
 {
     const string str = " wears " +
                        item.name(DESC_A) + ".";
     simple_monster_message(*this, str.c_str());
 }
 
-void Monster::equip_jewellery_message(item_def &item)
+void Monster::equip_jewellery_message(ItemDef &item)
 {
     ASSERT(item.base_type == OBJ_JEWELLERY);
 
@@ -815,7 +815,7 @@ void Monster::equip_jewellery_message(item_def &item)
     simple_monster_message(*this, str.c_str());
 }
 
-void Monster::equip_message(item_def &item)
+void Monster::equip_message(ItemDef &item)
 {
     switch (item.base_type)
     {
@@ -837,7 +837,7 @@ void Monster::equip_message(item_def &item)
     }
 }
 
-void Monster::unequip_weapon(item_def &item, bool msg)
+void Monster::unequip_weapon(ItemDef &item, bool msg)
 {
     if (msg)
     {
@@ -882,7 +882,7 @@ void Monster::unequip_weapon(item_def &item, bool msg)
         end_spectral_weapon(spectral_weapon, false);
 }
 
-void Monster::unequip_armour(item_def &item, bool msg)
+void Monster::unequip_armour(ItemDef &item, bool msg)
 {
     if (msg)
     {
@@ -892,7 +892,7 @@ void Monster::unequip_armour(item_def &item, bool msg)
     }
 }
 
-void Monster::unequip_jewellery(item_def &item, bool msg)
+void Monster::unequip_jewellery(ItemDef &item, bool msg)
 {
     ASSERT(item.base_type == OBJ_JEWELLERY);
 
@@ -916,7 +916,7 @@ void Monster::unequip_jewellery(item_def &item, bool msg)
  * @param force whether to remove the item even if cursed.
  * @return whether the item was unequipped successfully.
  */
-bool Monster::do_unequip_effects(item_def &item, bool msg, bool force)
+bool Monster::do_unequip_effects(ItemDef &item, bool msg, bool force)
 {
     if (!force && item.cursed())
         return false;
@@ -955,7 +955,7 @@ bool Monster::do_unequip_effects(item_def &item, bool msg, bool force)
 
 bool Monster::unequip(mon_inv_type slot, bool msg, bool force)
 {
-    item_def* item = mslot_item(slot);
+    ItemDef* item = mslot_item(slot);
     if (!item)
         return false;
     bool unequipped = do_unequip_effects(*item, msg, force);
@@ -986,7 +986,7 @@ void Monster::lose_pickup_energy()
         speed_increment -= speed;
 }
 
-void Monster::pickup_message(const item_def &item)
+void Monster::pickup_message(const ItemDef &item)
 {
     mprf("%s picks up %s.",
          name(DESC_THE).c_str(),
@@ -994,7 +994,7 @@ void Monster::pickup_message(const item_def &item)
                                     : item.name(DESC_A).c_str());
 }
 
-bool Monster::pickup(item_def &item, mon_inv_type slot, bool msg)
+bool Monster::pickup(ItemDef &item, mon_inv_type slot, bool msg)
 {
     ASSERT(item.defined());
 
@@ -1052,8 +1052,8 @@ bool Monster::pickup(item_def &item, mon_inv_type slot, bool msg)
     // wielding two weapons.
     if (slot == MSLOT_SHIELD)
     {
-        const item_def* wpn = mslot_item(MSLOT_WEAPON);
-        const item_def* alt = mslot_item(MSLOT_ALT_WEAPON);
+        const ItemDef* wpn = mslot_item(MSLOT_WEAPON);
+        const ItemDef* alt = mslot_item(MSLOT_ALT_WEAPON);
         if (wpn && hands_reqd(*wpn) == HANDS_TWO)
             return false;
         if (alt && hands_reqd(*alt) == HANDS_TWO)
@@ -1064,7 +1064,7 @@ bool Monster::pickup(item_def &item, mon_inv_type slot, bool msg)
 
     if (inv[slot] != NON_ITEM)
     {
-        item_def &dest(env.item[inv[slot]]);
+        ItemDef &dest(env.item[inv[slot]]);
         if (items_stack(item, dest))
         {
             dungeon_events.fire_position_event(
@@ -1129,7 +1129,7 @@ bool Monster::drop_item(mon_inv_type eslot, bool msg)
     if (item_index == NON_ITEM)
         return true;
 
-    item_def& pitem = env.item[item_index];
+    ItemDef& pitem = env.item[item_index];
 
     // Unequip equipped items before dropping them; unequip() prevents
     // cursed items from being removed.
@@ -1185,7 +1185,7 @@ bool Monster::drop_item(mon_inv_type eslot, bool msg)
     return true;
 }
 
-bool Monster::pickup_launcher(item_def &launch, bool msg, bool force)
+bool Monster::pickup_launcher(ItemDef &launch, bool msg, bool force)
 {
     if (!force && !_needs_ranged_attack(this))
         return false;
@@ -1194,7 +1194,7 @@ bool Monster::pickup_launcher(item_def &launch, bool msg, bool force)
     for (int i = MSLOT_WEAPON; i <= MSLOT_ALT_WEAPON; ++i)
     {
         auto slot = static_cast<mon_inv_type>(i);
-        const item_def *old_weapon = mslot_item(slot);
+        const ItemDef *old_weapon = mslot_item(slot);
         if (!old_weapon)
             return pickup(launch, slot, msg);
 
@@ -1216,7 +1216,7 @@ bool Monster::pickup_launcher(item_def &launch, bool msg, bool force)
     return false;
 }
 
-static bool _is_signature_weapon(const Monster* mons, const item_def &weapon)
+static bool _is_signature_weapon(const Monster* mons, const ItemDef &weapon)
 {
     // Don't pick up items that would interfere with our special ability
     if (mons->type == MONS_RED_DEVIL)
@@ -1327,7 +1327,7 @@ static bool _is_signature_weapon(const Monster* mons, const item_def &weapon)
     return false;
 }
 
-static int _ego_damage_bonus(item_def &item)
+static int _ego_damage_bonus(ItemDef &item)
 {
     switch (get_weapon_brand(item))
     {
@@ -1337,7 +1337,7 @@ static int _ego_damage_bonus(item_def &item)
     }
 }
 
-bool Monster::pickup_melee_weapon(item_def &item, bool msg)
+bool Monster::pickup_melee_weapon(ItemDef &item, bool msg)
 {
     // Draconian monks are masters of unarmed combat.
     // Dispater only wants his orb.
@@ -1358,7 +1358,7 @@ bool Monster::pickup_melee_weapon(item_def &item, bool msg)
     const int new_wpn_dam = mons_weapon_damage_rating(item)
                             + _ego_damage_bonus(item);
     mon_inv_type eslot = NUM_MONSTER_SLOTS;
-    item_def *weap;
+    ItemDef *weap;
 
     // Monsters have two weapon slots, one of which can be a ranged, and
     // the other a melee weapon. (The exception being dual-wielders who can
@@ -1447,7 +1447,7 @@ bool Monster::pickup_melee_weapon(item_def &item, bool msg)
     return pickup(item, eslot, msg);
 }
 
-bool Monster::wants_weapon(const item_def &weap) const
+bool Monster::wants_weapon(const ItemDef &weap) const
 {
     // Don't swap out undying armoury weapons for anything else.
     if (has_ench(ENCH_ARMED))
@@ -1525,7 +1525,7 @@ bool Monster::wants_weapon(const item_def &weap) const
     return true;
 }
 
-bool Monster::wants_armour(const item_def &item) const
+bool Monster::wants_armour(const ItemDef &item) const
 {
     // Monsters that are capable of dual wielding won't pick up shields or orbs.
     // Neither will monsters that are already wielding a two-hander.
@@ -1556,7 +1556,7 @@ bool Monster::wants_armour(const item_def &item) const
     return check_armour_size(item, body_size());
 }
 
-bool Monster::wants_jewellery(const item_def &item) const
+bool Monster::wants_jewellery(const ItemDef &item) const
 {
     // No jewellery for coglins.
     if (type == MONS_IRONBOUND_MECHANIST || type == MONS_SPROZZ)
@@ -1581,7 +1581,7 @@ bool Monster::wants_jewellery(const item_def &item) const
 
 // Monsters magically know the real properties of all items.
 static int _get_monster_armour_value(const Monster *mon,
-                                     const item_def &item)
+                                     const ItemDef &item)
 {
     // Each resistance/property counts as much as 1 point of AC.
     // Steam has been excluded because of its general uselessness.
@@ -1626,7 +1626,7 @@ static int _get_monster_armour_value(const Monster *mon,
  * @param force If true, force the monster to pick up and wear the item.
  * @return  True if the monster picks up and wears the item, false otherwise.
  */
-bool Monster::pickup_armour(item_def &item, bool msg, bool force)
+bool Monster::pickup_armour(ItemDef &item, bool msg, bool force)
 {
     ASSERT(item.base_type == OBJ_ARMOUR);
 
@@ -1636,7 +1636,7 @@ bool Monster::pickup_armour(item_def &item, bool msg, bool force)
     const EMonsterType genus = mons_genus(mons_species(true));
     const EMonsterType base_type = mons_is_zombified(*this) ? base_monster
                                                             : type;
-    equipment_slot slot = SLOT_UNUSED;
+    EEquipmentSlot slot = SLOT_UNUSED;
 
     // HACK to allow nagas to wear bardings. (jpeg)
     switch (item.sub_type)
@@ -1713,7 +1713,7 @@ bool Monster::pickup_armour(item_def &item, bool msg, bool force)
         return pickup(item, mslot, msg);
 
     // Simplistic armour evaluation (comparing AC and resistances).
-    if (const item_def *existing_armour = mslot_item(mslot))
+    if (const ItemDef *existing_armour = mslot_item(mslot))
     {
         if (!force)
         {
@@ -1741,7 +1741,7 @@ bool Monster::pickup_armour(item_def &item, bool msg, bool force)
 }
 
 static int _get_monster_jewellery_value(const Monster *mon,
-                                   const item_def &item)
+                                   const ItemDef &item)
 {
     ASSERT(item.base_type == OBJ_JEWELLERY);
 
@@ -1783,14 +1783,14 @@ static int _get_monster_jewellery_value(const Monster *mon,
     return value;
 }
 
-bool Monster::pickup_jewellery(item_def &item, bool msg, bool force)
+bool Monster::pickup_jewellery(ItemDef &item, bool msg, bool force)
 {
     ASSERT(item.base_type == OBJ_JEWELLERY);
 
     if (!force && !wants_jewellery(item))
         return false;
 
-    equipment_slot eq = SLOT_RING;
+    EEquipmentSlot eq = SLOT_RING;
 
     const mon_inv_type mslot = equip_slot_to_mslot(eq);
     if (mslot == NUM_MONSTER_SLOTS)
@@ -1803,7 +1803,7 @@ bool Monster::pickup_jewellery(item_def &item, bool msg, bool force)
         return pickup(item, mslot, msg);
 
     // Simplistic jewellery evaluation (comparing AC and resistances).
-    if (const item_def *existing_jewellery = mslot_item(mslot))
+    if (const ItemDef *existing_jewellery = mslot_item(mslot))
     {
         if (!force)
         {
@@ -1830,7 +1830,7 @@ bool Monster::pickup_jewellery(item_def &item, bool msg, bool force)
     return pickup(item, mslot, msg);
 }
 
-bool Monster::pickup_weapon(item_def &item, bool msg, bool force)
+bool Monster::pickup_weapon(ItemDef &item, bool msg, bool force)
 {
     if (!force && !wants_weapon(item))
         return false;
@@ -1856,9 +1856,9 @@ bool Monster::pickup_weapon(item_def &item, bool msg, bool force)
  * @param force If true, the monster will always try to pick up the item.
  * @return  True if the monster picked up the missile, false otherwise.
 */
-bool Monster::pickup_missile(item_def &item, bool msg, bool force)
+bool Monster::pickup_missile(ItemDef &item, bool msg, bool force)
 {
-    const item_def *miss = missiles();
+    const ItemDef *miss = missiles();
 
     if (miss && items_stack(*miss, item))
         return pickup(item, MSLOT_MISSILE, msg);
@@ -1880,7 +1880,7 @@ bool Monster::pickup_missile(item_def &item, bool msg, bool force)
     return pickup(item, MSLOT_MISSILE, msg);
 }
 
-bool Monster::pickup_wand(item_def &item, bool msg, bool force)
+bool Monster::pickup_wand(ItemDef &item, bool msg, bool force)
 {
     if (!force)
     {
@@ -1900,7 +1900,7 @@ bool Monster::pickup_wand(item_def &item, bool msg, bool force)
 
     // If a monster already has a charged wand, don't bother.
     // Otherwise, replace with a charged one.
-    if (item_def *wand = mslot_item(MSLOT_WAND))
+    if (ItemDef *wand = mslot_item(MSLOT_WAND))
     {
         if (wand->plus > 0 && !force)
             return false;
@@ -1915,12 +1915,12 @@ bool Monster::pickup_wand(item_def &item, bool msg, bool force)
         return false;
 }
 
-bool Monster::pickup_gold(item_def &item, bool msg)
+bool Monster::pickup_gold(ItemDef &item, bool msg)
 {
     return pickup(item, MSLOT_GOLD, msg);
 }
 
-bool Monster::pickup_misc(item_def &item, bool msg, bool force)
+bool Monster::pickup_misc(ItemDef &item, bool msg, bool force)
 {
     // Monsters can't use any miscellaneous items right now, so don't
     // let them pick them up unless explicitly given.
@@ -1930,7 +1930,7 @@ bool Monster::pickup_misc(item_def &item, bool msg, bool force)
 }
 
 // Eaten items are handled elsewhere, in _handle_pickup() in mon-act.cc.
-bool Monster::pickup_item(item_def &item, bool msg, bool force)
+bool Monster::pickup_item(ItemDef &item, bool msg, bool force)
 {
     // Equipping stuff can be forced when initially equipping monsters.
     if (!force && mons_is_fleeing(*this))
@@ -1964,8 +1964,8 @@ void Monster::swap_weapons(maybe_bool maybe_msg)
 {
     const bool msg = maybe_msg.to_bool(observable());
 
-    item_def *weap = mslot_item(MSLOT_WEAPON);
-    item_def *alt  = mslot_item(MSLOT_ALT_WEAPON);
+    ItemDef *weap = mslot_item(MSLOT_WEAPON);
+    ItemDef *alt  = mslot_item(MSLOT_ALT_WEAPON);
 
     int old_halo = halo_radius();
     int old_umbra = umbra_radius();
@@ -1996,10 +1996,10 @@ void Monster::swap_weapons(maybe_bool maybe_msg)
 
 void Monster::wield_melee_weapon(maybe_bool msg)
 {
-    const item_def *weap = mslot_item(MSLOT_WEAPON);
+    const ItemDef *weap = mslot_item(MSLOT_WEAPON);
     if (!weap || (!weap->cursed() && is_range_weapon(*weap)))
     {
-        const item_def *alt = mslot_item(MSLOT_ALT_WEAPON);
+        const ItemDef *alt = mslot_item(MSLOT_ALT_WEAPON);
 
         // Switch to the alternate weapon if it's not a ranged weapon, too,
         // or switch away from our main weapon if it's a ranged weapon.
@@ -2011,7 +2011,7 @@ void Monster::wield_melee_weapon(maybe_bool msg)
     }
 }
 
-item_def *Monster::mslot_item(mon_inv_type mslot) const
+ItemDef *Monster::mslot_item(mon_inv_type mslot) const
 {
     const int mi = (mslot == NUM_MONSTER_SLOTS) ? NON_ITEM : inv[mslot];
     return mi == NON_ITEM ? nullptr : &env.item[mi];
@@ -2021,26 +2021,26 @@ bool Monster::unrand_equipped(int unrand_index, bool /*include_melded*/) const
 {
     const unrandart_entry* entry = get_unrand_entry(unrand_index);
     const mon_inv_type mslot = equip_slot_to_mslot(get_item_slot(entry->base_type, entry->sub_type));
-    const item_def *item = mslot_item(mslot);
+    const ItemDef *item = mslot_item(mslot);
 
     return item && is_unrandom_artefact(*item, unrand_index);
 }
 
-item_def *Monster::shield() const
+ItemDef *Monster::shield() const
 {
-    item_def *shield = mslot_item(MSLOT_SHIELD);
+    ItemDef *shield = mslot_item(MSLOT_SHIELD);
 
     if (shield && is_shield(*shield))
         return shield;
     return nullptr;
 }
 
-item_def *Monster::offhand_item() const
+ItemDef *Monster::offhand_item() const
 {
     return mslot_item(MSLOT_SHIELD);
 }
 
-item_def* Monster::body_armour() const
+ItemDef* Monster::body_armour() const
 {
     return mslot_item(MSLOT_ARMOUR);
 }
@@ -2698,7 +2698,7 @@ bool Monster::go_berserk(bool intentional, bool /* potion */)
         // Xom likes monsters going berserk.
         xom_is_stimulated(friendly() ? 25 : 100);
 
-    if (const item_def* w = weapon())
+    if (const ItemDef* w = weapon())
     {
         if (is_unrandom_artefact(*w, UNRAND_ZEALOT_SWORD))
             for (actor_near_iterator mi(pos(), LOS_NO_TRANS); mi; ++mi)
@@ -3052,7 +3052,7 @@ bool Monster::shielded() const
 int Monster::shield_class() const
 {
     int sh = 0;
-    const item_def *shld = shield();
+    const ItemDef *shld = shield();
     if (shld)
     {
         // Look, this is all nonsense.
@@ -3065,7 +3065,7 @@ int Monster::shield_class() const
         sh += get_hit_dice() * 4 / 3;
     }
 
-    const item_def *amulet = mslot_item(MSLOT_JEWELLERY);
+    const ItemDef *amulet = mslot_item(MSLOT_JEWELLERY);
     if (amulet && amulet->sub_type == AMU_REFLECTION)
         sh += AMU_REFLECT_SH;
 
@@ -3211,12 +3211,12 @@ int Monster::armour_class() const
     ac += 5 * wearing_ego(OBJ_WEAPONS, SPWPN_PROTECTION);
 
     // armour from ac
-    const item_def *armour = mslot_item(MSLOT_ARMOUR);
+    const ItemDef *armour = mslot_item(MSLOT_ARMOUR);
     if (armour)
         ac += armour_bonus(*armour);
 
     // armour from jewellery
-    const item_def *ring = mslot_item(MSLOT_JEWELLERY);
+    const ItemDef *ring = mslot_item(MSLOT_JEWELLERY);
     if (ring && ring->sub_type == RING_PROTECTION)
     {
         const int jewellery_plus = ring->plus;
@@ -3320,14 +3320,14 @@ int Monster::evasion(bool ignore_temporary, const Actor* /*act*/) const
     // account for armour
     for (int slot = MSLOT_ARMOUR; slot <= MSLOT_SHIELD; slot++)
     {
-        const item_def* armour = mslot_item(static_cast<mon_inv_type>(slot));
+        const ItemDef* armour = mslot_item(static_cast<mon_inv_type>(slot));
         if (armour)
             ev += property(*armour, PARM_EVASION) / 60;
     }
     ev += 8 * wearing_ego(OBJ_WEAPONS, SPWPN_DEVIOUS);
 
     // evasion from jewellery
-    const item_def *ring = mslot_item(MSLOT_JEWELLERY);
+    const ItemDef *ring = mslot_item(MSLOT_JEWELLERY);
     if (ring && ring->sub_type == RING_EVASION)
     {
         const int jewellery_plus = ring->plus;
@@ -3638,7 +3638,7 @@ int Monster::res_fire() const
         if (jewellery != NON_ITEM && env.item[jewellery].base_type == OBJ_JEWELLERY)
             u += get_jewellery_res_fire(env.item[jewellery], false);
 
-        const item_def *w = primary_weapon();
+        const ItemDef *w = primary_weapon();
         if (w && w->is_type(OBJ_STAVES, STAFF_FIRE))
             u++;
     }
@@ -3695,7 +3695,7 @@ int Monster::res_cold() const
         if (jewellery != NON_ITEM && env.item[jewellery].base_type == OBJ_JEWELLERY)
             u += get_jewellery_res_cold(env.item[jewellery], false);
 
-        const item_def *w = primary_weapon();
+        const ItemDef *w = primary_weapon();
         if (w && w->is_type(OBJ_STAVES, STAFF_COLD))
             u++;
     }
@@ -3735,7 +3735,7 @@ int Monster::res_elec() const
         if (jewellery != NON_ITEM && env.item[jewellery].base_type == OBJ_JEWELLERY)
             u += get_jewellery_res_elec(env.item[jewellery], false);
 
-        const item_def *w = primary_weapon();
+        const ItemDef *w = primary_weapon();
         if (w && w->is_type(OBJ_STAVES, STAFF_AIR))
             u++;
     }
@@ -3761,7 +3761,7 @@ int Monster::res_poison(bool temp) const
 {
     int u = get_mons_resist(*this, MR_RES_POISON);
 
-    if (const item_def* w = primary_weapon())
+    if (const ItemDef* w = primary_weapon())
     {
         if (is_unrandom_artefact(*w, UNRAND_OLGREB))
             return 3;
@@ -3790,7 +3790,7 @@ int Monster::res_poison(bool temp) const
         if (jewellery != NON_ITEM && env.item[jewellery].base_type == OBJ_JEWELLERY)
             u += get_jewellery_res_poison(env.item[jewellery], false);
 
-        const item_def *w = primary_weapon();
+        const ItemDef *w = primary_weapon();
         if (w && w->is_type(OBJ_STAVES, STAFF_ALCHEMY))
             u++;
     }
@@ -3818,7 +3818,7 @@ bool Monster::res_miasma(bool /*temp*/) const
         return true;
     }
 
-    const item_def *armour = mslot_item(MSLOT_ARMOUR);
+    const ItemDef *armour = mslot_item(MSLOT_ARMOUR);
     if (armour && is_unrandom_artefact(*armour, UNRAND_EMBRACE))
         return true;
 
@@ -3884,7 +3884,7 @@ int Monster::res_negative_energy(bool intrinsic_only) const
         if (jewellery != NON_ITEM && env.item[jewellery].base_type == OBJ_JEWELLERY)
             u += get_jewellery_life_protection(env.item[jewellery], false);
 
-        const item_def *w = primary_weapon();
+        const ItemDef *w = primary_weapon();
         if (w && w->is_type(OBJ_STAVES, STAFF_NECROMANCY))
             u++;
     }
@@ -3955,7 +3955,7 @@ int Monster::willpower() const
     if (props.exists(KIKU_WRETCH_KEY))
         return 0;
 
-    const item_def *arm = mslot_item(MSLOT_ARMOUR);
+    const ItemDef *arm = mslot_item(MSLOT_ARMOUR);
     if (arm && is_unrandom_artefact(*arm, UNRAND_FOLLY))
         return 0;
 
@@ -4796,13 +4796,13 @@ void Monster::load_ghost_spells()
         return;
     }
 
-    for (unsigned int i = 0; i < ghost->spells.size(); i++)
+    for (uint32_t i = 0; i < ghost->spells.size(); i++)
         if (is_valid_spell(ghost->spells[i].spell))
             spells.push_back(ghost->spells[i]);
 
 #ifdef DEBUG_DIAGNOSTICS
     dprf(DIAG_MONPLACE, "Ghost spells:");
-    for (unsigned int i = 0; i < spells.size(); i++)
+    for (uint32_t i = 0; i < spells.size(); i++)
     {
         dprf(DIAG_MONPLACE, "Spell #%d: %d (%s)",
              i, spells[i].spell, spell_title(spells[i].spell));
@@ -5149,7 +5149,7 @@ bool Monster::can_burrow() const
 
 bool Monster::can_burrow_through(const coord_def& pos) const
 {
-    const dungeon_feature_type feat = env.grid(pos);
+    const EDungeonFeatureType feat = env.grid(pos);
     if (!can_burrow() || !feat_is_diggable(feat)
         || (feat == DNGN_SLIMY_WALL && type != MONS_DISSOLUTION))
     {
@@ -5158,7 +5158,7 @@ bool Monster::can_burrow_through(const coord_def& pos) const
 
     // Can only dig through temporary terrain if the underlying feature is also
     // diggable (or open space)
-    const dungeon_feature_type orig_feat = orig_terrain(pos);
+    const EDungeonFeatureType orig_feat = orig_terrain(pos);
     return (orig_feat == feat)
            || feat_is_diggable(orig_feat)
               && (type == MONS_DISSOLUTION || orig_feat != DNGN_SLIMY_WALL)
@@ -5170,13 +5170,13 @@ bool Monster::can_flatten_tree_at(const coord_def& pos) const
     if (mons_base_type(*this) != MONS_LERNAEAN_HYDRA)
         return false;
 
-    const dungeon_feature_type feat = env.grid(pos);
+    const EDungeonFeatureType feat = env.grid(pos);
     if (!feat_is_tree(feat))
         return false;
 
     // Can only flatten temporary trees if you could either flatten or occupy
     // the underlying terrain.
-    const dungeon_feature_type orig_feat = orig_terrain(pos);
+    const EDungeonFeatureType orig_feat = orig_terrain(pos);
     return (orig_feat == feat)
            || feat_is_tree(orig_feat)
            || monster_habitable_feat(this, orig_feat);
@@ -5407,7 +5407,7 @@ void Monster::self_destruct()
  * @return True if the monster was actually moved (which should happen in all cases
  *         where the destination was not occupied by another actor). *
  */
-bool Monster::move_to(const coord_def& newpos, movement_type mvflags, bool defer_finalisation)
+bool Monster::move_to(const coord_def& newpos, EMovementType mvflags, bool defer_finalisation)
 {
     const Actor* a = actor_at(newpos);
     if (a
@@ -5637,7 +5637,7 @@ void Monster::finalise_movement(const Actor* to_blame)
  *                              finalise_movement() is called on this monster.
  *  @returns True if they ended up moving. False otherwise.
  */
-bool Monster::swap_with(Monster* other, movement_type mvflags, bool defer_finalisation)
+bool Monster::swap_with(Monster* other, EMovementType mvflags, bool defer_finalisation)
 {
     const coord_def old_pos = pos();
     const coord_def new_pos = other->pos();
@@ -6181,7 +6181,7 @@ void Monster::react_to_damage(const Actor *oppressor, int damage,
         int8_t old_ench_countdown = ench_countdown;
         string old_name = mname;
 
-        monster_drop_things(this, true, [](const item_def &item) {
+        monster_drop_things(this, true, [](const ItemDef &item) {
             switch (item_to_mslot(item)) {
             case MSLOT_WEAPON:
             case MSLOT_ALT_WEAPON:
@@ -6239,7 +6239,7 @@ int Monster::reach_range(bool include_weapon) const
 
     if (include_weapon)
     {
-        const item_def *wpn = primary_weapon();
+        const ItemDef *wpn = primary_weapon();
         if (wpn)
             range = max(range, weapon_reach(*wpn));
     }
@@ -6352,7 +6352,7 @@ void Monster::steal_item_from_player()
             if (idx == NON_ITEM)
                 return;
 
-            item_def &new_item = env.item[idx];
+            ItemDef &new_item = env.item[idx];
             new_item.base_type = OBJ_GOLD;
             new_item.sub_type  = 0;
             // Don't re-tithe stolen gold under Zin.
@@ -6394,10 +6394,10 @@ void Monster::steal_item_from_player()
     ASSERT(mslot != NUM_MONSTER_SLOTS);
     ASSERT(inv[mslot] == NON_ITEM);
 
-    item_def* tmp = take_item(steal_what, mslot, true);
+    ItemDef* tmp = take_item(steal_what, mslot, true);
     if (!tmp)
         return;
-    item_def& new_item = *tmp;
+    ItemDef& new_item = *tmp;
 
     // You'll want to autopickup it after killing Maurice.
     new_item.flags |= ISFLAG_THROWN;
@@ -6411,7 +6411,7 @@ void Monster::steal_item_from_player()
  *
  * @returns new_item the new item, now in the monster's inventory.
  */
-item_def* Monster::take_item(int steal_what, mon_inv_type mslot,
+ItemDef* Monster::take_item(int steal_what, mon_inv_type mslot,
                              bool is_stolen)
 {
     // Create new item.
@@ -6419,7 +6419,7 @@ item_def* Monster::take_item(int steal_what, mon_inv_type mslot,
     if (index == NON_ITEM)
         return nullptr;
 
-    item_def &new_item = env.item[index];
+    ItemDef &new_item = env.item[index];
 
     // Copy item.
     new_item = you.inv[steal_what];
@@ -6481,9 +6481,9 @@ item_def* Monster::take_item(int steal_what, mon_inv_type mslot,
  *
  *  @returns a pointer to the weapon disarmed, or nullptr if unsuccessful.
  */
-item_def* Monster::disarm()
+ItemDef* Monster::disarm()
 {
-    item_def *mons_wpn = mslot_item(MSLOT_WEAPON);
+    ItemDef *mons_wpn = mslot_item(MSLOT_WEAPON);
 
     // is it ok to move the weapon into your tile (w/o destroying it?)
     const bool your_tile_ok = !feat_eliminates_items(env.grid(you.pos()));
@@ -6832,7 +6832,7 @@ int Monster::threat_range(bool include_lof_requiring, bool include_lof_ignoring)
 
     if (include_lof_requiring)
     {
-        item_def *wand = mslot_item(MSLOT_WAND);
+        ItemDef *wand = mslot_item(MSLOT_WAND);
         if (wand && is_offensive_wand(*wand))
             range = max(range, spell_range(spell_in_wand(static_cast<wand_type>(wand->sub_type)), this));
     }

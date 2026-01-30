@@ -29,7 +29,7 @@
 #include "spl-book.h"
 #include "spl-util.h"
 
-static bool _is_book_type(const item_def& item,
+static bool _is_book_type(const ItemDef& item,
                           bool (*matches)(ESpellType spell))
 {
     if (!item.defined())
@@ -55,7 +55,7 @@ static bool _is_book_type(const item_def& item,
     return true;
 }
 
-bool is_holy_item(const item_def& item, bool calc_unid)
+bool is_holy_item(const ItemDef& item, bool calc_unid)
 {
     if (is_unrandom_artefact(item))
     {
@@ -76,7 +76,7 @@ bool is_holy_item(const item_def& item, bool calc_unid)
     return false;
 }
 
-bool is_potentially_evil_item(const item_def& item, bool calc_unid)
+bool is_potentially_evil_item(const ItemDef& item, bool calc_unid)
 {
     if (item.base_type == OBJ_WEAPONS
         && item.is_identified()
@@ -138,7 +138,7 @@ bool is_hasty_brand(int brand)
  * @param calc_unid Whether to take into account facts the player does not know.
  * @return          Whether the Good Gods will always frown on this item's use.
  */
-bool is_evil_item(const item_def& item, bool calc_unid)
+bool is_evil_item(const ItemDef& item, bool calc_unid)
 {
     if (is_unrandom_artefact(item))
     {
@@ -177,7 +177,7 @@ bool is_evil_item(const item_def& item, bool calc_unid)
     }
 }
 
-bool is_unclean_item(const item_def& item, bool calc_unid)
+bool is_unclean_item(const ItemDef& item, bool calc_unid)
 {
     if (is_unrandom_artefact(item))
     {
@@ -196,7 +196,7 @@ bool is_unclean_item(const item_def& item, bool calc_unid)
     return false;
 }
 
-bool is_chaotic_item(const item_def& item, bool calc_unid)
+bool is_chaotic_item(const ItemDef& item, bool calc_unid)
 {
     if (is_unrandom_artefact(item))
     {
@@ -243,7 +243,7 @@ bool is_chaotic_item(const item_def& item, bool calc_unid)
     }
 }
 
-static bool _is_potentially_hasty_item(const item_def& item)
+static bool _is_potentially_hasty_item(const ItemDef& item)
 {
     if (item.base_type == OBJ_WEAPONS
         && (item.is_identified() && get_weapon_brand(item) == SPWPN_CHAOS)
@@ -271,7 +271,7 @@ static bool _is_potentially_hasty_item(const item_def& item)
     return false;
 }
 
-bool is_hasty_item(const item_def& item, bool calc_unid)
+bool is_hasty_item(const ItemDef& item, bool calc_unid)
 {
 
     if (is_artefact(item) && item.base_type != OBJ_BOOKS)
@@ -310,7 +310,7 @@ bool is_hasty_item(const item_def& item, bool calc_unid)
     return false;
 }
 
-bool is_wizardly_item(const item_def& item, bool calc_unid)
+bool is_wizardly_item(const ItemDef& item, bool calc_unid)
 {
     if ((calc_unid || item.is_identified())
         && get_armour_ego_type(item) == SPARM_ENERGY)
@@ -375,7 +375,7 @@ bool is_hasty_spell(ESpellType spell)
  * @param item  The item in question.
  * @return      List of conducts that can be violated with this; empty if none.
  */
-vector<conduct_type> item_conducts(const item_def &item)
+vector<conduct_type> item_conducts(const ItemDef &item)
 {
     vector<conduct_type> conducts;
 
@@ -409,12 +409,12 @@ vector<conduct_type> item_conducts(const item_def &item)
     return conducts;
 }
 
-bool god_hates_item(const item_def &item)
+bool god_hates_item(const ItemDef &item)
 {
     return god_hates_item_handling(item) != DID_NOTHING;
 }
 
-bool god_despises_item(const item_def &item, EGodType which_god)
+bool god_despises_item(const ItemDef &item, EGodType which_god)
 {
     if (item.base_type != OBJ_TALISMANS)
         return false;
@@ -433,7 +433,7 @@ bool god_despises_item(const item_def &item, EGodType which_god)
  *                      artefact out of the given item. Thematically.
  *                      (E.g., Ely shouldn't be forging swords.)
  */
-bool god_likes_item_type(const item_def &item, EGodType which_god)
+bool god_likes_item_type(const ItemDef &item, EGodType which_god)
 {
     if (god_despises_item(item, which_god))
         return false;

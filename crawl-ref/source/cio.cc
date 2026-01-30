@@ -289,7 +289,7 @@ static void wrapcprint_skipping(int skiplines, int wrapcol, const string &buf)
                     cprintf("%s", line.c_str());
 
                 linebreak = skiplines == 0
-                            && line.length() >= static_cast<unsigned int>(avail);
+                            && line.length() >= static_cast<uint32_t>(avail);
             }
         }
         else

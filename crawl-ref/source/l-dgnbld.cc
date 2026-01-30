@@ -194,8 +194,8 @@ static vector<coord_def> _get_pool_seed_positions(
 
     vector<coord_def> floor_positions;
 
-    for (unsigned int x = 0; x < pool_index.size(); x++)
-        for (unsigned int y = 0; y < pool_index[x].size(); y++)
+    for (uint32_t x = 0; x < pool_index.size(); x++)
+        for (uint32_t y = 0; y < pool_index[x].size(); y++)
         {
             if (pool_index[x][y] == NO_POOL)
                 floor_positions.emplace_back(x, y);
@@ -1908,7 +1908,7 @@ LUAFN(dgn_replace_closest)
     loc.reserve(count);
 
     int best_distance = 10000;
-    unsigned int best_count = 0;
+    uint32_t best_count = 0;
     coord_def best_coord;
 
     for (int this_y = y1; this_y <= y2; ++this_y)
@@ -2115,7 +2115,7 @@ LUAFN(dgn_add_pools)
                                                             seed_separation);
     vector<coord_def> open_list;
 
-    for (unsigned int pool = 0; pool < pool_seeds.size(); pool++)
+    for (uint32_t pool = 0; pool < pool_seeds.size(); pool++)
     {
         int x = pool_seeds[pool].x;
         int y = pool_seeds[pool].y;
@@ -2316,7 +2316,7 @@ LUAFN(dgn_layout_bigger_room)
 
 LUAFN(dgn_layout_chaotic_city)
 {
-    const dungeon_feature_type feature = check_lua_feature(ls, 2, true);
+    const EDungeonFeatureType feature = check_lua_feature(ls, 2, true);
     dgn_build_chaotic_city_level(feature == DNGN_UNSEEN ? NUM_FEATURES : feature);
     return 0;
 }

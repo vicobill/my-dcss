@@ -658,7 +658,7 @@ aff_type targeter_dig::is_affected(coord_def loc)
         // uses comparison to DNGN_UNSEEN so that this works sensibly with magic
         // mapping etc. TODO: console tracers use the same symbol/color as
         // mmapped walls.
-        const dungeon_feature_type feat = env.map_knowledge(pc).feat();
+        const EDungeonFeatureType feat = env.map_knowledge(pc).feat();
         if (in_bounds(pc) && feat != DNGN_UNSEEN)
         {
             if (!feat_is_solid(feat))
@@ -1112,7 +1112,7 @@ bool targeter_cloud::set_aim(coord_def a)
     int placed = 0;
     queue[0].push_back(a);
 
-    for (unsigned int d1 = 0; d1 < queue.size() && placed < cnt_max; d1++)
+    for (uint32_t d1 = 0; d1 < queue.size() && placed < cnt_max; d1++)
     {
         placed += queue[d1].size();
 
@@ -1121,7 +1121,7 @@ bool targeter_cloud::set_aim(coord_def a)
             for (adjacent_iterator ai(c); ai; ++ai)
                 if (_cloudable(*ai, ctype, agent) && !seen.count(*ai))
                 {
-                    unsigned int d2 = d1 + 1;
+                    uint32_t d2 = d1 + 1;
                     if (d2 >= queue.size())
                         queue.resize(d2 + 1);
                     queue[d2].push_back(*ai);
@@ -1637,7 +1637,7 @@ bool targeter_overgrow::overgrow_affects_pos(const coord_def &p)
     if (env.markers.property_at(p, MAT_ANY, "veto_destroy") == "veto")
         return false;
 
-    const dungeon_feature_type feat = env.grid(p);
+    const EDungeonFeatureType feat = env.grid(p);
     if (feat_is_open_door(feat))
     {
         const Monster* const mons = monster_at(p);

@@ -398,7 +398,7 @@ vector<coord_def> monster_pathfind::calc_waypoints()
 #ifdef DEBUG_PATHFIND
     mpr("\nWaypoints:");
 #endif
-    for (unsigned int i = 1; i < path.size(); i++)
+    for (uint32_t i = 1; i < path.size(); i++)
     {
         if (can_go_straight(mons, pos, path[i]) && mons_traversable(path[i]))
             continue;
@@ -439,7 +439,7 @@ bool monster_pathfind::is_reachable(const coord_def& p)
 
 bool monster_pathfind::traversable(const coord_def& p)
 {
-    const dungeon_feature_type feat = env.grid(p);
+    const EDungeonFeatureType feat = env.grid(p);
     if (!traverse_unmapped && feat == DNGN_UNSEEN)
         return false;
 
@@ -546,7 +546,7 @@ void monster_pathfind::update_pos(coord_def npos, int total)
     int old_total = dist[npos.x][npos.y] + estimated_cost(npos);
 
     vector<coord_def> &vec = hash[old_total];
-    for (unsigned int i = 0; i < vec.size(); i++)
+    for (uint32_t i = 0; i < vec.size(); i++)
     {
         if (vec[i] == npos)
         {

@@ -270,7 +270,7 @@ string god_title(EGodType which_god, species_type which_species, int piety)
     return replace_keys(title, replacements);
 }
 
-static string _describe_item_curse(const item_def& item)
+static string _describe_item_curse(const ItemDef& item)
 {
     if (!item.props.exists(CURSE_KNOWLEDGE_KEY))
         return "None";
@@ -293,8 +293,8 @@ static string _describe_ash_skill_boost()
     desc << setw(30) << "Curse bonuses";
     desc << "</white>\n";
 
-    vector<item_def*> eq = you.equipment.get_slot_items(SLOT_ALL_EQUIPMENT, true);
-    for (item_def* item : eq)
+    vector<ItemDef*> eq = you.equipment.get_slot_items(SLOT_ALL_EQUIPMENT, true);
+    for (ItemDef* item : eq)
     {
         if (item->cursed())
         {

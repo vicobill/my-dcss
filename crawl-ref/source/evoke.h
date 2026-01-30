@@ -15,20 +15,20 @@ string manual_skill_names(bool short_text=false);
 
 void wind_blast(Actor* agent, int pow, coord_def target);
 
-string cannot_evoke_item_reason(const item_def *item=nullptr,
+string cannot_evoke_item_reason(const ItemDef *item=nullptr,
                                 bool temp=true, bool ident=true);
-bool item_currently_evokable(const item_def *item);
-bool item_ever_evokable(const item_def &item);
-bool evoke_item(item_def &item, dist *target=nullptr);
+bool item_currently_evokable(const ItemDef *item);
+bool item_ever_evokable(const ItemDef &item);
+bool evoke_item(ItemDef &item, dist *target=nullptr);
 int wand_mp_cost();
 int wand_power(ESpellType spell);
 void zap_wand(int slot = -1, dist *target=nullptr);
 
 int tremorstone_count(int pow);
 
-string target_evoke_desc(const monster_info& mi, const item_def& item);
-string evoke_damage_string(const item_def& item);
-string evoke_noise_string(const item_def& item);
+string target_evoke_desc(const monster_info& mi, const ItemDef& item);
+string evoke_damage_string(const ItemDef& item);
+string evoke_noise_string(const ItemDef& item);
 
 dice_def pyromania_damage(bool random = true, bool max = false);
 int pyromania_trigger_chance(bool max = false);

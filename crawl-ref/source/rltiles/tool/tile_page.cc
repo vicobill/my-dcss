@@ -12,7 +12,7 @@ tile_page::tile_page() : m_width(1024), m_height(0)
 
 tile_page::~tile_page()
 {
-    for (unsigned int i = 0; i < m_tiles.size(); i++)
+    for (uint32_t i = 0; i < m_tiles.size(); i++)
         delete m_tiles[i];
 
     m_tiles.clear();
@@ -34,7 +34,7 @@ bool tile_page::place_images()
     int xmin, xcur, xmax;
     ymin = ycur = ymax = xmin = xcur = xmax = 0;
 
-    for (unsigned int i = 0; i < m_tiles.size(); i++)
+    for (uint32_t i = 0; i < m_tiles.size(); i++)
     {
         int ofs_x, ofs_y, tilew, tileh;
         if (m_tiles[i]->shrink())
@@ -146,7 +146,7 @@ bool tile_page::write_image(const char *filename)
     tile_colour *pixels = new tile_colour[m_width * m_height];
     memset(pixels, 0, m_width * m_height * sizeof(tile_colour));
 
-    for (unsigned int i = 0; i < m_tiles.size(); i++)
+    for (uint32_t i = 0; i < m_tiles.size(); i++)
     {
         int sx = m_texcoords[i*4];
         int sy = m_texcoords[i*4+1];

@@ -122,7 +122,7 @@ typedef function<vector<string> (const monster_info& mi)> (desc_filter);
 desc_filter targeter_addl_desc(ESpellType spell, int powc, spell_flags flags,
                                        Targeter *hitfunc);
 ESpret your_spells(ESpellType spell, int powc = 0, bool actual_spell = true,
-                  const item_def* const evoked_item = nullptr,
+                  const ItemDef* const evoked_item = nullptr,
                   dist *_target = nullptr, bool force_failure = false);
 
 extern const char *fail_severity_adjs[];

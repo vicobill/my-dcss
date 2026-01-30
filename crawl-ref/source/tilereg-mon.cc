@@ -44,7 +44,7 @@ void MonsterRegion::update()
     sort(m_mon_info.begin(), m_mon_info.end(),
               monster_info::less_than_wrapper);
 
-    unsigned int num_mons = min(max_mons, m_mon_info.size());
+    uint32_t num_mons = min(max_mons, m_mon_info.size());
     for (size_t i = 0; i < num_mons; ++i)
     {
         InventoryTile desc;
@@ -69,7 +69,7 @@ int MonsterRegion::handle_mouse(wm_mouse_event &event)
     if (mouse_control::current_mode() != MOUSE_MODE_COMMAND)
         return 0;
 
-    unsigned int item_idx = cursor_index();
+    uint32_t item_idx = cursor_index();
     const monster_info* mon = get_monster(item_idx);
     if (!mon)
         return 0;
@@ -101,7 +101,7 @@ bool MonsterRegion::update_tip_text(string &tip)
     if (m_cursor == NO_CURSOR)
         return false;
 
-    unsigned int item_idx = cursor_index();
+    uint32_t item_idx = cursor_index();
     const monster_info* mon = get_monster(item_idx);
     if (!mon)
         return false;
@@ -119,9 +119,9 @@ bool MonsterRegion::update_alt_text(string &alt)
     if (m_cursor == NO_CURSOR)
         return false;
 
-    unsigned int item_idx = cursor_index();
+    uint32_t item_idx = cursor_index();
     if (m_last_clicked_item >= 0
-        && item_idx == (unsigned int) m_last_clicked_item)
+        && item_idx == (uint32_t) m_last_clicked_item)
     {
         return false;
     }
@@ -142,7 +142,7 @@ bool MonsterRegion::update_alt_text(string &alt)
     return true;
 }
 
-const monster_info* MonsterRegion::get_monster(unsigned int idx) const
+const monster_info* MonsterRegion::get_monster(uint32_t idx) const
 {
     if (idx >= m_items.size())
         return nullptr;
@@ -159,7 +159,7 @@ void MonsterRegion::pack_buffers()
     update();
     const int num_floor = tile_dngn_count(tile_env.default_flavour.floor);
 
-    unsigned int i = 0;
+    uint32_t i = 0;
     for (int y = 0; y < my; y++)
     {
         for (int x = 0; x < mx; x++)

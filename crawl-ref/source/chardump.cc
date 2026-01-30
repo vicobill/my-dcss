@@ -456,8 +456,8 @@ static string _sdump_level_xp_info(LevelXPInfo xp_info, string name = "")
         name = xp_info.level.describe();
 
     float c, f;
-    unsigned int total_xp = xp_info.vault_xp + xp_info.non_vault_xp;
-    unsigned int total_count = xp_info.vault_count + xp_info.non_vault_count;
+    uint32_t total_xp = xp_info.vault_xp + xp_info.non_vault_xp;
+    uint32_t total_count = xp_info.vault_count + xp_info.non_vault_count;
 
     c = TO_PERCENT(xp_info.vault_xp, total_xp);
     f = TO_PERCENT(xp_info.vault_count, total_count);
@@ -477,7 +477,7 @@ static string _sdump_turns_place_info(const PlaceInfo place_info, string name = 
     if (name.empty())
         name = place_info.short_name();
 
-    unsigned int non_interlevel =
+    uint32_t non_interlevel =
         place_info.elapsed_total / 10 - place_info.elapsed_interlevel / 10;
 
     const float g = static_cast<float>(place_info.elapsed_total / 10)
@@ -539,7 +539,7 @@ static void _sdump_turns_by_place(dump_params &par)
     reverse(to_sort.begin(), to_sort.end());
 
     text += "Top non-repeatable levels by time:\n";
-    for (unsigned int i = 0; i < 15 && i < to_sort.size(); i++)
+    for (uint32_t i = 0; i < 15 && i < to_sort.size(); i++)
         text += make_stringf("%8s: %d daAuts\n", to_sort[i].second.c_str(), to_sort[i].first / 10);
     if (time_tracking.exists("upgrade"))
         text += "Note: time per level data comes from an upgraded game and may be incomplete.\n";
@@ -748,7 +748,7 @@ static void _sdump_lua(dump_params &par)
         par.text += luatext;
 }
 
-string chardump_desc(const item_def& item)
+string chardump_desc(const ItemDef& item)
 {
     string desc = get_item_description(item, IDM_DUMP);
     string outs;
@@ -836,7 +836,7 @@ static void _sdump_notes(dump_params &par)
             continue;
 
         text += prefix + parts[0] + "\n";
-        for (unsigned int j = 1; j < parts.size(); ++j)
+        for (uint32_t j = 1; j < parts.size(); ++j)
             text += string(prefix.length()-2, ' ') + string("| ") + parts[j] + "\n";
     }
     text += "\n";
@@ -894,7 +894,7 @@ static void _sdump_religion(dump_params &par)
     }
 }
 
-static bool _dump_item_origin(const item_def &item)
+static bool _dump_item_origin(const ItemDef &item)
 {
 #define fs(x) (flags & (x))
     const int flags = Options.dump_item_origins;
@@ -1192,11 +1192,11 @@ static string _sdump_kills_place_info(const PlaceInfo place_info, string name = 
     if (name.empty())
         name = place_info.short_name();
 
-    unsigned int global_total_kills = 0;
+    uint32_t global_total_kills = 0;
     for (int i = 0; i < KC_NCATEGORIES; i++)
         global_total_kills += you.global_info.mon_kill_num[i];
 
-    unsigned int total_kills = 0;
+    uint32_t total_kills = 0;
     for (int i = 0; i < KC_NCATEGORIES; i++)
         total_kills += place_info.mon_kill_num[i];
 
@@ -1541,8 +1541,8 @@ static string _describe_action_subtype(caction_type type, int compound_subtype)
 
         if (auxtype > -1)
         {
-            item_def dummy;
-            dummy.base_type = (object_class_type)(auxtype);
+            ItemDef dummy;
+            dummy.base_type = (EObjectClassType)(auxtype);
             dummy.sub_type  = subtype;
             dummy.quantity  = 1;
             return uppercase_first(dummy.name(DESC_DBNAME, true));
@@ -1569,7 +1569,7 @@ static string _describe_action_subtype(caction_type type, int compound_subtype)
 #endif
 
     case CACT_USE:
-        return uppercase_first(base_type_string((object_class_type)subtype));
+        return uppercase_first(base_type_string((EObjectClassType)subtype));
     case CACT_STAB:
         COMPILE_CHECK(ARRAYSZ(_stab_names) == NUM_STABS);
         ASSERT_RANGE(subtype, 1, NUM_STABS);
@@ -1632,7 +1632,7 @@ static void _sdump_action_counts(dump_params &par)
         par.text += "+-------";
     par.text += "++-------\n";
 
-    for (unsigned int index = 0; index < ARRAYSZ(_action_count_order); ++index)
+    for (uint32_t index = 0; index < ARRAYSZ(_action_count_order); ++index)
     {
         caction_type cact = _action_count_order[index];
         vector<pair<int, FixedVector<int, 28> > > action_vec;
@@ -1970,7 +1970,7 @@ void display_notes()
             continue;
 
         auto colour = _add_text(scr, tag, prefix + parts[0] + "\n");
-        for (unsigned int j = 1; j < parts.size(); ++j)
+        for (uint32_t j = 1; j < parts.size(); ++j)
         {
             auto str = string(prefix.length()-2, ' ') + "| " + parts[j] + "\n";
             scr.add_formatted_string(formatted_string(str, colour));

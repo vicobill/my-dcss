@@ -65,7 +65,7 @@ private:
 protected:
     Form(transformation tran);
 public:
-    bool slot_is_blocked(equipment_slot slot) const;
+    bool slot_is_blocked(EEquipmentSlot slot) const;
     bool can_wield() const { return !slot_is_blocked(SLOT_WEAPON); }
 
     int get_level(int scale) const;
@@ -194,7 +194,7 @@ public:
     const int base_move_speed;
 
     /// Equipment types unusable in this form.
-    /** A bitfield representing a union of (1 << equipment_slot) values for
+    /** A bitfield representing a union of (1 << EEquipmentSlot) values for
      * equipment slots that are melded in this form.
      */
     const int blocked_slots; // XX check enum size at compile time?
@@ -333,14 +333,14 @@ bool form_has_feet(transformation form = you.form);
 bool form_has_ears(transformation form = you.form);
 
 bool feat_dangerous_for_form(transformation which_trans,
-                             dungeon_feature_type feat,
-                             const item_def* talisman = nullptr);
+                             EDungeonFeatureType feat,
+                             const ItemDef* talisman = nullptr);
 bool transforming_is_unsafe(transformation which_trans);
 
 string cant_transform_reason(transformation which_trans, bool involuntary = false,
                              bool temp = true);
 bool check_transform_into(transformation which_trans, bool involuntary = false,
-                          const item_def* talisman = nullptr);
+                          const ItemDef* talisman = nullptr);
 bool transform(int dur, transformation which_trans, bool involuntary = false,
                bool using_talisman = false);
 
@@ -350,7 +350,7 @@ void untransform(bool skip_move = false, bool scale_hp = true,
                  transformation new_form = transformation::none);
 
 void unset_default_form();
-void set_default_form(transformation t, const item_def *talisman);
+void set_default_form(transformation t, const ItemDef *talisman);
 
 void set_form(transformation which_trans, int dur, bool scale_hp = true);
 void return_to_default_form(bool new_form = false);
@@ -359,11 +359,11 @@ EMonsterType transform_mons();
 string hand_transform_parts(bool terse = false);
 const char* transform_name(transformation form = you.form);
 
-void merfolk_check_swimming(dungeon_feature_type old_grid);
+void merfolk_check_swimming(EDungeonFeatureType old_grid);
 void merfolk_start_swimming();
 void merfolk_stop_swimming();
 
-transformation form_for_talisman(const item_def &talisman);
+transformation form_for_talisman(const ItemDef &talisman);
 void clear_form_info_on_exit();
 
 void sphinx_notice_riddle_target(Monster* mon);

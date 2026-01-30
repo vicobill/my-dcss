@@ -38,7 +38,7 @@
 #define _int64 var_int64
 
 //missing in sys/types.h
-#define mode_t unsigned short
+#define mode_t uint16_t
 typedef ptrdiff_t ssize_t;
 
 #endif /* defined(TARGET_COMPILER_VC) */

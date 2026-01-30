@@ -403,7 +403,7 @@ plen_t package::write_directory()
     }
 
     ASSERT(dir.str().size());
-    dprintf("writing directory (%u bytes)\n", (unsigned int)dir.str().size());
+    dprintf("writing directory (%u bytes)\n", (uint32_t)dir.str().size());
     {
         chunk_writer dch(this, "");
         dch.write(&dir.str()[0], dir.str().size());
@@ -490,8 +490,8 @@ void package::fsck()
 
 #ifdef FSCK_VERBOSE
     printf("Fsck starting.  %u chunks, %u used blocks, %u free ones, file size %u\n",
-           (unsigned int)directory.size(), (unsigned int)block_map.size(),
-           (unsigned int)free_blocks.size(), file_len);
+           (uint32_t)directory.size(), (uint32_t)block_map.size(),
+           (uint32_t)free_blocks.size(), file_len);
 
     for (const auto &bl : free_blocks)
         printf("<at %u size %u>\n", bl.first, bl.second);

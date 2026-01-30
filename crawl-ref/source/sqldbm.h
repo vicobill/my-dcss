@@ -11,7 +11,7 @@
 #include <memory>
 
 #define SQLITE_INT64_TYPE int
-#define SQLITE_UINT64_TYPE unsigned int
+#define SQLITE_UINT64_TYPE uint32_t
 
 #include <sqlite3.h>
 #include <string>

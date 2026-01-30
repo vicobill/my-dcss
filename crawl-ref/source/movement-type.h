@@ -41,6 +41,6 @@ enum movement_type_flags
 
     MV_LAST = MV_NO_TRAVEL_STOP,
 };
-DEF_BITFIELD(movement_type, movement_type_flags, 6);
-COMPILE_CHECK(movement_type::exponent(movement_type::last_exponent)
+DEF_BITFIELD(EMovementType, movement_type_flags, 6);
+COMPILE_CHECK(EMovementType::exponent(EMovementType::last_exponent)
                                             == movement_type_flags::MV_LAST);

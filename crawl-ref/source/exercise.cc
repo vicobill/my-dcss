@@ -142,7 +142,7 @@ void practise_waiting()
 }
 
 /// Skill training when the player uses the given weapon.
-static void _practise_weapon_use(const item_def &weapon)
+static void _practise_weapon_use(const ItemDef &weapon)
 {
     const ESkillType weapon_skill = item_attack_skill(weapon);
     const int mindelay_skill = weapon_min_delay_skill(weapon);
@@ -177,7 +177,7 @@ static void _maybe_practice_shapeshifting()
 }
 
 /// Skill training when the player hits a monster in melee combat.
-void practise_hitting(const item_def *weapon)
+void practise_hitting(const ItemDef *weapon)
 {
     _maybe_practice_shapeshifting();
     if (!weapon)
@@ -195,7 +195,7 @@ void practise_hitting(const item_def *weapon)
 }
 
 /// Skill training when the player shoots at a monster with a ranged weapon.
-void practise_launching(const item_def &weapon)
+void practise_launching(const ItemDef &weapon)
 {
     if (coinflip()) // XXX: arbitrary; test and revise
         _practise_weapon_use(weapon);

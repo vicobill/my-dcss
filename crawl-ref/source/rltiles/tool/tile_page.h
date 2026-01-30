@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <string>
+#include <stdint.h>
 using namespace std;
 
 class tile;
@@ -22,12 +23,12 @@ public:
     bool add_synonym(int idx, const string &syn);
 
     vector<tile*> m_tiles;
-    vector<unsigned int> m_counts;
+    vector<uint32_t> m_counts;
     vector<int> m_texcoords;
     vector<int> m_offsets;
-    vector<unsigned int> m_probs;
-    vector<unsigned int> m_base_tiles;
-    vector<unsigned int> m_domino;
+    vector<uint32_t> m_probs;
+    vector<uint32_t> m_base_tiles;
+    vector<uint32_t> m_domino;
 
 protected:
     int m_width;

@@ -6,7 +6,7 @@
 
 void init_char_table(char_set_type set);
 
-dungeon_char_type get_feature_dchar(dungeon_feature_type feat);
+dungeon_char_type get_feature_dchar(EDungeonFeatureType feat);
 char32_t dchar_glyph(dungeon_char_type dchar);
 
 string stringize_glyph(char32_t glyph);

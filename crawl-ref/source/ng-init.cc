@@ -76,7 +76,7 @@ static void _use_overflow_temple(vector<EGodType> temple_gods)
     CrawlVector &overflow_temples
         = you.props[OVERFLOW_TEMPLES_KEY].get_vector();
 
-    const unsigned int level = random_range(MIN_OVERFLOW_LEVEL,
+    const uint32_t level = random_range(MIN_OVERFLOW_LEVEL,
                                             MAX_OVERFLOW_LEVEL);
 
     // List of overflow temples on this level.
@@ -86,7 +86,7 @@ static void _use_overflow_temple(vector<EGodType> temple_gods)
 
     CrawlVector &gods = temple[TEMPLE_GODS_KEY].new_vector(SV_BYTE);
 
-    for (unsigned int i = 0; i < temple_gods.size(); i++)
+    for (uint32_t i = 0; i < temple_gods.size(); i++)
         gods.push_back((char) temple_gods[i]);
 
     level_temples.push_back(temple);
@@ -151,7 +151,7 @@ void initialise_temples()
 
     you.props[TEMPLE_SIZE_KEY] = altar_count;
     you.props[TEMPLE_MAP_KEY] = main_temple->name;
-    const unsigned int main_temple_size = altar_count;
+    const uint32_t main_temple_size = altar_count;
 
 #ifdef DEBUG_TEMPLES
     mprf(MSGCH_DIAGNOSTICS, "Chose main temple %s, size %u",
@@ -173,7 +173,7 @@ void initialise_temples()
     }
 
 #ifdef DEBUG_TEMPLES
-    mprf(MSGCH_DIAGNOSTICS, "%u overflow altars", (unsigned int)overflow_gods.size());
+    mprf(MSGCH_DIAGNOSTICS, "%u overflow altars", (uint32_t)overflow_gods.size());
 #endif
 
     you.props.erase(TEMPLE_GODS_KEY);      // shouldn't be set normally, but
@@ -181,7 +181,7 @@ void initialise_temples()
     CrawlVector &temple_gods
         = you.props[TEMPLE_GODS_KEY].new_vector(SV_BYTE);
 
-    for (unsigned int i = 0; i < god_list.size(); i++)
+    for (uint32_t i = 0; i < god_list.size(); i++)
         temple_gods.push_back((char) god_list[i]);
 
     CrawlVector &overflow_temples
@@ -192,7 +192,7 @@ void initialise_temples()
     int overflow_weights[NUM_GODS + 1];
     overflow_weights[0] = 0;
 
-    for (unsigned int i = 1; i < NUM_GODS; i++)
+    for (uint32_t i = 1; i < NUM_GODS; i++)
     {
         string mapname = make_stringf("temple_overflow_generic_%d", i);
         mapref_vector maps = find_maps_for_tag(mapname);
@@ -228,7 +228,7 @@ void initialise_temples()
     {
         if (overflow_gods.size() < 2)
             break;
-        unsigned int num = 0;
+        uint32_t num = 0;
         vector<EGodType> this_temple_gods;
         for (const auto &tag : map->get_tags())
         {
@@ -308,9 +308,9 @@ void initialise_temples()
     // altar; they can contain any number of altars, so long as there's
     // at least one vault definition with the tag "overflow_temple_num"
     // (where "num" is the number of altars).
-    for (unsigned int i = 0, size = overflow_gods.size(); i < size; i++)
+    for (uint32_t i = 0, size = overflow_gods.size(); i < size; i++)
     {
-        unsigned int remaining_size = size - i;
+        uint32_t remaining_size = size - i;
         // At least one god.
         vector<EGodType> this_temple_gods;
         this_temple_gods.push_back(overflow_gods[i]);
@@ -318,11 +318,11 @@ void initialise_temples()
         // Maybe place a larger overflow temple.
         if (remaining_size > 1 && one_chance_in(remaining_size + 1))
         {
-            vector<pair<unsigned int, int> > num_weights;
-            unsigned int num_gods = 1;
+            vector<pair<uint32_t, int> > num_weights;
+            uint32_t num_gods = 1;
 
             // Randomly choose from the sizes which have maps.
-            for (unsigned int j = 2; j <= remaining_size; j++)
+            for (uint32_t j = 2; j <= remaining_size; j++)
                 if (overflow_weights[j] > 0)
                     num_weights.emplace_back(j, overflow_weights[j]);
 

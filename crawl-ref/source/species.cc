@@ -752,8 +752,8 @@ void change_species_to(species_type sp)
     update_vision_range(); // for Ba, and for Ko
 
     // Update equipment slots for new species, then quietly remove unsuitable items.
-    vector<item_def*> to_remove = you.equipment.get_forced_removal_list();
-    for (item_def* item : to_remove)
+    vector<ItemDef*> to_remove = you.equipment.get_forced_removal_list();
+    for (ItemDef* item : to_remove)
     {
         mprf("%s falls away.", item->name(DESC_YOUR).c_str());
         you.equipment.remove(*item);
@@ -763,8 +763,8 @@ void change_species_to(species_type sp)
     // Coglins wielding unnamed weapons can assert when unwielding, so name them.
     if (sp == SP_COGLIN)
     {
-        vector<item_def*> equip = you.equipment.get_slot_items(SLOT_WEAPON, true);
-        for (item_def* item : equip)
+        vector<ItemDef*> equip = you.equipment.get_slot_items(SLOT_WEAPON, true);
+        for (ItemDef* item : equip)
             maybe_name_weapon(*item);
     }
 

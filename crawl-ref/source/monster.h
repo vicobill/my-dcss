@@ -76,7 +76,7 @@ public:
     monster_spells spells;
     mon_attitude_type attitude;
     beh_type behaviour;
-    unsigned short foe;
+    uint16_t foe;
     int8_t ench_countdown;
     mon_enchant_list enchantments;
     FixedBitVector<NUM_ENCHANTMENTS> ench_cache;
@@ -87,7 +87,7 @@ public:
     union
     {
         // These must all be the same size!
-        unsigned int number;   ///< General purpose number variable
+        uint32_t number;   ///< General purpose number variable
         int blob_size;         ///< num of slimes/masses in this one
         int num_heads;         ///< Hydra-like head number
         int ballisto_activity; ///< How active is this ballistomycete?
@@ -168,11 +168,11 @@ public:
     bool blink_to(const coord_def& c, bool quiet = false) override;
     bool blink_to(const coord_def& c, bool quiet, bool jump);
 
-    bool move_to(const coord_def& newpos, movement_type flags = MV_DEFAULT,
+    bool move_to(const coord_def& newpos, EMovementType flags = MV_DEFAULT,
                  bool defer_finalisation = false) override;
     void finalise_movement(const Actor* to_blame = nullptr) override;
 
-    bool swap_with(Monster* other, movement_type mvflags = MV_DEFAULT,
+    bool swap_with(Monster* other, EMovementType mvflags = MV_DEFAULT,
                    bool defer_finalisation = false);
 
     kill_category kill_alignment() const override;
@@ -271,57 +271,57 @@ public:
     bool     floundering() const override;
     bool     extra_balanced_at(const coord_def p) const;
     bool     extra_balanced() const override;
-    bool     can_pass_through_feat(dungeon_feature_type grid) const override;
+    bool     can_pass_through_feat(EDungeonFeatureType grid) const override;
     bool     can_burrow() const override;
     bool     can_burrow_through(const coord_def& pos) const;
     bool     can_flatten_tree_at(const coord_def& pos) const;
-    bool     is_habitable_feat(dungeon_feature_type feat) const override;
+    bool     is_habitable_feat(EDungeonFeatureType feat) const override;
     bool     is_habitable(const coord_def &_pos) const override;
 
     size_type   body_size(size_part_type psize = PSIZE_TORSO,
                           bool base = false) const override;
     brand_type  damage_brand(int which_attack) const;
     vorpal_damage_type damage_type(int which_attack = -1) const;
-    random_var  attack_delay(const item_def *projectile = nullptr) const override;
+    random_var  attack_delay(const ItemDef *projectile = nullptr) const override;
     random_var  melee_attack_delay() const override;
     int         has_claws(bool allow_tran = true) const override;
 
-    int wearing(object_class_type obj_type, int sub_type,
+    int wearing(EObjectClassType obj_type, int sub_type,
                 bool count_plus = 0, bool check_attuned = false) const override;
-    int wearing_ego(object_class_type obj_type, int ego) const override;
+    int wearing_ego(EObjectClassType obj_type, int ego) const override;
     int scan_artefacts(artefact_prop_type which_property,
-                       vector<const item_def *> *_unused_matches = nullptr) const
+                       vector<const ItemDef *> *_unused_matches = nullptr) const
         override;
     bool unrand_equipped(int unrand_index, bool include_melded = false) const override;
 
-    item_def *mslot_item(mon_inv_type sl) const;
-    item_def *weapon(int which_attack = -1) const override;
-    item_def *launcher() const;
-    item_def *melee_weapon() const;
-    item_def *missiles() const;
-    item_def *shield() const override;
-    item_def *offhand_item() const override;
-    item_def *body_armour() const override;
-    item_def *get_defining_object() const;
+    ItemDef *mslot_item(mon_inv_type sl) const;
+    ItemDef *weapon(int which_attack = -1) const override;
+    ItemDef *launcher() const;
+    ItemDef *melee_weapon() const;
+    ItemDef *missiles() const;
+    ItemDef *shield() const override;
+    ItemDef *offhand_item() const override;
+    ItemDef *body_armour() const override;
+    ItemDef *get_defining_object() const;
 
-    hands_reqd_type hands_reqd(const item_def &item,
+    hands_reqd_type hands_reqd(const ItemDef &item,
                                bool base = false) const override;
 
-    bool      could_wield(const item_def &item) const;
+    bool      could_wield(const ItemDef &item) const;
 
     void      wield_melee_weapon(maybe_bool msg = maybe_bool::maybe);
     void      swap_weapons(maybe_bool msg = maybe_bool::maybe);
-    bool      pickup_item(item_def &item, bool msg, bool force);
+    bool      pickup_item(ItemDef &item, bool msg, bool force);
     bool      drop_item(mon_inv_type eslot, bool msg);
-    bool      do_unequip_effects(item_def &item, bool msg, bool force = false);
+    bool      do_unequip_effects(ItemDef &item, bool msg, bool force = false);
     bool      unequip(mon_inv_type slot, bool msg, bool force = false);
     void      steal_item_from_player();
-    item_def* take_item(int steal_what, mon_inv_type mslot,
+    ItemDef* take_item(int steal_what, mon_inv_type mslot,
                         bool is_stolen = false);
-    item_def* disarm();
+    ItemDef* disarm();
 
-    bool      can_use_missile(const item_def &item) const;
-    bool      likes_wand(const item_def &item) const;
+    bool      can_use_missile(const ItemDef &item) const;
+    bool      likes_wand(const ItemDef &item) const;
 
     string name(description_level_type type, bool force_visible = false,
                 bool force_article = false) const override;
@@ -587,37 +587,37 @@ private:
     int hit_dice;
 
 private:
-    bool pickup(item_def &item, mon_inv_type slot, bool msg);
-    void pickup_message(const item_def &item);
-    bool pickup_wand(item_def &item, bool msg, bool force = false);
-    bool pickup_scroll(item_def &item, bool msg);
-    bool pickup_potion(item_def &item, bool msg, bool force = false);
-    bool pickup_gold(item_def &item, bool msg);
-    bool pickup_launcher(item_def &launcher, bool msg, bool force = false);
-    bool pickup_melee_weapon(item_def &item, bool msg);
-    bool pickup_weapon(item_def &item, bool msg, bool force);
-    bool pickup_armour(item_def &item, bool msg, bool force);
-    bool pickup_jewellery(item_def &item, bool msg, bool force);
-    bool pickup_misc(item_def &item, bool msg, bool force);
-    bool pickup_missile(item_def &item, bool msg, bool force);
+    bool pickup(ItemDef &item, mon_inv_type slot, bool msg);
+    void pickup_message(const ItemDef &item);
+    bool pickup_wand(ItemDef &item, bool msg, bool force = false);
+    bool pickup_scroll(ItemDef &item, bool msg);
+    bool pickup_potion(ItemDef &item, bool msg, bool force = false);
+    bool pickup_gold(ItemDef &item, bool msg);
+    bool pickup_launcher(ItemDef &launcher, bool msg, bool force = false);
+    bool pickup_melee_weapon(ItemDef &item, bool msg);
+    bool pickup_weapon(ItemDef &item, bool msg, bool force);
+    bool pickup_armour(ItemDef &item, bool msg, bool force);
+    bool pickup_jewellery(ItemDef &item, bool msg, bool force);
+    bool pickup_misc(ItemDef &item, bool msg, bool force);
+    bool pickup_missile(ItemDef &item, bool msg, bool force);
 
-    void equip_message(item_def &item);
-    void equip_weapon_message(item_def &item);
-    void equip_armour_message(item_def &item);
-    void equip_jewellery_message(item_def &item);
-    void unequip_weapon(item_def &item, bool msg);
-    void unequip_armour(item_def &item, bool msg);
-    void unequip_jewellery(item_def &item, bool msg);
+    void equip_message(ItemDef &item);
+    void equip_weapon_message(ItemDef &item);
+    void equip_armour_message(ItemDef &item);
+    void equip_jewellery_message(ItemDef &item);
+    void unequip_weapon(ItemDef &item, bool msg);
+    void unequip_armour(ItemDef &item, bool msg);
+    void unequip_jewellery(ItemDef &item, bool msg);
 
     void init_with(const Monster& mons);
 
-    int armour_bonus(const item_def &item) const;
+    int armour_bonus(const ItemDef &item) const;
 
     bool decay_enchantment(enchant_type en, bool decay_degree = false);
 
-    bool wants_weapon(const item_def &item) const;
-    bool wants_armour(const item_def &item) const;
-    bool wants_jewellery(const item_def &item) const;
+    bool wants_weapon(const ItemDef &item) const;
+    bool wants_armour(const ItemDef &item) const;
+    bool wants_jewellery(const ItemDef &item) const;
     void lose_pickup_energy();
     bool check_set_valid_home(const coord_def &place,
                               coord_def &chosen,

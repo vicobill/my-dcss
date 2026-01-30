@@ -108,12 +108,12 @@ static void _print_bar(int value, int scale, const string &name,
                        ostringstream &result, int base_value = INT_MAX);
 
 static void _describe_mons_to_hit(const monster_info& mi, ostringstream &result);
-static string _describe_weapon_brand(const item_def &item);
+static string _describe_weapon_brand(const ItemDef &item);
 
 struct property_descriptor;
 static const property_descriptor & _get_artp_desc_data(artefact_prop_type p);
 
-static string _describe_talisman(const item_def &item, bool verbose);
+static string _describe_talisman(const ItemDef &item, bool verbose);
 static string _describe_talisman_form(transformation form_type);
 
 int show_description(const string &body, const tile_def *tile)
@@ -578,7 +578,7 @@ static const vector<artefact_prop_type> artprop_annotation_order =
     ARTP_ENHANCE_ALCHEMY,
 };
 
-static vector<string> _randart_propnames(const item_def& item,
+static vector<string> _randart_propnames(const ItemDef& item,
                                          bool no_comma = false)
 {
     vector<string> propnames;
@@ -653,7 +653,7 @@ static vector<string> _randart_propnames(const item_def& item,
     return propnames;
 }
 
-string artefact_inscription(const item_def& item)
+string artefact_inscription(const ItemDef& item)
 {
     if (item.base_type == OBJ_BOOKS)
         return "";
@@ -667,7 +667,7 @@ string artefact_inscription(const item_def& item)
     return insc;
 }
 
-void add_inscription(item_def &item, string inscrip)
+void add_inscription(ItemDef &item, string inscrip)
 {
     if (!item.inscription.empty())
     {
@@ -751,7 +751,7 @@ static string _padded_artp_name(artefact_prop_type prop, int val)
         (_randart_prop_abbrev(prop, val) + ":").c_str());
 }
 
-void desc_randart_props(const item_def &item, vector<string> &lines)
+void desc_randart_props(const ItemDef &item, vector<string> &lines)
 {
     artefact_properties_t  proprt;
     artefact_desc_properties(item, proprt);
@@ -815,7 +815,7 @@ void desc_randart_props(const item_def &item, vector<string> &lines)
     }
 }
 
-static string _desc_randart_jewel(const item_def &item)
+static string _desc_randart_jewel(const ItemDef &item)
 {
     // why are these specially hardcoded?
     const char* type = jewellery_base_ability_string(item.sub_type);
@@ -832,7 +832,7 @@ static string _desc_randart_jewel(const item_def &item)
                               (string(type) + ":").c_str()), desc);
 }
 
-static string _randart_descrip(const item_def &item)
+static string _randart_descrip(const ItemDef &item)
 {
     vector<string> lines;
 
@@ -875,7 +875,7 @@ static string _format_dbrand(string dbrand)
 
 // If item is an unrandart with a DESCRIP field, return its contents.
 // Otherwise, return "".
-static string _artefact_descrip(const item_def &item)
+static string _artefact_descrip(const ItemDef &item)
 {
     if (!is_artefact(item))
         return "";
@@ -1230,7 +1230,7 @@ static string _describe_mutant_beast(const monster_info &mi)
  *
  * @return the goal, or 0 if there is none, scaled by 10.
  */
-static int _item_training_target(const item_def &item)
+static int _item_training_target(const ItemDef &item)
 {
     const int throw_dam = property(item, PWPN_DAMAGE);
     if (item.base_type == OBJ_WEAPONS || item.base_type == OBJ_STAVES)
@@ -1255,7 +1255,7 @@ static int _item_training_target(const item_def &item)
  *
  * @return the skill, or SK_NONE if there is none. Note: SK_NONE is *not* 0.
  */
-static ESkillType _item_training_skill(const item_def &item)
+static ESkillType _item_training_skill(const ItemDef &item)
 {
     if (item.base_type == OBJ_WEAPONS || item.base_type == OBJ_STAVES)
         return item_attack_skill(item);
@@ -1280,7 +1280,7 @@ static ESkillType _item_training_skill(const item_def &item)
  * @param ignore_current if false, return false if there already is a higher
  *        target set for this skill.
  */
-static bool _is_below_training_target(const item_def &item, bool ignore_current)
+static bool _is_below_training_target(const ItemDef &item, bool ignore_current)
 {
     if (!crawl_state.need_save || is_useless_item(item))
         return false;
@@ -1339,7 +1339,7 @@ static string _your_skill_desc(ESkillType skill, bool show_target_button,
  * value.
  */
 static string _skill_target_desc(ESkillType skill, int scaled_target,
-                                        unsigned int training)
+                                        uint32_t training)
 {
     string description = "";
     scaled_target = min(scaled_target, 270);
@@ -1393,10 +1393,10 @@ static void _append_skill_target_desc(string &description, ESkillType skill,
     }
 }
 
-static string _desc_attack_delay(const item_def &item)
+static string _desc_attack_delay(const ItemDef &item)
 {
     // Hide speed/heavy brand from unidentified weapons.
-    item_def dummy = item;
+    ItemDef dummy = item;
     if (!item.is_identified())
     {
         dummy.brand = SPWPN_NORMAL;
@@ -1409,7 +1409,7 @@ static string _desc_attack_delay(const item_def &item)
     return make_stringf("\n    Current attack delay: %.1f.", (float)cur_delay / 10);
 }
 
-static string _describe_missile_dmg_brand(const item_def &item)
+static string _describe_missile_dmg_brand(const ItemDef &item)
 {
     switch (item.brand)
     {
@@ -1429,7 +1429,7 @@ static string _describe_missile_dmg_brand(const item_def &item)
      return " + " + uppercase_first(brand_name);
 }
 
-string damage_rating(const item_def *item, int *rating_value)
+string damage_rating(const ItemDef *item, int *rating_value)
 {
     if (item && is_unrandom_artefact(*item, UNRAND_WOE))
     {
@@ -1525,7 +1525,7 @@ static string _weapon_ego_key(brand_type ego)
     return ego_key;
 }
 
-static void _append_skill_needed(string &description, const item_def &item,
+static void _append_skill_needed(string &description, const ItemDef &item,
                                  bool indent = true, string skill_padding = "")
 {
     const ESkillType skill = _item_training_skill(item);
@@ -1547,7 +1547,7 @@ static void _append_skill_needed(string &description, const item_def &item,
         _append_skill_target_desc(description, skill, target_skill);
 }
 
-static void _append_weapon_stats(string &description, const item_def &item)
+static void _append_weapon_stats(string &description, const ItemDef &item)
 {
     const int base_dam = property(item, PWPN_DAMAGE);
     const int mindelay_skill = _item_training_target(item);
@@ -1595,7 +1595,7 @@ static void _append_weapon_stats(string &description, const item_def &item)
         description += "\n";
         if (armour_penalty)
         {
-            const item_def *body_armour = you.body_armour();
+            const ItemDef *body_armour = you.body_armour();
             description += (body_armour ? uppercase_first(
                                               body_armour->name(DESC_YOUR))
                                         : "Your heavy armour");
@@ -1660,7 +1660,7 @@ static void _append_weapon_stats(string &description, const item_def &item)
     }
 }
 
-static string _handedness_string(const item_def &item)
+static string _handedness_string(const ItemDef &item)
 {
     if (you.has_mutation(MUT_NO_GRASPING))
         return "\nYou are unable to wield it.";
@@ -1701,7 +1701,7 @@ static string _handedness_string(const item_def &item)
 
 }
 
-static string _category_string(const item_def &item, bool monster)
+static string _category_string(const ItemDef &item, bool monster)
 {
     if (is_unrandom_artefact(item, UNRAND_LOCHABER_AXE))
         return ""; // handled in art-data DBRAND
@@ -1750,7 +1750,7 @@ static string _category_string(const item_def &item, bool monster)
     return description;
 }
 
-static string _describe_weapon_brand(const item_def &item)
+static string _describe_weapon_brand(const ItemDef &item)
 {
     if (is_unrandom_artefact(item))
     {
@@ -1829,7 +1829,7 @@ static string _describe_point_diff(int original,
     return description;
 }
 
-static string _equip_type_name(const item_def &item)
+static string _equip_type_name(const ItemDef &item)
 {
     if (item.base_type == OBJ_JEWELLERY)
     {
@@ -1842,7 +1842,7 @@ static string _equip_type_name(const item_def &item)
     return base_type_string(item.base_type);
 }
 
-static string _equipment_switchto_string(const item_def &item)
+static string _equipment_switchto_string(const ItemDef &item)
 {
     if (item.base_type == OBJ_WEAPONS || item.base_type == OBJ_STAVES)
         return "wielding";
@@ -1861,7 +1861,7 @@ static string _equipment_switchto_string(const item_def &item)
                   show the change solely from unequipping the item.
  * @return        The description.
  */
-static string _equipment_property_change_description(const item_def &item,
+static string _equipment_property_change_description(const ItemDef &item,
                                                      bool remove = false)
 {
     // First, test if there is any AC/EV/SH change at all.
@@ -1969,7 +1969,7 @@ static string _equipment_property_change_description(const item_def &item,
     return description;
 }
 
-static string _spell_fail_change_description(const item_def &item,
+static string _spell_fail_change_description(const ItemDef &item,
                                              bool remove = false)
 {
     int dummy1, dummy2, dummy3;
@@ -2073,7 +2073,7 @@ static string _spell_fail_change_description(const item_def &item,
     return desc;
 }
 
-static string _equipment_property_change(const item_def &item)
+static string _equipment_property_change(const ItemDef &item)
 {
     string description;
 
@@ -2085,7 +2085,7 @@ static string _equipment_property_change(const item_def &item)
     return description;
 }
 
-static string _describe_weapon(const item_def &item, bool verbose, bool monster)
+static string _describe_weapon(const ItemDef &item, bool verbose, bool monster)
 {
     string description;
 
@@ -2130,7 +2130,7 @@ static string _describe_weapon(const item_def &item, bool verbose, bool monster)
     return description;
 }
 
-static string _missile_ego_key(const item_def &item)
+static string _missile_ego_key(const ItemDef &item)
 {
     string verbose_ego_name = lowercase_first(missile_brand_name(item, MBN_NAME));
     string terse_ego_name = lowercase_first(missile_brand_name(item, MBN_TERSE));
@@ -2139,7 +2139,7 @@ static string _missile_ego_key(const item_def &item)
     return ego_key;
 }
 
-static string _describe_ammo(const item_def &item)
+static string _describe_ammo(const ItemDef &item)
 {
     string description;
 
@@ -2260,7 +2260,7 @@ static string _orb_ego_details(special_armour_type ego)
     }
 }
 
-static string _describe_armour(const item_def &item, bool verbose, bool monster)
+static string _describe_armour(const ItemDef &item, bool verbose, bool monster)
 {
     string description;
 
@@ -2412,7 +2412,7 @@ static string _describe_lignify_ac()
 
     // Turn into a tree, check our resulting AC, and then turn back without
     // anyone being the wiser.
-    unwind_var<player_equip_set> unwind_eq(you.equipment);
+    unwind_var<PlayerEquipSet> unwind_eq(you.equipment);
     unwind_var<int8_t> unwind_talisman(you.cur_talisman, -1);
     unwind_var<transformation> unwind_form(you.form, transformation::tree);
 
@@ -2423,7 +2423,7 @@ static string _describe_lignify_ac()
                         you.armour_class_scaled(1));
 }
 
-string describe_item_rarity(const item_def &item)
+string describe_item_rarity(const ItemDef &item)
 {
     item_rarity_type rarity = consumable_rarity(item);
 
@@ -2445,7 +2445,7 @@ string describe_item_rarity(const item_def &item)
     }
 }
 
-static string _describe_jewellery(const item_def &item, bool verbose)
+static string _describe_jewellery(const ItemDef &item, bool verbose)
 {
     string description;
 
@@ -2520,7 +2520,7 @@ static string _describe_jewellery(const item_def &item, bool verbose)
     return description;
 }
 
-static string _describe_item_curse(const item_def &item)
+static string _describe_item_curse(const ItemDef &item)
 {
     if (!item.props.exists(CURSE_KNOWLEDGE_KEY))
         return "\nIt has a curse placed upon it.";
@@ -2539,7 +2539,7 @@ static string _describe_item_curse(const item_def &item)
     return desc.str();
 }
 
-static string _describe_gizmo(const item_def &item)
+static string _describe_gizmo(const ItemDef &item)
 {
     string ret = "\n\n";
 
@@ -2583,7 +2583,7 @@ static string _describe_gizmo(const item_def &item)
     return ret;
 }
 
-bool is_dumpable_artefact(const item_def &item)
+bool is_dumpable_artefact(const ItemDef &item)
 {
     return is_artefact(item) && item.is_identified();
 }
@@ -2596,7 +2596,7 @@ static string &_trogsafe_lowercase(string &s)
     return s;
 }
 
-static string _cannot_use_reason(const item_def &item, bool temp=true)
+static string _cannot_use_reason(const ItemDef &item, bool temp=true)
 {
     // right now, description uselessness reasons only work for these four
     // item types..
@@ -2611,7 +2611,7 @@ static string _cannot_use_reason(const item_def &item, bool temp=true)
     }
 }
 
-static void _uselessness_desc(ostringstream &description, const item_def &item)
+static void _uselessness_desc(ostringstream &description, const ItemDef &item)
 {
     if (!item.is_identified())
         return;
@@ -2670,7 +2670,7 @@ static void _uselessness_desc(ostringstream &description, const item_def &item)
  * @param mode    Controls various switches for the length of the description.
  * @return a string with the name, db desc, and some other data.
  */
-string get_item_description(const item_def &item,
+string get_item_description(const ItemDef &item,
                             item_description_mode mode)
 {
     ostringstream description;
@@ -3089,7 +3089,7 @@ typedef struct {
 static vector<extra_feature_desc> _get_feature_extra_descs(const coord_def &pos)
 {
     vector<extra_feature_desc> ret;
-    const dungeon_feature_type feat = env.map_knowledge(pos).feat();
+    const EDungeonFeatureType feat = env.map_knowledge(pos).feat();
 
     if (feat_is_tree(feat) && env.forest_awoken_until)
     {
@@ -3154,7 +3154,7 @@ static vector<extra_feature_desc> _get_feature_extra_descs(const coord_def &pos)
 }
 
 static string _feat_action_desc(const vector<command_type>& actions,
-                                                dungeon_feature_type feat)
+                                                EDungeonFeatureType feat)
 {
     static const map<command_type, string> act_str =
     {
@@ -3197,7 +3197,7 @@ static vector<command_type> _allowed_feat_actions(const coord_def &pos)
         return actions;
 
     // ugh code duplication, some refactoring could be useful in all of this
-    dungeon_feature_type feat = env.map_knowledge(pos).feat();
+    EDungeonFeatureType feat = env.map_knowledge(pos).feat();
     // TODO: CMD_MAP_GOTO_TARGET
     const command_type dir = feat_stair_direction(feat);
 
@@ -3234,7 +3234,7 @@ static string _esc_cmd_to_str(command_type cmd)
 
 void get_feature_desc(const coord_def &pos, describe_info &inf, bool include_extra)
 {
-    dungeon_feature_type feat = env.map_knowledge(pos).feat();
+    EDungeonFeatureType feat = env.map_knowledge(pos).feat();
 
     string desc      = feature_description_at(pos, false, DESC_A);
     string desc_the  = feature_description_at(pos, false, DESC_THE);
@@ -3574,7 +3574,7 @@ bool describe_feature_wide(const coord_def& pos, bool do_actions)
     formatted_string footer_text("", CYAN);
     if (!actions.empty())
     {
-        const dungeon_feature_type feat = env.map_knowledge(pos).feat();
+        const EDungeonFeatureType feat = env.map_knowledge(pos).feat();
         footer_text += formatted_string(_feat_action_desc(actions, feat));
         auto footer = make_shared<Text>();
         footer->set_text(footer_text);
@@ -3628,7 +3628,7 @@ bool describe_feature_wide(const coord_def& pos, bool do_actions)
     return _do_feat_action(pos, action);
 }
 
-void describe_feature_type(dungeon_feature_type feat)
+void describe_feature_type(EDungeonFeatureType feat)
 {
     describe_info inf;
     string name = feature_description(feat, NUM_TRAPS, "", DESC_A,
@@ -3647,7 +3647,7 @@ void describe_feature_type(dungeon_feature_type feat)
 #endif
 }
 
-void get_item_desc(const item_def &item, describe_info &inf)
+void get_item_desc(const ItemDef &item, describe_info &inf)
 {
     // Don't use verbose descriptions if the item contains spells,
     // so we can actually output these spells if space is scarce.
@@ -3659,7 +3659,7 @@ void get_item_desc(const item_def &item, describe_info &inf)
     inf.body << name << get_item_description(item, mode);
 }
 
-static vector<command_type> _allowed_actions(const item_def& item)
+static vector<command_type> _allowed_actions(const ItemDef& item)
 {
     vector<command_type> actions;
 
@@ -3836,7 +3836,7 @@ static command_type _get_action(int key, vector<command_type> actions)
     return CMD_NO_CMD;
 }
 
-static level_id _item_level_id(const item_def &item)
+static level_id _item_level_id(const ItemDef &item)
 {
     level_id loc;
     // set on stash search only
@@ -3861,7 +3861,7 @@ static level_id _item_level_id(const item_def &item)
  * @param action  the action to do
  * @return whether to stay in the inventory menu afterwards
  */
-static bool _do_action(item_def &item, const command_type action)
+static bool _do_action(ItemDef &item, const command_type action)
 {
     if (action == CMD_NO_CMD)
         return true;
@@ -3936,7 +3936,7 @@ static bool _do_action(item_def &item, const command_type action)
     return false;
 }
 
-void target_item(item_def &item)
+void target_item(ItemDef &item)
 {
     const ESkillType skill = _item_training_skill(item);
     if (skill == SK_NONE)
@@ -3964,7 +3964,7 @@ void target_item(item_def &item)
  *  @return an action to perform (if any was available or selected)
  *
  */
-command_type describe_item_popup(const item_def &item,
+command_type describe_item_popup(const ItemDef &item,
                                  function<void (string&)> fixup_desc,
                                  bool do_actions)
 {
@@ -4155,7 +4155,7 @@ command_type describe_item_popup(const item_def &item,
  *
  *  This is split out from the popup because _do_action is necessarily non
  *  const but we would like to offer the description UI for items not in
- *  inventory in places where only a const item_def is available.
+ *  inventory in places where only a const ItemDef is available.
  *
  *  @param item       the item to be described.
  *  @param fixup_desc a function (possibly null) to modify the
@@ -4163,13 +4163,13 @@ command_type describe_item_popup(const item_def &item,
  *  @return whether to remain in the outer mode (inventory, `xv`) after the popup.
  *
  */
-bool describe_item(item_def &item, function<void (string&)> fixup_desc, bool do_actions)
+bool describe_item(ItemDef &item, function<void (string&)> fixup_desc, bool do_actions)
 {
     command_type action = describe_item_popup(item, fixup_desc, do_actions);
     return _do_action(item, action);
 }
 
-void inscribe_item(item_def &item)
+void inscribe_item(ItemDef &item)
 {
     mprf_nocap(MSGCH_EQUIPMENT, "%s", item.name(DESC_INVENTORY).c_str());
 
@@ -4277,8 +4277,8 @@ static string _player_spell_stats(const ESpellType spell)
 static string _get_skill_defense_change(ESkillType skill)
 {
     unwind_var<uint8_t> unwind_skill(you.skills[skill]);
-    unwind_var<unsigned int> unwind_sp(you.skill_points[skill]);
-    unwind_var<unsigned int> unwind_xp(you.total_experience);
+    unwind_var<uint32_t> unwind_sp(you.skill_points[skill]);
+    unwind_var<uint32_t> unwind_xp(you.total_experience);
     unwind_var<int> unwind_costlevel(you.skill_cost_level);
 
     const int cur_ac = you.armour_class_scaled(100);
@@ -4746,7 +4746,7 @@ void get_spell_desc(const ESpellType spell, describe_info &inf)
  *                  description, 'mon_owner' is that monster. Else, null.
  */
 void describe_spell(ESpellType spell, const monster_info *mon_owner,
-                    const item_def* item)
+                    const ItemDef* item)
 {
     UNUSED(item);
 
@@ -5110,7 +5110,7 @@ static string _flavour_base_desc(attack_flavour flavour)
 struct mon_attack_info
 {
     mon_attack_def definition;
-    const item_def* weapon;
+    const ItemDef* weapon;
     bool operator < (const mon_attack_info &other) const
     {
         return std::tie(definition.type, definition.flavour,
@@ -5128,18 +5128,18 @@ struct mon_attack_info
  * @return          The melee weapon being used by the monster for the given
  *                  attack, if any.
  */
-static const item_def* _weapon_for_attack(const monster_info& mi, int atk)
+static const ItemDef* _weapon_for_attack(const monster_info& mi, int atk)
 {
     // XXX: duplicates monster::weapon()
     if (mi.type == MONS_DRAUGR && atk > 0)
         return nullptr;
     if ((atk % 2) && mi.wields_two_weapons())
     {
-        item_def *alt_weap = mi.inv[MSLOT_ALT_WEAPON].get();
+        ItemDef *alt_weap = mi.inv[MSLOT_ALT_WEAPON].get();
         if (alt_weap && is_weapon(*alt_weap))
             return alt_weap;
     }
-    item_def* weapon = mi.inv[MSLOT_WEAPON].get();
+    ItemDef* weapon = mi.inv[MSLOT_WEAPON].get();
     if (weapon && is_weapon(*weapon))
         return weapon;
     return nullptr;
@@ -5148,7 +5148,7 @@ static const item_def* _weapon_for_attack(const monster_info& mi, int atk)
 static mon_attack_info _atk_info(const monster_info& mi, int i)
 {
     const mon_attack_def &attack = mi.attack[i];
-    const item_def* weapon = nullptr;
+    const ItemDef* weapon = nullptr;
     // XXX: duplicates monster::weapon()
     if (attack.type == AT_HIT || attack.type == AT_WEAP_ONLY)
         weapon = _weapon_for_attack(mi, i);
@@ -5286,7 +5286,7 @@ static void _check_attack_counts_and_flavours(const monster_info &mi,
         if (i > 0)
             di.plural = true;
 
-        const item_def *quiv = mi.inv[MSLOT_MISSILE].get();
+        const ItemDef *quiv = mi.inv[MSLOT_MISSILE].get();
         if (quiv && quiv->base_type == OBJ_MISSILES)
         {
             di.plural = true;
@@ -5360,7 +5360,7 @@ static void _add_attack_flavour_desc(string& desc, attack_flavour flavour,
 
 // Get all the info required to form one row of the table of attacks.
 static void _attacks_table_row(const monster_info &mi, mon_attack_desc_info &di,
-                               const mon_attack_info &info, const item_def* wpn)
+                               const mon_attack_info &info, const ItemDef* wpn)
 {
     const mon_attack_def &attack = info.definition;
     const bool ranged = wpn && is_range_weapon(*wpn);
@@ -5505,7 +5505,7 @@ static void _attacks_table_row(const monster_info &mi, mon_attack_desc_info &di,
 static void _attacks_table_row_throwing(const monster_info &mi,
                                         mon_attack_desc_info &di)
 {
-    item_def *quiv = mi.inv[MSLOT_MISSILE].get();
+    ItemDef *quiv = mi.inv[MSLOT_MISSILE].get();
     if (!quiv || quiv->base_type != OBJ_MISSILES)
         return;
 
@@ -5605,7 +5605,7 @@ static void _build_table_of_attacks(mon_attack_desc_info &di,
     result << "\n";
 
     // Table body
-    for (unsigned int i = 0; i < di.attack_descriptions.size(); ++i)
+    for (uint32_t i = 0; i < di.attack_descriptions.size(); ++i)
     {
         result << chop_string(di.attack_descriptions[i], di.attk_desc_width)
                << "  "
@@ -5770,7 +5770,7 @@ static void _describe_aux_hit_chance(ostringstream &result, vector<string>& auxe
  *                          provided, assume distance between player and the target.
  */
 void describe_to_hit(const monster_info &mi, ostringstream &result,
-                     const item_def *weapon, bool verbose, attack *source,
+                     const ItemDef *weapon, bool verbose, attack *source,
                      int distance)
 {
     if (weapon != nullptr
@@ -5819,7 +5819,7 @@ void describe_to_hit(const monster_info &mi, ostringstream &result,
 /**
  * Describe the given hit chance and write to an string stream
  */
-void describe_hit_chance(int hit_chance, ostringstream &result, const item_def *weapon,
+void describe_hit_chance(int hit_chance, ostringstream &result, const ItemDef *weapon,
                          bool verbose, int distance_from)
 {
     if (verbose)
@@ -5864,7 +5864,7 @@ static void _describe_mons_to_hit(const monster_info& mi, ostringstream &result)
     if (crawl_state.game_is_arena() || !crawl_state.need_save)
         return;
 
-    const item_def* weapon = mi.inv[MSLOT_WEAPON].get();
+    const ItemDef* weapon = mi.inv[MSLOT_WEAPON].get();
     const bool melee = weapon == nullptr || !is_range_weapon(*weapon);
     const bool skilled = mons_class_flag(mi.type, melee ? M_FIGHTER : M_ARCHER);
     const int base_to_hit = mon_to_hit_base(mi.hd, skilled);
@@ -6887,7 +6887,7 @@ void get_monster_db_desc(const monster_info& mi, describe_info &inf,
     const monster_spells &hspell_pass = mons.spells;
     bool found_spell = false;
 
-    for (unsigned int i = 0; i < hspell_pass.size(); ++i)
+    for (uint32_t i = 0; i < hspell_pass.size(); ++i)
     {
         if (!found_spell)
         {
@@ -7165,7 +7165,7 @@ int describe_monster(const monster_info &mi, const string& /*footer*/)
         else if (get_tile_texture(t0) == TEX_PLAYER)
         {
             tiles.json_write_comma();
-            tiles.write_message("\"doll\":[[%u,%d]]", (unsigned int) t0, TILE_Y);
+            tiles.write_message("\"doll\":[[%u,%d]]", (uint32_t) t0, TILE_Y);
             tiles.json_write_null("mcache");
         }
     }
@@ -7336,7 +7336,7 @@ static void _maybe_note_armour_modifier(vector<vector<string>>& items,
     if (mult[0] == 0 && mult[1] == 0 && mult[2] == 0)
         return;
 
-    const item_def *body_armour = you.body_armour();
+    const ItemDef *body_armour = you.body_armour();
     const int base_ac = body_armour ? you.base_ac_from(*body_armour, 100, false)
                                     : 0;
 
@@ -7674,7 +7674,7 @@ static string _describe_talisman_form(transformation form_type)
     return description.str();
 }
 
-static string _describe_talisman(const item_def &item, bool verbose)
+static string _describe_talisman(const ItemDef &item, bool verbose)
 {
     ostringstream description;
 

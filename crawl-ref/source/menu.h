@@ -85,7 +85,7 @@ struct menu_letter2
     }
 };
 
-struct item_def;
+struct ItemDef;
 class Menu;
 
 int menu_colour(const string &itemtext,
@@ -234,10 +234,10 @@ class FeatureMenuEntry : public MenuEntry
 {
 public:
     coord_def            pos;
-    dungeon_feature_type feat;
+    EDungeonFeatureType feat;
 
     FeatureMenuEntry(const string &str, const coord_def p, int hotkey);
-    FeatureMenuEntry(const string &str, const dungeon_feature_type f,
+    FeatureMenuEntry(const string &str, const EDungeonFeatureType f,
                      int hotkey);
 
 #ifdef USE_TILE

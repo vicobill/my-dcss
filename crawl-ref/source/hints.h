@@ -158,10 +158,10 @@ void hints_healing_check();
 
 void hint_replace_cmds(string &s);
 
-void taken_new_item(object_class_type item_type);
+void taken_new_item(EObjectClassType item_type);
 void hints_gained_new_skill(ESkillType skill);
 void hints_monster_seen(const Monster& mon);
-void hints_first_item(const item_def& item);
+void hints_first_item(const ItemDef& item);
 void learned_something_new(hints_event_type seen_what,
                            coord_def gc = coord_def());
 formatted_string hints_abilities_info();
@@ -173,8 +173,8 @@ string hints_skills_description_info();
 string hints_memorise_info();
 
 // Additional information for tutorial players.
-void check_item_hint(const item_def &item, unsigned int num_old_talents);
-string hints_describe_item(const item_def &item);
+void check_item_hint(const ItemDef &item, uint32_t num_old_talents);
+string hints_describe_item(const ItemDef &item);
 bool hints_pos_interesting(int x, int y);
 string hints_describe_pos(int x, int y);
 bool hints_monster_interesting(const Monster* mons);
@@ -188,15 +188,15 @@ struct hints_state
     bool hints_explored;
     bool hints_stashes;
     bool hints_travel;
-    unsigned int hints_spell_counter;
-    unsigned int hints_throw_counter;
-    unsigned int hints_berserk_counter;
-    unsigned int hints_melee_counter;
-    unsigned int hints_last_healed;
-    unsigned int hints_seen_invisible;
+    uint32_t hints_spell_counter;
+    uint32_t hints_throw_counter;
+    uint32_t hints_berserk_counter;
+    uint32_t hints_melee_counter;
+    uint32_t hints_last_healed;
+    uint32_t hints_seen_invisible;
 
     bool hints_just_triggered;
-    unsigned int hints_type;
+    uint32_t hints_type;
 };
 
 extern hints_state Hints;

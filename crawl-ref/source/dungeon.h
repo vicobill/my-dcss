@@ -37,7 +37,7 @@ COMPILE_CHECK(sizeof(feature_property_type) <= sizeof(terrain_property_t));
 
 #define DESCENT_STAIRS_KEY "descent_stairs_gone"
 
-const unsigned short INVALID_MAP_INDEX = 10000;
+const uint16_t INVALID_MAP_INDEX = 10000;
 
 // Should be the larger of GXM/GYM
 #define MAP_SIDE ((GXM) > (GYM) ? (GXM) : (GYM))
@@ -161,7 +161,7 @@ public:
     void draw_at(const coord_def &c);
     int connect(bool spotty = false) const;
     string map_name_at(const coord_def &c) const;
-    dungeon_feature_type feature_at(const coord_def &c);
+    EDungeonFeatureType feature_at(const coord_def &c);
     bool is_exit(const coord_def &c) const;
     bool is_space(const coord_def &c) const;
 };
@@ -213,10 +213,10 @@ void dgn_erase_unused_vault_placements();
 void dgn_reset_player_data();
 
 double dgn_degrees_to_radians(int degrees);
-bool dgn_has_adjacent_feat(coord_def c, dungeon_feature_type feat);
+bool dgn_has_adjacent_feat(coord_def c, EDungeonFeatureType feat);
 coord_def dgn_random_point_in_margin(int margin);
 coord_def dgn_random_point_from(const coord_def &c, int radius, int margin = 1);
-coord_def dgn_find_feature_marker(dungeon_feature_type feat);
+coord_def dgn_find_feature_marker(EDungeonFeatureType feat);
 
 // Generate 3 stone stairs in both directions.
 void dgn_place_stone_stairs(bool maybe_place_hatches = false);
@@ -244,10 +244,10 @@ struct shop_spec;
 void place_spec_shop(const coord_def& where, shop_type force_type);
 void place_spec_shop(const coord_def& where, shop_spec &spec, int shop_level = 0);
 int greed_for_shop_type(shop_type shop, int level_number);
-object_class_type item_in_shop(shop_type shop_type);
-bool seen_destroy_feat(dungeon_feature_type old_feat);
+EObjectClassType item_in_shop(shop_type shop_type);
+bool seen_destroy_feat(EDungeonFeatureType old_feat);
 bool map_masked(const coord_def &c, unsigned mask);
-coord_def dgn_find_nearby_stair(dungeon_feature_type stair_to_find,
+coord_def dgn_find_nearby_stair(EDungeonFeatureType stair_to_find,
                                 coord_def base_pos, bool find_closest,
                                 string hatch_name = "");
 
@@ -272,17 +272,17 @@ const vault_placement *dgn_register_place(const vault_placement &place,
 
 int dgn_count_disconnected_zones(
     bool choose_stairless,
-    dungeon_feature_type fill = DNGN_UNSEEN);
+    EDungeonFeatureType fill = DNGN_UNSEEN);
 
 int dgn_count_tele_zones(bool choose_stairless);
 
 void dgn_replace_area(const coord_def& p1, const coord_def& p2,
-                      dungeon_feature_type replace,
-                      dungeon_feature_type feature,
+                      EDungeonFeatureType replace,
+                      EDungeonFeatureType feature,
                       unsigned mmask = 0, bool needs_update = false);
 void dgn_replace_area(int sx, int sy, int ex, int ey,
-                      dungeon_feature_type replace,
-                      dungeon_feature_type feature,
+                      EDungeonFeatureType replace,
+                      EDungeonFeatureType feature,
                       unsigned mmask = 0, bool needs_update = false);
 
 vault_placement *dgn_vault_at(coord_def gp);
@@ -300,9 +300,9 @@ vector<coord_def> dgn_join_the_dots_pathfind(const coord_def &from,
 
 bool join_the_dots(const coord_def &from, const coord_def &to,
                    unsigned mmask,
-                   bool (*overwritable)(dungeon_feature_type) = nullptr);
+                   bool (*overwritable)(EDungeonFeatureType) = nullptr);
 int count_feature_in_box(int x0, int y0, int x1, int y1,
-                         dungeon_feature_type feat);
+                         EDungeonFeatureType feat);
 bool door_vetoed(const coord_def pos);
 
 void fixup_misplaced_items();

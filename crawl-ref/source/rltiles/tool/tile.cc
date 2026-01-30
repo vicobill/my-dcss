@@ -172,7 +172,7 @@ void tile::corpsify()
 
 static int _corpse_cut_height(int x, int width, int height)
 {
-    unsigned int cy = height / 2 + 2;
+    uint32_t cy = height / 2 + 2;
 
     // Make the cut bend upwards in the middle
     const int limit1 = width / 8;

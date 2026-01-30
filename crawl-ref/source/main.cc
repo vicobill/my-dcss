@@ -614,10 +614,10 @@ static string _wanderer_equip_str()
 {
     return "the following items: "
         + comma_separated_fn(begin(you.inv), end(you.inv),
-                         [] (const item_def &item) -> string
+                         [] (const ItemDef &item) -> string
                          {
                              return item.name(DESC_A, false, true);
-                         }, ", ", ", ", mem_fn(&item_def::defined));
+                         }, ", ", ", ", mem_fn(&ItemDef::defined));
 }
 
 static string _wanderer_spell_str()
@@ -1344,7 +1344,7 @@ static void _input()
     crawl_state.clear_god_acting();
 }
 
-static bool _can_take_stairs(dungeon_feature_type ftype, bool down,
+static bool _can_take_stairs(EDungeonFeatureType ftype, bool down,
                              bool known_shaft)
 {
     // Up and down both work for shops, portals, and altars.
@@ -1459,7 +1459,7 @@ static bool _marker_vetoes_stair()
     return marker_vetoes_operation("veto_stair");
 }
 
-static bool _prompt_unique_pan_rune(dungeon_feature_type ygrd)
+static bool _prompt_unique_pan_rune(EDungeonFeatureType ygrd)
 {
     if (ygrd != DNGN_TRANSIT_PANDEMONIUM
         && ygrd != DNGN_EXIT_PANDEMONIUM
@@ -1468,7 +1468,7 @@ static bool _prompt_unique_pan_rune(dungeon_feature_type ygrd)
         return true;
     }
 
-    item_def* rune = find_floor_item(OBJ_RUNES);
+    ItemDef* rune = find_floor_item(OBJ_RUNES);
     if (rune && item_is_unique_rune(*rune))
     {
         return confirm_prompt("yes", "A rune of Zot still resides in this realm, "
@@ -1478,7 +1478,7 @@ static bool _prompt_unique_pan_rune(dungeon_feature_type ygrd)
     return true;
 }
 
-static bool _prompt_stairs(dungeon_feature_type ygrd, bool down, bool shaft)
+static bool _prompt_stairs(EDungeonFeatureType ygrd, bool down, bool shaft)
 {
     // Certain portal types always carry warnings.
     if (!prompt_dangerous_portal(ygrd))
@@ -1687,7 +1687,7 @@ static void _take_stairs(bool down)
     ASSERT(!crawl_state.game_is_arena());
     ASSERT(!crawl_state.arena_suspended);
 
-    const dungeon_feature_type ygrd = env.grid(you.pos());
+    const EDungeonFeatureType ygrd = env.grid(you.pos());
 
     const bool shaft = (down && get_trap_type(you.pos()) == TRAP_SHAFT);
 

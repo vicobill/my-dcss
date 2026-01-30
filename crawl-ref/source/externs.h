@@ -50,23 +50,23 @@
 
 struct tile_flavour
 {
-    unsigned short floor_idx;
-    unsigned short wall_idx;
-    unsigned short feat_idx;
+    uint16_t floor_idx;
+    uint16_t wall_idx;
+    uint16_t feat_idx;
 
-    unsigned short floor;
-    unsigned short wall;
+    uint16_t floor;
+    uint16_t wall;
     // Used (primarily) by the vault 'TILE' overlay.
-    unsigned short feat;
+    uint16_t feat;
 
     // Used as a random value or for special cases e.g. (bazaars, gates).
-    unsigned short special;
+    uint16_t special;
 
     tile_flavour(): floor_idx(0), wall_idx(0), feat_idx(0),
                     floor(0), wall(0), feat(0), special(0) {}
 };
 
-// A glorified unsigned int that assists with ref-counting the mcache.
+// A glorified uint32_t that assists with ref-counting the mcache.
 class tile_fg_store
 {
 public:
@@ -80,11 +80,11 @@ protected:
 
 #define MAX_NAME_LENGTH 30
 
-typedef FixedArray<dungeon_feature_type, GXM, GYM> feature_grid;
-typedef FixedArray<unsigned int, GXM, GYM> map_mask;
+typedef FixedArray<EDungeonFeatureType, GXM, GYM> feature_grid;
+typedef FixedArray<uint32_t, GXM, GYM> map_mask;
 typedef FixedBitArray<GXM, GYM> map_bitmask;
 
-struct item_def;
+struct ItemDef;
 struct coord_def;
 class level_id;
 class map_marker;
@@ -99,7 +99,7 @@ typedef bool (*coord_predicate)(const coord_def &c);
 
 struct run_check_dir
 {
-    dungeon_feature_type grid;
+    EDungeonFeatureType grid;
     coord_def delta;
 };
 
@@ -324,9 +324,9 @@ private:
 struct cglyph_t
 {
     char32_t ch;
-    unsigned short col; // XXX: real or unreal depending on context...
+    uint16_t col; // XXX: real or unreal depending on context...
 
-    cglyph_t(char32_t _ch = 0, unsigned short _col = LIGHTGREY)
+    cglyph_t(char32_t _ch = 0, uint16_t _col = LIGHTGREY)
         : ch(_ch), col(_col)
     {
     }

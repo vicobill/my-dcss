@@ -103,7 +103,7 @@ void give_job_equipment(job_type job)
             plus = spec.props[CHARGES_KEY];
         if (spec.props.exists(PLUS_KEY))
             plus = spec.props[PLUS_KEY];
-        item_def* item = newgame_make_item(spec.base_type, spec.sub_type,
+        ItemDef* item = newgame_make_item(spec.base_type, spec.sub_type,
                                            max(spec.qty, 1), plus, spec.ego);
         if (item)
         {
@@ -132,7 +132,7 @@ void give_job_skills(job_type job)
         int amount = entry.second;
         if (skill == SK_WEAPON)
         {
-            const item_def *weap = you.weapon();
+            const ItemDef *weap = you.weapon();
             skill = weap ? item_attack_skill(*weap) : SK_UNARMED_COMBAT;
             //XXX: WTF?
             if (you.has_mutation(MUT_NO_GRASPING) && job == JOB_FIGHTER)

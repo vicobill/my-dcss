@@ -73,17 +73,17 @@ static void _maybe_identify_pack_item()
 
 // quant_name is useful since it prints out a different number of items
 // than the item actually contains.
-string quant_name(const item_def &item, int quant,
+string quant_name(const ItemDef &item, int quant,
                   description_level_type des, bool terse)
 {
     // item_name now requires a "real" item, so we'll mangle a tmp
-    item_def tmp = item;
+    ItemDef tmp = item;
     tmp.quantity = quant;
 
     return tmp.name(des, terse);
 }
 
-static const char* _interesting_origin(const item_def &item)
+static const char* _interesting_origin(const ItemDef &item)
 {
     if (origin_as_god_gift(item) != GOD_NO_GOD)
         return "god gift";
@@ -100,7 +100,7 @@ static const char* _interesting_origin(const item_def &item)
 /**
  * What inscription should be appended to the given item's name?
  */
-static string _item_inscription(const item_def &item)
+static string _item_inscription(const ItemDef &item)
 {
     vector<string> insparts;
 
@@ -133,7 +133,7 @@ static string _item_inscription(const item_def &item)
                                              ", ").c_str());
 }
 
-string item_def::name(description_level_type descrip, bool terse, bool ident,
+string ItemDef::name(description_level_type descrip, bool terse, bool ident,
                       bool with_inscription, bool quantity_in_words) const
 {
     if (descrip == DESC_NONE)
@@ -244,7 +244,7 @@ string item_def::name(description_level_type descrip, bool terse, bool ident,
 
     if (descrip == DESC_INVENTORY_EQUIP)
     {
-        equipment_slot eq = item_equip_slot(*this);
+        EEquipmentSlot eq = item_equip_slot(*this);
         if (eq != SLOT_UNUSED)
         {
             if (item_is_melded(*this))
@@ -334,7 +334,7 @@ static bool _missile_brand_is_postfix(special_missile_type brand)
     return brand != SPMSL_NORMAL && !_missile_brand_is_prefix(brand);
 }
 
-const char* missile_brand_name(const item_def &item, mbn_type t)
+const char* missile_brand_name(const ItemDef &item, mbn_type t)
 {
     const special_missile_type brand
         = static_cast<special_missile_type>(item.brand);
@@ -519,7 +519,7 @@ const char* brand_type_adj(brand_type brand)
  * @param override_brand    A brand to use instead of the weapon's actual brand.
  * @return                  The name of the given item's brand.
  */
-const char* weapon_brand_name(const item_def& item, bool terse,
+const char* weapon_brand_name(const ItemDef& item, bool terse,
                               brand_type override_brand)
 {
     const brand_type brand = override_brand ? override_brand : get_weapon_brand(item);
@@ -655,7 +655,7 @@ const char* special_armour_type_name(special_armour_type ego, bool terse)
     }
 }
 
-const char* armour_ego_name(const item_def& item, bool terse)
+const char* armour_ego_name(const ItemDef& item, bool terse)
 {
     return special_armour_type_name(get_armour_ego_type(item), terse);
 }
@@ -1182,12 +1182,12 @@ static const char* staff_primary_string(uint32_t p)
     return primary_strings[p % ARRAYSZ(primary_strings)];
 }
 
-const char *base_type_string(const item_def &item)
+const char *base_type_string(const ItemDef &item)
 {
     return base_type_string(item.base_type);
 }
 
-const char *base_type_string(object_class_type type)
+const char *base_type_string(EObjectClassType type)
 {
     switch (type)
     {
@@ -1216,9 +1216,9 @@ const char *base_type_string(object_class_type type)
     }
 }
 
-string sub_type_string(const item_def &item, bool known)
+string sub_type_string(const ItemDef &item, bool known)
 {
-    const object_class_type type = item.base_type;
+    const EObjectClassType type = item.base_type;
     const int sub_type = item.sub_type;
 
     switch (type)
@@ -1348,7 +1348,7 @@ string ghost_brand_name(brand_type brand, EMonsterType mtype)
         return make_stringf("%s touch", brand_type_adj(brand));
 }
 
-string ego_type_string(const item_def &item, bool terse)
+string ego_type_string(const ItemDef &item, bool terse)
 {
     switch (item.base_type)
     {
@@ -1373,7 +1373,7 @@ string ego_type_string(const item_def &item, bool terse)
 /**
  * When naming the given item, should the base name be used?
  */
-static bool _use_basename(const item_def &item, description_level_type desc,
+static bool _use_basename(const ItemDef &item, description_level_type desc,
                           bool ident)
 {
     const bool know_type = ident || item.is_identified();
@@ -1384,7 +1384,7 @@ static bool _use_basename(const item_def &item, description_level_type desc,
 /**
  * The plus-describing prefix to a weapon's name, including trailing space.
  */
-static string _plus_prefix(const item_def &weap)
+static string _plus_prefix(const ItemDef &weap)
 {
     if (is_unrandom_artefact(weap, UNRAND_WOE))
         return Options.char_set == CSET_ASCII ? "+inf " : "+\u221e "; // ∞
@@ -1395,7 +1395,7 @@ static string _plus_prefix(const item_def &weap)
  * Cosmetic text for weapons (e.g. glowing, runed). Includes trailing space,
  * if appropriate. (Empty if there is no cosmetic property.)
  */
-static string _cosmetic_text(const item_def &weap)
+static string _cosmetic_text(const ItemDef &weap)
 {
     const iflags_t desc = get_equip_desc(weap);
 
@@ -1414,7 +1414,7 @@ static string _cosmetic_text(const item_def &weap)
  * Surrounds a given string with the weapon's brand-describing prefix/suffix
  * as appropriate.
  */
-string weapon_brand_desc(const char *body, const item_def &weap,
+string weapon_brand_desc(const char *body, const ItemDef &weap,
                          bool terse, brand_type override_brand)
 {
 
@@ -1456,7 +1456,7 @@ string weapon_brand_desc(const char *body, const item_def &weap,
  * @return              A name for the weapon.
  *                      TODO: example
  */
-static string _name_weapon(const item_def &weap, description_level_type desc,
+static string _name_weapon(const ItemDef &weap, description_level_type desc,
                            bool terse, bool ident, bool inscr)
 {
     const bool dbname   = (desc == DESC_DBNAME);
@@ -1532,7 +1532,7 @@ static string _name_weapon(const item_def &weap, description_level_type desc,
 
 // Note that "terse" is only currently used for the "in hand" listing on
 // the game screen.
-string item_def::name_aux(description_level_type desc, bool terse, bool ident,
+string ItemDef::name_aux(description_level_type desc, bool terse, bool ident,
                           bool with_inscription) const
 {
     // Shortcuts
@@ -1966,7 +1966,7 @@ string item_def::name_aux(description_level_type desc, bool terse, bool ident,
 
 // WARNING: You can break save compatibility if you edit this without
 // amending tags.cc to properly marshall the change.
-bool item_type_has_ids(object_class_type base_type)
+bool item_type_has_ids(EObjectClassType base_type)
 {
     COMPILE_CHECK(NUM_WEAPONS    < MAX_SUBTYPES);
     COMPILE_CHECK(NUM_MISSILES   < MAX_SUBTYPES);
@@ -1988,7 +1988,7 @@ bool item_type_has_ids(object_class_type base_type)
         || base_type == OBJ_STAVES;
 }
 
-bool item_type_known(const item_def& item)
+bool item_type_known(const ItemDef& item)
 {
     switch (item.base_type)
     {
@@ -2020,7 +2020,7 @@ bool item_type_known(const item_def& item)
     return you.type_ids[item.base_type][item.sub_type];
 }
 
-bool item_type_known(const object_class_type base_type, const int sub_type)
+bool item_type_known(const EObjectClassType base_type, const int sub_type)
 {
     if (!item_type_has_ids(base_type))
         return false;
@@ -2031,7 +2031,7 @@ bool item_type_known(const object_class_type base_type, const int sub_type)
 // (i.e. all scrolls and potions for non-mummies) been identified by "you"?
 void check_if_everything_is_identified()
 {
-    vector<object_class_type> types = { OBJ_SCROLLS };
+    vector<EObjectClassType> types = { OBJ_SCROLLS };
 
     if (you.can_drink(false))
         types.push_back(OBJ_POTIONS);
@@ -2055,7 +2055,7 @@ void check_if_everything_is_identified()
     you.props[IDENTIFIED_ALL_KEY] = true;
 }
 
-bool identify_item_type(object_class_type basetype, int subtype)
+bool identify_item_type(EObjectClassType basetype, int subtype)
 {
     if (!item_type_has_ids(basetype))
         return false;
@@ -2082,7 +2082,7 @@ bool identify_item_type(object_class_type basetype, int subtype)
     return true;
 }
 
-bool type_is_identified(const item_def &item)
+bool type_is_identified(const ItemDef &item)
 {
     if (is_artefact(item))
         return false;
@@ -2090,7 +2090,7 @@ bool type_is_identified(const item_def &item)
     return type_is_identified(item.base_type, item.sub_type);
 }
 
-bool type_is_identified(object_class_type basetype, int subtype)
+bool type_is_identified(EObjectClassType basetype, int subtype)
 {
     if (!item_type_has_ids(basetype))
         return false;
@@ -2098,7 +2098,7 @@ bool type_is_identified(object_class_type basetype, int subtype)
     return you.type_ids[basetype][subtype];
 }
 
-static colour_t _gem_colour(const item_def *gem)
+static colour_t _gem_colour(const ItemDef *gem)
 {
     if (!you.gems_found[gem->sub_type])
         return DARKGREY;
@@ -2138,7 +2138,7 @@ static string _gem_parenthetical(gem_type gem)
     return text + " until shattered)";
 }
 
-static string _gem_text(const item_def *gem_it)
+static string _gem_text(const ItemDef *gem_it)
 {
     string text = gem_it->name(DESC_PLAIN);
     const gem_type gem = static_cast<gem_type>(gem_it->sub_type);
@@ -2235,7 +2235,7 @@ private:
     // For player morale, default to hiding gems you've already missed.
     bool more_gems;
 
-    vector<item_def> contents;
+    vector<ItemDef> contents;
 };
 
 RuneMenu::RuneMenu()
@@ -2324,7 +2324,7 @@ void RuneMenu::fill_contents()
         return;
     }
 
-    item_def item;
+    ItemDef item;
     item.base_type = OBJ_ORBS;
     item.sub_type = ORB_ZOT;
     item.quantity = player_has_orb() ? 1 : 0;
@@ -2347,7 +2347,7 @@ void RuneMenu::set_normal_runes()
 
         for (auto rune : branches[br].runes)
         {
-            item_def item;
+            ItemDef item;
             item.base_type = OBJ_RUNES;
             item.sub_type = rune;
             item.quantity = you.runes[rune] ? 1 : 0;
@@ -2367,7 +2367,7 @@ void RuneMenu::set_sprint_runes()
         if (!you.runes[i])
             continue;
 
-        item_def item;
+        ItemDef item;
         item.base_type = OBJ_RUNES;
         item.sub_type = i;
         item.quantity = 1;
@@ -2399,7 +2399,7 @@ void RuneMenu::set_gems()
             continue;
         }
 
-        item_def item;
+        ItemDef item;
         item.base_type = OBJ_GEMS;
         item.sub_type = gem;
         item.quantity = you.gems_found[gem] ? 1 : 0;
@@ -2811,7 +2811,7 @@ void make_name_tests()
         make_name();
 }
 
-bool is_interesting_item(const item_def& item)
+bool is_interesting_item(const ItemDef& item)
 {
     if (item.is_identified() && is_artefact(item))
         return true;
@@ -2833,7 +2833,7 @@ bool is_interesting_item(const item_def& item)
  * @param item The item being queried.
  * @return True if the item is known to be an emergency item.
  */
-bool is_emergency_item(const item_def &item)
+bool is_emergency_item(const ItemDef &item)
 {
     if (!item.is_identified())
         return false;
@@ -2896,7 +2896,7 @@ bool is_emergency_item(const item_def &item)
  * @param item The item being queried.
  * @return True if the item is known to be good.
  */
-bool is_good_item(const item_def &item)
+bool is_good_item(const ItemDef &item)
 {
     if (!item.is_identified())
         return false;
@@ -2944,7 +2944,7 @@ bool is_good_item(const item_def &item)
  * @param item The item being queried.
  * @return True if the item is known to have only harmful effects.
  */
-bool is_bad_item(const item_def &item)
+bool is_bad_item(const ItemDef &item)
 {
     if (!item.is_identified())
         return false;
@@ -2988,7 +2988,7 @@ bool is_bad_item(const item_def &item)
  * @return True if using the item is known to be risky but occasionally
  *         worthwhile.
  */
-bool is_dangerous_item(const item_def &item, bool temp)
+bool is_dangerous_item(const ItemDef &item, bool temp)
 {
     // can't assume there is a sensible `you` for various checks here
     if (crawl_state.game_is_arena())
@@ -3088,7 +3088,7 @@ static string _general_cannot_read_reason()
  * reason why. Otherwise (if they are able to read it), returns "", the empty
  * string. If item is nullptr, do only general reading checks.
  */
-string cannot_read_item_reason(const item_def *item, bool temp, bool ident)
+string cannot_read_item_reason(const ItemDef *item, bool temp, bool ident)
 {
     // convoluted ordering is because the general checks below need to go before
     // the item id check, but non-temp messages go before general checks
@@ -3202,7 +3202,7 @@ string cannot_read_item_reason(const item_def *item, bool temp, bool ident)
     }
 }
 
-string cannot_drink_item_reason(const item_def *item, bool temp,
+string cannot_drink_item_reason(const ItemDef *item, bool temp,
                                 bool use_check, bool ident)
 {
     // general permanent reasons
@@ -3274,7 +3274,7 @@ string cannot_drink_item_reason(const item_def *item, bool temp,
  *              identified?
  * @return True if the item is known to be useless.
  */
-bool is_useless_item(const item_def &item, bool temp, bool ident)
+bool is_useless_item(const ItemDef &item, bool temp, bool ident)
 {
     // During game startup, no item is useless. If someone re-glyphs an item
     // based on its uselessness, the glyph-to-item cache will use the useless
@@ -3383,7 +3383,7 @@ bool is_useless_item(const item_def &item, bool temp, bool ident)
     case OBJ_MISCELLANY:
         if (is_xp_evoker(item) && evoker_plus(item.sub_type) >= MAX_EVOKER_ENCHANT)
         {
-            for (const item_def &inv_item : you.inv)
+            for (const ItemDef &inv_item : you.inv)
             {
                 if (inv_item.base_type == OBJ_MISCELLANY
                     && inv_item.sub_type == item.sub_type
@@ -3528,7 +3528,7 @@ bool is_useless_item(const item_def &item, bool temp, bool ident)
     return false;
 }
 
-string item_prefix(const item_def &item, bool temp)
+string item_prefix(const ItemDef &item, bool temp)
 {
     vector<const char *> prefixes;
 
@@ -3623,7 +3623,7 @@ string item_prefix(const item_def &item, bool temp)
  * @param desc The description level to use for the name string
  * @return A string containing the item's name surrounded by colour tags
  */
-string menu_colour_item_name(const item_def &item, description_level_type desc)
+string menu_colour_item_name(const ItemDef &item, description_level_type desc)
 {
     const string cprf      = item_prefix(item, false);
     const string item_name = item.name(desc);
@@ -3650,7 +3650,7 @@ void init_item_name_cache()
 
     for (int i = 0; i < NUM_OBJECT_CLASSES; i++)
     {
-        const object_class_type base_type = static_cast<object_class_type>(i);
+        const EObjectClassType base_type = static_cast<EObjectClassType>(i);
 
         for (const auto sub_type : all_item_subtypes(base_type))
         {
@@ -3670,7 +3670,7 @@ void init_item_name_cache()
             if (base_type == OBJ_BOOKS && sub_type == BOOK_MANUAL)
                 npluses = NUM_SKILLS;
 
-            item_def item;
+            ItemDef item;
             item.base_type = base_type;
             item.sub_type = sub_type;
             for (int plus = 0; plus <= npluses; plus++)
@@ -3728,14 +3728,14 @@ vector<string> item_name_list_for_glyph(char32_t glyph)
     return lookup(item_names_by_glyph_cache, glyph, {});
 }
 
-bool is_named_corpse(const item_def &corpse)
+bool is_named_corpse(const ItemDef &corpse)
 {
     ASSERT(corpse.base_type == OBJ_CORPSES);
 
     return corpse.props.exists(CORPSE_NAME_KEY);
 }
 
-string get_corpse_name(const item_def &corpse, monster_flags_t *name_type)
+string get_corpse_name(const ItemDef &corpse, monster_flags_t *name_type)
 {
     ASSERT(corpse.base_type == OBJ_CORPSES);
 

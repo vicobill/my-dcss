@@ -92,7 +92,7 @@ static Monster* _place_pghost_aux(const mgen_data &mg, const Monster *leader,
 
 static int _fill_apostle_band(Monster& mons, EMonsterType* band);
 
-bool habitat_is_compatible(habitat_type ht, dungeon_feature_type feat)
+bool habitat_is_compatible(habitat_type ht, EDungeonFeatureType feat)
 {
     if ((ht & HT_MALIGN_GATEWAY) && feat == DNGN_MALIGN_GATEWAY)
         return true;
@@ -156,7 +156,7 @@ habitat_type habitat_for_any(const vector<EMonsterType>& mon_types)
  * @returns whether the monster can survive being in/over the feature,
  *          regardless of whether it may be dangerous or harmful.
  */
-bool monster_habitable_feat(const Monster* mon, dungeon_feature_type feat)
+bool monster_habitable_feat(const Monster* mon, EDungeonFeatureType feat)
 {
     return habitat_is_compatible(mons_habitat(*mon), feat);
 }
@@ -167,7 +167,7 @@ bool monster_habitable_feat(const Monster* mon, dungeon_feature_type feat)
  * @param mt the monster class to check against
  * @param feat the terrain feature being checked
  */
-bool monster_habitable_feat(EMonsterType mt, dungeon_feature_type feat)
+bool monster_habitable_feat(EMonsterType mt, EDungeonFeatureType feat)
 {
     return habitat_is_compatible(mons_class_habitat(mt), feat);
 }
@@ -1213,11 +1213,11 @@ static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
 
         // Dancing weapons *always* have a weapon. Fail to create them
         // otherwise.
-        item_def* wpn = mon->mslot_item(MSLOT_WEAPON);
+        ItemDef* wpn = mon->mslot_item(MSLOT_WEAPON);
         if (!wpn)
         {
             // If they got created with an alt weapon, swap it in.
-            item_def* alt_wpn = mon->mslot_item(MSLOT_ALT_WEAPON);
+            ItemDef* alt_wpn = mon->mslot_item(MSLOT_ALT_WEAPON);
             if (alt_wpn != nullptr)
             {
                 swap(mon->inv[MSLOT_WEAPON], mon->inv[MSLOT_ALT_WEAPON]);
@@ -2972,7 +2972,7 @@ public:
     bool preferred;
 public:
     // Terrain that we can't spawn on, but that we can skip through.
-    set<dungeon_feature_type> passable;
+    set<EDungeonFeatureType> passable;
 public:
     newmons_square_find(habitat_type ht_wanted,
                         const coord_def &pos,
@@ -3561,7 +3561,7 @@ void setup_vault_mon_list()
     vector<mons_spec> list;
     _get_vault_mon_list(list);
 
-    unsigned int size = list.size();
+    uint32_t size = list.size();
 
     vault_mon_types.resize(size);
     vault_mon_bases.resize(size);
@@ -3729,7 +3729,7 @@ static int _fill_apostle_band(Monster& mons, EMonsterType* band)
         break;
     }
 
-    for (unsigned int i = 0; i < vec.size(); ++i)
+    for (uint32_t i = 0; i < vec.size(); ++i)
         band[i+1] = vec[i];
 
     return vec.size()+1;

@@ -40,7 +40,7 @@
  * casts: explicit casts to int, long, bool, float. int and long use trancating
  * behavior.
  *
- * constructors: int, long, unsigned int, unsigned long, float, double. See
+ * constructors: int, long, uint32_t, unsigned long, float, double. See
  * also the static factory functions from_scaled, from_basetype, and
  * from_fixedp (which allows converting between precisions).
  *
@@ -140,7 +140,7 @@ public:
                                                 static_cast<BaseType>(Scale))
     {
     }
-    constexpr fixedp(unsigned int n) : content(static_cast<BaseType>(n) *
+    constexpr fixedp(uint32_t n) : content(static_cast<BaseType>(n) *
                                                 static_cast<BaseType>(Scale))
     {
     }
@@ -595,7 +595,7 @@ public:
 
         FPASSERT(fixedp<>(-10.23).frac_part() == fixedp<>(-10.23).frac_part());
         FPASSERT(fixedp<>(-10.23).frac_part()
-                == static_cast<int>(fixedp<unsigned int>(10.23).frac_part()));
+                == static_cast<int>(fixedp<uint32_t>(10.23).frac_part()));
 
         // testing rounding and other math operators
         FPASSERT(abs(fixedp<>(-10)) == 10);
@@ -747,8 +747,8 @@ public:
         // fixedp<char, 16000>(10);
         // fixedp<char, 128>(10);
         // fixedp<unsigned char, 256>(10);
-        // float test_badneg = (float) -fixedp<unsigned int>(10,20);
-        // float test_badabs = (float) abs(fixedp<unsigned int>(10,20));
+        // float test_badneg = (float) -fixedp<uint32_t>(10,20);
+        // float test_badabs = (float) abs(fixedp<uint32_t>(10,20));
         // fixedp<int, -100> test_badscale(100);
     }
 #undef FPASSERT

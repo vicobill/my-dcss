@@ -69,7 +69,7 @@ public:
     string info(const kill_monster_desc &md) const;
     string base_name(const kill_monster_desc &md) const;
 
-    unsigned short kills;    // How many kills does the player have?
+    uint16_t kills;    // How many kills does the player have?
     int            exp;      // Experience gained for slaying the beast.
                              // Only set *once*, even for shapeshifters.
 

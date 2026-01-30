@@ -326,7 +326,7 @@ static coord_def random_space_weighted(Actor* moved, Actor* target,
     // blink away does actually move things away, if it's possible to do so)
     if (max_weight > stay_weight)
     {
-        for (unsigned int i = 0; i < dests.size(); ++i)
+        for (uint32_t i = 0; i < dests.size(); ++i)
         {
             if (dests[i].second <= stay_weight)
                 dests[i].second = 0;

@@ -39,23 +39,23 @@ struct ranged_attack_beam
     Bolt beam;
     ranged_attack atk;
 
-    ranged_attack_beam(Actor& agent, item_def& item);
-    ranged_attack_beam(Actor& agent, item_def& item, Bolt& beam);
+    ranged_attack_beam(Actor& agent, ItemDef& item);
+    ranged_attack_beam(Actor& agent, ItemDef& item, Bolt& beam);
 
     void fire();
 
 private:
-    void initialise_beam(Actor &agent, item_def &item);
+    void initialise_beam(Actor &agent, ItemDef &item);
 };
 
-bool is_penetrating_attack(const item_def& weapon);
-bool fire_warn_if_impossible(bool silent, item_def *weapon);
+bool is_penetrating_attack(const ItemDef& weapon);
+bool fire_warn_if_impossible(bool silent, ItemDef *weapon);
 shared_ptr<quiver::action> get_ammo_to_shoot(int item, dist &target, bool teleport = false);
 void untargeted_fire(quiver::action &a);
 void fire_item_no_quiver(dist *target=nullptr);
 
 void aim_player_ranged_attack(quiver::action &a);
-bool do_player_ranged_attack(const coord_def& targ, item_def* thrown_projectile = nullptr,
+bool do_player_ranged_attack(const coord_def& targ, ItemDef* thrown_projectile = nullptr,
                              bool auto_abort = false);
 
 bool mons_throw(Monster* mons, ranged_attack_beam& beam, bool teleport = false,

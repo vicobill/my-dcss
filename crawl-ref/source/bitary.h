@@ -44,7 +44,7 @@ protected:
 #define ULONG_MAX ((unsigned long)(-1))
 #endif
 
-template <unsigned int SIZE> class FixedBitVector
+template <uint32_t SIZE> class FixedBitVector
 {
 protected:
     bitset<SIZE> data;
@@ -58,7 +58,7 @@ public:
     {
     }
 
-    inline bool get(unsigned int i) const
+    inline bool get(uint32_t i) const
     {
 #ifdef ASSERTS
         // printed as signed, as in FixedVector
@@ -68,12 +68,12 @@ public:
         return data[i];
     }
 
-    inline bool operator[](unsigned int i) const
+    inline bool operator[](uint32_t i) const
     {
         return get(i);
     }
 
-    inline virtual void set(unsigned int i, bool value = true)
+    inline virtual void set(uint32_t i, bool value = true)
     {
 #ifdef ASSERTS
         if (i >= SIZE)
@@ -82,7 +82,7 @@ public:
         data[i] = value;
     }
 
-    inline unsigned int count() const
+    inline uint32_t count() const
     {
         return data.count();
     }
@@ -112,7 +112,7 @@ public:
     }
 };
 
-template <unsigned int SIZEX, unsigned int SIZEY> class FixedBitArray
+template <uint32_t SIZEX, uint32_t SIZEY> class FixedBitArray
 {
 protected:
     std::bitset<SIZEX*SIZEY> data;
@@ -146,7 +146,7 @@ public:
         if (x < 0 || y < 0 || x >= (int)SIZEX || y >= (int)SIZEY)
             die("bit array range error: %d,%d / %u,%u", x, y, SIZEX, SIZEY);
 #endif
-        unsigned int i = y * SIZEX + x;
+        uint32_t i = y * SIZEX + x;
         return data[i];
     }
 
@@ -171,7 +171,7 @@ public:
         if (x < 0 || y < 0 || x >= (int)SIZEX || y >= (int)SIZEY)
             die("bit array range error: %d,%d / %u,%u", x, y, SIZEX, SIZEY);
 #endif
-        unsigned int i = y * SIZEX + x;
+        uint32_t i = y * SIZEX + x;
         data[i] = value;
     }
 

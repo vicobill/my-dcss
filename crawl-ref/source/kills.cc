@@ -560,7 +560,7 @@ void kill_def::save(writer& outf) const
 
 void kill_def::load(reader& inf)
 {
-    kills = (unsigned short) unmarshallShort(inf);
+    kills = (uint16_t) unmarshallShort(inf);
     exp   = unmarshallShort(inf);
 
     places.clear();
@@ -571,7 +571,7 @@ void kill_def::load(reader& inf)
         if (inf.getMinorVersion() < TAG_MINOR_PLACE_UNPACK)
         {
             places.push_back(level_id::from_packed_place(
-                                (unsigned short) unmarshallShort(inf)));
+                                (uint16_t) unmarshallShort(inf)));
         }
         else
         {
@@ -611,7 +611,7 @@ string kill_ghost::info() const
 void kill_ghost::save(writer& outf) const
 {
     marshallString4(outf, ghost_name);
-    marshallShort(outf, (unsigned short) exp);
+    marshallShort(outf, (uint16_t) exp);
     place.save(outf);
 }
 
@@ -621,7 +621,7 @@ void kill_ghost::load(reader& inf)
     exp = unmarshallShort(inf);
 #if TAG_MAJOR_VERSION == 34
     if (inf.getMinorVersion() < TAG_MINOR_PLACE_UNPACK)
-        place = level_id::from_packed_place((unsigned short) unmarshallShort(inf));
+        place = level_id::from_packed_place((uint16_t) unmarshallShort(inf));
     else
 #endif
     place.load(inf);
@@ -916,7 +916,7 @@ static int kill_lualc_summary(lua_State *ls)
         return 0;
     }
 
-    unsigned int count = 0;
+    uint32_t count = 0;
     for (int i = 1; ; ++i)
     {
         lua_rawgeti(ls, 1, i);

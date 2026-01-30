@@ -212,7 +212,7 @@ void set_cursor_region(GotoRegion region)
     tiles.set_cursor_region(region);
 }
 
-void delay(unsigned int ms)
+void delay(uint32_t ms)
 {
     if (crawl_state.disables[DIS_DELAY])
         return;

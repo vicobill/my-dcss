@@ -56,7 +56,7 @@ vector<Monster*> riddle_targs;
 #define HAS_USED_DRAGON_TALISMAN_KEY "used_dragon_talisman"
 
 // transform slot enums into flags
-constexpr int SLOTF(equipment_slot s) {
+constexpr int SLOTF(EEquipmentSlot s) {
     return 1 << s;
 }
 
@@ -103,7 +103,7 @@ string Form::melding_description(bool itemized) const
         {
             for (int i = SLOT_WEAPON; i < SLOT_GIZMO; ++i)
             {
-                equipment_slot slot = static_cast<equipment_slot>(i);
+                EEquipmentSlot slot = static_cast<EEquipmentSlot>(i);
                 if (testbits(blocked_slots, SLOTF(slot))
                     && you.equipment.num_slots[slot] > 0)
                 {
@@ -136,7 +136,7 @@ string Form::melding_description(bool itemized) const
     {
         for (int i = SLOT_WEAPON; i < SLOT_GIZMO; ++i)
         {
-            equipment_slot slot = static_cast<equipment_slot>(i);
+            EEquipmentSlot slot = static_cast<EEquipmentSlot>(i);
             if (testbits(blocked_slots, SLOTF(slot)))
                 tags.emplace_back(equip_slot_name(slot));
         }
@@ -200,7 +200,7 @@ Form::Form(transformation tran)
  * @param slot      The equipment slot in question.
  * @return          True if this slot is fully blocked by this form.
  */
-bool Form::slot_is_blocked(equipment_slot slot) const
+bool Form::slot_is_blocked(EEquipmentSlot slot) const
 {
     ASSERT_RANGE(slot, 0, NUM_EQUIP_SLOTS);
     return (1 << slot) & blocked_slots;
@@ -1646,7 +1646,7 @@ string hand_transform_parts(bool terse)
 
 // Checks whether the player would be flying in a given form (possibly caused by
 // using a given talisman).
-static bool _flying_in_new_form(transformation which_trans, const item_def* talisman)
+static bool _flying_in_new_form(transformation which_trans, const ItemDef* talisman)
 {
     if (get_form(which_trans)->forbids_flight())
         return false;
@@ -1669,7 +1669,7 @@ static bool _flying_in_new_form(transformation which_trans, const item_def* tali
     // At this point, check the player's gear to see if anything they have can
     // theoretically grant flight (whether currently melded or not).
     bool has_flight_item = false;
-    for (player_equip_entry& entry : you.equipment.items)
+    for (PlayerEquipEntry& entry : you.equipment.items)
     {
         if (entry.is_overflow)
             continue;
@@ -1693,7 +1693,7 @@ static bool _flying_in_new_form(transformation which_trans, const item_def* tali
     // It would be nice to have a simpler way to do this, but overflow items and
     // items which grant equipment slots can cause effects that are hard to
     // predict without actually simulating them.
-    unwind_var<player_equip_set> unwind_eq(you.equipment);
+    unwind_var<PlayerEquipSet> unwind_eq(you.equipment);
     unwind_var<int8_t> unwind_talisman(you.cur_talisman);
     unwind_var<transformation> unwind_default_form(you.default_form);
     unwind_var<transformation> unwind_form(you.form);
@@ -1712,8 +1712,8 @@ static bool _flying_in_new_form(transformation which_trans, const item_def* tali
     you.equipment.meld_equipment(get_form(which_trans)->blocked_slots, true);
 
     // Pretend incompatible items fell away.
-    vector<item_def*> forced_remove = you.equipment.get_forced_removal_list();
-    for (item_def* item : forced_remove)
+    vector<ItemDef*> forced_remove = you.equipment.get_forced_removal_list();
+    for (ItemDef* item : forced_remove)
         you.equipment.remove(*item);
 
     you.equipment.update();
@@ -1736,8 +1736,8 @@ static bool _flying_in_new_form(transformation which_trans, const item_def* tali
  * @return                  If the feat is lethal for the player in the form.
  */
 bool feat_dangerous_for_form(transformation which_trans,
-                             dungeon_feature_type feat,
-                             const item_def* talisman)
+                             EDungeonFeatureType feat,
+                             const ItemDef* talisman)
 {
     // Only these terrain are potentially dangerous.
     if (feat != DNGN_DEEP_WATER && feat != DNGN_LAVA)
@@ -1768,7 +1768,7 @@ bool transforming_is_unsafe(transformation which_trans)
 
     // Now check if there are any items that would break if we changed form in
     // this way.
-    unwind_var<player_equip_set> unwind_eq(you.equipment);
+    unwind_var<PlayerEquipSet> unwind_eq(you.equipment);
     unwind_var<transformation> unwind_default_form(you.default_form);
     unwind_var<transformation> unwind_form(you.form);
 
@@ -1779,8 +1779,8 @@ bool transforming_is_unsafe(transformation which_trans)
     you.equipment.meld_equipment(get_form(which_trans)->blocked_slots, true);
 
     // Pretend incompatible items fell away.
-    vector<item_def*> forced_remove = you.equipment.get_forced_removal_list(true);
-    for (item_def* item : forced_remove)
+    vector<ItemDef*> forced_remove = you.equipment.get_forced_removal_list(true);
+    for (ItemDef* item : forced_remove)
     {
         // Now see if any of them would break if they did so.
         if (item->cursed()
@@ -1850,7 +1850,7 @@ string cant_transform_reason(transformation which_trans,
 }
 
 bool check_transform_into(transformation which_trans, bool involuntary,
-                          const item_def* talisman)
+                          const ItemDef* talisman)
 {
     const string reason = cant_transform_reason(which_trans, involuntary, true);
     if (!reason.empty())
@@ -1874,7 +1874,7 @@ bool check_transform_into(transformation which_trans, bool involuntary,
     return true;
 }
 
-static void _print_death_brand_changes(item_def *weapon, bool entering_death)
+static void _print_death_brand_changes(ItemDef *weapon, bool entering_death)
 {
     if (!weapon
         || get_weapon_brand(*weapon) != SPWPN_HOLY_WRATH
@@ -2238,12 +2238,12 @@ void untransform(bool skip_move, bool scale_hp, bool preserve_equipment,
     // make them fall off. If they're entering a temporary form, meld them.
     // If they're returning back to the form that granted those slots in the
     // first place, do nothing.
-    vector<item_def*> forced_remove = you.equipment.get_forced_removal_list(true);
+    vector<ItemDef*> forced_remove = you.equipment.get_forced_removal_list(true);
     if (preserve_equipment && new_form != you.default_form)
         you.equipment.meld_equipment(forced_remove);
     else if (!preserve_equipment)
     {
-        for (item_def* item : forced_remove)
+        for (ItemDef* item : forced_remove)
         {
             mprf("%s falls away%s!", item->name(DESC_YOUR).c_str(),
                     item->cursed() ? ", shattering the curse!" : "");
@@ -2331,9 +2331,9 @@ void return_to_default_form(bool new_form)
  *
  * @param old_grid The feature type that the player was previously on.
  */
-void merfolk_check_swimming(dungeon_feature_type old_grid)
+void merfolk_check_swimming(EDungeonFeatureType old_grid)
 {
-    const dungeon_feature_type grid = env.grid(you.pos());
+    const EDungeonFeatureType grid = env.grid(you.pos());
     if (!you.airborne()
         && feat_is_water(grid)
         && you.has_mutation(MUT_MERTAIL))
@@ -2399,9 +2399,9 @@ void unset_default_form()
     set_default_form(transformation::none, nullptr);
 }
 
-void set_default_form(transformation t, const item_def *talisman)
+void set_default_form(transformation t, const ItemDef *talisman)
 {
-    if (item_def* old_talisman = you.active_talisman())
+    if (ItemDef* old_talisman = you.active_talisman())
     {
         you.cur_talisman = -1;
         if (is_artefact(*old_talisman))
@@ -2428,7 +2428,7 @@ void set_default_form(transformation t, const item_def *talisman)
     you.default_form = t;
 }
 
-transformation form_for_talisman(const item_def &talisman)
+transformation form_for_talisman(const ItemDef &talisman)
 {
     for (int i = 0; i < NUM_TRANSFORMS; i++)
         if (formdata[i].talisman == talisman.sub_type)

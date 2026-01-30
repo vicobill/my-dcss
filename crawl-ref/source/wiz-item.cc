@@ -66,7 +66,7 @@ static void _make_all_books()
         if (thing == NON_ITEM)
             continue;
 
-        item_def book(env.item[thing]);
+        ItemDef book(env.item[thing]);
 
         mpr(book.name(DESC_PLAIN));
     }
@@ -104,7 +104,7 @@ void wizard_create_spec_object()
         {'0', "the Orb"}
     };
     auto menu = WizardMenu(title, options);
-    object_class_type class_wanted = item_class_by_sym(menu.run());
+    EObjectClassType class_wanted = item_class_by_sym(menu.run());
     if (NUM_OBJECT_CLASSES == class_wanted)
         return;
 
@@ -115,7 +115,7 @@ void wizard_create_spec_object()
         mpr("Could not allocate item.");
         return;
     }
-    item_def& item(env.item[thing_created]);
+    ItemDef& item(env.item[thing_created]);
 
     // turn item into appropriate kind:
     if (class_wanted == OBJ_ORBS)
@@ -227,7 +227,7 @@ void wizard_create_spec_object()
     }
 }
 
-static void _tweak_randart(item_def &item)
+static void _tweak_randart(ItemDef &item)
 {
     if (item_is_equipped(item))
     {
@@ -243,7 +243,7 @@ static void _tweak_randart(item_def &item)
     string prompt = "";
 
     vector<WizardEntry> choices;
-    for (unsigned int i = 0, choice = 'a'; i < ARTP_NUM_PROPERTIES; ++i)
+    for (uint32_t i = 0, choice = 'a'; i < ARTP_NUM_PROPERTIES; ++i)
     {
 #if TAG_MAJOR_VERSION == 34
         if (i == ARTP_METABOLISM || i == ARTP_ACCURACY || i == ARTP_TWISTER)
@@ -431,7 +431,7 @@ void wizard_tweak_object()
     }
 }
 
-static bool _make_book_randart(item_def &book)
+static bool _make_book_randart(ItemDef &book)
 {
     int type;
 
@@ -457,7 +457,7 @@ void wizard_value_item()
     if (prompt_failed(i))
         return;
 
-    const item_def& item(you.inv[i]);
+    const ItemDef& item(you.inv[i]);
     const int real_value = item_value(item, true);
     const int known_value = item_value(item, false);
     if (real_value != known_value)
@@ -498,7 +498,7 @@ void wizard_create_all_artefacts(bool override_unique)
             if (islot == NON_ITEM)
                 break;
 
-            item_def &tmp_item = env.item[islot];
+            ItemDef &tmp_item = env.item[islot];
             make_item_unrandart(tmp_item, index);
             tmp_item.quantity = 1;
         }
@@ -516,7 +516,7 @@ void wizard_create_all_artefacts(bool override_unique)
                 continue;
             }
         }
-        item_def &item = env.item[islot];
+        ItemDef &item = env.item[islot];
         identify_item(item);
 
         if (!is_artefact(item))
@@ -543,7 +543,7 @@ void wizard_create_all_artefacts(bool override_unique)
     int islot = get_mitm_slot();
     if (islot != NON_ITEM)
     {
-        item_def& item = env.item[islot];
+        ItemDef& item = env.item[islot];
         item.clear();
         item.base_type = OBJ_MISCELLANY;
         item.sub_type  = MISC_HORN_OF_GERYON;
@@ -566,7 +566,7 @@ void wizard_make_object_randart()
     if (prompt_failed(i))
         return;
 
-    item_def &item(you.inv[i]);
+    ItemDef &item(you.inv[i]);
 
     if (is_unrandom_artefact(item))
     {
@@ -580,7 +580,7 @@ void wizard_make_object_randart()
         return;
     }
 
-    const equipment_slot eq = item_equip_slot(item);
+    const EEquipmentSlot eq = item_equip_slot(item);
     int invslot = 0;
     if (eq != SLOT_UNUSED)
     {
@@ -644,7 +644,7 @@ void wizard_identify_pack()
     quiver::set_needs_redraw();
 }
 
-static void _forget_item(item_def &item)
+static void _forget_item(ItemDef &item)
 {
     if (item_type_has_ids(item.base_type))
         you.type_ids[item.base_type][item.sub_type] = false;
@@ -700,7 +700,7 @@ void wizard_list_items()
     }
 }
 
-static int _subtype_index(int acq_type, const item_def &item)
+static int _subtype_index(int acq_type, const ItemDef &item)
 {
     // Certain acquirement types can acquire different classes of items than
     // they claim to, so... pack them in at the end, as a hack.
@@ -722,8 +722,8 @@ static int _subtype_index(int acq_type, const item_def &item)
 }
 
 /// Reverse the _subtype_index() hack.
-static void _fill_item_from_subtype(object_class_type acq_type, int subtype,
-                                    item_def &item)
+static void _fill_item_from_subtype(EObjectClassType acq_type, int subtype,
+                                    ItemDef &item)
 {
     switch (acq_type)
     {
@@ -764,7 +764,7 @@ static void _debug_acquirement_stats()
     clear_messages();
 
     vector<WizardEntry> choices;
-    object_class_type list[] =
+    EObjectClassType list[] =
     {
         OBJ_WEAPONS, OBJ_ARMOUR, OBJ_JEWELLERY, OBJ_BOOKS, OBJ_STAVES,
         OBJ_MISCELLANY, OBJ_TALISMANS
@@ -776,7 +776,7 @@ static void _debug_acquirement_stats()
                            " stats on (ESC to exit)?", choices, OBJ_UNASSIGNED);
     if (!menu.run(true))
         return;
-    auto type = static_cast<object_class_type>(menu.result());
+    auto type = static_cast<EObjectClassType>(menu.result());
 
     const int num_itrs = prompt_for_int("How many iterations? ", true);
     if (num_itrs < 0)
@@ -824,7 +824,7 @@ static void _debug_acquirement_stats()
             break;
         }
 
-        item_def &item(env.item[item_index]);
+        ItemDef &item(env.item[item_index]);
 
         acq_calls++;
         total_quant += item.quantity;
@@ -900,7 +900,7 @@ static void _debug_acquirement_stats()
             get_job_name(you.char_class), godname.c_str());
 
     bool naked = true;
-    for (player_equip_entry& entry : you.equipment.items)
+    for (PlayerEquipEntry& entry : you.equipment.items)
     {
         // We can't acquire for the gizmo slots. Skip it.
         if (entry.slot = SLOT_GIZMO)
@@ -1063,7 +1063,7 @@ static void _debug_acquirement_stats()
         fprintf(ostat, "\n\n");
     }
 
-    item_def item;
+    ItemDef item;
     item.quantity  = 1;
     item.base_type = type;
 
@@ -1388,7 +1388,7 @@ void wizard_identify_all_items()
             identify_item(item);
     for (int ii = 0; ii < NUM_OBJECT_CLASSES; ii++)
     {
-        object_class_type i = (object_class_type)ii;
+        EObjectClassType i = (EObjectClassType)ii;
         if (!item_type_has_ids(i))
             continue;
         for (const auto j : all_item_subtypes(i))
@@ -1407,7 +1407,7 @@ void wizard_unidentify_all_items()
             _forget_item(item);
     for (int ii = 0; ii < NUM_OBJECT_CLASSES; ii++)
     {
-        object_class_type i = (object_class_type)ii;
+        EObjectClassType i = (EObjectClassType)ii;
         if (!item_type_has_ids(i))
             continue;
         for (const auto j : all_item_subtypes(i))
@@ -1419,7 +1419,7 @@ void wizard_recharge_evokers()
 {
     for (int i = 0; i < NUM_MISCELLANY; ++i)
     {
-        item_def dummy;
+        ItemDef dummy;
         dummy.base_type = OBJ_MISCELLANY;
         dummy.sub_type = i;
 

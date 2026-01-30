@@ -713,7 +713,7 @@ static bool _readln(chunk_reader &rd, char *buf)
 static void _fill_player_doll(player_save_info &p, package *save)
 {
     dolls_data equip_doll;
-    for (unsigned int j = 0; j < TILEP_PART_MAX; ++j)
+    for (uint32_t j = 0; j < TILEP_PART_MAX; ++j)
         equip_doll.parts[j] = TILEP_SHOW_EQUIP;
 
     equip_doll.parts[TILEP_PART_BASE]
@@ -1056,7 +1056,7 @@ static void _write_tagged_chunk(const string &chunkname, tag_type tag)
     tag_write(tag, outf);
 }
 
-static int _get_dest_stair_type(dungeon_feature_type stair_taken,
+static int _get_dest_stair_type(EDungeonFeatureType stair_taken,
                                 bool &find_first)
 {
     // Order is important here.
@@ -1174,8 +1174,8 @@ static void _place_player_on_stair(int stair_taken, const coord_def& dest_pos,
 
 {
     bool find_first = true;
-    dungeon_feature_type stair_type = static_cast<dungeon_feature_type>(
-            _get_dest_stair_type(static_cast<dungeon_feature_type>(stair_taken),
+    EDungeonFeatureType stair_type = static_cast<EDungeonFeatureType>(
+            _get_dest_stair_type(static_cast<EDungeonFeatureType>(stair_taken),
                                  find_first));
 
     if (stair_type == DNGN_TRAP_SHAFT && you.where_are_you == BRANCH_DUNGEON)
@@ -1368,7 +1368,7 @@ static void _do_lost_items()
  * @param return_pos    Set to the level entrance, if popping a stack level.
  * @return Whether the level was popped onto the stack.
  */
-static bool _leave_level(dungeon_feature_type stair_taken,
+static bool _leave_level(EDungeonFeatureType stair_taken,
                          const level_id& old_level, coord_def *return_pos)
 {
     bool popped = false;
@@ -1447,7 +1447,7 @@ static void _place_player_randomly()
  * @param return_pos    The location of the entrance portal, if applicable.
  * @param dest_pos      The player's location on the last level.
  */
-static void _place_player(dungeon_feature_type stair_taken,
+static void _place_player(EDungeonFeatureType stair_taken,
                           const coord_def &return_pos,
                           const coord_def &dest_pos, const string &hatch_name)
 {
@@ -1633,7 +1633,7 @@ void update_portal_entrances()
     // add any portals not currently registered
     for (rectangle_iterator ri(0); ri; ++ri)
     {
-        dungeon_feature_type feat = feat_at_no_mimic(*ri);
+        EDungeonFeatureType feat = feat_at_no_mimic(*ri);
         // excludes pan, hell, abyss.
         if (feat_is_portal_entrance(feat))
         {
@@ -1732,14 +1732,14 @@ bool generate_level(const level_id &l)
     you.position.reset();
 
     // simulate a reasonable stair to enter the level with
-    const dungeon_feature_type stair_taken =
+    const EDungeonFeatureType stair_taken =
           you.depth == 1
         ? (you.where_are_you == BRANCH_DUNGEON
            ? DNGN_UNSEEN
            : branches[you.where_are_you].entry_stairs)
         : DNGN_STONE_STAIRS_DOWN_I;
 
-    unwind_var<dungeon_feature_type> stair(you.transit_stair, stair_taken);
+    unwind_var<EDungeonFeatureType> stair(you.transit_stair, stair_taken);
     // TODO how necessary is this?
     unwind_bool ylev(you.entering_level, true);
     // n.b. crawl_state.generating_level is handled in builder
@@ -2084,7 +2084,7 @@ static void _learn_transporters()
  * @param load_mode     Whether the level is being entered, examined, etc.
  * @return Whether a new level was created.
  */
-bool load_level(dungeon_feature_type stair_taken, load_mode_type load_mode,
+bool load_level(EDungeonFeatureType stair_taken, load_mode_type load_mode,
                 const level_id& old_level)
 {
     const string level_name = level_id::current().describe();
@@ -2111,7 +2111,7 @@ bool load_level(dungeon_feature_type stair_taken, load_mode_type load_mode,
     if (load_mode != LOAD_VISITOR)
         popped = _leave_level(stair_taken, old_level, &return_pos);
 
-    unwind_var<dungeon_feature_type> stair(
+    unwind_var<EDungeonFeatureType> stair(
         you.transit_stair, stair_taken, DNGN_UNSEEN);
     unwind_bool ylev(you.entering_level, load_mode != LOAD_VISITOR, false);
 
@@ -2452,7 +2452,7 @@ bool load_level(dungeon_feature_type stair_taken, load_mode_type load_mode,
         if (you.duration[DUR_REPEL_STAIRS_MOVE]
             || you.duration[DUR_REPEL_STAIRS_CLIMB])
         {
-            dungeon_feature_type feat = env.grid(you.pos());
+            EDungeonFeatureType feat = env.grid(you.pos());
             if (feat != DNGN_ENTER_SHOP
                 && feat_stair_direction(feat) != CMD_NO_CMD
                 && feat_stair_direction(stair_taken) != CMD_NO_CMD)
@@ -3076,7 +3076,7 @@ bool define_ghost_from_bones(Monster& mons)
 
     int place_i = random2(loaded_ghosts.size());
     _ghost_dprf("Loaded ghost file with %u ghost(s), placing %s",
-         (unsigned int)loaded_ghosts.size(), loaded_ghosts[place_i].name.c_str());
+         (uint32_t)loaded_ghosts.size(), loaded_ghosts[place_i].name.c_str());
 
     mons.set_ghost(loaded_ghosts[place_i]);
     mons.type = MONS_PLAYER_GHOST;
@@ -3129,7 +3129,7 @@ bool load_ghosts(int max_ghosts, bool creating_level)
     vector<ghost_demon> loaded_ghosts = _load_ephemeral_ghosts();
 
     _ghost_dprf("Loaded ghost file with %u ghost(s), will attempt to place %d of them",
-             (unsigned int)loaded_ghosts.size(), max_ghosts);
+             (uint32_t)loaded_ghosts.size(), max_ghosts);
 
     bool ghost_errors = false;
 
@@ -3611,7 +3611,7 @@ static player_save_info _read_character_info(package *save)
         const auto major = version.major, minor = version.minor;
         uint8_t format;
 
-        unsigned int len = unmarshallInt(inf);
+        uint32_t len = unmarshallInt(inf);
         if (len > 1024) // something is fishy
             fail("Save file `%s` corrupted (info > 1KB)", save->get_filename().c_str());
         vector<unsigned char> buf;
@@ -3796,7 +3796,7 @@ static vector<ghost_demon> _update_permastore(const vector<ghost_demon> &ghosts)
     vector<ghost_demon> leftovers;
 
     bool rewrite = false;
-    unsigned int i = 0;
+    uint32_t i = 0;
     const size_t max_ghosts = _ghost_permastore_size();
     while (permastore.size() < max_ghosts && i < ghosts.size())
     {
@@ -3861,7 +3861,7 @@ static vector<ghost_demon> _update_permastore(const vector<ghost_demon> &ghosts)
         }
 
         _ghost_dprf("Rewriting ghost permastore %s with %u ghosts",
-                    permastore_file.c_str(), (unsigned int) permastore.size());
+                    permastore_file.c_str(), (uint32_t) permastore.size());
         writer outw(permastore_file, ghost_file);
         write_ghost_version(outw);
         tag_write_ghosts(outw, permastore);

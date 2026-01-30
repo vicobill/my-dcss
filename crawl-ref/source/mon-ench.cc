@@ -2164,7 +2164,7 @@ static const char *_mons_enchantment_name(enchant_type ench)
 
 enchant_type name_to_ench(const char *name)
 {
-    for (unsigned int i = ENCH_NONE; i < ARRAYSZ(enchant_names); i++)
+    for (uint32_t i = ENCH_NONE; i < ARRAYSZ(enchant_names); i++)
         if (!strcmp(name, enchant_names[i]))
             return (enchant_type)i;
     return ENCH_NONE;

@@ -963,7 +963,7 @@ void Text::_render()
         highlights = _find_highlights(m_text.tostring(), hl_pat, begin_idx, end_idx);
     }
 
-    unsigned int hl_idx = 0;
+    uint32_t hl_idx = 0;
     for (size_t i = 0; i < min(lines.size(), (size_t)region.height); i++)
     {
         cgotoxy(region.x+1, region.y+1+i);
@@ -3359,7 +3359,7 @@ int getch(KeymapContext km)
     return key;
 }
 
-void delay(unsigned int ms)
+void delay(uint32_t ms)
 {
     if (crawl_state.disables[DIS_DELAY])
         ms = 0;
@@ -3508,12 +3508,12 @@ void progress_popup::advance_progress()
     force_redraw();
 }
 
-formatted_string progress_popup::get_progress_string(unsigned int len)
+formatted_string progress_popup::get_progress_string(uint32_t len)
 {
     string bar = string(len, ' ');
     if (len < 3)
         return formatted_string(bar);
-    const unsigned int center_pos = len + position % len;
+    const uint32_t center_pos = len + position % len;
     const bool up = center_pos % 2 == 0;
     const string marker = up ? "/o/" : "\\o\\";
     bar[(center_pos - 1) % len] = marker[0];

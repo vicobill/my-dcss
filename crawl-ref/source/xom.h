@@ -16,7 +16,7 @@ using std::string;
 #define XOM_CLOUD_TRAIL_TYPE_KEY "xom_cloud_trail_type"
 #define XOM_BAZAAR_TRIP_COUNT "xom_bazaar_trip_count"
 
-struct item_def;
+struct ItemDef;
 
 enum xom_message_type
 {
@@ -111,8 +111,8 @@ xom_event_type xom_choose_action(bool niceness,  int sever, int tension);
 void xom_take_action(xom_event_type action, int sever);
 
 void xom_maybe_reverts_banishment();
-void xom_check_lost_item(const item_def& item);
-void xom_check_destroyed_item(const item_def& item);
+void xom_check_lost_item(const ItemDef& item);
+void xom_check_destroyed_item(const ItemDef& item);
 void xom_death_message(const kill_method_type killed_by);
 bool xom_saves_your_life(const kill_method_type death_type);
 void xom_new_level_noise_or_stealth();

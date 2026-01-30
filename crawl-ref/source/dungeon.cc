@@ -96,7 +96,7 @@ static bool _builder_by_type();
 static bool _builder_normal();
 static void _builder_items();
 static void _builder_monsters();
-static coord_def _place_specific_feature(dungeon_feature_type feat);
+static coord_def _place_specific_feature(EDungeonFeatureType feat);
 static void _place_specific_trap(const coord_def& where, trap_spec* spec,
                                  int charges = 0);
 static void _place_branch_entrances(bool use_vaults);
@@ -114,9 +114,9 @@ static void _add_plant_clumps(int rarity, int clump_sparseness,
 
 static void _pick_float_exits(vault_placement &place,
                               vector<coord_def> &targets);
-static bool _feat_is_wall_floor_liquid(dungeon_feature_type);
+static bool _feat_is_wall_floor_liquid(EDungeonFeatureType);
 static bool _connect_spotty(const coord_def& from,
-                            bool (*overwritable)(dungeon_feature_type) = nullptr);
+                            bool (*overwritable)(EDungeonFeatureType) = nullptr);
 static bool _connect_vault_exit(const coord_def& exit);
 
 // VAULT FUNCTIONS
@@ -148,11 +148,11 @@ static void _vault_grid_glyph(vault_placement &place, const coord_def& where,
                               int vgrid);
 static void _vault_grid_mapspec(vault_placement &place, const coord_def& where,
                                 keyed_mapspec& mapsp);
-static dungeon_feature_type _vault_inspect(vault_placement &place,
+static EDungeonFeatureType _vault_inspect(vault_placement &place,
                                            int vgrid, keyed_mapspec *mapsp);
-static dungeon_feature_type _vault_inspect_mapspec(vault_placement &place,
+static EDungeonFeatureType _vault_inspect_mapspec(vault_placement &place,
                                                    keyed_mapspec& mapsp);
-static dungeon_feature_type _vault_inspect_glyph(int vgrid);
+static EDungeonFeatureType _vault_inspect_glyph(int vgrid);
 
 static const map_def *_dgn_random_map_for_place(bool minivault);
 static void _dgn_load_colour_grid();
@@ -166,16 +166,16 @@ static void _remember_vault_placement(const vault_placement &place);
 static bool _dgn_square_is_passable(const coord_def &c);
 
 static coord_def _dgn_random_point_in_bounds(
-    dungeon_feature_type searchfeat,
+    EDungeonFeatureType searchfeat,
     uint32_t mapmask = MMT_VAULT,
-    dungeon_feature_type adjacent = DNGN_UNSEEN,
+    EDungeonFeatureType adjacent = DNGN_UNSEEN,
     bool monster_free = false,
     int tries = 1500);
 
 // ALTAR FUNCTIONS
 static int                  _setup_temple_altars(CrawlHashTable &temple);
-static dungeon_feature_type _pick_temple_altar();
-static dungeon_feature_type _pick_an_altar();
+static EDungeonFeatureType _pick_temple_altar();
+static EDungeonFeatureType _pick_an_altar();
 
 static vector<EGodType> _temple_altar_list;
 static CrawlHashTable*       _current_temple_hash = nullptr; // XXX: hack!
@@ -209,11 +209,11 @@ static vector<string> _you_all_vault_list;
 
 struct coloured_feature
 {
-    dungeon_feature_type feature;
+    EDungeonFeatureType feature;
     int                  colour;
 
     coloured_feature() : feature(DNGN_UNSEEN), colour(BLACK) { }
-    coloured_feature(dungeon_feature_type f, int c)
+    coloured_feature(EDungeonFeatureType f, int c)
         : feature(f), colour(c)
     {
     }
@@ -371,7 +371,7 @@ bool builder(bool enable_random_maps)
                 // possibly the flavor tile for the entrance.
                 for (rectangle_iterator ri(0); ri; ++ri)
                 {
-                    dungeon_feature_type feat = feat_at_no_mimic(*ri);
+                    EDungeonFeatureType feat = feat_at_no_mimic(*ri);
                     if (feat_is_portal_entrance(feat))
                     {
                         level_id whither = stair_destination(feat, "", false);
@@ -837,7 +837,7 @@ void dgn_set_grid_colour_at(const coord_def &c, int colour)
     }
 }
 
-static void _set_grd(const coord_def &c, dungeon_feature_type feat)
+static void _set_grd(const coord_def &c, EDungeonFeatureType feat)
 {
     // It might be good to clear some pgrid flags as well.
     tile_env.flv(c).feat    = 0;
@@ -900,7 +900,7 @@ static void _dgn_unregister_vault(const map_def &map)
 bool dgn_square_travel_ok(const coord_def &c)
 {
     // the mimic check here relies on full placement operating, e.g. not &L
-    const dungeon_feature_type feat = feat_at_no_mimic(c);
+    const EDungeonFeatureType feat = feat_at_no_mimic(c);
     if (feat_is_trap(feat))
     {
         const trap_def * const trap = trap_at(c);
@@ -945,7 +945,7 @@ static bool _dgn_square_is_boring(const coord_def &c)
 {
     // ignore vault squares by the same algorithm as _dgn_square_is_passable,
     // but in this case find only floor squares.
-    const dungeon_feature_type feat = env.grid(c);
+    const EDungeonFeatureType feat = env.grid(c);
     return (feat_has_solid_floor(feat) || feat_is_door(feat))
         && (env.mgrid(c) == NON_MONSTER
             || env.mons[env.mgrid(c)].is_firewood())
@@ -957,7 +957,7 @@ static bool _dgn_square_is_ever_passable(const coord_def &c)
 {
     if (!(env.level_map_mask(c) & MMT_OPAQUE))
     {
-        const dungeon_feature_type feat = env.grid(c);
+        const EDungeonFeatureType feat = env.grid(c);
         if (feat == DNGN_DEEP_WATER || feat == DNGN_LAVA)
             return true;
     }
@@ -1041,7 +1041,7 @@ static bool _is_upwards_exit_stair(const coord_def &c)
     // Is this a valid upwards or exit stair out of a branch? In general,
     // ensure that each region has a stone stair up.
 
-    const dungeon_feature_type feat = feat_at_no_mimic(c);
+    const EDungeonFeatureType feat = feat_at_no_mimic(c);
 
     if (feat == DNGN_EXIT_HELL)
         return false;
@@ -1065,7 +1065,7 @@ static bool _is_upwards_exit_stair(const coord_def &c)
 
 static bool _is_exit_stair(const coord_def &c)
 {
-    const dungeon_feature_type feat = feat_at_no_mimic(c);
+    const EDungeonFeatureType feat = feat_at_no_mimic(c);
 
     if (feat == DNGN_EXIT_HELL)
         return false;
@@ -1128,7 +1128,7 @@ static bool _is_exit_stair(const coord_def &c)
 // TODO: refactor this to something more usable
 static int _process_disconnected_zones(int x1, int y1, int x2, int y2,
                 bool choose_stairless,
-                dungeon_feature_type fill,
+                EDungeonFeatureType fill,
                 bool (*passable)(const coord_def &) = _dgn_square_is_passable,
                 bool (*fill_check)(const coord_def &) = nullptr,
                 int fill_small_zones = 0)
@@ -1232,7 +1232,7 @@ int dgn_count_tele_zones(bool choose_stairless)
 // zones with no stairs in them. If fill is set to anything other than
 // DNGN_UNSEEN, chosen zones will be filled with the provided feature.
 int dgn_count_disconnected_zones(bool choose_stairless,
-                                 dungeon_feature_type fill)
+                                 EDungeonFeatureType fill)
 {
     return _process_disconnected_zones(0, 0, GXM-1, GYM-1, choose_stairless,
                                        fill);
@@ -1280,7 +1280,7 @@ static void _fixup_descent_hatches()
             _set_grd(*ri, DNGN_FLOOR);
 }
 
-static void _dgn_place_feature_at_random_floor_square(dungeon_feature_type feat,
+static void _dgn_place_feature_at_random_floor_square(EDungeonFeatureType feat,
                                                       unsigned mask = MMT_VAULT)
 {
     coord_def place = _dgn_random_point_in_bounds(DNGN_FLOOR, mask, DNGN_FLOOR);
@@ -1296,7 +1296,7 @@ static void _place_dungeon_exit()
         return;
 
     _dgn_place_feature_at_random_floor_square(
-                static_cast<dungeon_feature_type>(DNGN_EXIT_DUNGEON));
+                static_cast<EDungeonFeatureType>(DNGN_EXIT_DUNGEON));
 }
 
 static void _mask_vault(const vault_placement &place, unsigned mask,
@@ -1506,7 +1506,7 @@ static bool _has_connected_downstairs_from(const coord_def &c)
     return where.x || !ff.did_leave_vault();
 }
 
-static bool _is_level_stair_connected(dungeon_feature_type feat)
+static bool _is_level_stair_connected(EDungeonFeatureType feat)
 {
     coord_def up = _find_level_feature(feat);
     if (up.x && up.y)
@@ -1695,7 +1695,7 @@ static void _fixup_walls()
     // If Vaults:$ -> all walls metal or crystal.
     // If part of crypt -> all walls stone.
 
-    dungeon_feature_type wall_type = DNGN_ROCK_WALL;
+    EDungeonFeatureType wall_type = DNGN_ROCK_WALL;
 
     if (!player_in_connected_branch())
         return;
@@ -1733,7 +1733,7 @@ void fixup_misplaced_items()
 
         if (in_bounds(item.pos))
         {
-            dungeon_feature_type feat = env.grid(item.pos);
+            EDungeonFeatureType feat = env.grid(item.pos);
             if (feat_has_solid_floor(feat))
                 continue;
 
@@ -1780,13 +1780,13 @@ static void _fixup_branch_stairs()
     const bool top = you.depth == 1;
     const bool bottom = at_branch_bottom();
 
-    const dungeon_feature_type exit =
+    const EDungeonFeatureType exit =
         root ? DNGN_EXIT_DUNGEON
              : branch.exit_stairs;
-    const dungeon_feature_type escape =
+    const EDungeonFeatureType escape =
         branch.escape_feature == NUM_FEATURES ? DNGN_ESCAPE_HATCH_UP :
                                                 branch.escape_feature;
-    const dungeon_feature_type up_hatch =
+    const EDungeonFeatureType up_hatch =
         top && bottom ? exit :
                   top ? DNGN_ESCAPE_HATCH_DOWN :
                         escape;
@@ -1864,7 +1864,7 @@ static list<coord_def> _find_stone_stairs(bool up_stairs)
     for (rectangle_iterator ri(1); ri; ++ri)
     {
         const coord_def& c = *ri;
-        const dungeon_feature_type feat = feat_at_no_mimic(c);
+        const EDungeonFeatureType feat = feat_at_no_mimic(c);
         if (feat_is_stone_stair(feat)
             && up_stairs == feat_is_stone_stair_up(feat))
         {
@@ -1885,9 +1885,9 @@ static list<coord_def> _find_stone_stairs(bool up_stairs)
  * @param hatch_type        What sort of hatch to turn excess stairs into.
  */
 static void _cull_redundant_stairs(list<coord_def> &stairs,
-                                   unsigned int needed_stairs,
+                                   uint32_t needed_stairs,
                                    bool preserve_vault_stairs,
-                                   dungeon_feature_type hatch_type)
+                                   EDungeonFeatureType hatch_type)
 {
     // we're going to iterate over the list, looking for redundant stairs.
     // (redundant = can walk from one to the other.) For each of
@@ -1901,7 +1901,7 @@ static void _cull_redundant_stairs(list<coord_def> &stairs,
     {
         const coord_def s1_loc = *iter1;
         // Ensure we don't search for the feature at s1. XXX: unwind_var?
-        const dungeon_feature_type saved_feat = env.grid(s1_loc);
+        const EDungeonFeatureType saved_feat = env.grid(s1_loc);
         env.grid(s1_loc) = DNGN_FLOOR;
 
         auto iter2 = iter1;
@@ -1943,9 +1943,9 @@ static void _cull_redundant_stairs(list<coord_def> &stairs,
  * @param hatch_type        What sort of hatch to turn excess stairs into.
  */
 static void _cull_random_stairs(list<coord_def> &stairs,
-                                unsigned int needed_stairs,
+                                uint32_t needed_stairs,
                                 bool preserve_vault_stairs,
-                                dungeon_feature_type hatch_type)
+                                EDungeonFeatureType hatch_type)
 {
     while (stairs.size() > needed_stairs)
     {
@@ -2001,9 +2001,9 @@ static bool _fixup_stone_stairs(bool preserve_vault_stairs,
 {
     list<coord_def> stairs = _find_stone_stairs(checking_up_stairs);
 
-    unsigned int needed_stairs;
-    dungeon_feature_type base;
-    dungeon_feature_type replace;
+    uint32_t needed_stairs;
+    EDungeonFeatureType base;
+    EDungeonFeatureType replace;
     if (checking_up_stairs)
     {
         replace = DNGN_FLOOR;
@@ -2079,7 +2079,7 @@ static bool _fixup_stone_stairs(bool preserve_vault_stairs,
         return true;
 
     // Add extra stairs to get to exactly three.
-    for (unsigned int s = stairs.size(); s < needed_stairs; s++)
+    for (uint32_t s = stairs.size(); s < needed_stairs; s++)
     {
         const uint32_t mask = preserve_vault_stairs ? MMT_VAULT : 0;
         const coord_def gc
@@ -2118,7 +2118,7 @@ static bool _fixup_stone_stairs(bool preserve_vault_stairs,
         const coord_def s2_loc = stairs.back();
         if (env.grid(s1_loc) == env.grid(s2_loc))
         {
-            _set_grd(s2_loc, (dungeon_feature_type)
+            _set_grd(s2_loc, (EDungeonFeatureType)
                      (base + (env.grid(s2_loc)-base+1) % needed_stairs));
         }
 
@@ -2144,7 +2144,7 @@ static bool _fixup_stone_stairs(bool preserve_vault_stairs)
 }
 
 static bool _add_feat_if_missing(bool (*iswanted)(const coord_def &),
-                                 dungeon_feature_type feat)
+                                 EDungeonFeatureType feat)
 {
     memset(travel_point_distance, 0, sizeof(travel_distance_grid_t));
     int nzones = 0;
@@ -2389,7 +2389,7 @@ static void _build_overflow_temples()
     if (temples.empty())
         return;
 
-    for (unsigned int i = 0; i < temples.size(); i++)
+    for (uint32_t i = 0; i < temples.size(); i++)
     {
         CrawlHashTable &temple = temples[i].get_table();
 
@@ -2499,11 +2499,11 @@ static void _build_overflow_temples()
 struct coord_feat
 {
     coord_def pos;
-    dungeon_feature_type feat;
+    EDungeonFeatureType feat;
     terrain_property_t prop;
-    unsigned int mask;
+    uint32_t mask;
 
-    coord_feat(const coord_def &c, dungeon_feature_type f)
+    coord_feat(const coord_def &c, EDungeonFeatureType f)
         : pos(c), feat(f), prop(), mask(0)
     {
     }
@@ -2576,7 +2576,7 @@ static void _ruin_level(Iterator iter,
         {
             const coord_def &p(cfeat.pos);
             replaced.push_back(p);
-            dungeon_feature_type replacement = cfeat.feat;
+            EDungeonFeatureType replacement = cfeat.feat;
             ASSERT(replacement != DNGN_UNSEEN);
 
             // Don't replace doors with impassable features.
@@ -2663,7 +2663,7 @@ static void _place_feature_mimics()
     for (rectangle_iterator ri(1); ri; ++ri)
     {
         const coord_def pos = *ri;
-        const dungeon_feature_type feat = env.grid(pos);
+        const EDungeonFeatureType feat = env.grid(pos);
 
         // Vault tag prevents mimic.
         if (map_masked(pos, MMT_NO_MIMIC))
@@ -2857,7 +2857,7 @@ static void _check_doors()
 }
 
 int count_feature_in_box(int x0, int y0, int x1, int y1,
-                         dungeon_feature_type feat)
+                         EDungeonFeatureType feat)
 {
     int result = 0;
     for (int i = x0; i < x1; ++i)
@@ -2882,7 +2882,7 @@ static void _prepare_water()
 
         for (adjacent_iterator ai(*ri); ai; ++ai)
         {
-            const dungeon_feature_type which_grid = env.grid(*ai);
+            const EDungeonFeatureType which_grid = env.grid(*ai);
 
             if (which_grid == DNGN_SHALLOW_WATER && one_chance_in(10)
                 || feat_has_dry_floor(which_grid) && one_chance_in(5))
@@ -3116,7 +3116,7 @@ static int _setup_temple_altars(CrawlHashTable &temple)
 
     _temple_altar_list.clear();
 
-    for (unsigned int i = 0; i < god_list.size(); i++)
+    for (uint32_t i = 0; i < god_list.size(); i++)
         _temple_altar_list.push_back((EGodType) god_list[i].get_byte());
 
     return (int)god_list.size();
@@ -3673,7 +3673,7 @@ static void _adjust_slime_stairs()
             return;
         else
         {
-            _set_grd(place, static_cast<dungeon_feature_type>(i));
+            _set_grd(place, static_cast<EDungeonFeatureType>(i));
             existing[i - stair_start] = place;
         }
     }
@@ -3722,7 +3722,7 @@ static void _adjust_slime_stairs()
         while (valid[rng].origin())
             rng = random2(valid.size());
 
-        _set_grd(valid[rng], static_cast<dungeon_feature_type>(i));
+        _set_grd(valid[rng], static_cast<EDungeonFeatureType>(i));
         valid[rng].reset();
     }
 }
@@ -3755,18 +3755,18 @@ void dgn_place_stone_stairs(bool maybe_place_hatches)
         if (!existing[i])
         {
             _dgn_place_feature_at_random_floor_square(
-                static_cast<dungeon_feature_type>(DNGN_STONE_STAIRS_DOWN_I + i));
+                static_cast<EDungeonFeatureType>(DNGN_STONE_STAIRS_DOWN_I + i));
         }
 
         if (!existing[DNGN_STONE_STAIRS_UP_I - stair_start + i])
         {
             _dgn_place_feature_at_random_floor_square(
-                static_cast<dungeon_feature_type>(DNGN_STONE_STAIRS_UP_I + i));
+                static_cast<EDungeonFeatureType>(DNGN_STONE_STAIRS_UP_I + i));
         }
     }
 }
 
-bool dgn_has_adjacent_feat(coord_def c, dungeon_feature_type feat)
+bool dgn_has_adjacent_feat(coord_def c, EDungeonFeatureType feat)
 {
     for (adjacent_iterator ai(c); ai; ++ai)
         if (env.grid(*ai) == feat)
@@ -3783,9 +3783,9 @@ coord_def dgn_random_point_in_margin(int margin)
 }
 
 static inline bool _point_matches_feat(coord_def c,
-                                       dungeon_feature_type searchfeat,
+                                       EDungeonFeatureType searchfeat,
                                        uint32_t mapmask,
-                                       dungeon_feature_type adjacent_feat,
+                                       EDungeonFeatureType adjacent_feat,
                                        bool monster_free)
 {
     return env.grid(c) == searchfeat
@@ -3813,9 +3813,9 @@ static inline bool _point_matches_feat(coord_def c,
 // If a suitable point is not available (or was not found in X tries),
 // returns coord_def(0,0)
 //
-static coord_def _dgn_random_point_in_bounds(dungeon_feature_type searchfeat,
+static coord_def _dgn_random_point_in_bounds(EDungeonFeatureType searchfeat,
                                      uint32_t mapmask,
-                                     dungeon_feature_type adjacent_feat,
+                                     EDungeonFeatureType adjacent_feat,
                                      bool monster_free,
                                      int tries)
 {
@@ -3864,7 +3864,7 @@ static coord_def _dgn_random_point_in_bounds(dungeon_feature_type searchfeat,
     }
 }
 
-static coord_def _place_specific_feature(dungeon_feature_type feat)
+static coord_def _place_specific_feature(EDungeonFeatureType feat)
 {
     /* Only overwrite vaults when absolutely necessary. */
     coord_def c = _dgn_random_point_in_bounds(DNGN_FLOOR, MMT_VAULT, DNGN_UNSEEN, true);
@@ -3930,7 +3930,7 @@ static void _place_branch_entrances(bool use_vaults)
 
         for (branch_iterator it; it; ++it)
         {
-            const dungeon_feature_type feat = feat_at_no_mimic(*ri);
+            const EDungeonFeatureType feat = feat_at_no_mimic(*ri);
             if (it->entry_stairs == feat)
             {
                 branch_entrance_placed[it->id] = true;
@@ -4178,7 +4178,7 @@ static void _place_aquatic_monsters()
         if (actor_at(*ri) || env.level_map_mask(*ri) & MMT_NO_MONS)
             continue;
 
-        dungeon_feature_type feat = env.grid(*ri);
+        EDungeonFeatureType feat = env.grid(*ri);
         if (feat == DNGN_SHALLOW_WATER || feat == DNGN_DEEP_WATER)
             water.push_back(*ri);
         else if (feat == DNGN_LAVA)
@@ -4341,7 +4341,7 @@ static void _randomly_place_item(int item)
 static void _builder_items()
 {
     int i = 0;
-    object_class_type specif_type = OBJ_RANDOM;
+    EObjectClassType specif_type = OBJ_RANDOM;
     int items_levels = env.absdepth0;
     int items_wanted = _num_items_wanted(items_levels);
 
@@ -4817,7 +4817,7 @@ static int _dgn_item_corpse(const item_spec &ispec, const coord_def where)
     rng::subgenerator corpse_rng;
 
     mons_spec mspec(ispec.corpse_monster_spec());
-    item_def* corpse = nullptr;
+    ItemDef* corpse = nullptr;
 
     for (int tries = 0; !corpse; tries++)
     {
@@ -4850,7 +4850,7 @@ static int _dgn_item_corpse(const item_spec &ispec, const coord_def where)
     return corpse->index();
 }
 
-static bool _apply_item_props(item_def &item, const item_spec &spec,
+static bool _apply_item_props(ItemDef &item, const item_spec &spec,
                               bool allow_useless, bool monster,
                               int item_level)
 {
@@ -4865,7 +4865,7 @@ static bool _apply_item_props(item_def &item, const item_spec &spec,
 
         vector<ESpellType> spells;
         CrawlVector spell_list = props[RANDBK_SPELLS_KEY].get_vector();
-        for (unsigned int i = 0; i < spell_list.size(); ++i)
+        for (uint32_t i = 0; i < spell_list.size(); ++i)
             spells.push_back((ESpellType) spell_list[i].get_int());
 
         spschool disc1 = (spschool)props[RANDBK_DISC1_KEY].get_short();
@@ -5035,7 +5035,7 @@ static bool _apply_item_props(item_def &item, const item_spec &spec,
     return true;
 }
 
-static object_class_type _superb_object_class()
+static EObjectClassType _superb_object_class()
 {
     return random_choose_weighted(
             20, OBJ_WEAPONS,
@@ -5070,7 +5070,7 @@ int concretize_item_level(int spec_level, int dgn_level)
     }
 }
 
-static object_class_type _concretize_type(const item_spec &spec)
+static EObjectClassType _concretize_type(const item_spec &spec)
 {
     if (spec.base_type != OBJ_RANDOM)
         return spec.base_type;
@@ -5081,7 +5081,7 @@ static object_class_type _concretize_type(const item_spec &spec)
         // an unobtainable superb misc item is guaranteed to fail to generate,
         // so prevent it from the start
         // n.b. used in exactly one place, see `grunt_nemelex_the_gamble`
-        object_class_type ret;
+        EObjectClassType ret;
         do
         {
             ret = _superb_object_class();
@@ -5110,7 +5110,7 @@ int dgn_place_item(const item_spec &spec,
         return NON_ITEM;
 
     const int level = concretize_item_level(spec.level, dgn_level);
-    const object_class_type base_type = _concretize_type(spec);
+    const EObjectClassType base_type = _concretize_type(spec);
 
     int useless_tries = 0;
     while (true)
@@ -5147,7 +5147,7 @@ int dgn_place_item(const item_spec &spec,
         if (item_made == NON_ITEM || item_made == -1)
             return NON_ITEM;
 
-        item_def &item(env.item[item_made]);
+        ItemDef &item(env.item[item_made]);
         item.pos = where;
 
         if (_apply_item_props(item, spec, useless_tries >= 10, false, level))
@@ -5201,7 +5201,7 @@ static void _dgn_give_mon_spec_items(mons_spec &mspec, Monster *mon)
     // Get rid of existing equipment.
     for (mon_inv_iterator ii(*mon); ii; ++ii)
     {
-        item_def &item = *ii;
+        ItemDef &item = *ii;
         mon->unequip(ii.slot(), false, true);
         destroy_item(item, true);
     }
@@ -5250,7 +5250,7 @@ static void _dgn_give_mon_spec_items(mons_spec &mspec, Monster *mon)
 
             if (!(item_made == NON_ITEM || item_made == -1))
             {
-                item_def &item(env.item[item_made]);
+                ItemDef &item(env.item[item_made]);
 
                 if (_apply_item_props(item, spec, (useless_tries >= 10), true, item_level))
                 {
@@ -5495,7 +5495,7 @@ Monster* dgn_place_monster(mons_spec &mspec, coord_def where,
 
     if (mons_class_is_animated_weapon(mons->type))
     {
-        item_def *wpn = mons->mslot_item(MSLOT_WEAPON);
+        ItemDef *wpn = mons->mslot_item(MSLOT_WEAPON);
         ASSERT(wpn);
         if (mons->type == MONS_DANCING_WEAPON)
             mons->ghost->init_dancing_weapon(*wpn, 100);
@@ -5540,7 +5540,7 @@ static bool _dgn_place_one_monster(const vault_placement &place,
 }
 
 /* "Oddball grids" are handled in _vault_grid. */
-static dungeon_feature_type _glyph_to_feat(int glyph)
+static EDungeonFeatureType _glyph_to_feat(int glyph)
 {
     return (glyph == 'x') ? DNGN_ROCK_WALL :
            (glyph == 'X') ? DNGN_PERMAROCK_WALL :
@@ -5581,7 +5581,7 @@ static dungeon_feature_type _glyph_to_feat(int glyph)
                           : DNGN_FLOOR; // includes everything else
 }
 
-dungeon_feature_type map_feature_at(map_def *map, const coord_def &c,
+EDungeonFeatureType map_feature_at(map_def *map, const coord_def &c,
                                     int rawfeat)
 {
     if (rawfeat == -1)
@@ -5602,7 +5602,7 @@ dungeon_feature_type map_feature_at(map_def *map, const coord_def &c,
                 return trap_feature(f.trap->tr_type);
         }
         else if (f.feat >= 0)
-            return static_cast<dungeon_feature_type>(f.feat);
+            return static_cast<EDungeonFeatureType>(f.feat);
         else if (f.glyph >= 0)
             return map_feature_at(nullptr, c, f.glyph);
         else if (f.shop)
@@ -5621,7 +5621,7 @@ static void _vault_grid_mapspec(vault_placement &place, const coord_def &where,
     if (f.trap)
         _place_specific_trap(where, f.trap.get(), 0);
     else if (f.feat >= 0)
-        env.grid(where) = static_cast<dungeon_feature_type>(f.feat);
+        env.grid(where) = static_cast<EDungeonFeatureType>(f.feat);
     else if (f.glyph >= 0)
         _vault_grid_glyph(place, where, f.glyph);
     else if (f.shop)
@@ -5675,7 +5675,7 @@ static void _vault_grid_glyph(vault_placement &place, const coord_def& where,
     if (vgrid == '$' || vgrid == '%' || vgrid == '*' || vgrid == '|')
     {
         int item_made = NON_ITEM;
-        object_class_type which_class = OBJ_RANDOM;
+        EObjectClassType which_class = OBJ_RANDOM;
         uint8_t which_type = OBJ_RANDOM;
         int which_depth = env.absdepth0;
 
@@ -5783,7 +5783,7 @@ static void _vault_grid_mons(vault_placement &place,
 
 // Only used for Slime:$ where it will turn the stone walls into floor once the
 // Royal Jelly has been killed, or at 6* Jiyva piety.
-bool seen_destroy_feat(dungeon_feature_type old_feat)
+bool seen_destroy_feat(EDungeonFeatureType old_feat)
 {
     coord_def p1(0, 0);
     coord_def p2(GXM - 1, GYM - 1);
@@ -5803,8 +5803,8 @@ bool seen_destroy_feat(dungeon_feature_type old_feat)
 }
 
 void dgn_replace_area(int sx, int sy, int ex, int ey,
-                      dungeon_feature_type replace,
-                      dungeon_feature_type feature,
+                      EDungeonFeatureType replace,
+                      EDungeonFeatureType feature,
                       unsigned mmask, bool needs_update)
 {
     dgn_replace_area(coord_def(sx, sy), coord_def(ex, ey),
@@ -5812,8 +5812,8 @@ void dgn_replace_area(int sx, int sy, int ex, int ey,
 }
 
 void dgn_replace_area(const coord_def& p1, const coord_def& p2,
-                       dungeon_feature_type replace,
-                       dungeon_feature_type feature, uint32_t mapmask,
+                       EDungeonFeatureType replace,
+                       EDungeonFeatureType feature, uint32_t mapmask,
                        bool needs_update)
 {
     for (rectangle_iterator ri(p1, p2); ri; ++ri)
@@ -6002,7 +6002,7 @@ vector<coord_def> dgn_join_the_dots_pathfind(const coord_def &from,
 
 bool join_the_dots(const coord_def &from, const coord_def &to,
                    uint32_t mapmask,
-                   bool (*overwritable)(dungeon_feature_type))
+                   bool (*overwritable)(EDungeonFeatureType))
 {
     if (!overwritable)
         overwritable = _feat_is_wall_floor_liquid;
@@ -6028,7 +6028,7 @@ bool join_the_dots(const coord_def &from, const coord_def &to,
     return !path.empty() || from == to;
 }
 
-static dungeon_feature_type _pick_temple_altar()
+static EDungeonFeatureType _pick_temple_altar()
 {
     if (_temple_altar_list.empty())
     {
@@ -6058,7 +6058,7 @@ static dungeon_feature_type _pick_temple_altar()
 }
 
 //jmf: Generate altar based on where you are, or possibly randomly.
-static dungeon_feature_type _pick_an_altar()
+static EDungeonFeatureType _pick_an_altar()
 {
     EGodType god;
 
@@ -6209,7 +6209,7 @@ static int _shop_num_items(const shop_spec &spec)
     if (spec.use_all && !spec.items.empty())
     {
         dprf(DIAG_DNGN, "Shop spec wants all items placed: %u of them.",
-             (unsigned int)spec.items.size());
+             (uint32_t)spec.items.size());
         return (int) spec.items.size();
     }
 
@@ -6255,7 +6255,7 @@ static bool _valid_item_for_shop(int item_index, shop_type shop_type_,
     if (item_index == NON_ITEM)
         return false;
 
-    const item_def &item = env.item[item_index];
+    const ItemDef &item = env.item[item_index];
     ASSERT(item.defined());
 
     // Don't generate gold in shops! This used to be possible with
@@ -6315,7 +6315,7 @@ static void _stock_shop_item(int j, shop_type shop_type_,
     // item index, maybe
     while (true)
     {
-        object_class_type basetype = item_in_shop(shop_type_);
+        EObjectClassType basetype = item_in_shop(shop_type_);
         int subtype = OBJ_RANDOM;
 
         if (!spec.items.empty() && !spec.use_all)
@@ -6370,7 +6370,7 @@ static void _stock_shop_item(int j, shop_type shop_type_,
 
     ASSERT(item_index != NON_ITEM);
 
-    item_def item = env.item[item_index];
+    ItemDef item = env.item[item_index];
 
     // If this is a book or parchment, note it down in the appropriate array
     // (unless it's a randbook)
@@ -6450,7 +6450,7 @@ void place_spec_shop(const coord_def& where, shop_spec &spec, int shop_level)
         _stock_shop_item(j, shop.type, stocked, supplied, spec, shop, shop_level);
 }
 
-object_class_type item_in_shop(shop_type shop_type)
+EObjectClassType item_in_shop(shop_type shop_type)
 {
     switch (shop_type)
     {
@@ -6505,7 +6505,7 @@ static bool _spotty_seed_ok(const coord_def& p)
            && p.x < GXM - margin && p.y < GYM - margin;
 }
 
-static bool _feat_is_wall_floor_liquid(dungeon_feature_type feat)
+static bool _feat_is_wall_floor_liquid(EDungeonFeatureType feat)
 {
     return feat_is_water(feat)
            || feat_is_tree(feat)
@@ -6519,7 +6519,7 @@ static bool _feat_is_wall_floor_liquid(dungeon_feature_type feat)
 // It might be better to aim for a more open connection -- currently
 // it stops pretty much as soon as connectivity is attained.
 static set<coord_def> _dgn_spotty_connect_path(const coord_def& from,
-            bool (*overwritable)(dungeon_feature_type))
+            bool (*overwritable)(EDungeonFeatureType))
 {
     set<coord_def> flatten;
     set<coord_def> border;
@@ -6571,7 +6571,7 @@ static set<coord_def> _dgn_spotty_connect_path(const coord_def& from,
 }
 
 static bool _connect_spotty(const coord_def& from,
-                            bool (*overwritable)(dungeon_feature_type))
+                            bool (*overwritable)(EDungeonFeatureType))
 {
     const set<coord_def> spotty_path =
         _dgn_spotty_connect_path(from, overwritable);
@@ -6708,7 +6708,7 @@ static coord_def _find_named_hatch_dest(string hatch_name)
     return markers[0]->pos;
 }
 
-static coord_def _get_feat_dest(coord_def base_pos, dungeon_feature_type feat,
+static coord_def _get_feat_dest(coord_def base_pos, EDungeonFeatureType feat,
                                 const string &hatch_name)
 {
     const bool shaft = feat == DNGN_TRAP_SHAFT;
@@ -6764,7 +6764,7 @@ coord_def dgn_random_point_from(const coord_def &c, int radius, int margin)
     return coord_def();
 }
 
-coord_def dgn_find_feature_marker(dungeon_feature_type feat)
+coord_def dgn_find_feature_marker(EDungeonFeatureType feat)
 {
     for (map_marker *mark : env.markers.get_all(MAT_FEATURE))
         if (dynamic_cast<map_feature_marker*>(mark)->feat == feat)
@@ -6793,7 +6793,7 @@ static void _fixup_slime_hatch_dest(coord_def* pos)
     ASSERT(max_walls < 9);
 }
 
-coord_def dgn_find_nearby_stair(dungeon_feature_type stair_to_find,
+coord_def dgn_find_nearby_stair(EDungeonFeatureType stair_to_find,
                                 coord_def base_pos, bool find_closest,
                                 string hatch_name)
 {
@@ -6868,7 +6868,7 @@ coord_def dgn_find_nearby_stair(dungeon_feature_type stair_to_find,
                              + (ypos-basey)*(ypos-basey);
 
             const coord_def pos(xpos, ypos);
-            const dungeon_feature_type feat = orig_terrain_no_mimic(pos);
+            const EDungeonFeatureType feat = orig_terrain_no_mimic(pos);
 
             if (feat == stair_to_find)
             {
@@ -6919,12 +6919,12 @@ coord_def dgn_find_nearby_stair(dungeon_feature_type stair_to_find,
                 || stair_to_find == DNGN_ESCAPE_HATCH_DOWN
                 || stair_to_find == DNGN_FLOOR)
             {
-                good_stair = feat_is_stone_stair_down((dungeon_feature_type)looking_at)
+                good_stair = feat_is_stone_stair_down((EDungeonFeatureType)looking_at)
                              || looking_at == DNGN_ESCAPE_HATCH_DOWN;
             }
             else
             {
-                good_stair = feat_is_stone_stair_up((dungeon_feature_type)looking_at)
+                good_stair = feat_is_stone_stair_up((EDungeonFeatureType)looking_at)
                               || looking_at == DNGN_ESCAPE_HATCH_UP;
             }
 
@@ -7104,11 +7104,11 @@ void read_level_connectivity(reader &th)
     ASSERT(nb <= NUM_BRANCHES);
     for (int i = 0; i < nb; i++)
     {
-        unsigned int depth = brdepth[i] > 0 ? brdepth[i] : 0;
-        unsigned int num_entries = unmarshallInt(th);
+        uint32_t depth = brdepth[i] > 0 ? brdepth[i] : 0;
+        uint32_t num_entries = unmarshallInt(th);
         connectivity[i].resize(max(depth, num_entries));
 
-        for (unsigned int e = 0; e < num_entries; e++)
+        for (uint32_t e = 0; e < num_entries; e++)
             connectivity[i][e].read(th);
     }
 }
@@ -7119,7 +7119,7 @@ void write_level_connectivity(writer &th)
     for (int i = 0; i < NUM_BRANCHES; i++)
     {
         marshallInt(th, connectivity[i].size());
-        for (unsigned int e = 0; e < connectivity[i].size(); e++)
+        for (uint32_t e = 0; e < connectivity[i].size(); e++)
             connectivity[i][e].write(th);
     }
 }
@@ -7179,7 +7179,7 @@ static bool _fixup_interlevel_connectivity()
     int max_region = 0;
     for (rectangle_iterator ri(0); ri; ++ri)
     {
-        const dungeon_feature_type feat = feat_at_no_mimic(*ri);
+        const EDungeonFeatureType feat = feat_at_no_mimic(*ri);
         switch (feat)
         {
         case DNGN_STONE_STAIRS_DOWN_I:
@@ -7381,7 +7381,7 @@ static bool _fixup_interlevel_connectivity()
     for (int i = 0; i < up_region_max; i++)
     {
         _set_grd(up_gc[i],
-            (dungeon_feature_type)(DNGN_STONE_STAIRS_UP_I + assign_cur[i]));
+            (EDungeonFeatureType)(DNGN_STONE_STAIRS_UP_I + assign_cur[i]));
     }
 
     // Fill in connectivity and regions.
@@ -7453,7 +7453,7 @@ void vault_placement::apply_grid()
             if (feat == ' ')
                 continue;
 
-            const dungeon_feature_type oldgrid = env.grid(*ri);
+            const EDungeonFeatureType oldgrid = env.grid(*ri);
 
             if (clear)
             {
@@ -7475,7 +7475,7 @@ void vault_placement::apply_grid()
                 // this too, but only if oldgrid != newgrid, so we
                 // make sure here.
                 tile_init_flavour(*ri);
-                const dungeon_feature_type newgrid = env.grid(*ri);
+                const EDungeonFeatureType newgrid = env.grid(*ri);
                 env.grid(*ri) = oldgrid;
                 dungeon_terrain_changed(*ri, newgrid, true);
                 remove_markers_and_listeners_at(*ri);
@@ -7536,7 +7536,7 @@ int vault_placement::connect(bool spotty) const
 // to try and avoid the duplication.
 // TODO: this should be const, but a lot of mapdef stuff is not properly
 // marked for this
-dungeon_feature_type vault_placement::feature_at(const coord_def &c)
+EDungeonFeatureType vault_placement::feature_at(const coord_def &c)
 {
     // Can't check outside bounds of vault
     if (size.zero() || c.x > size.x || c.y > size.y)
@@ -7570,7 +7570,7 @@ bool vault_placement::is_exit(const coord_def &c) const
     const int feat = map.map.glyph(c);
     return feat == '@';
 }
-static dungeon_feature_type _vault_inspect(vault_placement &place,
+static EDungeonFeatureType _vault_inspect(vault_placement &place,
                         int vgrid, keyed_mapspec *mapsp)
 {
     // The two functions called are
@@ -7580,16 +7580,16 @@ static dungeon_feature_type _vault_inspect(vault_placement &place,
         return _vault_inspect_glyph(vgrid);
 }
 
-static dungeon_feature_type _vault_inspect_mapspec(vault_placement &place,
+static EDungeonFeatureType _vault_inspect_mapspec(vault_placement &place,
                                                    keyed_mapspec& mapsp)
 {
     UNUSED(place);
-    dungeon_feature_type found = NUM_FEATURES;
+    EDungeonFeatureType found = NUM_FEATURES;
     const feature_spec f = mapsp.get_feat();
     if (f.trap)
         found = trap_feature(f.trap->tr_type);
     else if (f.feat >= 0)
-        found = static_cast<dungeon_feature_type>(f.feat);
+        found = static_cast<EDungeonFeatureType>(f.feat);
     else if (f.glyph >= 0)
         found = _vault_inspect_glyph(f.glyph);
     else if (f.shop)
@@ -7600,10 +7600,10 @@ static dungeon_feature_type _vault_inspect_mapspec(vault_placement &place,
     return found;
 }
 
-static dungeon_feature_type _vault_inspect_glyph(int vgrid)
+static EDungeonFeatureType _vault_inspect_glyph(int vgrid)
 {
     // Get the base feature according to the glyph
-    dungeon_feature_type found = NUM_FEATURES;
+    EDungeonFeatureType found = NUM_FEATURES;
     if (vgrid != -1)
         found = _glyph_to_feat(vgrid);
 

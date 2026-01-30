@@ -26,7 +26,7 @@ void destroy_items_in_player_inventory();
 /*
 TEST_CASE_METHOD(MockPlayerYouTestsFixture,
                  "Monte Carlo mutation ac testing", "[single-file]"){
-    mutation_type mut;
+    EMutationType mut;
 
     int mutation_number;
 

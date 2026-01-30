@@ -427,7 +427,7 @@ void ghost_demon::init_player_ghost()
 {
     // don't preserve transformations for ghosty purposes
     unwind_var<transformation> form(you.form, transformation::none);
-    unwind_var<player_equip_set> eq(you.equipment);
+    unwind_var<PlayerEquipSet> eq(you.equipment);
     unwind_var<bool> fishtail(you.fishtail, false);
     you.equipment.unmeld_all_equipment(true);
 
@@ -461,7 +461,7 @@ void ghost_demon::init_player_ghost()
     {
         // This includes ranged weapons, but they're treated as melee.
 
-        const item_def& weapon = *you.weapon();
+        const ItemDef& weapon = *you.weapon();
         if (is_weapon(weapon))
         {
             damage = property(weapon, PWPN_DAMAGE);
@@ -1002,7 +1002,7 @@ void ghost_demon::ugly_thing_add_resistance(bool very_ugly,
     resists = _ugly_thing_resists(very_ugly, u_att_flav);
 }
 
-void ghost_demon::init_dancing_weapon(const item_def& weapon, int power)
+void ghost_demon::init_dancing_weapon(const ItemDef& weapon, int power)
 {
     int delay = property(weapon, PWPN_SPEED);
     int damg  = property(weapon, PWPN_DAMAGE);
@@ -1039,7 +1039,7 @@ void ghost_demon::init_dancing_weapon(const item_def& weapon, int power)
     damage = max(1, damage * power / 100);
 }
 
-void ghost_demon::init_spectral_weapon(const item_def& weapon)
+void ghost_demon::init_spectral_weapon(const ItemDef& weapon)
 {
     colour = weapon.get_colour();
     flies  = true;

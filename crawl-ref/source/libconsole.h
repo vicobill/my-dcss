@@ -33,7 +33,7 @@ int wherey();
 void putwch(char32_t c);
 int getch_ck();
 bool kbhit();
-void delay(unsigned int ms);
+void delay(uint32_t ms);
 void puttext(int x, int y, const crawl_view_buffer &vbuf);
 void update_screen();
 

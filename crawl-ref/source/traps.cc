@@ -796,12 +796,12 @@ trap_type get_trap_type(const coord_def& pos)
     return TRAP_UNASSIGNED;
 }
 
-dungeon_feature_type trap_def::feature() const
+EDungeonFeatureType trap_def::feature() const
 {
     return trap_feature(type);
 }
 
-dungeon_feature_type trap_feature(trap_type type)
+EDungeonFeatureType trap_feature(trap_type type)
 {
     switch (type)
     {
@@ -854,7 +854,7 @@ dungeon_feature_type trap_feature(trap_type type)
     }
 }
 
-trap_type trap_type_from_feature(dungeon_feature_type type)
+trap_type trap_type_from_feature(EDungeonFeatureType type)
 {
     switch (type)
     {

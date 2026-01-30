@@ -31,26 +31,26 @@ public:
     virtual ~FTFontWrapper();
 
     // font loading
-    virtual bool load_font(const char *font_name, unsigned int font_size) override;
+    virtual bool load_font(const char *font_name, uint32_t font_size) override;
     virtual bool configure_font() override;
-    virtual bool resize(unsigned int size) override;
+    virtual bool resize(uint32_t size) override;
 
     // render just text
-    virtual void render_textblock(unsigned int x, unsigned int y,
+    virtual void render_textblock(uint32_t x, uint32_t y,
                                   char32_t *chars, uint8_t *colours,
-                                  unsigned int width, unsigned int height,
+                                  uint32_t width, uint32_t height,
                                   bool drop_shadow = false) override;
 
     // render text + background box
-    virtual void render_tooltip(unsigned int x, unsigned int y,
+    virtual void render_tooltip(uint32_t x, uint32_t y,
                                const formatted_string &text,
                                const coord_def &min_pos,
                                const coord_def &max_pos) override;
 
-    virtual void render_string(unsigned int x, unsigned int y,
+    virtual void render_string(uint32_t x, uint32_t y,
                                const formatted_string &text) override;
 
-    virtual void render_hover_string(unsigned int x, unsigned int y,
+    virtual void render_hover_string(uint32_t x, uint32_t y,
                                const formatted_string &text) override;
 
     // FontBuffer helper functions
@@ -66,20 +66,20 @@ public:
     virtual void store(FontBuffer &buf, float &x, float &y, char32_t c,
                        const VColour &fg_col, const VColour &bg_col) override;
 
-    virtual unsigned int char_width(bool logical=true) const override;
-    virtual unsigned int char_height(bool logical=true) const override;
-    virtual unsigned int max_width(int length, bool logical=true) const override;
-    virtual unsigned int max_height(int length, bool logical=true) const override;
+    virtual uint32_t char_width(bool logical=true) const override;
+    virtual uint32_t char_height(bool logical=true) const override;
+    virtual uint32_t max_width(int length, bool logical=true) const override;
+    virtual uint32_t max_height(int length, bool logical=true) const override;
 
-    virtual unsigned int string_width(const char *text, bool logical=true) override;
-    virtual unsigned int string_width(const formatted_string &str, bool logical=true) override;
-    virtual unsigned int string_height(const char *text, bool logical=true) const override;
-    virtual unsigned int string_height(const formatted_string &str, bool logical=true) const override;
+    virtual uint32_t string_width(const char *text, bool logical=true) override;
+    virtual uint32_t string_width(const formatted_string &str, bool logical=true) override;
+    virtual uint32_t string_height(const char *text, bool logical=true) const override;
+    virtual uint32_t string_height(const formatted_string &str, bool logical=true) const override;
 
     // Try to split this string to fit in w x h pixel area.
     virtual formatted_string split(const formatted_string &str,
-                                   unsigned int max_width,
-                                   unsigned int max_height) override;
+                                   uint32_t max_width,
+                                   uint32_t max_height) override;
 
     virtual const GenericTexture *font_tex() const override;
 
@@ -96,11 +96,11 @@ protected:
 
     int find_index_before_width(const char *str, int max_width);
 
-    unsigned int map_unicode(char *ch);
-    unsigned int map_unicode(char32_t uchar, bool update);
-    unsigned int map_unicode(char32_t uchar);
-    void load_glyph(unsigned int c, char32_t uchar);
-    void draw_m_buf(unsigned int x_pos, unsigned int y_pos, bool drop_shadow);
+    uint32_t map_unicode(char *ch);
+    uint32_t map_unicode(char32_t uchar, bool update);
+    uint32_t map_unicode(char32_t uchar);
+    void load_glyph(uint32_t c, char32_t uchar);
+    void draw_m_buf(uint32_t x_pos, uint32_t y_pos, bool drop_shadow);
 
     struct GlyphInfo
     {
@@ -141,8 +141,8 @@ protected:
 
     // other font metrics
     coord_def charsz;
-    unsigned int m_ft_width;
-    unsigned int m_ft_height;
+    uint32_t m_ft_width;
+    uint32_t m_ft_height;
     int m_max_width;
     int m_max_height;
 
@@ -152,7 +152,7 @@ protected:
     FT_Byte *ttf;
     FT_Face face;
     unsigned char *pixels;
-    unsigned int fsize;
+    uint32_t fsize;
 };
 
 #endif // USE_FT

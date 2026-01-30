@@ -190,15 +190,15 @@ public:
     uint8_t max_level;
     int hit_points_regeneration;
     int magic_points_regeneration;
-    unsigned int experience;
-    unsigned int total_experience; // 10 * amount of xp put into skills, used
+    uint32_t experience;
+    uint32_t total_experience; // 10 * amount of xp put into skills, used
                                    // only for skill_cost_level
     int experience_level;
     int gold;
     int zigs_completed, zig_max;
 
     // Full set of infomation on which inventory items are equipped where.
-    player_equip_set equipment;
+    PlayerEquipSet equipment;
 
     FixedArray<int, NUM_OBJECT_CLASSES, MAX_SUBTYPES> force_autopickup;
 
@@ -215,7 +215,7 @@ public:
     //      ever equip items that are in this vector.
     //
     //      Most other places should never know this slot exists.
-    FixedVector< item_def, ENDOFPACK + 1 > inv;
+    FixedVector< ItemDef, ENDOFPACK + 1 > inv;
     FixedBitVector<NUM_RUNE_TYPES> runes;
     int obtainable_runes; // can be != 15 in Sprint
 
@@ -234,7 +234,7 @@ public:
     bool transform_uncancellable;
     bool fishtail; // Merfolk fishtail transformation
 
-    unsigned short pet_target;
+    uint16_t pet_target;
 
     durations_t duration;
     bool apply_berserk_penalty;         // Whether to apply the berserk penalty at
@@ -252,15 +252,15 @@ public:
     FixedVector<uint8_t, NUM_SKILLS> skills; ///< skill level
     FixedVector<ETrainingStatus, NUM_SKILLS> train; ///< see enum def
     FixedVector<ETrainingStatus, NUM_SKILLS> train_alt; ///< config of other mode
-    FixedVector<unsigned int, NUM_SKILLS>  training; ///< percentage of XP used
+    FixedVector<uint32_t, NUM_SKILLS>  training; ///< percentage of XP used
     FixedBitVector<NUM_SKILLS> can_currently_train; ///< Is training this skill allowed?
     FixedBitVector<NUM_SKILLS> should_show_skill; ///< Is this skill shown by default?
-    FixedVector<unsigned int, NUM_SKILLS> skill_points;
-    FixedVector<unsigned int, NUM_SKILLS> training_targets; ///< Training targets, scaled by 10 (so [0,270]).  0 means no target.
+    FixedVector<uint32_t, NUM_SKILLS> skill_points;
+    FixedVector<uint32_t, NUM_SKILLS> training_targets; ///< Training targets, scaled by 10 (so [0,270]).  0 means no target.
     int experience_pool; ///< XP waiting to be applied.
     FixedVector<uint8_t, NUM_SKILLS>  skill_order;
     /// manuals
-    FixedVector<unsigned int, NUM_SKILLS>  skill_manual_points;
+    FixedVector<uint32_t, NUM_SKILLS>  skill_manual_points;
 
 
     bool auto_training;
@@ -497,7 +497,7 @@ public:
 
     // Set when the character is going to a new level, to guard against levgen
     // failures
-    dungeon_feature_type transit_stair;
+    EDungeonFeatureType transit_stair;
     bool entering_level;
 
     int    escaped_death_cause;
@@ -527,7 +527,7 @@ public:
     int seen_portals;
 
     // Number of viewport refreshes.
-    unsigned int frame_no;
+    uint32_t frame_no;
 
 
     // ---------------------
@@ -550,7 +550,7 @@ public:
     // Set player position without updating view geometry.
     void set_position(const coord_def &c) override;
 
-    bool move_to(const coord_def& newpos, movement_type flags = MV_DEFAULT,
+    bool move_to(const coord_def& newpos, EMovementType flags = MV_DEFAULT,
                  bool defer_finalisation = false) override;
     void finalise_movement(const Actor* to_blame = nullptr) override;
 
@@ -635,7 +635,7 @@ public:
     string shout_verb(bool directed = false) const;
     int shout_volume() const;
 
-    int base_ac_from(const item_def &armour, int scale = 1,
+    int base_ac_from(const ItemDef &armour, int scale = 1,
                      bool include_form = true) const;
 
     int corrosion_amount() const;
@@ -673,17 +673,17 @@ public:
     bool        floundering() const override;
     bool        extra_balanced() const override;
     bool        slow_in_water() const;
-    bool        can_pass_through_feat(dungeon_feature_type grid) const override;
+    bool        can_pass_through_feat(EDungeonFeatureType grid) const override;
     bool        can_burrow() const override;
-    bool        is_habitable_feat(dungeon_feature_type actual_grid) const
+    bool        is_habitable_feat(EDungeonFeatureType actual_grid) const
         override;
     size_type   body_size(size_part_type psize = PSIZE_TORSO,
                           bool base = false) const override;
-    brand_type  damage_brand(const item_def* weapon) const;
-    vorpal_damage_type damage_type(const item_def* weapon) const;
-    random_var  attack_delay(const item_def *projectile = nullptr) const override;
+    brand_type  damage_brand(const ItemDef* weapon) const;
+    vorpal_damage_type damage_type(const ItemDef* weapon) const;
+    random_var  attack_delay(const ItemDef *projectile = nullptr) const override;
     random_var  melee_attack_delay() const override;
-    random_var  attack_delay_with(const item_def *weapon, bool melee_only = false) const;
+    random_var  attack_delay_with(const ItemDef *weapon, bool melee_only = false) const;
     int         constriction_damage(constrict_type typ) const override;
 
     int       has_claws(bool allow_tran = true) const override;
@@ -721,26 +721,26 @@ public:
     int       how_mutated(bool normal = true, bool silver = false, bool all_innate = false,
                           bool temp = false, bool levels = true) const;
 
-    int wearing(object_class_type obj_type, int sub_type,
+    int wearing(EObjectClassType obj_type, int sub_type,
                 bool count_plus = 0, bool check_attuned = false) const override;
-    int wearing_ego(object_class_type obj_type, int ego) const override;
+    int wearing_ego(EObjectClassType obj_type, int ego) const override;
     int scan_artefacts(artefact_prop_type which_property,
-                       vector<const item_def *> *matches = nullptr) const override;
+                       vector<const ItemDef *> *matches = nullptr) const override;
     bool unrand_equipped(int unrand_index, bool include_melded = false) const override;
 
-    bool weapon_is_good_stab(const item_def *weapon = nullptr) const;
+    bool weapon_is_good_stab(const ItemDef *weapon = nullptr) const;
     bool has_good_stab() const;
 
     int infusion_amount() const;
 
-    item_def *weapon(int which_attack = -1) const override;
-    item_def *body_armour() const override;
-    item_def *shield() const override;
-    item_def *offhand_item() const override;
-    item_def *offhand_weapon() const override;
-    item_def *active_talisman() const;
+    ItemDef *weapon(int which_attack = -1) const override;
+    ItemDef *body_armour() const override;
+    ItemDef *shield() const override;
+    ItemDef *offhand_item() const override;
+    ItemDef *offhand_weapon() const override;
+    ItemDef *active_talisman() const;
 
-    hands_reqd_type hands_reqd(const item_def &item,
+    hands_reqd_type hands_reqd(const ItemDef &item,
                                bool base = false) const override;
 
     bool can_wear_barding(bool temp = false) const;
@@ -948,13 +948,13 @@ public:
 
     // Calculates total permanent AC/EV/SH if the player was/wasn't wearing a
     // given item, along with the fail rate on all their known spells.
-    void preview_stats_with_specific_item(int scale, const item_def& new_item,
+    void preview_stats_with_specific_item(int scale, const ItemDef& new_item,
                                           int *ac, int *ev, int *sh,
                                           FixedVector<int, MAX_KNOWN_SPELLS> *fail);
-    void preview_stats_without_specific_item(int scale, const item_def& item_to_remove,
+    void preview_stats_without_specific_item(int scale, const ItemDef& item_to_remove,
                                              int *ac, int *ev, int *sh,
                                              FixedVector<int, MAX_KNOWN_SPELLS> *fail);
-    void preview_stats_in_specific_form(int scale, const item_def& talisman,
+    void preview_stats_in_specific_form(int scale, const ItemDef& talisman,
                                         int *ac, int *ev, int *sh,
                                         FixedVector<int, MAX_KNOWN_SPELLS> *fail);
 
@@ -1042,7 +1042,7 @@ protected:
 };
 
 class Monster;
-struct item_def;
+struct ItemDef;
 
 class player_vanishes
 {
@@ -1091,7 +1091,7 @@ bool player_acrobatic();
 int player_parrying();
 void update_parrying_status();
 
-bool is_effectively_light_armour(const item_def *item);
+bool is_effectively_light_armour(const ItemDef *item);
 bool player_effectively_in_light_armour();
 
 int player_shield_racial_factor();
@@ -1160,7 +1160,7 @@ int get_teleportitis_level();
 
 int player_monster_detect_radius();
 
-unsigned int exp_needed(int lev, int exp_apt = -99);
+uint32_t exp_needed(int lev, int exp_apt = -99);
 bool will_gain_life(int lev);
 
 bool dur_expiring(duration_type dur);
@@ -1169,7 +1169,7 @@ void display_char_status();
 void forget_map(bool rot = false);
 
 int get_exp_progress();
-unsigned int gain_exp(unsigned int exp_gained);
+uint32_t gain_exp(uint32_t exp_gained);
 void apply_exp();
 
 int xp_to_level_diff(int xp, int scale=1);
@@ -1182,7 +1182,7 @@ EMonsterType player_mons(bool transform = true);
 void update_player_symbol();
 void update_vision_range();
 
-maybe_bool you_can_wear(equipment_slot slot, bool include_form = false);
+maybe_bool you_can_wear(EEquipmentSlot slot, bool include_form = false);
 bool player_can_use_armour();
 
 bool player_has_hair(bool temp = true, bool include_mutations = true);
@@ -1294,12 +1294,12 @@ void player_end_berserk();
 void handle_player_drowning(int delay);
 
 // Determines if the given grid is dangerous for the player to enter.
-bool is_feat_dangerous(dungeon_feature_type feat, bool permanently = false,
+bool is_feat_dangerous(EDungeonFeatureType feat, bool permanently = false,
                        bool ignore_flight = false);
 void enable_emergency_flight();
 
-bool need_expiration_warning(duration_type dur, dungeon_feature_type feat);
-bool need_expiration_warning(dungeon_feature_type feat);
+bool need_expiration_warning(duration_type dur, EDungeonFeatureType feat);
+bool need_expiration_warning(EDungeonFeatureType feat);
 bool need_expiration_warning(duration_type dur, coord_def p = you.pos());
 bool need_expiration_warning(coord_def p = you.pos());
 

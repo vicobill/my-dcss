@@ -14,18 +14,18 @@ using std::vector;
 
 struct shop_struct;
 
-int artefact_value(const item_def &item);
+int artefact_value(const ItemDef &item);
 
 // ident == true overrides the item ident level and gives the price
 // as if the item was fully id'd
-unsigned int item_value(item_def item, bool ident = false);
+uint32_t item_value(ItemDef item, bool ident = false);
 // price of an item if it were being sold in a given shop
-int item_price(const item_def& item, const shop_struct& shop);
+int item_price(const ItemDef& item, const shop_struct& shop);
 // Return true if an item is classified as a worthless consumable.
 // Note that this does not take into account the player's condition:
 // curse scrolls are worthless for everyone, most potions aren't worthless
 // for mummies, etcetera.
-bool is_worthless_consumable(const item_def &item);
+bool is_worthless_consumable(const ItemDef &item);
 
 void shop();
 void shop(shop_struct& shop, const level_pos& pos);
@@ -39,8 +39,8 @@ string shop_type_name(shop_type type);
 
 bool shoptype_identifies_stock(shop_type type);
 
-bool is_shop_item(const item_def &item);
-bool shop_item_unknown(const item_def &item);
+bool is_shop_item(const ItemDef &item);
+bool shop_item_unknown(const ItemDef &item);
 bool have_voucher();
 
 shop_type str_to_shoptype(const string &s);
@@ -63,7 +63,7 @@ struct shop_struct
 
     FixedVector<uint8_t, 3> keeper_name;
 
-    vector<item_def> stock;
+    vector<ItemDef> stock;
 #if TAG_MAJOR_VERSION == 34
     uint8_t num; // used in a save compat hack
 #endif
@@ -80,20 +80,20 @@ class ShoppingList
 public:
     ShoppingList();
 
-    bool add_thing(const item_def &item, int cost,
+    bool add_thing(const ItemDef &item, int cost,
                    const level_pos* pos = nullptr);
 
-    bool is_on_list(const item_def &item, const level_pos* pos = nullptr) const;
+    bool is_on_list(const ItemDef &item, const level_pos* pos = nullptr) const;
     bool is_on_list(string desc, const level_pos* pos = nullptr) const;
 
-    bool del_thing(const item_def &item, const level_pos* pos = nullptr);
+    bool del_thing(const ItemDef &item, const level_pos* pos = nullptr);
     bool del_thing(string desc, const level_pos* pos = nullptr);
 
     void del_things_from(const level_id &lid);
 
-    void item_type_identified(object_class_type base_type, int sub_type);
+    void item_type_identified(EObjectClassType base_type, int sub_type);
     void spells_added_to_library(const vector<ESpellType>& spells, bool quiet);
-    bool cull_identical_items(const item_def& item, int cost = -1);
+    bool cull_identical_items(const ItemDef& item, int cost = -1);
     void remove_gozag_shops();
 #if TAG_MAJOR_VERSION == 34
     void remove_dead_shops();
@@ -113,8 +113,8 @@ public:
 
     vector<shoplist_entry> entries();
 
-    static bool items_are_same(const item_def& item_a,
-                               const item_def& item_b);
+    static bool items_are_same(const ItemDef& item_a,
+                               const ItemDef& item_b);
 
     void do_excursion_work();
 
@@ -127,10 +127,10 @@ private:
     int max_buyable_cost;
     int max_buyable_idx;
 
-    vector<pair<object_class_type, int>> need_excursions;
+    vector<pair<EObjectClassType, int>> need_excursions;
 
 private:
-    unordered_set<int> find_thing(const item_def &item, const level_pos &pos) const;
+    unordered_set<int> find_thing(const ItemDef &item, const level_pos &pos) const;
     unordered_set<int> find_thing(const string &desc, const level_pos &pos) const;
     void del_thing_at_index(int idx);
     template <typename C> void del_thing_at_indices(C const &idxs);
@@ -141,7 +141,7 @@ private:
 public:
     // what is this nonsense
     static       bool        thing_is_item(const CrawlHashTable& thing);
-    static const item_def&   get_thing_item(const CrawlHashTable& thing);
+    static const ItemDef&   get_thing_item(const CrawlHashTable& thing);
     static       string get_thing_desc(const CrawlHashTable& thing);
 
     static int       thing_cost(const CrawlHashTable& thing);
@@ -152,7 +152,7 @@ public:
                              description_level_type descrip = DESC_PLAIN);
     static string describe_thing(const CrawlHashTable& thing,
                                  description_level_type descrip = DESC_PLAIN);
-    static string item_name_simple(const item_def& item, bool ident = false);
+    static string item_name_simple(const ItemDef& item, bool ident = false);
 };
 
 extern ShoppingList shopping_list;

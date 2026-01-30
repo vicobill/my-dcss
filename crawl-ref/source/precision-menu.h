@@ -97,8 +97,8 @@ protected:
 
 #ifdef USE_TILE_LOCAL
     // Holds the conversion values to translate unit values to pixel values
-    unsigned int m_unit_width_pixels;
-    unsigned int m_unit_height_pixels;
+    uint32_t m_unit_width_pixels;
+    uint32_t m_unit_height_pixels;
     int get_vertical_offset() const;
 #endif
 
@@ -304,8 +304,8 @@ protected:
     vector<MenuItem*> m_entries;
 #ifdef USE_TILE_LOCAL
     // Holds the conversion values to translate unit values to pixel values
-    unsigned int m_unit_width_pixels;
-    unsigned int m_unit_height_pixels;
+    uint32_t m_unit_width_pixels;
+    uint32_t m_unit_height_pixels;
 #endif
 };
 

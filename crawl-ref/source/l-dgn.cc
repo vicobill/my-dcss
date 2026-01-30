@@ -808,7 +808,7 @@ static int dgn_reset_feature_name_for(lua_State *ls)
     if (map_index != INVALID_MAP_INDEX)
     {
         const string feat_name = lua_tostring(ls, 3);
-        const dungeon_feature_type feat = dungeon_feature_by_name(feat_name);
+        const EDungeonFeatureType feat = dungeon_feature_by_name(feat_name);
         env.level_vaults[map_index]->map.feat_renames.erase(feat);
     }
     return 0;
@@ -879,9 +879,9 @@ static int dgn_num_matching_markers(lua_State *ls)
 
 static int dgn_terrain_changed(lua_State *ls)
 {
-    dungeon_feature_type type = DNGN_UNSEEN;
+    EDungeonFeatureType type = DNGN_UNSEEN;
     if (lua_isnumber(ls, 3))
-        type = static_cast<dungeon_feature_type>(luaL_safe_checkint(ls, 3));
+        type = static_cast<EDungeonFeatureType>(luaL_safe_checkint(ls, 3));
     else if (lua_isstring(ls, 3))
         type = dungeon_feature_by_name(lua_tostring(ls, 3));
     const bool preserve_features =
@@ -992,7 +992,7 @@ static int lua_dgn_set_border_fill_type(lua_State *ls)
         luaL_error(ls, "set_border_fill_type requires a feature.");
 
     string fill_string = luaL_checkstring(ls, 2);
-    dungeon_feature_type fill_type = dungeon_feature_by_name(fill_string);
+    EDungeonFeatureType fill_type = dungeon_feature_by_name(fill_string);
 
     if (fill_type == DNGN_UNSEEN)
     {
@@ -1016,7 +1016,7 @@ static int lua_dgn_set_feature_name(lua_State *ls)
         luaL_error(ls, "set_feature_name takes a feature and the new name.");
 
     string feat_string = luaL_checkstring(ls, 2);
-    dungeon_feature_type feat_type = dungeon_feature_by_name(feat_string);
+    EDungeonFeatureType feat_type = dungeon_feature_by_name(feat_string);
 
     if (feat_type == DNGN_UNSEEN)
     {
@@ -1034,7 +1034,7 @@ static int dgn_floor_halo(lua_State *ls)
     string error = "";
 
     const char *s1 = luaL_checkstring(ls, 1);
-    const dungeon_feature_type target = dungeon_feature_by_name(s1);
+    const EDungeonFeatureType target = dungeon_feature_by_name(s1);
 
     if (target == DNGN_UNSEEN)
     {
@@ -1070,7 +1070,7 @@ static int dgn_floor_halo(lua_State *ls)
                 if (!map_bounds(*ai))
                     continue;
 
-                const dungeon_feature_type feat2 = env.grid(*ai);
+                const EDungeonFeatureType feat2 = env.grid(*ai);
 
                 if (feat2 == DNGN_FLOOR)
                     env.grid_colours(*ai) = colour;
@@ -1078,7 +1078,7 @@ static int dgn_floor_halo(lua_State *ls)
         }
     }
 
-    unsigned int tile = get_tile_idx(ls, 3);
+    uint32_t tile = get_tile_idx(ls, 3);
     if (!tile)
         return 0;
     if (tile_dngn_count(tile) != 9)
@@ -1759,7 +1759,7 @@ LUAFN(dgn_fill_grd_area)
     int y1 = luaL_safe_checkint(ls, 2);
     int x2 = luaL_safe_checkint(ls, 3);
     int y2 = luaL_safe_checkint(ls, 4);
-    dungeon_feature_type feat = check_lua_feature(ls, 5);
+    EDungeonFeatureType feat = check_lua_feature(ls, 5);
 
     x1 = min(max(x1, X_BOUND_1+1), X_BOUND_2-1);
     y1 = min(max(y1, Y_BOUND_1+1), Y_BOUND_2-1);

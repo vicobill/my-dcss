@@ -14,25 +14,25 @@
 
 using std::vector;
 
-dungeon_feature_type sanitize_feature(dungeon_feature_type feature,
+EDungeonFeatureType sanitize_feature(EDungeonFeatureType feature,
         bool strict = false);
 
 class ProceduralSample
 {
     public:
-        ProceduralSample(const coord_def _c, const dungeon_feature_type _ft,
+        ProceduralSample(const coord_def _c, const EDungeonFeatureType _ft,
                          const uint32_t _cp, map_mask_type _m = MMT_NONE)
             : c(_c), ft(_ft), cp(_cp), m(_m)
         {
             ASSERT_RANGE(ft, DNGN_UNSEEN + 1, NUM_FEATURES);
         }
         coord_def coord() const { return c; }
-        dungeon_feature_type feat() const { return ft; }
+        EDungeonFeatureType feat() const { return ft; }
         uint32_t changepoint() const { return cp; }
         map_mask_type mask() const { return m; }
     private:
         coord_def c;
-        dungeon_feature_type ft;
+        EDungeonFeatureType ft;
         // A lower bound estimate of when this feat can change in terms of
         // absolute abyss depth. If you say that a feature might change by
         // depth 1000, it will get checked at depth 1000. Then it will get

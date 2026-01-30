@@ -447,7 +447,7 @@ FontWrapper* TilesFramework::load_font(const char *font_file, int font_size,
                               bool default_on_fail, bool use_cached)
 {
     if (use_cached)
-        for (unsigned int i = 0; i < m_fonts.size(); i++)
+        for (uint32_t i = 0; i < m_fonts.size(); i++)
         {
             font_info &finfo = m_fonts[i];
             if (finfo.name == font_file && finfo.size == font_size)
@@ -586,7 +586,7 @@ int TilesFramework::handle_mouse(wm_mouse_event &event)
     return 0;
 }
 
-static unsigned int _timer_callback(unsigned int ticks, void *param)
+static uint32_t _timer_callback(uint32_t ticks, void *param)
 {
     UNUSED(ticks, param);
 
@@ -606,7 +606,7 @@ int TilesFramework::getch_ck()
                 = (mouse_control::current_mode() == MOUSE_MODE_TARGET_PATH
                    || mouse_control::current_mode() == MOUSE_MODE_TARGET_DIR);
 
-    const unsigned int ticks_per_screen_redraw = Options.tile_update_rate;
+    const uint32_t ticks_per_screen_redraw = Options.tile_update_rate;
 
 
     m_tooltip.clear();
@@ -621,7 +621,7 @@ int TilesFramework::getch_ck()
         if (crawl_state.seen_hups)
             return ESCAPE;
 
-        unsigned int ticks = 0;
+        uint32_t ticks = 0;
 
         if (wm->wait_event(&event, INT_MAX))
         {
@@ -1117,7 +1117,7 @@ void TilesFramework::place_tab(int idx)
     }
     else if (idx == TAB_ABILITY)
     {
-        unsigned int talents = your_talents().size();
+        uint32_t talents = your_talents().size();
         if (talents == 0)
         {
             m_region_tab->enable_tab(TAB_ABILITY);
@@ -1497,9 +1497,9 @@ void TilesFramework::set_need_redraw()
     m_need_redraw = true;
 }
 
-bool TilesFramework::need_redraw(unsigned int min_tick_delay) const
+bool TilesFramework::need_redraw(uint32_t min_tick_delay) const
 {
-    unsigned int ticks_passed = (wm->get_ticks() - m_last_tick_redraw);
+    uint32_t ticks_passed = (wm->get_ticks() - m_last_tick_redraw);
     if (ticks_passed < min_tick_delay)
         return false;
 

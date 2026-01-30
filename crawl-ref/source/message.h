@@ -77,8 +77,8 @@ void msgwin_clear_temporary();
 void msgwin_prompt(string prompt);
 void msgwin_reply(string reply);
 
-unsigned int msgwin_lines();
-unsigned int msgwin_line_length();
+uint32_t msgwin_lines();
+uint32_t msgwin_line_length();
 
 // Tell the message window that previous messages may be considered
 // read, e.g. after reading input from the player.

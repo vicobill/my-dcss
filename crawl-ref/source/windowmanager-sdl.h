@@ -31,16 +31,16 @@ public:
     virtual unsigned char get_mod_state() const override;
     virtual void set_mod_state(tiles_key_mod mod) override;
     virtual void set_mouse_cursor(mouse_cursor_type id) override;
-    virtual unsigned short get_mouse_state(int *x, int *y) const override;
+    virtual uint16_t get_mouse_state(int *x, int *y) const override;
     virtual string get_clipboard() override;
     virtual bool has_clipboard() override;
 
     // System time functions
-    virtual unsigned int set_timer(unsigned int interval,
+    virtual uint32_t set_timer(uint32_t interval,
                                    wm_timer_callback callback) override;
-    virtual void remove_timer(unsigned int& timer_id) override;
-    virtual unsigned int get_ticks() const override;
-    virtual void delay(unsigned int ms) override;
+    virtual void remove_timer(uint32_t& timer_id) override;
+    virtual uint32_t get_ticks() const override;
+    virtual void delay(uint32_t ms) override;
 
     // Event functions
     virtual int wait_event(wm_event *event, int timeout) override;
@@ -57,8 +57,8 @@ public:
 
     // Texture loading
     virtual bool load_texture(GenericTexture *tex, const char *filename,
-                              MipMapOptions mip_opt, unsigned int &orig_width,
-                              unsigned int &orig_height,
+                              MipMapOptions mip_opt, uint32_t &orig_width,
+                              uint32_t &orig_height,
                               tex_proc_func proc = nullptr,
                               bool force_power_of_two = true) override;
 

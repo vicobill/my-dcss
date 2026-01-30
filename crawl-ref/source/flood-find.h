@@ -141,7 +141,7 @@ bool flood_find<fgrd, bound_check>::path_flood(
         }
     }
 
-    const dungeon_feature_type feat = fgrid(dc);
+    const EDungeonFeatureType feat = fgrid(dc);
 
     if (feat == NUM_FEATURES)
     {

@@ -115,7 +115,7 @@ CrawlStoreValue::CrawlStoreValue(const coord_def &_val)
     get_coord() = _val;
 }
 
-CrawlStoreValue::CrawlStoreValue(const item_def &_val)
+CrawlStoreValue::CrawlStoreValue(const ItemDef &_val)
     : type(SV_ITEM), flags(SFLAG_UNSET)
 {
     val.ptr = nullptr;
@@ -223,7 +223,7 @@ void CrawlStoreValue::unset(bool force)
 
     case SV_ITEM:
     {
-        item_def* item = static_cast<item_def*>(val.ptr);
+        ItemDef* item = static_cast<ItemDef*>(val.ptr);
         delete item;
         val.ptr = nullptr;
         break;
@@ -320,7 +320,7 @@ CrawlStoreValue &CrawlStoreValue::operator = (const CrawlStoreValue &other)
         break;
 
     case SV_ITEM:
-        DELETE_PTR(item_def);
+        DELETE_PTR(ItemDef);
         break;
 
     case SV_HASH:
@@ -364,7 +364,7 @@ CrawlStoreValue &CrawlStoreValue::operator = (const CrawlStoreValue &other)
         break;
 
     case SV_ITEM:
-        COPY_PTR(item_def);
+        COPY_PTR(ItemDef);
         break;
 
     case SV_HASH:
@@ -490,7 +490,7 @@ void CrawlStoreValue::write(writer &th) const
 
     case SV_ITEM:
     {
-        item_def* item = static_cast<item_def*>(val.ptr);
+        ItemDef* item = static_cast<ItemDef*>(val.ptr);
         marshallItem(th, *item);
         break;
     }
@@ -607,9 +607,9 @@ void CrawlStoreValue::read(reader &th)
 
     case SV_ITEM:
     {
-        item_def item;
+        ItemDef item;
         unmarshallItem(th, item);
-        val.ptr = (void*) new item_def(item);
+        val.ptr = (void*) new ItemDef(item);
 
         break;
     }
@@ -821,9 +821,9 @@ coord_def &CrawlStoreValue::get_coord()
     GET_VAL_PTR(SV_COORD, coord_def*, new coord_def());
 }
 
-item_def &CrawlStoreValue::get_item()
+ItemDef &CrawlStoreValue::get_item()
 {
-    GET_VAL_PTR(SV_ITEM, item_def*, new item_def());
+    GET_VAL_PTR(SV_ITEM, ItemDef*, new ItemDef());
 }
 
 CrawlHashTable &CrawlStoreValue::get_table()
@@ -910,10 +910,10 @@ coord_def CrawlStoreValue::get_coord() const
     return *((coord_def*)val.ptr);
 }
 
-const item_def& CrawlStoreValue::get_item() const
+const ItemDef& CrawlStoreValue::get_item() const
 {
     GET_CONST_SETUP(SV_ITEM);
-    return *((item_def*)val.ptr);
+    return *((ItemDef*)val.ptr);
 }
 
 const CrawlHashTable& CrawlStoreValue::get_table() const
@@ -958,7 +958,7 @@ CrawlStoreValue::operator string&()                { return get_string();     }
 CrawlStoreValue::operator coord_def&()             { return get_coord();      }
 CrawlStoreValue::operator CrawlHashTable&()        { return get_table();      }
 CrawlStoreValue::operator CrawlVector&()           { return get_vector();     }
-CrawlStoreValue::operator item_def&()              { return get_item();       }
+CrawlStoreValue::operator ItemDef&()              { return get_item();       }
 CrawlStoreValue::operator level_id&()              { return get_level_id();   }
 CrawlStoreValue::operator level_pos&()             { return get_level_pos();  }
 CrawlStoreValue::operator Monster& ()              { return get_monster();    }
@@ -1110,7 +1110,7 @@ CrawlStoreValue &CrawlStoreValue::operator = (const CrawlVector &_val)
     return *this;
 }
 
-CrawlStoreValue &CrawlStoreValue::operator = (const item_def &_val)
+CrawlStoreValue &CrawlStoreValue::operator = (const ItemDef &_val)
 {
     get_item() = _val;
     return *this;
@@ -1232,16 +1232,16 @@ void CrawlHashTable::read(reader &th)
     ASSERT(empty());
 
 #if TAG_MAJOR_VERSION == 34
-    unsigned int _size;
+    uint32_t _size;
     if (th.getMinorVersion() < TAG_MINOR_16_BIT_TABLE)
         _size = unmarshallByte(th);
     else
         _size = unmarshallUnsigned(th);
 #else
-    unsigned int _size = unmarshallUnsigned(th);
+    uint32_t _size = unmarshallUnsigned(th);
 #endif
 
-    for (unsigned int i = 0; i < _size; i++)
+    for (uint32_t i = 0; i < _size; i++)
     {
         string           key = unmarshallString(th);
         CrawlStoreValue &val = (*this)[key];

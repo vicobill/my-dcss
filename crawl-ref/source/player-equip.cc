@@ -71,7 +71,7 @@ static bool _use_slots(unrand_type item, bool count_melded, bool count_items)
  *
  * @return The number of slots of the given type the player has.
  */
-int get_player_equip_slot_count(equipment_slot slot, string* zero_reason,
+int get_player_equip_slot_count(EEquipmentSlot slot, string* zero_reason,
                                 bool count_melded_unrands, bool count_items)
 {
 #define NO_SLOT(x) {if (count == 0) {if (zero_reason) { *zero_reason = x; }; return 0;}}
@@ -269,7 +269,7 @@ int count = 0;
 #undef NO_SLOT
 }
 
-const static vector<equipment_slot> _flex_slots[] =
+const static vector<EEquipmentSlot> _flex_slots[] =
 {
     {},
     {SLOT_WEAPON, SLOT_WEAPON_OR_OFFHAND},
@@ -318,13 +318,13 @@ const static vector<equipment_slot> _flex_slots[] =
     {SLOT_OFFHAND, SLOT_WEAPON_OR_OFFHAND, SLOT_TWOHANDER_ONLY},
 };
 
-const vector<equipment_slot>& get_alternate_slots(equipment_slot slot)
+const vector<EEquipmentSlot>& get_alternate_slots(EEquipmentSlot slot)
 {
     ASSERT(slot < END_OF_SLOTS && slot >= SLOT_UNUSED);
     return _flex_slots[slot];
 }
 
-player_equip_set::player_equip_set()
+PlayerEquipSet::PlayerEquipSet()
 {
     num_slots.init(SLOT_UNUSED);
     items.clear();
@@ -336,7 +336,7 @@ player_equip_set::player_equip_set()
     do_unrand_death_effects = 0;
 }
 
-int player_equip_set::wearing_ego(object_class_type obj_type, int ego) const
+int PlayerEquipSet::wearing_ego(EObjectClassType obj_type, int ego) const
 {
     if (obj_type == OBJ_ARMOUR)
         return armour_egos[ego];
@@ -344,12 +344,12 @@ int player_equip_set::wearing_ego(object_class_type obj_type, int ego) const
         return gizmo_egos[ego];
 
     int total = 0;
-    for (const player_equip_entry& entry : items)
+    for (const PlayerEquipEntry& entry : items)
     {
         if (entry.slot == SLOT_UNUSED || entry.is_overflow || entry.melded)
             continue;
 
-        item_def& item = you.inv[entry.item];
+        ItemDef& item = you.inv[entry.item];
         if (item.base_type == obj_type)
         {
             switch (obj_type)
@@ -369,12 +369,12 @@ int player_equip_set::wearing_ego(object_class_type obj_type, int ego) const
     return total;
 }
 
-int player_equip_set::wearing(object_class_type obj_type, int sub_type,
+int PlayerEquipSet::wearing(EObjectClassType obj_type, int sub_type,
                               bool count_plus, bool check_attunement) const
 {
     int total = 0;
 
-    for (const player_equip_entry& entry : items)
+    for (const PlayerEquipEntry& entry : items)
     {
         if (entry.slot == SLOT_UNUSED || entry.is_overflow || entry.melded
             || (check_attunement && !entry.attuned))
@@ -382,7 +382,7 @@ int player_equip_set::wearing(object_class_type obj_type, int sub_type,
             continue;
         }
 
-        item_def& item = entry.get_item();
+        ItemDef& item = entry.get_item();
         if (item.base_type != obj_type || item.sub_type != sub_type)
             continue;
 
@@ -395,7 +395,7 @@ int player_equip_set::wearing(object_class_type obj_type, int sub_type,
     return total;
 }
 
-int player_equip_set::get_artprop(artefact_prop_type prop) const
+int PlayerEquipSet::get_artprop(artefact_prop_type prop) const
 {
     return artprop_cache[prop];
 }
@@ -405,25 +405,25 @@ int player_equip_set::get_artprop(artefact_prop_type prop) const
  * player character has (including things like the Macabre Finger, if the player
  * is currently wearing it).
  *
- * This array can be used directly by player_equip_set
+ * This array can be used directly by PlayerEquipSet
  */
 FixedVector<int, NUM_EQUIP_SLOTS> get_total_player_equip_slots()
 {
     FixedVector<int, NUM_EQUIP_SLOTS> slots;
     for (int i = 0; i < NUM_EQUIP_SLOTS; ++i)
-        slots[i] = get_player_equip_slot_count(static_cast<equipment_slot>(i));
+        slots[i] = get_player_equip_slot_count(static_cast<EEquipmentSlot>(i));
 
     return slots;
 }
 
-item_def& player_equip_entry::get_item() const
+ItemDef& PlayerEquipEntry::get_item() const
 {
     ASSERT(slot != SLOT_UNUSED);
 
     return you.inv[item];
 }
 
-player_equip_entry::player_equip_entry(item_def& _item, equipment_slot _slot,
+PlayerEquipEntry::PlayerEquipEntry(ItemDef& _item, EEquipmentSlot _slot,
                                        bool _is_overflow) :
     slot(_slot), melded(false), attuned(false), is_overflow(_is_overflow)
 {
@@ -431,13 +431,13 @@ player_equip_entry::player_equip_entry(item_def& _item, equipment_slot _slot,
     item = _item.link;
 }
 
-player_equip_entry::player_equip_entry(int _item, equipment_slot _slot,
+PlayerEquipEntry::PlayerEquipEntry(int _item, EEquipmentSlot _slot,
                                        bool _melded, bool _attuned,
                                        bool _is_overflow) :
     item(_item), slot(_slot), melded(_melded), attuned(_attuned), is_overflow(_is_overflow)
 {}
 
-bool slot_is_melded(equipment_slot slot)
+bool slot_is_melded(EEquipmentSlot slot)
 {
     return get_form()->slot_is_blocked(slot)
                 || you.fishtail && slot == SLOT_BOOTS;
@@ -462,22 +462,22 @@ bool slot_is_melded(equipment_slot slot)
  *
  * @return True if the player is capable of theoretically wearing this item.
  */
-bool can_equip_item(const item_def& item, bool include_form, string* veto_reason)
+bool can_equip_item(const ItemDef& item, bool include_form, string* veto_reason)
 {
 #define NO_EQUIP(x) {if (veto_reason) { *veto_reason = x; }; return 0;}
 
     if (!item_type_is_equipment(item.base_type))
         NO_EQUIP("That isn't an equippable item.")
 
-    vector<equipment_slot> slots = get_all_item_slots(item);
+    vector<EEquipmentSlot> slots = get_all_item_slots(item);
 
     // For each base slot that this item strictly requires, check if the player
     // has at least one of the equivalent slots.
-    for (equipment_slot slot : slots)
+    for (EEquipmentSlot slot : slots)
     {
-        const vector<equipment_slot>& flex = get_alternate_slots(slot);
+        const vector<EEquipmentSlot>& flex = get_alternate_slots(slot);
         bool found_slot = false;
-        for (equipment_slot alt_slot : flex)
+        for (EEquipmentSlot alt_slot : flex)
         {
             // If we don't have this slot, veto_reason will be set here.
             if (get_player_equip_slot_count(alt_slot, veto_reason))
@@ -507,7 +507,7 @@ bool can_equip_item(const item_def& item, bool include_form, string* veto_reason
     if (item.base_type == OBJ_ARMOUR)
     {
         const size_type player_size = you.body_size(PSIZE_TORSO, !include_form);
-        const equipment_slot slot = get_armour_slot(static_cast<armour_type>(item.sub_type));
+        const EEquipmentSlot slot = get_armour_slot(static_cast<armour_type>(item.sub_type));
         if (slot == SLOT_BODY_ARMOUR || slot == SLOT_OFFHAND)
         {
             int bad_size = fit_armour_size(item, player_size);
@@ -555,7 +555,7 @@ bool can_equip_item(const item_def& item, bool include_form, string* veto_reason
 #undef NO_EQUIP
 }
 
-void player_equip_set::update()
+void PlayerEquipSet::update()
 {
     unrand_active.reset();
     artprop_cache.init(0);
@@ -563,14 +563,14 @@ void player_equip_set::update()
     gizmo_egos.init(false);
 
     artefact_properties_t artprops;
-    for (const player_equip_entry& entry : items)
+    for (const PlayerEquipEntry& entry : items)
     {
         // Skip overflow items (but we must at least take a peek at melded ones,
         // in case we need to set unrand tracking flags).
         if (entry.is_overflow)
             continue;
 
-        const item_def& item = entry.get_item();
+        const ItemDef& item = entry.get_item();
 
         if (!entry.melded)
         {
@@ -629,7 +629,7 @@ void player_equip_set::update()
     }
 
     for (int i = SLOT_UNUSED; i < NUM_EQUIP_SLOTS; ++i)
-        num_slots[i] = get_player_equip_slot_count(static_cast<equipment_slot>(i));
+        num_slots[i] = get_player_equip_slot_count(static_cast<EEquipmentSlot>(i));
 }
 
 /**
@@ -658,31 +658,31 @@ void player_equip_set::update()
  *          to false can be interpreted as 'no further action needed to equip
  *          this'.
  */
-equipment_slot player_equip_set::find_slot_to_equip_item(const item_def& item,
+EEquipmentSlot PlayerEquipSet::find_slot_to_equip_item(const ItemDef& item,
                                                       bool& requires_replace,
                                                       bool ignore_curses) const
 {
     requires_replace = false;
-    vector<equipment_slot> slots = get_all_item_slots(item);
+    vector<EEquipmentSlot> slots = get_all_item_slots(item);
     if (slots.size() == 1u)
     {
-        equipment_slot free_slot = find_free_compatible_slot(slots[0]);
+        EEquipmentSlot free_slot = find_free_compatible_slot(slots[0]);
         if (free_slot != SLOT_UNUSED)
             return free_slot;
 
-        vector<item_def*> to_replace;
+        vector<ItemDef*> to_replace;
         find_removable_items_for_slot(slots[0], to_replace, ignore_curses,
                                       false);
         requires_replace = !to_replace.empty();
         return SLOT_UNUSED;
     }
 
-    vector<item_def*> to_replace;
-    player_equip_set equipment = *this;
-    equipment_slot ret = SLOT_UNUSED;
+    vector<ItemDef*> to_replace;
+    PlayerEquipSet equipment = *this;
+    EEquipmentSlot ret = SLOT_UNUSED;
     for (size_t i = 0; i < slots.size(); ++i)
     {
-        equipment_slot slot = find_free_compatible_slot(slots[i]);
+        EEquipmentSlot slot = find_free_compatible_slot(slots[i]);
         if (slot == SLOT_UNUSED)
         {
             find_removable_items_for_slot(slots[i], to_replace, ignore_curses,
@@ -721,10 +721,10 @@ equipment_slot player_equip_set::find_slot_to_equip_item(const item_def& item,
     return ret;
 }
 
-equipment_slot player_equip_set::find_free_compatible_slot(equipment_slot base_slot) const
+EEquipmentSlot PlayerEquipSet::find_free_compatible_slot(EEquipmentSlot base_slot) const
 {
-    const vector<equipment_slot>& slots = get_alternate_slots(base_slot);
-    for (equipment_slot slot : slots)
+    const vector<EEquipmentSlot>& slots = get_alternate_slots(base_slot);
+    for (EEquipmentSlot slot : slots)
     {
         // Skip slots the player doesn't have at all.
         if (num_slots[slot] == 0)
@@ -732,7 +732,7 @@ equipment_slot player_equip_set::find_free_compatible_slot(equipment_slot base_s
 
         // Otherwise, iterate all slots of this type and see if one is free.
         int count = 0;
-        for (const player_equip_entry& entry : items)
+        for (const PlayerEquipEntry& entry : items)
         {
             if (entry.slot == slot)
                 ++count;
@@ -746,21 +746,21 @@ equipment_slot player_equip_set::find_free_compatible_slot(equipment_slot base_s
     return SLOT_UNUSED;
 }
 
-void player_equip_set::find_removable_items_for_slot(equipment_slot base_slot,
-                                                 vector<item_def*>& to_replace,
+void PlayerEquipSet::find_removable_items_for_slot(EEquipmentSlot base_slot,
+                                                 vector<ItemDef*>& to_replace,
                                                  bool ignore_curses,
                                                  bool quiet) const
 {
-    item_def* cursed_item = nullptr;
+    ItemDef* cursed_item = nullptr;
     bool found_item = false;
-    const vector<equipment_slot>& slots = get_alternate_slots(base_slot);
-    for (equipment_slot slot : slots)
+    const vector<EEquipmentSlot>& slots = get_alternate_slots(base_slot);
+    for (EEquipmentSlot slot : slots)
     {
-        for (const player_equip_entry& entry : items)
+        for (const PlayerEquipEntry& entry : items)
         {
             if (entry.slot == slot)
             {
-                item_def& item = entry.get_item();
+                ItemDef& item = entry.get_item();
 
                 // Note any cursed item we find, in case *all* the items we find
                 // are cursed and we want to report this.
@@ -775,7 +775,7 @@ void player_equip_set::find_removable_items_for_slot(equipment_slot base_slot,
                     bool found_identical = false;
                     if (entry.is_overflow)
                     {
-                        for (item_def* check : to_replace)
+                        for (ItemDef* check : to_replace)
                             if (check == &item)
                             {
                                 found_identical = true;
@@ -815,8 +815,8 @@ void player_equip_set::find_removable_items_for_slot(equipment_slot base_slot,
  *         needing to do so (almost certainly because every slot of the needed
  *         type contains a cursed item.)
  */
-int player_equip_set::needs_chain_removal(const item_def& item,
-                                          vector<item_def*>& to_replace,
+int PlayerEquipSet::needs_chain_removal(const ItemDef& item,
+                                          vector<ItemDef*>& to_replace,
                                           bool cursed_okay)
 {
     if (!item_gives_equip_slots(item))
@@ -825,16 +825,16 @@ int player_equip_set::needs_chain_removal(const item_def& item,
     // XXX: This likely doesn't properly handle the case where an item gives
     //      slots of *multiple* types, but no such items yet exist. Consider
     //      changing this code if one is ever added.
-    unwind_var<player_equip_set> unwind_eq(you.equipment);
+    unwind_var<PlayerEquipSet> unwind_eq(you.equipment);
     remove(item);
 
     for (int i = SLOT_UNUSED; i < NUM_EQUIP_SLOTS; ++i)
     {
-        int new_num_slots = get_player_equip_slot_count(static_cast<equipment_slot>(i));
+        int new_num_slots = get_player_equip_slot_count(static_cast<EEquipmentSlot>(i));
         if (new_num_slots < num_slots[i])
         {
             int count = 0;
-            for (const player_equip_entry& entry : items)
+            for (const PlayerEquipEntry& entry : items)
             {
                 if (entry.slot != i)
                     continue;
@@ -854,10 +854,10 @@ int player_equip_set::needs_chain_removal(const item_def& item,
 
 // Sorter function to be used by get_forced_removal_list()
 // ie: prefer to remove items without direct removal penalties, when possible.
-static bool _forced_removal_goodness(player_equip_entry* entry1, player_equip_entry* entry2)
+static bool _forced_removal_goodness(PlayerEquipEntry* entry1, PlayerEquipEntry* entry2)
 {
-    const item_def& item1 = entry1->get_item();
-    const item_def& item2 = entry2->get_item();
+    const ItemDef& item1 = entry1->get_item();
+    const ItemDef& item2 = entry2->get_item();
 
     if (item1.cursed())
         return false;
@@ -905,17 +905,17 @@ static bool _forced_removal_goodness(player_equip_entry* entry1, player_equip_en
  * @return A vector of references to all items that must be removed for the
  *         player's current state to become valid again.
  */
-vector<item_def*> player_equip_set::get_forced_removal_list(bool force_full_check,
+vector<ItemDef*> PlayerEquipSet::get_forced_removal_list(bool force_full_check,
                                                             bool is_save_cleanup)
 {
-    vector<item_def*> to_remove;
+    vector<ItemDef*> to_remove;
 
     // Next, calculate our new slot count and compare to see if we need to
     // lose any items for that reason.
     FixedVector<int, NUM_EQUIP_SLOTS> new_num_slots;
     for (int i = SLOT_UNUSED; i < NUM_EQUIP_SLOTS; ++i)
     {
-        new_num_slots[i] = get_player_equip_slot_count(static_cast<equipment_slot>(i),
+        new_num_slots[i] = get_player_equip_slot_count(static_cast<EEquipmentSlot>(i),
                                                        nullptr, is_save_cleanup);
     }
 
@@ -923,8 +923,8 @@ vector<item_def*> player_equip_set::get_forced_removal_list(bool force_full_chec
     {
         if (force_full_check || new_num_slots[i] < num_slots[i])
         {
-            vector<player_equip_entry*> maybe_remove;
-            for (player_equip_entry& entry : items)
+            vector<PlayerEquipEntry*> maybe_remove;
+            for (PlayerEquipEntry& entry : items)
             {
                 if (entry.slot == i)
                     maybe_remove.push_back(&entry);
@@ -935,7 +935,7 @@ vector<item_def*> player_equip_set::get_forced_removal_list(bool force_full_chec
                 continue;
             // Another simple case: we have to remove everything.
             if (new_num_slots[i] == 0)
-                for (player_equip_entry* entry : maybe_remove)
+                for (PlayerEquipEntry* entry : maybe_remove)
                     to_remove.push_back(&entry->get_item());
             // We have more items than we need to remove, so try to pick the
             // 'least bad' in a very coarse way.
@@ -951,12 +951,12 @@ vector<item_def*> player_equip_set::get_forced_removal_list(bool force_full_chec
 
     // Next, see if any items have become unwearable for non-slot reasons
     // (eg: horns 1 blocking a helmet). These *must* all be removed.
-    for (const player_equip_entry& entry : items)
+    for (const PlayerEquipEntry& entry : items)
     {
         if (!can_equip_item(entry.get_item()))
         {
             // But check that this isn't a duplicate one removed for slot reasons!
-            item_def* item = &entry.get_item();
+            ItemDef* item = &entry.get_item();
             if (find(to_remove.begin(), to_remove.end(), item) == to_remove.end())
                 to_remove.push_back(&entry.get_item());
         }
@@ -965,7 +965,7 @@ vector<item_def*> player_equip_set::get_forced_removal_list(bool force_full_chec
     return to_remove;
 }
 
-void player_equip_set::add(item_def& item, equipment_slot slot)
+void PlayerEquipSet::add(ItemDef& item, EEquipmentSlot slot)
 {
     ASSERT(slot != SLOT_UNUSED);
 
@@ -973,7 +973,7 @@ void player_equip_set::add(item_def& item, equipment_slot slot)
 
     // Any slots past the first must be overflow slots, so place an overflow
     // entry for this item in all of them.
-    vector<equipment_slot> slots = get_all_item_slots(item);
+    vector<EEquipmentSlot> slots = get_all_item_slots(item);
     if (slots.size() > 1)
     {
         for (size_t i = 1; i < slots.size(); ++i)
@@ -982,8 +982,8 @@ void player_equip_set::add(item_def& item, equipment_slot slot)
             // into a slot the player actually has. (Mostly this is for Coglins
             // wielding two-handers, to make sure it goes in their unique
             // offhand slot.)
-            const vector<equipment_slot>& alt_slots = get_alternate_slots(slots[i]);
-            for (equipment_slot _slot : alt_slots)
+            const vector<EEquipmentSlot>& alt_slots = get_alternate_slots(slots[i]);
+            for (EEquipmentSlot _slot : alt_slots)
             {
                 if (num_slots[_slot] == 0)
                     continue;
@@ -1007,7 +1007,7 @@ void player_equip_set::add(item_def& item, equipment_slot slot)
     }
 }
 
-void player_equip_set::remove(const item_def& item)
+void PlayerEquipSet::remove(const ItemDef& item)
 {
     for (int i = (int)items.size() - 1; i >= 0; --i)
     {
@@ -1034,9 +1034,9 @@ void player_equip_set::remove(const item_def& item)
 
 // Returns the primary slot an item is equipped in (or SLOT_UNUSED if it is not
 // equipped at all.)
-equipment_slot player_equip_set::find_equipped_slot(const item_def& item) const
+EEquipmentSlot PlayerEquipSet::find_equipped_slot(const ItemDef& item) const
 {
-    for (const player_equip_entry& entry : items)
+    for (const PlayerEquipEntry& entry : items)
     {
         if (entry.item == item.link && !entry.is_overflow)
             return entry.slot;
@@ -1048,27 +1048,27 @@ equipment_slot player_equip_set::find_equipped_slot(const item_def& item) const
 // Finds a slot occupied by old_item that is a valid place to equip new_item.
 // (This is used for overflow items, which may be blocking another piece of gear
 // without their own primary slot being suitable for that gear.)
-equipment_slot player_equip_set::find_compatible_occupied_slot(const item_def& old_item,
-                                                               const item_def& new_item) const
+EEquipmentSlot PlayerEquipSet::find_compatible_occupied_slot(const ItemDef& old_item,
+                                                               const ItemDef& new_item) const
 {
-    const vector<equipment_slot>& good_slots = get_alternate_slots(get_all_item_slots(new_item)[0]);
-    for (const player_equip_entry& entry : items)
+    const vector<EEquipmentSlot>& good_slots = get_alternate_slots(get_all_item_slots(new_item)[0]);
+    for (const PlayerEquipEntry& entry : items)
         if (entry.item == old_item.link)
-            for (equipment_slot slot : good_slots)
+            for (EEquipmentSlot slot : good_slots)
                 if (entry.slot == slot)
                     return slot;
 
     return SLOT_UNUSED;
 }
 
-bool player_equip_set::has_compatible_slot(equipment_slot slot, bool include_form) const
+bool PlayerEquipSet::has_compatible_slot(EEquipmentSlot slot, bool include_form) const
 {
     // Check the exact slot first.
     if (num_slots[slot] > 0 && (!include_form || !slot_is_melded(slot)))
         return true;
 
     // Now look for compatible alternative slots.
-    const vector<equipment_slot>& alt_slots = get_alternate_slots(slot);
+    const vector<EEquipmentSlot>& alt_slots = get_alternate_slots(slot);
     for (const auto& alt_slot : alt_slots)
         if (num_slots[alt_slot] > 0 && (!include_form || !slot_is_melded(alt_slot)))
             return true;
@@ -1076,9 +1076,9 @@ bool player_equip_set::has_compatible_slot(equipment_slot slot, bool include_for
     return false;
 }
 
-bool player_equip_set::is_melded(const item_def& item)
+bool PlayerEquipSet::is_melded(const ItemDef& item)
 {
-    for (const player_equip_entry& entry : items)
+    for (const PlayerEquipEntry& entry : items)
     {
         if (entry.item == item.link)
             return entry.melded;
@@ -1096,14 +1096,14 @@ bool player_equip_set::is_melded(const item_def& item)
  * @param skip_effects If true, no message will be printed about doing any of
  *                     this, and no unequip effects will be processed.
  */
-void player_equip_set::meld_equipment(int slots, bool skip_effects)
+void PlayerEquipSet::meld_equipment(int slots, bool skip_effects)
 {
-    vector<item_def*> was_melded;
-    for (player_equip_entry& entry : items)
+    vector<ItemDef*> was_melded;
+    for (PlayerEquipEntry& entry : items)
     {
         if ((1 << entry.slot) & slots)
         {
-            item_def* item = &entry.get_item();
+            ItemDef* item = &entry.get_item();
 
             if (!entry.melded)
                 was_melded.push_back(item);
@@ -1114,7 +1114,7 @@ void player_equip_set::meld_equipment(int slots, bool skip_effects)
             // entries and meld them as well.
             if (get_all_item_slots(*item).size() > 1)
             {
-                for (player_equip_entry& overflow : items)
+                for (PlayerEquipEntry& overflow : items)
                 {
                     if (overflow.item == entry.item)
                         overflow.melded = true;
@@ -1126,23 +1126,23 @@ void player_equip_set::meld_equipment(int slots, bool skip_effects)
     handle_melding(was_melded, skip_effects);
 }
 
-void player_equip_set::meld_equipment(vector<item_def*> to_meld, bool skip_effects)
+void PlayerEquipSet::meld_equipment(vector<ItemDef*> to_meld, bool skip_effects)
 {
-    for (player_equip_entry& entry : items)
+    for (PlayerEquipEntry& entry : items)
     {
-        for (item_def* meld_item : to_meld)
+        for (ItemDef* meld_item : to_meld)
         {
             if (meld_item->link != entry.item)
                 continue;
 
-            item_def* item = &entry.get_item();
+            ItemDef* item = &entry.get_item();
             entry.melded = true;
 
             // If this is an item occupying multiple slots, find all the other
             // entries and meld them as well.
             if (get_all_item_slots(*item).size() > 1)
             {
-                for (player_equip_entry& overflow : items)
+                for (PlayerEquipEntry& overflow : items)
                 {
                     if (overflow.item == entry.item)
                         overflow.melded = true;
@@ -1155,7 +1155,7 @@ void player_equip_set::meld_equipment(vector<item_def*> to_meld, bool skip_effec
     handle_melding(to_meld, skip_effects);
 }
 
-void player_equip_set::handle_melding(vector<item_def*>& to_meld, bool skip_effects)
+void PlayerEquipSet::handle_melding(vector<ItemDef*>& to_meld, bool skip_effects)
 {
     // If melding these items will remove slots that contain other items, meld
     // those too (to keep from constantly popping them off during certain
@@ -1166,14 +1166,14 @@ void player_equip_set::handle_melding(vector<item_def*>& to_meld, bool skip_effe
     {
         for (size_t i = num_melded; i < to_meld.size(); ++i)
         {
-            for (player_equip_entry& entry : items)
+            for (PlayerEquipEntry& entry : items)
             {
                 if (entry.item == to_meld[i]->link)
                 {
                     entry.melded = true;
                     if (entry.is_overflow)
                     {
-                        for (player_equip_entry& overflow : items)
+                        for (PlayerEquipEntry& overflow : items)
                         {
                             if (overflow.item == entry.item)
                                 overflow.melded = true;
@@ -1192,7 +1192,7 @@ void player_equip_set::handle_melding(vector<item_def*>& to_meld, bool skip_effe
 
     // Print a message.
     vector<string> meld_msg;
-    for (item_def* meld_item : to_meld)
+    for (ItemDef* meld_item : to_meld)
         meld_msg.emplace_back(meld_item->name(DESC_PLAIN));
 
     mprf("Your %s meld%s into your body.",
@@ -1202,7 +1202,7 @@ void player_equip_set::handle_melding(vector<item_def*>& to_meld, bool skip_effe
     update();
 
     // Now, simultaneously do unequip effects for all melded items.
-    for (item_def* meld_item : to_meld)
+    for (ItemDef* meld_item : to_meld)
         unequip_effect(meld_item->link, true, true);
 }
 
@@ -1213,10 +1213,10 @@ void player_equip_set::handle_melding(vector<item_def*>& to_meld, bool skip_effe
  * @param skip_effects   If true, no message will be printed about doing any of
  *                       this, and no equip effects will be processed.
  */
-void player_equip_set::unmeld_slot(equipment_slot slot, bool skip_effects)
+void PlayerEquipSet::unmeld_slot(EEquipmentSlot slot, bool skip_effects)
 {
-    vector<item_def*> was_unmelded;
-    for (player_equip_entry& entry : items)
+    vector<ItemDef*> was_unmelded;
+    for (PlayerEquipEntry& entry : items)
     {
         if (entry.slot == slot)
         {
@@ -1228,7 +1228,7 @@ void player_equip_set::unmeld_slot(equipment_slot slot, bool skip_effects)
                     // them should be melded by our current form before
                     // unmelding any of them.
                     bool keep_melded = false;
-                    for (player_equip_entry& overflow : items)
+                    for (PlayerEquipEntry& overflow : items)
                     {
                         if (overflow.item != entry.item)
                             continue;
@@ -1244,7 +1244,7 @@ void player_equip_set::unmeld_slot(equipment_slot slot, bool skip_effects)
                     // unmeld every slot of it.
                     if (!keep_melded)
                     {
-                        for (player_equip_entry& overflow : items)
+                        for (PlayerEquipEntry& overflow : items)
                         {
                             if (overflow.item != entry.item)
                                 continue;
@@ -1272,10 +1272,10 @@ void player_equip_set::unmeld_slot(equipment_slot slot, bool skip_effects)
  * @param skip_effects   If true, no message will be printed about doing any of
  *                       this, and no equip effects will be processed.
  */
-void player_equip_set::unmeld_all_equipment(bool skip_effects)
+void PlayerEquipSet::unmeld_all_equipment(bool skip_effects)
 {
-    vector<item_def*> was_unmelded;
-    for (player_equip_entry& entry : items)
+    vector<ItemDef*> was_unmelded;
+    for (PlayerEquipEntry& entry : items)
     {
         if (entry.melded)
         {
@@ -1287,7 +1287,7 @@ void player_equip_set::unmeld_all_equipment(bool skip_effects)
                     continue;
 
                 // Also skip items filling the boots slot and some other slot.
-                vector<equipment_slot> slots = get_all_item_slots(entry.get_item());
+                vector<EEquipmentSlot> slots = get_all_item_slots(entry.get_item());
                 if (find(slots.begin(), slots.end(), SLOT_BOOTS) != slots.end())
                     continue;
             }
@@ -1301,7 +1301,7 @@ void player_equip_set::unmeld_all_equipment(bool skip_effects)
     handle_unmelding(was_unmelded, skip_effects);
 }
 
-void player_equip_set::handle_unmelding(vector<item_def*>& to_unmeld, bool skip_effects)
+void PlayerEquipSet::handle_unmelding(vector<ItemDef*>& to_unmeld, bool skip_effects)
 {
     if (to_unmeld.empty())
         return;
@@ -1310,7 +1310,7 @@ void player_equip_set::handle_unmelding(vector<item_def*>& to_unmeld, bool skip_
     if (!skip_effects)
     {
         vector<string> unmeld_msg;
-        for (item_def* unmeld_item : to_unmeld)
+        for (ItemDef* unmeld_item : to_unmeld)
             unmeld_msg.emplace_back(unmeld_item->name(DESC_PLAIN));
 
         mprf("Your %s unmeld%s from your body.",
@@ -1323,7 +1323,7 @@ void player_equip_set::handle_unmelding(vector<item_def*>& to_unmeld, bool skip_
     // Now, simultaneously do unequip effects for all melded items.
     if (!skip_effects)
     {
-        for (item_def* meld_item : to_unmeld)
+        for (ItemDef* meld_item : to_unmeld)
             equip_effect(meld_item->link, true, true);
     }
 }
@@ -1342,31 +1342,31 @@ void player_equip_set::handle_unmelding(vector<item_def*>& to_unmeld, bool skip_
  * @return A vector containing all non-overflow items equipped in a slot
  *         compatible with the specified slot.
  */
-vector<item_def*> player_equip_set::get_slot_items(equipment_slot slot,
+vector<ItemDef*> PlayerEquipSet::get_slot_items(EEquipmentSlot slot,
                                                    bool include_melded,
                                                    bool attuned_only) const
 {
-    vector<item_def*> found;
-    const vector<equipment_slot>& slots = get_alternate_slots(slot);
+    vector<ItemDef*> found;
+    const vector<EEquipmentSlot>& slots = get_alternate_slots(slot);
 
     // Calculate how many of a given item we could possibly find, so we can
     // abort early.
     int max = 0;
-    for (equipment_slot _slot : slots)
+    for (EEquipmentSlot _slot : slots)
         max += num_slots[_slot];
 
     if (max == 0)
         return found;
 
-    for (player_equip_entry entry : items)
+    for (PlayerEquipEntry entry : items)
     {
-        for (equipment_slot _slot : slots)
+        for (EEquipmentSlot _slot : slots)
         {
             if (entry.slot == _slot && !entry.is_overflow
                 && (include_melded || !entry.melded)
                 && (!attuned_only || entry.attuned))
             {
-                item_def* item = &entry.get_item();
+                ItemDef* item = &entry.get_item();
 
                 // While these slots are flexible in what they can contain (for
                 // Coglins), if we asked for weapons, we should only get weapons
@@ -1391,10 +1391,10 @@ vector<item_def*> player_equip_set::get_slot_items(equipment_slot slot,
 
 // Note: does *not* check 'alternative' slots and *does* return overflow entries,
 // unlike get_slot_items(), since this used for chain removal checks.
-vector<player_equip_entry> player_equip_set::get_slot_entries(equipment_slot slot) const
+vector<PlayerEquipEntry> PlayerEquipSet::get_slot_entries(EEquipmentSlot slot) const
 {
-    vector<player_equip_entry> found;
-    for (player_equip_entry entry : items)
+    vector<PlayerEquipEntry> found;
+    for (PlayerEquipEntry entry : items)
     {
         if (entry.slot == slot)
             found.push_back(entry);
@@ -1406,16 +1406,16 @@ vector<player_equip_entry> player_equip_set::get_slot_entries(equipment_slot slo
 // Similar to get_slot_items(), but directly returns the first item found.
 // (Used as a shorthand for things like actor::body_armour(), where the behavior
 // of more than one item is unsupported anyway.)
-item_def* player_equip_set::get_first_slot_item(equipment_slot slot, bool include_melded) const
+ItemDef* PlayerEquipSet::get_first_slot_item(EEquipmentSlot slot, bool include_melded) const
 {
-    const vector<equipment_slot>& slots = get_alternate_slots(slot);
-    for (const player_equip_entry& entry : items)
+    const vector<EEquipmentSlot>& slots = get_alternate_slots(slot);
+    for (const PlayerEquipEntry& entry : items)
     {
-        for (equipment_slot _slot : slots)
+        for (EEquipmentSlot _slot : slots)
             if (entry.slot == _slot && !entry.is_overflow
                 && (include_melded || !entry.melded))
             {
-                item_def* item = &entry.get_item();
+                ItemDef* item = &entry.get_item();
 
                 // While these slots are flexible in what they can contain (for
                 // Coglins), if we asked for weapons, we should only get weapons
@@ -1433,11 +1433,11 @@ item_def* player_equip_set::get_first_slot_item(equipment_slot slot, bool includ
     return nullptr;
 }
 
-player_equip_entry& player_equip_set::get_entry_for(const item_def& item)
+PlayerEquipEntry& PlayerEquipSet::get_entry_for(const ItemDef& item)
 {
     ASSERT(in_inventory(item));
 
-    for (player_equip_entry& entry : items)
+    for (PlayerEquipEntry& entry : items)
     {
         if (entry.is_overflow)
             continue;
@@ -1455,7 +1455,7 @@ player_equip_entry& player_equip_set::get_entry_for(const item_def& item)
  * (This is largely used to check if claws are covered by gloves, talons
  * covered by boots, etc.)
  */
-bool player_equip_set::innate_slot_is_covered(equipment_slot slot) const
+bool PlayerEquipSet::innate_slot_is_covered(EEquipmentSlot slot) const
 {
     int innate_slots = get_player_equip_slot_count(slot, nullptr, false, false);
     if (innate_slots == 0 || slot_is_melded(slot))
@@ -1471,9 +1471,9 @@ bool player_equip_set::innate_slot_is_covered(equipment_slot slot) const
  * Note: Does not verify that the player has a slot of the specified type. The
  *       caller is responsible for only do so when appropriate.
  */
-void player_equip_set::shift_twohander_to_slot(equipment_slot new_slot)
+void PlayerEquipSet::shift_twohander_to_slot(EEquipmentSlot new_slot)
 {
-    item_def* wpn = get_first_slot_item(SLOT_WEAPON);
+    ItemDef* wpn = get_first_slot_item(SLOT_WEAPON);
     if (!wpn || you.hands_reqd(*wpn) != HANDS_TWO)
         return;
 
@@ -1484,7 +1484,7 @@ void player_equip_set::shift_twohander_to_slot(equipment_slot new_slot)
         new_slot = SLOT_WEAPON_OR_OFFHAND;
     }
 
-    for (player_equip_entry& entry : items)
+    for (PlayerEquipEntry& entry : items)
     {
         if (entry.item != wpn->link)
             continue;
@@ -1518,26 +1518,26 @@ static void _flight_equip()
 // Attempts to immediately put an item in the first compatable slot, without
 // prompts, messages, or equip effects. (Used by new game equipment setup and
 // equipment effect previews.)
-void autoequip_item(item_def& item)
+void autoequip_item(ItemDef& item)
 {
     ASSERT(in_inventory(item));
 
     bool dummy;
-    equipment_slot slot = you.equipment.find_slot_to_equip_item(item, dummy);
+    EEquipmentSlot slot = you.equipment.find_slot_to_equip_item(item, dummy);
     if (slot != SLOT_UNUSED)
         equip_item(slot, item.link, false, true);
 }
 
 // Equip a given item in a given slot, update our equipment info, and possible
 // run on-wield effects.
-void equip_item(equipment_slot slot, int item_slot, bool msg, bool skip_effects)
+void equip_item(EEquipmentSlot slot, int item_slot, bool msg, bool skip_effects)
 {
     ASSERT_RANGE(slot, SLOT_WEAPON, NUM_EQUIP_SLOTS);
     ASSERT_RANGE(item_slot, 0, MAX_GEAR);
 
-    item_def& item = you.inv[item_slot];
+    ItemDef& item = you.inv[item_slot];
 
-    const unsigned int old_talents = your_talents().size();
+    const uint32_t old_talents = your_talents().size();
 
 #ifdef USE_SOUND
     if (is_weapon(item))
@@ -1577,10 +1577,10 @@ void equip_item(equipment_slot slot, int item_slot, bool msg, bool skip_effects)
 }
 
 // Unequip and equipped item (possibly melded).
-bool unequip_item(item_def& item, bool msg, bool skip_effects)
+bool unequip_item(ItemDef& item, bool msg, bool skip_effects)
 {
 #ifdef USE_TILE_LOCAL
-    const unsigned int old_talents = your_talents().size();
+    const uint32_t old_talents = your_talents().size();
 #endif
 
 #ifdef USE_SOUND
@@ -1623,18 +1623,18 @@ bool unequip_item(item_def& item, bool msg, bool skip_effects)
     return true;
 }
 
-static void _equip_weapon_effect(item_def& item, bool showMsgs, bool unmeld);
-static void _unequip_weapon_effect(item_def& item, bool showMsgs, bool meld);
-static void _equip_armour_effect(item_def& arm, bool unmeld);
-static void _unequip_armour_effect(item_def& item, bool meld);
-static void _equip_jewellery_effect(item_def &item, bool unmeld);
-static void _unequip_jewellery_effect(item_def &item, bool meld);
-static void _equip_use_warning(const item_def& item);
-static void _handle_regen_item_equip(const item_def& item);
+static void _equip_weapon_effect(ItemDef& item, bool showMsgs, bool unmeld);
+static void _unequip_weapon_effect(ItemDef& item, bool showMsgs, bool meld);
+static void _equip_armour_effect(ItemDef& arm, bool unmeld);
+static void _unequip_armour_effect(ItemDef& item, bool meld);
+static void _equip_jewellery_effect(ItemDef &item, bool unmeld);
+static void _unequip_jewellery_effect(ItemDef &item, bool meld);
+static void _equip_use_warning(const ItemDef& item);
+static void _handle_regen_item_equip(const ItemDef& item);
 
 void equip_effect(int item_slot, bool unmeld, bool msg)
 {
-    item_def& item = you.inv[item_slot];
+    ItemDef& item = you.inv[item_slot];
 
     if (msg)
         _equip_use_warning(item);
@@ -1662,7 +1662,7 @@ void equip_effect(int item_slot, bool unmeld, bool msg)
 
 void unequip_effect(int item_slot, bool meld, bool msg)
 {
-    item_def& item = you.inv[item_slot];
+    ItemDef& item = you.inv[item_slot];
 
     const interrupt_block block_meld_interrupts(meld);
 
@@ -1685,7 +1685,7 @@ void unequip_effect(int item_slot, bool meld, bool msg)
 // Actual equip and unequip effect implementation below
 //
 
-void equip_artefact_effect(item_def &item, bool *show_msgs, bool unmeld)
+void equip_artefact_effect(ItemDef &item, bool *show_msgs, bool unmeld)
 {
     ASSERT(is_artefact(item));
 
@@ -1756,7 +1756,7 @@ void equip_artefact_effect(item_def &item, bool *show_msgs, bool unmeld)
         calc_mp();
 }
 
-void unequip_artefact_effect(item_def &item,  bool *show_msgs, bool meld)
+void unequip_artefact_effect(ItemDef &item,  bool *show_msgs, bool meld)
 {
     ASSERT(is_artefact(item));
 
@@ -1830,7 +1830,7 @@ void unequip_artefact_effect(item_def &item,  bool *show_msgs, bool meld)
     }
 }
 
-static void _equip_use_warning(const item_def& item)
+static void _equip_use_warning(const ItemDef& item)
 {
     if (is_holy_item(item) && you_worship(GOD_YREDELEMNUL))
         mpr("You really shouldn't be using a holy item like this.");
@@ -1847,7 +1847,7 @@ static void _equip_use_warning(const item_def& item)
 }
 
 // Provide a function for handling initial wielding of 'special' weapons
-static void _equip_weapon_effect(item_def& item, bool showMsgs, bool unmeld)
+static void _equip_weapon_effect(ItemDef& item, bool showMsgs, bool unmeld)
 {
     you.wield_change = true;
     quiver::on_weapon_changed();
@@ -2033,7 +2033,7 @@ static void _equip_weapon_effect(item_def& item, bool showMsgs, bool unmeld)
         mprf_nocap("%s", item.name(DESC_INVENTORY_EQUIP).c_str());
 }
 
-static void _unequip_weapon_effect(item_def& item, bool showMsgs, bool meld)
+static void _unequip_weapon_effect(ItemDef& item, bool showMsgs, bool meld)
 {
     you.wield_change = true;
     quiver::on_weapon_changed();
@@ -2176,12 +2176,12 @@ static void _spirit_shield_message(bool unmeld)
         mpr("You feel spirits watching over you.");
 }
 
-static void _zonguldrok_comment_on_hat(const item_def& hat)
+static void _zonguldrok_comment_on_hat(const ItemDef& hat)
 {
     // Make sure this is the hat actually *on* Zonguldrok (which for now we
     // consider to be 'your last one'. It's possible in the future, this may
     // become untrue.)
-    vector<item_def*> hats = you.equipment.get_slot_items(SLOT_HELMET);
+    vector<ItemDef*> hats = you.equipment.get_slot_items(SLOT_HELMET);
     if ((int)hats.size() != you.equipment.num_slots[SLOT_HELMET]
         || &hat != hats.back())
     {
@@ -2209,7 +2209,7 @@ static void _zonguldrok_comment_on_hat(const item_def& hat)
         mprf(MSGCH_TALK, "%s", msg.c_str());
 }
 
-static void _equip_armour_effect(item_def& arm, bool unmeld)
+static void _equip_armour_effect(ItemDef& arm, bool unmeld)
 {
     int ego = get_armour_ego_type(arm);
     if (ego != SPARM_NORMAL)
@@ -2342,7 +2342,7 @@ static void _equip_armour_effect(item_def& arm, bool unmeld)
     }
 }
 
-static void _unequip_armour_effect(item_def& item, bool meld)
+static void _unequip_armour_effect(ItemDef& item, bool meld)
 {
     you.redraw_armour_class = true;
     you.redraw_evasion = true;
@@ -2464,7 +2464,7 @@ static void _unequip_armour_effect(item_def& item, bool meld)
     }
 }
 
-static void _remove_amulet_of_faith(item_def &item)
+static void _remove_amulet_of_faith(ItemDef &item)
 {
 #ifndef DEBUG_DIAGNOSTICS
     UNUSED(item);
@@ -2501,7 +2501,7 @@ static void _change_wildshape_status()
     update_screen();
 }
 
-static void _handle_regen_item_equip(const item_def& item)
+static void _handle_regen_item_equip(const ItemDef& item)
 {
     const bool regen_hp = is_regen_item(item);
     const bool regen_mp = is_mana_regen_item(item);
@@ -2512,7 +2512,7 @@ static void _handle_regen_item_equip(const item_def& item)
     // The item is providing at least one of these two things, so let's check
     // attunement status.
 
-    equipment_slot eq_slot = item_equip_slot(item);
+    EEquipmentSlot eq_slot = item_equip_slot(item);
     bool plural = (eq_slot == SLOT_BOOTS || eq_slot == SLOT_GLOVES);
     string item_name = is_artefact(item) ? get_artefact_name(item)
                                          : eq_slot == SLOT_AMULET
@@ -2573,7 +2573,7 @@ static void _equip_amulet_of_reflection()
     mpr("You feel a shielding aura gather around you.");
 }
 
-static void _equip_jewellery_effect(item_def &item, bool unmeld)
+static void _equip_jewellery_effect(ItemDef &item, bool unmeld)
 {
     switch (item.sub_type)
     {
@@ -2675,7 +2675,7 @@ static void _equip_jewellery_effect(item_def &item, bool unmeld)
         mprf_nocap("%s", item.name(DESC_INVENTORY_EQUIP).c_str());
 }
 
-static void _unequip_jewellery_effect(item_def &item, bool meld)
+static void _unequip_jewellery_effect(ItemDef &item, bool meld)
 {
     // The ring/amulet must already be removed from you.equipment at this point.
     switch (item.sub_type)

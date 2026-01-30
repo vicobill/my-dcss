@@ -62,7 +62,7 @@ public:
     attack_flavour  attk_flavour;
     int             attk_damage;
 
-    const item_def  *weapon;
+    const ItemDef  *weapon;
     brand_type      damage_brand;
     ESkillType      wpn_skill;
 
@@ -77,7 +77,7 @@ public:
     string     special_damage_message;
     string     aux_attack, aux_verb;
 
-    item_def        *defender_shield;
+    ItemDef        *defender_shield;
 
     bool simu;
 

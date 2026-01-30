@@ -189,12 +189,12 @@ static void _genus_factoring(map<const string, details> &types,
 
 static bool _is_mon_equipment_worth_listing(const monster_info &mi, bool any_weapon)
 {
-    for (unsigned int i = 0; i <= MSLOT_LAST_VISIBLE_SLOT; ++i)
+    for (uint32_t i = 0; i <= MSLOT_LAST_VISIBLE_SLOT; ++i)
     {
         if (!mi.inv[i])
             continue;
 
-        const item_def& item = *mi.inv[i].get();
+        const ItemDef& item = *mi.inv[i].get();
         if (any_weapon && is_weapon(item)
             || item_is_worth_listing(item)
             || i == MSLOT_ALT_WEAPON && is_range_weapon(item))
@@ -280,7 +280,7 @@ static void _count_monster_types(const vector<Monster*> &monsters,
                                     unordered_set<const Monster*> &single,
                                  vector<details> &species)
 {
-    const unsigned int max_types = 4;
+    const uint32_t max_types = 4;
 
     map<EMonsterType, int> genera; // This is the plural for genus!
     map<const string, details> species_s; // select which species to show
@@ -627,9 +627,9 @@ void seen_monster(Monster* mons, bool do_encounter_message)
 
     if (you.unrand_equipped(UNRAND_WYRMBANE))
     {
-        const item_def *wyrmbane = nullptr;
-        const item_def *wpn = you.weapon();
-        const item_def *offhand_wpn = you.offhand_weapon();
+        const ItemDef *wyrmbane = nullptr;
+        const ItemDef *wpn = you.weapon();
+        const ItemDef *offhand_wpn = you.offhand_weapon();
 
         if (wpn && wpn->unrand_idx == UNRAND_WYRMBANE)
             wyrmbane = wpn;

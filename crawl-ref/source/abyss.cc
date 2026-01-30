@@ -72,7 +72,7 @@ static ProceduralLayout *abyssLayout = nullptr, *levelLayout = nullptr;
 typedef priority_queue<ProceduralSample, vector<ProceduralSample>, ProceduralSamplePQCompare> sample_queue;
 
 static sample_queue abyss_sample_queue;
-static vector<dungeon_feature_type> abyssal_features;
+static vector<EDungeonFeatureType> abyssal_features;
 static list<Monster*> displaced_monsters;
 
 static void abyss_area_shift();
@@ -84,8 +84,8 @@ static void _push_displaced_monster(Monster* mon);
 // could not be placed.
 static coord_def _place_feature_near(const coord_def &centre,
                                      int radius,
-                                     dungeon_feature_type candidate,
-                                     dungeon_feature_type replacement,
+                                     EDungeonFeatureType candidate,
+                                     EDungeonFeatureType replacement,
                                      int tries)
 {
     /** 尝试多次，在指定范围内随机选择一个位置来放置 */
@@ -113,7 +113,7 @@ static coord_def _place_feature_near(const coord_def &centre,
 }
 
 // Returns a feature suitable for use in the proto-Abyss level.
-static dungeon_feature_type _abyss_proto_feature()
+static EDungeonFeatureType _abyss_proto_feature()
 {
     return random_choose_weighted(3000, DNGN_FLOOR,
                                    600, DNGN_ROCK_WALL,
@@ -184,7 +184,7 @@ static void _abyss_fixup_vault(const vault_placement *vp)
     for (vault_place_iterator vi(*vp); vi; ++vi)
     {
         const coord_def p(*vi);
-        const dungeon_feature_type feat(env.grid(p));
+        const EDungeonFeatureType feat(env.grid(p));
         if (feat_is_stair(feat)
             && feat != DNGN_EXIT_ABYSS
             && feat != DNGN_ABYSSAL_STAIR
@@ -467,7 +467,7 @@ void push_features_to_abyss()
 
             p += you.pos();
 
-            dungeon_feature_type feature = map_bounds(p) ? env.grid(p)
+            EDungeonFeatureType feature = map_bounds(p) ? env.grid(p)
                                                          : DNGN_UNSEEN;
             feature = sanitize_feature(feature);
 
@@ -480,7 +480,7 @@ static bool _abyss_check_place_feat(coord_def p,
                                     const int feat_chance,
                                     int *feats_wanted,
                                     bool *use_map,
-                                    dungeon_feature_type which_feat,
+                                    EDungeonFeatureType which_feat,
                                     const map_bitmask &abyss_genlevel_mask)
 {
     if (!which_feat)
@@ -528,7 +528,7 @@ static bool _abyss_check_place_feat(coord_def p,
     return false;
 }
 
-static dungeon_feature_type _abyss_pick_altar()
+static EDungeonFeatureType _abyss_pick_altar()
 {
     // Lugonu has a flat 90% chance of corrupting the altar.
     if (!one_chance_in(10))
@@ -669,7 +669,7 @@ static void _place_displaced_monsters()
     displaced_monsters.clear();
 }
 
-static bool _pushy_feature(dungeon_feature_type feat)
+static bool _pushy_feature(EDungeonFeatureType feat)
 {
     // Only completely impassible features and lava will push items.
     // In particular, deep water will not push items, because the item
@@ -685,7 +685,7 @@ static void _push_items()
 {
     for (int i = 0; i < MAX_ITEMS; i++)
     {
-        item_def& item(env.item[i]);
+        ItemDef& item(env.item[i]);
         if (!item.defined() || !in_bounds(item.pos) || item.held_by_monster())
             continue;
 
@@ -929,7 +929,7 @@ static void _abyss_expand_mask_to_cover_vault(map_bitmask *mask,
                                               int map_index)
 {
     dprf(DIAG_ABYSS, "Expanding mask to cover vault %d (nvaults: %u)",
-         map_index, (unsigned int)env.level_vaults.size());
+         map_index, (uint32_t)env.level_vaults.size());
     const vault_placement &vp = *env.level_vaults[map_index];
     for (vault_place_iterator vpi(vp); vpi; ++vpi)
         mask->set(*vpi);
@@ -1061,7 +1061,7 @@ void maybe_shift_abyss_around_player()
         you.pet_target = MHITNOT;
 
 #ifdef DEBUG_DIAGNOSTICS
-    int j = count_if(begin(env.item), end(env.item), mem_fn(&item_def::defined));
+    int j = count_if(begin(env.item), end(env.item), mem_fn(&ItemDef::defined));
 
     dprf(DIAG_ABYSS, "Number of items present: %d", j);
 
@@ -1183,7 +1183,7 @@ static ProceduralSample _abyss_grid(const coord_def &p)
     return sample;
 }
 
-static cloud_type _cloud_from_feat(const dungeon_feature_type &ft)
+static cloud_type _cloud_from_feat(const EDungeonFeatureType &ft)
 {
     switch (ft)
     {
@@ -1222,7 +1222,7 @@ static cloud_type _cloud_from_feat(const dungeon_feature_type &ft)
     }
 }
 
-static dungeon_feature_type _veto_dangerous_terrain(dungeon_feature_type feat)
+static EDungeonFeatureType _veto_dangerous_terrain(EDungeonFeatureType feat)
 {
     if (feat == DNGN_DEEP_WATER)
         return DNGN_SHALLOW_WATER;
@@ -1242,7 +1242,7 @@ static void _update_abyss_terrain(const coord_def &p,
     if (!in_bounds(rp))
         return;
 
-    const dungeon_feature_type currfeat = env.grid(rp);
+    const EDungeonFeatureType currfeat = env.grid(rp);
 
     // Don't decay vaults.
     if (map_masked(rp, MMT_VAULT))
@@ -1275,7 +1275,7 @@ static void _update_abyss_terrain(const coord_def &p,
     if (_abyssal_rune_at(rp))
         return;
 
-    dungeon_feature_type feat = sample.feat();
+    EDungeonFeatureType feat = sample.feat();
 
     // Don't replace open doors with closed doors!
     if (feat_is_door(currfeat) && feat_is_door(feat))
@@ -1324,7 +1324,7 @@ static void _ensure_player_habitable(bool dig_instead)
     if (crawl_state.game_is_arena())
         return;
 
-    dungeon_feature_type feat = env.grid(you.pos());
+    EDungeonFeatureType feat = env.grid(you.pos());
     if (!you.can_pass_through_feat(feat) || is_feat_dangerous(feat))
     {
         const coord_def old_pos = you.pos();
@@ -1952,7 +1952,7 @@ static bool _is_grid_corruptible(const coord_def &c)
     if (c == you.pos())
         return false;
 
-    const dungeon_feature_type feat = env.grid(c);
+    const EDungeonFeatureType feat = env.grid(c);
 
     // Stairs and portals cannot be corrupted.
     if (feat_stair_direction(feat) != CMD_NO_CMD)
@@ -2022,7 +2022,7 @@ static void _recolour_wall(coord_def c, tileidx_t tile)
 
 static void _corrupt_square_flavor(const corrupt_env &cenv, const coord_def &c)
 {
-    dungeon_feature_type feat = env.grid(c);
+    EDungeonFeatureType feat = env.grid(c);
     int floor = cenv.pick_floor_colour();
 
     if (feat == DNGN_ROCK_WALL || feat == DNGN_METAL_WALL
@@ -2085,7 +2085,7 @@ static void _corrupt_square(const corrupt_env &cenv, const coord_def &c)
     // well, but _corrupt_square is not called on squares containing those
     // features.
     bool preserve_features = true;
-    dungeon_feature_type feat = DNGN_UNSEEN;
+    EDungeonFeatureType feat = DNGN_UNSEEN;
     if (feat_altar_god(env.grid(c)) != GOD_NO_GOD)
     {
         preserve_features = false;
@@ -2137,7 +2137,7 @@ static void _corrupt_square_monster(const corrupt_env &cenv, const coord_def &c)
 {
     // See comment in _corrupt_square for details on this block. Note that
     // this function differs in that the changes to terrain are temporary
-    dungeon_feature_type feat = DNGN_UNSEEN;
+    EDungeonFeatureType feat = DNGN_UNSEEN;
     feat = _abyss_proto_feature();
 
     if (feat_is_trap(feat)

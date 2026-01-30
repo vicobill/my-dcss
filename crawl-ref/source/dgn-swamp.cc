@@ -32,7 +32,7 @@ static void _swamp_slushy_patches(int depth_multiplier)
     }
 }
 
-static dungeon_feature_type _swamp_feature_for_height(int height)
+static EDungeonFeatureType _swamp_feature_for_height(int height)
 {
     return height > (8 - you.depth * 2) ? DNGN_SHALLOW_WATER :
         height > -8 ? DNGN_FLOOR :

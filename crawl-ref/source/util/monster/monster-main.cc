@@ -118,7 +118,7 @@ static void monster_action_cost(string& qual, int cost, const char* desc)
     }
 }
 
-static string monster_int(const monster& mon)
+static string monster_int(const Monster& mon)
 {
     string intel = "???";
     switch (mons_intel(mon))
@@ -138,7 +138,7 @@ static string monster_int(const monster& mon)
     return intel;
 }
 
-static string monster_size(const monster& mon)
+static string monster_size(const Monster& mon)
 {
     switch (mon.body_size())
     {
@@ -159,7 +159,7 @@ static string monster_size(const monster& mon)
     }
 }
 
-static string monster_speed(const monster& mon, int speed_min, int speed_max)
+static string monster_speed(const Monster& mon, int speed_min, int speed_max)
 {
     string speed;
 
@@ -250,28 +250,28 @@ static string dice_def_string(dice_def dice)
                            make_stringf("%dd%d", dice.num, dice.size);
 }
 
-static dice_def mi_calc_iood_damage(monster* mons)
+static dice_def mi_calc_iood_damage(Monster* mons)
 {
     const int pow = mons_power_for_hd(SPELL_IOOD, mons->get_hit_dice());
     return iood_damage(pow, INFINITE_DISTANCE);
 }
 
-static string mi_calc_smiting_damage(monster* /*mons*/) { return "7-17"; }
+static string mi_calc_smiting_damage(Monster* /*mons*/) { return "7-17"; }
 
-static string mi_calc_brain_bite_damage(monster* /*mons*/) { return "4-8*"; }
+static string mi_calc_brain_bite_damage(Monster* /*mons*/) { return "4-8*"; }
 
-static string mi_calc_pyre_arrow_damage(monster* mons)
+static string mi_calc_pyre_arrow_damage(Monster* mons)
 {
     return make_stringf("2d%d*", 2 + mons->get_hit_dice() * 12 / 14);
 }
 
-static string mi_calc_antimagic_gaze_drain(monster* mons)
+static string mi_calc_antimagic_gaze_drain(Monster* mons)
 {
     const int pow = mons_power_for_hd(SPELL_ANTIMAGIC_GAZE, mons->get_hit_dice());
     return make_stringf("0-%d MP", pow / 8);
 }
 
-static string mi_calc_airstrike_damage(monster* mons, spell_type spell_cast)
+static string mi_calc_airstrike_damage(Monster* mons, ESpellType spell_cast)
 {
     const int pow = mons_power_for_hd(spell_cast, mons->get_hit_dice());
     dice_def dice = base_airstrike_damage(pow);
@@ -279,7 +279,7 @@ static string mi_calc_airstrike_damage(monster* mons, spell_type spell_cast)
                         spell_cast == SPELL_SLEETSTRIKE ? 3 : 2);
 }
 
-static string mi_calc_glaciate_damage(monster* mons)
+static string mi_calc_glaciate_damage(Monster* mons)
 {
     int pow = 12 * mons->get_experience_level();
     // Minimum of the number of dice, or the max damage at max range
@@ -290,16 +290,16 @@ static string mi_calc_glaciate_damage(monster* mons)
     return make_stringf("%d-%d", minimum, max);
 }
 
-static string mi_calc_chain_lightning_damage(monster* mons)
+static string mi_calc_chain_lightning_damage(Monster* mons)
 {
-    const spell_type spell = SPELL_CHAIN_LIGHTNING;
+    const ESpellType spell = SPELL_CHAIN_LIGHTNING;
     const zap_type zap = spell_to_zap(spell);
     const int pow = mons_power_for_hd(spell, mons->spell_hd(spell));
     const dice_def dice = zap_damage(zap, pow, true, false);
     return dice_def_string(dice);
 }
 
-static string mi_calc_vampiric_drain_damage(monster* mons)
+static string mi_calc_vampiric_drain_damage(Monster* mons)
 {
     int pow = 12 * mons->get_experience_level();
 
@@ -311,26 +311,26 @@ static string mi_calc_vampiric_drain_damage(monster* mons)
     return make_stringf("%d-%d", min, max);
 }
 
-static string mi_calc_major_healing(monster* mons)
+static string mi_calc_major_healing(Monster* mons)
 {
     const int min = 50;
     const int max = min + mons->spell_hd(SPELL_MAJOR_HEALING) * 10;
     return make_stringf("%d-%d", min, max);
 }
 
-static string mi_calc_scorch_damage(monster* mons)
+static string mi_calc_scorch_damage(Monster* mons)
 {
     const int pow = mons_power_for_hd(SPELL_SCORCH, mons->get_hit_dice());
     return dice_def_string(scorch_damage(pow, false));
 }
 
-static string mi_calc_irradiate_damage(const monster &mon)
+static string mi_calc_irradiate_damage(const Monster &mon)
 {
     const int pow = mons_power_for_hd(SPELL_IRRADIATE, mon.get_hit_dice());
     return dice_def_string(irradiate_damage(pow));
 }
 
-static string mi_calc_resonance_strike_damage(monster* mons)
+static string mi_calc_resonance_strike_damage(Monster* mons)
 {
     const int pow = mons->spell_hd(SPELL_RESONANCE_STRIKE);
     dice_def dice = resonance_strike_base_damage(pow);
@@ -340,11 +340,11 @@ static string mi_calc_resonance_strike_damage(monster* mons)
 /**
  * @return e.g.: "2d6", "5-12".
  */
-static string mons_human_readable_spell_damage_string(monster* monster,
-                                                      spell_type sp)
+static string mons_human_readable_spell_damage_string(Monster* monster,
+                                                      ESpellType sp)
 {
     const int pow = mons_power_for_hd(sp, monster->spell_hd(sp));
-    bolt spell_beam = mons_spell_beam(monster, sp, pow, true);
+    Bolt spell_beam = mons_spell_beam(monster, sp, pow, true);
     switch (sp)
     {
         case SPELL_PORTAL_PROJECTILE:
@@ -439,7 +439,7 @@ static string shorten_spell_name(string name)
     }
     if (starts_with(name, "summon "))
         name = "sum." + name.substr(7);
-    if (ends_with(name, " bolt"))
+    if (ends_with(name, " Bolt"))
         name = "b." + name.substr(0, name.length() - 5);
     return name;
 }
@@ -476,24 +476,24 @@ static string _spell_flag_string(const mon_spell_slot& slot)
 
 // ::first is spell name, ::second is possible damages
 typedef multimap<string, string> spell_damage_map;
-static void record_spell_set(monster* mp, set<string>& spell_lists,
+static void record_spell_set(Monster* mp, set<string>& spell_lists,
                              spell_damage_map& damages)
 {
     string ret;
     for (const auto& slot : mp->spells)
     {
-        spell_type sp = slot.spell;
+        ESpellType sp = slot.spell;
         if (!ret.empty())
             ret += ", ";
         if (spell_is_soh_breath(sp))
         {
-            const vector<spell_type> *breaths = soh_breath_spells(sp);
+            const vector<ESpellType> *breaths = soh_breath_spells(sp);
             ASSERT(breaths);
 
             ret += "{";
-            for (unsigned int k = 0; k < mp->number; ++k)
+            for (uint32_t k = 0; k < mp->number; ++k)
             {
-                const spell_type breath = (*breaths)[k];
+                const ESpellType breath = (*breaths)[k];
                 const string rawname = spell_title(breath);
                 ret += k == 0 ? "" : ", ";
                 ret += make_stringf("head %d: ", k + 1)
@@ -565,7 +565,7 @@ static inline void set_min_max(int num, int& min, int& max)
         max = num;
 }
 
-static string monster_symbol(const monster& mon)
+static string monster_symbol(const Monster& mon)
 {
     string symbol;
     const monsterentry* me = mon.find_monsterentry();
@@ -580,7 +580,7 @@ static string monster_symbol(const monster& mon)
 
 static int _mi_create_monster(mons_spec spec)
 {
-    monster* monster =
+    Monster* monster =
         dgn_place_monster(spec, MONSTER_PLACE, true, false, false);
     if (monster)
     {
@@ -664,7 +664,7 @@ static mons_spec _get_vault_monster(string monster_name, string* vault_spec)
 
             bool this_spec = false;
 
-            monster* mp = &env.mons[index];
+            Monster* mp = &env.mons[index];
 
             if (mp)
             {
@@ -709,7 +709,7 @@ static bool _try_print_item(string target)
         return false;
 
     const item_spec spec = ilist.get_item(0);
-    item_def it;
+    ItemDef it;
     if (spec.ego < SP_FORBID_EGO)
         make_item_unrandart(it, -spec.ego);
     else
@@ -810,7 +810,7 @@ int main(int argc, char* argv[])
     }
 
     mons_spec spec = mons.get_monster(0);
-    monster_type spec_type = static_cast<monster_type>(spec.type);
+    EMonsterType spec_type = static_cast<EMonsterType>(spec.type);
     bool vault_monster = false;
     string vault_spec;
 
@@ -819,7 +819,7 @@ int main(int argc, char* argv[])
         || !err.empty())
     {
         spec = _get_vault_monster(orig_target, &vault_spec);
-        spec_type = static_cast<monster_type>(spec.type);
+        spec_type = static_cast<EMonsterType>(spec.type);
         if (spec_type < 0 || spec_type >= NUM_MONSTERS
             || spec_type == MONS_PLAYER_GHOST)
         {
@@ -875,7 +875,7 @@ int main(int argc, char* argv[])
     spell_damage_map damages;
     for (int i = 0; i < ntrials; ++i)
     {
-        monster* mp = &env.mons[index];
+        Monster* mp = &env.mons[index];
         const string mname = mp->name(DESC_PLAIN, true);
         exp += exp_value(*mp);
         mac += mp->armour_class();
@@ -908,7 +908,7 @@ int main(int argc, char* argv[])
     mac /= ntrials;
     mev /= ntrials;
 
-    monster& mon(env.mons[index]);
+    Monster& mon(env.mons[index]);
 
     const string symbol(monster_symbol(mon));
 

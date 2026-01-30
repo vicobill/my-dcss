@@ -24,7 +24,7 @@ const int EXIT_XP_COST = 10; // ref _reduce_abyss_xp_timer() for details
 // How much time the player has spent on Abyss:5 at XL 27
 #define ABYSS_LOITERING_TIME_KEY "abyss_loitering_timer"
 
-struct abyss_state
+struct AbyssState
 {
     coord_def major_coord;
     uint32_t seed;
@@ -34,7 +34,7 @@ struct abyss_state
     bool destroy_all_terrain;
 };
 
-extern abyss_state abyssal_state;
+extern AbyssState abyssal_state;
 
 void abyss_morph();
 

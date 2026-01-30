@@ -407,7 +407,7 @@ void catchup_dactions()
         _apply_daction(you.dactions[env.dactions_done++]);
 }
 
-unsigned int query_daction_counter(daction_type c)
+uint32_t query_daction_counter(daction_type c)
 {
     return travel_cache.query_daction_counter(c) + count_daction_in_transit(c);
 }

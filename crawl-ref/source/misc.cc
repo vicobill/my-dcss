@@ -91,10 +91,10 @@ void handle_real_time(chrono::time_point<chrono::system_clock> now)
     you.last_keypress_time = now;
 }
 
-unsigned int breakpoint_rank(int val, const int breakpoints[],
-                             unsigned int num_breakpoints)
+uint32_t breakpoint_rank(int val, const int breakpoints[],
+                             uint32_t num_breakpoints)
 {
-    unsigned int result = 0;
+    uint32_t result = 0;
     while (result < num_breakpoints && val >= breakpoints[result])
         ++result;
 

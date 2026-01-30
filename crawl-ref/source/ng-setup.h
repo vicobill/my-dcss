@@ -11,8 +11,8 @@
 // Should only be possible on rare Wanderer rolls.
 #define MAX_DJINN_SPELLS 8
 
-struct item_def;
-item_def* newgame_make_item(object_class_type base,
+struct ItemDef;
+ItemDef* newgame_make_item(EObjectClassType base,
                             int sub_type,
                             int qty = 1, int plus = 0, int force_ego = 0,
                             bool force_tutorial = false);

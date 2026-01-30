@@ -159,12 +159,12 @@ int Player::get_max_xl() const
     return 27 - get_mutation_level(MUT_INEXPERIENCED) * RU_SAC_XP_LEVELS;
 }
 
-bool Player::can_pass_through_feat(dungeon_feature_type grid) const
+bool Player::can_pass_through_feat(EDungeonFeatureType grid) const
 {
     return !feat_is_solid(grid) && grid != DNGN_MALIGN_GATEWAY;
 }
 
-bool Player::is_habitable_feat(dungeon_feature_type actual_grid) const
+bool Player::is_habitable_feat(EDungeonFeatureType actual_grid) const
 {
     return can_pass_through_feat(actual_grid)
            && !is_feat_dangerous(actual_grid);
@@ -182,7 +182,7 @@ size_type Player::body_size(size_part_type psize, bool base) const
     }
 }
 
-vorpal_damage_type Player::damage_type(const item_def* wp) const
+vorpal_damage_type Player::damage_type(const ItemDef* wp) const
 {
     if (wp)
         return get_vorpal_type(*wp);
@@ -196,7 +196,7 @@ vorpal_damage_type Player::damage_type(const item_def* wp) const
 /**
  * What weapon brand does the player attack with in melee?
  */
-brand_type Player::damage_brand(const item_def* wpn) const
+brand_type Player::damage_brand(const ItemDef* wpn) const
 {
     // confusing touch always overrides
     if (duration[DUR_CONFUSING_TOUCH])
@@ -215,10 +215,10 @@ brand_type Player::damage_brand(const item_def* wpn) const
 
 static random_var _player_attack_delay(bool melee_only)
 {
-    const item_def *primary = you.weapon();
+    const ItemDef *primary = you.weapon();
     const random_var primary_delay = you.attack_delay_with(primary, melee_only);
 
-    const item_def *offhand = you.offhand_weapon();
+    const ItemDef *offhand = you.offhand_weapon();
     if (!offhand || is_melee_weapon(*offhand) != is_melee_weapon(*primary))
         return primary_delay;
 
@@ -234,7 +234,7 @@ static random_var _player_attack_delay(bool melee_only)
  *                   attack delay. It can be casted to an int, in which case
  *                   its value is determined by the appropriate rolls.
  */
-random_var Player::attack_delay(const item_def *projectile) const
+random_var Player::attack_delay(const ItemDef *projectile) const
 {
     if (projectile && projectile->base_type == OBJ_MISSILES)
         return attack_delay_with(projectile);
@@ -249,7 +249,7 @@ random_var Player::melee_attack_delay() const
     return _player_attack_delay(true);
 }
 
-random_var Player::attack_delay_with(const item_def *weap, bool melee_only) const
+random_var Player::attack_delay_with(const ItemDef *weap, bool melee_only) const
 {
     random_var attk_delay(15);
     // a semi-arbitrary multiplier, to minimize loss of precision from integer
@@ -329,13 +329,13 @@ random_var Player::attack_delay_with(const item_def *weap, bool melee_only) cons
 }
 
 // Returns the first item in the player's weapon slot.
-item_def *Player::weapon(int /* which_attack */) const
+ItemDef *Player::weapon(int /* which_attack */) const
 {
     return equipment.get_first_slot_item(SLOT_WEAPON);
 }
 
 // Give hands required to wield weapon.
-hands_reqd_type Player::hands_reqd(const item_def &item, bool base) const
+hands_reqd_type Player::hands_reqd(const ItemDef &item, bool base) const
 {
     if (you.has_mutation(MUT_QUADRUMANOUS)
         && !is_weapon_too_large(item, SIZE_MEDIUM))
@@ -346,32 +346,32 @@ hands_reqd_type Player::hands_reqd(const item_def &item, bool base) const
 }
 
 // Returns the shield the player is wearing, or nullptr if none.
-item_def *Player::shield() const
+ItemDef *Player::shield() const
 {
-    item_def *offhand_item = you.equipment.get_first_slot_item(SLOT_OFFHAND, false);
+    ItemDef *offhand_item = you.equipment.get_first_slot_item(SLOT_OFFHAND, false);
     if (!offhand_item || !is_shield(*offhand_item))
         return nullptr;
     return offhand_item;
 }
 
 // Returns any non-weapon item the player has in their offhand (ie: a shield or an orb)
-item_def *Player::offhand_item() const
+ItemDef *Player::offhand_item() const
 {
     return you.equipment.get_first_slot_item(SLOT_OFFHAND, false);
 }
 
-item_def* Player::body_armour() const
+ItemDef* Player::body_armour() const
 {
     return you.equipment.get_first_slot_item(SLOT_BODY_ARMOUR);
 }
 
 // Returns the second weapon in the player's weapon slot (if one exists).
-item_def *Player::offhand_weapon() const
+ItemDef *Player::offhand_weapon() const
 {
     if (!you.has_mutation(MUT_WIELD_OFFHAND))
         return nullptr;
 
-    vector<item_def*> wpn = you.equipment.get_slot_items(SLOT_WEAPON);
+    vector<ItemDef*> wpn = you.equipment.get_slot_items(SLOT_WEAPON);
     if (wpn.size() < 2)
         return nullptr;
     else

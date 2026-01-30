@@ -188,7 +188,7 @@ void DollEditRegion::render()
         fill_doll_equipment(temp);
         pack_doll_buf(m_cur_buf, temp, 2, 0, false, false);
 
-        for (unsigned int i = 0; i < TILEP_PART_MAX; ++i)
+        for (uint32_t i = 0; i < TILEP_PART_MAX; ++i)
             temp.parts[i] = TILEP_SHOW_EQUIP;
         fill_doll_equipment(temp);
         pack_doll_buf(m_cur_buf, temp, 4, 0, false, false);
@@ -360,7 +360,7 @@ void DollEditRegion::run()
 {
     // Initialise equipment setting.
     dolls_data equip_doll;
-    for (unsigned int i = 0; i < TILEP_PART_MAX; ++i)
+    for (uint32_t i = 0; i < TILEP_PART_MAX; ++i)
          equip_doll.parts[i] = TILEP_SHOW_EQUIP;
 
     // Initialise job default.

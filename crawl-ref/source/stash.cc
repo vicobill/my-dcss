@@ -53,10 +53,10 @@
 // Global
 StashTracker StashTrack;
 
-string userdef_annotate_item(const char *s, const item_def *item)
+string userdef_annotate_item(const char *s, const ItemDef *item)
 {
     lua_stack_cleaner cleaner(clua);
-    clua_push_item(clua, const_cast<item_def*>(item));
+    clua_push_item(clua, const_cast<ItemDef*>(item));
     if (!clua.callfn(s, 1, 1) && !clua.error.empty())
         ui::error(make_stringf("Lua error: %s", clua.error.c_str()));
     string ann;
@@ -65,7 +65,7 @@ string userdef_annotate_item(const char *s, const item_def *item)
     return ann;
 }
 
-string stash_annotate_item(const char *s, const item_def *item)
+string stash_annotate_item(const char *s, const ItemDef *item)
 {
     // the special-casing of gold here is for the sake of gozag players in
     // extreme circumstances. It does mean that custom annotation code can't
@@ -135,14 +135,14 @@ void describe_stash(const coord_def& c)
         mprf(MSGCH_EXAMINE_FILTER, "%s", desc.c_str());
 }
 
-vector<item_def> Stash::get_items() const
+vector<ItemDef> Stash::get_items() const
 {
     return items;
 }
 
-vector<item_def> item_list_in_stash(const coord_def& pos)
+vector<ItemDef> item_list_in_stash(const coord_def& pos)
 {
-    vector<item_def> ret;
+    vector<ItemDef> ret;
 
     LevelStashes *ls = StashTrack.find_current_level();
     if (ls)
@@ -155,7 +155,7 @@ vector<item_def> item_list_in_stash(const coord_def& pos)
     return ret;
 }
 
-static void _fully_identify_item(item_def *item)
+static void _fully_identify_item(ItemDef *item)
 {
     if (!item || !item->defined())
         return;
@@ -177,7 +177,7 @@ Stash::Stash(coord_def pos_) : items()
     update();
 }
 
-bool Stash::are_items_same(const item_def &a, const item_def &b, bool exact)
+bool Stash::are_items_same(const ItemDef &a, const ItemDef &b, bool exact)
 {
     const bool same = a.is_type(b.base_type, b.sub_type)
         // Ignore Gozag's gold flag.
@@ -201,7 +201,7 @@ bool Stash::unvisited() const
 
 bool Stash::pickup_eligible() const
 {
-    for (const item_def &item : items)
+    for (const ItemDef &item : items)
         if (item_needs_autopickup(item))
             return true;
 
@@ -210,7 +210,7 @@ bool Stash::pickup_eligible() const
 
 bool Stash::needs_stop() const
 {
-    for (const item_def &item : items)
+    for (const ItemDef &item : items)
         if (!item_needs_autopickup(item))
             return true;
 
@@ -279,7 +279,7 @@ void Stash::update()
     // so let's update them.
 
     // There's something on this square. Take a squint at it.
-    item_def *pitem = &env.item[you.visible_igrd(pos)];
+    ItemDef *pitem = &env.item[you.visible_igrd(pos)];
     hints_first_item(*pitem);
 
     bool glowing_item_on_square = false;
@@ -320,7 +320,7 @@ void Stash::update()
 
 // Returns the item name for a given item, with any appropriate
 // stash-tracking pre/suffixes.
-string Stash::stash_item_name(const item_def &item)
+string Stash::stash_item_name(const ItemDef &item)
 {
     string name;
     if (in_inventory(item))
@@ -347,7 +347,7 @@ string Stash::description() const
     if (items.empty())
         return "";
 
-    const item_def &item = items[0];
+    const ItemDef &item = items[0];
     string desc = stash_item_name(item);
 
     size_t sz = items.size();
@@ -356,7 +356,7 @@ string Stash::description() const
         char additionals[50];
         snprintf(additionals, sizeof additionals,
                 " (...%u)",
-                 (unsigned int) (sz - 1));
+                 (uint32_t) (sz - 1));
         desc += additionals;
     }
     return desc;
@@ -374,7 +374,7 @@ vector<stash_search_result> Stash::matches_search(
     if (empty())
         return results;
 
-    for (const item_def &item : items)
+    for (const ItemDef &item : items)
     {
         const string s   = stash_item_name(item);
         const string ann = stash_annotate_item(STASH_LUA_SEARCH_ANNOTATE, &item);
@@ -417,7 +417,7 @@ void Stash::_update_corpses(int rot_time)
 {
     for (int i = items.size() - 1; i >= 0; i--)
     {
-        item_def &item = items[i];
+        ItemDef &item = items[i];
 
         if (!is_rottable(item) || item.stash_freshness <= 0)
             continue;
@@ -442,7 +442,7 @@ void Stash::_update_identification()
     }
 }
 
-void Stash::add_item(item_def &item, bool add_to_front)
+void Stash::add_item(ItemDef &item, bool add_to_front)
 {
     if (is_rottable(item))
         StashTrack.update_corpses();
@@ -459,7 +459,7 @@ void Stash::add_item(item_def &item, bool add_to_front)
 
     // item.freshness remains unchanged in the stash, to show how fresh it
     // was when last seen. It's stash_freshness that's decayed over time.
-    item_def &it = add_to_front ? items.front() : items.back();
+    ItemDef &it = add_to_front ? items.front() : items.back();
     it.stash_freshness     = it.freshness;
 }
 
@@ -475,7 +475,7 @@ void Stash::write(FILE *f, coord_def refpos, string place, bool identify) const
 
     for (int i = 0; i < (int) items.size(); ++i)
     {
-        item_def item = items[i];
+        ItemDef item = items[i];
 
         if (identify)
             _fully_identify_item(&item);
@@ -534,7 +534,7 @@ void Stash::save(writer& outf) const
 
     // And dump the items individually. We don't bother saving fields we're
     // not interested in (and don't anticipate being interested in).
-    for (const item_def &item : items)
+    for (const ItemDef &item : items)
         marshallItem(outf, item, true);
 }
 
@@ -546,7 +546,7 @@ void Stash::load(reader& inf)
     pos.x = unmarshallByte(inf);
     pos.y = unmarshallByte(inf);
 
-    feat =  static_cast<dungeon_feature_type>(unmarshallUByte(inf));
+    feat =  static_cast<EDungeonFeatureType>(unmarshallUByte(inf));
     trap =  static_cast<trap_type>(unmarshallUByte(inf));
     feat_desc = unmarshallString(inf);
 
@@ -558,7 +558,7 @@ void Stash::load(reader& inf)
     // Read in the items
     for (int i = 0; i < count; ++i)
     {
-        item_def item;
+        ItemDef item;
         unmarshallItem(inf, item);
 
         items.push_back(item);
@@ -570,7 +570,7 @@ ShopInfo::ShopInfo(const shop_struct& shop_)
 {
 }
 
-string ShopInfo::shop_item_name(const item_def &it) const
+string ShopInfo::shop_item_name(const ItemDef &it) const
 {
     return make_stringf("%s%s (%d gold)",
                         Stash::stash_item_name(it).c_str(),
@@ -578,11 +578,11 @@ string ShopInfo::shop_item_name(const item_def &it) const
                         item_price(it, shop));
 }
 
-string ShopInfo::shop_item_desc(const item_def &it) const
+string ShopInfo::shop_item_desc(const ItemDef &it) const
 {
     string desc;
 
-    item_def& item(const_cast<item_def&>(it));
+    ItemDef& item(const_cast<ItemDef&>(it));
     unwind_var<iflags_t>(item.flags);
 
     if (shoptype_identifies_stock(shop.type))
@@ -636,7 +636,7 @@ vector<stash_search_result> ShopInfo::matches_search(
         }
     }
 
-    for (const item_def &item : shop.stock)
+    for (const ItemDef &item : shop.stock)
     {
         const string sname = shop_item_name(item);
         const string ann   = stash_annotate_item(STASH_LUA_SEARCH_ANNOTATE,
@@ -665,7 +665,7 @@ void ShopInfo::write(FILE *f, bool identify) const
     fprintf(f, "[Shop] %s\n", OUTS(shop_name(shop)));
     if (!shop.stock.empty())
     {
-        for (item_def item : shop.stock) // intentional copy
+        for (ItemDef item : shop.stock) // intentional copy
         {
             if (identify)
                 _fully_identify_item(&item);
@@ -1062,7 +1062,7 @@ void StashTracker::update_visible_stashes()
     LevelStashes *lev = find_current_level();
     for (vision_iterator ri(you); ri; ++ri)
     {
-        const dungeon_feature_type feat = env.grid(*ri);
+        const EDungeonFeatureType feat = env.grid(*ri);
 
         if ((!lev || !lev->update_stash(*ri))
             && (_grid_has_perceived_item(*ri)
@@ -1246,7 +1246,7 @@ static bool _compare_by_name(const stash_search_result& lhs,
 static vector<stash_search_result> _inventory_search(const base_pattern &search)
 {
     vector<stash_search_result> results;
-    for (const item_def &item : you.inv)
+    for (const ItemDef &item : you.inv)
     {
         if (!item.defined())
             continue;
@@ -1645,7 +1645,7 @@ bool StashSearchMenu::examine_index(int i)
 
     if (res->item.defined())
     {
-        item_def it = res->item;
+        ItemDef it = res->item;
         // pass the level as a prop, not very elegant
         it.props["level_id"].get_string() = res->pos.id.describe();
         if (!describe_item(it,
@@ -1883,12 +1883,12 @@ ST_ItemIterator::operator bool() const
     return m_item != nullptr;
 }
 
-const item_def& ST_ItemIterator::operator *() const
+const ItemDef& ST_ItemIterator::operator *() const
 {
     return *m_item;
 }
 
-const item_def* ST_ItemIterator::operator->() const
+const ItemDef* ST_ItemIterator::operator->() const
 {
     return m_item;
 }
@@ -1930,7 +1930,7 @@ const ST_ItemIterator& ST_ItemIterator::operator ++ ()
 
         if (m_shop_item_it != m_shop->shop.stock.end())
         {
-            const item_def &item = *m_shop_item_it++;
+            const ItemDef &item = *m_shop_item_it++;
             m_item  = &item;
             ASSERT(m_item->defined());
             m_price = item_price(item, m_shop->shop);
@@ -1999,7 +1999,7 @@ void ST_ItemIterator::new_level()
 
         if (m_item == nullptr && m_shop_item_it != si.shop.stock.end())
         {
-            const item_def &item = *m_shop_item_it++;
+            const ItemDef &item = *m_shop_item_it++;
             m_item  = &item;
             ASSERT(m_item->defined());
             m_price = item_price(item, si.shop);

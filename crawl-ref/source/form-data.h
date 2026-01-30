@@ -10,7 +10,7 @@ struct form_entry
 {
     // Row 1:
     transformation tran;
-    EMonsterType equivalent_mons;
+    monster_type equivalent_mons;
     const char *short_name;
     const char *long_name;
     const char *wiz_name;

@@ -330,7 +330,7 @@ void init_exclusion_los()
 }
 
 static bool _is_gate_that_spreads_exclusion(coord_def c,
-                                            dungeon_feature_type type)
+                                            EDungeonFeatureType type)
 {
     if (!map_bounds(c))
         return false;
@@ -364,7 +364,7 @@ static void _exclude_gate(const coord_def& p, bool del = false)
 
 static void _update_gate_exclusions(coord_def c)
 {
-    const dungeon_feature_type feat = env.map_knowledge(c).feat();
+    const EDungeonFeatureType feat = env.map_knowledge(c).feat();
     if (!feat_is_door(feat))
         return;
 
@@ -564,7 +564,7 @@ void set_exclude(const coord_def &p, int radius, bool autoexcl, bool vaultexcl,
             }
             else
             {
-                const dungeon_feature_type feat = cell.feat();
+                const EDungeonFeatureType feat = cell.feat();
                 desc = feat_type_name(feat);
             }
         }
@@ -638,7 +638,7 @@ string exclude_set::get_exclusion_desc()
         desc.clear();
         string old_desc = "";
         int count = 1;
-        for (unsigned int i = 0; i < help.size(); ++i)
+        for (uint32_t i = 0; i < help.size(); ++i)
         {
             string tmp = help[i];
             if (i == 0)

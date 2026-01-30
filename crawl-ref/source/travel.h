@@ -63,10 +63,10 @@ uint8_t is_waypoint(const coord_def &p);
 command_type direction_to_command(int x, int y);
 bool is_resting();
 void explore_pickup_event(int did_pickup, int tried_pickup);
-bool feat_is_traversable_now(dungeon_feature_type feat,
+bool feat_is_traversable_now(EDungeonFeatureType feat,
                              bool try_fallback = false,
                              bool assume_flight = false);
-bool feat_is_traversable(dungeon_feature_type feat, bool try_fallback = false);
+bool feat_is_traversable(EDungeonFeatureType feat, bool try_fallback = false);
 bool is_travelsafe_square(const coord_def& c,
                                   bool ignore_hostile = false,
                                   bool ignore_danger = false,
@@ -165,8 +165,8 @@ class explore_discoveries
 public:
     explore_discoveries();
 
-    void found_feature(const coord_def &pos, dungeon_feature_type grid);
-    void found_item(const coord_def &pos, const item_def &item);
+    void found_feature(const coord_def &pos, EDungeonFeatureType grid);
+    void found_item(const coord_def &pos, const ItemDef &item);
 
     // Reports discoveries and stops exploration (if necessary).
     bool stop_explore() const;
@@ -189,7 +189,7 @@ private:
     bool can_autopickup;
     int es_flags;
     const LevelStashes *current_level;
-    vector< named_thing<item_def> > items;
+    vector< named_thing<ItemDef> > items;
     vector< named_thing<int> > stairs;
     vector< named_thing<int> > portals;
     vector< named_thing<int> > shops;
@@ -206,7 +206,7 @@ private:
     template <class citer> bool has_duplicates(citer, citer) const;
 
     string cleaned_feature_description(const coord_def &) const;
-    void add_item(const item_def &item);
+    void add_item(const ItemDef &item);
     void add_stair(const named_thing<int> &stair);
     vector<string> apply_quantities(const vector< named_thing<int> > &v) const;
     bool merge_feature(vector< named_thing<int> > &v,
@@ -225,7 +225,7 @@ public:
 
 public:
     coord_def position;     // Position of stair
-    dungeon_feature_type grid; // Grid feature of the stair.
+    EDungeonFeatureType grid; // Grid feature of the stair.
     level_pos destination;  // The level and the position on the level this
                             // stair leads to. This may be a guess.
     int       distance;     // The distance travelled to reach this stair.
@@ -328,7 +328,7 @@ struct LevelInfo
     void update_transporter(const coord_def& transpos, const coord_def &dest);
 
     // Clears all stair info for stairs matching this grid type.
-    void clear_stairs(dungeon_feature_type grid);
+    void clear_stairs(EDungeonFeatureType grid);
 
     // Returns true if the given branch is known to be accessible from the
     // current level.
@@ -430,7 +430,7 @@ public:
 
     void update_daction_counters(); // of the current level
 
-    unsigned int query_daction_counter(daction_type c);
+    uint32_t query_daction_counter(daction_type c);
     void clear_daction_counter(daction_type c);
 
 private:

@@ -55,10 +55,10 @@ public:
     virtual bool is_firewood() const = 0;
     virtual bool is_peripheral() const = 0;
 
-    virtual bool move_to(const coord_def& newpos, movement_type flags = MV_DEFAULT,
+    virtual bool move_to(const coord_def& newpos, EMovementType flags = MV_DEFAULT,
                          bool defer_finalisation = false) = 0;
     virtual void finalise_movement(const Actor* to_blame = nullptr) = 0;
-    void trigger_movement_effects(movement_type mvflags = MV_DEFAULT,
+    void trigger_movement_effects(EMovementType mvflags = MV_DEFAULT,
                                   const Actor* to_blame = nullptr);
     void clear_deferred_move();
 
@@ -81,38 +81,38 @@ public:
     virtual int       get_hit_dice() const = 0;
     virtual int       get_experience_level() const = 0;
 
-    virtual bool can_pass_through_feat(dungeon_feature_type grid) const = 0;
+    virtual bool can_pass_through_feat(EDungeonFeatureType grid) const = 0;
     virtual bool can_pass_through(int x, int y) const;
     virtual bool can_pass_through(const coord_def &c) const;
     virtual bool can_burrow() const = 0;
 
-    virtual bool is_habitable_feat(dungeon_feature_type actual_grid) const = 0;
+    virtual bool is_habitable_feat(EDungeonFeatureType actual_grid) const = 0;
     virtual bool is_habitable(const coord_def &pos) const;
 
     virtual size_type body_size(size_part_type psize = PSIZE_TORSO,
                                 bool base = false) const = 0;
 
-    virtual item_def *weapon(int which_attack = -1) const = 0;
-    const item_def *primary_weapon() const
+    virtual ItemDef *weapon(int which_attack = -1) const = 0;
+    const ItemDef *primary_weapon() const
     {
         return weapon(0);
     }
-    virtual item_def *offhand_weapon() const { return nullptr; }
-    virtual random_var attack_delay(const item_def *projectile = nullptr) const = 0;
+    virtual ItemDef *offhand_weapon() const { return nullptr; }
+    virtual random_var attack_delay(const ItemDef *projectile = nullptr) const = 0;
     virtual random_var melee_attack_delay() const = 0;
     virtual int has_claws(bool allow_tran = true) const = 0;
-    virtual item_def *shield() const = 0;
-    virtual item_def *offhand_item() const = 0;
-    virtual item_def *body_armour() const = 0;
-    virtual int wearing(object_class_type obj_type, int sub_type,
+    virtual ItemDef *shield() const = 0;
+    virtual ItemDef *offhand_item() const = 0;
+    virtual ItemDef *body_armour() const = 0;
+    virtual int wearing(EObjectClassType obj_type, int sub_type,
                         bool count_plus = 0, bool check_attuned = false) const = 0;
-    virtual int wearing_ego(object_class_type obj_type, int ego) const = 0;
+    virtual int wearing_ego(EObjectClassType obj_type, int ego) const = 0;
     int wearing_jewellery(int sub_type) const;
     virtual int scan_artefacts(artefact_prop_type which_property,
-                               vector<const item_def *> *matches = nullptr) const = 0;
+                               vector<const ItemDef *> *matches = nullptr) const = 0;
     virtual bool unrand_equipped(int unrand_index, bool include_melded = false) const = 0;
 
-    virtual hands_reqd_type hands_reqd(const item_def &item,
+    virtual hands_reqd_type hands_reqd(const ItemDef &item,
                                        bool base = false) const;
 
     virtual string name(description_level_type type,
@@ -228,7 +228,7 @@ public:
     virtual int armour_class() const = 0;
     virtual int gdr_perc(bool random = true) const = 0;
     int apply_ac(int damage, int max_damage = 0,
-                 ac_type ac_rule = ac_type::normal,
+                 AcType ac_rule = AcType::normal,
                  bool for_real = true) const;
     virtual int evasion(bool ignore_temporary = false,
                         const Actor *attacker = nullptr) const = 0;
@@ -279,7 +279,7 @@ public:
     virtual int slaying(bool throwing = false, bool random = true) const = 0;
     virtual bool antimagic_susceptible() const = 0;
 
-    bool has_notele_item(vector<const item_def *> *matches = nullptr) const;
+    bool has_notele_item(vector<const ItemDef *> *matches = nullptr) const;
     virtual bool stasis() const = 0;
     virtual bool cloud_immune(bool items = true) const;
     virtual int  angry(bool items = true) const;
@@ -389,7 +389,7 @@ public:
     // Volatile state related to movement finalisation (should not be serialised)
     bool move_needs_finalisation;
     coord_def last_move_pos;
-    movement_type last_move_flags;
+    EMovementType last_move_flags;
 
     void start_constricting(Actor &whom, constrict_type type, int duration = 0);
 

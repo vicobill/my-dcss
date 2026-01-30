@@ -91,7 +91,7 @@ Monster* Player::get_any_beholder() const
 // Removes a monster from the list of beholders if present.
 void Player::remove_beholder(Monster& mon)
 {
-    for (unsigned int i = 0; i < beholders.size(); i++)
+    for (uint32_t i = 0; i < beholders.size(); i++)
         if (beholders[i] == mon.mid)
         {
             beholders.erase(beholders.begin() + i);
@@ -176,7 +176,7 @@ void Player::update_beholder(Monster* mon)
 {
     if (possible_beholder(mon))
         return;
-    for (unsigned int i = 0; i < beholders.size(); i++)
+    for (uint32_t i = 0; i < beholders.size(); i++)
         if (beholders[i] == mon->mid)
         {
             beholders.erase(beholders.begin() + i);

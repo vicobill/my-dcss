@@ -292,7 +292,7 @@ static void _german(string &txt)
     The hard "c" will be dropped in favour of "k". This should klear up
     konfusion, and keyboards kan have one less letter.
     */
-    for (unsigned int i = 0; i < txt.length(); i++)
+    for (uint32_t i = 0; i < txt.length(); i++)
         if (txt[i] == 'c' || txt[i] == 'C')
         {
             switch (tolower(txt[i+1]))

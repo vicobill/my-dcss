@@ -299,7 +299,7 @@ bool check_awaken(Monster* mons, int stealth)
     return false;
 }
 
-void item_noise(const item_def &item, Actor &act, string msg, int loudness)
+void item_noise(const ItemDef &item, Actor &act, string msg, int loudness)
 {
     // TODO: messaging for cases where act != you. (This doesn't come up right
     // now.)
@@ -381,7 +381,7 @@ void item_noise(const item_def &item, Actor &act, string msg, int loudness)
 }
 
 // TODO: Let artefacts besides weapons generate noise.
-void noisy_equipment(const item_def &weapon)
+void noisy_equipment(const ItemDef &weapon)
 {
     if (silenced(you.pos()) || !one_chance_in(20))
         return;
@@ -850,7 +850,7 @@ bool fake_noisy(int loudness, const coord_def& where)
 // Permarock walls are assumed to completely kill noise.
 static int _noise_attenuation_millis(const coord_def &pos)
 {
-    const dungeon_feature_type feat = env.grid(pos);
+    const EDungeonFeatureType feat = env.grid(pos);
 
     if (feat_is_permarock(feat))
         return NOISE_ATTENUATION_COMPLETE;
@@ -941,7 +941,7 @@ void noise_grid::propagate_noise()
 
 #ifdef DEBUG_NOISE_PROPAGATION
     dprf(DIAG_NOISE, "noise_grid: %u noises to apply",
-         (unsigned int)noises.size());
+         (uint32_t)noises.size());
 #endif
     vector<coord_def> noise_perimeter[2];
     int circ_index = 0;

@@ -43,8 +43,8 @@ void tile_new_level(bool first_time, bool init_unseen)
 #ifdef USE_TILE
     if (init_unseen)
     {
-        for (unsigned int x = 0; x < GXM; x++)
-            for (unsigned int y = 0; y < GYM; y++)
+        for (uint32_t x = 0; x < GXM; x++)
+            for (uint32_t y = 0; y < GYM; y++)
             {
                 tile_env.bk_fg[x][y] = 0;
                 tile_env.bk_bg[x][y] = TILE_DNGN_UNSEEN;
@@ -55,10 +55,10 @@ void tile_new_level(bool first_time, bool init_unseen)
     // Fix up stair markers. The travel information isn't hooked up
     // until after we change levels. So, look through all of the stairs
     // on this level and check if they still need the stair flag.
-    for (unsigned int x = 0; x < GXM; x++)
-        for (unsigned int y = 0; y < GYM; y++)
+    for (uint32_t x = 0; x < GXM; x++)
+        for (uint32_t y = 0; y < GYM; y++)
         {
-            unsigned int tile = tile_env.bk_bg[x][y];
+            uint32_t tile = tile_env.bk_bg[x][y];
             if ((tile & TILE_FLAG_NEW_STAIR)
                 && !is_unknown_stair(coord_def(x,y)))
             {
@@ -71,8 +71,8 @@ void tile_new_level(bool first_time, bool init_unseen)
 
     tiles.clear_minimap();
 
-    for (unsigned int x = 0; x < GXM; x++)
-        for (unsigned int y = 0; y < GYM; y++)
+    for (uint32_t x = 0; x < GXM; x++)
+        for (uint32_t y = 0; y < GYM; y++)
             tiles.update_minimap(coord_def(x, y));
 #else
     UNUSED(init_unseen);
@@ -340,7 +340,7 @@ void tile_init_flavour()
 {
     if (_level_uses_dominoes())
     {
-        vector<unsigned int> output;
+        vector<uint32_t> output;
 
         {
             rng::subgenerator sub_rng(
@@ -493,9 +493,9 @@ static tileidx_t _pick_dngn_tile_multi(
     die("couldn't find tile");
 }
 
-static bool _same_door_at(dungeon_feature_type feat, const coord_def &gc)
+static bool _same_door_at(EDungeonFeatureType feat, const coord_def &gc)
 {
-    const dungeon_feature_type door = env.grid(gc);
+    const EDungeonFeatureType door = env.grid(gc);
 
     return door == feat
 #if TAG_MAJOR_VERSION == 34
@@ -649,7 +649,7 @@ static int _jitter(SpecialIdx i)
     return (i + random_range(-1, 1) + 8) % 8;
 }
 
-static bool _adjacent_target(dungeon_feature_type target, int x, int y)
+static bool _adjacent_target(EDungeonFeatureType target, int x, int y)
 {
     for (adjacent_iterator ai(coord_def(x, y), false); ai; ++ai)
     {
@@ -662,7 +662,7 @@ static bool _adjacent_target(dungeon_feature_type target, int x, int y)
     return false;
 }
 
-void tile_floor_halo(dungeon_feature_type target, tileidx_t tile)
+void tile_floor_halo(EDungeonFeatureType target, tileidx_t tile)
 {
     for (int x = 0; x < GXM; x++)
     {
@@ -963,7 +963,7 @@ void tile_forget_map(const coord_def &gc)
         tiles.update_minimap(*ai);
 }
 
-static void _tile_place_item(const coord_def &gc, const item_def &item,
+static void _tile_place_item(const coord_def &gc, const ItemDef &item,
                              bool more_items)
 {
     tileidx_t t = tileidx_item(item);
@@ -976,7 +976,7 @@ static void _tile_place_item(const coord_def &gc, const item_def &item,
         tile_env.bk_bg(gc) |= TILE_FLAG_CURSOR3;
 }
 
-static void _tile_place_item_marker(const coord_def &gc, const item_def &item)
+static void _tile_place_item_marker(const coord_def &gc, const ItemDef &item)
 {
     tile_env.bk_fg(gc) = ((tileidx_t)tile_env.bk_fg(gc)) | TILE_FLAG_S_UNDER;
 
@@ -1177,7 +1177,7 @@ static bool _suppress_blood(tileidx_t bg_idx)
 // If the top tile is a corpse, don't draw blood underneath.
 static bool _top_item_is_corpse(const map_cell& mc)
 {
-    const item_def* item = mc.item();
+    const ItemDef* item = mc.item();
     return item && item->is_type(OBJ_CORPSES, CORPSE_BODY);
 }
 
@@ -1194,12 +1194,12 @@ static uint8_t _get_direction_index(const coord_def& delta)
     return 0;
 }
 
-static unsigned int _pick_floor_tile(tileidx_t base_tile, coord_def gc)
+static uint32_t _pick_floor_tile(tileidx_t base_tile, coord_def gc)
 {
-    unsigned int count = tile_dngn_count(base_tile);
+    uint32_t count = tile_dngn_count(base_tile);
     uint32_t seed = you.where_are_you + (you.depth << 8)
                     + (gc.x << 16) + (gc.y << 24);
-    unsigned int offset = hash_with_seed(count, seed, you.birth_time);
+    uint32_t offset = hash_with_seed(count, seed, you.birth_time);
     return base_tile + offset;
 }
 
@@ -1256,7 +1256,7 @@ void tile_apply_properties(const coord_def &gc, packed_cell &cell)
         }
     }
 
-    const dungeon_feature_type feat = mc.feat();
+    const EDungeonFeatureType feat = mc.feat();
     if (feat_is_water(feat) || feat == DNGN_LAVA)
         cell.bg |= TILE_FLAG_WATER;
 

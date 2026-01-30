@@ -166,7 +166,7 @@ static void _player_change_level(level_id lev)
     you.where_are_you = lev.branch;
 }
 
-static bool _stair_moves_pre(dungeon_feature_type stair)
+static bool _stair_moves_pre(EDungeonFeatureType stair)
 {
     if (crawl_state.prev_cmd == CMD_WIZARD)
         return false;
@@ -210,7 +210,7 @@ static bool _stair_moves_pre(dungeon_feature_type stair)
     return true;
 }
 
-static void _climb_message(dungeon_feature_type stair, bool going_up,
+static void _climb_message(EDungeonFeatureType stair, bool going_up,
                            branch_type old_branch)
 {
     if (!is_connected_branch(old_branch))
@@ -279,7 +279,7 @@ static void _complete_zig()
     you.zigs_completed++;
 }
 
-void leaving_level_now(dungeon_feature_type stair_used)
+void leaving_level_now(EDungeonFeatureType stair_used)
 {
     if (stair_used == DNGN_EXIT_ZIGGURAT)
     {
@@ -369,7 +369,7 @@ static void _update_travel_cache(const level_id& old_level,
 }
 
 // These checks are probably unnecessary.
-static bool _check_stairs(const dungeon_feature_type ftype, bool going_up)
+static bool _check_stairs(const EDungeonFeatureType ftype, bool going_up)
 {
     // If it's not bidirectional, check that the player is headed
     // in the right direction.
@@ -393,7 +393,7 @@ static bool _check_stairs(const dungeon_feature_type ftype, bool going_up)
     return true;
 }
 
-static bool _check_fall_down_stairs(const dungeon_feature_type ftype, bool going_up)
+static bool _check_fall_down_stairs(const EDungeonFeatureType ftype, bool going_up)
 {
     if (!you.airborne()
         && you.confused()
@@ -424,7 +424,7 @@ static bool _check_fall_down_stairs(const dungeon_feature_type ftype, bool going
     return false;
 }
 
-static void _rune_effect(dungeon_feature_type ftype)
+static void _rune_effect(EDungeonFeatureType ftype)
 {
     vector<int> runes;
     for (int i = 0; i < NUM_RUNE_TYPES; i++)
@@ -471,7 +471,7 @@ static void _rune_effect(dungeon_feature_type ftype)
     // these are included in default force_more_message
 }
 
-static void _maybe_use_runes(dungeon_feature_type ftype)
+static void _maybe_use_runes(EDungeonFeatureType ftype)
 {
     switch (ftype)
     {
@@ -556,8 +556,8 @@ static void _vainglory_arrival()
     }
 }
 
-static void _new_level_amuses_xom(dungeon_feature_type feat,
-                                  dungeon_feature_type old_feat,
+static void _new_level_amuses_xom(EDungeonFeatureType feat,
+                                  EDungeonFeatureType old_feat,
                                   bool shaft, int shaft_depth, bool voluntary)
 {
     switch (you.where_are_you)
@@ -606,7 +606,7 @@ static void _new_level_amuses_xom(dungeon_feature_type feat,
  *                    But note the special case when failing to climb stairs
  *                    when attempting to leave the dungeon, depth = 1.
  */
-static level_id _travel_destination(const dungeon_feature_type how,
+static level_id _travel_destination(const EDungeonFeatureType how,
                                     bool forced, bool going_up,
                                     bool known_shaft)
 {
@@ -712,7 +712,7 @@ static level_id _travel_destination(const dungeon_feature_type how,
  * @return          True if the level transition should happen.
  */
 static bool _level_transition_moves_player(level_id dest,
-                                           dungeon_feature_type feat,
+                                           EDungeonFeatureType feat,
                                            bool going_up)
 {
     bool trying_to_exit = feat == DNGN_EXIT_DUNGEON && going_up;
@@ -782,8 +782,8 @@ void rise_through_ceiling()
  * @param whither The destination level
  * @param shaft Is the player going down a shaft?
  */
-void floor_transition(dungeon_feature_type how,
-                      const dungeon_feature_type whence, level_id whither,
+void floor_transition(EDungeonFeatureType how,
+                      const EDungeonFeatureType whence, level_id whither,
                       bool forced, bool going_up, bool shaft,
                       bool update_travel_cache)
 {
@@ -1138,11 +1138,11 @@ void floor_transition(dungeon_feature_type how,
  * @param force_known_shaft   True if player is shafting themselves via ability.
  * @param update_travel_cache True if travel cache should be updated.
  */
-void take_stairs(dungeon_feature_type force_stair, bool going_up,
+void take_stairs(EDungeonFeatureType force_stair, bool going_up,
                  bool force_known_shaft, bool update_travel_cache)
 {
-    const dungeon_feature_type old_feat = orig_terrain(you.pos());
-    dungeon_feature_type how = force_stair ? force_stair : old_feat;
+    const EDungeonFeatureType old_feat = orig_terrain(you.pos());
+    EDungeonFeatureType how = force_stair ? force_stair : old_feat;
 
     // Taking a shaft manually (stepping on a known shaft, or using shaft ability)
     const bool known_shaft = (!force_stair
@@ -1166,7 +1166,7 @@ void take_stairs(dungeon_feature_type force_stair, bool going_up,
                      going_up, shaft, update_travel_cache);
 }
 
-void up_stairs(dungeon_feature_type force_stair, bool update_travel_cache)
+void up_stairs(EDungeonFeatureType force_stair, bool update_travel_cache)
 {
     take_stairs(force_stair, true, false, update_travel_cache);
 }
@@ -1186,7 +1186,7 @@ level_id stair_destination(coord_def pos, bool for_real)
 // portal vault entrance (and is ignored for other types of features), and
 // for_real is true if we are actually traversing the feature rather than
 // merely asking what is on the other side.
-level_id stair_destination(dungeon_feature_type feat, const string &dst,
+level_id stair_destination(EDungeonFeatureType feat, const string &dst,
                            bool for_real)
 {
 #if TAG_MAJOR_VERSION == 34
@@ -1338,7 +1338,7 @@ level_id stair_destination(dungeon_feature_type feat, const string &dst,
     return level_id();
 }
 
-void down_stairs(dungeon_feature_type force_stair, bool force_known_shaft, bool update_travel_cache)
+void down_stairs(EDungeonFeatureType force_stair, bool force_known_shaft, bool update_travel_cache)
 {
     take_stairs(force_stair, false, force_known_shaft, update_travel_cache);
 }
@@ -1395,7 +1395,7 @@ static void _update_level_state()
     }
 
     env.orb_pos = coord_def();
-    if (item_def* orb = find_floor_item(OBJ_ORBS, ORB_ZOT))
+    if (ItemDef* orb = find_floor_item(OBJ_ORBS, ORB_ZOT))
         env.orb_pos = orb->pos;
     else if (player_has_orb() || you.unrand_equipped(UNRAND_CHARLATANS_ORB))
     {

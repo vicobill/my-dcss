@@ -76,7 +76,7 @@ static int tide_called_turns = 0;
 static int tide_called_peak = 0;
 static int shoals_plant_quota = 0;
 
-static dungeon_feature_type _shoals_feature_by_height(int height)
+static EDungeonFeatureType _shoals_feature_by_height(int height)
 {
     return height >= SHT_STONE ? DNGN_STONE_WALL :
         height >= SHT_ROCK ? DNGN_ROCK_WALL :
@@ -85,13 +85,13 @@ static dungeon_feature_type _shoals_feature_by_height(int height)
         : DNGN_DEEP_WATER;
 }
 
-static dungeon_feature_type _shoals_feature_at(const coord_def &c)
+static EDungeonFeatureType _shoals_feature_at(const coord_def &c)
 {
     const int height = dgn_height_at(c);
     return _shoals_feature_by_height(height);
 }
 
-static int _shoals_feature_height(dungeon_feature_type feat)
+static int _shoals_feature_height(EDungeonFeatureType feat)
 {
     switch (feat)
     {
@@ -109,14 +109,14 @@ static int _shoals_feature_height(dungeon_feature_type feat)
 }
 
 // Returns true if the given feature can be affected by Shoals tides.
-static inline bool _shoals_tide_susceptible_feat(dungeon_feature_type feat)
+static inline bool _shoals_tide_susceptible_feat(EDungeonFeatureType feat)
 {
     return feat == DNGN_SHALLOW_WATER || feat == DNGN_FLOOR;
 }
 
 // Return true if tide effects can propagate through this square.
 // NOTE: uses RNG!
-static inline bool _shoals_tide_passable_feat(dungeon_feature_type feat)
+static inline bool _shoals_tide_passable_feat(EDungeonFeatureType feat)
 {
     return feat_is_water(feat)
            // The Shoals tide can sometimes lap past the doorways of rooms
@@ -212,7 +212,7 @@ static void _shoals_postbuild_apply_level()
     {
         if (!map_masked(*ri, MMT_VAULT))
         {
-            const dungeon_feature_type feat = env.grid(*ri);
+            const EDungeonFeatureType feat = env.grid(*ri);
             if (feat_is_water(feat) || feat == DNGN_ROCK_WALL
                 || feat == DNGN_STONE_WALL || feat == DNGN_FLOOR)
             {
@@ -313,7 +313,7 @@ static void _shoals_deepen_edges()
 static int _shoals_contiguous_feature_flood(
     FixedArray<short, GXM, GYM> &rmap,
     coord_def c,
-    dungeon_feature_type feat,
+    EDungeonFeatureType feat,
     int nregion,
     int size_limit)
 {
@@ -407,7 +407,7 @@ struct weighted_region
 };
 
 static vector<weighted_region>
-_shoals_point_feat_cluster(dungeon_feature_type feat,
+_shoals_point_feat_cluster(EDungeonFeatureType feat,
                            const int wanted_count,
                            grid_short &region_map)
 {
@@ -451,13 +451,13 @@ static void _shoals_make_plant_at(coord_def p)
     }
 }
 
-static bool _shoals_plantworthy_feat(dungeon_feature_type feat)
+static bool _shoals_plantworthy_feat(EDungeonFeatureType feat)
 {
     return feat == DNGN_SHALLOW_WATER || feat == DNGN_FLOOR;
 }
 
 static void _shoals_make_plant_near(coord_def c, int radius,
-                                    dungeon_feature_type preferred_feat,
+                                    EDungeonFeatureType preferred_feat,
                                     grid_bool *verboten)
 {
     if (shoals_plant_quota <= 0)
@@ -472,7 +472,7 @@ static void _shoals_make_plant_near(coord_def c, int radius,
             && !monster_at(plant_place)
             && !map_masked(plant_place, MMT_VAULT))
         {
-            const dungeon_feature_type feat(env.grid(plant_place));
+            const EDungeonFeatureType feat(env.grid(plant_place));
             if (_shoals_plantworthy_feat(feat)
                 && (feat == preferred_feat || coinflip())
                 && (!verboten || !(*verboten)(plant_place)))
@@ -485,7 +485,7 @@ static void _shoals_make_plant_near(coord_def c, int radius,
 }
 
 static void _shoals_plant_cluster(coord_def c, int nplants, int radius,
-                                  dungeon_feature_type favoured_feat,
+                                  EDungeonFeatureType favoured_feat,
                                   grid_bool *verboten)
 {
     for (int i = 0; i < nplants; ++i)
@@ -493,7 +493,7 @@ static void _shoals_plant_cluster(coord_def c, int nplants, int radius,
 }
 
 static void _shoals_plant_supercluster(coord_def c,
-                                       dungeon_feature_type favoured_feat,
+                                       EDungeonFeatureType favoured_feat,
                                        grid_bool *verboten = nullptr)
 {
     int nplants = random_range(10, 17, 2);
@@ -687,11 +687,11 @@ void shoals_postprocess_level()
         if (is_tide_immune(c))
             continue;
 
-        const dungeon_feature_type feat(env.grid(c));
+        const EDungeonFeatureType feat(env.grid(c));
         if (!_shoals_tide_susceptible_feat(feat) && !feat_is_solid(feat))
             continue;
 
-        const dungeon_feature_type expected_feat(_shoals_feature_at(c));
+        const EDungeonFeatureType expected_feat(_shoals_feature_at(c));
         // It would be nice to do actual height contours within
         // vaults, but for now, keep it simple.
         if (feat != expected_feat)
@@ -836,9 +836,9 @@ static void _shoals_tide_wash_blood_away_at(coord_def c)
 
 static void _shoals_apply_tide_feature_at(
     coord_def c,
-    dungeon_feature_type feat)
+    EDungeonFeatureType feat)
 {
-    const dungeon_feature_type current_feat = env.grid(c);
+    const EDungeonFeatureType current_feat = env.grid(c);
 
     if (feat == current_feat)
         return;
@@ -852,8 +852,8 @@ static void _shoals_apply_tide_feature_at(
 // Determines if the tide is rising or falling based on before and
 // after features at the same square.
 static tide_dir _shoals_feature_tide_height_change(
-    dungeon_feature_type oldfeat,
-    dungeon_feature_type newfeat)
+    EDungeonFeatureType oldfeat,
+    EDungeonFeatureType newfeat)
 {
     const int height_delta =
         _shoals_feature_height(newfeat) - _shoals_feature_height(oldfeat);
@@ -868,14 +868,14 @@ static void _shoals_apply_tide_at(coord_def c, int tide)
         return;
 
     const int effective_height = dgn_height_at(c) - tide;
-    dungeon_feature_type newfeat =
+    EDungeonFeatureType newfeat =
         _shoals_feature_by_height(effective_height);
     // Make sure we're not sprouting new walls, or deep water.
     if (feat_is_wall(newfeat))
         newfeat = DNGN_FLOOR;
     if (feat_is_water(newfeat))
         newfeat = DNGN_SHALLOW_WATER;
-    const dungeon_feature_type oldfeat = env.grid(c);
+    const EDungeonFeatureType oldfeat = env.grid(c);
 
 
     if (oldfeat == newfeat
@@ -931,7 +931,7 @@ static void _shoals_apply_tide(int tide)
 
         for (const coord_def &c : cpage)
         {
-            const dungeon_feature_type herefeat(env.grid(c));
+            const EDungeonFeatureType herefeat(env.grid(c));
             const bool was_wet = _shoals_tide_passable_feat(herefeat);
             seen_points(c) = true;
             if (_shoals_tide_susceptible_feat(herefeat) && !is_temp_terrain(c))
@@ -952,7 +952,7 @@ static void _shoals_apply_tide(int tide)
                         continue;
                     if (!seen_points(adj))
                     {
-                        const dungeon_feature_type feat = env.grid(adj);
+                        const EDungeonFeatureType feat = env.grid(adj);
                         if (_shoals_tide_passable_feat(feat)
                             || _shoals_tide_susceptible_feat(feat))
                         {

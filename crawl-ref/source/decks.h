@@ -92,7 +92,7 @@ bool card_is_removed(card_type card);
 
 #if TAG_MAJOR_VERSION == 34
 bool is_deck_type(uint8_t type);
-bool is_deck(const item_def &item);
+bool is_deck(const ItemDef &item);
 void reclaim_decks();
 void reclaim_decks_on_level();
 #endif

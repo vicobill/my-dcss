@@ -27,7 +27,7 @@ bool find_ray(const coord_def& source, const coord_def& target,
               int range = LOS_MAX_RANGE, bool cycle = false);
 bool exists_ray(const coord_def& source, const coord_def& target,
                 const opacity_func &opc, int range = LOS_MAX_RANGE);
-dungeon_feature_type ray_blocker(const coord_def& source, const coord_def& target);
+EDungeonFeatureType ray_blocker(const coord_def& source, const coord_def& target);
 
 void fallback_ray(const coord_def& source, const coord_def& target,
                   ray_def& ray);

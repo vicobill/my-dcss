@@ -396,7 +396,7 @@ static bool _may_overwrite_feature(const coord_def p,
     if (Vault_Placement_Mask && player_in_branch(BRANCH_ABYSS))
         return true;
 
-    const dungeon_feature_type grid = env.grid(p);
+    const EDungeonFeatureType grid = env.grid(p);
 
     // Deep water grids may be overwritten if water_ok == true.
     if (grid == DNGN_DEEP_WATER)
@@ -1549,7 +1549,7 @@ void read_maps()
 void reread_maps()
 {
     dprf("reread_maps:: discarding %u existing maps",
-         (unsigned int)vdefs.size());
+         (uint32_t)vdefs.size());
 
     // BOOM!
     vdefs.clear();

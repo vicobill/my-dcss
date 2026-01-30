@@ -11,7 +11,7 @@
 struct cloud_info;
 struct coord_def;
 struct dolls_data;
-struct item_def;
+struct ItemDef;
 class Monster;
 struct tile_flavour;
 struct packed_cell;
@@ -41,7 +41,7 @@ void tile_init_flavour();
 void tile_init_flavour(const coord_def &gc, const int domino = -1);
 // Draw a halo using 'tile' (which has 9 variations) around any features
 // that match target.
-void tile_floor_halo(dungeon_feature_type target, tileidx_t tile);
+void tile_floor_halo(EDungeonFeatureType target, tileidx_t tile);
 
 // Tile view related
 void tile_draw_map_cells();

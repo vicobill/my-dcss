@@ -82,7 +82,7 @@ Monster* Player::get_any_fearmonger() const
 // Removes a monster from the list of fearmongers if present.
 void Player::remove_fearmonger(const Monster* mon)
 {
-    for (unsigned int i = 0; i < fearmongers.size(); i++)
+    for (uint32_t i = 0; i < fearmongers.size(); i++)
         if (fearmongers[i] == mon->mid)
         {
             fearmongers.erase(fearmongers.begin() + i);
@@ -127,7 +127,7 @@ void Player::update_fearmonger(const Monster* mon)
 {
     if (_possible_fearmonger(mon))
         return;
-    for (unsigned int i = 0; i < fearmongers.size(); i++)
+    for (uint32_t i = 0; i < fearmongers.size(); i++)
         if (fearmongers[i] == mon->mid)
         {
             fearmongers.erase(fearmongers.begin() + i);

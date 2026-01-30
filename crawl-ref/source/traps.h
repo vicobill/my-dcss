@@ -30,8 +30,8 @@ bool chaos_lace_criteria(Monster* mon);
 const char* held_status(Actor *act = nullptr);
 vector<coord_def> find_golubria_on_level();
 
-dungeon_feature_type trap_feature(trap_type type) IMMUTABLE;
-trap_type trap_type_from_feature(dungeon_feature_type type);
+EDungeonFeatureType trap_feature(trap_type type) IMMUTABLE;
+trap_type trap_type_from_feature(EDungeonFeatureType type);
 
 void destroy_trap(const coord_def& pos);
 trap_def* trap_at(const coord_def& where);

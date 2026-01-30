@@ -119,7 +119,7 @@ static void _digcell(map_lines *map, store_type& store, coord_def c)
         env.grid(c) = DNGN_FLOOR;
 
     int order[8] = {0, 1, 2, 3, 4, 5, 6, 7};
-    for (unsigned int d = 8; d > 0; d--)
+    for (uint32_t d = 8; d > 0; d--)
     {
         int ornd = random2(d);
         coord_def neigh = c + Compass[order[ornd]];
@@ -138,7 +138,7 @@ static int ngb_count(map_lines *map, coord_def c)
     ASSERT(_in_map(map, c));
 
     int cnt = 0;
-    for (unsigned int d = 0; d < 8; d++)
+    for (uint32_t d = 0; d < 8; d++)
     {
         coord_def neigh = c + Compass[d];
         if (_dug(map, neigh))

@@ -64,7 +64,7 @@ struct mgen_data
     // it may be MHITYOU to indicate that the monster wants to attack the
     // player, or MHITNOT, to indicate that the monster has no foe and is
     // just wandering around.
-    unsigned short  foe;
+    uint16_t  foe;
 
     // Generation flags.
     mgen_flags      flags;
@@ -126,7 +126,7 @@ struct mgen_data
     mgen_data(EMonsterType mt = RANDOM_MONSTER,
               beh_type beh = BEH_HOSTILE,
               const coord_def &p = coord_def(-1, -1),
-              unsigned short mfoe = MHITNOT,
+              uint16_t mfoe = MHITNOT,
               mgen_flags genflags = MG_NONE,
               EGodType which_god = GOD_NO_GOD)
 

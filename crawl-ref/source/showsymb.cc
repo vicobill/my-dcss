@@ -27,12 +27,12 @@
 #include "tilepick.h"
 #include "rltiles/tiledef-player.h"
 
-static unsigned short _cell_feat_show_colour(const map_cell& cell,
+static uint16_t _cell_feat_show_colour(const map_cell& cell,
                                              const coord_def& loc,
                                              bool coloured)
 {
-    dungeon_feature_type feat = cell.feat();
-    unsigned short colour = BLACK;
+    EDungeonFeatureType feat = cell.feat();
+    uint16_t colour = BLACK;
     const feature_def &fdef = get_feature_def(feat);
 
     // These do not obey vault recolouring.
@@ -245,7 +245,7 @@ static int _get_mons_colour(const monster_info& mi)
     return col;
 }
 
-static cglyph_t _get_item_override(const item_def &item)
+static cglyph_t _get_item_override(const ItemDef &item)
 {
     cglyph_t g;
     g.ch = 0;
@@ -311,7 +311,7 @@ show_class get_cell_show_class(const map_cell& cell,
     if (cell.cloud() != CLOUD_NONE)
         return SH_CLOUD;
 
-    const dungeon_feature_type feat = cell.feat();
+    const EDungeonFeatureType feat = cell.feat();
     if (feat && feat_is_solid(feat)
         || feat_has_dry_floor(feat)
            && feat != DNGN_FLOOR
@@ -335,7 +335,7 @@ show_class get_cell_show_class(const map_cell& cell,
     return SH_NOTHING;
 }
 
-static const unsigned short ripple_table[] =
+static const uint16_t ripple_table[] =
 {
      BLUE,          // BLACK        => BLUE (default)
      BLUE,          // BLUE         => BLUE
@@ -457,7 +457,7 @@ static cglyph_t _get_cell_glyph_with_class(const map_cell& cell,
         }
 
         // If we want to show weapons, overwrite all of that.
-        item_def* weapon = mi->inv[MSLOT_WEAPON].get();
+        ItemDef* weapon = mi->inv[MSLOT_WEAPON].get();
         if (crawl_state.viewport_weapons && weapon)
         {
             show = *weapon;
@@ -523,7 +523,7 @@ static cglyph_t _get_cell_glyph_with_class(const map_cell& cell,
 
     case SH_ITEM:
     {
-        const item_def* eitem = cell.item();
+        const ItemDef* eitem = cell.item();
         ASSERT(eitem);
         show = *eitem;
 
@@ -586,7 +586,7 @@ cglyph_t get_cell_glyph(const coord_def& loc, bool only_stationary_monsters,
     return _get_cell_glyph_with_class(cell, loc, cell_show_class, colour_mode);
 }
 
-char32_t get_feat_symbol(dungeon_feature_type feat)
+char32_t get_feat_symbol(EDungeonFeatureType feat)
 {
     return get_feature_def(feat).symbol();
 }
@@ -596,7 +596,7 @@ char32_t get_item_symbol(show_item_type it)
     return get_feature_def(show_type(it)).symbol();
 }
 
-cglyph_t get_item_glyph(const item_def& item)
+cglyph_t get_item_glyph(const ItemDef& item)
 {
     cglyph_t g = _get_item_override(item);
     if (!g.ch)

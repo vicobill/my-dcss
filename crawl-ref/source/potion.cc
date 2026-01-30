@@ -978,7 +978,7 @@ static void _handle_potion_fungus(potion_type potion)
  * @param force     Whether to consume the potion even if it is known to be useless.
  * @return          true if the potion was used; false if the player aborted.
  */
-bool quaff_potion(item_def &potion, bool force)
+bool quaff_potion(ItemDef &potion, bool force)
 {
     const bool was_known = item_type_known(potion);
 

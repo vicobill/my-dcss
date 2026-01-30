@@ -89,7 +89,7 @@ string fight_data::summary(const string prefix, bool tsv)
 
 static ESkillType _equipped_skill()
 {
-    const item_def* weapon = you.weapon();
+    const ItemDef* weapon = you.weapon();
     const int missile = quiver::get_secondary_action()->get_item();
 
     if (weapon)
@@ -104,7 +104,7 @@ static ESkillType _equipped_skill()
 
 static string _equipped_weapon_name(bool show_prefix)
 {
-    const item_def * iweap = you.weapon();
+    const ItemDef * iweap = you.weapon();
     const int missile = quiver::get_secondary_action()->get_item();
 
     if (iweap)
@@ -245,7 +245,7 @@ static bool _fsim_kit_equip(const string &kit, string &error)
             return false;
         }
     }
-    else if (item_def *wpn = you.weapon())
+    else if (ItemDef *wpn = you.weapon())
         unequip_item(*wpn, false);
 
     you.wield_change = true;
@@ -377,7 +377,7 @@ static void _do_one_fsim_round(Monster &mon, fight_data &fd, bool defend)
     unwind_var<int> hp_override(you.hp, you.hp_max);
     bool did_hit = false;
 
-    const item_def *iweap = you.weapon();
+    const ItemDef *iweap = you.weapon();
     const int missile = quiver::get_secondary_action()->get_item();
 
     mon.shield_blocks = 0;

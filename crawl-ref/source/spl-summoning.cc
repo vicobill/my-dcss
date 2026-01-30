@@ -312,7 +312,7 @@ ESpret cast_summon_cactus(int pow, bool fail)
 
 ESpret cast_awaken_armour(int pow, bool fail)
 {
-    const item_def *armour = you.body_armour();
+    const ItemDef *armour = you.body_armour();
     if (armour == nullptr)
     {
         // I don't think we can ever reach this line, but let's be safe.
@@ -345,7 +345,7 @@ ESpret cast_awaken_armour(int pow, bool fail)
 
     mprf("You draw out an echo of %s.", armour->name(DESC_YOUR).c_str());
 
-    item_def &fake_armour = env.item[mitm_slot];
+    ItemDef &fake_armour = env.item[mitm_slot];
     fake_armour.clear();
     fake_armour = *armour;
     fake_armour.flags |= ISFLAG_SUMMONED | ISFLAG_IDENTIFIED;
@@ -839,7 +839,7 @@ static bool _fail_tukimas()
  **/
 bool tukima_affects(const Actor &target)
 {
-    const item_def* wpn = target.weapon();
+    const ItemDef* wpn = target.weapon();
     return wpn
            && is_weapon(*wpn)
            && !target.is_player()
@@ -857,7 +857,7 @@ bool tukima_affects(const Actor &target)
  **/
 static bool _check_tukima_validity(const Actor *target)
 {
-    const item_def* wpn = target->weapon();
+    const ItemDef* wpn = target->weapon();
     bool can_see_target = target->visible_to(&you);
 
     // See if the wielded item is appropriate.
@@ -908,7 +908,7 @@ static bool _check_tukima_validity(const Actor *target)
  **/
 static void _animate_weapon(int pow, Actor* target)
 {
-    item_def * const wpn = target->weapon();
+    ItemDef * const wpn = target->weapon();
     ASSERT(wpn);
     const int dur = min(2 + div_rand_round(random2(1 + pow), 5), 6);
 
@@ -1523,7 +1523,7 @@ ESpret cast_summon_forest(Actor* caster, int pow, bool fail, bool test)
                 num--;
                 deep--;
 
-                dungeon_feature_type feat = DNGN_SHALLOW_WATER;
+                EDungeonFeatureType feat = DNGN_SHALLOW_WATER;
                 if (deep > 0 && *di != you.pos())
                 {
                     Monster* mon = monster_at(*di);
@@ -2260,7 +2260,7 @@ ESpret cast_fulminating_prism(Actor* caster, int pow, const coord_def& where,
     return ESpret::success;
 }
 
-Monster* find_spectral_weapon(const item_def& weapon)
+Monster* find_spectral_weapon(const ItemDef& weapon)
 {
     if (weapon.props.exists(SPECTRAL_WEAPON_KEY))
         return monster_by_mid(weapon.props[SPECTRAL_WEAPON_KEY].get_int());
@@ -2268,14 +2268,14 @@ Monster* find_spectral_weapon(const item_def& weapon)
         return nullptr;
 }
 
-static bool _is_item_for_spectral_weapon(item_def* weapon, mid_t mid)
+static bool _is_item_for_spectral_weapon(ItemDef* weapon, mid_t mid)
 {
     return weapon
            && weapon->props.exists(SPECTRAL_WEAPON_KEY)
            && (mid_t)weapon->props[SPECTRAL_WEAPON_KEY].get_int() == mid;
 }
 
-static item_def* _find_spectral_weapon_item(const Monster& mons)
+static ItemDef* _find_spectral_weapon_item(const Monster& mons)
 {
     Actor *owner = actor_by_mid(mons.summoner);
     if (!owner)
@@ -2283,8 +2283,8 @@ static item_def* _find_spectral_weapon_item(const Monster& mons)
 
     if (owner->is_player())
     {
-        vector<item_def*> weapons = you.equipment.get_slot_items(SLOT_WEAPON);
-        for (item_def* weapon : weapons)
+        vector<ItemDef*> weapons = you.equipment.get_slot_items(SLOT_WEAPON);
+        for (ItemDef* weapon : weapons)
         {
             if (_is_item_for_spectral_weapon(weapon, mons.mid))
                 return weapon;
@@ -2294,11 +2294,11 @@ static item_def* _find_spectral_weapon_item(const Monster& mons)
     {
         Monster* owning_mons = owner->as_monster();
 
-        item_def* primary_weapon = owning_mons->mslot_item(MSLOT_WEAPON);
+        ItemDef* primary_weapon = owning_mons->mslot_item(MSLOT_WEAPON);
         if (_is_item_for_spectral_weapon(primary_weapon, mons.mid))
             return primary_weapon;
 
-        item_def* secondary_weapon = owning_mons->mslot_item(MSLOT_ALT_WEAPON);
+        ItemDef* secondary_weapon = owning_mons->mslot_item(MSLOT_ALT_WEAPON);
         if (mons_wields_two_weapons(*owning_mons)
             && _is_item_for_spectral_weapon(secondary_weapon, mons.mid))
         {
@@ -2314,7 +2314,7 @@ void end_spectral_weapon(Monster* mons, bool killed, bool quiet)
     if (!mons)
         return;
 
-    item_def* item = _find_spectral_weapon_item(*mons);
+    ItemDef* item = _find_spectral_weapon_item(*mons);
     if (item)
         item->props.erase(SPECTRAL_WEAPON_KEY);
 
@@ -2335,8 +2335,8 @@ void check_spectral_weapon(Actor &agent)
 
     if (agent.is_player())
     {
-        vector<item_def*> weapons = you.equipment.get_slot_items(SLOT_WEAPON);
-        for (item_def* weapon : weapons)
+        vector<ItemDef*> weapons = you.equipment.get_slot_items(SLOT_WEAPON);
+        for (ItemDef* weapon : weapons)
         {
             Monster* sw = find_spectral_weapon(*weapon);
             if (sw)
@@ -2347,7 +2347,7 @@ void check_spectral_weapon(Actor &agent)
     {
         Monster* owning_mons = agent.as_monster();
 
-        item_def* primary_weapon = owning_mons->mslot_item(MSLOT_WEAPON);
+        ItemDef* primary_weapon = owning_mons->mslot_item(MSLOT_WEAPON);
         if (primary_weapon)
         {
             Monster* sw = find_spectral_weapon(*primary_weapon);
@@ -2355,7 +2355,7 @@ void check_spectral_weapon(Actor &agent)
                 end_spectral_weapon(sw, false, false);
         }
 
-        item_def* secondary_weapon = owning_mons->mslot_item(MSLOT_ALT_WEAPON);
+        ItemDef* secondary_weapon = owning_mons->mslot_item(MSLOT_ALT_WEAPON);
         if (secondary_weapon && mons_wields_two_weapons(*owning_mons))
         {
             Monster* sw = find_spectral_weapon(*secondary_weapon);
@@ -2366,7 +2366,7 @@ void check_spectral_weapon(Actor &agent)
 }
 
 Monster* create_spectral_weapon(const Actor &agent, coord_def pos,
-                                item_def& weapon)
+                                ItemDef& weapon)
 {
     mgen_data mg(MONS_SPECTRAL_WEAPON,
                  agent.is_player() ? BEH_FRIENDLY
@@ -2708,7 +2708,7 @@ void fedhas_wall_of_briars()
 
 static void _overgrow_wall(const coord_def &pos)
 {
-    const dungeon_feature_type feat = env.grid(pos);
+    const EDungeonFeatureType feat = env.grid(pos);
     const string what = feature_description(feat, NUM_TRAPS, "", DESC_THE);
 
     if (monster_at(pos))
@@ -3450,7 +3450,7 @@ ESpret cast_hellfire_mortar(const Actor& agent, Bolt& beam, int pow, bool fail)
 
     // Store the cannon's movement path
     CrawlVector& path = cannon->props[HELLFIRE_PATH_KEY].get_vector();
-    for (unsigned int i = 0; i < beam.path_taken.size(); ++i)
+    for (uint32_t i = 0; i < beam.path_taken.size(); ++i)
     {
         const coord_def pos = beam.path_taken[i];
         path.push_back(pos);
@@ -4146,7 +4146,7 @@ ESpret cast_platinum_paragon(const coord_def& target, int pow, bool fail)
     // Grab our imprinted weapon
     if (you.props.exists(PARAGON_WEAPON_KEY))
     {
-        item_def wpn;
+        ItemDef wpn;
         wpn = you.props[PARAGON_WEAPON_KEY].get_item();
         wpn.flags |= (ISFLAG_SUMMONED | ISFLAG_REPLICA);
         give_specific_item(paragon, wpn);
@@ -4752,7 +4752,7 @@ void trigger_rending_blade()
         if (mi->type == MONS_RENDING_BLADE && mi->summoner == MID_PLAYER)
         {
             // Trigger at most 3 times per round, so that axes aren't overly ridiclous.
-            mi->number = min((unsigned int)3, mi->number + 1);
+            mi->number = min((uint32_t)3, mi->number + 1);
             mi->speed_increment = 100;
             return;
         }

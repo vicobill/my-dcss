@@ -90,7 +90,7 @@ void update_portal_entrances();
 void reset_portal_entrances();
 bool generate_level(const level_id &l);
 bool pregen_dungeon(const level_id &stopping_point);
-bool load_level(dungeon_feature_type stair_taken, load_mode_type load_mode,
+bool load_level(EDungeonFeatureType stair_taken, load_mode_type load_mode,
                 const level_id& old_level);
 void delete_level(const level_id &level);
 void save_level(const level_id& lid);

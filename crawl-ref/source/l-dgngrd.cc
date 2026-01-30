@@ -24,15 +24,15 @@ static int dgn_feature_name(lua_State *ls)
 {
     const unsigned feat = luaL_safe_checkint(ls, 1);
     PLUARET(string,
-            dungeon_feature_name(static_cast<dungeon_feature_type>(feat)));
+            dungeon_feature_name(static_cast<EDungeonFeatureType>(feat)));
 }
 
-static dungeon_feature_type _get_lua_feature(lua_State *ls, int idx,
+static EDungeonFeatureType _get_lua_feature(lua_State *ls, int idx,
                                              bool optional = false)
 {
-    dungeon_feature_type feat = (dungeon_feature_type)0;
+    EDungeonFeatureType feat = (EDungeonFeatureType)0;
     if (lua_isnumber(ls, idx))
-        feat = (dungeon_feature_type)luaL_safe_checkint(ls, idx);
+        feat = (EDungeonFeatureType)luaL_safe_checkint(ls, idx);
     else if (lua_isstring(ls, idx))
         feat = dungeon_feature_by_name(luaL_checkstring(ls, idx));
     else if (!optional)
@@ -41,21 +41,21 @@ static dungeon_feature_type _get_lua_feature(lua_State *ls, int idx,
     return feat;
 }
 
-dungeon_feature_type check_lua_feature(lua_State *ls, int idx, bool optional)
+EDungeonFeatureType check_lua_feature(lua_State *ls, int idx, bool optional)
 {
-    const dungeon_feature_type f = _get_lua_feature(ls, idx, optional);
+    const EDungeonFeatureType f = _get_lua_feature(ls, idx, optional);
     if (!optional && !f)
         luaL_argerror(ls, idx, "Invalid dungeon feature");
     return f;
 }
 
 #define FEAT(f, pos) \
-dungeon_feature_type f = check_lua_feature(ls, pos)
+EDungeonFeatureType f = check_lua_feature(ls, pos)
 
 static int dgn_feature_desc(lua_State *ls)
 {
-    const dungeon_feature_type feat =
-    static_cast<dungeon_feature_type>(luaL_safe_checkint(ls, 1));
+    const EDungeonFeatureType feat =
+    static_cast<EDungeonFeatureType>(luaL_safe_checkint(ls, 1));
     const description_level_type dtype =
         lua_isnumber(ls, 2)?
         static_cast<description_level_type>(luaL_safe_checkint(ls, 2)) :
@@ -111,7 +111,7 @@ static int dgn_grid(lua_State *ls)
 
     if (!lua_isnone(ls, 3))
     {
-        const dungeon_feature_type feat = _get_lua_feature(ls, 3);
+        const EDungeonFeatureType feat = _get_lua_feature(ls, 3);
         if (feat)
         {
             if (crawl_state.generating_level)
@@ -136,7 +136,7 @@ LUAFN(dgn_distance)
 
 LUAFN(dgn_seen_destroy_feat)
 {
-    dungeon_feature_type feat = _get_lua_feature(ls, 1);
+    EDungeonFeatureType feat = _get_lua_feature(ls, 1);
 
     lua_pushboolean(ls, seen_destroy_feat(feat));
     return 1;

@@ -183,7 +183,7 @@ void zap_wand(int slot, dist *_target)
     if (prompt_failed(item_slot))
         return;
 
-    item_def& wand = you.inv[item_slot];
+    ItemDef& wand = you.inv[item_slot];
     if (wand.base_type != OBJ_WANDS)
     {
         mpr("You can't zap that!");
@@ -411,7 +411,7 @@ static bool _sack_of_spiders()
 }
 
 
-static bool _make_zig(item_def &zig)
+static bool _make_zig(ItemDef &zig)
 {
     if (feat_is_critical(env.grid(you.pos()))
         || player_in_branch(BRANCH_ARENA)
@@ -546,7 +546,7 @@ void wind_blast(Actor* agent, int pow, coord_def target)
             break;
         }
 
-        for (unsigned int j = 0;
+        for (uint32_t j = 0;
              j < wind_beam.path_taken.size() - 1 && push;
              ++j)
         {
@@ -974,7 +974,7 @@ static bool _gravitambourine(dist *target)
 }
 
 /// Does the item only serve to produce summons or allies?
-static bool _evoke_ally_only(const item_def &item, bool ident)
+static bool _evoke_ally_only(const ItemDef &item, bool ident)
 {
     if (item.base_type == OBJ_WANDS && ident)
         return item.sub_type == WAND_CHARMING;
@@ -994,7 +994,7 @@ static bool _evoke_ally_only(const item_def &item, bool ident)
     return false;
 }
 
-string cannot_evoke_item_reason(const item_def *item, bool temp, bool ident)
+string cannot_evoke_item_reason(const ItemDef *item, bool temp, bool ident)
 {
     // id is not at issue here
     if (temp && you.berserk())
@@ -1070,7 +1070,7 @@ string cannot_evoke_item_reason(const item_def *item, bool temp, bool ident)
     return "";
 }
 
-bool item_currently_evokable(const item_def *item)
+bool item_currently_evokable(const ItemDef *item)
 {
     const string err = cannot_evoke_item_reason(item);
     if (!err.empty())
@@ -1078,12 +1078,12 @@ bool item_currently_evokable(const item_def *item)
     return err.empty();
 }
 
-bool item_ever_evokable(const item_def &item)
+bool item_ever_evokable(const ItemDef &item)
 {
     return cannot_evoke_item_reason(&item, false).empty();
 }
 
-bool evoke_item(item_def& item, dist *preselect)
+bool evoke_item(ItemDef& item, dist *preselect)
 {
     if (!item_currently_evokable(&item))
         return false;
@@ -1278,7 +1278,7 @@ bool evoke_item(item_def& item, dist *preselect)
  * @param spell  The item being evoked.
  * @return       The displayed string.
  **/
-string target_evoke_desc(const monster_info& mi, const item_def& item)
+string target_evoke_desc(const monster_info& mi, const ItemDef& item)
 {
     ESpellType spell;
     int power;
@@ -1312,7 +1312,7 @@ string target_evoke_desc(const monster_info& mi, const item_def& item)
     return comma_separated_line(d.begin(), d.end());
 }
 
-string evoke_damage_string(const item_def& item)
+string evoke_damage_string(const ItemDef& item)
 {
     if (item.base_type == OBJ_WANDS)
     {
@@ -1348,7 +1348,7 @@ string evoke_damage_string(const item_def& item)
         return "";
 }
 
-string evoke_noise_string(const item_def& item)
+string evoke_noise_string(const ItemDef& item)
 {
     if (item.base_type == OBJ_WANDS)
     {

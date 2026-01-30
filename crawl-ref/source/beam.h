@@ -209,7 +209,7 @@ struct Bolt
                                         // itself.
     // Do we draw animations?
     bool   animate;
-    ac_type ac_rule = ac_type::normal;   // How defender's AC affects damage.
+    AcType ac_rule = AcType::normal;   // How defender's AC affects damage.
 #ifdef DEBUG_DIAGNOSTICS
     bool   quiet_debug = false;    // Disable any debug spam.
 #endif
@@ -343,7 +343,7 @@ private:
     bool is_omnireflectable() const;
     bool is_fiery() const;
     bool can_burn_trees() const;
-    bool is_bouncy(dungeon_feature_type feat) const;
+    bool is_bouncy(EDungeonFeatureType feat) const;
     bool stop_at_target() const;
     bool is_reflectable(const Actor &whom) const;
     bool found_player() const;
@@ -466,7 +466,7 @@ void fire_partial_player_tracer(zap_type ztype, int power,
 bool player_tracer(zap_type ztype, int power, Bolt &pbolt, int range = 0);
 
 set<coord_def> create_feat_splash(coord_def center, int radius, int num, int dur,
-                                  dungeon_feature_type new_feat = DNGN_SHALLOW_WATER);
+                                  EDungeonFeatureType new_feat = DNGN_SHALLOW_WATER);
 
 void init_zap_index();
 void clear_zap_info_on_exit();

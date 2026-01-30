@@ -436,7 +436,7 @@ void game_state::dec_mon_acting(Monster* mon)
 
     mon_act = nullptr;
 
-    const unsigned int size = mon_act_stack.size();
+    const uint32_t size = mon_act_stack.size();
     if (size > 0)
     {
         mon_act = mon_act_stack[size - 1];
@@ -453,7 +453,7 @@ void game_state::clear_mon_acting()
 
 void game_state::mon_gone(Monster* mon)
 {
-    for (unsigned int i = 0, size = mon_act_stack.size(); i < size; i++)
+    for (uint32_t i = 0, size = mon_act_stack.size(); i < size; i++)
     {
         if (mon_act_stack[i] == mon)
         {

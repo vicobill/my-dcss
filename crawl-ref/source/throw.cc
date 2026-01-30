@@ -55,9 +55,9 @@
 
 static shared_ptr<quiver::action> _fire_prompt_for_item();
 static int  _get_dart_chance(const int hd);
-static bool _thrown_object_destroyed(const item_def &item);
+static bool _thrown_object_destroyed(const ItemDef &item);
 
-bool is_penetrating_attack(const item_def& weapon)
+bool is_penetrating_attack(const ItemDef& weapon)
 {
     return weapon.is_type(OBJ_MISSILES, MI_JAVELIN)
             || get_weapon_brand(weapon) == SPWPN_PENETRATION
@@ -94,7 +94,7 @@ public:
     }
 
 public:
-    item_def* active_item();
+    ItemDef* active_item();
 
 private:
     void display_help();
@@ -135,7 +135,7 @@ void fire_target_behaviour::update_top_prompt(string* p_top_prompt)
     *p_top_prompt = internal_prompt;
 }
 
-item_def* fire_target_behaviour::active_item()
+ItemDef* fire_target_behaviour::active_item()
 {
     const int slot = action.get_item();
     if (slot == -1)
@@ -193,8 +193,8 @@ void fire_target_behaviour::display_help()
 vector<string> fire_target_behaviour::get_monster_desc(const monster_info& mi)
 {
     vector<string> descs;
-    item_def* item = active_item();
-    const item_def *launcher = action.get_launcher();
+    ItemDef* item = active_item();
+    const ItemDef *launcher = action.get_launcher();
     const bool ranged = launcher && is_range_weapon(*launcher);
     if (!targeted() || !(ranged || (item && item->base_type == OBJ_MISSILES)))
         return descs;
@@ -314,7 +314,7 @@ static shared_ptr<quiver::action> _fire_prompt_for_item()
 }
 
 // Returns true if warning is given.
-bool fire_warn_if_impossible(bool silent, item_def *weapon)
+bool fire_warn_if_impossible(bool silent, ItemDef *weapon)
 {
     // If you can't wield it, you can't throw it.
     if (!form_can_wield())
@@ -429,18 +429,18 @@ void fire_item_no_quiver(dist *target)
 
 static void _player_shoot(ranged_attack_beam &pbolt);
 
-static bool _returning(const item_def &item)
+static bool _returning(const ItemDef &item)
 {
     return item.is_type(OBJ_MISSILES, MI_BOOMERANG);
 }
 
-ranged_attack_beam::ranged_attack_beam(Actor& agent, item_def& item)
+ranged_attack_beam::ranged_attack_beam(Actor& agent, ItemDef& item)
     : atk(ranged_attack(&agent, nullptr, &item))
 {
     initialise_beam(agent, item);
 }
 
-ranged_attack_beam::ranged_attack_beam(Actor& agent, item_def& item, Bolt& _beam)
+ranged_attack_beam::ranged_attack_beam(Actor& agent, ItemDef& item, Bolt& _beam)
     : beam(_beam), atk(ranged_attack(&agent, nullptr, &item))
 {
     initialise_beam(agent, item);
@@ -451,7 +451,7 @@ void ranged_attack_beam::fire()
     beam.fire_as_ranged_attack(atk);
 }
 
-void ranged_attack_beam::initialise_beam(Actor &agent, item_def &item)
+void ranged_attack_beam::initialise_beam(Actor &agent, ItemDef &item)
 {
     const auto cglyph = get_item_glyph(item);
     beam.glyph  = cglyph.ch;
@@ -491,7 +491,7 @@ void ranged_attack_beam::initialise_beam(Actor &agent, item_def &item)
         entry->launch(&beam);
 }
 
-static void _handle_cannon_fx(Actor &act, const item_def &weapon, coord_def targ)
+static void _handle_cannon_fx(Actor &act, const ItemDef &weapon, coord_def targ)
 {
     if (!weapon.is_type(OBJ_WEAPONS, WPN_HAND_CANNON))
         return;
@@ -509,14 +509,14 @@ static void _handle_cannon_fx(Actor &act, const item_def &weapon, coord_def targ
         act.stumble_away_from(targ, "Mule's kick");
 }
 
-static void _throw_noise(Actor* act, const item_def &ammo)
+static void _throw_noise(Actor* act, const ItemDef &ammo)
 {
     ASSERT(act); // XXX: change to actor &act
 
     if (is_throwable(act, ammo))
         return;
 
-    const item_def* launcher = act->weapon();
+    const ItemDef* launcher = act->weapon();
     if (launcher == nullptr || !is_range_weapon(*launcher))
         return; // moooom, players are tossing their weapons again
 
@@ -558,7 +558,7 @@ static void _throw_noise(Actor* act, const item_def &ammo)
     noisy(noise, act->pos(), msg, act->mid);
 }
 
-static vector<ranged_attack_beam> _construct_player_ranged_beams(item_def* throwing_weapon = nullptr)
+static vector<ranged_attack_beam> _construct_player_ranged_beams(ItemDef* throwing_weapon = nullptr)
 {
     if (throwing_weapon)
         return vector<ranged_attack_beam>{ranged_attack_beam(you, *throwing_weapon)};
@@ -566,10 +566,10 @@ static vector<ranged_attack_beam> _construct_player_ranged_beams(item_def* throw
     {
         // We can assume the player has at least one launcher equipped to get this far,
         // but it won't necessarily be in their main hand.
-        item_def *launcher = you.weapon();
+        ItemDef *launcher = you.weapon();
         if (!launcher || !is_range_weapon(*launcher))
             launcher = you.offhand_weapon();
-        item_def *alt_launcher = you.offhand_weapon();
+        ItemDef *alt_launcher = you.offhand_weapon();
         if (!alt_launcher || !is_range_weapon(*alt_launcher) || launcher == alt_launcher)
             return vector<ranged_attack_beam>{ranged_attack_beam(you, *launcher)};
 
@@ -658,7 +658,7 @@ static void _fire_player_ranged_attacks(vector<ranged_attack_beam>& atks)
 void aim_player_ranged_attack(quiver::action &a)
 {
     ASSERT(a.get_item() >= 0);
-    item_def* item = &you.inv[a.get_item()];
+    ItemDef* item = &you.inv[a.get_item()];
     const bool throwing = item->base_type == OBJ_MISSILES;
 
     if (you.confused())
@@ -703,7 +703,7 @@ void aim_player_ranged_attack(quiver::action &a)
 
 // Make the player immediately perform a ranged attack at a given target, optionally
 // with a specific projectile. Does not handle spending time.
-bool do_player_ranged_attack(const coord_def& targ, item_def* thrown_projectile, bool auto_abort)
+bool do_player_ranged_attack(const coord_def& targ, ItemDef* thrown_projectile, bool auto_abort)
 {
     vector<ranged_attack_beam> atks = _construct_player_ranged_beams(thrown_projectile);
     for (ranged_attack_beam& atk : atks)
@@ -718,7 +718,7 @@ bool do_player_ranged_attack(const coord_def& targ, item_def* thrown_projectile,
 // Handles conducts, action counts, ammunition use, etc.
 static void _player_shoot(ranged_attack_beam &pbolt)
 {
-    const item_def& item = *pbolt.atk.weapon;
+    const ItemDef& item = *pbolt.atk.weapon;
     const int bow_brand = get_weapon_brand(item);
     const int ammo_brand = get_ammo_brand(item);
     const bool returning = _returning(item);
@@ -810,7 +810,7 @@ static void _player_shoot(ranged_attack_beam &pbolt)
 
 bool mons_throw(Monster* mons, ranged_attack_beam& ratk, bool teleport, bool was_redirected)
 {
-    const item_def &weapon = *ratk.atk.weapon;
+    const ItemDef &weapon = *ratk.atk.weapon;
     Bolt& beam = ratk.beam;
 
     // Energy is already deducted for the spell cast, if using portal projectile
@@ -881,7 +881,7 @@ bool mons_throw(Monster* mons, ranged_attack_beam& ratk, bool teleport, bool was
     return true;
 }
 
-static bool _thrown_object_destroyed(const item_def &item)
+static bool _thrown_object_destroyed(const ItemDef &item)
 {
     if (item.base_type != OBJ_MISSILES)
         return false;

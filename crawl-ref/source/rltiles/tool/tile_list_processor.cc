@@ -30,7 +30,7 @@ tile_list_processor::tile_list_processor() :
 
 tile_list_processor::~tile_list_processor()
 {
-    for (unsigned int i = 0; i < m_back.size(); i++)
+    for (uint32_t i = 0; i < m_back.size(); i++)
         delete m_back[i];
 
     m_back.resize(0);
@@ -62,7 +62,7 @@ bool tile_list_processor::load_image(tile &img, const char *filename,
 
     char temp[1024];
 
-    const unsigned int num_ext = 3;
+    const uint32_t num_ext = 3;
     const char *ext[3] =
     {
         ".png",
@@ -77,9 +77,9 @@ bool tile_list_processor::load_image(tile &img, const char *filename,
             dirs.push_back(m_sdir.c_str());
         if (background && m_back_sdir != "")
             dirs.push_back(m_back_sdir.c_str());
-        for (unsigned int e = 0; e < num_ext; e++)
+        for (uint32_t e = 0; e < num_ext; e++)
         {
-            for (unsigned int d = 0; d < dirs.size(); d++)
+            for (uint32_t d = 0; d < dirs.size(); d++)
             {
                 snprintf(temp, sizeof(temp), "%s/%s%s", dirs[d], filename, ext[e]);
                 if (img.load(temp))
@@ -91,7 +91,7 @@ bool tile_list_processor::load_image(tile &img, const char *filename,
         }
     }
 
-    for (unsigned int e = 0; e < num_ext; e++)
+    for (uint32_t e = 0; e < num_ext; e++)
     {
         snprintf(temp, sizeof(temp), "%s%s", filename, ext[e]);
         if (img.load(temp))
@@ -205,7 +205,7 @@ static int str_to_colour(string colour)
     if (colour.empty())
         return 0;
 
-    for (unsigned int c = 0; c < colour.size(); c++)
+    for (uint32_t c = 0; c < colour.size(); c++)
         colour[c] = toalower(colour[c]);
 
     for (int i = 0; i < 16; ++i)
@@ -365,7 +365,7 @@ bool tile_list_processor::process_line(char *read_line, const char *list_file,
         {
             CHECK_ARG(1);
 
-            for (unsigned int i = 0; i < m_back.size(); i++)
+            for (uint32_t i = 0; i < m_back.size(); i++)
                 delete m_back[i];
 
             m_back.resize(0);
@@ -376,7 +376,7 @@ bool tile_list_processor::process_line(char *read_line, const char *list_file,
                 return true;
             }
 
-            for (unsigned int i = 1; i < m_args.size(); i++)
+            for (uint32_t i = 1; i < m_args.size(); i++)
             {
                 tile *img = new tile();
                 if (!load_image(*img, m_args[i], true))
@@ -491,7 +491,7 @@ bool tile_list_processor::process_line(char *read_line, const char *list_file,
 
             if (!m_back.empty())
             {
-                const unsigned int pseudo_rand = m_page.m_tiles.size() * 54321;
+                const uint32_t pseudo_rand = m_page.m_tiles.size() * 54321;
                 tile *back = m_back[pseudo_rand % m_back.size()];
                 tile img(*back);
                 if (!img.compose(m_compose))
@@ -571,7 +571,7 @@ bool tile_list_processor::process_line(char *read_line, const char *list_file,
         {
             CHECK_ARG(1);
 
-            for (unsigned int i = 0; i < m_categories.size(); i++)
+            for (uint32_t i = 0; i < m_categories.size(); i++)
             {
                 if (m_args[1] == m_categories[i])
                 {
@@ -765,7 +765,7 @@ bool tile_list_processor::process_line(char *read_line, const char *list_file,
                             list_file, line, m_args[i]);
                     return false;
                 }
-                pending_variation new_v{(unsigned int)idx, colour};
+                pending_variation new_v{(uint32_t)idx, colour};
                 for (pending_variation v : m_pending_colour_variations)
                 {
                     if (new_v == v)
@@ -800,7 +800,7 @@ bool tile_list_processor::process_line(char *read_line, const char *list_file,
                             list_file, line, m_args[i]);
                     return false;
                 }
-                pending_variation new_v{(unsigned int)idx, enchant};
+                pending_variation new_v{(uint32_t)idx, enchant};
                 for (pending_variation v : m_pending_enchant_variations)
                 {
                     if (new_v == v)
@@ -852,7 +852,7 @@ bool tile_list_processor::process_line(char *read_line, const char *list_file,
 
             if (m_args.size() > 2)
             {
-                for (unsigned int i = 3; i < m_args.size(); ++i)
+                for (uint32_t i = 3; i < m_args.size(); ++i)
                 {
                     // Add enums for additional values.
                     m_page.m_tiles.back()->add_enumname(m_args[i]);
@@ -905,7 +905,7 @@ bool tile_list_processor::process_line(char *read_line, const char *list_file,
             // Add a synonym without resetting the enum count.
             CHECK_ARG(1);
 
-            for (unsigned int i = 1; i < m_args.size(); ++i)
+            for (uint32_t i = 1; i < m_args.size(); ++i)
                 m_page.add_synonym(m_page.m_tiles.size() - 1, m_args[i]);
         }
         else
@@ -942,7 +942,7 @@ bool tile_list_processor::process_line(char *read_line, const char *list_file,
             if (m_texture)
                 m_compose.texture(*m_texture);
 
-            const unsigned int pseudo_rand = m_page.m_tiles.size() * 54321;
+            const uint32_t pseudo_rand = m_page.m_tiles.size() * 54321;
             tile *back = m_back[pseudo_rand % m_back.size()];
             img.copy(*back);
             if (!img.compose(m_compose))
@@ -978,7 +978,7 @@ bool tile_list_processor::process_line(char *read_line, const char *list_file,
         // Push tile onto tile page.
         add_image(img, m_args.size() > 1 ? m_args[1] : nullptr);
 
-        for (unsigned int i = 2; i < m_args.size(); ++i)
+        for (uint32_t i = 2; i < m_args.size(); ++i)
         {
             // Add enums for additional values.
             m_page.m_tiles.back()->add_enumname(m_args[i]);
@@ -1091,7 +1091,7 @@ bool tile_list_processor::write_data(bool image, bool code)
 
     string lcname = m_name;
     string ucname = m_name;
-    for (unsigned int i = 0; i < m_name.size(); i++)
+    for (uint32_t i = 0; i < m_name.size(); i++)
     {
         lcname[i] = toalower(m_name[i]);
         ucname[i] = toaupper(m_name[i]);
@@ -1174,7 +1174,7 @@ bool tile_list_processor::write_data(bool image, bool code)
 
         string old_enum_name = "";
         int count = 0;
-        for (unsigned int i = 0; i < m_page.m_tiles.size(); i++)
+        for (uint32_t i = 0; i < m_page.m_tiles.size(); i++)
         {
             const string &parts_ctg = m_page.m_tiles[i]->parts_ctg();
             const int enumcount = m_page.m_tiles[i]->enumcount();
@@ -1238,7 +1238,7 @@ bool tile_list_processor::write_data(bool image, bool code)
 
             if (!parts_ctg.empty())
             {
-                unsigned int idx;
+                uint32_t idx;
                 for (idx = 0; idx < m_categories.size(); idx++)
                     if (parts_ctg == m_categories[idx])
                         break;
@@ -1265,7 +1265,7 @@ bool tile_list_processor::write_data(bool image, bool code)
             fprintf(fp, "    %s_%s_MAX = %s\n};\n\n", m_prefix.c_str(), ucname.c_str(), max_enum.c_str());
         }
 
-        fprintf(fp, "unsigned int tile_%s_count(tileidx_t idx);\n", lcname.c_str());
+        fprintf(fp, "uint32_t tile_%s_count(tileidx_t idx);\n", lcname.c_str());
         fprintf(fp, "tileidx_t tile_%s_basetile(tileidx_t idx);\n", lcname.c_str());
         fprintf(fp, "int tile_%s_probs(tileidx_t idx);\n",
                 lcname.c_str());
@@ -1287,7 +1287,7 @@ bool tile_list_processor::write_data(bool image, bool code)
         if (!m_categories.empty())
         {
             fprintf(fp, "\nenum tile_%s_parts\n{\n", lcname.c_str());
-            for (unsigned int i = 0; i < m_categories.size(); i++)
+            for (uint32_t i = 0; i < m_categories.size(); i++)
             {
                 fprintf(fp, "    %s_PART_%s,\n", m_prefix.c_str(),
                         m_categories[i].c_str());
@@ -1295,7 +1295,7 @@ bool tile_list_processor::write_data(bool image, bool code)
 
             fprintf(fp, "    %s\n};\n\n", ctg_max.c_str());
 
-            fprintf(fp, "extern unsigned int tile_%s_part_count[%s];\n",
+            fprintf(fp, "extern uint32_t tile_%s_part_count[%s];\n",
                     lcname.c_str(), ctg_max.c_str());
             fprintf(fp, "extern tileidx_t tile_%s_part_start[%s];\n",
                     lcname.c_str(), ctg_max.c_str());
@@ -1322,13 +1322,13 @@ bool tile_list_processor::write_data(bool image, bool code)
         fprintf(fp, "#include \"libutil.h\"\n");
         fprintf(fp, "#include \"tiledef-%s.h\"\n\n", lcname.c_str());
 
-        fprintf(fp, "static unsigned int _tile_%s_count[%s - %s] =\n{\n",
+        fprintf(fp, "static uint32_t _tile_%s_count[%s - %s] =\n{\n",
                 lcname.c_str(), max.c_str(), m_start_value.c_str());
-        for (unsigned int i = 0; i < m_page.m_counts.size(); i++)
+        for (uint32_t i = 0; i < m_page.m_counts.size(); i++)
             fprintf(fp, "    %u,\n", m_page.m_counts[i]);
         fprintf(fp, "};\n\n");
 
-        fprintf(fp, "unsigned int tile_%s_count(tileidx_t idx)\n{\n", lcname.c_str());
+        fprintf(fp, "uint32_t tile_%s_count(tileidx_t idx)\n{\n", lcname.c_str());
         fprintf(fp, "    ASSERT_RANGE(idx, %s, %s);\n",
                 m_start_value.c_str(), max.c_str());
         fprintf(fp, "    return _tile_%s_count[idx - %s];\n",
@@ -1337,7 +1337,7 @@ bool tile_list_processor::write_data(bool image, bool code)
 
         fprintf(fp, "static tileidx_t _tile_%s_basetiles[%s - %s] =\n{\n",
                 lcname.c_str(), max.c_str(), m_start_value.c_str());
-        for (unsigned int i = 0; i < m_page.m_base_tiles.size(); i++)
+        for (uint32_t i = 0; i < m_page.m_base_tiles.size(); i++)
             fprintf(fp, "    %u,\n", m_page.m_base_tiles[i]);
         fprintf(fp, "};\n\n");
 
@@ -1350,7 +1350,7 @@ bool tile_list_processor::write_data(bool image, bool code)
 
         fprintf(fp, "static int _tile_%s_probs[%s - %s] =\n{\n",
                 lcname.c_str(), max.c_str(), m_start_value.c_str());
-        for (unsigned int i = 0; i < m_page.m_probs.size(); i++)
+        for (uint32_t i = 0; i < m_page.m_probs.size(); i++)
             fprintf(fp, "    %u,\n", m_page.m_probs[i]);
         fprintf(fp, "};\n\n");
 
@@ -1364,7 +1364,7 @@ bool tile_list_processor::write_data(bool image, bool code)
 
         fprintf(fp, "static int _tile_%s_dominoes[%s - %s] =\n{\n",
                 lcname.c_str(), max.c_str(), m_start_value.c_str());
-        for (unsigned int i = 0; i < m_page.m_domino.size(); i++)
+        for (uint32_t i = 0; i < m_page.m_domino.size(); i++)
             fprintf(fp, "    %u,\n", m_page.m_domino[i]);
         fprintf(fp, "};\n\n");
 
@@ -1381,7 +1381,7 @@ bool tile_list_processor::write_data(bool image, bool code)
 
         string old_enum_name = "";
         int count = 0;
-        for (unsigned int i = 0; i < m_page.m_tiles.size(); i++)
+        for (uint32_t i = 0; i < m_page.m_tiles.size(); i++)
         {
             if (m_page.m_tiles[i]->enumcount() == 0)
             {
@@ -1413,7 +1413,7 @@ bool tile_list_processor::write_data(bool image, bool code)
 
         fprintf(fp, "static tile_info _tile_%s_info[%s - %s] =\n{\n",
                 lcname.c_str(), max.c_str(), m_start_value.c_str());
-        for (unsigned int i = 0; i < m_page.m_offsets.size(); i+=4)
+        for (uint32_t i = 0; i < m_page.m_offsets.size(); i+=4)
         {
             fprintf(fp, "    tile_info(%d, %d, %d, %d, %d, %d, %d, %d),\n",
                     m_page.m_offsets[i+2], m_page.m_offsets[i+3],
@@ -1433,10 +1433,10 @@ bool tile_list_processor::write_data(bool image, bool code)
 
         if (!m_categories.empty())
         {
-            fprintf(fp, "unsigned int tile_%s_part_count[%s] =\n{\n",
+            fprintf(fp, "uint32_t tile_%s_part_count[%s] =\n{\n",
                     lcname.c_str(), ctg_max.c_str());
 
-            for (unsigned int i = 0; i < m_ctg_counts.size(); i++)
+            for (uint32_t i = 0; i < m_ctg_counts.size(); i++)
                 fprintf(fp, "    %d,\n", m_ctg_counts[i]);
 
             fprintf(fp, "};\n\n");
@@ -1444,7 +1444,7 @@ bool tile_list_processor::write_data(bool image, bool code)
             fprintf(fp, "tileidx_t tile_%s_part_start[%s] =\n{\n",
                     lcname.c_str(), ctg_max.c_str());
 
-            for (unsigned int i = 0; i < m_categories.size(); i++)
+            for (uint32_t i = 0; i < m_categories.size(); i++)
                 fprintf(fp, "    %d+%s,\n", part_min[i], m_start_value.c_str());
 
             fprintf(fp, "};\n\n");
@@ -1458,14 +1458,14 @@ bool tile_list_processor::write_data(bool image, bool code)
         typedef map<string, int> sort_map;
         sort_map table;
 
-        for (unsigned int i = 0; i < m_page.m_tiles.size(); i++)
+        for (uint32_t i = 0; i < m_page.m_tiles.size(); i++)
         {
             for (int c = 0; c < m_page.m_tiles[i]->enumcount(); ++c)
             {
                 const string &enumname = m_page.m_tiles[i]->enumname(c);
 
                 string lcenum = enumname;
-                for (unsigned int c = 0; c < enumname.size(); c++)
+                for (uint32_t c = 0; c < enumname.size(); c++)
                     lcenum[c] = toalower(enumname[c]);
 
                 table.insert(sort_map::value_type(lcenum, i));
@@ -1489,7 +1489,7 @@ bool tile_list_processor::write_data(bool image, bool code)
             "        return false;\n"
             "\n"
             "    string lc = str;\n"
-            "    for (unsigned int i = 0; i < lc.size(); i++)\n"
+            "    for (uint32_t i = 0; i < lc.size(); i++)\n"
             "        lc[i] = toalower(lc[i]);\n"
             "\n"
             "    int num_pairs = sizeof(%s_name_pairs) / sizeof(%s_name_pairs[0]);\n"
@@ -1609,7 +1609,7 @@ bool tile_list_processor::write_data(bool image, bool code)
             lc_enum.push_back(abstract.first);
         }
 
-        fprintf(fp, "unsigned int tile_%s_count(tileidx_t idx)\n{\n", lcname.c_str());
+        fprintf(fp, "uint32_t tile_%s_count(tileidx_t idx)\n{\n", lcname.c_str());
         add_abstracts(fp, "return (tile_%s_count(idx));", lc_enum, uc_max_enum);
         fprintf(fp, "}\n\n");
 
@@ -1687,7 +1687,7 @@ bool tile_list_processor::write_data(bool image, bool code)
         fprintf(fp, "%s", "<tr><td>Image</td><td>Vault String</td><td>Enum</td><td>Path</td></tr>\n");
 
         int total_prob = 0;
-        for (unsigned int i = 0; i < m_page.m_tiles.size(); i++)
+        for (uint32_t i = 0; i < m_page.m_tiles.size(); i++)
         {
             fprintf(fp, "<tr>");
 
@@ -1708,7 +1708,7 @@ bool tile_list_processor::write_data(bool image, bool code)
             else
             {
                 string lcenum = m_page.m_tiles[i]->enumname(0);
-                for (unsigned int c = 0; c < lcenum.size(); c++)
+                for (uint32_t c = 0; c < lcenum.size(); c++)
                     lcenum[c] = toalower(lcenum[c]);
 
                 if (m_page.m_counts[i] == 1)
@@ -1829,7 +1829,7 @@ bool tile_list_processor::write_data(bool image, bool code)
 
         string old_enum_name = "";
         int count = 0;
-        for (unsigned int i = 0; i < m_page.m_tiles.size(); i++)
+        for (uint32_t i = 0; i < m_page.m_tiles.size(); i++)
         {
             const string &parts_ctg = m_page.m_tiles[i]->parts_ctg();
             const int enumcount = m_page.m_tiles[i]->enumcount();
@@ -1889,7 +1889,7 @@ bool tile_list_processor::write_data(bool image, bool code)
                     ucname.c_str(), m_prefix.c_str(), ucname.c_str());
 
             fprintf(fp, "var tile_info = [\n");
-            for (unsigned int i = 0; i < m_page.m_offsets.size(); i+=4)
+            for (uint32_t i = 0; i < m_page.m_offsets.size(); i+=4)
             {
                 fprintf(fp, "  {w: %d, h: %d, ox: %d, oy: %d, sx: %d, sy: %d, ex: %d, ey: %d},\n",
                         m_page.m_offsets[i+2], m_page.m_offsets[i+3],
@@ -1906,7 +1906,7 @@ bool tile_list_processor::write_data(bool image, bool code)
             fprintf(fp, "};\n\n");
 
             fprintf(fp, "var _tile_count =\n[\n");
-            for (unsigned int i = 0; i < m_page.m_counts.size(); i++)
+            for (uint32_t i = 0; i < m_page.m_counts.size(); i++)
                 fprintf(fp, "    %u,\n", m_page.m_counts[i]);
             fprintf(fp, "];\n\n");
 
@@ -1917,7 +1917,7 @@ bool tile_list_processor::write_data(bool image, bool code)
             fprintf(fp, "}\n\n");
 
             fprintf(fp, "var _basetiles =\n[\n");
-            for (unsigned int i = 0; i < m_page.m_base_tiles.size(); i++)
+            for (uint32_t i = 0; i < m_page.m_base_tiles.size(); i++)
                 fprintf(fp, "    %u,\n", m_page.m_base_tiles[i]);
             fprintf(fp, "];\n\n");
 

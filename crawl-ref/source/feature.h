@@ -18,7 +18,7 @@ enum feature_flag_type
 
 struct feature_def
 {
-    dungeon_feature_type feat;
+    EDungeonFeatureType feat;
     const char*          name;
     const char*          vaultname;        // used for KFEAT and &(
     dungeon_char_type    dchar;            // the symbol
@@ -32,7 +32,7 @@ struct feature_def
     map_feature          minimap;          // mini-map categorization
 
     feature_def(
-        dungeon_feature_type feat_ = DNGN_UNSEEN,
+        EDungeonFeatureType feat_ = DNGN_UNSEEN,
         const char *name_ = "", const char *vaultname_ = "",
         dungeon_char_type dchar_ = NUM_DCHAR_TYPES,
         dungeon_char_type magic_dchar_ = NUM_DCHAR_TYPES,
@@ -59,12 +59,12 @@ struct feature_def
 void init_show_table();
 
 const feature_def &get_feature_def(show_type object);
-const feature_def &get_feature_def(dungeon_feature_type feat);
-bool is_valid_feature_type(dungeon_feature_type feat);
+const feature_def &get_feature_def(EDungeonFeatureType feat);
+bool is_valid_feature_type(EDungeonFeatureType feat);
 
-static inline bool is_notable_terrain(dungeon_feature_type ftype)
+static inline bool is_notable_terrain(EDungeonFeatureType ftype)
 {
     return get_feature_def(ftype).is_notable();
 }
 
-dungeon_feature_type magic_map_base_feat(dungeon_feature_type feat);
+EDungeonFeatureType magic_map_base_feat(EDungeonFeatureType feat);

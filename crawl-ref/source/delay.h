@@ -218,7 +218,7 @@ public:
      *@return true if the delay involves using the item in this way (and
      * therefore the item should not be messed with).
      */
-    virtual bool is_being_used(const item_def& /*item*/) const
+    virtual bool is_being_used(const ItemDef& /*item*/) const
     {
         return false;
     }
@@ -231,8 +231,8 @@ public:
 
 class EquipOnDelay : public Delay
 {
-    item_def& equip;
-    equipment_slot slot;
+    ItemDef& equip;
+    EEquipmentSlot slot;
     bool was_prompted = false;
 
     void start() override;
@@ -247,7 +247,7 @@ class EquipOnDelay : public Delay
 
     void finish() override;
 public:
-    EquipOnDelay(int dur, item_def& item, equipment_slot _slot) :
+    EquipOnDelay(int dur, ItemDef& item, EEquipmentSlot _slot) :
                  Delay(dur), equip(item), slot(_slot)
     { }
 
@@ -258,7 +258,7 @@ public:
         return "equip_on";
     }
 
-    bool is_being_used(const item_def& item) const override
+    bool is_being_used(const ItemDef& item) const override
     {
         return &item == &equip;
     }
@@ -268,7 +268,7 @@ private:
 
 class EquipOffDelay : public Delay
 {
-    item_def& equip;
+    ItemDef& equip;
     bool was_prompted = false;
 
     void start() override;
@@ -283,7 +283,7 @@ class EquipOffDelay : public Delay
 
     void finish() override;
 public:
-    EquipOffDelay(int dur, item_def& item) :
+    EquipOffDelay(int dur, ItemDef& item) :
                    Delay(dur), equip(item)
     { }
 
@@ -294,7 +294,7 @@ public:
         return "equip_off";
     }
 
-    bool is_being_used(const item_def& item) const override
+    bool is_being_used(const ItemDef& item) const override
     {
         return &item == &equip;
     }
@@ -358,13 +358,13 @@ public:
 
 class DropItemDelay : public Delay
 {
-    item_def& item;
+    ItemDef& item;
 
     void tick() override;
 
     void finish() override;
 public:
-    DropItemDelay(int dur, item_def& it) :
+    DropItemDelay(int dur, ItemDef& it) :
                   Delay(dur), item(it)
     { }
 
@@ -373,7 +373,7 @@ public:
         return "drop_item";
     }
 
-    bool is_being_used(const item_def& item_) const override
+    bool is_being_used(const ItemDef& item_) const override
     {
         return &item_ == &item;
     }
@@ -640,7 +640,7 @@ public:
 class TransformDelay : public Delay
 {
     transformation form;
-    const item_def *talisman;
+    const ItemDef *talisman;
 
     bool was_prompted = false;
 
@@ -649,7 +649,7 @@ class TransformDelay : public Delay
     bool invalidated() override;
     void finish() override;
 public:
-    TransformDelay(transformation f, const item_def *t) :
+    TransformDelay(transformation f, const ItemDef *t) :
                    Delay(3), form(f), talisman(t)
     { }
 
@@ -699,7 +699,7 @@ class ImprintDelay : public Delay
 
     void finish() override;
 public:
-    ImprintDelay(int dur, const item_def& _weapon) : Delay(dur), wpn(_weapon)
+    ImprintDelay(int dur, const ItemDef& _weapon) : Delay(dur), wpn(_weapon)
     { }
 
     bool try_interrupt(bool force = false) override;
@@ -710,7 +710,7 @@ public:
     }
 
 private:
-    item_def wpn;
+    ItemDef wpn;
 };
 
 

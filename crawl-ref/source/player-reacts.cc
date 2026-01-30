@@ -1138,11 +1138,11 @@ void maybe_attune_regen_items(bool attune_regen, bool attune_mana_regen)
     bool gained_mana_regen = false;
     bool gained_chemistry = false;
 
-    for (player_equip_entry& entry : you.equipment.items)
+    for (PlayerEquipEntry& entry : you.equipment.items)
     {
         if (entry.melded || entry.attuned || entry.is_overflow)
             continue;
-        const item_def &arm = entry.get_item();
+        const ItemDef &arm = entry.get_item();
 
         if ((attune_regen && is_regen_item(arm)
              && (you.magic_points == you.max_magic_points || !is_mana_regen_item(arm)))

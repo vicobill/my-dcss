@@ -24,7 +24,7 @@ public:
     // State query
     const GLState& state() const { return m_state; }
     const GenericTexture* current_texture() const { return m_tex; }
-    unsigned int size() const;
+    uint32_t size() const;
 
     // State Manipulation
     void add_primitive(const GLWPrim &rect);

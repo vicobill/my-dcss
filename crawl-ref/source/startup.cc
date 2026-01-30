@@ -504,7 +504,7 @@ static shared_ptr<MenuButton> _make_newgame_button(int num_chars)
 static void _construct_save_games_menu(shared_ptr<OuterMenu>& container,
                                        const vector<player_save_info>& chars)
 {
-    for (unsigned int i = 0; i < chars.size(); ++i)
+    for (uint32_t i = 0; i < chars.size(); ++i)
     {
         auto hbox = make_shared<Box>(Box::HORZ);
         hbox->set_cross_alignment(Widget::Align::CENTER);

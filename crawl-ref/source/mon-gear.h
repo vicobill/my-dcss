@@ -10,7 +10,7 @@
 
 class Monster;
 
-void give_specific_item(Monster* mon, const item_def& tpl);
+void give_specific_item(Monster* mon, const ItemDef& tpl);
 void give_specific_item(Monster* mon, int thing);
 void give_item(Monster *mon, int level_number, bool mons_summoned);
 int make_mons_weapon(EMonsterType mtyp, int level, bool melee_only = false);

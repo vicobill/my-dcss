@@ -38,13 +38,13 @@ public:
     unsigned char offset_y;
 
     // texcoords in the tile page
-    unsigned short sx;
-    unsigned short sy;
-    unsigned short ex;
-    unsigned short ey;
+    uint16_t sx;
+    uint16_t sy;
+    uint16_t ex;
+    uint16_t ey;
 };
 
-typedef unsigned int (tile_count_func)(tileidx_t);
+typedef uint32_t (tile_count_func)(tileidx_t);
 typedef const char *(tile_name_func)(tileidx_t);
 typedef tile_info &(tile_info_func)(tileidx_t);
 

@@ -22,7 +22,7 @@ public:
     virtual const string name() const override { return "Monsters"; }
 
 protected:
-    const monster_info* get_monster(unsigned int idx) const;
+    const monster_info* get_monster(uint32_t idx) const;
 
     virtual void pack_buffers() override;
     virtual void draw_tag() override;

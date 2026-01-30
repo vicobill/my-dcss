@@ -14,7 +14,7 @@
 struct follower
 {
     Monster mons;
-    FixedVector<item_def, NUM_MONSTER_SLOTS> items;
+    FixedVector<ItemDef, NUM_MONSTER_SLOTS> items;
     int transit_start_time;
 
     follower() : mons(), items() { }
@@ -42,7 +42,7 @@ typedef map<level_id, m_transit_list> monsters_in_transit;
 
 // This one too.
 #if TAG_MAJOR_VERSION == 34
-typedef list<item_def> i_transit_list;
+typedef list<ItemDef> i_transit_list;
 typedef map<level_id, i_transit_list> items_in_transit;
 #endif
 

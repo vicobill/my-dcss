@@ -17,7 +17,7 @@ namespace msg
     ostream& streams(msg_channel_type chan)
     {
         ASSERT(chan >= 0
-               && static_cast<unsigned int>(chan) < stream_ptrs.size());
+               && static_cast<uint32_t>(chan) < stream_ptrs.size());
         return *stream_ptrs[chan];
     }
 

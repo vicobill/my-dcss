@@ -28,7 +28,7 @@ bool is_player_spell(ESpellType which_spell);
 bool is_player_book_spell(ESpellType which_spell);
 bool is_wand_spell(ESpellType spell);
 
-bool book_has_title(const item_def &book);
+bool book_has_title(const ItemDef &book);
 
 bool can_learn_spell(bool silent = false);
 bool player_has_available_spells();
@@ -41,7 +41,7 @@ string desc_cannot_memorise_reason(ESpellType spell);
 
 ESpellType spell_in_wand(wand_type wand);
 vector<ESpellType> spellbook_template(book_type book);
-vector<ESpellType> spells_in_book(const item_def &book);
+vector<ESpellType> spells_in_book(const ItemDef &book);
 
 bool you_can_memorise(ESpellType spell) PURE;
 bool has_spells_to_memorise(bool silent = true);

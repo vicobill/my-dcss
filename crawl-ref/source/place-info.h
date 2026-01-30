@@ -5,11 +5,11 @@ class PlaceInfo
 public:
     branch_type branch;
 
-    unsigned int num_visits;
-    unsigned int levels_seen;
+    uint32_t num_visits;
+    uint32_t levels_seen;
 
-    unsigned int mon_kill_exp;
-    unsigned int mon_kill_num[KC_NCATEGORIES];
+    uint32_t mon_kill_exp;
+    uint32_t mon_kill_num[KC_NCATEGORIES];
 
     int turns_total;
     int turns_explore;
@@ -45,10 +45,10 @@ class LevelXPInfo
 public:
     level_id level;
 
-    unsigned int non_vault_xp;
-    unsigned int non_vault_count;
-    unsigned int vault_xp;
-    unsigned int vault_count;
+    uint32_t non_vault_xp;
+    uint32_t non_vault_count;
+    uint32_t vault_xp;
+    uint32_t vault_count;
 
 public:
     LevelXPInfo();

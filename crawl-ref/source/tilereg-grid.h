@@ -20,7 +20,7 @@ public:
     // quantity of this item (0-999 valid, >999 shows as 999, <0 shows nothing)
     short quantity;
     // bitwise-or of TILEI_FLAG enumeration
-    unsigned short flag;
+    uint16_t flag;
     // for inventory items, the slot
     char key;
     // a special property, such as for brands
@@ -52,8 +52,8 @@ protected:
 
     // Place the cursor and set idx with the index into m_items of the click.
     // If click was invalid, return false.
-    bool place_cursor(wm_mouse_event &event, unsigned int &idx);
-    unsigned int cursor_index() const;
+    bool place_cursor(wm_mouse_event &event, uint32_t &idx);
+    uint32_t cursor_index() const;
     int add_quad_char(char c, int x, int y, int ox, int oy);
     void draw_number(int x, int y, int number);
     void draw_desc(const char *desc);

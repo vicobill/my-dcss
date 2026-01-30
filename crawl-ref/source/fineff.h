@@ -18,7 +18,7 @@
 class Actor;
 struct Bolt;
 struct coord_def;
-struct item_def;
+struct ItemDef;
 struct mgen_data;
 class mon_enchant;
 class Monster;
@@ -70,7 +70,7 @@ void schedule_mummy_death_curse_fineff(const Actor* attack,
                                        killer_type killer, int pow);
 void schedule_summon_dismissal_fineff(const Actor* _defender);
 void schedule_spectral_weapon_fineff(const Actor& attack, const Actor& defend,
-                                     item_def* weapon);
+                                     ItemDef* weapon);
 void schedule_lugonu_meddle_fineff();
 void schedule_jinxbite_fineff(const Actor* defend);
 void schedule_beogh_resurrection_fineff(bool end_ostracism_only = false);
@@ -78,7 +78,7 @@ void schedule_dismiss_divine_allies_fineff(const EGodType god);
 void schedule_death_spawn_fineff(EMonsterType mon_type, coord_def pos, int dur,
                                  int summon_type = SPELL_NO_SPELL);
 void schedule_death_spawn_fineff(mgen_data mg);
-void schedule_detonation_fineff(const coord_def& pos, const item_def* wpn);
+void schedule_detonation_fineff(const coord_def& pos, const ItemDef* wpn);
 void schedule_stardust_fineff(Actor* agent, int power, int max_stars,
                               bool is_star_jelly = false);
 void schedule_pyromania_fineff();

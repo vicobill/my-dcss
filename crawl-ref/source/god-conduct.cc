@@ -1132,7 +1132,7 @@ string get_god_likes(EGodType which_god)
     return text;
 }
 
-conduct_type god_hates_item_handling(const item_def& item)
+conduct_type god_hates_item_handling(const ItemDef& item)
 {
     for (conduct_type conduct : item_conducts(item))
         if (divine_peeves[you.religion].count(conduct))

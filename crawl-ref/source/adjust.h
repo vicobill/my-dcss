@@ -7,8 +7,8 @@
 
 #include "object-selector-type.h"
 
-struct item_def;
+struct ItemDef;
 
 void adjust();
-void adjust_item(int selector = OSEL_ANY, item_def* to_adjust = nullptr);
-void swap_inv_slots(item_def& to_adjust, int new_letter, bool verbose);
+void adjust_item(int selector = OSEL_ANY, ItemDef* to_adjust = nullptr);
+void swap_inv_slots(ItemDef& to_adjust, int new_letter, bool verbose);

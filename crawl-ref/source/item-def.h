@@ -18,9 +18,9 @@
 // extend this in the future, so this should be easier than undoing the change.
 typedef uint32_t iflags_t;
 
-struct item_def
+struct ItemDef
 {
-    object_class_type base_type; ///< basic class (eg OBJ_WEAPON)
+    EObjectClassType base_type; ///< basic class (eg OBJ_WEAPON)
     uint8_t        sub_type;       ///< type within that class (eg WPN_DAGGER)
 #pragma pack(push,2)
     union
@@ -82,7 +82,7 @@ struct item_def
     CrawlHashTable props;
 
 public:
-    item_def() : base_type(OBJ_UNASSIGNED), sub_type(0), plus(0), plus2(0),
+    ItemDef() : base_type(OBJ_UNASSIGNED), sub_type(0), plus(0), plus2(0),
                  special(0), rnd(0), quantity(0), flags(0),
                  pos(), link(NON_ITEM), slot(0), orig_place(),
                  orig_monnum(0), inscription()
@@ -115,7 +115,7 @@ public:
 
     void clear()
     {
-        *this = item_def();
+        *this = ItemDef();
     }
 
     /**

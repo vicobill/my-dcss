@@ -1023,7 +1023,7 @@ map<string, GameOption*> base_game_options::build_options_map(
     return option_map;
 }
 
-object_class_type item_class_by_sym(char32_t c)
+EObjectClassType item_class_by_sym(char32_t c)
 {
     switch (c)
     {
@@ -2124,8 +2124,8 @@ void game_options::remove_feature_override(const string &text)
 
     trim_string(fname);
 
-    vector<dungeon_feature_type> feats = features_by_desc(text_pattern(fname));
-    for (dungeon_feature_type f : feats)
+    vector<EDungeonFeatureType> feats = features_by_desc(text_pattern(fname));
+    for (EDungeonFeatureType f : feats)
     {
         feature_colour_overrides.erase(f);
         feature_symbol_overrides.erase(f);
@@ -2153,11 +2153,11 @@ void game_options::add_feature_override(const string &text, bool /*prepend*/)
         iprops.resize(7);
 
     trim_string(fname);
-    vector<dungeon_feature_type> feats = features_by_desc(text_pattern(fname));
+    vector<EDungeonFeatureType> feats = features_by_desc(text_pattern(fname));
     if (feats.empty())
         return;
 
-    for (const dungeon_feature_type feat : feats)
+    for (const EDungeonFeatureType feat : feats)
     {
         if (feat >= NUM_FEATURES)
             continue; // TODO: handle other object types.
@@ -2679,7 +2679,7 @@ void game_options::reset_aliases(bool clear)
 void base_game_options::read_options(LineInput &il, bool runscripts,
                                 bool clear_aliases)
 {
-    unsigned int line = 0;
+    uint32_t line = 0;
 
     bool inscriptblock = false;
     bool inscriptcond  = false;
@@ -3969,7 +3969,7 @@ bool game_options::read_custom_option(opt_parse_state &state, bool runscripts)
         char32_t c;
         for (const char* tp = state.field.c_str(); int s = utf8towc(&c, tp); tp += s)
         {
-            object_class_type type = item_class_by_sym(c);
+            EObjectClassType type = item_class_by_sym(c);
 
             if (type < NUM_OBJECT_CLASSES)
                 autopickups.set(type);
@@ -4364,7 +4364,7 @@ bool game_options::read_custom_option(opt_parse_state &state, bool runscripts)
         char32_t c;
         for (const char* tp = state.raw_field.c_str(); int s = utf8towc(&c, tp); tp += s)
         {
-            object_class_type type = item_class_by_sym(c);
+            EObjectClassType type = item_class_by_sym(c);
 
             if (type == OBJ_SCROLLS
                 || type == OBJ_POTIONS
@@ -5313,7 +5313,7 @@ static void _bones_merge(const vector<string> files, const string out_name)
     {
         auto ghosts = load_bones_file(filename, false);
         auto end = ghosts.end();
-        if (out.size() + ghosts.size() > static_cast<unsigned int>(MAX_GHOSTS))
+        if (out.size() + ghosts.size() > static_cast<uint32_t>(MAX_GHOSTS))
         {
             //cout << "ghosts " << out.size() + ghosts.size() - MAX_GHOSTS;
             cout << "Too many ghosts! Capping merge at " << MAX_GHOSTS << "\n";

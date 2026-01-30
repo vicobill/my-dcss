@@ -641,7 +641,7 @@ static void macro_buf_add_long(keyseq actions,
         {
             // Found a macro, which has already been added above. Now just
             // remove the macroed keys from the sequence.
-            for (unsigned int i = 0; i < tmp.size(); i++)
+            for (uint32_t i = 0; i < tmp.size(); i++)
                 actions.pop_front();
         }
     }
@@ -706,7 +706,7 @@ static void macro_buf_apply_command_macro()
             const keyseq &result = expansion->second;
 
             // Found macro, remove match from front:
-            for (unsigned int i = 0; i < tmp.size(); i++)
+            for (uint32_t i = 0; i < tmp.size(); i++)
                 Buffer.pop_front();
 
             macro_keys_left = result.size();
@@ -2086,7 +2086,7 @@ pause_all_key_recorders::pause_all_key_recorders()
 
 pause_all_key_recorders::~pause_all_key_recorders()
 {
-    for (unsigned int i = 0; i < recorders.size(); i++)
+    for (uint32_t i = 0; i < recorders.size(); i++)
         recorders[i]->paused = prev_pause_status[i];
 }
 

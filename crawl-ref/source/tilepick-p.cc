@@ -29,15 +29,15 @@ static tileidx_t _part_start(int p)
     return tile_player_part_start[TILEP_PART_HAND1_MIRROR];
 }
 
-static unsigned int _part_count(int p)
+static uint32_t _part_count(int p)
 {
-    const unsigned int count = tile_player_part_count[p];
+    const uint32_t count = tile_player_part_count[p];
     if (p != TILEP_PART_HAND2)
         return count;
     return count + tile_player_part_count[TILEP_PART_HAND1_MIRROR];
 }
 
-tileidx_t tilep_equ_weapon(const item_def &item)
+tileidx_t tilep_equ_weapon(const ItemDef &item)
 {
     if (item.base_type == OBJ_STAVES)
     {
@@ -223,7 +223,7 @@ tileidx_t tilep_equ_weapon(const item_def &item)
     return tile ? tileidx_enchant_equ(item, tile) : 0;
 }
 
-tileidx_t tilep_equ_shield(const item_def &item)
+tileidx_t tilep_equ_shield(const ItemDef &item)
 {
     if (is_weapon(item) && you.has_mutation(MUT_WIELD_OFFHAND))
         return tilep_equ_weapon(item);
@@ -253,7 +253,7 @@ tileidx_t tilep_equ_shield(const item_def &item)
     return tile ? tileidx_enchant_equ(item, tile) : 0;
 }
 
-tileidx_t mirror_weapon(const item_def &weapon)
+tileidx_t mirror_weapon(const ItemDef &weapon)
 {
     const tileidx_t unmirrored = tilep_equ_weapon(weapon);
     if (unmirrored < TILEP_HAND1_FIRST || unmirrored > TILEP_HAND1_LAST)
@@ -261,7 +261,7 @@ tileidx_t mirror_weapon(const item_def &weapon)
     return unmirrored - TILEP_HAND1_FIRST + TILEP_HAND1_MIRROR_FIRST;
 }
 
-tileidx_t tilep_equ_armour(const item_def &item)
+tileidx_t tilep_equ_armour(const ItemDef &item)
 {
     if (item.base_type != OBJ_ARMOUR)
         return 0;
@@ -300,7 +300,7 @@ tileidx_t tilep_equ_armour(const item_def &item)
     return tile ? tileidx_enchant_equ(item, tile) : 0;
 }
 
-tileidx_t tilep_equ_cloak(const item_def &item)
+tileidx_t tilep_equ_cloak(const ItemDef &item)
 {
     if (item.base_type != OBJ_ARMOUR)
         return 0;
@@ -322,7 +322,7 @@ tileidx_t tilep_equ_cloak(const item_def &item)
     return tile ? tileidx_enchant_equ(item, tile) : 0;
 }
 
-tileidx_t tilep_equ_helm(const item_def &item)
+tileidx_t tilep_equ_helm(const ItemDef &item)
 {
     if (item.base_type != OBJ_ARMOUR)
         return 0;
@@ -371,7 +371,7 @@ tileidx_t tilep_equ_helm(const item_def &item)
     return tile ? tileidx_enchant_equ(item, tile) : 0;
 }
 
-tileidx_t tilep_equ_gloves(const item_def &item)
+tileidx_t tilep_equ_gloves(const ItemDef &item)
 {
     if (item.base_type != OBJ_ARMOUR || item.sub_type != ARM_GLOVES)
         return 0;
@@ -382,7 +382,7 @@ tileidx_t tilep_equ_gloves(const item_def &item)
     return tileidx_enchant_equ(item, TILEP_ARM_NORMAL);
 }
 
-tileidx_t tilep_equ_boots(const item_def &item)
+tileidx_t tilep_equ_boots(const ItemDef &item)
 {
     if (item.base_type != OBJ_ARMOUR)
         return 0;

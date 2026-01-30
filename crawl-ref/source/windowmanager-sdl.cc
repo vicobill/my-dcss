@@ -514,9 +514,9 @@ int SDLWrapper::init(coord_def *m_windowsz)
     SDL_SetHint(SDL_HINT_VIDEO_HIGHDPI_DISABLED, "0");
 
 #ifdef USE_GLES
-    unsigned int flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
+    uint32_t flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
 #else
-    unsigned int flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
+    uint32_t flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
                          | SDL_WINDOW_ALLOW_HIGHDPI;
 #endif
 
@@ -740,7 +740,7 @@ void SDLWrapper::resize(coord_def &m_windowsz)
     glmanager->reset_view_for_resize(m_windowsz, m_drawablesz);
 }
 
-unsigned int SDLWrapper::get_ticks() const
+uint32_t SDLWrapper::get_ticks() const
 {
     return SDL_GetTicks();
 }
@@ -804,14 +804,14 @@ void SDLWrapper::set_mouse_cursor(mouse_cursor_type type)
     SDL_SetCursor(cursor);
 }
 
-unsigned short SDLWrapper::get_mouse_state(int *x, int *y) const
+uint16_t SDLWrapper::get_mouse_state(int *x, int *y) const
 {
     Uint32 state = SDL_GetMouseState(x, y);
     if (x)
         *x = display_density.apply_game_scale(*x);
     if (y)
         *y = display_density.apply_game_scale(*y);
-    unsigned short ret = 0;
+    uint16_t ret = 0;
     if (state & SDL_BUTTON(SDL_BUTTON_LEFT))
         ret |= wm_mouse_event::LEFT;
     if (state & SDL_BUTTON(SDL_BUTTON_RIGHT))
@@ -1032,7 +1032,7 @@ int SDLWrapper::wait_event(wm_event *event, int timeout)
     return 1;
 }
 
-static unsigned int _timer_callback(unsigned int ticks, void *param)
+static uint32_t _timer_callback(uint32_t ticks, void *param)
 {
     UNUSED(ticks);
 
@@ -1044,13 +1044,13 @@ static unsigned int _timer_callback(unsigned int ticks, void *param)
     return 0;
 }
 
-unsigned int SDLWrapper::set_timer(unsigned int interval,
+uint32_t SDLWrapper::set_timer(uint32_t interval,
                                    wm_timer_callback callback)
 {
     return SDL_AddTimer(interval, _timer_callback, reinterpret_cast<void*>(callback));
 }
 
-void SDLWrapper::remove_timer(unsigned int& timer_id)
+void SDLWrapper::remove_timer(uint32_t& timer_id)
 {
     if (timer_id)
     {
@@ -1064,7 +1064,7 @@ void SDLWrapper::swap_buffers()
     SDL_GL_SwapWindow(m_window);
 }
 
-void SDLWrapper::delay(unsigned int ms)
+void SDLWrapper::delay(uint32_t ms)
 {
     SDL_Delay(ms);
 }
@@ -1137,8 +1137,8 @@ bool SDLWrapper::next_event_is(wm_event_type type)
 }
 
 bool SDLWrapper::load_texture(GenericTexture *tex, const char *filename,
-                              MipMapOptions mip_opt, unsigned int &orig_width,
-                              unsigned int &orig_height, tex_proc_func proc,
+                              MipMapOptions mip_opt, uint32_t &orig_width,
+                              uint32_t &orig_height, tex_proc_func proc,
                               bool force_power_of_two)
 {
     char acBuffer[512];
@@ -1167,7 +1167,7 @@ bool SDLWrapper::load_texture(GenericTexture *tex, const char *filename,
         return false;
     }
 
-    unsigned int bpp = img->format->BytesPerPixel;
+    uint32_t bpp = img->format->BytesPerPixel;
     glmanager->pixelstore_unpack_alignment(1);
 
     // Determine texture format
@@ -1207,7 +1207,7 @@ bool SDLWrapper::load_texture(GenericTexture *tex, const char *filename,
             {
                 unsigned char *p = ((unsigned char*)img->pixels
                                   + y * img->pitch + x * bpp);
-                unsigned int pixel = *(unsigned int*)p;
+                uint32_t pixel = *(uint32_t*)p;
                 SDL_GetRGBA(pixel, img->format, &pixels[dest],
                             &pixels[dest+1], &pixels[dest+2],
                             &pixels[dest+3]);
@@ -1233,7 +1233,7 @@ bool SDLWrapper::load_texture(GenericTexture *tex, const char *filename,
                 {
                     unsigned char *p = ((unsigned char*)img->pixels
                                        + y * img->pitch + x * bpp);
-                    unsigned int pixel;
+                    uint32_t pixel;
                     if (SDL_BYTEORDER == SDL_BIG_ENDIAN)
                         pixel = p[0] << 16 | p[1] << 8 | p[2];
                     else
@@ -1267,7 +1267,7 @@ bool SDLWrapper::load_texture(GenericTexture *tex, const char *filename,
             int x;
             for (x = 0; x < img->w; x++)
             {
-                unsigned int index = ((unsigned char*)img->pixels)[src+x];
+                uint32_t index = ((unsigned char*)img->pixels)[src+x];
                 pixels[dest*4    ] = pal->colors[index].r;
                 pixels[dest*4 + 1] = pal->colors[index].g;
                 pixels[dest*4 + 2] = pal->colors[index].b;

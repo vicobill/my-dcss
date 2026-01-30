@@ -52,14 +52,14 @@ int stab_bonus_denom(stab_type stab);
 bool should_cleave_into(const Actor &attacker, const Actor &defender);
 bool _monster_has_reachcleave(const Actor &attacker);
 bool force_player_cleave(coord_def target);
-bool attack_cleaves(const Actor &attacker, const item_def *weapon = nullptr);
-bool weapon_cleaves(const item_def &item);
-int weapon_hits_per_swing(const item_def &item);
-bool weapon_multihits(const item_def *item);
+bool attack_cleaves(const Actor &attacker, const ItemDef *weapon = nullptr);
+bool weapon_cleaves(const ItemDef &item);
+int weapon_hits_per_swing(const ItemDef &item);
+bool weapon_multihits(const ItemDef *item);
 void get_cleave_targets(const Actor &attacker, const coord_def& def,
                         list<Actor*> &targets, int which_attack = -1,
                         bool force_cleaving = false,
-                        const item_def *weapon = nullptr,
+                        const ItemDef *weapon = nullptr,
                         int reach_bonus = 0);
 
 class attack;
@@ -71,25 +71,25 @@ int mon_to_hit_pct(int to_land, int scaled_ev);
 int mon_shield_bypass(int hd);
 int mon_beat_sh_pct(int bypass, int scaled_sh);
 
-int weapon_min_delay_skill(const item_def &weapon);
-int weapon_min_delay(const item_def &weapon, bool check_speed = true);
-int weapon_adjust_delay(const item_def &weapon, int base_delay, bool random = true);
+int weapon_min_delay_skill(const ItemDef &weapon);
+int weapon_min_delay(const ItemDef &weapon, bool check_speed = true);
+int weapon_adjust_delay(const ItemDef &weapon, int base_delay, bool random = true);
 
-int mons_weapon_damage_rating(const item_def &launcher);
+int mons_weapon_damage_rating(const ItemDef &launcher);
 
-bool player_unrand_bad_attempt(const item_def &weapon,
+bool player_unrand_bad_attempt(const ItemDef &weapon,
                                const Actor *defender,
                                bool check_only);
-bool player_unrand_bad_attempt(const item_def *weapon,
-                               const item_def *offhand,
+bool player_unrand_bad_attempt(const ItemDef *weapon,
+                               const ItemDef *offhand,
                                const Actor *defender,
                                bool check_only);
 
-bool player_unrand_bad_target(const item_def &weapon,
+bool player_unrand_bad_target(const ItemDef &weapon,
                               const Actor &defender,
                               bool check_only);
-bool player_unrand_bad_target(const item_def *weapon,
-                              const item_def *offhand,
+bool player_unrand_bad_target(const ItemDef *weapon,
+                              const ItemDef *offhand,
                               const Actor &defender,
                               bool check_only);
 
@@ -130,7 +130,7 @@ bool weapon_uses_strength(ESkillType wpn_skill);
 int stat_modify_damage(int base_dam, ESkillType wpn_skill);
 int apply_weapon_skill(int base_dam, ESkillType wpn_skill, bool random);
 int apply_fighting_skill(int base_dam, bool aux, bool random);
-int throwing_base_damage_bonus(const item_def &projectile, bool random);
+int throwing_base_damage_bonus(const ItemDef &projectile, bool random);
 int brand_adjust_weapon_damage(int base_dam, int brand, bool random);
 int resonance_damage_mod(int dam, bool random);
 

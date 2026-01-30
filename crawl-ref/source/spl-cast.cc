@@ -2127,7 +2127,7 @@ string target_spell_desc(const monster_info& mi, ESpellType spell)
  * the casting.
  **/
 ESpret your_spells(ESpellType spell, int powc, bool actual_spell,
-                  const item_def* const evoked_wand, dist *target,
+                  const ItemDef* const evoked_wand, dist *target,
                   bool force_failure)
 {
     ASSERT(!crawl_state.game_is_arena());

@@ -180,7 +180,7 @@ public:
     void update_tabs();
 
     void set_need_redraw();
-    bool need_redraw(unsigned int min_tick_delay = 0) const;
+    bool need_redraw(uint32_t min_tick_delay = 0) const;
     void redraw();
     bool update_dpi();
 
@@ -314,11 +314,11 @@ protected:
 
     // Mouse state.
     coord_def m_mouse;
-    unsigned int m_last_tick_redraw;
+    uint32_t m_last_tick_redraw;
 
     string m_tooltip;
     bool m_show_tooltip = false;
-    unsigned int m_tooltip_timer_id = 0;
+    uint32_t m_tooltip_timer_id = 0;
 
     int m_screen_width;
     int m_screen_height;

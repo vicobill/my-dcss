@@ -90,7 +90,7 @@ static void _equip_mpr(bool* show_msgs, const char* msg,
  *******************/
 
 ////////////////////////////////////////////////////
-static void _CEREBOV_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _CEREBOV_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                    Actor* defender, bool mondied, int dam)
 {
     if (dam)
@@ -120,19 +120,19 @@ static void _CEREBOV_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 ////////////////////////////////////////////////////
 
-static void _CONDEMNATION_equip(item_def */*item*/, bool *show_msgs, bool unmeld)
+static void _CONDEMNATION_equip(ItemDef */*item*/, bool *show_msgs, bool unmeld)
 {
     if (!unmeld && you.species == SP_BARACHI)
         _equip_mpr(show_msgs, "You feel a strange sense of familiarity.");
 }
 
-static void _CONDEMNATION_unequip(item_def */*item*/, bool *show_msgs)
+static void _CONDEMNATION_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     if (you.species == SP_BARACHI)
         _equip_mpr(show_msgs, "You feel oddly sad, like being parted from an old friend.");
 }
 
-static void _CONDEMNATION_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _CONDEMNATION_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                         Actor* defender, bool mondied, int dam)
 {
     if (!dam || mondied || defender->is_player())
@@ -148,14 +148,14 @@ static void _CONDEMNATION_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 ////////////////////////////////////////////////////
 
-static void _CURSES_equip(item_def */*item*/, bool *show_msgs, bool unmeld)
+static void _CURSES_equip(ItemDef */*item*/, bool *show_msgs, bool unmeld)
 {
     _equip_mpr(show_msgs, "A shiver runs down your spine.");
     if (!unmeld)
         death_curse(you, nullptr, "the scythe of Curses", 0);
 }
 
-static void _CURSES_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _CURSES_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                   Actor* defender, bool mondied, int dam)
 {
     if (attacker->is_player())
@@ -166,7 +166,7 @@ static void _CURSES_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 ////////////////////////////////////////////////////
 
-static void _FINISHER_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _FINISHER_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                   Actor* defender, bool mondied, int dam)
 {
     // Can't kill a monster that's already dead.
@@ -188,7 +188,7 @@ static void _FINISHER_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 ////////////////////////////////////////////////////
 
-static void _THROATCUTTER_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _THROATCUTTER_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                         Actor* defender, bool mondied, int /*dam*/)
 {
     // Can't kill a monster that's already dead.
@@ -232,7 +232,7 @@ static void _THROATCUTTER_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 ////////////////////////////////////////////////////
 
-static void _OLGREB_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
+static void _OLGREB_equip(ItemDef */*item*/, bool *show_msgs, bool /*unmeld*/)
 {
     if (you.can_smell())
         _equip_mpr(show_msgs, "You smell chlorine.");
@@ -240,7 +240,7 @@ static void _OLGREB_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
         _equip_mpr(show_msgs, "The staff glows a sickly green.");
 }
 
-static void _OLGREB_unequip(item_def */*item*/, bool *show_msgs)
+static void _OLGREB_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     if (you.can_smell())
         _equip_mpr(show_msgs, "The smell of chlorine vanishes.");
@@ -259,7 +259,7 @@ static int _calc_olgreb_damage(Actor* attacker, Actor* defender)
 }
 
 
-static void _OLGREB_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _OLGREB_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                   Actor* defender, bool mondied,
                                   int /*dam*/)
 {
@@ -281,7 +281,7 @@ static void _OLGREB_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 ////////////////////////////////////////////////////
 
-static void _HOLY_AXE_world_reacts(item_def *item)
+static void _HOLY_AXE_world_reacts(ItemDef *item)
 {
     const int horror_level = current_horror_level();
     // Caps at the obsidian axe's base enchant.
@@ -295,7 +295,7 @@ static void _HOLY_AXE_world_reacts(item_def *item)
 
 ////////////////////////////////////////////////////
 
-static void _SINGING_SWORD_equip(item_def *item, bool *show_msgs, bool /*unmeld*/)
+static void _SINGING_SWORD_equip(ItemDef *item, bool *show_msgs, bool /*unmeld*/)
 {
     bool def_show = true;
 
@@ -316,13 +316,13 @@ static void _SINGING_SWORD_equip(item_def *item, bool *show_msgs, bool /*unmeld*
     *show_msgs = false;
 }
 
-static void _SINGING_SWORD_unequip(item_def *item, bool *show_msgs)
+static void _SINGING_SWORD_unequip(ItemDef *item, bool *show_msgs)
 {
     set_artefact_name(*item, "Singing Sword");
     _equip_mpr(show_msgs, "The Singing Sword sighs.", MSGCH_TALK);
 }
 
-static void _SINGING_SWORD_world_reacts(item_def *item)
+static void _SINGING_SWORD_world_reacts(ItemDef *item)
 {
     int tension = get_tension(GOD_NO_GOD);
     int tier = max(1, min(4, 1 + tension / 20));
@@ -343,7 +343,7 @@ static void _SINGING_SWORD_world_reacts(item_def *item)
     }
 }
 
-static void _SINGING_SWORD_melee_effects(item_def* weapon, Actor* attacker,
+static void _SINGING_SWORD_melee_effects(ItemDef* weapon, Actor* attacker,
                                          Actor* /* defender */,
                                          bool /*mondied*/, int /*dam*/)
 {
@@ -384,7 +384,7 @@ static void _SINGING_SWORD_melee_effects(item_def* weapon, Actor* attacker,
 }
 ////////////////////////////////////////////////////
 
-static void _PRUNE_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
+static void _PRUNE_equip(ItemDef */*item*/, bool *show_msgs, bool /*unmeld*/)
 {
     if (you.undead_state() == US_ALIVE)
         _equip_mpr(show_msgs, "You struggle to resist the curse of the Prune...");
@@ -392,7 +392,7 @@ static void _PRUNE_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
         _equip_mpr(show_msgs, "The curse of the Prune has no hold on the dead.");
 }
 
-static void _PRUNE_unequip(item_def */*item*/, bool *show_msgs)
+static void _PRUNE_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     if (you.undead_state() == US_ALIVE)
         _equip_mpr(show_msgs, "The curse of the Prune lifts from you.");
@@ -400,24 +400,24 @@ static void _PRUNE_unequip(item_def */*item*/, bool *show_msgs)
 
 ////////////////////////////////////////////////////
 
-static void _LIGHTNING_SCALES_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
+static void _LIGHTNING_SCALES_equip(ItemDef */*item*/, bool *show_msgs, bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "You feel lightning quick.");
 }
 
-static void _LIGHTNING_SCALES_unequip(item_def */*item*/, bool *show_msgs)
+static void _LIGHTNING_SCALES_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     _equip_mpr(show_msgs, "You feel rather sluggish.");
 }
 
 ////////////////////////////////////////////////////
 
-static void _TORMENT_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
+static void _TORMENT_equip(ItemDef */*item*/, bool *show_msgs, bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "A terrible, searing pain shoots up your arm!");
 }
 
-static void _TORMENT_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _TORMENT_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                    Actor* /*defender*/, bool /*mondied*/,
                                    int /*dam*/)
 {
@@ -427,20 +427,20 @@ static void _TORMENT_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 /////////////////////////////////////////////////////
 
-static void _TROG_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
+static void _TROG_equip(ItemDef */*item*/, bool *show_msgs, bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "You feel the exhaustion of battles past.");
     player_end_berserk();
 }
 
-static void _TROG_unequip(item_def */*item*/, bool *show_msgs)
+static void _TROG_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     _equip_mpr(show_msgs, "You feel less violent.");
 }
 
 ///////////////////////////////////////////////////
 
-static void _VARIABILITY_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _VARIABILITY_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                        Actor* /*defender*/, bool /*mondied*/,
                                        int /*dam*/)
 {
@@ -455,13 +455,13 @@ static void _VARIABILITY_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _ZONGULDROK_equip(item_def */*item*/, bool *show_msgs,
+static void _ZONGULDROK_equip(ItemDef */*item*/, bool *show_msgs,
                               bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "You sense an extremely unholy aura.");
 }
 
-static void _ZONGULDROK_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _ZONGULDROK_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                       Actor* /*defender*/, bool /*mondied*/,
                                       int /*dam*/)
 {
@@ -471,7 +471,7 @@ static void _ZONGULDROK_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _GONG_melee_effects(item_def* /*item*/, Actor* wearer,
+static void _GONG_melee_effects(ItemDef* /*item*/, Actor* wearer,
                                 Actor* /*attacker*/, bool /*dummy*/,
                                 int /*dam*/)
 {
@@ -488,7 +488,7 @@ static void _GONG_melee_effects(item_def* /*item*/, Actor* wearer,
 
 ///////////////////////////////////////////////////
 
-static void _STORM_QUEEN_melee_effects(item_def* /*item*/, Actor* wearer,
+static void _STORM_QUEEN_melee_effects(ItemDef* /*item*/, Actor* wearer,
                                        Actor* attacker, bool /*dummy*/,
                                        int /*dam*/)
 {
@@ -506,7 +506,7 @@ static void _STORM_QUEEN_melee_effects(item_def* /*item*/, Actor* wearer,
 
 ///////////////////////////////////////////////////
 
-static void _DEMON_AXE_melee_effects(item_def* /*item*/, Actor* attacker,
+static void _DEMON_AXE_melee_effects(ItemDef* /*item*/, Actor* attacker,
                                      Actor* defender, bool /*mondied*/,
                                      int /*dam*/)
 {
@@ -553,7 +553,7 @@ static Monster* _find_nearest_possible_beholder()
     return nullptr;
 }
 
-static void _DEMON_AXE_world_reacts(item_def */*item*/)
+static void _DEMON_AXE_world_reacts(ItemDef */*item*/)
 {
 
     Monster* mon = _find_nearest_possible_beholder();
@@ -584,7 +584,7 @@ static void _DEMON_AXE_world_reacts(item_def */*item*/)
     you.add_beholder(closest, true);
 }
 
-static void _DEMON_AXE_unequip(item_def */*item*/, bool */*show_msgs*/)
+static void _DEMON_AXE_unequip(ItemDef */*item*/, bool */*show_msgs*/)
 {
     if (you.beheld())
     {
@@ -599,7 +599,7 @@ static void _DEMON_AXE_unequip(item_def */*item*/, bool */*show_msgs*/)
 
 ///////////////////////////////////////////////////
 
-static void _WYRMBANE_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
+static void _WYRMBANE_equip(ItemDef */*item*/, bool *show_msgs, bool /*unmeld*/)
 {
     _equip_mpr(show_msgs,
                species::is_draconian(you.species)
@@ -608,7 +608,7 @@ static void _WYRMBANE_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/
                    : "You feel an overwhelming desire to slay dragons!");
 }
 
-static void _WYRMBANE_melee_effects(item_def* weapon, Actor* attacker,
+static void _WYRMBANE_melee_effects(ItemDef* weapon, Actor* attacker,
                                     Actor* defender, bool mondied, int dam)
 {
     if (!defender || !defender->is_dragonkind())
@@ -666,7 +666,7 @@ static void _WYRMBANE_melee_effects(item_def* weapon, Actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _UNDEADHUNTER_melee_effects(item_def* /*item*/, Actor* attacker,
+static void _UNDEADHUNTER_melee_effects(ItemDef* /*item*/, Actor* attacker,
                                         Actor* defender, bool mondied, int dam)
 {
     if (defender->holiness() & MH_UNDEAD && !one_chance_in(3)
@@ -682,46 +682,46 @@ static void _UNDEADHUNTER_melee_effects(item_def* /*item*/, Actor* attacker,
 }
 
 ///////////////////////////////////////////////////
-static void _EOS_equip(item_def */*item*/, bool */*show_msgs*/, bool /*unmeld*/)
+static void _EOS_equip(ItemDef */*item*/, bool */*show_msgs*/, bool /*unmeld*/)
 {
     invalidate_agrid(true);
 }
 
-static void _EOS_unequip(item_def */*item*/, bool */*show_msgs*/)
-{
-    invalidate_agrid(true);
-}
-
-///////////////////////////////////////////////////
-static void _BRILLIANCE_equip(item_def */*item*/, bool */*show_msgs*/, bool /*unmeld*/)
-{
-    invalidate_agrid(true);
-}
-
-static void _BRILLIANCE_unequip(item_def */*item*/, bool */*show_msgs*/)
+static void _EOS_unequip(ItemDef */*item*/, bool */*show_msgs*/)
 {
     invalidate_agrid(true);
 }
 
 ///////////////////////////////////////////////////
-static void _SHADOWS_equip(item_def */*item*/, bool */*show_msgs*/, bool /*unmeld*/)
+static void _BRILLIANCE_equip(ItemDef */*item*/, bool */*show_msgs*/, bool /*unmeld*/)
 {
     invalidate_agrid(true);
 }
 
-static void _SHADOWS_unequip(item_def */*item*/, bool */*show_msgs*/)
+static void _BRILLIANCE_unequip(ItemDef */*item*/, bool */*show_msgs*/)
 {
     invalidate_agrid(true);
 }
 
 ///////////////////////////////////////////////////
-static void _DEVASTATOR_equip(item_def */*item*/, bool *show_msgs,
+static void _SHADOWS_equip(ItemDef */*item*/, bool */*show_msgs*/, bool /*unmeld*/)
+{
+    invalidate_agrid(true);
+}
+
+static void _SHADOWS_unequip(ItemDef */*item*/, bool */*show_msgs*/)
+{
+    invalidate_agrid(true);
+}
+
+///////////////////////////////////////////////////
+static void _DEVASTATOR_equip(ItemDef */*item*/, bool *show_msgs,
                               bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "Time to lay down the shillelagh law.");
 }
 
-static void _DEVASTATOR_melee_effects(item_def* /*item*/, Actor* attacker,
+static void _DEVASTATOR_melee_effects(ItemDef* /*item*/, Actor* attacker,
                                       Actor* defender, bool /*mondied*/,
                                       int dam)
 {
@@ -730,31 +730,31 @@ static void _DEVASTATOR_melee_effects(item_def* /*item*/, Actor* attacker,
 }
 
 ///////////////////////////////////////////////////
-static void _DRAGONSKIN_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
+static void _DRAGONSKIN_equip(ItemDef */*item*/, bool *show_msgs, bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "You feel oddly protected from the elements.");
 }
 
-static void _DRAGONSKIN_unequip(item_def */*item*/, bool *show_msgs)
+static void _DRAGONSKIN_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     _equip_mpr(show_msgs, "You no longer feel protected from the elements.");
 }
 
 ///////////////////////////////////////////////////
-static void _BLACK_KNIGHT_HORSE_world_reacts(item_def */*item*/)
+static void _BLACK_KNIGHT_HORSE_world_reacts(ItemDef */*item*/)
 {
     if (x_chance_in_y(you.time_taken, 10 * BASELINE_DELAY))
         did_god_conduct(DID_EVIL, 1);
 }
 
 ///////////////////////////////////////////////////
-static void _NIGHT_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
+static void _NIGHT_equip(ItemDef */*item*/, bool *show_msgs, bool /*unmeld*/)
 {
     update_vision_range();
     _equip_mpr(show_msgs, "The light fades from your surroundings.");
 }
 
-static void _NIGHT_unequip(item_def */*item*/, bool *show_msgs)
+static void _NIGHT_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     update_vision_range();
     _equip_mpr(show_msgs, "The light returns to your surroundings.");
@@ -765,7 +765,7 @@ static void _NIGHT_unequip(item_def */*item*/, bool *show_msgs)
 static const vector<string> plutonium_player_msg = {
 };
 
-static void _PLUTONIUM_SWORD_melee_effects(item_def* weapon,
+static void _PLUTONIUM_SWORD_melee_effects(ItemDef* weapon,
                                            Actor* attacker, Actor* defender,
                                            bool mondied, int /*dam*/)
 {
@@ -801,7 +801,7 @@ static void _PLUTONIUM_SWORD_melee_effects(item_def* weapon,
 
 ///////////////////////////////////////////////////
 
-static void _SNAKEBITE_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _SNAKEBITE_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                      Actor* defender, bool mondied, int /*dam*/)
 {
     if (!mondied && x_chance_in_y(2, 5))
@@ -810,7 +810,7 @@ static void _SNAKEBITE_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _WOE_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _WOE_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                Actor* defender, bool mondied, int /*dam*/)
 {
     const char *verb = "bugger", *adv = "";
@@ -892,7 +892,7 @@ static int _calc_elemental_staff_damage(EBeamType flavour,
     return resist_adjust_damage(defender, flavour, postac);
 }
 
-static void _ELEMENTAL_STAFF_melee_effects(item_def*, Actor* attacker,
+static void _ELEMENTAL_STAFF_melee_effects(ItemDef*, Actor* attacker,
                                            Actor* defender, bool mondied,
                                            int)
 {
@@ -947,17 +947,17 @@ static void _ELEMENTAL_STAFF_melee_effects(item_def*, Actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _ARC_BLADE_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
+static void _ARC_BLADE_equip(ItemDef */*item*/, bool *show_msgs, bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "The arc blade crackles to life.");
 }
 
-static void _ARC_BLADE_unequip(item_def */*item*/, bool *show_msgs)
+static void _ARC_BLADE_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     _equip_mpr(show_msgs, "The arc blade stops crackling.");
 }
 
-static void _ARC_BLADE_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _ARC_BLADE_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                      Actor* defender, bool /*mondied*/,
                                      int /*dam*/)
 {
@@ -979,7 +979,7 @@ static void _ARC_BLADE_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _SPELLBINDER_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _SPELLBINDER_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                        Actor* defender, bool mondied,
                                        int dam)
 {
@@ -995,7 +995,7 @@ static void _SPELLBINDER_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _ORDER_melee_effects(item_def* /*item*/, Actor* attacker,
+static void _ORDER_melee_effects(ItemDef* /*item*/, Actor* attacker,
                                          Actor* defender, bool mondied, int dam)
 {
     if (!mondied)
@@ -1015,18 +1015,18 @@ static void _ORDER_melee_effects(item_def* /*item*/, Actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _FIRESTARTER_equip(item_def */*item*/, bool *show_msgs,
+static void _FIRESTARTER_equip(ItemDef */*item*/, bool *show_msgs,
                                bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "You are filled with an inner flame.");
 }
 
-static void _FIRESTARTER_unequip(item_def */*item*/, bool *show_msgs)
+static void _FIRESTARTER_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     _equip_mpr(show_msgs, "Your inner flame fades away.");
 }
 
-static void _FIRESTARTER_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _FIRESTARTER_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                    Actor* defender, bool mondied, int dam)
 {
     if (dam)
@@ -1045,7 +1045,7 @@ static void _FIRESTARTER_melee_effects(item_def* /*weapon*/, Actor* attacker,
 }
 
 ////////////////////////////////////////////////////
-static void _FORCE_LANCE_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _FORCE_LANCE_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                        Actor* defender, bool mondied, int dam)
 {
     if (mondied || !dam || !one_chance_in(3)) return;
@@ -1058,18 +1058,18 @@ static void _FORCE_LANCE_melee_effects(item_def* /*weapon*/, Actor* attacker,
 ///////////////////////////////////////////////////
 
 #if TAG_MAJOR_VERSION == 34
-static void _CHILLY_DEATH_equip(item_def */*item*/, bool *show_msgs,
+static void _CHILLY_DEATH_equip(ItemDef */*item*/, bool *show_msgs,
                                 bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "The dagger glows with an icy blue light!");
 }
 
-static void _CHILLY_DEATH_unequip(item_def */*item*/, bool *show_msgs)
+static void _CHILLY_DEATH_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     _equip_mpr(show_msgs, "The dagger stops glowing.");
 }
 
-static void _CHILLY_DEATH_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _CHILLY_DEATH_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                    Actor* defender, bool mondied, int dam)
 {
     if (dam)
@@ -1097,18 +1097,18 @@ static void _CHILLY_DEATH_melee_effects(item_def* /*weapon*/, Actor* attacker,
 ///////////////////////////////////////////////////
 
 #if TAG_MAJOR_VERSION == 34
-static void _FLAMING_DEATH_equip(item_def */*item*/, bool *show_msgs,
+static void _FLAMING_DEATH_equip(ItemDef */*item*/, bool *show_msgs,
                                  bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "The scimitar bursts into red hot flame!");
 }
 
-static void _FLAMING_DEATH_unequip(item_def */*item*/, bool *show_msgs)
+static void _FLAMING_DEATH_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     _equip_mpr(show_msgs, "The scimitar stops flaming.");
 }
 
-static void _FLAMING_DEATH_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _FLAMING_DEATH_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                    Actor* defender, bool mondied, int dam)
 {
     if (!mondied && (dam > 2 && one_chance_in(3)))
@@ -1128,7 +1128,7 @@ static void _FLAMING_DEATH_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _MAJIN_equip(item_def *item, bool *show_msgs, bool /*unmeld*/)
+static void _MAJIN_equip(ItemDef *item, bool *show_msgs, bool /*unmeld*/)
 {
     if (!you.max_magic_points)
         return;
@@ -1145,7 +1145,7 @@ static void _MAJIN_equip(item_def *item, bool *show_msgs, bool /*unmeld*/)
     }
 }
 
-static void _MAJIN_unequip(item_def */*item*/, bool *show_msgs)
+static void _MAJIN_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     if (you.max_magic_points)
     {
@@ -1160,15 +1160,15 @@ static int _octorings_worn()
 {
     int worn = 0;
 
-    vector<item_def*> rings = you.equipment.get_slot_items(SLOT_RING);
-    for (item_def* ring : rings)
+    vector<ItemDef*> rings = you.equipment.get_slot_items(SLOT_RING);
+    for (ItemDef* ring : rings)
         if (is_unrandom_artefact(*ring, UNRAND_OCTOPUS_KING_RING))
             worn++;
 
     return worn;
 }
 
-static void _OCTOPUS_KING_equip(item_def *item, bool *show_msgs,
+static void _OCTOPUS_KING_equip(ItemDef *item, bool *show_msgs,
                                 bool /*unmeld*/)
 {
     int rings = _octorings_worn();
@@ -1180,14 +1180,14 @@ static void _OCTOPUS_KING_equip(item_def *item, bool *show_msgs,
     item->plus = 8 + 2 * rings;
 }
 
-static void _OCTOPUS_KING_world_reacts(item_def *item)
+static void _OCTOPUS_KING_world_reacts(ItemDef *item)
 {
     item->plus = 8 + 2 * _octorings_worn();
 }
 
 ///////////////////////////////////////////////////
 
-static void _CAPTAIN_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _CAPTAIN_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                 Actor* defender, bool mondied, int dam)
 {
     // Player disarming sounds like a bad idea; monster-on-monster might
@@ -1199,7 +1199,7 @@ static void _CAPTAIN_melee_effects(item_def* /*weapon*/, Actor* attacker,
         && defender->is_monster()
         && !mondied)
     {
-        item_def *wpn = defender->as_monster()->disarm();
+        ItemDef *wpn = defender->as_monster()->disarm();
         if (wpn)
         {
             mprf("The captain's cutlass flashes! You lacerate %s!!",
@@ -1214,7 +1214,7 @@ static void _CAPTAIN_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _FENCERS_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
+static void _FENCERS_equip(ItemDef */*item*/, bool *show_msgs, bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "En garde!");
 }
@@ -1222,13 +1222,13 @@ static void _FENCERS_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
 #if TAG_MAJOR_VERSION == 34
 ///////////////////////////////////////////////////
 
-static void _ETHERIC_CAGE_equip(item_def */*item*/, bool *show_msgs,
+static void _ETHERIC_CAGE_equip(ItemDef */*item*/, bool *show_msgs,
                                 bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "You sense a greater flux of ambient magical fields.");
 }
 
-static void _ETHERIC_CAGE_world_reacts(item_def */*item*/)
+static void _ETHERIC_CAGE_world_reacts(ItemDef */*item*/)
 {
     const int delay = you.time_taken;
     ASSERT(delay > 0);
@@ -1241,20 +1241,20 @@ static void _ETHERIC_CAGE_world_reacts(item_def */*item*/)
 
 ///////////////////////////////////////////////////
 
-static void _ETERNAL_TORMENT_equip(item_def */*item*/, bool */*show_msgs*/,
+static void _ETERNAL_TORMENT_equip(ItemDef */*item*/, bool */*show_msgs*/,
                                    bool /*unmeld*/)
 {
     calc_hp();
 }
 
-static void _ETERNAL_TORMENT_world_reacts(item_def */*item*/)
+static void _ETERNAL_TORMENT_world_reacts(ItemDef */*item*/)
 {
     if (one_chance_in(10))
         did_god_conduct(DID_EVIL, 1);
 }
 
 
-static void _ETERNAL_TORMENT_unequip(item_def */*item*/, bool */*show_msgs*/)
+static void _ETERNAL_TORMENT_unequip(ItemDef */*item*/, bool */*show_msgs*/)
 {
     calc_hp();
 }
@@ -1262,31 +1262,31 @@ static void _ETERNAL_TORMENT_unequip(item_def */*item*/, bool */*show_msgs*/)
 
 ///////////////////////////////////////////////////
 
-static void _VINES_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
+static void _VINES_equip(ItemDef */*item*/, bool *show_msgs, bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "The vines latch onto your body!");
 }
 
-static void _VINES_unequip(item_def */*item*/, bool *show_msgs)
+static void _VINES_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     _equip_mpr(show_msgs, "The vines fall away from your body!");
 }
 
 ///////////////////////////////////////////////////
 
-static void _KRYIAS_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
+static void _KRYIAS_equip(ItemDef */*item*/, bool *show_msgs, bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "Your attunement to healing potions increases.");
 }
 
-static void _KRYIAS_unequip(item_def */*item*/, bool *show_msgs)
+static void _KRYIAS_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     _equip_mpr(show_msgs, "Your attunement to healing potions decreases.");
 }
 
 ///////////////////////////////////////////////////
 
-static void _FROSTBITE_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _FROSTBITE_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                      Actor* defender, bool /*mondied*/,
                                      int /*dam*/)
 {
@@ -1300,7 +1300,7 @@ static void _FROSTBITE_melee_effects(item_def* /*weapon*/, Actor* attacker,
 // Vampiric effect triggers on every hit, see attack::apply_damage_brand()
 
 // Big killing blows give a bloodsplosion effect sometimes
-static void _LEECH_melee_effects(item_def* /*item*/, Actor* attacker,
+static void _LEECH_melee_effects(ItemDef* /*item*/, Actor* attacker,
                                  Actor* defender, bool mondied, int dam)
 {
     if (attacker->is_player() && defender->has_blood()
@@ -1314,20 +1314,20 @@ static void _LEECH_melee_effects(item_def* /*item*/, Actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _THERMIC_ENGINE_equip(item_def *item, bool *show_msgs,
+static void _THERMIC_ENGINE_equip(ItemDef *item, bool *show_msgs,
                                   bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "The engine hums to life!");
     item->plus = 2;
 }
 
-static void _THERMIC_ENGINE_unequip(item_def *item, bool *show_msgs)
+static void _THERMIC_ENGINE_unequip(ItemDef *item, bool *show_msgs)
 {
     _equip_mpr(show_msgs, "The engine shudders to a halt.");
     item->plus = 2;
 }
 
-static void _THERMIC_ENGINE_melee_effects(item_def* weapon, Actor* attacker,
+static void _THERMIC_ENGINE_melee_effects(ItemDef* weapon, Actor* attacker,
                                    Actor* defender, bool mondied, int dam)
 {
     if (weapon->plus < 14)
@@ -1360,7 +1360,7 @@ static void _THERMIC_ENGINE_melee_effects(item_def* weapon, Actor* attacker,
     }
 }
 
-static void _THERMIC_ENGINE_world_reacts(item_def *item)
+static void _THERMIC_ENGINE_world_reacts(ItemDef *item)
 {
     if (item->plus > 2)
     {
@@ -1375,7 +1375,7 @@ static void _THERMIC_ENGINE_world_reacts(item_def *item)
 
 ///////////////////////////////////////////////////
 
-static void _ZHOR_world_reacts(item_def */*item*/)
+static void _ZHOR_world_reacts(ItemDef */*item*/)
 {
     if (!you.time_taken)
         return;
@@ -1389,12 +1389,12 @@ static void _ZHOR_world_reacts(item_def */*item*/)
 
 ////////////////////////////////////////////////////
 
-static void _BATTLE_unequip(item_def */*item*/, bool */*show_msgs*/)
+static void _BATTLE_unequip(ItemDef */*item*/, bool */*show_msgs*/)
 {
     end_battlesphere(find_battlesphere(&you), false);
 }
 
-static void _BATTLE_world_reacts(item_def */*item*/)
+static void _BATTLE_world_reacts(ItemDef */*item*/)
 {
     if (!find_battlesphere(&you)
         && there_are_monsters_nearby(true, true, false)
@@ -1408,7 +1408,7 @@ static void _BATTLE_world_reacts(item_def */*item*/)
 
 ////////////////////////////////////////////////////
 
-static void _EMBRACE_unequip(item_def *item, bool *show_msgs)
+static void _EMBRACE_unequip(ItemDef *item, bool *show_msgs)
 {
     int &armour = item->props[EMBRACE_ARMOUR_KEY].get_int();
     if (armour > 0)
@@ -1432,7 +1432,7 @@ static int _harvest_corpses()
     {
         for (stack_iterator si(*ri, true); si; ++si)
         {
-            item_def &item = *si;
+            ItemDef &item = *si;
             // Don't encourage hoarding old skeletons. Full corpses only.
             if (!item.is_type(OBJ_CORPSES, CORPSE_BODY))
                 continue;
@@ -1472,7 +1472,7 @@ static int _harvest_corpses()
     return harvested;
 }
 
-static void _EMBRACE_world_reacts(item_def *item)
+static void _EMBRACE_world_reacts(ItemDef *item)
 {
     int &armour = item->props[EMBRACE_ARMOUR_KEY].get_int();
     const int harvested = _harvest_corpses();
@@ -1517,26 +1517,26 @@ static void _manage_fire_shield()
     surround_actor_with_cloud(&you, CLOUD_FIRE);
 }
 
-static void _SALAMANDER_equip(item_def * /* item */, bool * show_msgs,
+static void _SALAMANDER_equip(ItemDef * /* item */, bool * show_msgs,
                               bool /* unmeld */)
 {
     _equip_mpr(show_msgs, "The air around you leaps into flame!");
     _manage_fire_shield();
 }
 
-static void _SALAMANDER_unequip(item_def * /* item */, bool * show_msgs)
+static void _SALAMANDER_unequip(ItemDef * /* item */, bool * show_msgs)
 {
    _equip_mpr(show_msgs, "Your ring of flames gutters out.");
 }
 
-static void _SALAMANDER_world_reacts(item_def * /* item */)
+static void _SALAMANDER_world_reacts(ItemDef * /* item */)
 {
     _manage_fire_shield();
 }
 
 ////////////////////////////////////////////////////
 
-static void _GUARD_unequip(item_def *item, bool * show_msgs)
+static void _GUARD_unequip(ItemDef *item, bool * show_msgs)
 {
     Monster *spectral_weapon = find_spectral_weapon(*item);
     if (spectral_weapon)
@@ -1548,7 +1548,7 @@ static void _GUARD_unequip(item_def *item, bool * show_msgs)
 
 ////////////////////////////////////////////////////
 
-static void _WUCAD_MU_equip(item_def */*item*/, bool *show_msgs,
+static void _WUCAD_MU_equip(ItemDef */*item*/, bool *show_msgs,
                             bool /*unmeld*/)
 {
     if (you.has_mutation(MUT_HP_CASTING))
@@ -1560,13 +1560,13 @@ static void _WUCAD_MU_equip(item_def */*item*/, bool *show_msgs,
 
 ////////////////////////////////////////////////////
 
-static void _SEVEN_LEAGUE_BOOTS_equip(item_def * /*item*/, bool *show_msgs,
+static void _SEVEN_LEAGUE_BOOTS_equip(ItemDef * /*item*/, bool *show_msgs,
                                       bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "You feel ready to stride towards your foes.");
 }
 
-static void _SEVEN_LEAGUE_BOOTS_unequip(item_def * /*item*/, bool *show_msgs)
+static void _SEVEN_LEAGUE_BOOTS_unequip(ItemDef * /*item*/, bool *show_msgs)
 {
     _equip_mpr(show_msgs, "You no longer feel ready to stride towards your "
                           "foes.");
@@ -1574,7 +1574,7 @@ static void _SEVEN_LEAGUE_BOOTS_unequip(item_def * /*item*/, bool *show_msgs)
 
 ////////////////////////////////////////////////////
 
-static void _RCLOUDS_world_reacts(item_def */*item*/)
+static void _RCLOUDS_world_reacts(ItemDef */*item*/)
 {
     for (radius_iterator ri(you.pos(), 2, C_SQUARE, LOS_SOLID); ri; ++ri)
     {
@@ -1590,7 +1590,7 @@ static void _RCLOUDS_world_reacts(item_def */*item*/)
 
 ////////////////////////////////////////////////////
 
-static void _POWER_GLOVES_equip(item_def * /*item*/, bool *show_msgs,
+static void _POWER_GLOVES_equip(ItemDef * /*item*/, bool *show_msgs,
                                 bool /*unmeld*/)
 {
     if (you.has_mutation(MUT_HP_CASTING))
@@ -1602,7 +1602,7 @@ static void _POWER_GLOVES_equip(item_def * /*item*/, bool *show_msgs,
         _equip_mpr(show_msgs, "You feel an incredible surge of magic.");
 }
 
-static void _POWER_GLOVES_unequip(item_def * /*item*/, bool *show_msgs)
+static void _POWER_GLOVES_unequip(ItemDef * /*item*/, bool *show_msgs)
 {
     if (!you.has_mutation(MUT_HP_CASTING))
         _equip_mpr(show_msgs, "The surge of magic dissipates.");
@@ -1610,20 +1610,20 @@ static void _POWER_GLOVES_unequip(item_def * /*item*/, bool *show_msgs)
 
 ////////////////////////////////////////////////////
 
-static void _DREAMSHARD_NECKLACE_equip(item_def * /*item*/, bool *show_msgs,
+static void _DREAMSHARD_NECKLACE_equip(ItemDef * /*item*/, bool *show_msgs,
                                       bool /*unmeld*/)
 {
     _equip_mpr(show_msgs, "You feel a whimsical energy watch over you.");
 }
 
-static void _DREAMSHARD_NECKLACE_unequip(item_def * /* item */, bool * show_msgs)
+static void _DREAMSHARD_NECKLACE_unequip(ItemDef * /* item */, bool * show_msgs)
 {
     _equip_mpr(show_msgs, "The world feels relentlessly logical and grey.");
 }
 
 ////////////////////////////////////////////////////
 
-static void _AUTUMN_KATANA_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _AUTUMN_KATANA_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
     Actor* defender, bool /*mondied*/, int /*dam*/)
 {
     // HACK: yes this is in a header but it's only included once
@@ -1649,14 +1649,14 @@ static void _AUTUMN_KATANA_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _FINGER_AMULET_world_reacts(item_def */*item*/)
+static void _FINGER_AMULET_world_reacts(ItemDef */*item*/)
 {
     did_god_conduct(DID_EVIL, 1);
 }
 
 ///////////////////////////////////////////////////
 
-static void _reset_victory_stats(item_def *item)
+static void _reset_victory_stats(ItemDef *item)
 {
     int &bonus_stats = item->props[VICTORY_STAT_KEY].get_int();
     if (bonus_stats > 0)
@@ -1673,7 +1673,7 @@ static void _reset_victory_stats(item_def *item)
     }
 }
 
-static void _VICTORY_unequip(item_def *item, bool */*show_msgs*/)
+static void _VICTORY_unequip(ItemDef *item, bool */*show_msgs*/)
 {
     if (!you.unrand_equipped(UNRAND_VICTORY, true))
         _reset_victory_stats(item);
@@ -1681,7 +1681,7 @@ static void _VICTORY_unequip(item_def *item, bool */*show_msgs*/)
 
 #define VICTORY_STAT_CAP 7
 
-static void _VICTORY_death_effects(item_def *item, Monster* mons,
+static void _VICTORY_death_effects(ItemDef *item, Monster* mons,
                                    killer_type killer)
 {
     // No bonus for killing friendlies, neutrals, summons, etc.
@@ -1715,7 +1715,7 @@ static void _VICTORY_death_effects(item_def *item, Monster* mons,
     }
 }
 
-static void _VICTORY_world_reacts(item_def *item)
+static void _VICTORY_world_reacts(ItemDef *item)
 {
     if (you.props.exists(VICTORY_CONDUCT_KEY))
     {
@@ -1724,14 +1724,14 @@ static void _VICTORY_world_reacts(item_def *item)
     }
 }
 
-static void _VICTORY_equip(item_def *item, bool */*show_msgs*/, bool /*unmeld*/)
+static void _VICTORY_equip(ItemDef *item, bool */*show_msgs*/, bool /*unmeld*/)
 {
     _VICTORY_world_reacts(item);
 }
 
 ////////////////////////////////////////////////////
 
-static void _ASMODEUS_melee_effects(item_def* /*weapon*/, Actor* attacker,
+static void _ASMODEUS_melee_effects(ItemDef* /*weapon*/, Actor* attacker,
                                     Actor* defender, bool /*mondied*/,
                                     int /*dam*/)
 {
@@ -1762,7 +1762,7 @@ static void _ASMODEUS_melee_effects(item_def* /*weapon*/, Actor* attacker,
 
 ////////////////////////////////////////////////////
 
-static void _DREAD_KNIGHT_melee_effects(item_def* /*item*/, Actor* attacker,
+static void _DREAD_KNIGHT_melee_effects(ItemDef* /*item*/, Actor* attacker,
                                         Actor* defender, bool mondied, int /*dam*/)
 {
     if (!mondied)
@@ -1777,14 +1777,14 @@ static void _DREAD_KNIGHT_melee_effects(item_def* /*item*/, Actor* attacker,
 }
 
 ///////////////////////////////////////////////////
-static void _CHARLATANS_ORB_equip(item_def */*item*/, bool */*show_msgs*/, bool /*unmeld*/)
+static void _CHARLATANS_ORB_equip(ItemDef */*item*/, bool */*show_msgs*/, bool /*unmeld*/)
 {
     invalidate_agrid(true);
     calc_hp(true);
     calc_mp(true);
 }
 
-static void _CHARLATANS_ORB_unequip(item_def */*item*/, bool */*show_msgs*/)
+static void _CHARLATANS_ORB_unequip(ItemDef */*item*/, bool */*show_msgs*/)
 {
     invalidate_agrid(true);
     calc_hp(true);
@@ -1792,7 +1792,7 @@ static void _CHARLATANS_ORB_unequip(item_def */*item*/, bool */*show_msgs*/)
 }
 
 /////////////////////////////////////////////////////
-static void _SKULL_OF_ZONGULDROK_equip(item_def *item, bool *show_msgs, bool /*unmeld*/)
+static void _SKULL_OF_ZONGULDROK_equip(ItemDef *item, bool *show_msgs, bool /*unmeld*/)
 {
     const bool should_msg = !show_msgs || *show_msgs;
     if (should_msg)
@@ -1807,7 +1807,7 @@ static void _SKULL_OF_ZONGULDROK_equip(item_def *item, bool *show_msgs, bool /*u
     }
 }
 
-static void _SKULL_OF_ZONGULDROK_unequip(item_def */*item*/, bool *show_msgs)
+static void _SKULL_OF_ZONGULDROK_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     const bool should_msg = !show_msgs || *show_msgs;
     if (should_msg)
@@ -1819,7 +1819,7 @@ static void _SKULL_OF_ZONGULDROK_unequip(item_def */*item*/, bool *show_msgs)
 }
 
 ///////////////////////////////////////////////////
-static void _FISTICLOAK_equip(item_def */*item*/, bool *show_msgs, bool unmeld)
+static void _FISTICLOAK_equip(ItemDef */*item*/, bool *show_msgs, bool unmeld)
 {
     if (!unmeld)
     {
@@ -1830,14 +1830,14 @@ static void _FISTICLOAK_equip(item_def */*item*/, bool *show_msgs, bool unmeld)
     }
 }
 
-static void _FISTICLOAK_unequip(item_def */*item*/, bool *show_msgs)
+static void _FISTICLOAK_unequip(ItemDef */*item*/, bool *show_msgs)
 {
     const bool should_msg = !show_msgs || *show_msgs;
     if (should_msg)
         mpr("Your thoughts feel a little more lonely.");
 }
 
-static void _FISTICLOAK_world_reacts(item_def */*item*/)
+static void _FISTICLOAK_world_reacts(ItemDef */*item*/)
 {
     // First, a chance of flavor message.
     if (one_chance_in(1500))
@@ -1863,13 +1863,13 @@ static void _FISTICLOAK_world_reacts(item_def */*item*/)
 }
 
 ///////////////////////////////////////////////////
-static void _VAINGLORY_equip(item_def */*item*/, bool *show_msgs, bool unmeld)
+static void _VAINGLORY_equip(ItemDef */*item*/, bool *show_msgs, bool unmeld)
 {
     if (!unmeld)
         _equip_mpr(show_msgs, "You feel supremely confident.");
 }
 
-static void _VAINGLORY_unequip(item_def */*item*/, bool */*show_msgs*/)
+static void _VAINGLORY_unequip(ItemDef */*item*/, bool */*show_msgs*/)
 {
     invalidate_agrid(true);
 }

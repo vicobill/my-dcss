@@ -54,7 +54,7 @@ static void _make_simple_box(map_lines& map, int x1, int y1, int x2, int y2,
 
         for (int i = 0; i < door_count && !cells.empty(); i++)
         {
-            unsigned int index = random2(cells.size());
+            uint32_t index = random2(cells.size());
             map(cells[index].x, cells[index].y) = door_glyph;
             cells[index] = cells.back();
             cells.pop_back();
@@ -97,7 +97,7 @@ static vector<int> _calculate_random_values(int min_value, int max_value,
         int chosen = random_range(min_value, max_value);
 
         // modified insertion sort
-        for (unsigned int j = 0; j < values.size(); j++)
+        for (uint32_t j = 0; j < values.size(); j++)
         {
             int permitted_below = values[j] - min_separation;
             int permitted_above = values[j] + min_separation;
@@ -113,7 +113,7 @@ static vector<int> _calculate_random_values(int min_value, int max_value,
                     // insert before
                     values.push_back(values.back());
                     // not that by here, values.size() is always >= 3
-                    for (unsigned int k = values.size() - 2; k > j; k--)
+                    for (uint32_t k = values.size() - 2; k > j; k--)
                         values[k] = values[k - 1];
                     values[j] = chosen;
                     break;
@@ -174,7 +174,7 @@ static void _draw_wall_t(vector<vector<char> >& map,
                          const vector<int>& in_t,
                          char wall_glyph)
 {
-    for (unsigned int i = 0; i < in_t.size(); i++)
+    for (uint32_t i = 0; i < in_t.size(); i++)
     {
         if (i > 0)
         {
@@ -210,7 +210,7 @@ static void _draw_wall_b(vector<vector<char> >& map,
                          char wall_glyph,
                          int size_y)
 {
-    for (unsigned int i = 0; i < in_b.size(); i++)
+    for (uint32_t i = 0; i < in_b.size(); i++)
     {
         if (i > 0)
         {
@@ -245,7 +245,7 @@ static void _draw_wall_l(vector<vector<char> >& map,
                          const vector<int>& in_l,
                          char wall_glyph)
 {
-    for (unsigned int i = 0; i < in_l.size(); i++)
+    for (uint32_t i = 0; i < in_l.size(); i++)
     {
         if (i > 0)
         {
@@ -281,7 +281,7 @@ static void _draw_wall_r(vector<vector<char> >& map,
                          char wall_glyph,
                          int size_x)
 {
-    for (unsigned int i = 0; i < in_r.size(); i++)
+    for (uint32_t i = 0; i < in_r.size(); i++)
     {
         if (i > 0)
         {
@@ -585,7 +585,7 @@ void make_irregular_box(map_lines& map, int x1, int y1, int x2, int y2,
         // add doors
         for (int i = 0; i < door_count && !wall_cells.empty(); i++)
         {
-            unsigned int index = random2(wall_cells.size());
+            uint32_t index = random2(wall_cells.size());
             new_glyphs[wall_cells[index].x][wall_cells[index].y] = door_glyph;
             wall_cells[index] = wall_cells.back();
             wall_cells.pop_back();

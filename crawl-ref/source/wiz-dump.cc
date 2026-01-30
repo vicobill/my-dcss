@@ -172,7 +172,7 @@ static item_kind _find_real_item_kind(string &s)
     return err;
 }
 
-static void _apply_randart_properties(item_def &item,
+static void _apply_randart_properties(ItemDef &item,
                                       const string &name,
                                       const string &props)
 {
@@ -210,7 +210,7 @@ static void _apply_randart_properties(item_def &item,
         {
             for (short j = 1; j < 9; j++)
             {
-                item_def copy = item;
+                ItemDef copy = item;
                 copy.props[ARTEFACT_PROPS_KEY].get_vector()[i] = j;
                 string ins_with_prop = ins.length()
                     ? ins + " " + brand_name
@@ -223,7 +223,7 @@ static void _apply_randart_properties(item_def &item,
             }
             for (short j = -1; j > -8; j--)
             {
-                item_def copy = item;
+                ItemDef copy = item;
                 copy.props[ARTEFACT_PROPS_KEY].get_vector()[i] = j;
                 string ins_with_prop = ins.length()
                     ? ins + " " + brand_name
@@ -243,7 +243,7 @@ static void _apply_randart_properties(item_def &item,
         ASSERT(item.sub_type != NUM_JEWELLERY);
 }
 
-static int _find_ego_type(object_class_type type, const string &s)
+static int _find_ego_type(EObjectClassType type, const string &s)
 {
     size_t begin_brand = s.find_first_not_of("{(, ");
     if (begin_brand == string::npos)
@@ -255,7 +255,7 @@ static int _find_ego_type(object_class_type type, const string &s)
         end_brand = s.length();
     string brand_name = s.substr(begin_brand, end_brand - begin_brand);
 
-    item_def item;
+    ItemDef item;
     item.base_type = type;
 
     switch (type)
@@ -283,9 +283,9 @@ static int _find_ego_type(object_class_type type, const string &s)
     return 0;
 }
 
-static item_def _item_from_string(string s)
+static ItemDef _item_from_string(string s)
 {
-    item_def ret;
+    ItemDef ret;
     if (s.length() == 0)
         return ret;
 
@@ -551,7 +551,7 @@ bool chardump_parser::_check_equipment(const vector<string> &tokens)
     for (auto it = tokens.begin() + offset; it != tokens.end(); ++it)
         item_desc += " " + *it;
 
-    item_def item = _item_from_string(item_desc);
+    ItemDef item = _item_from_string(item_desc);
     if (item.base_type == OBJ_UNASSIGNED)
         mprf("unknown item: %s", item_desc.c_str());
     else

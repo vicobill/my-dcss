@@ -124,7 +124,7 @@ bool is_wand_spell(ESpellType spell)
     return false;
 }
 
-vector<ESpellType> spells_in_book(const item_def &book)
+vector<ESpellType> spells_in_book(const ItemDef &book)
 {
     ASSERT(book.base_type == OBJ_BOOKS);
 
@@ -190,7 +190,7 @@ void validate_spellbooks()
             if (last != SPELL_NO_SPELL
                 && spell_difficulty(last) > spell_difficulty(spell))
             {
-                item_def item;
+                ItemDef item;
                 item.base_type = OBJ_BOOKS;
                 item.sub_type  = i;
 
@@ -206,7 +206,7 @@ void validate_spellbooks()
 
             if (flags & (spflag::monster | spflag::testing))
             {
-                item_def item;
+                ItemDef item;
                 item.base_type = OBJ_BOOKS;
                 item.sub_type  = i;
 
@@ -1136,7 +1136,7 @@ bool learn_spell(ESpellType specspell, bool wizard, bool interactive)
     return true;
 }
 
-bool book_has_title(const item_def &book)
+bool book_has_title(const ItemDef &book)
 {
     ASSERT(book.base_type == OBJ_BOOKS);
 

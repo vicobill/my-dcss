@@ -57,7 +57,7 @@ void MemoriseRegion::draw_tag()
 
 int MemoriseRegion::handle_mouse(wm_mouse_event &event)
 {
-    unsigned int item_idx;
+    uint32_t item_idx;
     if (!place_cursor(event, item_idx)
         || tile_command_not_applicable(CMD_MEMORISE_SPELL))
     {
@@ -102,7 +102,7 @@ bool MemoriseRegion::update_tip_text(string& tip)
     if (m_cursor == NO_CURSOR)
         return false;
 
-    unsigned int item_idx = cursor_index();
+    uint32_t item_idx = cursor_index();
     if (item_idx >= m_items.size() || m_items[item_idx].empty())
         return false;
 
@@ -133,10 +133,10 @@ void MemoriseRegion::update()
     if (!has_spells_to_memorise())
         return;
 
-    const unsigned int max_spells = mx * my;
+    const uint32_t max_spells = mx * my;
 
     vector<ESpellType> spells = get_sorted_spell_list(); // TODO: should this be silent?
-    for (unsigned int i = 0; m_items.size() < max_spells && i < spells.size();
+    for (uint32_t i = 0; m_items.size() < max_spells && i < spells.size();
          ++i)
     {
         const ESpellType spell = spells[i];

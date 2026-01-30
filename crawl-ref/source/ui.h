@@ -794,7 +794,7 @@ protected:
 
     formatted_string m_text;
 #ifdef USE_TILE_LOCAL
-    struct brkpt { unsigned int op, line; };
+    struct brkpt { uint32_t op, line; };
     vector<brkpt> m_brkpts;
     formatted_string m_text_wrapped;
     ShapeBuffer m_hl_buf;
@@ -1276,7 +1276,7 @@ NORETURN void restart_layout();
 int getch(KeymapContext km = KMC_DEFAULT);
 void force_render();
 void render();
-void delay(unsigned int ms);
+void delay(uint32_t ms);
 
 void set_focused_widget(Widget* w);
 Widget* get_focused_widget();
@@ -1310,9 +1310,9 @@ private:
     shared_ptr<Popup> contents;
     shared_ptr<Text> progress_bar;
     shared_ptr<Text> status_text;
-    unsigned int position;
-    unsigned int bar_width;
-    formatted_string get_progress_string(unsigned int len);
+    uint32_t position;
+    uint32_t bar_width;
+    formatted_string get_progress_string(uint32_t len);
     unwind_bool no_more;
 };
 

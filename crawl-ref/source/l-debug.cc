@@ -418,7 +418,7 @@ LUAFN(debug_reset_rng)
     else
     {
         // quick and dirty - use only 32 bit seeds
-        unsigned int seed = (unsigned int) luaL_safe_checkint(ls, 1);
+        uint32_t seed = (uint32_t) luaL_safe_checkint(ls, 1);
         Options.seed = (uint64_t) seed;
     }
     rng::reset();

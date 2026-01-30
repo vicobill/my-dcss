@@ -58,7 +58,7 @@ struct armour_def
     int                 price;
 
     /// The slot the armour is equipped into; e.g. SLOT_BOOTS.
-    equipment_slot      slot;
+    EEquipmentSlot      slot;
     /// The smallest size creature the armour will fit.
     size_type           fit_min;
     /// The largest size creature the armour will fit.
@@ -963,7 +963,7 @@ static const gem_def Gem_prop[] =
 struct item_set_def
 {
     string name;
-    object_class_type cls;
+    EObjectClassType cls;
     vector<int> subtypes;
 };
 static const item_set_def item_sets[] =
@@ -1017,7 +1017,7 @@ void init_properties()
 #endif
 }
 
-const set<pair<object_class_type, int> > removed_items =
+const set<pair<EObjectClassType, int> > removed_items =
 {
 #if TAG_MAJOR_VERSION == 34
     { OBJ_JEWELLERY, AMU_CONTROLLED_FLIGHT },
@@ -1116,14 +1116,14 @@ const set<pair<object_class_type, int> > removed_items =
     { OBJ_JEWELLERY, AMU_NOTHING }, // These should only spawn as uniques
 };
 
-bool item_type_removed(object_class_type base, int subtype)
+bool item_type_removed(EObjectClassType base, int subtype)
 {
     return removed_items.count({ base, subtype }) != 0;
 }
 
 // If item is a new unrand, takes a note of it and returns true.
 // Otherwise, takes no action and returns false.
-static bool _maybe_note_found_unrand(const item_def &item)
+static bool _maybe_note_found_unrand(const ItemDef &item)
 {
     if (is_unrandom_artefact(item) && !(item.flags & ISFLAG_SEEN))
     {
@@ -1140,7 +1140,7 @@ static bool _maybe_note_found_unrand(const item_def &item)
  * @param item  The item under consideration.
  * @return      Whether the given item is cursable.
  */
-bool item_is_cursable(const item_def &item)
+bool item_is_cursable(const ItemDef &item)
 {
     if (!item_type_has_curses(item.base_type))
         return false;
@@ -1156,12 +1156,12 @@ bool item_is_cursable(const item_def &item)
  * @param item The item.
  * @return  True iff the item is stationary.
 */
-bool item_is_stationary(const item_def &item)
+bool item_is_stationary(const ItemDef &item)
 {
     return item.base_type == OBJ_CORPSES;
 }
 
-static bool _is_affordable(const item_def &item)
+static bool _is_affordable(const ItemDef &item)
 {
     // Temp items never count.
     if (item.flags & ISFLAG_SUMMONED)
@@ -1186,12 +1186,12 @@ static bool _is_affordable(const item_def &item)
 //
 // Equipment description:
 //
-iflags_t get_equip_desc(const item_def &item)
+iflags_t get_equip_desc(const ItemDef &item)
 {
     return item.flags & ISFLAG_COSMETIC_MASK;
 }
 
-void set_equip_desc(item_def &item, iflags_t flags)
+void set_equip_desc(ItemDef &item, iflags_t flags)
 {
     ASSERT((flags & ~ISFLAG_COSMETIC_MASK) == 0);
 
@@ -1199,7 +1199,7 @@ void set_equip_desc(item_def &item, iflags_t flags)
     item.flags |= flags;
 }
 
-bool is_hard_helmet(const item_def &item)
+bool is_hard_helmet(const ItemDef &item)
 {
     return item.is_type(OBJ_ARMOUR, ARM_HELMET);
 }
@@ -1247,7 +1247,7 @@ special_armour_type choose_armour_ego(armour_type arm_type)
     return *ego;
 }
 
-bool set_item_ego_type(item_def &item, object_class_type item_type,
+bool set_item_ego_type(ItemDef &item, EObjectClassType item_type,
                        int ego_type)
 {
     if (item.base_type == item_type && !is_artefact(item))
@@ -1262,14 +1262,14 @@ bool set_item_ego_type(item_def &item, object_class_type item_type,
 /**
  * Should this type of item always generate with an ego?
  */
-bool item_always_has_ego(const item_def &item)
+bool item_always_has_ego(const ItemDef &item)
 {
     if (item.base_type != OBJ_ARMOUR)
         return false;
     return item.sub_type == ARM_SCARF || item.sub_type == ARM_ORB;
 }
 
-brand_type get_weapon_brand(const item_def &item)
+brand_type get_weapon_brand(const ItemDef &item)
 {
     // Weapon ego types are "brands", so we do the randart lookup here.
 
@@ -1297,7 +1297,7 @@ brand_type get_special_brand_for(weapon_type wpn_type)
     }
 }
 
-special_missile_type get_ammo_brand(const item_def &item)
+special_missile_type get_ammo_brand(const ItemDef &item)
 {
     // No artefact arrows yet. -- bwr
     if (item.base_type != OBJ_MISSILES || is_artefact(item))
@@ -1306,7 +1306,7 @@ special_missile_type get_ammo_brand(const item_def &item)
     return static_cast<special_missile_type>(item.brand);
 }
 
-special_armour_type get_armour_ego_type(const item_def &item)
+special_armour_type get_armour_ego_type(const ItemDef &item)
 {
     // Armour ego types are "brands", so we do the randart lookup here.
     if (item.base_type != OBJ_ARMOUR)
@@ -1360,7 +1360,7 @@ armour_type hide_for_monster(EMonsterType mc)
  * @param item      The item being considered.
  * @return          True if the armour can have a +X enchantment.
  */
-bool armour_is_enchantable(const item_def &item)
+bool armour_is_enchantable(const ItemDef &item)
 {
     ASSERT(item.base_type == OBJ_ARMOUR);
     return item.sub_type != ARM_QUICKSILVER_DRAGON_ARMOUR
@@ -1374,7 +1374,7 @@ bool armour_is_enchantable(const item_def &item)
  * @param item      The item being considered.
  * @return          The maximum enchantment the item can hold.
  */
-int armour_max_enchant(const item_def &item)
+int armour_max_enchant(const ItemDef &item)
 {
     ASSERT(item.base_type == OBJ_ARMOUR);
 
@@ -1382,7 +1382,7 @@ int armour_max_enchant(const item_def &item)
     if (!armour_is_enchantable(item))
         return 0;
 
-    const equipment_slot eq_slot = get_armour_slot(item);
+    const EEquipmentSlot eq_slot = get_armour_slot(item);
 
     int max_plus = MAX_SEC_ENCHANT;
     if (eq_slot == SLOT_BODY_ARMOUR || item.sub_type == ARM_BARDING)
@@ -1416,7 +1416,7 @@ static set<armour_type> _hide_armour_set = _make_hide_armour_set();
  *                  (Note that ARM_ANIMAL_SKIN doesn't come from in-game
 *                    monsters (these days) and so doesn't count.)
  */
-bool armour_is_hide(const item_def &item)
+bool armour_is_hide(const ItemDef &item)
 {
     return item.base_type == OBJ_ARMOUR
            && armour_type_is_hide(static_cast<armour_type>(item.sub_type));
@@ -1479,7 +1479,7 @@ EMonsterType monster_for_hide(armour_type arm)
  * @param arm   The armour item in question.
  * @return      Whether that type of armour is considered 'special'.
  */
-bool armour_is_special(const item_def &item)
+bool armour_is_special(const ItemDef &item)
 {
     ASSERT(item.base_type == OBJ_ARMOUR);
 
@@ -1499,25 +1499,25 @@ int armour_acq_weight(const armour_type armour)
     return Armour_prop[ Armour_index[armour] ].acquire_weight;
 }
 
-equipment_slot get_armour_slot(const item_def &item)
+EEquipmentSlot get_armour_slot(const ItemDef &item)
 {
     ASSERT(item.base_type == OBJ_ARMOUR);
 
     return Armour_prop[ Armour_index[item.sub_type] ].slot;
 }
 
-equipment_slot get_armour_slot(armour_type arm)
+EEquipmentSlot get_armour_slot(armour_type arm)
 {
     return Armour_prop[ Armour_index[arm] ].slot;
 }
 
 bool armour_is_aux(armour_type arm)
 {
-    const equipment_slot slot = Armour_prop[ Armour_index[arm] ].slot;
+    const EEquipmentSlot slot = Armour_prop[ Armour_index[arm] ].slot;
     return slot >= SLOT_MIN_AUX_ARMOUR && slot <= SLOT_MAX_AUX_ARMOUR;
 }
 
-bool jewellery_is_amulet(const item_def &item)
+bool jewellery_is_amulet(const ItemDef &item)
 {
     ASSERT(item.base_type == OBJ_JEWELLERY);
 
@@ -1566,7 +1566,7 @@ static int _fit_armour_size(armour_type sub_type, size_type size)
  *                  Positive if the creature is too large.
  *                  0 if the creature is just right.
  */
-int fit_armour_size(const item_def &item, size_type size)
+int fit_armour_size(const ItemDef &item, size_type size)
 {
     ASSERT(item.base_type == OBJ_ARMOUR);
     return _fit_armour_size(static_cast<armour_type>(item.sub_type), size);
@@ -1593,7 +1593,7 @@ bool check_armour_size(armour_type sub_type, size_type size)
  * @return          Whether the armour fits based on size. (It might still not
  *                  fit for other reasons, e.g. mutations...)
  */
-bool check_armour_size(const item_def &item, size_type size)
+bool check_armour_size(const ItemDef &item, size_type size)
 {
     ASSERT(item.base_type == OBJ_ARMOUR);
 
@@ -1638,7 +1638,7 @@ int wand_charge_value(int type, int item_level)
  * @param item  The item in question.
  * @return      Whether the wand is empty.
  */
-bool is_known_empty_wand(const item_def &item)
+bool is_known_empty_wand(const ItemDef &item)
 {
     if (item.base_type != OBJ_WANDS)
         return false;
@@ -1653,7 +1653,7 @@ bool is_known_empty_wand(const item_def &item)
  * @param item      The wand to be examined.
  * @return          True if the wand could harm the player, false otherwise.
  */
-bool is_offensive_wand(const item_def& item)
+bool is_offensive_wand(const ItemDef& item)
 {
     switch (item.sub_type)
     {
@@ -1679,7 +1679,7 @@ bool is_offensive_wand(const item_def& item)
 
 // Returns whether a piece of armour can be enchanted further.
 // If unknown is true, unidentified armour will return true.
-bool is_enchantable_armour(const item_def &arm, bool unknown)
+bool is_enchantable_armour(const ItemDef &arm, bool unknown)
 {
     if (arm.base_type != OBJ_ARMOUR)
         return false;
@@ -1703,7 +1703,7 @@ bool is_enchantable_armour(const item_def &arm, bool unknown)
     return true;
 }
 
-bool is_enchantable_weapon(const item_def &weapon, bool unknown)
+bool is_enchantable_weapon(const ItemDef &weapon, bool unknown)
 {
     return weapon.base_type == OBJ_WEAPONS
        && (!is_artefact(weapon)
@@ -1725,7 +1725,7 @@ int weapon_rarity(int w_type)
     return Weapon_prop[Weapon_index[w_type]].commonness;
 }
 
-vorpal_damage_type get_vorpal_type(const item_def &item)
+vorpal_damage_type get_vorpal_type(const ItemDef &item)
 {
     if (item.base_type != OBJ_WEAPONS)
         return DVORP_NONE;
@@ -1734,7 +1734,7 @@ vorpal_damage_type get_vorpal_type(const item_def &item)
     return static_cast<vorpal_damage_type>(vorp);
 }
 
-int get_damage_type(const item_def &item)
+int get_damage_type(const ItemDef &item)
 {
     if (item.base_type == OBJ_WEAPONS)
         return Weapon_prop[Weapon_index[item.sub_type]].dam_type & DAM_MASK;
@@ -1742,12 +1742,12 @@ int get_damage_type(const item_def &item)
     return DAM_BASH;
 }
 
-static bool _does_damage_type(const item_def &item, int dam_type)
+static bool _does_damage_type(const ItemDef &item, int dam_type)
 {
     return get_damage_type(item) & dam_type;
 }
 
-int single_damage_type(const item_def &item)
+int single_damage_type(const ItemDef &item)
 {
     int ret = get_damage_type(item);
 
@@ -1770,7 +1770,7 @@ int single_damage_type(const item_def &item)
 
 // Give hands required to wield weapon for a torso of "size".
 // Not adjusted by species or anything, which is why it's "basic".
-hands_reqd_type basic_hands_reqd(const item_def &item, size_type size)
+hands_reqd_type basic_hands_reqd(const ItemDef &item, size_type size)
 {
     const auto wpn_type = [&item]() {
         if (item.base_type == OBJ_WEAPONS)
@@ -1789,9 +1789,9 @@ hands_reqd_type basic_hands_reqd(const item_def &item, size_type size)
                                                                    : HANDS_TWO;
 }
 
-hands_reqd_type hands_reqd(const Actor* ac, object_class_type base_type, int sub_type)
+hands_reqd_type hands_reqd(const Actor* ac, EObjectClassType base_type, int sub_type)
 {
-    item_def item;
+    ItemDef item;
     item.base_type = base_type;
     item.sub_type  = sub_type;
     // This function is used for item generation only, so use the actor's
@@ -1848,7 +1848,7 @@ bool is_blessed_weapon_type(int wpn_type)
            || wpn_type == WPN_TRISHULA;
 }
 
-bool is_melee_weapon(const item_def &weapon)
+bool is_melee_weapon(const ItemDef &weapon)
 {
     return is_weapon(weapon) && !is_range_weapon(weapon);
 }
@@ -1859,7 +1859,7 @@ bool is_melee_weapon(const item_def &weapon)
  * @param item  The item under consideration.
  * @return      Whether the given item is a demon weapon.
  */
-bool is_demonic(const item_def &item)
+bool is_demonic(const ItemDef &item)
 {
     return item.base_type == OBJ_WEAPONS
            && is_demonic_weapon_type(item.sub_type);
@@ -1871,13 +1871,13 @@ bool is_demonic(const item_def &item)
  * @param item  The item under consideration.
  * @return      Whether the given item is a blessed weapon.
  */
-bool is_blessed(const item_def &item)
+bool is_blessed(const ItemDef &item)
 {
     return item.base_type == OBJ_WEAPONS
             && is_blessed_weapon_type(item.sub_type);
 }
 
-bool is_blessed_convertible(const item_def &item)
+bool is_blessed_convertible(const ItemDef &item)
 {
     return !is_artefact(item)
            && (item.base_type == OBJ_WEAPONS
@@ -1892,7 +1892,7 @@ static map<weapon_type, weapon_type> _holy_upgrades =
     { WPN_DEMON_TRIDENT, WPN_TRISHULA },
 };
 
-bool convert2good(item_def &item)
+bool convert2good(ItemDef &item)
 {
     if (item.base_type != OBJ_WEAPONS)
         return false;
@@ -1906,7 +1906,7 @@ bool convert2good(item_def &item)
     return false;
 }
 
-bool convert2bad(item_def &item)
+bool convert2bad(ItemDef &item)
 {
     if (item.base_type != OBJ_WEAPONS)
         return false;
@@ -1925,7 +1925,7 @@ bool convert2bad(item_def &item)
     return false;
 }
 
-bool is_brandable_weapon(const item_def &wpn, bool allow_ranged, bool divine)
+bool is_brandable_weapon(const ItemDef &wpn, bool allow_ranged, bool divine)
 {
     if (wpn.base_type != OBJ_WEAPONS)
         return false;
@@ -1969,7 +1969,7 @@ static ESkillType _lochaber_skill()
  * @return      The skill used to attack with the given item; defaults to
  *              SK_FIGHTING if no melee or ranged skill applies.
  */
-ESkillType item_attack_skill(const item_def &item)
+ESkillType item_attack_skill(const ItemDef &item)
 {
     switch (item.base_type)
     {
@@ -1995,9 +1995,9 @@ ESkillType item_attack_skill(const item_def &item)
  * @return      The skill used to attack with the given item type; defaults to
  *              SK_FIGHTING if no melee skill applies.
  */
-ESkillType item_attack_skill(object_class_type wclass, int wtype)
+ESkillType item_attack_skill(EObjectClassType wclass, int wtype)
 {
-    item_def    wpn;
+    ItemDef    wpn;
 
     wpn.base_type = wclass;
     wpn.sub_type = wtype;
@@ -2006,7 +2006,7 @@ ESkillType item_attack_skill(object_class_type wclass, int wtype)
 }
 
 // True if item is a staff that deals extra damage based on Evocations skill.
-static bool _staff_uses_evocations(const item_def &item)
+static bool _staff_uses_evocations(const ItemDef &item)
 {
     if (is_unrandom_artefact(item, UNRAND_ELEMENTAL_STAFF)
         || is_unrandom_artefact(item, UNRAND_OLGREB))
@@ -2017,7 +2017,7 @@ static bool _staff_uses_evocations(const item_def &item)
     return item.base_type == OBJ_STAVES;
 }
 
-static bool _orb_uses_evocations(const item_def &item)
+static bool _orb_uses_evocations(const ItemDef &item)
 {
     if (!item.is_type(OBJ_ARMOUR, ARM_ORB))
         return false;
@@ -2068,7 +2068,7 @@ ac_type staff_ac_check(stave_type s)
     return Staff_prop[Staff_index[s]].ac_check;
 }
 
-bool item_skills(const item_def &item, set<ESkillType> &skills)
+bool item_skills(const ItemDef &item, set<ESkillType> &skills)
 {
     if (is_useless_item(item))
         return false;
@@ -2136,7 +2136,7 @@ bool item_skills(const item_def &item, set<ESkillType> &skills)
  * @return          Whether the weapon is too large to be wielded by a creature
  *                  of the given size.
  */
-bool is_weapon_too_large(const item_def &item, size_type size)
+bool is_weapon_too_large(const ItemDef &item, size_type size)
 {
     ASSERT(is_weapon(item));
 
@@ -2150,12 +2150,12 @@ bool is_weapon_too_large(const item_def &item, size_type size)
 //
 // Launcher and ammo functions:
 //
-bool is_range_weapon(const item_def &item)
+bool is_range_weapon(const ItemDef &item)
 {
     return is_weapon(item) && is_ranged_weapon_type(item.sub_type);
 }
 
-bool is_crossbow(const item_def &item)
+bool is_crossbow(const ItemDef &item)
 {
     if (!is_weapon(item))
         return false;
@@ -2170,7 +2170,7 @@ bool is_crossbow(const item_def &item)
     }
 }
 
-bool is_slowed_by_armour(const item_def *item)
+bool is_slowed_by_armour(const ItemDef *item)
 {
     return item && is_range_weapon(*item);
 }
@@ -2183,7 +2183,7 @@ const char *missile_name(missile_type ammo)
 
 // Returns the name of the projectiles launched by a given item, or the item
 // itself if it's a throwing weapon.
-string launched_projectile_name(const item_def &item)
+string launched_projectile_name(const ItemDef &item)
 {
     if (item.base_type == OBJ_MISSILES)
         return missile_name(static_cast<missile_type>(item.sub_type));
@@ -2214,7 +2214,7 @@ string launched_projectile_name(const item_def &item)
 }
 
 // Returns true if item can be reasonably thrown without a launcher.
-bool is_throwable(const Actor *actor, const item_def &wpn)
+bool is_throwable(const Actor *actor, const ItemDef &wpn)
 {
     if (wpn.base_type != OBJ_MISSILES)
         return false;
@@ -2233,7 +2233,7 @@ bool is_throwable(const Actor *actor, const item_def &wpn)
  * @return             Whether the missile should always be destroyed on
  *                     impact.
  */
-bool ammo_always_destroyed(const item_def &missile)
+bool ammo_always_destroyed(const ItemDef &missile)
 {
     const int brand = get_ammo_brand(missile);
     return missile.sub_type == MI_STONE
@@ -2247,7 +2247,7 @@ bool ammo_always_destroyed(const item_def &missile)
  * @param missile      The missile in question.
  * @return             Whether the missile should never be destroyed on impact.
  */
-bool ammo_never_destroyed(const item_def &missile)
+bool ammo_never_destroyed(const ItemDef &missile)
 {
     return missile.sub_type == MI_THROWING_NET;
 }
@@ -2258,7 +2258,7 @@ bool ammo_never_destroyed(const item_def &missile)
  * @param missile           The missile in question.
  * @return                  The inverse of the missile type's mulch chance.
  */
-int ammo_destroy_chance(const item_def &missile)
+int ammo_destroy_chance(const ItemDef &missile)
 {
     int chance = Missile_prop[ Missile_index[missile.sub_type] ].mulch_rate;
     const int brand = get_ammo_brand(missile);
@@ -2320,7 +2320,7 @@ int gem_time_limit(gem_type gem)
 //
 // Reaching functions:
 //
-int weapon_reach(const item_def &item)
+int weapon_reach(const ItemDef &item)
 {
     if (is_unrandom_artefact(item, UNRAND_RIFT))
         return 3;
@@ -2335,20 +2335,20 @@ int weapon_reach(const item_def &item)
 //
 // Macguffins
 //
-bool item_is_unique_rune(const item_def &item)
+bool item_is_unique_rune(const ItemDef &item)
 {
     return item.base_type == OBJ_RUNES
            && item.sub_type != RUNE_DEMONIC
            && item.sub_type != RUNE_ABYSSAL;
 }
 
-bool item_is_orb(const item_def &item)
+bool item_is_orb(const ItemDef &item)
 {
     return item.is_type(OBJ_ORBS, ORB_ZOT);
 }
 
 /// Is this item a unique collectible which doesn't take inventory space?
-bool item_is_collectible(const item_def &item)
+bool item_is_collectible(const ItemDef &item)
 {
     switch (item.base_type)
     {
@@ -2361,12 +2361,12 @@ bool item_is_collectible(const item_def &item)
     }
 }
 
-bool item_is_horn_of_geryon(const item_def &item)
+bool item_is_horn_of_geryon(const ItemDef &item)
 {
     return item.is_type(OBJ_MISCELLANY, MISC_HORN_OF_GERYON);
 }
 
-bool item_is_spellbook(const item_def &item)
+bool item_is_spellbook(const ItemDef &item)
 {
     return item.base_type == OBJ_BOOKS
 #if TAG_MAJOR_VERSION == 34
@@ -2380,7 +2380,7 @@ bool item_is_spellbook(const item_def &item)
 // Ring functions:
 
 // Returns whether jewellery has plusses.
-bool jewellery_has_pluses(const item_def &item)
+bool jewellery_has_pluses(const ItemDef &item)
 {
     ASSERT(item.base_type == OBJ_JEWELLERY);
 
@@ -2412,7 +2412,7 @@ bool jewellery_type_has_pluses(int jewel_type)
 
 // Returns true if having two rings of the same type on at the same
 // has more effect than just having one on.
-bool ring_has_stackable_effect(const item_def &item)
+bool ring_has_stackable_effect(const ItemDef &item)
 {
     ASSERT(item.base_type == OBJ_JEWELLERY);
     ASSERT(!jewellery_is_amulet(item));
@@ -2483,12 +2483,12 @@ static map<scroll_type, item_rarity_type> _scroll_rarity = {
     { SCR_ACQUIREMENT,    RARITY_VERY_RARE },
 };
 
-item_rarity_type consumable_rarity(const item_def &item)
+item_rarity_type consumable_rarity(const ItemDef &item)
 {
     return consumable_rarity(item.base_type, item.sub_type);
 }
 
-item_rarity_type consumable_rarity(object_class_type base_type, int sub_type)
+item_rarity_type consumable_rarity(EObjectClassType base_type, int sub_type)
 {
     item_rarity_type *rarity = nullptr;
     if (base_type == OBJ_POTIONS)
@@ -2505,7 +2505,7 @@ item_rarity_type consumable_rarity(object_class_type base_type, int sub_type)
 //
 // Generic item functions:
 //
-int get_armour_res_fire(const item_def &arm, bool check_artp)
+int get_armour_res_fire(const ItemDef &arm, bool check_artp)
 {
     ASSERT(arm.base_type == OBJ_ARMOUR);
 
@@ -2525,7 +2525,7 @@ int get_armour_res_fire(const item_def &arm, bool check_artp)
     return res;
 }
 
-int get_armour_res_cold(const item_def &arm, bool check_artp)
+int get_armour_res_cold(const ItemDef &arm, bool check_artp)
 {
     ASSERT(arm.base_type == OBJ_ARMOUR);
 
@@ -2545,7 +2545,7 @@ int get_armour_res_cold(const item_def &arm, bool check_artp)
     return res;
 }
 
-int get_armour_res_poison(const item_def &arm, bool check_artp)
+int get_armour_res_poison(const ItemDef &arm, bool check_artp)
 {
     ASSERT(arm.base_type == OBJ_ARMOUR);
 
@@ -2564,7 +2564,7 @@ int get_armour_res_poison(const item_def &arm, bool check_artp)
     return res;
 }
 
-int get_armour_res_elec(const item_def &arm, bool check_artp)
+int get_armour_res_elec(const ItemDef &arm, bool check_artp)
 {
     ASSERT(arm.base_type == OBJ_ARMOUR);
 
@@ -2579,7 +2579,7 @@ int get_armour_res_elec(const item_def &arm, bool check_artp)
     return res;
 }
 
-int get_armour_life_protection(const item_def &arm, bool check_artp)
+int get_armour_life_protection(const ItemDef &arm, bool check_artp)
 {
     ASSERT(arm.base_type == OBJ_ARMOUR);
 
@@ -2598,7 +2598,7 @@ int get_armour_life_protection(const item_def &arm, bool check_artp)
     return res;
 }
 
-int get_armour_willpower(const item_def &arm, bool check_artp)
+int get_armour_willpower(const ItemDef &arm, bool check_artp)
 {
     ASSERT(arm.base_type == OBJ_ARMOUR);
 
@@ -2620,7 +2620,7 @@ int get_armour_willpower(const item_def &arm, bool check_artp)
     return res;
 }
 
-bool get_armour_see_invisible(const item_def &arm, bool check_artp)
+bool get_armour_see_invisible(const ItemDef &arm, bool check_artp)
 {
     ASSERT(arm.base_type == OBJ_ARMOUR);
 
@@ -2634,7 +2634,7 @@ bool get_armour_see_invisible(const item_def &arm, bool check_artp)
     return false;
 }
 
-int get_armour_res_corr(const item_def &arm)
+int get_armour_res_corr(const ItemDef &arm)
 {
     ASSERT(arm.base_type == OBJ_ARMOUR);
 
@@ -2643,7 +2643,7 @@ int get_armour_res_corr(const item_def &arm)
            || armour_type_prop(arm.sub_type, ARMF_RES_CORR);
 }
 
-bool get_armour_rampaging(const item_def &arm, bool check_artp)
+bool get_armour_rampaging(const ItemDef &arm, bool check_artp)
 {
     ASSERT(arm.base_type == OBJ_ARMOUR);
 
@@ -2660,7 +2660,7 @@ bool get_armour_rampaging(const item_def &arm, bool check_artp)
     return false;
 }
 
-int get_jewellery_res_fire(const item_def &ring, bool check_artp)
+int get_jewellery_res_fire(const ItemDef &ring, bool check_artp)
 {
     ASSERT(ring.base_type == OBJ_JEWELLERY);
 
@@ -2682,7 +2682,7 @@ int get_jewellery_res_fire(const item_def &ring, bool check_artp)
     return res;
 }
 
-int get_jewellery_res_cold(const item_def &ring, bool check_artp)
+int get_jewellery_res_cold(const ItemDef &ring, bool check_artp)
 {
     ASSERT(ring.base_type == OBJ_JEWELLERY);
 
@@ -2704,7 +2704,7 @@ int get_jewellery_res_cold(const item_def &ring, bool check_artp)
     return res;
 }
 
-int get_jewellery_res_poison(const item_def &ring, bool check_artp)
+int get_jewellery_res_poison(const ItemDef &ring, bool check_artp)
 {
     ASSERT(ring.base_type == OBJ_JEWELLERY);
 
@@ -2719,7 +2719,7 @@ int get_jewellery_res_poison(const item_def &ring, bool check_artp)
     return res;
 }
 
-int get_jewellery_res_elec(const item_def &ring, bool check_artp)
+int get_jewellery_res_elec(const ItemDef &ring, bool check_artp)
 {
     ASSERT(ring.base_type == OBJ_JEWELLERY);
 
@@ -2731,7 +2731,7 @@ int get_jewellery_res_elec(const item_def &ring, bool check_artp)
     return res;
 }
 
-int get_jewellery_life_protection(const item_def &ring, bool check_artp)
+int get_jewellery_life_protection(const ItemDef &ring, bool check_artp)
 {
     ASSERT(ring.base_type == OBJ_JEWELLERY);
 
@@ -2747,7 +2747,7 @@ int get_jewellery_life_protection(const item_def &ring, bool check_artp)
     return res;
 }
 
-int get_jewellery_willpower(const item_def &ring, bool check_artp)
+int get_jewellery_willpower(const ItemDef &ring, bool check_artp)
 {
     ASSERT(ring.base_type == OBJ_JEWELLERY);
 
@@ -2762,7 +2762,7 @@ int get_jewellery_willpower(const item_def &ring, bool check_artp)
     return res;
 }
 
-bool get_jewellery_see_invisible(const item_def &ring, bool check_artp)
+bool get_jewellery_see_invisible(const ItemDef &ring, bool check_artp)
 {
     ASSERT(ring.base_type == OBJ_JEWELLERY);
 
@@ -2775,7 +2775,7 @@ bool get_jewellery_see_invisible(const item_def &ring, bool check_artp)
     return false;
 }
 
-int property(const item_def &item, int prop_type)
+int property(const ItemDef &item, int prop_type)
 {
     weapon_type weapon_sub;
 
@@ -2861,7 +2861,7 @@ int armour_prop(int armour, int prop_type)
 }
 
 // Returns true if item is evokable.
-bool gives_ability(const item_def &item)
+bool gives_ability(const ItemDef &item)
 {
     if (!item.is_identified())
         return false;
@@ -2889,7 +2889,7 @@ bool gives_ability(const item_def &item)
 
 // Returns true if the item confers a resistance that is shown on the % screen,
 // for the purposes of giving information in hints mode.
-bool gives_resistance(const item_def &item)
+bool gives_resistance(const ItemDef &item)
 {
     if (!item.is_identified())
         return false;
@@ -2915,7 +2915,7 @@ bool gives_resistance(const item_def &item)
         break;
     case OBJ_ARMOUR:
     {
-        const equipment_slot eq = get_armour_slot(item);
+        const EEquipmentSlot eq = get_armour_slot(item);
         if (eq == SLOT_UNUSED)
             return false;
 
@@ -2969,7 +2969,7 @@ bool gives_resistance(const item_def &item)
     return false;
 }
 
-bool item_is_jelly_edible(const item_def &item)
+bool item_is_jelly_edible(const ItemDef &item)
 {
     // Don't eat artefacts or the horn of Geryon.
     if (is_artefact(item) || item_is_horn_of_geryon(item))
@@ -2998,12 +2998,12 @@ bool item_is_jelly_edible(const item_def &item)
     return true;
 }
 
-equipment_slot get_item_slot(const item_def& item)
+EEquipmentSlot get_item_slot(const ItemDef& item)
 {
     return get_item_slot(item.base_type, item.sub_type);
 }
 
-equipment_slot get_item_slot(object_class_type type, int sub_type)
+EEquipmentSlot get_item_slot(EObjectClassType type, int sub_type)
 {
     switch (type)
     {
@@ -3033,7 +3033,7 @@ equipment_slot get_item_slot(object_class_type type, int sub_type)
  * such as two-handed weapons or Lear's Hauberk must occupy multiple at once,
  * and this accounts for that.
  */
-vector<equipment_slot> get_all_item_slots(const item_def& item)
+vector<EEquipmentSlot> get_all_item_slots(const ItemDef& item)
 {
     switch (item.base_type)
     {
@@ -3095,19 +3095,19 @@ vector<equipment_slot> get_all_item_slots(const item_def& item)
     return {SLOT_UNUSED};
 }
 
-bool is_shield(const item_def *item)
+bool is_shield(const ItemDef *item)
 {
     return item && is_shield(*item);
 }
 
-bool is_shield(const item_def &item)
+bool is_shield(const ItemDef &item)
 {
     return item.base_type == OBJ_ARMOUR
            && get_armour_slot(item) == SLOT_OFFHAND
            && item.sub_type != ARM_ORB;
 }
 
-bool is_offhand(const item_def &item)
+bool is_offhand(const ItemDef &item)
 {
     return item.base_type == OBJ_ARMOUR
            && get_armour_slot(item) == SLOT_OFFHAND;
@@ -3115,7 +3115,7 @@ bool is_offhand(const item_def &item)
 
 // Returns true if the given item cannot be wielded _by you_ with the given shield.
 // The currently equipped shield is used if no shield is passed in.
-bool is_shield_incompatible(const item_def &weapon, const item_def *shield)
+bool is_shield_incompatible(const ItemDef &weapon, const ItemDef *shield)
 {
     // If there's no shield or off-hand weapon, there's no problem.
     if (!shield && !you.shield() && !you.offhand_weapon())
@@ -3127,12 +3127,12 @@ bool is_shield_incompatible(const item_def &weapon, const item_def *shield)
 
 // Returns true if the worn shield has the reflection ego. Used only for
 // messaging, to distinguish between a reflective shield and ego reflection.
-bool shield_reflects(const item_def &shield)
+bool shield_reflects(const ItemDef &shield)
 {
     return is_shield(shield) && get_armour_ego_type(shield) == SPARM_REFLECTION;
 }
 
-int shield_block_limit(const item_def &shield)
+int shield_block_limit(const ItemDef &shield)
 {
     if (!is_shield(shield))
         return 0;
@@ -3145,7 +3145,7 @@ int shield_block_limit(const item_def &shield)
     }
 }
 
-bool is_regen_item(const item_def& item)
+bool is_regen_item(const ItemDef& item)
 {
     return is_artefact(item) && artefact_property(item, ARTP_REGENERATION)
             || item.base_type == OBJ_ARMOUR
@@ -3153,7 +3153,7 @@ bool is_regen_item(const item_def& item)
             || item.is_type(OBJ_JEWELLERY, AMU_REGENERATION);
 }
 
-bool is_mana_regen_item(const item_def& item)
+bool is_mana_regen_item(const ItemDef& item)
 {
     return is_artefact(item) && artefact_property(item, ARTP_MANA_REGENERATION)
             || item.is_type(OBJ_JEWELLERY, AMU_MANA_REGENERATION)
@@ -3240,14 +3240,14 @@ int talisman_tier(talisman_type type)
     return 6;
 }
 
-string item_base_name(const item_def &item)
+string item_base_name(const ItemDef &item)
 {
     if (item.props.exists(ITEM_NAME_KEY))
         return item.props[ITEM_NAME_KEY].get_string();
     return item_base_name(item.base_type, item.sub_type);
 }
 
-string item_base_name(object_class_type type, int sub_type)
+string item_base_name(EObjectClassType type, int sub_type)
 {
     switch (type)
     {
@@ -3298,7 +3298,7 @@ weapon_type name_nospace_to_weapon(string name_nospace)
     return WPN_UNKNOWN;
 }
 
-void seen_item(item_def &item)
+void seen_item(ItemDef &item)
 {
     if (!is_artefact(item) && _is_affordable(item))
     {
@@ -3327,7 +3327,7 @@ void seen_item(item_def &item)
     {
         // If items of this type were in our pack, announce that we gained
         // knowledge of them.
-        item_def* held = nullptr;
+        ItemDef* held = nullptr;
         for (int i = MAX_GEAR; i < ENDOFPACK; ++i)
         {
             if (you.inv[i].base_type == item.base_type
@@ -3361,7 +3361,7 @@ void seen_item(item_def &item)
  * @return          Whether the given item is an xp evocable. (One of the
  *                  elemental evocables or the Horn of Geryon.)
  */
-bool is_xp_evoker(const item_def &item)
+bool is_xp_evoker(const ItemDef &item)
 {
     return item.base_type == OBJ_MISCELLANY
            && map_find(xp_evoker_data,
@@ -3450,7 +3450,7 @@ void expend_xp_evoker(int evoker_type)
     evoker_debt(evoker_type) += evoker_charge_xp_debt(evoker_type);
 }
 
-static string _xp_evoker_recharge_msg(const item_def &evoker, int gained, bool silenced)
+static string _xp_evoker_recharge_msg(const ItemDef &evoker, int gained, bool silenced)
 {
     const evoker_data* edata = map_find(xp_evoker_data,
                                         static_cast<misc_item_type>(evoker.sub_type));
@@ -3465,7 +3465,7 @@ static string _xp_evoker_recharge_msg(const item_def &evoker, int gained, bool s
                         gained > 1 ? "s" : "");
 }
 
-void print_xp_evoker_recharge(const item_def &evoker, int gained, bool silenced)
+void print_xp_evoker_recharge(const ItemDef &evoker, int gained, bool silenced)
 {
     mprf(_xp_evoker_recharge_msg(evoker, gained, silenced).c_str(),
          evoker.name(DESC_YOUR).c_str());
@@ -3587,7 +3587,7 @@ int item_for_set(item_set_type typ)
     return _item_set_choice(typ);
 }
 
-static map<object_class_type, map<int, item_set_type>> sets_by_obj_type;
+static map<EObjectClassType, map<int, item_set_type>> sets_by_obj_type;
 
 void populate_sets_by_obj_type()
 {
@@ -3602,7 +3602,7 @@ void populate_sets_by_obj_type()
 }
 
 /// What item set is this item in, if any?
-static item_set_type _get_set_for_item(object_class_type type, int sub_type)
+static item_set_type _get_set_for_item(EObjectClassType type, int sub_type)
 {
     if (crawl_state.game_is_tutorial())
         return NUM_ITEM_SET_TYPES;
@@ -3631,7 +3631,7 @@ void mark_inventory_sets_unknown()
 /// Clear the 'semi-known' status from set items found in the starting set
 /// now that the player has found one in the wild, thus giving them real info
 /// about what item sets will generate.
-void maybe_mark_set_known(object_class_type type, int sub_type)
+void maybe_mark_set_known(EObjectClassType type, int sub_type)
 {
     const auto ist = _get_set_for_item(type, sub_type);
     if (ist == NUM_ITEM_SET_TYPES)
@@ -3642,7 +3642,7 @@ void maybe_mark_set_known(object_class_type type, int sub_type)
 }
 
 /// Is this item in an item set & not the one from that set chosen to generate this game?
-bool item_excluded_from_set(object_class_type type, int sub_type)
+bool item_excluded_from_set(EObjectClassType type, int sub_type)
 {
     const item_set_type ist = _get_set_for_item(type, sub_type);
     if (ist == NUM_ITEM_SET_TYPES)
@@ -3654,7 +3654,7 @@ bool item_excluded_from_set(object_class_type type, int sub_type)
  * Is this item in an item set & not the one from that set chosen to generate this game,
  * AND the player has seen the chosen item from this set?
  */
-bool item_known_excluded_from_set(object_class_type type, int sub_type)
+bool item_known_excluded_from_set(EObjectClassType type, int sub_type)
 {
     const item_set_type ist = _get_set_for_item(type, sub_type);
     if (ist == NUM_ITEM_SET_TYPES)
@@ -3681,7 +3681,7 @@ item_set_type item_set_by_name(string name)
 string item_name_for_set(item_set_type typ)
 {
     ASSERT(typ >= 0 && typ < NUM_ITEM_SET_TYPES);
-    item_def it;
+    ItemDef it;
     it.base_type = item_sets[typ].cls;
     it.sub_type = item_for_set(typ);
     return sub_type_string(it, true);
@@ -3705,7 +3705,7 @@ bool oni_likes_potion(potion_type type)
 
 // Returns whether this item could theoretically be equipped by the player
 // character, ignoring temporary effects, curses, etc.
-bool is_equippable_item(const item_def& item)
+bool is_equippable_item(const ItemDef& item)
 {
     switch (item.base_type)
     {
@@ -3722,7 +3722,7 @@ bool is_equippable_item(const item_def& item)
     }
 }
 
-bool is_usable_talisman(const item_def& item)
+bool is_usable_talisman(const ItemDef& item)
 {
     if (item.base_type != OBJ_TALISMANS)
         return false;
@@ -3733,7 +3733,7 @@ bool is_usable_talisman(const item_def& item)
     return cannot_put_on_talisman_reason(item, false).empty();
 }
 
-bool item_gives_equip_slots(const item_def& item)
+bool item_gives_equip_slots(const ItemDef& item)
 {
     if (!is_unrandom_artefact(item))
         return false;
@@ -3752,7 +3752,7 @@ bool item_gives_equip_slots(const item_def& item)
     }
 }
 
-bool item_grants_flight(const item_def& item)
+bool item_grants_flight(const ItemDef& item)
 {
     return item.base_type == OBJ_JEWELLERY && item.sub_type == RING_FLIGHT
            || item.base_type == OBJ_ARMOUR && item.brand == SPARM_FLYING

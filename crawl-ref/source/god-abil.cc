@@ -174,7 +174,7 @@ bool bless_weapon(EGodType god, brand_type brand, colour_t colour)
         return false;
     }
 
-    item_def& wpn(you.inv[item_slot]);
+    ItemDef& wpn(you.inv[item_slot]);
     // TSO and KIKU allow blessing ranged weapons, but LUGONU does not.
     if (!is_brandable_weapon(wpn, brand == SPWPN_HOLY_WRATH
                                                                   || brand == SPWPN_PAIN, true))
@@ -1231,7 +1231,7 @@ static void _zin_saltify(Monster* mon)
     simple_monster_message(*mon, " is turned into a pillar of salt by the wrath of Zin!");
 
     // If the monster leaves a corpse when it dies, destroy the corpse.
-    item_def* corpse = monster_die(*mon, KILL_YOU, NON_MONSTER);
+    ItemDef* corpse = monster_die(*mon, KILL_YOU, NON_MONSTER);
     if (corpse)
         destroy_item(corpse->index());
 
@@ -1722,14 +1722,14 @@ void yred_make_bound_soul(Monster* mon, bool force_hostile)
     // remove any active avatars.
     for (int slot = MSLOT_WEAPON; slot <= MSLOT_ALT_WEAPON; slot++)
     {
-        item_def *wpn = mon->mslot_item(static_cast<mon_inv_type>(slot));
+        ItemDef *wpn = mon->mslot_item(static_cast<mon_inv_type>(slot));
         if (wpn && get_weapon_brand(*wpn) == SPWPN_HOLY_WRATH)
         {
             set_item_ego_type(*wpn, OBJ_WEAPONS, SPWPN_DRAINING);
             convert2bad(*wpn);
         }
     }
-    monster_drop_things(mon, false, [](const item_def& item)
+    monster_drop_things(mon, false, [](const ItemDef& item)
                                     { return is_holy_item(item); });
     mon->remove_summons();
 
@@ -2310,7 +2310,7 @@ void ashenzari_offer_new_curse()
                     " and a curse%s.", offer_string.c_str());
 }
 
-static void _do_curse_item(item_def &item)
+static void _do_curse_item(ItemDef &item)
 {
     mprf("Your %s glows black for a moment.", item.name(DESC_PLAIN).c_str());
     item.flags |= ISFLAG_CURSED;
@@ -2348,7 +2348,7 @@ bool ashenzari_curse_item()
     if (prompt_failed(item_slot))
         return false;
 
-    item_def& item(you.inv[item_slot]);
+    ItemDef& item(you.inv[item_slot]);
 
     if (!item_is_selected(item, OSEL_CURSABLE))
     {
@@ -2382,7 +2382,7 @@ bool ashenzari_uncurse_item()
     if (prompt_failed(item_slot))
         return false;
 
-    item_def& item(you.inv[item_slot]);
+    ItemDef& item(you.inv[item_slot]);
 
     if (!item_is_selected(item, OSEL_CURSED_WORN))
     {
@@ -2410,14 +2410,14 @@ bool ashenzari_uncurse_item()
         return false;
     }
 
-    vector<item_def*> to_remove = {&item};
+    vector<ItemDef*> to_remove = {&item};
     if (!handle_chain_removal(to_remove, true))
         return false;
 
     mprf("You shatter the curse binding %s!", item.name(DESC_THE).c_str());
     item_skills(item, you.skills_to_hide);
 
-    for (item_def* _item : to_remove)
+    for (ItemDef* _item : to_remove)
     {
         if (_item-> link != item_slot)
             mprf("%s falls away from you.", _item->name(DESC_YOUR).c_str());
@@ -3235,7 +3235,7 @@ static void _gozag_add_potions(CrawlVector &vec, potion_type *which)
 
         // Don't add potions which are already in the list
         bool dup = false;
-        for (unsigned int i = 0; i < vec.size(); i++)
+        for (uint32_t i = 0; i < vec.size(); i++)
             if (vec[i].get_int() == *which)
             {
                 dup = true;
@@ -3268,7 +3268,7 @@ bool gozag_potion_petition()
     CrawlVector *pots[GOZAG_MAX_POTIONS];
     int prices[GOZAG_MAX_POTIONS];
 
-    item_def dummy;
+    ItemDef dummy;
     dummy.base_type = OBJ_POTIONS;
     dummy.quantity = 1;
 
@@ -4123,7 +4123,7 @@ ESpret qazlal_elemental_force(bool fail)
     mg.flags |= MG_FORCE_PLACE | MG_AUTOFOE;
     mg.summoner = &you;
     int placed = 0;
-    for (unsigned int i = 0; placed < count && i < targets.size(); i++)
+    for (uint32_t i = 0; placed < count && i < targets.size(); i++)
     {
         coord_def pos = targets[i];
         ASSERT(cloud_at(pos));
@@ -4219,7 +4219,7 @@ ESpret qazlal_disaster_area(bool fail)
         int which = choose_random_weighted(weights.begin(), weights.end());
         // Downweight adjacent potential targets (but don't rule them out
         // entirely).
-        for (unsigned int j = 0; j < targets.size(); j++)
+        for (uint32_t j = 0; j < targets.size(); j++)
             if (adjacent(targets[which], targets[j]))
                 weights[j] = max(weights[j] / 2, 1);
         qazlal_upheaval(targets[which], true);
@@ -4237,9 +4237,9 @@ static map<EAbilityType, const sacrifice_def *> sacrifice_data_map;
 
 void init_sac_index()
 {
-    for (unsigned int i = ABIL_FIRST_SACRIFICE; i <= ABIL_FINAL_SACRIFICE; ++i)
+    for (uint32_t i = ABIL_FIRST_SACRIFICE; i <= ABIL_FINAL_SACRIFICE; ++i)
     {
-        unsigned int sac_index = i - ABIL_FIRST_SACRIFICE;
+        uint32_t sac_index = i - ABIL_FIRST_SACRIFICE;
         sacrifice_data_map[static_cast<EAbilityType>(i)] = &sac_data[sac_index];
     }
 }

@@ -21,13 +21,13 @@ struct skill_state
     FixedVector<int, NUM_SKILLS>          real_skills;    // Those two are
     FixedVector<int, NUM_SKILLS>          changed_skills; // scaled by 10.
     FixedVector<ETrainingStatus, NUM_SKILLS>       train;
-    FixedVector<unsigned int, NUM_SKILLS> training;
-    FixedVector<unsigned int, NUM_SKILLS> skill_points;
-    FixedVector<unsigned int, NUM_SKILLS> training_targets;
+    FixedVector<uint32_t, NUM_SKILLS> training;
+    FixedVector<uint32_t, NUM_SKILLS> skill_points;
+    FixedVector<uint32_t, NUM_SKILLS> training_targets;
     FixedVector<uint8_t, NUM_SKILLS>      skill_order;
-    FixedVector<unsigned int, NUM_SKILLS> skill_manual_points;
+    FixedVector<uint32_t, NUM_SKILLS> skill_manual_points;
     int skill_cost_level;
-    unsigned int total_experience;
+    uint32_t total_experience;
     bool auto_training;
     int exp_available;
 
@@ -57,7 +57,7 @@ int skill_cost_baseline();
 int one_level_cost(ESkillType sk);
 float scaled_skill_cost(ESkillType sk);
 
-unsigned int skill_cost_needed(int level);
+uint32_t skill_cost_needed(int level);
 int calc_skill_cost_level(int xp, int start);
 int calc_skill_cost(int skill_cost_level);
 void check_skill_cost_change(bool quiet = false);
@@ -123,7 +123,7 @@ bool skills_being_trained();
 int species_apt(ESkillType skill, species_type species = you.species);
 float species_apt_factor(ESkillType sk, species_type sp = you.species);
 float apt_to_factor(int apt);
-unsigned int skill_exp_needed(int lev, ESkillType sk,
+uint32_t skill_exp_needed(int lev, ESkillType sk,
                               species_type sp = you.species);
 skill_diff skill_level_to_diffs(ESkillType skill, double amount,
     int scaled_training=100, bool base_only=true);
@@ -137,7 +137,7 @@ int skill_bump(ESkillType skill, int scale = 1, bool allow_random = true);
 void fixup_skills();
 
 bool target_met(ESkillType sk);
-bool target_met(ESkillType sk, unsigned int target);
+bool target_met(ESkillType sk, uint32_t target);
 bool check_training_target(ESkillType sk);
 bool check_training_targets();
 

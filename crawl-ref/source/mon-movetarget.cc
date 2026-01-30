@@ -1006,13 +1006,13 @@ bool mons_path_to_nearest_level_exit(Monster* mon)
         _build_level_exit_cache();
 
     // Calculate distance to each exit from the current monster, then sort
-    for (unsigned int i = 0; i < _level_exit_cache.size(); ++i)
+    for (uint32_t i = 0; i < _level_exit_cache.size(); ++i)
         _level_exit_cache[i].dist = grid_distance(mon->pos(), _level_exit_cache[i].pos);
     sort(_level_exit_cache.begin(), _level_exit_cache.end());
 
     // Starting with the nearest exit, test reachability and go with the first
     // we find.
-    for (unsigned int i = 0; i < _level_exit_cache.size(); ++i)
+    for (uint32_t i = 0; i < _level_exit_cache.size(); ++i)
     {
         monster_pathfind mp;
         // Set a short range to reduce pathological searches for nearby, but
@@ -1049,7 +1049,7 @@ void set_random_slime_target(Monster* mon)
             continue;
         for (stack_iterator si(*ri); si; ++si)
         {
-            item_def& item(*si);
+            ItemDef& item(*si);
 
             if (item_is_jelly_edible(item))
             {

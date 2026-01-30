@@ -258,7 +258,7 @@ namespace arena
 
         for (int iidx : items)
         {
-            item_def &item = env.item[iidx];
+            ItemDef &item = env.item[iidx];
             fprintf(file, "        %s\n",
                     item.name(DESC_PLAIN, false, true).c_str());
         }
@@ -760,9 +760,9 @@ namespace arena
     static void do_respawn(faction &fac)
     {
         is_respawning = true;
-        for (unsigned int _i = fac.respawn_list.size(); _i > 0; _i--)
+        for (uint32_t _i = fac.respawn_list.size(); _i > 0; _i--)
         {
-            unsigned int i = _i - 1;
+            uint32_t i = _i - 1;
 
             coord_def pos      = fac.respawn_pos[i];
             int       spec_idx = fac.respawn_list[i];
@@ -1251,7 +1251,7 @@ void arena_split_monster(Monster* split_from, Monster* split_to)
 }
 
 void arena_monster_died(Monster* mons, killer_type killer,
-                        int killer_index, bool silent, const item_def* corpse)
+                        int killer_index, bool silent, const ItemDef* corpse)
 {
     if (mons_is_tentacle_or_tentacle_segment(mons->type))
         ; // part of a monster, or a spell
@@ -1374,7 +1374,7 @@ int arena_cull_items()
     for (int i = 0; i < MAX_ITEMS; i++)
     {
         // All items in env.item[] are valid when we're called.
-        const item_def &item(env.item[i]);
+        const ItemDef &item(env.item[i]);
 
         // We want floor items.
         if (!in_bounds(item.pos))
@@ -1393,7 +1393,7 @@ int arena_cull_items()
 
     for (int idx : items)
     {
-        const item_def &item(env.item[idx]);
+        const ItemDef &item(env.item[idx]);
 
         // If the drop time is 0 then this is probably thrown ammo.
         if (arena::item_drop_times[idx] == 0)

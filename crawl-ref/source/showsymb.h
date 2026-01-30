@@ -6,9 +6,9 @@ struct map_cell;
 
 string glyph_to_tagstr(const cglyph_t& g);
 
-char32_t get_feat_symbol(dungeon_feature_type feat);
+char32_t get_feat_symbol(EDungeonFeatureType feat);
 char32_t get_item_symbol(show_item_type it);
-cglyph_t get_item_glyph(const item_def& item);
+cglyph_t get_item_glyph(const ItemDef& item);
 cglyph_t get_mons_glyph(const monster_info& mi);
 
 show_class get_cell_show_class(const map_cell& cell, bool only_stationary_monsters = false);

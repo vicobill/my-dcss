@@ -369,7 +369,7 @@ static void _pack_shoal_waves(const coord_def &gc, crawl_view_buffer& vbuf)
     }
 }
 
-static dungeon_feature_type _safe_feat(coord_def gc, crawl_view_buffer& vbuf)
+static EDungeonFeatureType _safe_feat(coord_def gc, crawl_view_buffer& vbuf)
 {
     if (gc.x < 0 || gc.x >= vbuf.size().x || gc.y < 0 || gc.y >= vbuf.size().y)
         return DNGN_UNSEEN;

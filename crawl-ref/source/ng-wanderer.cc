@@ -475,10 +475,10 @@ static vector<ESpellType> _give_wanderer_minor_spells(ESkillType skill)
  */
 static void _good_potion_or_scroll()
 {
-    // vector of weighted {object_class_type, subtype} pairs
+    // vector of weighted {EObjectClassType, subtype} pairs
     // xxx: could we use is_useless_item here? (not without dummy items...?)
     const int ally_scr_type = item_for_set(ITEM_SET_ALLY_SCROLLS);
-    const vector<pair<pair<object_class_type, int>, int>> options = {
+    const vector<pair<pair<EObjectClassType, int>, int>> options = {
         { { OBJ_SCROLLS, SCR_FEAR }, 4 },
         { { OBJ_SCROLLS, ally_scr_type }, 1 },
         { { OBJ_SCROLLS, SCR_BLINKING },
@@ -500,7 +500,7 @@ static void _good_potion_or_scroll()
             you.has_mutation(MUT_NO_DRINK) ? 0 : 1 },
     };
 
-    const pair<object_class_type, int> *option
+    const pair<EObjectClassType, int> *option
         = random_choose_weighted(options);
     ASSERT(option);
     newgame_make_item(option->first, option->second);
@@ -513,9 +513,9 @@ static void _good_potion_or_scroll()
  */
 static void _decent_potion_or_scroll()
 {
-    // vector of weighted {object_class_type, subtype} pairs
+    // vector of weighted {EObjectClassType, subtype} pairs
     // xxx: could we use is_useless_item here? (not without dummy items...?)
-    const vector<pair<pair<object_class_type, int>, int>> options = {
+    const vector<pair<pair<EObjectClassType, int>, int>> options = {
         { { OBJ_SCROLLS, SCR_TELEPORTATION },
             you.stasis() ? 0 : 6 },
         { { OBJ_SCROLLS, SCR_FOG }, 6 },
@@ -531,7 +531,7 @@ static void _decent_potion_or_scroll()
             you.is_lifeless_undead(false) ? 0 : 1 },
     };
 
-    const pair<object_class_type, int> *option
+    const pair<EObjectClassType, int> *option
         = random_choose_weighted(options);
     ASSERT(option);
     newgame_make_item(option->first, option->second);
@@ -621,7 +621,7 @@ static void _give_wanderer_aux_armour(int plus = 0)
 
     armour_type choice = NUM_ARMOURS;
     int seen = 0;
-    item_def dummy;
+    ItemDef dummy;
     dummy.base_type = OBJ_ARMOUR;
 
     for (armour_type aux : auxs)

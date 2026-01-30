@@ -489,7 +489,7 @@ void DungeonCellBuffer::pack_foreground(int x, int y, const packed_cell &cell)
 
     if (fg_idx >= TILE_PARCHMENT_LOW && fg_idx <= TILE_PARCHMENT_HIGH)
     {
-        const item_def* item = cell.map_knowledge.item();
+        const ItemDef* item = cell.map_knowledge.item();
         if (item)
         {
             ESpellType spell = static_cast<ESpellType>(item->plus);

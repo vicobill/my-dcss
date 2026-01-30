@@ -1392,8 +1392,8 @@ ESpret cast_dimensional_bullseye(int pow, Monster *target, bool fail)
 ESpret cast_manifold_assault(Actor& agent, int pow, bool fail, bool real,
                             Actor* katana_defender)
 {
-    const item_def *weapon = agent.weapon();
-    item_def *offhand = agent.offhand_weapon();
+    const ItemDef *weapon = agent.weapon();
+    ItemDef *offhand = agent.offhand_weapon();
     if (offhand && !is_melee_weapon(*offhand))
         offhand = nullptr;
 
@@ -1542,7 +1542,7 @@ ESpret cast_apportation(int pow, Bolt& beam, bool fail)
         return ESpret::abort;
     }
 
-    item_def& item = env.item[item_idx];
+    ItemDef& item = env.item[item_idx];
 
     if (item_is_stationary(item))
     {
@@ -1783,7 +1783,7 @@ void pull_monsters_inward(const coord_def& center, int radius)
             if (grid_distance(mon->pos(), center) <= dist)
                 break;
 
-            for (unsigned int i = 0; i < empty[dist].size(); ++i)
+            for (uint32_t i = 0; i < empty[dist].size(); ++i)
             {
                 const coord_def new_pos = empty[dist][i];
 
@@ -2350,7 +2350,7 @@ ESpret cast_gavotte(int pow, const coord_def dir, bool fail)
     if (!affected.empty())
     {
         vector<coord_def> spots;
-        for (unsigned int i = 0; i < affected.size(); ++i)
+        for (uint32_t i = 0; i < affected.size(); ++i)
             spots.push_back(affected[i]->pos());
 
         if (warn_about_bad_targets(SPELL_GELLS_GAVOTTE, spots))
@@ -2404,7 +2404,7 @@ ESpret cast_gavotte(int pow, const coord_def dir, bool fail)
     });
 
     // Push all monsters, in order
-    for (unsigned int i = 0; i < targs.size(); ++i)
+    for (uint32_t i = 0; i < targs.size(); ++i)
     {
         // Some circumstances, such as lost souls sacrificing themselves, can
         // result in monsters dying before it even comes time to push them.
@@ -2445,7 +2445,7 @@ static bool _gavotte_will_wall_slam(const Monster* mon, coord_def dir)
         // to estimate collisions with walls the player has already seen, but do
         // not leak info about unseen terrain.
         const bool seen = you.see_cell(pos);
-        dungeon_feature_type feat = seen ? env.grid(pos)
+        EDungeonFeatureType feat = seen ? env.grid(pos)
                                          : env.map_knowledge(pos).feat();
 
         // Assume that monsters can pass through unknown terrain

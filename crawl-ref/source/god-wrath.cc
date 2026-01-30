@@ -796,7 +796,7 @@ static bool _beogh_retribution()
                 create_monster(_wrath_mon_data(MONS_DANCING_WEAPON, god)))
             {
                 ASSERT(mon->weapon() != nullptr);
-                item_def& wpn(*mon->weapon());
+                ItemDef& wpn(*mon->weapon());
 
                 set_item_ego_type(wpn, OBJ_WEAPONS, SPWPN_ELECTROCUTION);
 
@@ -1518,7 +1518,7 @@ static int _wu_jian_summon_weapons()
             create_monster(_wrath_mon_data(MONS_DANCING_WEAPON, god)))
         {
             ASSERT(mon->weapon() != nullptr);
-            item_def& wpn(*mon->weapon());
+            ItemDef& wpn(*mon->weapon());
 
             set_item_ego_type(wpn, OBJ_WEAPONS, ego);
 

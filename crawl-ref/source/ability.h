@@ -58,7 +58,7 @@ int get_gold_cost(EAbilityType ability);
 string nemelex_card_text(EAbilityType ability);
 EMutationType makhleb_ability_to_mutation(EAbilityType abil);
 const string make_cost_description(EAbilityType ability);
-unsigned int ability_mp_cost(EAbilityType abil);
+uint32_t ability_mp_cost(EAbilityType abil);
 int ability_range(EAbilityType abil);
 ability_flags get_ability_flags(EAbilityType ability);
 Talent get_talent(EAbilityType ability);

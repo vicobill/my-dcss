@@ -476,7 +476,7 @@ int CLua::push_args(const char *format, va_list args, va_list *targ)
             lua_pushlightuserdata(_state, va_arg(args, void*));
             break;
         case 'i':
-            clua_push_item(_state, va_arg(args, item_def*));
+            clua_push_item(_state, va_arg(args, ItemDef*));
             break;
         case 's':       // String
         {
@@ -959,7 +959,7 @@ static lua_pat_op pat_ops[] =
     { "||", " or ",  true,  true },
 };
 
-unsigned int lua_text_pattern::lfndx = 0;
+uint32_t lua_text_pattern::lfndx = 0;
 
 bool lua_text_pattern::is_lua_pattern(const string &s)
 {

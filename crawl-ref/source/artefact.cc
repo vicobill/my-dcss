@@ -45,7 +45,7 @@ COMPILE_CHECK((NUM_UNRANDARTS < MAX_UNRANDARTS));
 // item.special, so make sure they don't overlap.
 COMPILE_CHECK(((int) NUM_SPECIAL_WEAPONS < (int) UNRAND_START));
 
-static bool _god_fits_artefact(const EGodType which_god, const item_def &item,
+static bool _god_fits_artefact(const EGodType which_god, const ItemDef &item,
                                bool name_check_only = false)
 {
     if (which_god == GOD_NO_GOD)
@@ -167,7 +167,7 @@ static bool _god_fits_artefact(const EGodType which_god, const item_def &item,
     return true;
 }
 
-string replace_name_parts(const string &name_in, const item_def& item)
+string replace_name_parts(const string &name_in, const ItemDef& item)
 {
     string name = name_in;
 
@@ -247,15 +247,15 @@ static const unrandart_entry unranddata[] =
 #include "art-data.h"
 };
 
-static const unrandart_entry *_seekunrandart(const item_def &item);
+static const unrandart_entry *_seekunrandart(const ItemDef &item);
 
-bool is_artefact(const item_def &item)
+bool is_artefact(const ItemDef &item)
 {
     return item.flags & ISFLAG_ARTEFACT_MASK;
 }
 
 // returns true is item is a pure randart
-bool is_random_artefact(const item_def &item)
+bool is_random_artefact(const ItemDef &item)
 {
     return item.flags & ISFLAG_RANDART;
 }
@@ -267,13 +267,13 @@ bool is_random_artefact(const item_def &item)
  *  @returns true if item is an unrand, and if which is not 0, if it is the unrand
  *           specified by enum in which.
  */
-bool is_unrandom_artefact(const item_def &item, int which)
+bool is_unrandom_artefact(const ItemDef &item, int which)
 {
     return item.flags & ISFLAG_UNRANDART
            && (!which || which == item.unrand_idx);
 }
 
-bool is_special_unrandom_artefact(const item_def &item)
+bool is_special_unrandom_artefact(const ItemDef &item)
 {
     return item.flags & ISFLAG_UNRANDART
            && (_seekunrandart(item)->flags & UNRAND_FLAG_SPECIAL);
@@ -305,7 +305,7 @@ static void _set_unique_item_existence(int art, bool exists)
     you.unique_items[art - UNRAND_START] = status;
 }
 
-void set_unique_item_status(const item_def& item,
+void set_unique_item_status(const ItemDef& item,
                             unique_item_status_type status)
 {
     if (item.flags & ISFLAG_UNRANDART)
@@ -418,7 +418,7 @@ static map<jewellery_type, vector<intrinsic_artp>> jewellery_artps = {
  * @param arm           The jewellery in question.
  * @param props[out]   The properties list to be populated.
  */
-static void _populate_jewel_intrinsic_artps(const item_def &item,
+static void _populate_jewel_intrinsic_artps(const ItemDef &item,
                                             artefact_properties_t &props)
 {
     const jewellery_type jewel = (jewellery_type)item.sub_type;
@@ -467,7 +467,7 @@ static map<talisman_type, vector<intrinsic_artp>> talisman_artps = {
  * @param arm           The talisman in question.
  * @param props[out]    The properties list to be populated.
  */
-static void _populate_talisman_intrinsic_artps(const item_def &item,
+static void _populate_talisman_intrinsic_artps(const ItemDef &item,
                                                artefact_properties_t &props)
 {
     const talisman_type talisman = (talisman_type)item.sub_type;
@@ -490,7 +490,7 @@ static void _populate_talisman_intrinsic_artps(const item_def &item,
  * @param arm          The item in question.
  * @param props[out]   The properties list to be populated.
  */
-static void _populate_item_intrinsic_artps(const item_def &item,
+static void _populate_item_intrinsic_artps(const ItemDef &item,
                                            artefact_properties_t &props)
 {
     switch (item.base_type)
@@ -514,7 +514,7 @@ static void _populate_item_intrinsic_artps(const item_def &item,
     }
 }
 
-void artefact_desc_properties(const item_def &item,
+void artefact_desc_properties(const ItemDef &item,
                               artefact_properties_t &proprt)
 {
     // Randart books have no randart properties.
@@ -530,7 +530,7 @@ void artefact_desc_properties(const item_def &item,
         _populate_item_intrinsic_artps(item, proprt);
 }
 
-static void _add_randart_weapon_brand(const item_def &item,
+static void _add_randart_weapon_brand(const ItemDef &item,
                                     artefact_properties_t &item_props)
 {
     const int item_type = item.sub_type;
@@ -631,9 +631,9 @@ static bool _any_artps_in_item_props(const vector<artefact_prop_type> &artps,
  * @return              Whether it is okay to randomly select the given artprop
  *                      to put on this item.
  */
-static bool _artp_can_randomly_generate(artefact_prop_type prop, const item_def& item)
+static bool _artp_can_randomly_generate(artefact_prop_type prop, const ItemDef& item)
 {
-    const object_class_type item_class = item.base_type;
+    const EObjectClassType item_class = item.base_type;
     // Categorise items by whether they're quick to swap or not. Some artefact
     // properties aren't appropriate on easily swappable items.
     const bool non_swappable = item_class == OBJ_ARMOUR
@@ -730,7 +730,7 @@ static bool _artp_can_randomly_generate(artefact_prop_type prop, const item_def&
  *                          slaying on weapons); false otherwise.
  */
 static bool _artp_can_go_on_item(artefact_prop_type prop, int prop_val,
-                                 const item_def &item,
+                                 const ItemDef &item,
                                  const artefact_properties_t &intrinsic_props,
                                  const artefact_properties_t &extant_props)
 {
@@ -748,7 +748,7 @@ static bool _artp_can_go_on_item(artefact_prop_type prop, int prop_val,
         return false;
     }
 
-    const object_class_type item_class = item.base_type;
+    const EObjectClassType item_class = item.base_type;
 
     // warning: using some item calls may not work here, for example,
     // get_weapon_brand; the `item` object is not fully set up.
@@ -819,7 +819,7 @@ static bool _artp_can_go_on_item(artefact_prop_type prop, int prop_val,
     }
 }
 
-bool are_fixed_props_ok(item_def& item)
+bool are_fixed_props_ok(ItemDef& item)
 {
     if (!item.props.exists(FIXED_PROPS_KEY))
         return true;
@@ -1183,7 +1183,7 @@ artefact_prop_type ego_to_artprop(special_armour_type ego)
  * @return bool                 True if the property could be added, false
  *                              otherwise.
  */
-static bool _add_good_randart_prop(artefact_prop_type prop, const item_def &item,
+static bool _add_good_randart_prop(artefact_prop_type prop, const ItemDef &item,
                                    const artefact_properties_t &intrinsic_props,
                                    artefact_properties_t &item_props)
 {
@@ -1224,10 +1224,10 @@ static bool _add_good_randart_prop(artefact_prop_type prop, const item_def &item
  * @param item          The item to apply properties to.
  * @param item_props    The properties of that item.
  */
-static void _get_randart_properties(const item_def &item,
+static void _get_randart_properties(const ItemDef &item,
                                     artefact_properties_t &item_props)
 {
-    const object_class_type item_class = item.base_type;
+    const EObjectClassType item_class = item.base_type;
     artefact_properties_t intrinsic_props;
     intrinsic_props.init(0);
     _populate_item_intrinsic_artps(item, intrinsic_props);
@@ -1248,7 +1248,7 @@ static void _get_randart_properties(const item_def &item,
             if (!_artp_can_go_on_item(prop, prop_val, item, intrinsic_props,
                                       item_props))
             {
-                item_def item_copy = item;
+                ItemDef item_copy = item;
                 item_copy.flags |= ISFLAG_IDENTIFIED;
                 mprf(MSGCH_ERROR, "Ignoring fixed artefact property %s with"
                      " value %d that's incompatible with the item %s.",
@@ -1411,7 +1411,7 @@ static void _get_randart_properties(const item_def &item,
     }
 }
 
-void setup_unrandart(item_def &item, bool creating)
+void setup_unrandart(ItemDef &item, bool creating)
 {
     ASSERT(is_unrandom_artefact(item));
     CrawlVector &rap = item.props[ARTEFACT_PROPS_KEY].get_vector();
@@ -1428,7 +1428,7 @@ void setup_unrandart(item_def &item, bool creating)
     item.plus      = unrand->plus;
 }
 
-static bool _init_artefact_properties(item_def &item)
+static bool _init_artefact_properties(ItemDef &item)
 {
     ASSERT(is_artefact(item));
 
@@ -1454,7 +1454,7 @@ static bool _init_artefact_properties(item_def &item)
     return true;
 }
 
-void artefact_properties(const item_def &item,
+void artefact_properties(const ItemDef &item,
                          artefact_properties_t  &proprt)
 {
     ASSERT(is_artefact(item));
@@ -1481,7 +1481,7 @@ void artefact_properties(const item_def &item,
     }
 }
 
-int artefact_property(const item_def &item, artefact_prop_type prop)
+int artefact_property(const ItemDef &item, artefact_prop_type prop)
 {
     ASSERT(is_artefact(item));
     ASSERT(item.base_type != OBJ_BOOKS);
@@ -1512,7 +1512,7 @@ static int _artefact_num_props(const artefact_properties_t &proprt)
     return num;
 }
 
-static string _get_artefact_type(const item_def &item, bool appear = false)
+static string _get_artefact_type(const ItemDef &item, bool appear = false)
 {
     switch (item.base_type)
     {
@@ -1539,7 +1539,7 @@ static string _get_artefact_type(const item_def &item, bool appear = false)
     }
 }
 
-static bool _pick_db_name(const item_def &item)
+static bool _pick_db_name(const ItemDef &item)
 {
     switch (item.base_type)
     {
@@ -1555,20 +1555,20 @@ static bool _pick_db_name(const item_def &item)
     }
 }
 
-static string _artefact_name_lookup(const item_def &item, const string &lookup)
+static string _artefact_name_lookup(const ItemDef &item, const string &lookup)
 {
     const string name = getRandNameString(lookup);
     return name.empty() ? name : replace_name_parts(name, item);
 }
 
-static bool _artefact_name_lookup(string &result, const item_def &item,
+static bool _artefact_name_lookup(string &result, const ItemDef &item,
                                   const string &lookup)
 {
     result = _artefact_name_lookup(item, lookup);
     return !result.empty();
 }
 
-bool item_type_can_be_artefact(object_class_type typ)
+bool item_type_can_be_artefact(EObjectClassType typ)
 {
     switch (typ)
     {
@@ -1584,14 +1584,14 @@ bool item_type_can_be_artefact(object_class_type typ)
     }
 }
 
-static string _base_name(const item_def &item)
+static string _base_name(const ItemDef &item)
 {
     if (item.is_type(OBJ_TALISMANS, TALISMAN_DEATH))
         return "death talisman"; // no talismans of death of foo
     return item_base_name(item);
 }
 
-string make_artefact_name(const item_def &item, bool appearance)
+string make_artefact_name(const ItemDef &item, bool appearance)
 {
     ASSERT(is_artefact(item));
 
@@ -1697,12 +1697,12 @@ string make_artefact_name(const item_def &item, bool appearance)
     return result;
 }
 
-static const unrandart_entry *_seekunrandart(const item_def &item)
+static const unrandart_entry *_seekunrandart(const ItemDef &item)
 {
     return get_unrand_entry(item.unrand_idx);
 }
 
-string get_artefact_base_name(const item_def &item, bool terse)
+string get_artefact_base_name(const ItemDef &item, bool terse)
 {
     string base_name = _base_name(item);
     const char* custom_type = _seekunrandart(item)->type_name;
@@ -1717,7 +1717,7 @@ string get_artefact_base_name(const item_def &item, bool terse)
     return base_name;
 }
 
-string get_artefact_name(const item_def &item, bool force_known)
+string get_artefact_name(const ItemDef &item, bool force_known)
 {
     ASSERT(is_artefact(item));
 
@@ -1737,14 +1737,14 @@ string get_artefact_name(const item_def &item, bool force_known)
     return make_artefact_name(item, true);
 }
 
-void set_artefact_name(item_def &item, const string &name)
+void set_artefact_name(ItemDef &item, const string &name)
 {
     ASSERT(is_artefact(item));
     ASSERT(!name.empty());
     item.props[ARTEFACT_NAME_KEY].get_string() = name;
 }
 
-int find_unrandart_index(const item_def& artefact)
+int find_unrandart_index(const ItemDef& artefact)
 {
     return artefact.unrand_idx;
 }
@@ -1855,7 +1855,7 @@ int get_unrandart_num(const char *name)
     quoted += uname;
     quoted += "\"";
 
-    for (unsigned int i = 0; i < ARRAYSZ(unranddata); ++i)
+    for (uint32_t i = 0; i < ARRAYSZ(unranddata); ++i)
     {
         string art = unranddata[i].name;
         art = replace_all(art, " ", "_");
@@ -1872,7 +1872,7 @@ int extant_unrandart_by_exact_name(string name)
     static map<string,int> cache;
     if (cache.empty())
     {
-        for (unsigned int i = 0; i < ARRAYSZ(unranddata); ++i)
+        for (uint32_t i = 0; i < ARRAYSZ(unranddata); ++i)
         {
             const int id = UNRAND_START + i;
             if (unranddata[i].flags & UNRAND_FLAG_DELETED)
@@ -1913,7 +1913,7 @@ static bool _armour_ego_conflicts(artefact_properties_t &proprt)
 }
 
 // See also _artp_can_go_on_item
-static bool _randart_is_conflicting(const item_def &item,
+static bool _randart_is_conflicting(const ItemDef &item,
                                      artefact_properties_t &proprt)
 {
     if (proprt[ARTP_PREVENT_SPELLCASTING]
@@ -1944,7 +1944,7 @@ static bool _randart_is_conflicting(const item_def &item,
     return false;
 }
 
-bool randart_is_bad(const item_def &item, artefact_properties_t &proprt)
+bool randart_is_bad(const ItemDef &item, artefact_properties_t &proprt)
 {
     if (item.base_type == OBJ_BOOKS)
         return false;
@@ -1963,7 +1963,7 @@ bool randart_is_bad(const item_def &item, artefact_properties_t &proprt)
     return _randart_is_conflicting(item, proprt);
 }
 
-bool randart_is_bad(const item_def &item)
+bool randart_is_bad(const ItemDef &item)
 {
     artefact_properties_t proprt;
     proprt.init(0);
@@ -1972,7 +1972,7 @@ bool randart_is_bad(const item_def &item)
     return randart_is_bad(item, proprt);
 }
 
-static void _artefact_setup_prop_vectors(item_def &item)
+static void _artefact_setup_prop_vectors(ItemDef &item)
 {
     CrawlHashTable &props = item.props;
     if (!props.exists(ARTEFACT_PROPS_KEY))
@@ -1987,7 +1987,7 @@ static void _artefact_setup_prop_vectors(item_def &item)
 
 // If ignore_mundane is true, normally mundane items are forced to
 // nevertheless become artefacts.
-bool make_item_randart(item_def &item, bool ignore_mundane)
+bool make_item_randart(ItemDef &item, bool ignore_mundane)
 {
     switch (item.base_type)
     {
@@ -2050,7 +2050,7 @@ bool make_item_randart(item_def &item, bool ignore_mundane)
     return true;
 }
 
-static string _ashenzari_artefact_name(item_def &item)
+static string _ashenzari_artefact_name(ItemDef &item)
 {
     const int old_orig = item.orig_monnum;
 
@@ -2069,7 +2069,7 @@ static string _ashenzari_artefact_name(item_def &item)
     return _base_name(item) + " " + (name.empty() ? "of Ashenzari" : name);
 }
 
-void make_ashenzari_randart(item_def &item)
+void make_ashenzari_randart(ItemDef &item)
 {
     if (item.base_type != OBJ_WEAPONS
         && item.base_type != OBJ_ARMOUR
@@ -2127,7 +2127,7 @@ enum gizmo_prop_type
     NUM_GIZMO_PROPS,
 };
 
-static void _apply_gizmo_prop(item_def& gizmo, gizmo_prop_type prop)
+static void _apply_gizmo_prop(ItemDef& gizmo, gizmo_prop_type prop)
 {
     switch (prop)
     {
@@ -2222,7 +2222,7 @@ void fill_gizmo_properties(CrawlVector& gizmos)
     int num = min(3, (int)gizmos.size());
     for (int i = 0; i < num; ++i)
     {
-        item_def& gizmo = gizmos[i].get_item();
+        ItemDef& gizmo = gizmos[i].get_item();
         _artefact_setup_prop_vectors(gizmo);
         gizmo.flags |= ISFLAG_RANDART;
 
@@ -2235,9 +2235,9 @@ void fill_gizmo_properties(CrawlVector& gizmos)
     }
 }
 
-static void _make_faerie_armour(item_def &item)
+static void _make_faerie_armour(ItemDef &item)
 {
-    item_def doodad;
+    ItemDef doodad;
 
     // Try 100 times to make an artefact dragon scales without *Silence,
     // since they're on someone called "the Enchantress".
@@ -2288,7 +2288,7 @@ static jewellery_type octoring_types[8] =
     RING_POSITIVE_ENERGY
 };
 
-static void _make_octoring(item_def &item)
+static void _make_octoring(ItemDef &item)
 {
     if (you.octopus_king_rings == 0xff)
     {
@@ -2312,7 +2312,7 @@ static void _make_octoring(item_def &item)
         _set_unique_item_existence(UNRAND_OCTOPUS_KING_RING, false);
 }
 
-bool make_item_unrandart(item_def &item, int unrand_index)
+bool make_item_unrandart(ItemDef &item, int unrand_index)
 {
     ASSERT_RANGE(unrand_index, UNRAND_START + 1, (UNRAND_START + NUM_UNRANDARTS));
     rng::subgenerator item_rng; // for safety's sake, this is sometimes called
@@ -2355,12 +2355,12 @@ void unrand_reacts()
         return;
 
     int count = 0;
-    for (player_equip_entry& entry : you.equipment.items)
+    for (PlayerEquipEntry& entry : you.equipment.items)
     {
         if (entry.melded || entry.is_overflow)
             continue;
 
-        item_def& item = entry.get_item();
+        ItemDef& item = entry.get_item();
         if (is_unrandom_artefact(item))
         {
             const unrandart_entry* uentry = get_unrand_entry(item.unrand_idx);
@@ -2381,12 +2381,12 @@ void unrand_death_effects(Monster* mons, killer_type killer)
         return;
 
     int count = 0;
-    for (player_equip_entry& entry : you.equipment.items)
+    for (PlayerEquipEntry& entry : you.equipment.items)
     {
         if (entry.melded || entry.is_overflow)
             continue;
 
-        item_def& item = entry.get_item();
+        ItemDef& item = entry.get_item();
         if (is_unrandom_artefact(item))
         {
             const unrandart_entry* uentry = get_unrand_entry(item.unrand_idx);
@@ -2401,7 +2401,7 @@ void unrand_death_effects(Monster* mons, killer_type killer)
     }
 }
 
-void artefact_set_property(item_def &item, artefact_prop_type prop, int val)
+void artefact_set_property(ItemDef &item, artefact_prop_type prop, int val)
 {
     ASSERT(is_artefact(item));
     ASSERT(item.props.exists(ARTEFACT_PROPS_KEY));
@@ -2429,7 +2429,7 @@ static inline void artefact_pad_store_vector(CrawlVector &vec, Z value)
     }
 }
 
-void artefact_fixup_props(item_def &item)
+void artefact_fixup_props(ItemDef &item)
 {
     CrawlHashTable &props = item.props;
     if (props.exists(ARTEFACT_PROPS_KEY))

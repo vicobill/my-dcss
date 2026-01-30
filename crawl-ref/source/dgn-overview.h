@@ -11,17 +11,17 @@
 
 void overview_clear();
 
-void seen_notable_thing(dungeon_feature_type which_thing, const coord_def& pos);
+void seen_notable_thing(EDungeonFeatureType which_thing, const coord_def& pos);
 bool move_notable_thing(const coord_def& orig, const coord_def& dest);
 bool overview_knows_portal(branch_type portal);
-int  overview_knows_num_portals(dungeon_feature_type portal);
+int  overview_knows_num_portals(EDungeonFeatureType portal);
 void display_overview();
 void unnotice_feature(const level_pos &pos);
 string overview_description_string(bool display);
 void enter_branch(branch_type branch, level_id from);
 void mark_corrupted_level(level_id li);
-void seen_tracked_feature(dungeon_feature_type feat);
-void explored_tracked_feature(dungeon_feature_type feat);
+void seen_tracked_feature(EDungeonFeatureType feat);
+void explored_tracked_feature(EDungeonFeatureType feat);
 
 ///////////////////////////////////////////////////////////
 void set_level_exclusion_annotation(string str,

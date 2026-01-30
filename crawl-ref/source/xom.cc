@@ -164,7 +164,7 @@ static const char *_xom_message_arrays[NUM_XOM_MESSAGE_TYPES][6] =
 int xom_favour_rank()
 {
     static const int breakpoints[] = { 20, 50, 80, 120, 150, 180};
-    for (unsigned int i = 0; i < ARRAYSZ(breakpoints); ++i)
+    for (uint32_t i = 0; i < ARRAYSZ(breakpoints); ++i)
         if (you.raw_piety <= breakpoints[i])
             return i;
     return ARRAYSZ(breakpoints);
@@ -572,7 +572,7 @@ static void _try_brand_switch(const int item_index)
     if (item_index == NON_ITEM)
         return;
 
-    item_def &item(env.item[item_index]);
+    ItemDef &item(env.item[item_index]);
 
     if (item.base_type != OBJ_WEAPONS)
         return;
@@ -596,7 +596,7 @@ static void _try_brand_switch(const int item_index)
         item.brand = SPWPN_CHAOS;
 }
 
-static void _xom_make_item(object_class_type base, int subtype, int power)
+static void _xom_make_item(EObjectClassType base, int subtype, int power)
 {
     god_acting gdact(GOD_XOM);
 
@@ -631,13 +631,13 @@ static void _xom_acquirement(int /*sever*/)
 {
     god_speaks(GOD_XOM, _get_xom_speech("general gift").c_str());
 
-    const object_class_type types[] =
+    const EObjectClassType types[] =
     {
         OBJ_WEAPONS,  OBJ_ARMOUR,   OBJ_JEWELLERY,  OBJ_BOOKS,
         OBJ_STAVES,   OBJ_WANDS,    OBJ_MISCELLANY, OBJ_GOLD,
         OBJ_MISSILES, OBJ_TALISMANS
     };
-    const object_class_type force_class = RANDOM_ELEMENT(types);
+    const EObjectClassType force_class = RANDOM_ELEMENT(types);
 
     const int item_index = acquirement_create_item(force_class, GOD_XOM,
             false, you.pos());
@@ -676,7 +676,7 @@ static bool _choose_enchantable_monster(const Monster& mon)
            && !mons_invuln_will(mon);
 }
 
-static bool _is_chaos_upgradeable(const item_def &item)
+static bool _is_chaos_upgradeable(const ItemDef &item)
 {
     // Change randarts, but not other artefacts.
     if (is_unrandom_artefact(item))
@@ -752,7 +752,7 @@ static bool _choose_chaos_upgrade(const Monster& mon)
 
         if (midx == NON_ITEM)
             continue;
-        const item_def &item(env.item[midx]);
+        const ItemDef &item(env.item[midx]);
 
         // The monster already has a chaos weapon. Give the upgrade to
         // a different monster.
@@ -787,7 +787,7 @@ static bool _choose_chaos_upgrade(const Monster& mon)
     return false;
 }
 
-static void _do_chaos_upgrade(item_def &item, const Monster* mon)
+static void _do_chaos_upgrade(ItemDef &item, const Monster* mon)
 {
     ASSERT(item.base_type == OBJ_MISSILES
            || item.base_type == OBJ_WEAPONS);
@@ -1415,7 +1415,7 @@ static void _xom_rearrange_pieces(int sever)
 
 static int _xom_random_stickable(const int HD)
 {
-    unsigned int c;
+    uint32_t c;
 
     static const int arr[] =
     {
@@ -1465,7 +1465,7 @@ static void _xom_snakes_to_sticks(int /*sever*/)
             action = true;
         }
 
-        const object_class_type base_type = coinflip() ? OBJ_MISSILES
+        const EObjectClassType base_type = coinflip() ? OBJ_MISSILES
                                                        : OBJ_WEAPONS;
 
         const int sub_type =
@@ -1479,7 +1479,7 @@ static void _xom_snakes_to_sticks(int /*sever*/)
         if (item_slot == NON_ITEM)
             continue;
 
-        item_def &item(env.item[item_slot]);
+        ItemDef &item(env.item[item_slot]);
 
         // Always limit the quantity to 1.
         item.quantity = 1;
@@ -1565,7 +1565,7 @@ static Monster* _find_monster_with_animateable_weapon()
         if (mweap == NON_ITEM)
             continue;
 
-        const item_def weapon = env.item[mweap];
+        const ItemDef weapon = env.item[mweap];
 
         if (weapon.base_type == OBJ_WEAPONS
             && !(weapon.flags & ISFLAG_SUMMONED)
@@ -1674,7 +1674,7 @@ static void _xom_harmless_flora(int /*sever*/)
 // Can Xom reasonably convert a feature into interconnected doors?
 // Avoids altars, stairs, portals, and runed doors. Allow anywhere
 // diggable or otherwise walkable, and glassifies solid doors.
-static bool _xom_door_replaceable(dungeon_feature_type feat)
+static bool _xom_door_replaceable(EDungeonFeatureType feat)
 {
     return !feat_is_critical(feat)
             && ((feat_has_solid_floor(feat)) || feat_is_diggable(feat)
@@ -1794,7 +1794,7 @@ static void _xom_door_ring(bool good)
     const int min_radius = 3;
     const int max_radius = 5;
 
-    dungeon_feature_type feat = DNGN_CLOSED_CLEAR_DOOR;
+    EDungeonFeatureType feat = DNGN_CLOSED_CLEAR_DOOR;
 
     if (good)
     {
@@ -1899,7 +1899,7 @@ static void _xom_bad_door_ring(int /*sever*/)
     _xom_door_ring(false);
 }
 
-static const map<dungeon_feature_type, int> terrain_fake_shatter_chances = {
+static const map<EDungeonFeatureType, int> terrain_fake_shatter_chances = {
     { DNGN_CLOSED_DOOR,      90 },
     { DNGN_GRATE,            90 },
     { DNGN_ORCISH_IDOL,      90 },
@@ -1918,7 +1918,7 @@ static const map<dungeon_feature_type, int> terrain_fake_shatter_chances = {
 
 static int _xom_shatter_walls(coord_def where, bool more_than_dig)
 {
-    dungeon_feature_type feat = env.grid(where);
+    EDungeonFeatureType feat = env.grid(where);
 
     if (!in_bounds(where)
          || env.markers.property_at(where, MAT_ANY, "veto_destroy") == "veto")
@@ -2153,7 +2153,7 @@ static vector<coord_def> _xom_scenery_candidates()
     vector<coord_def> candidates;
     for (vision_iterator ri(you); ri; ++ri)
     {
-        dungeon_feature_type feat = env.grid(*ri);
+        EDungeonFeatureType feat = env.grid(*ri);
         if (feat_is_fountain(feat) && feat != DNGN_FOUNTAIN_BLOOD
             && feat != DNGN_FOUNTAIN_EYES)
         {
@@ -2176,7 +2176,7 @@ static vector<coord_def> _xom_door_candidates()
     vector<coord_def> open_doors;
     for (vision_iterator ri(you); ri; ++ri)
     {
-        dungeon_feature_type feat = env.grid(*ri);
+        EDungeonFeatureType feat = env.grid(*ri);
         if (feat_is_closed_door(feat))
         {
             // Check whether this door is already included in a gate.
@@ -2235,7 +2235,7 @@ static void _xom_place_decor()
     coord_def place;
     bool success = false;
     int aby = player_in_branch(BRANCH_ABYSS) ? 0 : 1;
-    dungeon_feature_type decor = random_choose_weighted(10, DNGN_ALTAR_XOM,
+    EDungeonFeatureType decor = random_choose_weighted(10, DNGN_ALTAR_XOM,
                                                         7, DNGN_TRAP_TELEPORT,
                                                         2, DNGN_CACHE_OF_FRUIT,
                                                         2, DNGN_CACHE_OF_MEAT,
@@ -2305,9 +2305,9 @@ static void _xom_change_scenery(int /*sever*/)
     int food_swapped       = 0;
     int trees_polymorphed  = 0;
 
-    dungeon_feature_type wtree = random_choose_weighted(4, DNGN_DEMONIC_TREE,
+    EDungeonFeatureType wtree = random_choose_weighted(4, DNGN_DEMONIC_TREE,
                                                         1, DNGN_PETRIFIED_TREE);
-    dungeon_feature_type btree = random_choose_weighted(1, DNGN_TREE,
+    EDungeonFeatureType btree = random_choose_weighted(1, DNGN_TREE,
                                                         3, DNGN_MANGROVE);
 
     for (coord_def pos : candidates)
@@ -2918,7 +2918,7 @@ static void _xom_wave_of_despair(int sever)
             dummy.type = MONS_HUMAN; // maybe random floor monsters? player genus?
             dummy.position = *di;
 
-            item_def* corpse = place_monster_corpse(dummy, true);
+            ItemDef* corpse = place_monster_corpse(dummy, true);
             if (corpse)
             {
                 turn_corpse_into_skeleton(*corpse);
@@ -3058,9 +3058,9 @@ static void _xom_fog(int /*sever*/)
     god_speaks(GOD_XOM, _get_xom_speech("cloud").c_str());
 }
 
-static item_def* _xom_get_random_worn_slot_item(equipment_slot item_slot)
+static ItemDef* _xom_get_random_worn_slot_item(EEquipmentSlot item_slot)
 {
-    vector<item_def*> worn_slot_item = you.equipment.get_slot_items(item_slot);
+    vector<ItemDef*> worn_slot_item = you.equipment.get_slot_items(item_slot);
 
     if (worn_slot_item.empty())
         return nullptr;
@@ -3076,7 +3076,7 @@ static void _xom_pseudo_miscast(int /*sever*/)
     vector<string> messages;
     vector<string> priority;
 
-    vector<item_def *> inv_items;
+    vector<ItemDef *> inv_items;
     for (auto &item : you.inv)
     {
         if (item.defined() && !item_is_equipped(item))
@@ -3089,12 +3089,12 @@ static void _xom_pseudo_miscast(int /*sever*/)
     ///////////////////////////////////
     // Dungeon feature dependent stuff.
 
-    vector<dungeon_feature_type> in_view;
+    vector<EDungeonFeatureType> in_view;
     vector<string> in_view_name;
 
     for (radius_iterator ri(you.pos(), LOS_DEFAULT); ri; ++ri)
     {
-        const dungeon_feature_type feat = env.grid(*ri);
+        const EDungeonFeatureType feat = env.grid(*ri);
         const string feat_name = feature_description_at(*ri, false,
                                                         DESC_THE);
         in_view.push_back(feat);
@@ -3150,7 +3150,7 @@ static void _xom_pseudo_miscast(int /*sever*/)
         }
     }
 
-    const dungeon_feature_type feat = env.grid(you.pos());
+    const EDungeonFeatureType feat = env.grid(you.pos());
 
     if (!feat_is_solid(feat) && feat_stair_direction(feat) == CMD_NO_CMD
         && !feat_is_trap(feat) && feat != DNGN_STONE_ARCH
@@ -3186,7 +3186,7 @@ static void _xom_pseudo_miscast(int /*sever*/)
 
     if (!inv_items.empty())
     {
-        const item_def &item = **random_iterator(inv_items);
+        const ItemDef &item = **random_iterator(inv_items);
         string name = item.name(DESC_YOUR, false, false, false);
         string str;
 
@@ -3305,7 +3305,7 @@ static void _xom_pseudo_miscast(int /*sever*/)
         messages.push_back(str);
     }
 
-    if (item_def* item = you.equipment.get_first_slot_item(SLOT_OFFHAND))
+    if (ItemDef* item = you.equipment.get_first_slot_item(SLOT_OFFHAND))
     {
         string name = "your " + item->name(DESC_BASENAME, false, false, false);
         string str = _get_xom_speech("offhand slot");
@@ -3316,7 +3316,7 @@ static void _xom_pseudo_miscast(int /*sever*/)
         messages.push_back(str);
     }
 
-    if (item_def* item = _xom_get_random_worn_slot_item(SLOT_CLOAK))
+    if (ItemDef* item = _xom_get_random_worn_slot_item(SLOT_CLOAK))
     {
         string name = "your " + item->name(DESC_BASENAME, false, false, false);
         string str = _get_xom_speech("cloak slot");
@@ -3332,7 +3332,7 @@ static void _xom_pseudo_miscast(int /*sever*/)
         messages.push_back(str);
     }
 
-    if (item_def* item = _xom_get_random_worn_slot_item(SLOT_HELMET))
+    if (ItemDef* item = _xom_get_random_worn_slot_item(SLOT_HELMET))
     {
         string name = "your " + item->name(DESC_BASENAME, false, false, false);
         string str = _get_xom_speech("helmet slot");
@@ -3348,7 +3348,7 @@ static void _xom_pseudo_miscast(int /*sever*/)
         messages.push_back(str);
     }
 
-    if (item_def* item = _xom_get_random_worn_slot_item(SLOT_GLOVES))
+    if (ItemDef* item = _xom_get_random_worn_slot_item(SLOT_GLOVES))
     {
         string name = "your " + item->name(DESC_BASENAME, false, false, false);
         string str = _get_xom_speech("gloves slot");
@@ -3359,7 +3359,7 @@ static void _xom_pseudo_miscast(int /*sever*/)
         messages.push_back(str);
     }
 
-    if (item_def* item = _xom_get_random_worn_slot_item(SLOT_LOWER_BODY))
+    if (ItemDef* item = _xom_get_random_worn_slot_item(SLOT_LOWER_BODY))
     {
         string name = "your " + item->name(DESC_BASENAME, false, false, false);
         string str = _get_xom_speech("boots slot");
@@ -3370,7 +3370,7 @@ static void _xom_pseudo_miscast(int /*sever*/)
         messages.push_back(str);
     }
 
-    if (item_def* item = you.equipment.get_first_slot_item(SLOT_AMULET))
+    if (ItemDef* item = you.equipment.get_first_slot_item(SLOT_AMULET))
     {
         string name = "your " + item->name(DESC_BASENAME, false, false, false);
         string str = _get_xom_speech("amulet slot");
@@ -3386,7 +3386,7 @@ static void _xom_pseudo_miscast(int /*sever*/)
         messages.push_back(str);
     }
 
-    if (item_def* item = you.equipment.get_first_slot_item(SLOT_GIZMO))
+    if (ItemDef* item = you.equipment.get_first_slot_item(SLOT_GIZMO))
     {
         string name = "your " + item->name(DESC_BASENAME, false, false, false);
         string str = _get_xom_speech("gizmo slot");
@@ -3397,7 +3397,7 @@ static void _xom_pseudo_miscast(int /*sever*/)
         messages.push_back(str);
     }
 
-    if (item_def* item = _xom_get_random_worn_slot_item(SLOT_RING))
+    if (ItemDef* item = _xom_get_random_worn_slot_item(SLOT_RING))
     {
         // Don't just say "your ring" here. We want to know which one.
         string name = "your " + item->name(DESC_QUALNAME, false, false, false);
@@ -3418,7 +3418,7 @@ static void _xom_pseudo_miscast(int /*sever*/)
         messages.push_back(str);
     }
 
-    if (item_def* item = you.body_armour())
+    if (ItemDef* item = you.body_armour())
     {
         string name = "your " + item->name(DESC_BASENAME, false, false, false);
         string str;
@@ -3471,7 +3471,7 @@ static void _xom_chaos_upgrade(int /*sever*/)
     bool rc = false;
     for (int i = 0; i < 3 && !rc; ++i)
     {
-        item_def* const item = mon->mslot_item(slots[i]);
+        ItemDef* const item = mon->mslot_item(slots[i]);
         if (item && _is_chaos_upgradeable(*item))
         {
             _do_chaos_upgrade(*item, mon);
@@ -3547,7 +3547,7 @@ bool move_stair(coord_def stair_pos, bool away, bool allow_under)
     if (!allow_under)
         ASSERT(stair_pos != you.pos());
 
-    dungeon_feature_type feat = env.grid(stair_pos);
+    EDungeonFeatureType feat = env.grid(stair_pos);
     ASSERT(feat_stair_direction(feat) != CMD_NO_CMD);
 
     coord_def begin, towards;
@@ -3709,7 +3709,7 @@ static vector<coord_def> _nearby_stairs()
         if (!cell_see_cell(you.pos(), *ri, LOS_SOLID_SEE))
             continue;
 
-        dungeon_feature_type feat = env.grid(*ri);
+        EDungeonFeatureType feat = env.grid(*ri);
         if (feat_stair_direction(feat) != CMD_NO_CMD
             && feat != DNGN_ENTER_SHOP)
         {
@@ -4326,7 +4326,7 @@ static void _xom_cleaving(int sever)
 
     you.increase_duration(DUR_CLEAVE, 10 + random2(sever));
 
-    if (const item_def* const weapon = you.weapon())
+    if (const ItemDef* const weapon = you.weapon())
     {
         const bool axe = item_attack_skill(*weapon) == SK_AXES;
         mprf(MSGCH_DURATION,
@@ -4362,7 +4362,7 @@ static void _handle_accidental_death(const int orig_hp,
 
     string speech_type = XOM_SPEECH("accidental homicide");
 
-    const dungeon_feature_type feat = env.grid(you.pos());
+    const EDungeonFeatureType feat = env.grid(you.pos());
 
     switch (you.escaped_death_cause)
     {
@@ -5173,13 +5173,13 @@ xom_event_type xom_acts(int sever, maybe_bool nice, int tension, bool debug)
     return action;
 }
 
-void xom_check_lost_item(const item_def& item)
+void xom_check_lost_item(const ItemDef& item)
 {
     if (is_unrandom_artefact(item))
         xom_is_stimulated(100, "Xom snickers.", true);
 }
 
-void xom_check_destroyed_item(const item_def& item)
+void xom_check_destroyed_item(const ItemDef& item)
 {
     if (is_unrandom_artefact(item))
         xom_is_stimulated(100, "Xom snickers.", true);

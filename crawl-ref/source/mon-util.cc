@@ -125,7 +125,7 @@ bool monster_inherently_flies(const Monster &mons)
         || mons.has_facet(BF_BAT);
 }
 
-dungeon_feature_type preferred_feature_type(EMonsterType mt)
+EDungeonFeatureType preferred_feature_type(EMonsterType mt)
 {
     const habitat_type ht = mons_class_habitat(mt);
     if (ht & HT_DRY_LAND)
@@ -203,7 +203,7 @@ void init_monsters()
     mon_entry.init(-1);
 
     // Next, fill static array with location of entry in mondata[]. {dlb}:
-    for (unsigned int i = 0; i < MONDATASIZE; ++i)
+    for (uint32_t i = 0; i < MONDATASIZE; ++i)
         mon_entry[mondata[i].mc] = i;
 
     // Finally, monsters yet with dummy entries point to TTTSNB(tm). {dlb}:
@@ -382,11 +382,11 @@ bool mons_class_flag(EMonsterType mc, monclass_flags_t bits)
     return me && (me->bitfields & bits);
 }
 
-int Monster::wearing(object_class_type obj_type, int sub_type,
+int Monster::wearing(EObjectClassType obj_type, int sub_type,
                      bool count_plus, bool) const
 {
     int ret = 0;
-    const item_def *item = 0;
+    const ItemDef *item = 0;
 
     if (!alive())
         return 0;
@@ -438,10 +438,10 @@ int Monster::wearing(object_class_type obj_type, int sub_type,
     return ret;
 }
 
-int Monster::wearing_ego(object_class_type obj_type, int special) const
+int Monster::wearing_ego(EObjectClassType obj_type, int special) const
 {
     int ret = 0;
-    const item_def *item = 0;
+    const ItemDef *item = 0;
 
     if (!alive())
         return 0;
@@ -493,7 +493,7 @@ int Monster::wearing_ego(object_class_type obj_type, int special) const
 }
 
 int Monster::scan_artefacts(artefact_prop_type ra_prop,
-                            vector<const item_def *> *matches) const
+                            vector<const ItemDef *> *matches) const
 {
     UNUSED(matches); //TODO: implement this when it will be required somewhere
 
@@ -985,7 +985,7 @@ static void _mimic_vanish(const coord_def& pos, const string& name)
 static void _destroy_mimic_feature(const coord_def &pos)
 {
 #if TAG_MAJOR_VERSION == 34
-    const dungeon_feature_type feat = env.grid(pos);
+    const EDungeonFeatureType feat = env.grid(pos);
 #endif
 
     unnotice_feature(level_pos(level_id::current(), pos));
@@ -1002,13 +1002,13 @@ static void _destroy_mimic_feature(const coord_def &pos)
 
 void discover_mimic(const coord_def& pos)
 {
-    item_def* item = item_mimic_at(pos);
+    ItemDef* item = item_mimic_at(pos);
     const bool feature_mimic = !item && current_feature_is_mimic_at(pos);
     // Is there really a mimic here?
     if (!item && !feature_mimic)
         return;
 
-    const dungeon_feature_type feat = env.grid(pos);
+    const EDungeonFeatureType feat = env.grid(pos);
 
     // If the feature has been destroyed, don't create a floor mimic.
     if (feature_mimic && !feat_is_mimicable(feat, false))
@@ -1631,7 +1631,7 @@ bool mons_class_can_use_transporter(EMonsterType mc)
     return !mons_is_tentacle_or_tentacle_segment(mc);
 }
 
-bool mons_can_use_stairs(const Monster& mon, dungeon_feature_type stair)
+bool mons_can_use_stairs(const Monster& mon, EDungeonFeatureType stair)
 {
     if (!mons_class_can_use_stairs(mon.type))
         return false;
@@ -1986,7 +1986,7 @@ mon_attack_def mons_attack_spec(const Monster& m, int attk_number,
 
     if (mon.type == MONS_ARMOUR_ECHO)
     {
-        item_def *def = mon.get_defining_object();
+        ItemDef *def = mon.get_defining_object();
         if (def)
         {
             ASSERT(def->base_type == OBJ_ARMOUR);
@@ -2606,7 +2606,7 @@ vector<mon_spell_slot> get_unique_spells(const monster_info &mi,
     const mon_spellbook_type book = get_spellbook(mi);
 
     // TODO: should we build an index to speed this reverse lookup?
-    unsigned int msidx;
+    uint32_t msidx;
     for (msidx = 0; msidx < ARRAYSZ(mspell_list); ++msidx)
         if (mspell_list[msidx].type == book)
             break;
@@ -3810,7 +3810,7 @@ bool monster_senior(const Monster& m1, const Monster& m2, bool fleeing)
 
 // XXX: This is very redundant with habitat_is_compatible and is barely used
 // outside of creature merging checks, and should be refactored out.
-bool mons_class_can_pass(EMonsterType mc, dungeon_feature_type grid)
+bool mons_class_can_pass(EMonsterType mc, EDungeonFeatureType grid)
 {
     // Malign portal *only* passable by eldritch horrors
     if (grid == DNGN_MALIGN_GATEWAY)
@@ -3921,7 +3921,7 @@ void mons_remove_from_grid(const Monster& mon)
         env.mgrid(pos) = NON_MONSTER;
 }
 
-mon_inv_type equip_slot_to_mslot(equipment_slot eq)
+mon_inv_type equip_slot_to_mslot(EEquipmentSlot eq)
 {
     switch (eq)
     {
@@ -3934,7 +3934,7 @@ mon_inv_type equip_slot_to_mslot(equipment_slot eq)
     }
 }
 
-mon_inv_type item_to_mslot(const item_def &item)
+mon_inv_type item_to_mslot(const ItemDef &item)
 {
     switch (item.base_type)
     {
@@ -4386,7 +4386,7 @@ string do_mon_str_replacements(const string& in_msg, const Monster& mons,
     // XXX: Shouldn't be able to see 'fake' monsters
     if (you.see_cell(mons.pos()) && mons.mid != MID_NOBODY)
     {
-        dungeon_feature_type feat = env.grid(mons.pos());
+        EDungeonFeatureType feat = env.grid(mons.pos());
         if (feat_is_solid(feat) || feat >= NUM_FEATURES)
             msg = replace_all(msg, "@surface@", "buggy surface");
         else if (feat == DNGN_LAVA)
@@ -4851,7 +4851,7 @@ Monster *monster_by_mid(mid_t m, bool require_valid)
             return &env.mons[YOU_FAULTLESS];
     }
 
-    if (unsigned short *mc = map_find(env.mid_cache, m))
+    if (uint16_t *mc = map_find(env.mid_cache, m))
         return &env.mons[*mc];
     return 0;
 }
@@ -5313,7 +5313,7 @@ int spell_freq_for_hd(int hd)
 void normalize_spell_freq(monster_spells &spells, int total_freq)
 {
     // Not using std::accumulate because slot.freq is only a uint8_t.
-    unsigned int total_given_freq = 0;
+    uint32_t total_given_freq = 0;
     for (const auto &slot : spells)
         total_given_freq += slot.freq;
 

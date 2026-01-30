@@ -1268,7 +1268,7 @@ void SkillMenu::init_flags()
     else
         set_flag(SKMF_APTITUDE);
 
-    for (unsigned int i = 0; i < NUM_SKILLS; ++i)
+    for (uint32_t i = 0; i < NUM_SKILLS; ++i)
     {
         ESkillType type = ESkillType(i);
         if (you.skill(type, 10) > you.skill(type, 10, true))

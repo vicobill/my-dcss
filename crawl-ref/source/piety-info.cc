@@ -92,7 +92,7 @@ void PietyInfo::register_piety_gain(PietyGainEvent event)
     update_rank();
 }
 
-void PietyInfo::register_piety_loss(unsigned int amount)
+void PietyInfo::register_piety_loss(uint32_t amount)
 {
     if (!god_is_tracked(you.religion) || rank_info.empty())
         return;

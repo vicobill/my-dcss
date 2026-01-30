@@ -52,7 +52,7 @@ crawl_view_geometry crawl_view;
 string screenshot()
 {
     vector<string> lines(crawl_view.viewsz.y);
-    unsigned int lsp = GXM;
+    uint32_t lsp = GXM;
     for (int y = 0; y < crawl_view.viewsz.y; y++)
     {
         string line;
@@ -74,7 +74,7 @@ string screenshot()
             else
                 break;
         // see how much it can be left-trimmed
-        for (unsigned int x = 0; x < line.length(); x++)
+        for (uint32_t x = 0; x < line.length(); x++)
             if (line[x] != ' ')
             {
                 if (lsp > x)
@@ -90,7 +90,7 @@ string screenshot()
         lines.pop_back();       // then from the bottom
 
     ostringstream ss;
-    unsigned int y = 0;
+    uint32_t y = 0;
     for (y = 0; y < lines.size() && lines[y].empty(); y++)
         ;                       // ... and from the top
     for (; y < lines.size(); y++)
@@ -193,7 +193,7 @@ bool view_update()
     return false;
 }
 
-void animation_delay(unsigned int ms, bool do_refresh)
+void animation_delay(uint32_t ms, bool do_refresh)
 {
     // this leaves any Options.use_animations & UA_BEAM checks to the caller;
     // but maybe it could be refactored into here
@@ -708,7 +708,7 @@ struct tile_overlay
     tileidx_t tile;
 };
 static vector<tile_overlay> tile_overlays;
-static unsigned int tile_overlay_i;
+static uint32_t tile_overlay_i;
 
 void view_add_tile_overlay(const coord_def &gc, tileidx_t tile)
 {
@@ -722,7 +722,7 @@ struct glyph_overlay
     cglyph_t glyph;
 };
 static vector<glyph_overlay> glyph_overlays;
-static unsigned int glyph_overlay_i;
+static uint32_t glyph_overlay_i;
 
 void view_add_glyph_overlay(const coord_def &gc, cglyph_t glyph)
 {
@@ -749,7 +749,7 @@ void flash_tile(coord_def p, colour_t colour, int delay, tileidx_t tile)
         UNUSED(tile);
 #endif
         view_add_glyph_overlay(p, {dchar_glyph(DCHAR_FIRED_ZAP),
-                                   static_cast<unsigned short>(colour)});
+                                   static_cast<uint16_t>(colour)});
 
     if (delay > 0)
         animation_delay(delay, true);

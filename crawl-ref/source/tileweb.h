@@ -89,7 +89,7 @@ struct player_info
 
     vector<status_info> status;
 
-    FixedVector<item_def, ENDOFPACK> inv;
+    FixedVector<ItemDef, ENDOFPACK> inv;
     FixedVector<bool, ENDOFPACK> inv_uselessness;
     bool offhand_weapon;
     int8_t quiver_item;
@@ -126,7 +126,7 @@ public:
 
     void mark_for_redraw(const coord_def& gc);
     void set_need_redraw();
-    bool need_redraw(unsigned int min_tick_delay = 0) const;
+    bool need_redraw(uint32_t min_tick_delay = 0) const;
     void redraw();
 
     void place_cursor(cursor_type type, const coord_def &gc);
@@ -268,7 +268,7 @@ protected:
     WebtilesUIState m_last_ui_state;
     vector<int> m_ui_cutoff_stack;
 
-    unsigned int m_last_tick_redraw;
+    uint32_t m_last_tick_redraw;
     bool m_need_redraw;
     bool m_layout_reset;
 
@@ -336,7 +336,7 @@ protected:
                        map<uint32_t, coord_def>& new_monster_locs,
                        bool force_full);
     void _send_player(bool force_full = false);
-    void _send_item(item_def& current, const item_def& next,
+    void _send_item(ItemDef& current, const ItemDef& next,
                     bool& current_uselessness,
                     bool force_full);
     void _send_messages();

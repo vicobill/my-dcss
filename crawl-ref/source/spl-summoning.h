@@ -114,11 +114,11 @@ ESpret cast_fulminating_prism(Actor* caster, int pow,
                                   bool is_shadow = false);
 int prism_hd(int pow, bool random = true);
 
-Monster* find_spectral_weapon(const item_def& weapon);
+Monster* find_spectral_weapon(const ItemDef& weapon);
 void end_spectral_weapon(Monster* mons, bool killed, bool quiet = false);
 void check_spectral_weapon(Actor &agent);
 Monster* create_spectral_weapon(const Actor &agent, coord_def pos,
-                                item_def& weapon);
+                                ItemDef& weapon);
 
 ESpret cast_infestation(int pow, Bolt &beam, bool fail);
 

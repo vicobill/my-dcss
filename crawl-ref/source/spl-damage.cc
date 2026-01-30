@@ -1093,7 +1093,7 @@ static ai_action::goodness _fire_permafrost_at(const Actor &agent, int pow,
 
     zappy(ZAP_PERMAFROST_ERUPTION_COLD, pow, mon, beam);
     beam.ex_size       = 1;
-    beam.ac_rule       = ac_type::none;
+    beam.ac_rule       = AcType::none;
     beam.apply_beam_conducts();
     beam.refine_for_explosion();
     if (is_tracer)
@@ -1357,7 +1357,7 @@ struct feature_frag
     frag_damage_type damage;
 };
 
-static const map<dungeon_feature_type, feature_frag> fraggable_terrain = {
+static const map<EDungeonFeatureType, feature_frag> fraggable_terrain = {
     // Stone and rock terrain
     { DNGN_ROCK_WALL, { "rock", "wall" } },
     { DNGN_SLIMY_WALL, { "rock", "wall" } },
@@ -1398,7 +1398,7 @@ static const map<dungeon_feature_type, feature_frag> fraggable_terrain = {
 static bool _init_frag_grid(frag_effect &effect,
                             coord_def target, const char **what)
 {
-    const dungeon_feature_type grid = env.grid(target);
+    const EDungeonFeatureType grid = env.grid(target);
 
     auto frag_f = fraggable_terrain.find(grid);
     if (frag_f == fraggable_terrain.end())
@@ -1626,7 +1626,7 @@ static int _shatter_monsters(coord_def where, int pow, Actor *agent)
     return damage;
 }
 
-static const map<dungeon_feature_type, int> terrain_shatter_chances = {
+static const map<EDungeonFeatureType, int> terrain_shatter_chances = {
     { DNGN_CLOSED_DOOR,     100 }, // also applies to all other door types
     { DNGN_GRATE,           100 },
     { DNGN_ORCISH_IDOL,     100 },
@@ -1653,7 +1653,7 @@ int terrain_shatter_chance(coord_def where, const Actor &agent)
     if (env.markers.property_at(where, MAT_ANY, "veto_destroy") == "veto")
         return 0;
 
-    dungeon_feature_type feat = env.grid(where);
+    EDungeonFeatureType feat = env.grid(where);
     if (feat_is_tree(feat))
     {
         if (agent.deity() == GOD_FEDHAS)
@@ -1678,7 +1678,7 @@ static int _shatter_walls(coord_def where, Actor *agent)
 
     if (you.see_cell(where))
     {
-        const dungeon_feature_type feat = env.grid(where);
+        const EDungeonFeatureType feat = env.grid(where);
         if (feat_is_door(feat))
             mpr("A door shatters!");
         else if (feat == DNGN_GRATE)
@@ -2658,7 +2658,7 @@ static int _discharge_monsters(const coord_def &where, int pow,
     if (&agent == victim)
         damage = div_rand_round(damage, 2);
 
-    damage = max(0, victim->apply_ac(damage, 0, ac_type::half));
+    damage = max(0, victim->apply_ac(damage, 0, AcType::half));
 
     if (could_harm(&agent, victim, true, true))
     {
@@ -2901,7 +2901,7 @@ static void _do_chain_jolt(const Actor& agent, vector<coord_def>& targets, dice_
         Monster* mon = act->as_monster();
         const int rolled_dam = damage.roll();
         const int post_ac_dam = max(0, act->apply_ac(rolled_dam, 0,
-                                                     ac_type::half));
+                                                     AcType::half));
         const int post_resist_dam = mon ? mons_adjust_flavoured(mon, beam,
                                                                 post_ac_dam)
                                         : check_your_resists(post_ac_dam,
@@ -3448,7 +3448,7 @@ void forest_damage(const Actor *mon)
                             "A root lunges up near @foe@");
                 }
                 else if (!(dmg = foe->apply_ac(hd + random2(hd), hd * 2 - 1,
-                                               ac_type::proportional)))
+                                               AcType::proportional)))
                 {
                     msg = random_choose(
                             "@foe@ @is@ scraped by a branch",
@@ -4665,7 +4665,7 @@ static void _discharge_maxwells_coupling()
         big_cloud(CLOUD_ELECTRICITY, &you, pos, random_range(4, 8), random_range(8, 12));
     }
 
-    item_def* corpse = monster_die(*mon, KILL_YOU,
+    ItemDef* corpse = monster_die(*mon, KILL_YOU,
                                     actor_to_death_source(&you));
     if (corpse && !goldify)
         destroy_item(corpse->index());
@@ -4866,7 +4866,7 @@ ESpret cast_magnavolt(coord_def target, int pow, bool fail)
 
     // Then zap all magnetized enemies.
     mpr("Electricity arcs towards the magnetite!");
-    for (unsigned int i = 0; i < targets.size(); ++i)
+    for (uint32_t i = 0; i < targets.size(); ++i)
     {
         Bolt volt;
         zappy(ZAP_MAGNAVOLT, pow, false, volt);
@@ -4951,7 +4951,7 @@ static void _show_fusillade_explosion(map<coord_def, EBeamType>& hit_map,
     if (!(Options.use_animations & UA_BEAM))
         return;
 
-    for (unsigned int j = 0; j < exp_map.size(); ++j)
+    for (uint32_t j = 0; j < exp_map.size(); ++j)
     {
         const coord_def pos = exp_map[j];
         if (you.see_cell(pos))
@@ -5078,7 +5078,7 @@ void fire_fusillade()
 
     // Aim up to 3 shots at random valid enemies
     int num_shots = 3;
-    for (unsigned int i = 0; i < targs.size() && num_shots > 0; ++i)
+    for (uint32_t i = 0; i < targs.size() && num_shots > 0; ++i)
     {
         _calc_fusillade_explosion(targs[i]->pos(), concoction_flavours[3 - num_shots],
                                   hit_map, exp_map[3 - num_shots]);
@@ -5103,7 +5103,7 @@ void fire_fusillade()
 
         shuffle_array(empty_spot);
 
-        for (unsigned int i = 0; i < empty_spot.size() && num_shots > 0; ++i)
+        for (uint32_t i = 0; i < empty_spot.size() && num_shots > 0; ++i)
         {
             _calc_fusillade_explosion(empty_spot[i], concoction_flavours[3 - num_shots],
                                       hit_map, exp_map[3 - num_shots], quick_anim);
@@ -5254,7 +5254,7 @@ dice_def fortress_blast_damage(int AC, bool is_monster)
     return zap_damage(ZAP_FORTRESS_BLAST, power, is_monster, false);
 }
 
-static int _catalyst_weapon_power(const item_def* wpn, bool random)
+static int _catalyst_weapon_power(const ItemDef* wpn, bool random)
 {
     if (!wpn)
         return unarmed_base_damage(random) + unarmed_base_damage_bonus(random);
@@ -5263,7 +5263,7 @@ static int _catalyst_weapon_power(const item_def* wpn, bool random)
     return random ? div_rand_round(wpn_dam * 9, 5) : wpn_dam * 9 / 5;
 }
 
-dice_def detonation_catalyst_damage(int pow, bool real, const item_def* wpn)
+dice_def detonation_catalyst_damage(int pow, bool real, const ItemDef* wpn)
 {
     int wpn_dam = 0;
     int power_factor = real ? div_rand_round(pow, 10) : pow / 10;
@@ -5273,12 +5273,12 @@ dice_def detonation_catalyst_damage(int pow, bool real, const item_def* wpn)
     // For the UI, average the power of both coglin weapons together
     else
     {
-        vector<item_def*> weapons = you.equipment.get_slot_items(SLOT_WEAPON);
+        vector<ItemDef*> weapons = you.equipment.get_slot_items(SLOT_WEAPON);
         if (weapons.empty())
             wpn_dam = _catalyst_weapon_power(nullptr, false);
         else
         {
-            for (item_def* weapon : weapons)
+            for (ItemDef* weapon : weapons)
                 wpn_dam += _catalyst_weapon_power(weapon, false);
             wpn_dam /= weapons.size();
         }
@@ -5291,7 +5291,7 @@ dice_def detonation_catalyst_damage(int pow, bool real, const item_def* wpn)
     return calc_dice(2, wpn_dam, real);
 }
 
-void do_catalyst_explosion(coord_def center, const item_def* wpn)
+void do_catalyst_explosion(coord_def center, const ItemDef* wpn)
 {
     vector<coord_def> blast_targets;
 

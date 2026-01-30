@@ -790,7 +790,7 @@ static const map<ESpellType, mons_spell_logic> spell_to_logic = {
                 if (!mi->is_peripheral() && could_harm_enemy(&caster, *mi))
                     targs.push_back(*mi);
 
-            const unsigned int num_targs = (targs.size() * random_range(30, 50) / 100)
+            const uint32_t num_targs = (targs.size() * random_range(30, 50) / 100)
                                            + 1;
             shuffle_array(targs);
             const int draw_delay = 150 / num_targs;
@@ -822,7 +822,7 @@ static const map<ESpellType, mons_spell_logic> spell_to_logic = {
                 }
             }
             const int pow = mons_spellpower(caster, SPELL_SHADOW_BIND);
-            const unsigned int num_targs = div_rand_round(pow, 30);
+            const uint32_t num_targs = div_rand_round(pow, 30);
             shuffle_array(targs);
             for (size_t i = 0; i < targs.size() && i < num_targs; ++i)
             {
@@ -1639,7 +1639,7 @@ static bool _cast_seismic_stomp(const Monster& caster, Bolt& beam, bool check_on
         return false;
 
     const int pow = mons_spellpower(caster, SPELL_SEISMIC_STOMP);
-    const unsigned int num_targs = 2 + div_rand_round((int)max(0, pow - 50), 40);
+    const uint32_t num_targs = 2 + div_rand_round((int)max(0, pow - 50), 40);
     shuffle_array(targs);
     for (size_t i = 0; i < targs.size() && i < num_targs; ++i)
     {
@@ -1688,7 +1688,7 @@ static bool _cast_landbreaker(const Monster& caster, Bolt& beam, bool check_only
         return false;
 
     const int pow = mons_spellpower(caster, SPELL_LANDBREAKER);
-    const unsigned int num_targs = 2 + div_rand_round((int)max(0, pow - 50), 40);
+    const uint32_t num_targs = 2 + div_rand_round((int)max(0, pow - 50), 40);
     shuffle_array(targs);
     for (size_t i = 0; i < targs.size() && i < num_targs; ++i)
     {
@@ -3204,7 +3204,7 @@ static void _corrupt_locale(Monster &mons)
     lugonu_corrupt_level_monster(mons);
 }
 
-static void _set_door(set<coord_def> door, dungeon_feature_type feat)
+static void _set_door(set<coord_def> door, EDungeonFeatureType feat)
 {
     for (const auto &dc : door)
     {
@@ -3214,7 +3214,7 @@ static void _set_door(set<coord_def> door, dungeon_feature_type feat)
 }
 
 static int _tension_door_closed(set<coord_def> door,
-                                dungeon_feature_type old_feat)
+                                EDungeonFeatureType old_feat)
 {
     // this unwind is a bit heavy, but because out-of-los clouds dissipate
     // instantly, they can be wiped out by these door tests.
@@ -3302,7 +3302,7 @@ static vector<coord_def> _get_push_spaces_max_tension(const coord_def& pos,
     {
         set<coord_def> all_door;
         find_connected_identical(pos, all_door);
-        dungeon_feature_type old_feat = env.grid(pos);
+        EDungeonFeatureType old_feat = env.grid(pos);
 
         act->set_position(c);
         int new_tension = _tension_door_closed(all_door, old_feat);
@@ -3333,7 +3333,7 @@ static bool _should_force_door_shut(const coord_def& door)
     if (!feat_is_open_door(env.grid(door)))
         return false;
 
-    dungeon_feature_type old_feat = env.grid(door);
+    EDungeonFeatureType old_feat = env.grid(door);
 
     set<coord_def> all_door;
     find_connected_identical(door, all_door);
@@ -3487,7 +3487,7 @@ static bool _seal_doors_and_stairs(const Monster* warden,
 
             set<coord_def> all_door;
             find_connected_identical(*ri, all_door);
-            const dungeon_feature_type sealed_feat =
+            const EDungeonFeatureType sealed_feat =
                 opc_default(*ri) == OPC_CLEAR ? DNGN_SEALED_CLEAR_DOOR
                                               : DNGN_SEALED_DOOR;
             for (const auto &dc : all_door)
@@ -3502,7 +3502,7 @@ static bool _seal_doors_and_stairs(const Monster* warden,
             if (check_only)
                 return true;
 
-            dungeon_feature_type stype;
+            EDungeonFeatureType stype;
             if (feat_stair_direction(env.grid(*ri)) == CMD_GO_UPSTAIRS)
                 stype = DNGN_SEALED_STAIRS_UP;
             else
@@ -3972,7 +3972,7 @@ bool mons_word_of_recall(Monster* mons, int recall_target, int min_dist)
     shuffle_array(mon_list);
 
     const coord_def target   = (mons) ? mons->pos() : you.pos();
-    const unsigned short foe = (mons) ? mons->foe   : short{MHITYOU};
+    const uint16_t foe = (mons) ? mons->foe   : short{MHITYOU};
 
     // Now actually recall things
     vector<Monster*> recalled;
@@ -4888,7 +4888,7 @@ static mon_spell_slot _find_spell_prospect(const Monster &mons,
     const bool near_battle = in_battle || mon_enemies_around(&mons);
 
     unsigned what = random2(200);
-    unsigned int i = 0;
+    uint32_t i = 0;
     for (; i < hspell_pass.size(); i++)
     {
         if (_spell_flags_invalid_for_situation(mons, hspell_pass[i]))
@@ -5265,7 +5265,7 @@ bool handle_mon_spell(Monster* mons)
         {
             mons->props.erase(MON_SPELL_USABLE_KEY);
 
-            for (unsigned int i = 0; i < hspell_pass.size(); ++i)
+            for (uint32_t i = 0; i < hspell_pass.size(); ++i)
             {
                 Bolt test_beam = beem;
 
@@ -5639,7 +5639,7 @@ static void _cast_divine_armament(Monster& mons, mon_spell_slot slot, Bolt&)
         int pow;
 
         // Choose weapon type consistently based on the caster
-        item_def& wpn(*weapon->weapon());
+        ItemDef& wpn(*weapon->weapon());
 
         switch (tier)
         {
@@ -6358,7 +6358,7 @@ static void _blink_allies_away(const Monster* mon)
     int count = max(1, mon->spell_hd(SPELL_BLINK_ALLIES_AWAY) / 8
                        + random2(mon->spell_hd(SPELL_BLINK_ALLIES_AWAY) / 4));
 
-    for (unsigned int i = 0; i < allies.size() && count; ++i)
+    for (uint32_t i = 0; i < allies.size() && count; ++i)
     {
         if (blink_away(allies[i], &you, false))
             count--;
@@ -6634,7 +6634,7 @@ static void _flay(const Monster &caster, Actor &defender, int damage)
     blood_spray(defender.pos(), defender.type, 20);
 
     // Compute and store new blood spatters
-    unsigned int i = 0;
+    uint32_t i = 0;
     for (radius_iterator ri(defender.pos(), LOS_SOLID); ri; ++ri)
     {
         if (env.pgrid(*ri) & FPROP_BLOODY)
@@ -7134,7 +7134,7 @@ static void _cast_bestow_arms(Monster& caster)
     }
 
     // Pick a weapon to give everyone
-    item_def wpn;
+    ItemDef wpn;
     wpn.base_type = OBJ_WEAPONS;
     wpn.sub_type = random_choose_weighted(
                         two_hand_eligable ? 14 : 0, WPN_BARDICHE,
@@ -7180,7 +7180,7 @@ static void _cast_bestow_arms(Monster& caster)
         if (mons_wields_two_weapons(*mon) && is_ranged_weapon_type(wpn.sub_type))
             continue;
 
-        item_def clone = wpn;
+        ItemDef clone = wpn;
 
         // Save their previous weapons, if they were using any
         if (mon->inv[MSLOT_WEAPON] != NON_ITEM)
@@ -8333,8 +8333,8 @@ void mons_cast(Monster* mons, Bolt pbolt, ESpellType spell_cast,
     {
         // Swap weapons if necessary so that that happens before the spell
         // casting message.
-        const item_def *weapon = mons->mslot_item(MSLOT_WEAPON);
-        const item_def *swap = mons->mslot_item(MSLOT_ALT_WEAPON);
+        const ItemDef *weapon = mons->mslot_item(MSLOT_WEAPON);
+        const ItemDef *swap = mons->mslot_item(MSLOT_ALT_WEAPON);
         if (swap && is_range_weapon(*swap) && (!weapon || !is_range_weapon(*weapon)))
             mons->swap_weapons();
         mons_cast_noise(mons, pbolt, spell_cast, slot_flags);
@@ -8771,7 +8771,7 @@ static void _speech_keys(vector<string>& key_list,
     key_list.push_back(spell_name + cast_str);
 
     // Only postfix "targeted" after this point.
-    const unsigned int num_spell_keys = key_list.size();
+    const uint32_t num_spell_keys = key_list.size();
 
     // Next the monster type name, then species name, then genus name.
     key_list.push_back(mon_type + cast_str);
@@ -8794,7 +8794,7 @@ static void _speech_keys(vector<string>& key_list,
     if (targeted)
     {
         // For targeted spells, try with the targeted suffix first.
-        for (unsigned int i = key_list.size() - 1; i >= num_spell_keys; i--)
+        for (uint32_t i = key_list.size() - 1; i >= num_spell_keys; i--)
         {
             string str = key_list[i] + " targeted";
             key_list.insert(key_list.begin() + i, str);

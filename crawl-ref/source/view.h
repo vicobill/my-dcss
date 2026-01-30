@@ -23,12 +23,12 @@ void view_update_at(const coord_def &pos);
 void redraw_view_at(coord_def pos);
 class Targeter;
 
-static inline void scaled_delay(unsigned int ms)
+static inline void scaled_delay(uint32_t ms)
 {
     delay(ms * Options.view_delay / DEFAULT_VIEW_DELAY);
 }
 
-void animation_delay(unsigned int ms, bool do_refresh);
+void animation_delay(uint32_t ms, bool do_refresh);
 
 void flash_view(use_animation_type a, colour_t colour,
                 Targeter *where = nullptr);

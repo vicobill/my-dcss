@@ -147,7 +147,7 @@ static void _actor_areas(Actor *a)
 
         for (radius_iterator ri(a->pos(), r, C_SQUARE, LOS_SOLID); ri; ++ri)
         {
-            dungeon_feature_type f = env.grid(*ri);
+            EDungeonFeatureType f = env.grid(*ri);
 
             if (feat_has_solid_floor(f) && !feat_is_water(f))
                 _set_agrid_flag(*ri, areaprop::liquified);
@@ -616,11 +616,11 @@ int Monster::halo_radius() const
 {
     int size = -1;
 
-    item_def* wpn = mslot_item(MSLOT_WEAPON);
+    ItemDef* wpn = mslot_item(MSLOT_WEAPON);
     if (wpn && is_unrandom_artefact(*wpn, UNRAND_EOS))
         size = max(size, 3);
 
-    item_def* alt_wpn = mslot_item(MSLOT_ALT_WEAPON);
+    ItemDef* alt_wpn = mslot_item(MSLOT_ALT_WEAPON);
     if (mons_wields_two_weapons(*this) && alt_wpn
         && is_unrandom_artefact(*alt_wpn, UNRAND_EOS))
     {
@@ -768,18 +768,18 @@ int Monster::umbra_radius() const
     if (mons_is_ghost_demon(type))
         size = ghost_umbra_radius();
 
-    item_def* wpn = mslot_item(MSLOT_WEAPON);
+    ItemDef* wpn = mslot_item(MSLOT_WEAPON);
     if (wpn && is_unrandom_artefact(*wpn, UNRAND_BRILLIANCE))
         size = max(size, 3);
 
-    item_def* alt_wpn = mslot_item(MSLOT_ALT_WEAPON);
+    ItemDef* alt_wpn = mslot_item(MSLOT_ALT_WEAPON);
     if (mons_wields_two_weapons(*this) && alt_wpn
         && is_unrandom_artefact(*alt_wpn, UNRAND_BRILLIANCE))
     {
         size = max(size, 3);
     }
 
-    item_def* ring = mslot_item(MSLOT_JEWELLERY);
+    ItemDef* ring = mslot_item(MSLOT_JEWELLERY);
     if (ring && is_unrandom_artefact(*ring, UNRAND_SHADOWS))
         size = max(size, 3);
 

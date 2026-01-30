@@ -30,7 +30,7 @@ GodMenuEntry::GodMenuEntry(EGodType god_, bool long_name) :
     colour_text = colour_to_str(c);
     data = &text;
 
-    const dungeon_feature_type feat = altar_for_god(god_);
+    const EDungeonFeatureType feat = altar_for_god(god_);
     if (feat)
     {
         const tileidx_t idx = tileidx_feature_base(feat);

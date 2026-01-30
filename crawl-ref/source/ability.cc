@@ -253,7 +253,7 @@ struct AbilityDef
 {
     EAbilityType        ability;
     const char *        name;
-    unsigned int        mp_cost;        // magic cost of ability
+    uint32_t        mp_cost;        // magic cost of ability
     ScalingCost        hp_cost;        // hit point cost of ability
     GenericCost        piety_cost;     // + random2((piety_cost + 1) / 2 + 1)
     int                 range;          // ability range
@@ -797,7 +797,7 @@ vector<EAbilityType> get_defined_abilities()
     return r;
 }
 
-unsigned int ability_mp_cost(EAbilityType abil)
+uint32_t ability_mp_cost(EAbilityType abil)
 {
     return get_ability_def(abil).get_mp_cost();
 }
@@ -906,7 +906,7 @@ string print_abilities()
         text += "no special abilities";
     else
     {
-        for (unsigned int i = 0; i < talents.size(); ++i)
+        for (uint32_t i = 0; i < talents.size(); ++i)
         {
             text += make_stringf("%s%s (%s)", i ? ", " : "",
                         ability_name(talents[i].which).c_str(),
@@ -1660,7 +1660,7 @@ bool activate_ability()
     {
         bool valid = false;
         // Sanity check
-        for (unsigned int i = 0; i < talents.size(); ++i)
+        for (uint32_t i = 0; i < talents.size(); ++i)
         {
             if (talents[i].hotkey == luachoice[0])
             {
@@ -1714,7 +1714,7 @@ bool activate_ability()
             else if (isaalpha(keyin))
             {
                 // Try to find the hotkey.
-                for (unsigned int i = 0; i < talents.size(); ++i)
+                for (uint32_t i = 0; i < talents.size(); ++i)
                 {
                     if (talents[i].hotkey == keyin)
                     {
@@ -3139,10 +3139,10 @@ static ESpret _do_draconian_breath(const AbilityDef& abil, dist *target, bool fa
 
 static ESpret _do_cacophony()
 {
-    vector<item_def*> eq = you.equipment.get_slot_items(SLOT_HAUNTED_AUX);
+    vector<ItemDef*> eq = you.equipment.get_slot_items(SLOT_HAUNTED_AUX);
 
     bool did_something = false;
-    for (item_def* item : eq)
+    for (ItemDef* item : eq)
     {
         int mitm_slot = get_mitm_slot(10);
 
@@ -3169,7 +3169,7 @@ static ESpret _do_cacophony()
 
         did_something = true;
 
-        item_def &fake_armour = env.item[mitm_slot];
+        ItemDef &fake_armour = env.item[mitm_slot];
         fake_armour.clear();
         fake_armour = *item;
         fake_armour.flags |= ISFLAG_SUMMONED | ISFLAG_IDENTIFIED;
@@ -3303,7 +3303,7 @@ static ESpret _do_ability(const AbilityDef& abil, bool fail, dist *target,
 
     case ABIL_IMPRINT_WEAPON:
         {
-            item_def *wpn = nullptr;
+            ItemDef *wpn = nullptr;
             auto success = use_an_item_menu(wpn, OPER_ANY, OSEL_ARTEFACT_WEAPON,
                                 "Select an artefact weapon to imprint upon your Paragon.",
                                 [=](){return true;});
@@ -3325,7 +3325,7 @@ static ESpret _do_ability(const AbilityDef& abil, bool fail, dist *target,
             if (Monster* paragon = find_player_paragon())
                 paragon->del_ench(ENCH_SUMMON_TIMER);
 
-            item_def replica = item_def(*wpn);
+            ItemDef replica = ItemDef(*wpn);
             start_delay<ImprintDelay>(5, replica);
         }
         break;
@@ -3868,7 +3868,7 @@ static ESpret _do_ability(const AbilityDef& abil, bool fail, dist *target,
     case ABIL_JIYVA_SLIMIFY:
     {
         fail_check();
-        const item_def* const weapon = you.weapon();
+        const ItemDef* const weapon = you.weapon();
         const string msg = weapon ? weapon->name(DESC_YOUR)
                                   : ("your " + you.hand_name(true));
         mprf(MSGCH_DURATION, "A thick mucus forms on %s.", msg.c_str());
@@ -4082,7 +4082,7 @@ static ESpret _do_ability(const AbilityDef& abil, bool fail, dist *target,
     {
         int &last_feat = you.props[WIZ_LAST_FEATURE_TYPE_PROP].get_int();
         if (!wizard_create_feature(*target,
-                        static_cast<dungeon_feature_type>(last_feat), false))
+                        static_cast<EDungeonFeatureType>(last_feat), false))
         {
             return ESpret::abort;
         }
@@ -4203,7 +4203,7 @@ int choose_ability_menu(const vector<Talent>& talents)
     bool found_invocations = false;
 
     // First add all non-invocation abilities.
-    for (unsigned int i = 0; i < talents.size(); ++i)
+    for (uint32_t i = 0; i < talents.size(); ++i)
     {
         if (talents[i].is_invocation)
             found_invocations = true;
@@ -4233,7 +4233,7 @@ int choose_ability_menu(const vector<Talent>& talents)
 #else
         abil_menu.add_entry(new MenuEntry(" Invocations -    ", MEL_SUBTITLE));
 #endif
-        for (unsigned int i = 0; i < talents.size(); ++i)
+        for (uint32_t i = 0; i < talents.size(); ++i)
         {
             if (talents[i].is_invocation)
             {

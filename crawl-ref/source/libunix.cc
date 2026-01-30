@@ -330,7 +330,7 @@ static void init_pair_safe(short pair, short f, short b);
 
 static bool cursor_is_enabled = true;
 
-static unsigned int convert_to_curses_style(int chattr)
+static uint32_t convert_to_curses_style(int chattr)
 {
     switch (chattr & CHATTR_ATTRMASK)
     {
@@ -1830,7 +1830,7 @@ int wherey()
         return getcury(stdscr) + 1;
 }
 
-void delay(unsigned int time)
+void delay(uint32_t time)
 {
     if (crawl_state.disables[DIS_DELAY])
         return;

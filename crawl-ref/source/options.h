@@ -432,8 +432,8 @@ public:
 
 public:
     // View options
-    map<dungeon_feature_type, feature_def> feature_colour_overrides;
-    map<dungeon_feature_type, FixedVector<char32_t, 2> > feature_symbol_overrides;
+    map<EDungeonFeatureType, feature_def> feature_colour_overrides;
+    map<EDungeonFeatureType, FixedVector<char32_t, 2> > feature_symbol_overrides;
     map<EMonsterType, cglyph_t> mon_glyph_overrides;
     char32_t cset_override[NUM_DCHAR_TYPES];
     typedef pair<string, cglyph_t> item_glyph_override_type;
@@ -584,7 +584,7 @@ public:
     bool        more_gem_info;    // Whether to show gems breaking
 
 #ifdef USE_TILE_WEB
-    vector<object_class_type> action_panel;   // types of items to show on the panel
+    vector<EObjectClassType> action_panel;   // types of items to show on the panel
     vector<text_pattern> action_panel_filter; // what should be filtered out
     bool        action_panel_show_unidentified; // whether to show unidentified items
     bool        action_panel_show;
@@ -1033,7 +1033,7 @@ private:
 };
 
 char32_t get_glyph_override(int c);
-object_class_type item_class_by_sym(char32_t c);
+EObjectClassType item_class_by_sym(char32_t c);
 
 #ifdef DEBUG_GLOBALS
 #define Options (*real_Options)

@@ -582,7 +582,7 @@ static void unmarshall_container(reader &th, T_container &container,
         (container.*inserter)(unmarshal(th));
 }
 
-static unsigned short _pack(const level_id& id)
+static uint16_t _pack(const level_id& id)
 {
     return (static_cast<int>(id.branch) << 8) | (id.depth & 0xFF);
 }
@@ -637,9 +637,9 @@ static T unmarshall_int_as(reader& th)
 }
 
 #if TAG_MAJOR_VERSION == 34
-level_id level_id::from_packed_place(unsigned short place)
+level_id level_id::from_packed_place(uint16_t place)
 #else
-static level_id _unpack(unsigned short place)
+static level_id _unpack(uint16_t place)
 #endif
 {
     level_id id;
@@ -828,8 +828,8 @@ static void _unmarshall_constriction(reader &th, Actor *who)
 #endif
     {
         vector<mid_t> cvec;
-        unsigned int count = unmarshallInt(th);
-        for (unsigned int i = 0; i < count; ++i)
+        uint32_t count = unmarshallInt(th);
+        for (uint32_t i = 0; i < count; ++i)
             cvec.push_back(unmarshallInt(th));
 
         if (!cvec.empty())
@@ -1080,7 +1080,7 @@ static ESpellType unmarshallSpellType(reader &th
     return x;
 }
 
-static dungeon_feature_type rewrite_feature(dungeon_feature_type x,
+static EDungeonFeatureType rewrite_feature(EDungeonFeatureType x,
                                             int minor_version)
 {
 #if TAG_MAJOR_VERSION == 34
@@ -1090,7 +1090,7 @@ static dungeon_feature_type rewrite_feature(dungeon_feature_type x,
         if (x == DNGN_OPEN_SEA)
             x = DNGN_TREE;
         else if (x >= DNGN_LAVA_SEA && x < 30)
-            x = (dungeon_feature_type)(x - 1);
+            x = (EDungeonFeatureType)(x - 1);
     }
     // turn mangroves into trees
     else if (minor_version < TAG_MINOR_MANGROVES && x == DNGN_OPEN_SEA)
@@ -1098,7 +1098,7 @@ static dungeon_feature_type rewrite_feature(dungeon_feature_type x,
     else if (minor_version < TAG_MINOR_FIX_FEAT_SHIFT
              && x > DNGN_OPEN_SEA && x < DNGN_LAVA)
     {
-        x = static_cast<dungeon_feature_type>(x - 1);
+        x = static_cast<EDungeonFeatureType>(x - 1);
     }
 
     if (x >= DNGN_DRY_FOUNTAIN_BLUE && x <= DNGN_DRY_FOUNTAIN_BLOOD)
@@ -1149,17 +1149,17 @@ static dungeon_feature_type rewrite_feature(dungeon_feature_type x,
     return x;
 }
 
-dungeon_feature_type unmarshallFeatureType(reader &th)
+EDungeonFeatureType unmarshallFeatureType(reader &th)
 {
-    dungeon_feature_type x = static_cast<dungeon_feature_type>(unmarshallUByte(th));
+    EDungeonFeatureType x = static_cast<EDungeonFeatureType>(unmarshallUByte(th));
     return rewrite_feature(x, th.getMinorVersion());
 }
 
 #if TAG_MAJOR_VERSION == 34
 // yay marshalling inconsistencies
-static dungeon_feature_type unmarshallFeatureType_Info(reader &th)
+static EDungeonFeatureType unmarshallFeatureType_Info(reader &th)
 {
-    dungeon_feature_type x = static_cast<dungeon_feature_type>(unmarshallUnsigned(th));
+    EDungeonFeatureType x = static_cast<EDungeonFeatureType>(unmarshallUnsigned(th));
     x = rewrite_feature(x, th.getMinorVersion());
 
     // There was a period of time when this function (only this one, not
@@ -1188,7 +1188,7 @@ static dungeon_feature_type unmarshallFeatureType_Info(reader &th)
 #if TAG_MAJOR_VERSION == 34
 static void _ensure_entry(branch_type br)
 {
-    dungeon_feature_type entry = branches[br].entry_stairs;
+    EDungeonFeatureType entry = branches[br].entry_stairs;
     for (rectangle_iterator ri(1); ri; ++ri)
         if (orig_terrain(*ri) == entry)
             return;
@@ -1213,7 +1213,7 @@ static void _ensure_entry(branch_type br)
 
 static void _ensure_exit(branch_type br)
 {
-    dungeon_feature_type exit = branches[br].exit_stairs;
+    EDungeonFeatureType exit = branches[br].exit_stairs;
 
     for (rectangle_iterator ri(1); ri; ++ri)
         if (orig_terrain(*ri) == exit)
@@ -1375,7 +1375,7 @@ static void _shunt_monsters_out_of_walls()
 }
 
 #if TAG_MAJOR_VERSION == 34
-static bool _is_spectral_weapon(const item_def& weapon)
+static bool _is_spectral_weapon(const ItemDef& weapon)
 {
     return get_weapon_brand(weapon) == SPWPN_SPECTRAL
            || is_unrandom_artefact(weapon, UNRAND_GUARD);
@@ -1393,12 +1393,12 @@ static void _fix_player_spectral_weapon()
     if (!spectral_weapon)
         return;
 
-    vector<item_def*> weapons = you.equipment.get_slot_items(SLOT_WEAPON);
+    vector<ItemDef*> weapons = you.equipment.get_slot_items(SLOT_WEAPON);
     weapons.erase(remove_if(weapons.begin(), weapons.end(),
-        [](const item_def* w) { return !_is_spectral_weapon(*w); }),
+        [](const ItemDef* w) { return !_is_spectral_weapon(*w); }),
         weapons.end());
 
-    item_def* spectral_item = spectral_weapon->mslot_item(MSLOT_WEAPON);
+    ItemDef* spectral_item = spectral_weapon->mslot_item(MSLOT_WEAPON);
 
     if (weapons.empty() || !spectral_item)
     {
@@ -1409,10 +1409,10 @@ static void _fix_player_spectral_weapon()
     // Because the spectral weapon monster holds a copy of the weapon and
     // the weapon can be changed afterwards (e.g. by being inscribed), we may
     // not be able to find an exact match.
-    item_def* best_match = weapons[0];
+    ItemDef* best_match = weapons[0];
     for (size_t i = 1; i < weapons.size(); ++i)
     {
-        item_def* weapon = weapons[i];
+        ItemDef* weapon = weapons[i];
 
         if (weapon->sub_type == spectral_item->sub_type
             && best_match->sub_type != spectral_item->sub_type)
@@ -1467,7 +1467,7 @@ static void _fix_spectral_weapons()
             mid_t weapon_mid = mons->props[SPECTRAL_WEAPON_KEY].get_int();
             mons->props.erase(SPECTRAL_WEAPON_KEY);
 
-            item_def* weapon = mons->mslot_item(MSLOT_WEAPON);
+            ItemDef* weapon = mons->mslot_item(MSLOT_WEAPON);
             if (weapon && _is_spectral_weapon(*weapon))
             {
                 weapon->props[SPECTRAL_WEAPON_KEY].get_int() = weapon_mid;
@@ -1628,8 +1628,8 @@ void tag_read(reader &inf, tag_type tag_id)
         // because they might cause you to lose flight. That will check
         // the terrain below you and crash if the map hasn't loaded yet.
         {
-            vector<item_def*> to_remove = you.equipment.get_forced_removal_list(true, true);
-            for (item_def* item : to_remove)
+            vector<ItemDef*> to_remove = you.equipment.get_forced_removal_list(true, true);
+            for (ItemDef* item : to_remove)
                 unequip_item(*item);
         }
 #endif
@@ -1711,10 +1711,10 @@ static void _tag_construct_you(writer &th)
     _marshall_as_int(th, you.default_form);
     CANARY;
 
-    // We *only* need to marshal player_equip_set::items. Everything else in
-    // player_equip_set can be recreated live.
+    // We *only* need to marshal PlayerEquipSet::items. Everything else in
+    // PlayerEquipSet can be recreated live.
     marshallByte(th, you.equipment.items.size());
-    for (player_equip_entry& entry : you.equipment.items)
+    for (PlayerEquipEntry& entry : you.equipment.items)
     {
         marshallByte(th, entry.item);
         marshallByte(th, entry.slot);
@@ -2026,7 +2026,7 @@ static void _tag_construct_you_items(writer &th)
     marshallUByte(th, NUM_OBJECT_CLASSES);
     for (int i = 0; i < NUM_OBJECT_CLASSES; ++i)
     {
-        if (!item_type_has_ids((object_class_type)i))
+        if (!item_type_has_ids((EObjectClassType)i))
             continue;
         for (int j = 0; j < MAX_SUBTYPES; ++j)
             marshallBoolean(th, you.type_ids[i][j]);
@@ -2352,7 +2352,7 @@ static i_transit_list unmarshall_item_list(reader &th)
 
     for (int i = 0; i < size; ++i)
     {
-        item_def item;
+        ItemDef item;
         unmarshallItem(th, item);
         ilist.push_back(item);
     }
@@ -2403,7 +2403,7 @@ static void marshall_mapdef(writer &th, const map_def &map)
     map.write_maplines(th);
     marshallString(th, map.description);
     marshallMap(th, map.feat_renames,
-                _marshall_as_int<dungeon_feature_type>, marshallString);
+                _marshall_as_int<EDungeonFeatureType>, marshallString);
     _marshall_iterator(th,
                        map.subvault_places.begin(),
                        map.subvault_places.end(),
@@ -2427,7 +2427,7 @@ static map_def unmarshall_mapdef(reader &th)
     map.read_maplines(th);
     map.description = unmarshallString(th);
     unmarshallMap(th, map.feat_renames,
-                  unmarshall_int_as<dungeon_feature_type>,
+                  unmarshall_int_as<EDungeonFeatureType>,
                   unmarshallString);
 #if TAG_MAJOR_VERSION == 34
     if (th.getMinorVersion() >= TAG_MINOR_REIFY_SUBVAULTS
@@ -2576,9 +2576,9 @@ static void unmarshall_shop(reader &th, shop_struct& shop)
         shop.stock.clear();
     else
 #endif
-    _unmarshall_vector(th, shop.stock, [] (reader& r) -> item_def
+    _unmarshall_vector(th, shop.stock, [] (reader& r) -> ItemDef
                                        {
-                                           item_def ret;
+                                           ItemDef ret;
                                            unmarshallItem(r, ret);
                                            return ret;
                                        });
@@ -3127,7 +3127,7 @@ static void _tag_read_you(reader &th)
     for (int i = 0; i < count; ++i)
     {
         const int8_t item = unmarshallByte(th);
-        const equipment_slot slot = static_cast<equipment_slot>(unmarshallByte(th));
+        const EEquipmentSlot slot = static_cast<EEquipmentSlot>(unmarshallByte(th));
         const bool melded = unmarshallBoolean(th);
         const bool attuned = unmarshallBoolean(th);
         const bool is_overflow = unmarshallBoolean(th);
@@ -4422,7 +4422,7 @@ static void _tag_read_you(reader &th)
 #if TAG_MAJOR_VERSION == 34
     if (th.getMinorVersion() == TAG_MINOR_0_11)
     {
-        for (unsigned int k = 0; k < 5; k++)
+        for (uint32_t k = 0; k < 5; k++)
             unmarshallInt(th);
     }
 #endif
@@ -4828,8 +4828,8 @@ static void _convert_old_player_equipment()
         if (old_eq[i] == -1)
             continue;
 
-        item_def& item = you.inv[old_eq[i]];
-        equipment_slot slot = you.equipment.find_slot_to_equip_item(item, dummy);
+        ItemDef& item = you.inv[old_eq[i]];
+        EEquipmentSlot slot = you.equipment.find_slot_to_equip_item(item, dummy);
 
         // This mostly handles cases of not having enough room for all rings due
         // to wearing the Macabre Finger. (The previous line should already have
@@ -4850,7 +4850,7 @@ static void _convert_old_player_equipment()
         // mark them appropriately.
         if (old_melded[i] || old_attuned[i])
         {
-            for (player_equip_entry& entry : you.equipment.items)
+            for (PlayerEquipEntry& entry : you.equipment.items)
             {
                 if (entry.item == old_eq[i])
                 {
@@ -4885,7 +4885,7 @@ static void _tag_read_you_items(reader &th)
 #endif
     for (int i = 0; i < count; ++i)
     {
-        item_def &it = you.inv[i];
+        ItemDef &it = you.inv[i];
         unmarshallItem(th, it);
 #if TAG_MAJOR_VERSION == 34
         // Fixups for actual items.
@@ -4931,7 +4931,7 @@ static void _tag_read_you_items(reader &th)
         you.cur_talisman = -1;
     else if (th.getMinorVersion() < TAG_MINOR_EQUIP_TALISMAN)
     {
-        item_def talisman;
+        ItemDef talisman;
         unmarshallItem(th, talisman);
 
         if (talisman.defined())
@@ -4971,12 +4971,12 @@ static void _tag_read_you_items(reader &th)
 
     // Recalculate cached properties of equipment
     you.equipment.update();
-    for (player_equip_entry& entry : you.equipment.items)
+    for (PlayerEquipEntry& entry : you.equipment.items)
     {
         if (entry.is_overflow)
             continue;
 
-        const item_def& item = entry.get_item();
+        const ItemDef& item = entry.get_item();
         if (is_unrandom_artefact(item))
         {
             const unrandart_entry *u_entry = get_unrand_entry(item.unrand_idx);
@@ -5036,7 +5036,7 @@ static void _tag_read_you_items(reader &th)
     // Identification status.
     for (int i = 0; i < iclasses; ++i)
     {
-        if (!item_type_has_ids((object_class_type)i))
+        if (!item_type_has_ids((EObjectClassType)i))
         {
         #if TAG_MAJOR_VERSION == 34
             if (i == OBJ_BOOKS)
@@ -5201,7 +5201,7 @@ static void _tag_read_you_items(reader &th)
     if (you.duration[DUR_EXCRUCIATING_WOUNDS])
     {
         ASSERT(you.props.exists(ORIGINAL_BRAND_KEY));
-        item_def *weapon = you.weapon();
+        ItemDef *weapon = you.weapon();
         ASSERT(weapon);
         set_item_ego_type(*weapon, OBJ_WEAPONS, you.props[ORIGINAL_BRAND_KEY]);
         you.props.erase(ORIGINAL_BRAND_KEY);
@@ -5432,7 +5432,7 @@ static void _tag_read_you_dungeon(reader &th)
     ASSERT(place_info.is_global());
     you.set_place_info(place_info);
 
-    unsigned short count_p = (unsigned short) unmarshallShort(th);
+    uint16_t count_p = (uint16_t) unmarshallShort(th);
 
     auto places = you.get_all_place_info();
     // Use "<=" so that adding more branches or non-dungeon places
@@ -5490,7 +5490,7 @@ static void _tag_read_you_dungeon(reader &th)
     ASSERT(xp_info.is_global());
     you.set_level_xp_info(xp_info);
 
-    count_p = (unsigned short) unmarshallShort(th);
+    count_p = (uint16_t) unmarshallShort(th);
     for (int i = 0; i < count_p; i++)
     {
         xp_info = unmarshallLevelXPInfo(th);
@@ -5684,7 +5684,7 @@ static void _tag_construct_level(writer &th)
     marshallInt(th, env.density);
 }
 
-void marshallItem(writer &th, const item_def &item, bool iinfo)
+void marshallItem(writer &th, const ItemDef &item, bool iinfo)
 {
     marshallByte(th, item.base_type);
     if (item.base_type == OBJ_UNASSIGNED)
@@ -5694,7 +5694,7 @@ void marshallItem(writer &th, const item_def &item, bool iinfo)
     if (!item.is_valid(iinfo, true))
     {
         string name;
-        item_def dummy = item;
+        ItemDef dummy = item;
         if (!item.quantity)
         {
             name = "(quantity: 0) ";
@@ -5733,7 +5733,7 @@ void marshallItem(writer &th, const item_def &item, bool iinfo)
 }
 
 #if TAG_MAJOR_VERSION == 34
-static void _trim_god_gift_inscrip(item_def& item)
+static void _trim_god_gift_inscrip(ItemDef& item)
 {
     item.inscription = replace_all(item.inscription, "god gift, ", "");
     item.inscription = replace_all(item.inscription, "god gift", "");
@@ -5743,7 +5743,7 @@ static void _trim_god_gift_inscrip(item_def& item)
 }
 
 /// Replace "dragon armour" with "dragon scales" in an artefact's name.
-static void _fixup_dragon_artefact_name(item_def &item, string name_key)
+static void _fixup_dragon_artefact_name(ItemDef &item, string name_key)
 {
     if (!item.props.exists(name_key))
         return;
@@ -5756,9 +5756,9 @@ static void _fixup_dragon_artefact_name(item_def &item, string name_key)
 }
 #endif
 
-void unmarshallItem(reader &th, item_def &item)
+void unmarshallItem(reader &th, ItemDef &item)
 {
-    item.base_type   = static_cast<object_class_type>(unmarshallByte(th));
+    item.base_type   = static_cast<EObjectClassType>(unmarshallByte(th));
     if (item.base_type == OBJ_UNASSIGNED)
         return;
     item.sub_type    = unmarshallUByte(th);
@@ -5822,7 +5822,7 @@ void unmarshallItem(reader &th, item_def &item)
 #if TAG_MAJOR_VERSION == 34
     if (th.getMinorVersion() < TAG_MINOR_PLACE_UNPACK)
     {
-        unsigned short packed = unmarshallShort(th);
+        uint16_t packed = unmarshallShort(th);
         if (packed == 0)
             item.orig_place.clear();
         else if (packed == 0xFFFF)
@@ -6481,7 +6481,7 @@ void unmarshallMapCell(reader &th, map_cell& cell)
         break;
     }
 
-    dungeon_feature_type feature = DNGN_UNSEEN;
+    EDungeonFeatureType feature = DNGN_UNSEEN;
     unsigned feat_colour = 0;
 
     if (flags & MAP_SERIALIZE_FEATURE)
@@ -6527,7 +6527,7 @@ void unmarshallMapCell(reader &th, map_cell& cell)
 
     if (flags & MAP_SERIALIZE_ITEM)
     {
-        item_def item;
+        ItemDef item;
         unmarshallItem(th, item);
         cell.set_item(item, false);
     }
@@ -6736,7 +6736,7 @@ void _marshallMonsterInfo(writer &th, const monster_info& mi)
     marshallByte(th, mi.menergy.spell);
     for (int i = 0; i < MAX_NUM_ATTACKS; ++i)
         _marshall_mi_attack(th, mi.attack[i]);
-    for (unsigned int i = 0; i <= MSLOT_LAST_VISIBLE_SLOT; ++i)
+    for (uint32_t i = 0; i <= MSLOT_LAST_VISIBLE_SLOT; ++i)
     {
         if (mi.inv[i])
         {
@@ -7019,11 +7019,11 @@ void _unmarshallMonsterInfo(reader &th, monster_info& mi)
     for (int i = 0; i < MAX_NUM_ATTACKS; ++i)
         mi.attack[i] = _unmarshall_mi_attack(th);
 
-    for (unsigned int i = 0; i <= MSLOT_LAST_VISIBLE_SLOT; ++i)
+    for (uint32_t i = 0; i <= MSLOT_LAST_VISIBLE_SLOT; ++i)
     {
         if (unmarshallBoolean(th))
         {
-            mi.inv[i].reset(new item_def());
+            mi.inv[i].reset(new ItemDef());
             unmarshallItem(th, *mi.inv[i]);
         }
     }
@@ -7233,7 +7233,7 @@ static void _tag_read_level(reader &th)
     for (int i = 0; i < gx; i++)
         for (int j = 0; j < gy; j++)
         {
-            dungeon_feature_type feat = unmarshallFeatureType(th);
+            EDungeonFeatureType feat = unmarshallFeatureType(th);
             env.grid[i][j] = feat;
             ASSERT(feat < NUM_FEATURES);
 
@@ -8300,8 +8300,8 @@ void _tag_read_level_tiles(reader &th)
     const int gy = unmarshallShort(th);
 
     tile_env.names.clear();
-    unsigned int num_tilenames = unmarshallShort(th);
-    for (unsigned int i = 0; i < num_tilenames; ++i)
+    uint32_t num_tilenames = unmarshallShort(th);
+    for (uint32_t i = 0; i < num_tilenames; ++i)
     {
 #ifdef DEBUG_TILE_NAMES
         string temp = unmarshallString(th);
@@ -8341,7 +8341,7 @@ void _tag_read_level_tiles(reader &th)
     _draw_tiles();
 }
 
-static tileidx_t _get_tile_from_vector(const unsigned int idx)
+static tileidx_t _get_tile_from_vector(const uint32_t idx)
 {
     if (idx <= 0 || idx > tile_env.names.size())
     {

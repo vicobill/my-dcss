@@ -292,7 +292,7 @@ struct monster_info_base
     mon_threat_level_type threat;
     mon_dam_level_type dam;
     // TODO: maybe we should store the position instead
-    dungeon_feature_type fire_blocker;
+    EDungeonFeatureType fire_blocker;
     mon_holy_type holi;
     mon_intel_type mintel;
     int hd;
@@ -348,7 +348,7 @@ struct monster_info : public monster_info_base
         for (unsigned i = 0; i <= MSLOT_LAST_VISIBLE_SLOT; ++i)
         {
             if (mi.inv[i])
-                inv[i].reset(new item_def(*mi.inv[i]));
+                inv[i].reset(new ItemDef(*mi.inv[i]));
         }
     }
 
@@ -367,7 +367,7 @@ struct monster_info : public monster_info_base
                    bool verbose = true) const;
 
     /* only real equipment is visible, miscellany is for mimic items */
-    unique_ptr<item_def> inv[MSLOT_LAST_VISIBLE_SLOT + 1];
+    unique_ptr<ItemDef> inv[MSLOT_LAST_VISIBLE_SLOT + 1];
 
     struct
     {

@@ -561,7 +561,7 @@ class item_spec
 public:
     int genweight;
 
-    object_class_type base_type;
+    EObjectClassType base_type;
     int sub_type;
     int plus, plus2;
     int ego;
@@ -931,7 +931,7 @@ private:
     unique_ptr<lua_datum> old_map;
 };
 
-dungeon_feature_type map_feature_at(map_def *map,
+EDungeonFeatureType map_feature_at(map_def *map,
                                     const coord_def &c,
                                     int rawfeat);
 
@@ -1152,9 +1152,9 @@ public:
     colour_t        rock_colour, floor_colour;
     string          rock_tile, floor_tile;
 
-    dungeon_feature_type border_fill_type;
+    EDungeonFeatureType border_fill_type;
 
-    ::map<dungeon_feature_type, string> feat_renames;
+    ::map<EDungeonFeatureType, string> feat_renames;
     vector<subvault_place> subvault_places;
     string          file;
 
@@ -1317,7 +1317,7 @@ public:
         map_feature_finder(map_def &map_) : map(map_) { }
         // This may actually modify the underlying map by fixing KFEAT:
         // feature slots, but that's fine by us.
-        dungeon_feature_type operator () (const coord_def &c) const
+        EDungeonFeatureType operator () (const coord_def &c) const
         {
             return map_feature_at(&map, c, -1);
         }
@@ -1356,4 +1356,4 @@ const char *map_section_name(int msect);
 
 int store_tilename_get_index(const string& tilename);
 
-int str_to_ego(object_class_type item_type, string ego_str);
+int str_to_ego(EObjectClassType item_type, string ego_str);

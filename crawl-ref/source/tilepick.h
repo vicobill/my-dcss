@@ -18,7 +18,7 @@
 struct Bolt;
 struct cloud_info;
 struct coord_def;
-struct item_def;
+struct ItemDef;
 class Monster;
 struct monster_info;
 struct shop_struct;
@@ -37,7 +37,7 @@ tileidx_t tileidx_feature_for_cache(coord_def gc);
 tileidx_t tileidx_feature(const coord_def &gc);
 tileidx_t tileidx_trap(trap_type type);
 tileidx_t tileidx_shop(const shop_struct *shop);
-tileidx_t tileidx_feature_base(dungeon_feature_type feat);
+tileidx_t tileidx_feature_base(EDungeonFeatureType feat);
 tileidx_t tileidx_out_of_bounds(int branch);
 void tileidx_out_of_los(tileidx_t *fg, tileidx_t *bg, tileidx_t *cloud, const coord_def& gc);
 
@@ -48,8 +48,8 @@ tileidx_t tileidx_player_mons();
 tileidx_t tileidx_player_shadow();
 tileidx_t tileidx_tentacle(const monster_info& mon);
 
-tileidx_t tileidx_item(const item_def &item);
-tileidx_t tileidx_item_projectile(const item_def &item);
+tileidx_t tileidx_item(const ItemDef &item);
+tileidx_t tileidx_item_projectile(const ItemDef &item);
 tileidx_t tileidx_known_base_item(tileidx_t label);
 
 tileidx_t tileidx_cloud(const cloud_info &cl);
@@ -67,7 +67,7 @@ tileidx_t tileidx_branch(const branch_type br);
 tileidx_t tileidx_player_job(const job_type job, bool recommended);
 tileidx_t tileidx_player_species(const species_type species, bool recommended);
 
-tileidx_t tileidx_known_brand(const item_def &item);
+tileidx_t tileidx_known_brand(const ItemDef &item);
 
 tileidx_t tileidx_unseen_flag(const coord_def &gc);
 
@@ -75,11 +75,11 @@ set<tileidx_t> status_icons_for(const monster_info &mon);
 set<tileidx_t> status_icons_for_player();
 
 // Return the level of enchantment as an int. None is 0, Randart is 4.
-int enchant_to_int(const item_def &item);
+int enchant_to_int(const ItemDef &item);
 // If tile has variations, select among them based upon the enchant of item.
-tileidx_t tileidx_enchant_equ(const item_def &item, tileidx_t tile);
+tileidx_t tileidx_enchant_equ(const ItemDef &item, tileidx_t tile);
 
-void bind_item_tile(item_def &item);
+void bind_item_tile(ItemDef &item);
 
 // For a given fg/bg set of tile indices and a 1 character prefix,
 // return index, flag, and tile name as a printable string.

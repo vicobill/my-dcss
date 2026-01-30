@@ -20,7 +20,7 @@ using std::vector;
 
 struct item_kind
 {
-    object_class_type base_type;
+    EObjectClassType base_type;
     uint8_t           sub_type;
     int8_t            plus, plus2;
 };
@@ -111,21 +111,21 @@ enum makename_type
 
 void display_runes();
 
-string quant_name(const item_def &item, int quant,
+string quant_name(const ItemDef &item, int quant,
                   description_level_type des, bool terse = false);
 
-bool item_type_known(const item_def &item);
-bool item_type_known(const object_class_type base_type, const int sub_type);
+bool item_type_known(const ItemDef &item);
+bool item_type_known(const EObjectClassType base_type, const int sub_type);
 
-bool is_interesting_item(const item_def& item);
-bool is_emergency_item(const item_def& item);
-bool is_good_item(const item_def &item);
-bool is_bad_item(const item_def &item);
-bool is_dangerous_item(const item_def& item, bool temp = false);
-bool is_useless_item(const item_def &item, bool temp = false,
+bool is_interesting_item(const ItemDef& item);
+bool is_emergency_item(const ItemDef& item);
+bool is_good_item(const ItemDef &item);
+bool is_bad_item(const ItemDef &item);
+bool is_dangerous_item(const ItemDef& item, bool temp = false);
+bool is_useless_item(const ItemDef &item, bool temp = false,
                      bool ident = false);
-string cannot_read_item_reason(const item_def *item=nullptr, bool temp=true, bool ident=false);
-string cannot_drink_item_reason(const item_def *item=nullptr,
+string cannot_read_item_reason(const ItemDef *item=nullptr, bool temp=true, bool ident=false);
+string cannot_drink_item_reason(const ItemDef *item=nullptr,
                                 bool temp=true, bool use_check=false, bool ident = false);
 
 string make_name(uint32_t seed = rng::get_uint32(),
@@ -135,19 +135,19 @@ void make_name_tests();
 
 const char* brand_type_name(brand_type brand, bool terse) PURE;
 const char* brand_type_adj(brand_type brand) PURE;
-const char* weapon_brand_name(const item_def& item, bool terse, brand_type override_brand = SPWPN_NORMAL) PURE;
+const char* weapon_brand_name(const ItemDef& item, bool terse, brand_type override_brand = SPWPN_NORMAL) PURE;
 const char* special_armour_type_name(special_armour_type ego, bool terse);
-const char* armour_ego_name(const item_def& item, bool terse);
-const char* missile_brand_name(const item_def& item, mbn_type t);
+const char* armour_ego_name(const ItemDef& item, bool terse);
+const char* missile_brand_name(const ItemDef& item, mbn_type t);
 
-bool item_type_has_ids(object_class_type base_type);
+bool item_type_has_ids(EObjectClassType base_type);
 void check_if_everything_is_identified();
-bool type_is_identified(const item_def &item);
-bool type_is_identified(object_class_type basetype, int subtype);
-bool identify_item_type(object_class_type basetype, int subtype);
+bool type_is_identified(const ItemDef &item);
+bool type_is_identified(EObjectClassType basetype, int subtype);
+bool identify_item_type(EObjectClassType basetype, int subtype);
 
-string item_prefix(const item_def &item, bool temp = true);
-string menu_colour_item_name(const item_def &item,
+string item_prefix(const ItemDef &item, bool temp = true);
+string menu_colour_item_name(const ItemDef &item,
                                    description_level_type desc);
 
 void            init_item_name_cache();
@@ -157,17 +157,17 @@ vector<string> item_name_list_for_glyph(char32_t glyph);
 
 const char* rune_type_name(short p);
 
-bool   is_named_corpse(const item_def &corpse);
-string get_corpse_name(const item_def &corpse,
+bool   is_named_corpse(const ItemDef &corpse);
+string get_corpse_name(const ItemDef &corpse,
                        monster_flags_t *name_type = nullptr);
-const char *base_type_string(object_class_type type);
-const char *base_type_string(const item_def &item);
+const char *base_type_string(EObjectClassType type);
+const char *base_type_string(const ItemDef &item);
 
-string sub_type_string(const item_def &item, bool known = true);
+string sub_type_string(const ItemDef &item, bool known = true);
 
-string ego_type_string(const item_def &item, bool terse = false);
+string ego_type_string(const ItemDef &item, bool terse = false);
 string ghost_brand_name(brand_type brand, EMonsterType mtype);
-string weapon_brand_desc(const char *body, const item_def &weap,
+string weapon_brand_desc(const char *body, const ItemDef &weap,
                          bool terse = false,
                          brand_type override_brand = SPWPN_NORMAL);
 

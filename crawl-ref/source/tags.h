@@ -26,7 +26,7 @@ struct show_type;
 struct monster_info;
 struct map_cell;
 class ghost_demon;
-struct item_def;
+struct ItemDef;
 class Monster;
 struct mon_spell_slot;
 typedef vector<mon_spell_slot> monster_spells;
@@ -100,7 +100,7 @@ void marshallBoolean (writer &, bool);
 void marshallString  (writer &, const string &);
 void marshallString4 (writer &, const string &);
 void marshallCoord   (writer &, const coord_def &);
-void marshallItem    (writer &, const item_def &, bool info = false);
+void marshallItem    (writer &, const ItemDef &, bool info = false);
 void marshallMonster (writer &, const Monster&);
 void marshall_level_id(writer& th, const level_id& id);
 void marshallUnsigned(writer& th, uint64_t v);
@@ -144,7 +144,7 @@ private:
     chunk_reader *_chunk;
     bool  opened_file;
     const vector<unsigned char>* _pbuf;
-    unsigned int _read_offset;
+    uint32_t _read_offset;
     int _minorVersion;
     // always throw an exception rather than dying when reading past EOF
     bool _safe_read;
@@ -161,9 +161,9 @@ bool        unmarshallBoolean (reader &);
 string      unmarshallString  (reader &);
 void        unmarshallString4 (reader &, string&);
 coord_def   unmarshallCoord   (reader &);
-void        unmarshallItem    (reader &, item_def &item);
+void        unmarshallItem    (reader &, ItemDef &item);
 void        unmarshallMonster (reader &, Monster& item);
-dungeon_feature_type unmarshallFeatureType(reader &);
+EDungeonFeatureType unmarshallFeatureType(reader &);
 level_id    unmarshall_level_id(reader& th);
 
 uint64_t unmarshallUnsigned(reader& th);

@@ -1013,7 +1013,7 @@ int attack::test_hit(int to_land, int ev, bool randomise_ev)
     return margin;
 }
 
-int attack::apply_defender_ac(int damage, int damage_max, ac_type ac_rule) const
+int attack::apply_defender_ac(int damage, int damage_max, AcType ac_rule) const
 {
     ASSERT(defender);
     int after_ac = defender->apply_ac(damage, damage_max, ac_rule);

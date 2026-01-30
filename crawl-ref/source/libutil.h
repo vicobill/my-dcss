@@ -252,7 +252,7 @@ static inline int sqr(int x)
     return x * x;
 }
 
-unsigned int isqrt(unsigned int x);
+uint32_t isqrt(uint32_t x);
 int isqrt_ceil(int x);
 
 static inline bool testbits(uint64_t flags, uint64_t test)

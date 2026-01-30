@@ -16,14 +16,14 @@ enum PietyGainEvent
 struct RankPietyInfo
 {
     EGodType god;
-    unsigned int initial_piety;
-    unsigned int start_time;
-    unsigned int piety_lost;
-    unsigned int piety_gained;
-    unsigned int piety_decayed;
-    unsigned int piety_on_penance;
-    unsigned int piety_on_gifts;
-    unsigned int piety_on_stepdowns;
+    uint32_t initial_piety;
+    uint32_t start_time;
+    uint32_t piety_lost;
+    uint32_t piety_gained;
+    uint32_t piety_decayed;
+    uint32_t piety_on_penance;
+    uint32_t piety_on_gifts;
+    uint32_t piety_on_stepdowns;
 
     RankPietyInfo();
 };
@@ -47,7 +47,7 @@ public:
     void register_join();
     void register_excommunication();
     // Lost through any means (spend, faith removal, decay, penance, ...).
-    void register_piety_loss(unsigned int amount);
+    void register_piety_loss(uint32_t amount);
     void register_piety_decay();
     void register_piety_gain(PietyGainEvent event);
     vector<RankPietyInfo> rank_info;

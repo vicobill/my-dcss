@@ -29,7 +29,7 @@
 #include "tilepick.h"
 #include "unwind.h"
 
-static void _strip_item_ego(item_def &item)
+static void _strip_item_ego(ItemDef &item)
 {
     item.brand = 0; // SP{WPN,ARM,MSL}_NORMAL
 
@@ -44,7 +44,7 @@ void give_specific_item(Monster* mon, int thing)
     if (thing == NON_ITEM || thing == -1)
         return;
 
-    item_def &mthing = env.item[thing];
+    ItemDef &mthing = env.item[thing];
     ASSERT(mthing.defined());
 
     dprf(DIAG_MONPLACE, "Giving %s to %s...", mthing.name(DESC_PLAIN).c_str(),
@@ -91,7 +91,7 @@ void give_specific_item(Monster* mon, int thing)
         item_colour(mthing);
 }
 
-void give_specific_item(Monster* mon, const item_def& tpl)
+void give_specific_item(Monster* mon, const ItemDef& tpl)
 {
     int thing = get_mitm_slot();
     if (thing == NON_ITEM)
@@ -174,7 +174,7 @@ static void _give_wand(Monster* mon, int level)
     if (idx == NON_ITEM)
         return;
 
-    item_def& wand = env.item[idx];
+    ItemDef& wand = env.item[idx];
     // Ugly hack: monsters can't use digging wands, so swap em out.
     while (wand.sub_type == WAND_DIGGING)
     {
@@ -203,9 +203,9 @@ static void _give_wand(Monster* mon, int level)
     give_specific_item(mon, idx);
 }
 
-static item_def* make_item_for_monster(
+static ItemDef* make_item_for_monster(
     Monster* mons,
-    object_class_type base,
+    EObjectClassType base,
     int subtype,
     int level,
     int allow_uniques = 0,
@@ -244,7 +244,7 @@ struct mon_weapon_spec
  * @param level[out]        The item's quality level, if we want to override it.
  * @return                  Did we choose a weapon type?
  */
-static bool _apply_weapon_spec(const mon_weapon_spec &spec, item_def &item,
+static bool _apply_weapon_spec(const mon_weapon_spec &spec, ItemDef &item,
                                bool &force_item, int &level)
 {
 
@@ -1116,7 +1116,7 @@ int make_mons_weapon(EMonsterType type, int level, bool melee_only)
     string equip_tile = "";
     string custom_name = "";
 
-    item_def item;
+    ItemDef item;
     item.base_type = OBJ_UNASSIGNED;
     item.quantity = 1;
 
@@ -1398,7 +1398,7 @@ int make_mons_weapon(EMonsterType type, int level, bool melee_only)
             level += 5;
     }
 
-    const object_class_type xitc = item.base_type;
+    const EObjectClassType xitc = item.base_type;
     const int xitt = item.sub_type;
 
     // Note this mess, all the work above doesn't mean much unless
@@ -1419,7 +1419,7 @@ int make_mons_weapon(EMonsterType type, int level, bool melee_only)
     else
         env.item[thing_created].flags |= item.flags;
 
-    item_def &i = env.item[thing_created];
+    ItemDef &i = env.item[thing_created];
     if (melee_only && (i.base_type != OBJ_WEAPONS || is_range_weapon(i)))
     {
         destroy_item(thing_created, true);
@@ -1456,9 +1456,9 @@ static void _give_weapon(Monster *mon, int level, bool second_weapon = false)
     if ((mon->type == MONS_DEEP_ELF_BLADEMASTER || mon->type == MONS_IRONBOUND_MECHANIST)
         && mon->weapon())
     {
-        const item_def &first_weapon = *mon->weapon();
+        const ItemDef &first_weapon = *mon->weapon();
         ASSERT(first_weapon.base_type == OBJ_WEAPONS);
-        item_def twin_weapon = first_weapon; // copy
+        ItemDef twin_weapon = first_weapon; // copy
         give_specific_item(mon, twin_weapon);
         return;
     }
@@ -1471,7 +1471,7 @@ static void _give_weapon(Monster *mon, int level, bool second_weapon = false)
     if (second_weapon)
         return;
 
-    const item_def &i = env.item[thing_created];
+    const ItemDef &i = env.item[thing_created];
 
     if ((i.base_type != OBJ_WEAPONS
                 && i.base_type != OBJ_STAVES
@@ -1490,7 +1490,7 @@ static void _give_weapon(Monster *mon, int level, bool second_weapon = false)
     if (mon->type == MONS_WIGLAF)
     {
         // Always good, and sometimes especially good
-        item_def* hat = make_item_for_monster(mon, OBJ_ARMOUR, ARM_HAT, ISPEC_RANDART);
+        ItemDef* hat = make_item_for_monster(mon, OBJ_ARMOUR, ARM_HAT, ISPEC_RANDART);
         hat->plus = random_range(2, 4);
 
         hat->props[ITEM_TILE_NAME_KEY] = "THELM_HAT_WIGLAF";
@@ -1503,7 +1503,7 @@ static void _give_weapon(Monster *mon, int level, bool second_weapon = false)
 
     if (mon->type == MONS_CASSANDRA && coinflip())
     {
-        item_def* amu = make_item_for_monster(mon, OBJ_JEWELLERY, get_random_amulet_type(), 0, 1);
+        ItemDef* amu = make_item_for_monster(mon, OBJ_JEWELLERY, get_random_amulet_type(), 0, 1);
         if (amu && one_chance_in(4))
         {
             amu->props[FIXED_PROPS_KEY].get_table()["Bane"] = 1;
@@ -1663,7 +1663,7 @@ static void _give_ammo(Monster* mon, int level, bool mons_summoned)
 
     if (thing_created != NON_ITEM)
     {
-        item_def& w(env.item[thing_created]);
+        ItemDef& w(env.item[thing_created]);
 
         if (brand != SPMSL_NORMAL)
             set_item_ego_type(w, OBJ_MISSILES, brand);
@@ -1673,9 +1673,9 @@ static void _give_ammo(Monster* mon, int level, bool mons_summoned)
     }
 }
 
-static item_def* make_item_for_monster(
+static ItemDef* make_item_for_monster(
     Monster* mons,
-    object_class_type base,
+    EObjectClassType base,
     int subtype,
     int level,
     int allow_uniques,
@@ -1697,9 +1697,9 @@ static item_def* make_item_for_monster(
 
 static void _give_shield(Monster* mon, int level)
 {
-    const item_def *main_weap = mon->mslot_item(MSLOT_WEAPON);
-    const item_def *alt_weap  = mon->mslot_item(MSLOT_ALT_WEAPON);
-    item_def *shield;
+    const ItemDef *main_weap = mon->mslot_item(MSLOT_WEAPON);
+    const ItemDef *alt_weap  = mon->mslot_item(MSLOT_ALT_WEAPON);
+    ItemDef *shield;
 
     // If the monster is already wielding/carrying a two-handed weapon,
     // it doesn't get a shield. (Monsters always prefer raw damage to
@@ -1884,7 +1884,7 @@ static void _give_shield(Monster* mon, int level)
 
     case MONS_ANCESTOR_KNIGHT:
     {
-        item_def shld;
+        ItemDef shld;
         upgrade_hepliaklqana_shield(*mon, shld);
         if (!shld.defined())
             break;
@@ -1907,7 +1907,7 @@ static void _give_shield(Monster* mon, int level)
 
 int make_mons_armour(EMonsterType type, int level)
 {
-    item_def               item;
+    ItemDef               item;
 
     item.base_type = OBJ_UNASSIGNED;
     item.quantity  = 1;
@@ -2320,7 +2320,7 @@ int make_mons_armour(EMonsterType type, int level)
     if (item.base_type == OBJ_UNASSIGNED)
         return NON_ITEM;
 
-    const object_class_type xitc = item.base_type;
+    const EObjectClassType xitc = item.base_type;
     const int xitt = item.sub_type;
 
     if (!force_item && mons_is_unique(type) && level != ISPEC_GOOD_ITEM)
@@ -2345,7 +2345,7 @@ int make_mons_armour(EMonsterType type, int level)
     if (force_item)
         env.item[thing_created] = item;
 
-    item_def &i = env.item[thing_created];
+    ItemDef &i = env.item[thing_created];
 
     if (force_item)
         item_set_appearance(i);
@@ -2432,12 +2432,12 @@ void view_monster_equipment(Monster* mon)
     if (mon->type == MONS_PLAYER_SHADOW)
         return;
 
-    for (unsigned int i = 0; i <= MSLOT_LAST_VISIBLE_SLOT; ++i)
+    for (uint32_t i = 0; i <= MSLOT_LAST_VISIBLE_SLOT; ++i)
     {
         if (mon->inv[i] == NON_ITEM)
             continue;
 
-        item_def &item = env.item[mon->inv[i]];
+        ItemDef &item = env.item[mon->inv[i]];
         identify_item(item);
         item.flags |= ISFLAG_SEEN;
     }
@@ -2517,7 +2517,7 @@ void give_apostle_equipment(Monster* apostle)
             const weapon_type *wpn_type = random_choose_weighted(list);
             const bool randart = x_chance_in_y(pow, 350);
 
-            item_def* weapon =
+            ItemDef* weapon =
                 make_item_for_monster(apostle, OBJ_WEAPONS, *wpn_type,
                                       randart ? ISPEC_RANDART : ISPEC_GIFT, true);
 
@@ -2538,7 +2538,7 @@ void give_apostle_equipment(Monster* apostle)
 
             const armour_type *arm_type = random_choose_weighted(alist);
 
-            item_def* armour =
+            ItemDef* armour =
                 make_item_for_monster(apostle, OBJ_ARMOUR, *arm_type,
                                       100, true);
 
@@ -2617,7 +2617,7 @@ void give_apostle_equipment(Monster* apostle)
 
             const armour_type *arm_type = random_choose_weighted(alist);
 
-            item_def* armour =
+            ItemDef* armour =
                 make_item_for_monster(apostle, OBJ_ARMOUR, *arm_type, 100, true);
 
             if (!is_unrandom_artefact(*armour))

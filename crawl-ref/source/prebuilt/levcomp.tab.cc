@@ -346,7 +346,7 @@ typedef __UINT_LEAST16_TYPE__ yytype_uint16;
        && UINT_LEAST16_MAX <= INT_MAX)
 typedef uint_least16_t yytype_uint16;
 #elif !defined __UINT_LEAST16_MAX__ && USHRT_MAX <= INT_MAX
-typedef unsigned short yytype_uint16;
+typedef uint16_t yytype_uint16;
 #else
 typedef int yytype_uint16;
 #endif

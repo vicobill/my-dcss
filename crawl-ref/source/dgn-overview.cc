@@ -75,7 +75,7 @@ set<monster_annotation> auto_unique_annotations;
 static void _seen_altar(EGodType god, const coord_def& pos);
 static void _seen_staircase(const coord_def& pos);
 static void _seen_shop(const coord_def& pos);
-static void _seen_portal(dungeon_feature_type feat, const coord_def& pos);
+static void _seen_portal(EDungeonFeatureType feat, const coord_def& pos);
 static void _process_command(const char keypress);
 
 static string _get_branches(bool display);
@@ -100,7 +100,7 @@ void overview_clear()
     auto_unique_annotations.clear();
 }
 
-void seen_notable_thing(dungeon_feature_type which_thing, const coord_def& pos)
+void seen_notable_thing(EDungeonFeatureType which_thing, const coord_def& pos)
 {
     // Don't record in temporary terrain
     if (!player_in_connected_branch())
@@ -189,7 +189,7 @@ bool overview_knows_portal(branch_type portal)
 }
 
 // Ever used only for Pan, Abyss and Hell.
-int overview_knows_num_portals(dungeon_feature_type portal)
+int overview_knows_num_portals(EDungeonFeatureType portal)
 {
     int num = 0;
     for (const auto &entry : portals_present)
@@ -689,7 +689,7 @@ static void _unnotice_shop(const level_pos &pos)
 
 static void _unnotice_stair(const level_pos &pos)
 {
-    const dungeon_feature_type feat = orig_terrain(pos.pos);
+    const EDungeonFeatureType feat = orig_terrain(pos.pos);
 
     for (branch_iterator it; it; ++it)
         if (it->entry_stairs == feat)
@@ -799,7 +799,7 @@ static void _seen_shop(const coord_def& pos)
     shops_present[level_pos(level_id::current(), pos)] = shop_at(pos)->type;
 }
 
-static void _seen_portal(dungeon_feature_type which_thing, const coord_def& pos)
+static void _seen_portal(EDungeonFeatureType which_thing, const coord_def& pos)
 {
     if (feat_is_portal_entrance(which_thing)
         || which_thing == DNGN_ENTER_ABYSS
@@ -817,7 +817,7 @@ static void _seen_portal(dungeon_feature_type which_thing, const coord_def& pos)
 #define SEEN_TRANSPORTER_KEY "num_transporters"
 
 // Get the env prop key we use to track discoveries of this feature.
-static const char *_get_tracked_feature_key(dungeon_feature_type feat)
+static const char *_get_tracked_feature_key(EDungeonFeatureType feat)
 {
     switch (feat)
     {
@@ -841,7 +841,7 @@ static const char *_get_tracked_feature_key(dungeon_feature_type feat)
  * @param old_num    The previous count of the feature, so we can determine
  *                   whether we need to remove the annotation entirely.
  **/
-static void _update_tracked_feature_annot(dungeon_feature_type feat,
+static void _update_tracked_feature_annot(EDungeonFeatureType feat,
                                           int old_num)
 {
     const level_id li = level_id::current();
@@ -882,7 +882,7 @@ static void _update_tracked_feature_annot(dungeon_feature_type feat,
  *
  * @param feat    The type of feature we've just seen.
  **/
-void seen_tracked_feature(dungeon_feature_type feat)
+void seen_tracked_feature(EDungeonFeatureType feat)
 {
     const char *feat_key = _get_tracked_feature_key(feat);
 
@@ -898,7 +898,7 @@ void seen_tracked_feature(dungeon_feature_type feat)
  *
  * @param feat    The type of feature we've just explored.
  **/
-void explored_tracked_feature(dungeon_feature_type feat)
+void explored_tracked_feature(EDungeonFeatureType feat)
 {
     const char *feat_key = _get_tracked_feature_key(feat);
 #if TAG_MAJOR_VERSION > 34

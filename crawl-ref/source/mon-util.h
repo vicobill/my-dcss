@@ -193,7 +193,7 @@ static inline int get_resist(resists_t all, mon_resist_flags res)
 
 constexpr int SLYMDRA_HP_PER_HEAD = 30;
 
-dungeon_feature_type preferred_feature_type(EMonsterType mt);
+EDungeonFeatureType preferred_feature_type(EMonsterType mt);
 
 monsterentry *get_monster_data(EMonsterType mc) IMMUTABLE;
 int get_mons_class_ac(EMonsterType mc) IMMUTABLE;
@@ -333,7 +333,7 @@ bool mons_can_be_spectralised(const Monster& mon, bool divine = false,
 bool mons_class_can_use_stairs(EMonsterType mc);
 bool mons_class_can_use_transporter(EMonsterType mc);
 bool mons_can_use_stairs(const Monster& mon,
-                         dungeon_feature_type stair = DNGN_UNSEEN);
+                         EDungeonFeatureType stair = DNGN_UNSEEN);
 void name_zombie_from_class(Monster& mon, EMonsterType mc, const string& mon_name);
 void name_zombie_from_mon(Monster& mon, const Monster& orig);
 
@@ -490,7 +490,7 @@ tileidx_t get_mon_base_tile(EMonsterType mc);
 mon_type_tile_variation get_mon_tile_variation(EMonsterType mc);
 tileidx_t get_mon_base_corpse_tile(EMonsterType mc);
 
-bool mons_class_can_pass(EMonsterType mc, dungeon_feature_type grid);
+bool mons_class_can_pass(EMonsterType mc, EDungeonFeatureType grid);
 bool mons_can_open_door(const Monster& mon, const coord_def& pos);
 bool mons_can_eat_door(const Monster& mon, const coord_def& pos);
 bool mons_can_destroy_door(const Monster& mon, const coord_def& pos);
@@ -498,8 +498,8 @@ bool mons_can_traverse(const Monster& mon, const coord_def& pos,
                        bool only_in_sight = false,
                        bool checktraps = true);
 
-mon_inv_type equip_slot_to_mslot(equipment_slot eq);
-mon_inv_type item_to_mslot(const item_def &item);
+mon_inv_type equip_slot_to_mslot(EEquipmentSlot eq);
+mon_inv_type item_to_mslot(const ItemDef &item);
 
 bool mons_is_immotile(const Monster& mons);
 

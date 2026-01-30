@@ -36,11 +36,11 @@ public:
 
 
     // This loads items in the order they are put into the list (sequentially)
-    menu_letter load_items_seq(const vector<const item_def*> &mitems,
+    menu_letter load_items_seq(const vector<const ItemDef*> &mitems,
                                MenuEntry *(*procfn)(MenuEntry *me) = nullptr,
                                menu_letter ckey = 'a')
     {
-        for (const item_def *item : mitems)
+        for (const ItemDef *item : mitems)
         {
             InvEntry *ie = new InvEntry(*item);
             if (tag == "pickup")
@@ -324,8 +324,8 @@ static MenuEntry *unknown_item_mangle(MenuEntry *me)
     return newme;
 }
 
-static bool _identified_item_names(const item_def *it1,
-                                   const item_def *it2)
+static bool _identified_item_names(const ItemDef *it1,
+                                   const ItemDef *it2)
 {
     description_level_type desc =
         it1->base_type == OBJ_JEWELLERY ? DESC_DBNAME : DESC_PLAIN;
@@ -334,15 +334,15 @@ static bool _identified_item_names(const item_def *it1,
          < it2->name(desc, false, true, false, false);
 }
 
-// Allocate (with new) a new item_def with the given base and sub types,
+// Allocate (with new) a new ItemDef with the given base and sub types,
 // add a pointer to it to the items vector, and if it has a force_autopickup
 // setting add a corresponding SelItem to selected.
-static void _add_fake_item(object_class_type base, int sub,
+static void _add_fake_item(EObjectClassType base, int sub,
                            vector<SelItem> &selected,
-                           vector<const item_def*> &items,
+                           vector<const ItemDef*> &items,
                            bool force_known_type = false)
 {
-    item_def* ptmp = new item_def;
+    ItemDef* ptmp = new ItemDef;
 
     ptmp->base_type = base;
     ptmp->sub_type  = sub;
@@ -369,21 +369,21 @@ void check_item_knowledge(bool unknown_items)
 {
     // TODO: refactor most of this into the menu class...
 
-    vector<const item_def*> items;
-    vector<const item_def*> items_missile; //List of missiles should go after normal items
+    vector<const ItemDef*> items;
+    vector<const ItemDef*> items_missile; //List of missiles should go after normal items
 #if TAG_MAJOR_VERSION == 34
-    vector<const item_def*> items_food;    //List of foods should come next
+    vector<const ItemDef*> items_food;    //List of foods should come next
 #endif
-    vector<const item_def*> items_misc;
-    vector<const item_def*> items_talismans;
-    vector<const item_def*> items_baubles;
-    vector<const item_def*> items_other;   //List of other items should go after everything
+    vector<const ItemDef*> items_misc;
+    vector<const ItemDef*> items_talismans;
+    vector<const ItemDef*> items_baubles;
+    vector<const ItemDef*> items_other;   //List of other items should go after everything
     vector<SelItem> selected_items;
 
     bool all_items_known = true;
     for (int ii = 0; ii < NUM_OBJECT_CLASSES; ii++)
     {
-        object_class_type i = (object_class_type)ii;
+        EObjectClassType i = (EObjectClassType)ii;
         if (!item_type_has_ids(i))
             continue;
         for (const auto j : all_item_subtypes(i))
@@ -395,7 +395,7 @@ void check_item_knowledge(bool unknown_items)
 
             // Don't show items the player knows can't generate.
             // (unless they *have* generated, ha...)
-            if (!known && item_known_excluded_from_set((object_class_type)i, j))
+            if (!known && item_known_excluded_from_set((EObjectClassType)i, j))
                 continue;
 
             if (known != unknown_items) // logical xor
@@ -412,7 +412,7 @@ void check_item_knowledge(bool unknown_items)
         // items yet to be known
         for (int ii = 0; ii < NUM_OBJECT_CLASSES; ii++)
         {
-            object_class_type i = (object_class_type)ii;
+            EObjectClassType i = (EObjectClassType)ii;
             if (i == OBJ_BOOKS || !item_type_has_ids(i))
                 continue;
 
@@ -477,7 +477,7 @@ void check_item_knowledge(bool unknown_items)
         COMPILE_CHECK(BOOK_MANUAL < MAX_SUBTYPES);
 
         // Misc.
-        static const pair<object_class_type, int> misc_list[] =
+        static const pair<EObjectClassType, int> misc_list[] =
         {
             { OBJ_BOOKS, BOOK_MANUAL },
             { OBJ_GOLD, 1 },

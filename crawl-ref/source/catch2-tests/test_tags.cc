@@ -20,10 +20,10 @@ TEST_CASE( "Vehumet gifts can be decoded", "[single-file]" ) {
         auto r = reader(input);
         r.setMinorVersion(TAG_MINOR_SHORT_SPELL_TYPE - 1);
 
-        const set<spell_type> expected_old_gifts = { SPELL_MAGIC_DART };
-        const set<spell_type> expected_gifts = { SPELL_FIREBALL };
+        const set<ESpellType> expected_old_gifts = { SPELL_MAGIC_DART };
+        const set<ESpellType> expected_gifts = { SPELL_FIREBALL };
 
-        set<spell_type> old_gifts, gifts;
+        set<ESpellType> old_gifts, gifts;
         unmarshall_vehumet_spells(r, old_gifts, gifts);
 
         REQUIRE(old_gifts == expected_old_gifts);
@@ -41,10 +41,10 @@ TEST_CASE( "Vehumet gifts can be decoded", "[single-file]" ) {
         auto r = reader(input);
         r.setMinorVersion(TAG_MINOR_SHORT_SPELL_TYPE);
 
-        const set<spell_type> expected_old_gifts = { SPELL_MAGIC_DART };
-        const set<spell_type> expected_gifts = { SPELL_FIREBALL };
+        const set<ESpellType> expected_old_gifts = { SPELL_MAGIC_DART };
+        const set<ESpellType> expected_gifts = { SPELL_FIREBALL };
 
-        set<spell_type> old_gifts, gifts;
+        set<ESpellType> old_gifts, gifts;
         unmarshall_vehumet_spells(r, old_gifts, gifts);
 
         REQUIRE(old_gifts == expected_old_gifts);
@@ -64,10 +64,10 @@ TEST_CASE( "Vehumet gifts can be decoded", "[single-file]" ) {
         auto r = reader(input);
         r.setMinorVersion(TAG_MINOR_SHORT_SPELL_TYPE - 1);
 
-        const set<spell_type> expected_old_gifts = { SPELL_FIREBALL };
-        const set<spell_type> expected_gifts = { SPELL_MAGIC_DART };
+        const set<ESpellType> expected_old_gifts = { SPELL_FIREBALL };
+        const set<ESpellType> expected_gifts = { SPELL_MAGIC_DART };
 
-        set<spell_type> old_gifts, gifts;
+        set<ESpellType> old_gifts, gifts;
         unmarshall_vehumet_spells(r, old_gifts, gifts);
 
         REQUIRE(old_gifts == expected_old_gifts);
@@ -87,7 +87,7 @@ TEST_CASE( "Player spells can be decoded", "[single-file]" ) {
         auto r = reader(input);
         r.setMinorVersion(TAG_MINOR_SHORT_SPELL_TYPE);
 
-        FixedVector<spell_type, MAX_KNOWN_SPELLS> expected_spells(SPELL_NO_SPELL);
+        FixedVector<ESpellType, MAX_KNOWN_SPELLS> expected_spells(SPELL_NO_SPELL);
         expected_spells[0] = SPELL_MAGIC_DART;
         expected_spells[1] = SPELL_FIREBALL;
 
@@ -107,7 +107,7 @@ TEST_CASE( "Player spells can be decoded", "[single-file]" ) {
         auto r = reader(input);
         r.setMinorVersion(TAG_MINOR_SHORT_SPELL_TYPE);
 
-        FixedVector<spell_type, MAX_KNOWN_SPELLS> expected_spells(SPELL_NO_SPELL);
+        FixedVector<ESpellType, MAX_KNOWN_SPELLS> expected_spells(SPELL_NO_SPELL);
         expected_spells[0] = SPELL_NO_SPELL;
         expected_spells[1] = SPELL_FIREBALL;
 

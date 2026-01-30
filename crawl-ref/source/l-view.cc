@@ -42,7 +42,7 @@ LUAFN(view_feature_at)
         lua_pushstring(ls, "unseen");
         return 1;
     }
-    dungeon_feature_type f = env.map_knowledge(p).feat();
+    EDungeonFeatureType f = env.map_knowledge(p).feat();
     lua_pushstring(ls, dungeon_feature_name(f));
     return 1;
 }
@@ -134,7 +134,7 @@ LUAFN(view_is_safe_square)
         PLUARET(boolean, trap.is_safe());
         return 1;
     }
-    dungeon_feature_type f = env.map_knowledge(p).feat();
+    EDungeonFeatureType f = env.map_knowledge(p).feat();
     const bool assume_flight = lua_isboolean(ls, 1) ? lua_toboolean(ls, 1)
                                                     : false;
     if (f != DNGN_UNSEEN && !feat_is_traversable_now(f, false, assume_flight)

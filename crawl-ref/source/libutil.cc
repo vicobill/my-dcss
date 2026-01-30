@@ -41,9 +41,9 @@
     #include <sys/resource.h>
 #endif
 
-unsigned int isqrt(unsigned int a)
+uint32_t isqrt(uint32_t a)
 {
-    unsigned int rem = 0, root = 0;
+    uint32_t rem = 0, root = 0;
     for (int i = 0; i < 16; i++)
     {
         root <<= 1;

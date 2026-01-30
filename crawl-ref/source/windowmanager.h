@@ -30,7 +30,7 @@ struct wm_keysym
     unsigned char scancode;
     int sym;
     unsigned char key_mod;
-    unsigned int unicode;
+    uint32_t unicode;
 };
 
 struct wm_active_event
@@ -75,12 +75,12 @@ struct wm_mouse_event
     // if PRESS or RELEASE, the button pressed
     mouse_event_button button;
     // bitwise-or of buttons currently pressed
-    unsigned short held;
+    uint16_t held;
     // bitwise-or of key mods currently pressed
     unsigned char mod;
     // location of events in pixels and in window coordinate space
-    unsigned int px;
-    unsigned int py;
+    uint32_t px;
+    uint32_t py;
 };
 
 struct wm_resize_event
@@ -130,7 +130,7 @@ enum mouse_cursor_type
 };
 
 // custom timer callback function
-typedef unsigned int (*wm_timer_callback)(unsigned int interval, void* param);
+typedef uint32_t (*wm_timer_callback)(uint32_t interval, void* param);
 
 class WindowManager
 {
@@ -153,16 +153,16 @@ public:
     virtual unsigned char get_mod_state() const = 0;
     virtual void set_mod_state(tiles_key_mod mod) = 0;
     virtual void set_mouse_cursor(mouse_cursor_type id) = 0;
-    virtual unsigned short get_mouse_state(int *x, int *y) const = 0;
+    virtual uint16_t get_mouse_state(int *x, int *y) const = 0;
     virtual string get_clipboard() = 0;
     virtual bool has_clipboard() = 0;
 
     // System time functions
-    virtual unsigned int set_timer(unsigned int interval,
+    virtual uint32_t set_timer(uint32_t interval,
                                    wm_timer_callback callback) = 0;
-    virtual void remove_timer(unsigned int& timer_id) = 0;
-    virtual unsigned int get_ticks() const = 0;
-    virtual void delay(unsigned int ms) = 0;
+    virtual void remove_timer(uint32_t& timer_id) = 0;
+    virtual uint32_t get_ticks() const = 0;
+    virtual void delay(uint32_t ms) = 0;
 
     // Event functions
     virtual int wait_event(wm_event *event, int timeout) = 0;
@@ -179,8 +179,8 @@ public:
 
     // Texture loading
     virtual bool load_texture(GenericTexture *tex, const char *filename,
-                              MipMapOptions mip_opt, unsigned int &orig_width,
-                              unsigned int &orig_height,
+                              MipMapOptions mip_opt, uint32_t &orig_width,
+                              uint32_t &orig_height,
                               tex_proc_func proc = nullptr,
                               bool force_power_of_two = true) = 0;
 };

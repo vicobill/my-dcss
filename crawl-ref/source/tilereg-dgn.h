@@ -52,7 +52,7 @@ protected:
     void recalculate() override;
     void pack_buffers();
     void pack_glyph_at(screen_cell_t *vbuf_cell, int vx, int vy);
-    void pack_cursor(cursor_type type, unsigned int tile);
+    void pack_cursor(cursor_type type, uint32_t tile);
 
     void draw_minibars();
 

@@ -1,6 +1,6 @@
 #pragma once
 
-enum equipment_slot
+enum EEquipmentSlot
 {
 
     SLOT_UNUSED,

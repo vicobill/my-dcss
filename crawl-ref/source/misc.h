@@ -23,8 +23,8 @@ bool today_is_halloween();
 bool today_is_serious();
 bool now_is_morning();
 
-unsigned int breakpoint_rank(int val, const int breakpoints[],
-                             unsigned int num_breakpoints);
+uint32_t breakpoint_rank(int val, const int breakpoints[],
+                             uint32_t num_breakpoints);
 
 struct counted_monster_list
 {

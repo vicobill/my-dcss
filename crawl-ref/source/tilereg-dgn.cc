@@ -112,7 +112,7 @@ void DungeonRegion::load_dungeon(const crawl_view_buffer &vbuf,
     place_cursor(CURSOR_TUTORIAL, m_cursor[CURSOR_TUTORIAL]);
 }
 
-void DungeonRegion::pack_cursor(cursor_type type, unsigned int tile)
+void DungeonRegion::pack_cursor(cursor_type type, uint32_t tile)
 {
     const coord_def &gc = m_cursor[type];
     if (gc == NO_CURSOR || !on_screen(gc))
@@ -431,7 +431,7 @@ bool DungeonRegion::inside(int x, int y)
     return x >= 0 && y >= 0 && x <= tile_iw && y <= tile_ih;
 }
 
-static bool _handle_distant_monster(Monster* mon, unsigned char mod)
+static bool _handle_distant_monster(Monster* mon, uint8_t mod)
 {
     const bool shift = (mod & TILES_MOD_SHIFT);
     const bool ctrl  = (mod & TILES_MOD_CTRL);
@@ -442,7 +442,7 @@ static bool _handle_distant_monster(Monster* mon, unsigned char mod)
         return false;
 
     // TODO: unify code with tooltip construction?
-    const item_def* weapon = you.weapon();
+    const ItemDef* weapon = you.weapon();
     const bool primary_ranged = weapon && is_range_weapon(*weapon);
     const int melee_dist = weapon ? weapon_reach(*weapon) : 1;
 
@@ -566,7 +566,7 @@ int DungeonRegion::handle_mouse(wm_mouse_event &event)
                 if (o == NON_ITEM)
                 {
                     // if on stairs, travel them
-                    const dungeon_feature_type feat = env.grid(gc);
+                    const EDungeonFeatureType feat = env.grid(gc);
                     const command_type cmd = feat_stair_direction(feat);
                     switch (cmd)
                     {
@@ -595,7 +595,7 @@ int DungeonRegion::handle_mouse(wm_mouse_event &event)
                 }
             }
 
-            const dungeon_feature_type feat = env.grid(gc);
+            const EDungeonFeatureType feat = env.grid(gc);
             const command_type cmd = feat_stair_direction(feat);
             switch (cmd)
             {
@@ -641,7 +641,7 @@ int DungeonRegion::handle_mouse(wm_mouse_event &event)
     return tile_click_cell(gc, event.mod);
 }
 
-int tile_click_cell(const coord_def &gc, unsigned char mod)
+int tile_click_cell(const coord_def &gc, uint8_t mod)
 {
     Monster* mon = monster_at(gc);
     if (mon && you.can_see(*mon))
@@ -858,7 +858,7 @@ static void _add_tip(string &tip, string text)
 bool tile_dungeon_tip(const coord_def &gc, string &tip)
 {
     // TODO: these are not formatted very nicely
-    const item_def *weapon = you.weapon();
+    const ItemDef *weapon = you.weapon();
     const bool primary_ranged = weapon && is_range_weapon(*weapon);
     const bool primary_is_secondary = primary_ranged &&
         quiver::get_primary_action() == quiver::get_secondary_action();
@@ -960,7 +960,7 @@ bool tile_dungeon_tip(const coord_def &gc, string &tip)
     {
         if (you.see_cell(gc) && env.map_knowledge(gc).item())
         {
-            const item_def * const item = env.map_knowledge(gc).item();
+            const ItemDef * const item = env.map_knowledge(gc).item();
             if (item && !item_is_stationary(*item))
             {
                 _add_tip(tip, "[L-Click] Pick up items (%)");
@@ -968,7 +968,7 @@ bool tile_dungeon_tip(const coord_def &gc, string &tip)
             }
         }
 
-        const dungeon_feature_type feat = env.map_knowledge(gc).feat();
+        const EDungeonFeatureType feat = env.map_knowledge(gc).feat();
         const command_type dir = feat_stair_direction(feat);
         if (dir != CMD_NO_CMD)
         {
@@ -997,7 +997,7 @@ bool tile_dungeon_tip(const coord_def &gc, string &tip)
         if (o == NON_ITEM)
         {
             // if on stairs, travel them
-            const dungeon_feature_type feat = env.grid(gc);
+            const EDungeonFeatureType feat = env.grid(gc);
             if (feat_stair_direction(feat) == CMD_GO_DOWNSTAIRS
                 || feat_stair_direction(feat) == CMD_GO_UPSTAIRS)
             {
@@ -1064,7 +1064,7 @@ bool DungeonRegion::update_alt_text(string &alt)
         return false;
 
     describe_info inf;
-    dungeon_feature_type feat = env.map_knowledge(gc).feat();
+    EDungeonFeatureType feat = env.map_knowledge(gc).feat();
     if (you.see_cell(gc))
         inf.body << get_square_desc(gc);
     else if (feat != DNGN_FLOOR && !feat_is_wall(feat) && !feat_is_tree(feat))

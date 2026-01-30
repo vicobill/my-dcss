@@ -14,24 +14,24 @@
 #include "tag-version.h"
 #include "terrain.h"
 
-static bool _find_forbidden_in_area(dgn_region& area, unsigned int mask);
+static bool _find_forbidden_in_area(dgn_region& area, uint32_t mask);
 static int _count_antifeature_in_box(int x0, int y0, int x1, int y1,
-                                     dungeon_feature_type feat);
+                                     EDungeonFeatureType feat);
 static int _trail_random_dir(int pos, int bound, int margin);
 static void _make_trail(int xs, int xr, int ys, int yr, int corrlength,
                         int intersect_chance, int no_corr,
                         coord_def& begin, coord_def& end);
 static void _builder_extras(int level_number);
 static bool _octa_room(dgn_region& region, int oblique_max,
-                       dungeon_feature_type type_floor);
-static dungeon_feature_type _random_wall();
-static void _chequerboard(dgn_region& region, dungeon_feature_type target,
-                          dungeon_feature_type floor1,
-                          dungeon_feature_type floor2);
+                       EDungeonFeatureType type_floor);
+static EDungeonFeatureType _random_wall();
+static void _chequerboard(dgn_region& region, EDungeonFeatureType target,
+                          EDungeonFeatureType floor1,
+                          EDungeonFeatureType floor2);
 static int _box_room_door_spot(int x, int y);
 static int  _box_room_doors(int bx1, int bx2, int by1, int by2, int new_doors);
 static void _box_room(int bx1, int bx2, int by1, int by2,
-                      dungeon_feature_type wall_type);
+                      EDungeonFeatureType wall_type);
 static bool _is_wall(int x, int y);
 static void _big_room(int level_number);
 static void _diamond_rooms(int level_number);
@@ -39,12 +39,12 @@ static int _good_door_spot(int x, int y);
 static bool _make_room(int sx,int sy,int ex,int ey,int max_doors, int doorlevel);
 static void _make_random_rooms(int num, int max_doors, int door_level,
                                int max_x, int max_y, int max_room_size);
-static void _place_pool(dungeon_feature_type pool_type, uint8_t pool_x1,
+static void _place_pool(EDungeonFeatureType pool_type, uint8_t pool_x1,
                         uint8_t pool_y1, uint8_t pool_x2, uint8_t pool_y2);
-static void _many_pools(dungeon_feature_type pool_type);
+static void _many_pools(EDungeonFeatureType pool_type);
 static bool _may_overwrite_pos(coord_def c);
-static void _build_river(dungeon_feature_type river_type);
-static void _build_lake(dungeon_feature_type lake_type);
+static void _build_river(EDungeonFeatureType river_type);
+static void _build_lake(EDungeonFeatureType lake_type);
 
 void dgn_build_basic_level()
 {
@@ -134,7 +134,7 @@ void dgn_build_bigger_room_level()
             env.grid(*ri) = DNGN_FLOOR;
         }
 
-    dungeon_feature_type pool_type = DNGN_DEEP_WATER;
+    EDungeonFeatureType pool_type = DNGN_DEEP_WATER;
 
     if (one_chance_in(15))
         pool_type = DNGN_TREE;
@@ -153,14 +153,14 @@ void dgn_build_bigger_room_level()
 }
 
 // A more chaotic version of city level.
-void dgn_build_chaotic_city_level(dungeon_feature_type force_wall)
+void dgn_build_chaotic_city_level(EDungeonFeatureType force_wall)
 {
     // TODO: Attach this information to the vault name string
     //       instead of the build method string.
     env.level_build_method += make_stringf(" [%s]",
         force_wall == NUM_FEATURES ? "any" : dungeon_feature_name(force_wall));
 
-    dungeon_feature_type drawing = DNGN_ROCK_WALL;
+    EDungeonFeatureType drawing = DNGN_ROCK_WALL;
 
     int number_boxes = random_choose_weighted(32, 4000,
                                               24, 3000,
@@ -227,7 +227,7 @@ void dgn_build_chaotic_city_level(dungeon_feature_type force_wall)
         if (!one_chance_in(4))
             oblique_max = 5 + random2(20);      // used elsewhere {dlb}
 
-        dungeon_feature_type feature = DNGN_FLOOR;
+        EDungeonFeatureType feature = DNGN_FLOOR;
         if (one_chance_in(10))
             feature = random_choose(DNGN_DEEP_WATER, DNGN_LAVA);
 
@@ -237,7 +237,7 @@ void dgn_build_chaotic_city_level(dungeon_feature_type force_wall)
 
 /* Helper functions */
 
-static bool _find_forbidden_in_area(dgn_region& area, unsigned int mask)
+static bool _find_forbidden_in_area(dgn_region& area, uint32_t mask)
 {
     for (rectangle_iterator ri(area.pos, area.end()); ri; ++ri)
         if (map_masked(*ri, mask))
@@ -247,7 +247,7 @@ static bool _find_forbidden_in_area(dgn_region& area, unsigned int mask)
 }
 
 static int _count_antifeature_in_box(int x0, int y0, int x1, int y1,
-                                     dungeon_feature_type feat)
+                                     EDungeonFeatureType feat)
 {
     return (x1-x0)*(y1-y0) - count_feature_in_box(x0, y0, x1, y1, feat);
 }
@@ -376,7 +376,7 @@ static void _builder_extras(int level_number)
 {
     if (level_number > 6 && one_chance_in(10))
     {
-        dungeon_feature_type pool_type = (level_number < 11
+        EDungeonFeatureType pool_type = (level_number < 11
                                           || coinflip()) ? DNGN_DEEP_WATER
                                                          : DNGN_LAVA;
         if (one_chance_in(15))
@@ -388,7 +388,7 @@ static void _builder_extras(int level_number)
 
     //mv: It's better to be here so other dungeon features are not overridden
     //    by water.
-    dungeon_feature_type river_type
+    EDungeonFeatureType river_type
         = (one_chance_in(5 + level_number) ? DNGN_SHALLOW_WATER
                                              : DNGN_DEEP_WATER);
 
@@ -427,7 +427,7 @@ static void _builder_extras(int level_number)
 }
 
 static bool _octa_room(dgn_region& region, int oblique_max,
-                       dungeon_feature_type type_floor)
+                       EDungeonFeatureType type_floor)
 {
     // TODO: Attach this information to the vault name string
     //       instead of the build method string.
@@ -487,14 +487,14 @@ static bool _octa_room(dgn_region& region, int oblique_max,
     return true;
 }
 
-static dungeon_feature_type _random_wall()
+static EDungeonFeatureType _random_wall()
 {
-    const dungeon_feature_type min_rand = DNGN_METAL_WALL;
-    const dungeon_feature_type max_rand = DNGN_STONE_WALL;
-    dungeon_feature_type wall;
+    const EDungeonFeatureType min_rand = DNGN_METAL_WALL;
+    const EDungeonFeatureType max_rand = DNGN_STONE_WALL;
+    EDungeonFeatureType wall;
     do
     {
-        wall = static_cast<dungeon_feature_type>(
+        wall = static_cast<EDungeonFeatureType>(
                    random_range(min_rand, max_rand));
     }
     while (wall == DNGN_SLIMY_WALL);
@@ -504,9 +504,9 @@ static dungeon_feature_type _random_wall()
 
 // Helper function for chequerboard rooms.
 // Note that box boundaries are INclusive.
-static void _chequerboard(dgn_region& region, dungeon_feature_type target,
-                           dungeon_feature_type floor1,
-                           dungeon_feature_type floor2)
+static void _chequerboard(dgn_region& region, EDungeonFeatureType target,
+                           EDungeonFeatureType floor1,
+                           EDungeonFeatureType floor2)
 {
     for (rectangle_iterator ri(region.pos, region.end()); ri; ++ri)
         if (env.grid(*ri) == target && !map_masked(*ri, MMT_VAULT))
@@ -633,7 +633,7 @@ static int _box_room_doors(int bx1, int bx2, int by1, int by2, int new_doors)
 }
 
 static void _box_room(int bx1, int bx2, int by1, int by2,
-                      dungeon_feature_type wall_type)
+                      EDungeonFeatureType wall_type)
 {
     // Hack -- avoid lava in the crypt. {gdl}
     if ((player_in_branch(BRANCH_CRYPT) || player_in_branch(BRANCH_TOMB))
@@ -676,8 +676,8 @@ static bool _is_wall(int x, int y)
 
 static void _big_room(int level_number)
 {
-    dungeon_feature_type type_floor = DNGN_FLOOR;
-    dungeon_feature_type type_2 = DNGN_FLOOR;
+    EDungeonFeatureType type_floor = DNGN_FLOOR;
+    EDungeonFeatureType type_2 = DNGN_FLOOR;
 
     dgn_region region;
 
@@ -795,7 +795,7 @@ static void _big_room(int level_number)
 static void _diamond_rooms(int level_number)
 {
     int numb_diam = 1 + random2(10);
-    dungeon_feature_type type_floor = DNGN_DEEP_WATER;
+    EDungeonFeatureType type_floor = DNGN_DEEP_WATER;
     int runthru = 0;
     int i, oblique_max;
 
@@ -988,7 +988,7 @@ static void _make_random_rooms(int num, int max_doors, int door_level,
     }
 }
 
-static void _place_pool(dungeon_feature_type pool_type, uint8_t pool_x1,
+static void _place_pool(EDungeonFeatureType pool_type, uint8_t pool_x1,
                         uint8_t pool_y1, uint8_t pool_x2,
                         uint8_t pool_y2)
 {
@@ -1041,7 +1041,7 @@ static void _place_pool(dungeon_feature_type pool_type, uint8_t pool_x1,
     }
 }
 
-static void _many_pools(dungeon_feature_type pool_type)
+static void _many_pools(EDungeonFeatureType pool_type)
 {
     if (player_in_branch(BRANCH_COCYTUS))
         pool_type = DNGN_DEEP_WATER;
@@ -1081,7 +1081,7 @@ static bool _may_overwrite_pos(coord_def c)
     if (map_masked(c, MMT_VAULT))
         return false;
 
-    const dungeon_feature_type grid = env.grid(c);
+    const EDungeonFeatureType grid = env.grid(c);
 
     // Don't overwrite any stairs or branch entrances.
     if (feat_is_stair(grid)
@@ -1099,7 +1099,7 @@ static bool _may_overwrite_pos(coord_def c)
     return !monster_at(c) && env.igrid(c) == NON_ITEM;
 }
 
-static void _build_river(dungeon_feature_type river_type) //mv
+static void _build_river(EDungeonFeatureType river_type) //mv
 {
     if (player_in_branch(BRANCH_CRYPT) || player_in_branch(BRANCH_TOMB))
         return;
@@ -1152,7 +1152,7 @@ static void _build_river(dungeon_feature_type river_type) //mv
     }
 }
 
-static void _build_lake(dungeon_feature_type lake_type) //mv
+static void _build_lake(EDungeonFeatureType lake_type) //mv
 {
     int i, j;
     int x1, y1, x2, y2;

@@ -47,9 +47,9 @@ struct SelItem
 {
     int slot;
     int quantity;
-    const item_def *item;
+    const ItemDef *item;
     SelItem() : slot(0), quantity(0), item(nullptr) { }
-    SelItem(int s, int q, const item_def *it = nullptr)
+    SelItem(int s, int q, const ItemDef *it = nullptr)
         : slot(s), quantity(q), item(it)
     {
     }
@@ -92,9 +92,9 @@ protected:
     string _get_text_preface() const override;
 
 public:
-    const item_def *item;
+    const ItemDef *item;
 
-    InvEntry(const item_def &i);
+    InvEntry(const ItemDef &i);
     void set_show_glyph(bool doshow);
     void set_show_coordinates(bool doshow);
 
@@ -118,7 +118,7 @@ public:
     virtual bool get_tiles(vector<tile_def>& tiles) const override;
 
 private:
-    void add_class_hotkeys(const item_def &i);
+    void add_class_hotkeys(const ItemDef &i);
 };
 
 class InvMenu : public Menu
@@ -144,13 +144,13 @@ public:
     // Loads items into the menu. If "procfn" is provided, it'll be called
     // for each MenuEntry added.
     // NOTE: Does not set menu title, ever! You *must* set the title explicitly
-    menu_letter load_items(const vector<const item_def*> &items,
+    menu_letter load_items(const vector<const ItemDef*> &items,
                            function<MenuEntry* (MenuEntry*)> procfn = nullptr,
                            menu_letter ckey = 'a', bool sort = true,
                            bool subkeys = false);
 
     // Make sure this menu does not outlive items, or mayhem will ensue!
-    menu_letter load_items(const vector<item_def>& items,
+    menu_letter load_items(const vector<ItemDef>& items,
                            function<MenuEntry* (MenuEntry*)> procfn = nullptr,
                            menu_letter ckey = 'a', bool sort = true,
                            bool subkeys = false);
@@ -195,7 +195,7 @@ protected:
 
 void get_class_hotkeys(const int type, vector<char> &glyphs);
 
-bool item_is_selected(const item_def &item, int selector);
+bool item_is_selected(const ItemDef &item, int selector);
 bool any_items_of_type(int type_expect, int excluded_slot = -1, bool inspect_floor = false);
 string no_selectables_message(int item_selector);
 
@@ -209,7 +209,7 @@ int prompt_invent_item(const char *prompt,
                        const char other_valid_char = '\0');
 
 vector<SelItem> select_items(
-                        const vector<const item_def*> &items,
+                        const vector<const ItemDef*> &items,
                         const char *title, bool noselect = false,
                         menu_type mtype = menu_type::pickup);
 
@@ -217,27 +217,27 @@ vector<SelItem> prompt_drop_items(const vector<SelItem> &preselected_items);
 
 void display_inventory();
 
-bool in_inventory(const item_def &i);
+bool in_inventory(const ItemDef &i);
 void identify_inventory();
 
 const char *item_class_name(int type, bool terse = false);
-const char* equip_slot_name(equipment_slot type, bool terse = false);
+const char* equip_slot_name(EEquipmentSlot type, bool terse = false);
 
-bool get_tiles_for_item(const item_def &item, vector<tile_def>& tileset, bool show_background);
+bool get_tiles_for_item(const ItemDef &item, vector<tile_def>& tileset, bool show_background);
 
-bool maybe_warn_about_removing(const item_def& item);
-bool check_warning_inscriptions(const item_def& item, operation_types oper);
+bool maybe_warn_about_removing(const ItemDef& item);
+bool check_warning_inscriptions(const ItemDef& item, operation_types oper);
 
 void init_item_sort_comparators(item_sort_comparators &list,
                                 const string &set);
 
 bool prompt_failed(int retval);
 
-void list_charging_evokers(FixedVector<item_def*, NUM_MISCELLANY> &evokers);
+void list_charging_evokers(FixedVector<ItemDef*, NUM_MISCELLANY> &evokers);
 
-bool item_is_wieldable(const item_def &item);
-bool needs_notele_warning(const item_def &item, operation_types oper);
-bool needs_handle_warning(const item_def &item, operation_types oper,
+bool item_is_wieldable(const ItemDef &item);
+bool needs_notele_warning(const ItemDef &item, operation_types oper);
+bool needs_handle_warning(const ItemDef &item, operation_types oper,
                           bool &penance, bool check_inscriptions = true);
-item_def *digit_inscription_to_item(char digit, operation_types oper);
+ItemDef *digit_inscription_to_item(char digit, operation_types oper);
 operation_types generalize_oper(operation_types oper);

@@ -713,8 +713,8 @@ bool StackFiveMenu::process_key(int keyin)
         _describe_cards(draws);
     else if (keyin >= '1' && keyin <= '0' + static_cast<int>(draws.size()))
     {
-        const unsigned int i = keyin - '1';
-        for (unsigned int j = 0; j < items.size(); j++)
+        const uint32_t i = keyin - '1';
+        for (uint32_t j = 0; j < items.size(); j++)
             if (items[j]->selected())
             {
                 swap(draws[i], draws[j]);
@@ -844,7 +844,7 @@ bool stack_five(int to_stack)
     StackFiveMenu menu(stack);
     MenuEntry *const title = new MenuEntry("Select two cards to swap them:", MEL_TITLE);
     menu.set_title(title);
-    for (unsigned int i = 0; i < stack.size(); i++)
+    for (uint32_t i = 0; i < stack.size(); i++)
     {
         MenuEntry * const entry =
             new MenuEntry(card_name((card_type)stack[i].get_int()),
@@ -1298,7 +1298,7 @@ static void _summon_dancing_weapon(int power)
 
     // Override the weapon.
     ASSERT(mon->weapon() != nullptr);
-    item_def& wpn(*mon->weapon());
+    ItemDef& wpn(*mon->weapon());
 
     switch (power_level)
     {
@@ -1748,7 +1748,7 @@ bool is_deck_type(uint8_t sub_type)
         || sub_type == MISC_DECK_UNKNOWN;
 }
 
-bool is_deck(const item_def &item)
+bool is_deck(const ItemDef &item)
 {
     return item.base_type == OBJ_MISCELLANY
            && is_deck_type(item.sub_type);

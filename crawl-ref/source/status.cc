@@ -786,7 +786,7 @@ bool fill_status_info(int status, status_info& inf)
 
     case DUR_CLEAVE:
     {
-        const item_def* weapon = you.weapon();
+        const ItemDef* weapon = you.weapon();
         if (weapon && weapon_cleaves(*weapon))
             inf.light_colour = DARKGREY;
         break;

@@ -136,8 +136,8 @@ struct los_ray : public ray_def
 {
     // The footprint of this ray is stored in
     // ray_coords[start..start+length-1].
-    unsigned int start;
-    unsigned int length;
+    uint32_t start;
+    uint32_t length;
 
     los_ray(geom::ray _r)
         : ray_def(_r), start(0), length(0)
@@ -173,7 +173,7 @@ struct los_ray : public ray_def
         return cs;
     }
 
-    coord_def operator[](unsigned int i)
+    coord_def operator[](uint32_t i)
     {
         ASSERT(i < length);
         return ray_coords[start+i];
@@ -185,7 +185,7 @@ static bool _is_same_ray(los_ray ray, vector<coord_def> newray)
 {
     if (ray.length != newray.size())
         return false;
-    for (unsigned int i = 0; i < ray.length; i++)
+    for (uint32_t i = 0; i < ray.length; i++)
         if (ray[i] != newray[i])
             return false;
     return true;
@@ -205,9 +205,9 @@ struct cellray
 {
     // A cellray passes through cells ray_coords[ray.start..ray.start+end].
     los_ray ray;
-    unsigned int end; // Relative index (inside ray) of end cell.
+    uint32_t end; // Relative index (inside ray) of end cell.
 
-    cellray(const los_ray& r, unsigned int e)
+    cellray(const los_ray& r, uint32_t e)
         : ray(r), end(e), imbalance(-1), first_diag(false)
     {
     }
@@ -219,7 +219,7 @@ struct cellray
     coord_def target() const { return ray_coords[index()]; }
 
     // XXX: Currently ray/cellray[0] is the first point outside the origin.
-    coord_def operator[](unsigned int i)
+    coord_def operator[](uint32_t i)
     {
         ASSERT(i <= end);
         return ray_coords[ray.start+i];
@@ -314,7 +314,7 @@ static vector<int> _find_minimal_cellrays()
 
     for (los_ray ray : fullrays)
     {
-        for (unsigned int i = 0; i < ray.length; ++i)
+        for (uint32_t i = 0; i < ray.length; ++i)
         {
             // Is the cellray ray[0..i] duplicated so far?
             bool dup = false;
@@ -394,11 +394,11 @@ static void _create_blockrays()
 
     for (los_ray ray : fullrays)
     {
-        for (unsigned int i = 0; i < ray.length; ++i)
+        for (uint32_t i = 0; i < ray.length; ++i)
         {
             // Every cell is contained in (thus blocks)
             // all following cellrays.
-            for (unsigned int j = i + 1; j < ray.length; ++j)
+            for (uint32_t j = i + 1; j < ray.length; ++j)
                 all_blockrays(ray[i])->set(ray.start + j);
         }
     }
@@ -432,7 +432,7 @@ static void _create_blockrays()
     smoke_rays = new bit_vector(n_min_rays);
 
     dprf("Cellrays: %d Fullrays: %u Minimal cellrays: %u",
-          n_cellrays, (unsigned int)fullrays.size(), n_min_rays);
+          n_cellrays, (uint32_t)fullrays.size(), n_min_rays);
 }
 
 static int _gcd(int x, int y)
@@ -561,23 +561,23 @@ static bool _find_ray_se(const coord_def& target, ray_def& ray,
     const vector<cellray> &min = min_cellrays(target);
     ASSERT(!min.empty());
     cellray c = min[0]; // XXX: const cellray &c ?
-    unsigned int index = 0;
+    uint32_t index = 0;
 
     if (cycle)
-        dprf("cycling from %d (total %u)", ray.cycle_idx, (unsigned int)min.size());
+        dprf("cycling from %d (total %u)", ray.cycle_idx, (uint32_t)min.size());
 
-    unsigned int start = cycle ? ray.cycle_idx + 1 : 0;
+    uint32_t start = cycle ? ray.cycle_idx + 1 : 0;
     ASSERT(start <= min.size());
 
     int blocked = OPC_OPAQUE;
-    for (unsigned int i = start;
+    for (uint32_t i = start;
          (blocked >= OPC_OPAQUE) && (i < start + min.size()); i++)
     {
         index = i % min.size();
         c = min[index];
         blocked = OPC_CLEAR;
         // Check all inner points.
-        for (unsigned int j = 0; j < c.end && blocked < OPC_OPAQUE; j++)
+        for (uint32_t j = 0; j < c.end && blocked < OPC_OPAQUE; j++)
             blocked += opc(c[j]);
     }
     if (blocked >= OPC_OPAQUE)
@@ -660,7 +660,7 @@ bool exists_ray(const coord_def& source, const coord_def& target,
 
 // Assuming that target is in view of source, but line of
 // fire is blocked, what is it blocked by?
-dungeon_feature_type ray_blocker(const coord_def& source,
+EDungeonFeatureType ray_blocker(const coord_def& source,
                                  const coord_def& target)
 {
     ray_def ray;
@@ -734,7 +734,7 @@ bool cell_see_cell_nocache(const coord_def& p1, const coord_def& p2)
 
 static void _losight_quadrant(los_grid& sh, const los_param& dat, int sx, int sy)
 {
-    const unsigned int num_cellrays = cellray_ends.size();
+    const uint32_t num_cellrays = cellray_ends.size();
 
     dead_rays->reset();
     smoke_rays->reset();
@@ -763,7 +763,7 @@ static void _losight_quadrant(los_grid& sh, const los_param& dat, int sx, int sy
 
     // Ray calculation done. Now work out which cells in this
     // quadrant are visible.
-    for (unsigned int rayidx = 0; rayidx < num_cellrays; ++rayidx)
+    for (uint32_t rayidx = 0; rayidx < num_cellrays; ++rayidx)
     {
         // make the cells seen by this ray at this point visible
         if (!dead_rays->get(rayidx))

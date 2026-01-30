@@ -161,7 +161,7 @@ private:
     vector<coord_def> lists[3], *vcur, *vnear, *vfar;
     int r, max_radius;
     int threshold;
-    unsigned int icur, iend;
+    uint32_t icur, iend;
     bool fair;
     bool advance();
     void push_neigh(coord_def from, int dx, int dy);

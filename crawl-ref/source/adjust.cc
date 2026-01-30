@@ -46,7 +46,7 @@ void adjust()
         canned_msg(MSG_HUH);
 }
 
-void adjust_item(int selector, item_def* to_adjust)
+void adjust_item(int selector, ItemDef* to_adjust)
 {
 #ifdef USE_TILE_WEB
     ui::cutoff_point ui_cutoff_point;
@@ -212,7 +212,7 @@ static void _adjust_ability()
     swap_ability_slots(index1, letter_to_index(keyin));
 }
 
-void swap_inv_slots(item_def& to_adjust, int to_slot, bool verbose)
+void swap_inv_slots(ItemDef& to_adjust, int to_slot, bool verbose)
 {
     // Consumable adjustments are easiest. We only need to change letters and
     // not move anything in the inventory array.
@@ -222,7 +222,7 @@ void swap_inv_slots(item_def& to_adjust, int to_slot, bool verbose)
         // operation type (ie: quaff), so that we can adjust the keybind on that
         // item too.
         const operation_types oper = item_to_oper(&to_adjust);
-        item_def* item2 = nullptr;
+        ItemDef* item2 = nullptr;
         const int new_letter = index_to_letter(to_slot);
         for (int i = MAX_GEAR; i < ENDOFPACK; ++i)
         {
@@ -262,7 +262,7 @@ void swap_inv_slots(item_def& to_adjust, int to_slot, bool verbose)
     // Swap items.
     const int from_slot = to_adjust.link;
 
-    item_def tmp = you.inv[to_slot];
+    ItemDef tmp = you.inv[to_slot];
     you.inv[to_slot]   = you.inv[from_slot];
     you.inv[from_slot] = tmp;
 
@@ -275,7 +275,7 @@ void swap_inv_slots(item_def& to_adjust, int to_slot, bool verbose)
     you.inv[to_slot].link  = to_slot;
 
     bool wield_change = false;
-    for (player_equip_entry& entry : you.equipment.items)
+    for (PlayerEquipEntry& entry : you.equipment.items)
     {
         if (entry.item == from_slot)
         {

@@ -387,7 +387,7 @@ ESpret cast_healing(int pow, bool fail)
 static vector<duration_type> _dispellable_player_buffs()
 {
     vector<duration_type> dispellables;
-    for (unsigned int i = 0; i < NUM_DURATIONS; ++i)
+    for (uint32_t i = 0; i < NUM_DURATIONS; ++i)
     {
         const int dur = you.duration[i];
         if (dur <= 0 || !duration_dispellable((duration_type) i))
@@ -744,7 +744,7 @@ ESpret cast_tomb(int pow, Actor* victim, int source, bool fail)
     int number_built = 0;
 
     // This is a very dubious set. Maybe we should just use !(feat_is_solid)?
-    static const set<dungeon_feature_type> safe_tiles =
+    static const set<EDungeonFeatureType> safe_tiles =
     {
         DNGN_SHALLOW_WATER, DNGN_DEEP_WATER, DNGN_FLOOR, DNGN_OPEN_DOOR,
         DNGN_OPEN_CLEAR_DOOR, DNGN_BROKEN_DOOR
@@ -1343,11 +1343,11 @@ void majin_bo_vampirism(Monster &mon, int damage)
 void dreamshard_shatter()
 {
     ASSERT(you.unrand_equipped(UNRAND_DREAMSHARD_NECKLACE));
-    for (player_equip_entry& entry: you.equipment.items)
+    for (PlayerEquipEntry& entry: you.equipment.items)
     {
         if (entry.slot != SLOT_AMULET)
             continue;
-        item_def& item = entry.get_item();
+        ItemDef& item = entry.get_item();
         if (is_unrandom_artefact(item, UNRAND_DREAMSHARD_NECKLACE))
         {
             you.equipment.remove(item);

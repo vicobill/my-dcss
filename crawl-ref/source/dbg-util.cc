@@ -55,7 +55,7 @@ vector<string> level_vault_names(bool force_all)
         if (vault->map.subvault_places.size())
         {
             vault_name += " [";
-            for (unsigned int j = 0; j < vault->map.subvault_places.size(); ++j)
+            for (uint32_t j = 0; j < vault->map.subvault_places.size(); ++j)
             {
                 vault_name += vault->map.subvault_places[j].subvault->name;
                 if (j < vault->map.subvault_places.size() - 1)
@@ -286,7 +286,7 @@ void debug_dump_mon(const Monster* mon, bool recurse)
         fprintf(stderr, "\nTravelling:\n");
         fprintf(stderr, "    travel_target      = %d\n", mon->travel_target);
         fprintf(stderr, "    travel_path.size() = %u\n",
-                (unsigned int)mon->travel_path.size());
+                (uint32_t)mon->travel_path.size());
 
         if (!mon->travel_path.empty())
         {
@@ -313,7 +313,7 @@ void debug_dump_mon(const Monster* mon, bool recurse)
             fprintf(stderr, "invalid item index %d\n", idx);
             continue;
         }
-        const item_def &item(env.item[idx]);
+        const ItemDef &item(env.item[idx]);
 
         if (!item.defined())
         {
@@ -387,7 +387,7 @@ void debug_dump_mon(const Monster* mon, bool recurse)
     }
 }
 
-void debug_dump_item(const char *name, int num, const item_def &item,
+void debug_dump_item(const char *name, int num, const ItemDef &item,
                        const char *format, ...)
 {
 #ifdef DEBUG_FATAL
@@ -456,7 +456,7 @@ ESkillType skill_from_name(const char *name)
     return skill;
 }
 
-string debug_art_val_str(const item_def& item)
+string debug_art_val_str(const ItemDef& item)
 {
     ASSERT(is_artefact(item));
 

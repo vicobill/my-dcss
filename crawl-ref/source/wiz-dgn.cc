@@ -41,7 +41,7 @@
 #include "wiz-mon.h"
 
 #ifdef WIZARD
-static dungeon_feature_type _find_appropriate_stairs(bool down)
+static EDungeonFeatureType _find_appropriate_stairs(bool down)
 {
     if (player_in_branch(BRANCH_PANDEMONIUM))
     {
@@ -83,7 +83,7 @@ static dungeon_feature_type _find_appropriate_stairs(bool down)
 
 void wizard_place_stairs(bool down)
 {
-    dungeon_feature_type stairs = _find_appropriate_stairs(down);
+    EDungeonFeatureType stairs = _find_appropriate_stairs(down);
 
     if (stairs == DNGN_UNSEEN)
         return;
@@ -96,7 +96,7 @@ static level_id _wizard_level_target = level_id();
 
 void wizard_level_travel(bool down)
 {
-    dungeon_feature_type stairs = _find_appropriate_stairs(down);
+    EDungeonFeatureType stairs = _find_appropriate_stairs(down);
 
     if (stairs == DNGN_UNSEEN)
         return;
@@ -133,7 +133,7 @@ bool is_wizard_travel_target(const level_id l)
 
 static void _wizard_go_to_level(const level_pos &pos)
 {
-    dungeon_feature_type stair_taken =
+    EDungeonFeatureType stair_taken =
         absdungeon_depth(pos.id.branch, pos.id.depth) > env.absdepth0 ?
         DNGN_STONE_STAIRS_DOWN_I : DNGN_STONE_STAIRS_UP_I;
 
@@ -192,7 +192,7 @@ void wizard_interlevel_travel()
     _wizard_go_to_level(pos);
 }
 
-dungeon_feature_type wizard_select_feature(bool mimic, bool allow_fprop)
+EDungeonFeatureType wizard_select_feature(bool mimic, bool allow_fprop)
 {
     char specs[256];
     // TODO: this sub-ui is very annoying to use
@@ -207,10 +207,10 @@ dungeon_feature_type wizard_select_feature(bool mimic, bool allow_fprop)
         return DNGN_UNSEEN;
     }
 
-    dungeon_feature_type feat = DNGN_UNSEEN;
+    EDungeonFeatureType feat = DNGN_UNSEEN;
 
     if (int feat_num = atoi(specs))
-        feat = static_cast<dungeon_feature_type>(feat_num);
+        feat = static_cast<EDungeonFeatureType>(feat_num);
     else
     {
         string name = lowercase_string(specs);
@@ -271,7 +271,7 @@ dungeon_feature_type wizard_select_feature(bool mimic, bool allow_fprop)
     return feat;
 }
 
-bool wizard_create_feature(const coord_def& pos, dungeon_feature_type feat, bool mimic)
+bool wizard_create_feature(const coord_def& pos, EDungeonFeatureType feat, bool mimic)
 {
     dist t;
     t.target = pos;
@@ -284,7 +284,7 @@ static void _connect_door(coord_def pos)
         tile_init_flavour(pos);
 }
 
-bool wizard_create_feature(dist &target, dungeon_feature_type feat, bool mimic)
+bool wizard_create_feature(dist &target, EDungeonFeatureType feat, bool mimic)
 {
     if (feat == DNGN_UNSEEN)
     {
@@ -341,7 +341,7 @@ bool wizard_create_feature(dist &target, dungeon_feature_type feat, bool mimic)
             tile_env.flv(pos).feat = 0;
             tile_env.flv(pos).special = 0;
             env.grid_colours(pos) = 0;
-            const dungeon_feature_type old_feat = env.grid(pos);
+            const EDungeonFeatureType old_feat = env.grid(pos);
             dungeon_terrain_changed(pos, feat, false, false, true);
             // Update gate tiles, if existing.
             if (feat_is_door(old_feat) || feat_is_door(feat))
@@ -399,7 +399,7 @@ void wizard_list_branches()
     vector<string> temple_strings;
     vector<string> god_names;
 
-    for (unsigned int i = 0; i < levels.size(); i++)
+    for (uint32_t i = 0; i < levels.size(); i++)
     {
         CrawlStoreValue &val = levels[i];
 
@@ -419,7 +419,7 @@ void wizard_list_branches()
             god_names.clear();
             CrawlVector    &gods        = temple_hash[TEMPLE_GODS_KEY];
 
-            for (unsigned int k = 0; k < gods.size(); k++)
+            for (uint32_t k = 0; k < gods.size(); k++)
             {
                 EGodType god = (EGodType) gods[k].get_byte();
 
@@ -735,7 +735,7 @@ static void _debug_destroy_doors()
     for (int y = 0; y < GYM; ++y)
         for (int x = 0; x < GXM; ++x)
         {
-            const dungeon_feature_type feat = env.grid[x][y];
+            const EDungeonFeatureType feat = env.grid[x][y];
             if (feat_is_closed_door(feat))
                 env.grid[x][y] = DNGN_FLOOR;
         }
@@ -772,7 +772,7 @@ void wizard_list_levels()
     if (!you.level_stack.empty())
     {
         mpr("Level stack:");
-        for (unsigned int i = 0; i < you.level_stack.size(); i++)
+        for (uint32_t i = 0; i < you.level_stack.size(); i++)
         {
             mprf(MSGCH_DIAGNOSTICS, i+1, // inhibit merging
                  "%-10s (%d,%d)", you.level_stack[i].id.describe().c_str(),
@@ -785,7 +785,7 @@ void wizard_list_levels()
     vector<level_id> levs = travel_cache.known_levels();
 
     mpr("Known levels:");
-    for (unsigned int i = 0; i < levs.size(); i++)
+    for (uint32_t i = 0; i < levs.size(); i++)
     {
         const LevelInfo* lv = travel_cache.find_level_info(levs[i]);
         ASSERT(lv);
@@ -826,7 +826,7 @@ void wizard_recreate_level()
 
     level_id lev = level_id::current();
     _wizard_level_target = lev;
-    dungeon_feature_type stair_taken = DNGN_STONE_STAIRS_DOWN_I;
+    EDungeonFeatureType stair_taken = DNGN_STONE_STAIRS_DOWN_I;
 
     if (lev.branch == BRANCH_ABYSS)
     {

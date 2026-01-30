@@ -15,7 +15,7 @@ enum caction_type    // Primary categorization of counted actions.
     CACT_ABIL,       // EAbilityType
     CACT_EVOKE,      // evoc_type or unrand index
                      //   auxtype = item basetype, subtype = item subtype
-    CACT_USE,        // object_class_type
+    CACT_USE,        // EObjectClassType
     CACT_STAB,       // stab_type
 #if TAG_MAJOR_VERSION == 34
     CACT_EAT,        // food_type, or subtype = -1 for corpse

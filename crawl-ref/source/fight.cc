@@ -336,7 +336,7 @@ static bool _autoswitch_to_melee()
     if (you.has_mutation(MUT_SLOW_WIELD))
         return false;
 
-    item_def* weapon = you.weapon();
+    ItemDef* weapon = you.weapon();
     bool penance;
     if (!weapon
         // don't autoswitch from a weapon that needs a warning
@@ -367,7 +367,7 @@ static bool _autoswitch_to_melee()
     return auto_wield();
 }
 
-static bool _can_shoot_with(const item_def *weapon)
+static bool _can_shoot_with(const ItemDef *weapon)
 {
     // TODO: dedup elsewhere.
     return weapon
@@ -915,7 +915,7 @@ int apply_chunked_AC(int dam, int ac)
 
 ///////////////////////////////////////////////////////////////////////////
 
-static bool _weapon_is_bad(const item_def *weapon, bool &penance)
+static bool _weapon_is_bad(const ItemDef *weapon, bool &penance)
 {
     if (!weapon)
         return false;
@@ -924,15 +924,15 @@ static bool _weapon_is_bad(const item_def *weapon, bool &penance)
 }
 
 /// If we have an off-hand weapon, will it attack when we fire/swing our main weapon?
-static bool _rangedness_matches(const item_def *weapon, const item_def *offhand)
+static bool _rangedness_matches(const ItemDef *weapon, const ItemDef *offhand)
 {
     if (!offhand)
         return true;
     return (!weapon || is_melee_weapon(*weapon)) == is_melee_weapon(*offhand);
 }
 
-static string _describe_weapons(const item_def *weapon,
-                                const item_def *offhand)
+static string _describe_weapons(const ItemDef *weapon,
+                                const ItemDef *offhand)
 {
     if (!weapon && !offhand)
         return "nothing";
@@ -945,7 +945,7 @@ static string _describe_weapons(const item_def *weapon,
                         offhand->name(DESC_YOUR).c_str());
 }
 
-static bool _missing_weapon(const item_def *weapon, const item_def *offhand)
+static bool _missing_weapon(const ItemDef *weapon, const ItemDef *offhand)
 {
     if (weapon || offhand) // TODO: maybe should warn for untrained UC here..?
         return false;
@@ -955,15 +955,15 @@ static bool _missing_weapon(const item_def *weapon, const item_def *offhand)
     return !you.skill(SK_UNARMED_COMBAT)
            && you.form != transformation::tree
            && any_of(you.inv.begin(), you.inv.end(),
-                     [](item_def &it) {
+                     [](ItemDef &it) {
                return is_melee_weapon(it) && can_equip_item(it);
             });
 }
 
 bool wielded_weapon_check(string attack_verb)
 {
-    const item_def *weapon = you.weapon();
-    const item_def *offhand = you.offhand_weapon();
+    const ItemDef *weapon = you.weapon();
+    const ItemDef *offhand = you.offhand_weapon();
     if (you.received_weapon_warning || you.confused())
         return true;
 
@@ -1001,7 +1001,7 @@ bool wielded_weapon_check(string attack_verb)
     return result;
 }
 
-bool player_unrand_bad_attempt(const item_def &weapon,
+bool player_unrand_bad_attempt(const ItemDef &weapon,
                                const Actor *defender,
                                bool check_only)
 {
@@ -1037,8 +1037,8 @@ bool player_unrand_bad_attempt(const item_def &weapon,
     return player_unrand_bad_target(weapon, *defender, check_only);
 }
 
-bool player_unrand_bad_attempt(const item_def *weapon,
-    const item_def *offhand,
+bool player_unrand_bad_attempt(const ItemDef *weapon,
+    const ItemDef *offhand,
     const Actor *defender,
     bool check_only)
 {
@@ -1046,7 +1046,7 @@ bool player_unrand_bad_attempt(const item_def *weapon,
         || offhand && ::player_unrand_bad_attempt(*offhand, defender, check_only);
 }
 
-bool player_unrand_bad_target(const item_def &weapon,
+bool player_unrand_bad_target(const ItemDef &weapon,
     const Actor &defender,
     bool check_only)
 {
@@ -1071,8 +1071,8 @@ bool player_unrand_bad_target(const item_def &weapon,
     return false;
 }
 
-bool player_unrand_bad_target(const item_def *weapon,
-    const item_def *offhand,
+bool player_unrand_bad_target(const ItemDef *weapon,
+    const ItemDef *offhand,
     const Actor &defender,
     bool check_only)
 {
@@ -1126,7 +1126,7 @@ bool force_player_cleave(coord_def target)
 {
     list<Actor*> cleave_targets;
     get_cleave_targets(you, target, cleave_targets);
-    if (item_def* offhand_weapon = you.offhand_weapon())
+    if (ItemDef* offhand_weapon = you.offhand_weapon())
         get_cleave_targets(you, target, cleave_targets, -1, false, offhand_weapon);
 
     if (!cleave_targets.empty())
@@ -1146,7 +1146,7 @@ bool force_player_cleave(coord_def target)
     return false;
 }
 
-bool attack_cleaves(const Actor &attacker, const item_def *weap)
+bool attack_cleaves(const Actor &attacker, const ItemDef *weap)
 {
     if (attacker.is_player()
         && (you.form == transformation::storm || you.duration[DUR_CLEAVE]))
@@ -1163,13 +1163,13 @@ bool attack_cleaves(const Actor &attacker, const item_def *weap)
     return weap && weapon_cleaves(*weap);
 }
 
-bool weapon_cleaves(const item_def &weap)
+bool weapon_cleaves(const ItemDef &weap)
 {
     return item_attack_skill(weap) == SK_AXES
            || is_unrandom_artefact(weap, UNRAND_LOCHABER_AXE);
 }
 
-int weapon_hits_per_swing(const item_def &weap)
+int weapon_hits_per_swing(const ItemDef &weap)
 {
     if (!weap.is_type(OBJ_WEAPONS, WPN_QUICK_BLADE))
         return 1;
@@ -1178,7 +1178,7 @@ int weapon_hits_per_swing(const item_def &weap)
     return 2;
 }
 
-bool weapon_multihits(const item_def *weap)
+bool weapon_multihits(const ItemDef *weap)
 {
     return weap && weapon_hits_per_swing(*weap) > 1;
 }
@@ -1200,7 +1200,7 @@ bool weapon_multihits(const item_def *weap)
  */
 void get_cleave_targets(const Actor &attacker, const coord_def& def,
                         list<Actor*> &targets, int which_attack,
-                        bool force_cleaving, const item_def *weapon,
+                        bool force_cleaving, const ItemDef *weapon,
                         int reach_bonus)
 {
     // Prevent scanning invalid coordinates if the attacker dies partway through
@@ -1211,7 +1211,7 @@ void get_cleave_targets(const Actor &attacker, const coord_def& def,
     if (!def.origin() && actor_at(def))
         targets.push_back(actor_at(def));
 
-    const item_def* weap = weapon ? weapon : attacker.weapon(which_attack);
+    const ItemDef* weap = weapon ? weapon : attacker.weapon(which_attack);
     if (!force_cleaving && !attack_cleaves(attacker, weap))
         return;
 
@@ -1238,7 +1238,7 @@ void get_cleave_targets(const Actor &attacker, const coord_def& def,
  * @param weapon The weapon to be considered.
  * @returns The level of the relevant skill you must reach.
  */
-int weapon_min_delay_skill(const item_def &weapon)
+int weapon_min_delay_skill(const ItemDef &weapon)
 {
     const int speed = property(weapon, PWPN_SPEED);
     const int mindelay = weapon_min_delay(weapon, false);
@@ -1253,7 +1253,7 @@ int weapon_min_delay_skill(const item_def &weapon)
  *                    speed brand.
  * @return How many aut the fastest possible attack with this weapon would take.
  */
-int weapon_min_delay(const item_def &weapon, bool check_speed)
+int weapon_min_delay(const ItemDef &weapon, bool check_speed)
 {
     const int base = property(weapon, PWPN_SPEED);
     if (is_unrandom_artefact(weapon, UNRAND_WOODCUTTERS_AXE))
@@ -1288,7 +1288,7 @@ int weapon_min_delay(const item_def &weapon, bool check_speed)
 }
 
 /// Adjust delay based on weapon brand.
-int weapon_adjust_delay(const item_def &weapon, int base, bool random)
+int weapon_adjust_delay(const ItemDef &weapon, int base, bool random)
 {
     const brand_type brand = get_weapon_brand(weapon);
     if (brand == SPWPN_SPEED)
@@ -1298,7 +1298,7 @@ int weapon_adjust_delay(const item_def &weapon, int base, bool random)
     return base;
 }
 
-int mons_weapon_damage_rating(const item_def &launcher)
+int mons_weapon_damage_rating(const ItemDef &launcher)
 {
     return property(launcher, PWPN_DAMAGE) + launcher.plus;
 }
@@ -1713,7 +1713,7 @@ int apply_fighting_skill(int damage, bool aux, bool random)
     return damage;
 }
 
-int throwing_base_damage_bonus(const item_def &proj, bool random)
+int throwing_base_damage_bonus(const ItemDef &proj, bool random)
 {
     // Stones get half bonus; everything else gets full bonus.
     int damage_mult = min(4, property(proj, PWPN_DAMAGE));

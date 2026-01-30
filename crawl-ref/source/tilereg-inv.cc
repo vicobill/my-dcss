@@ -39,7 +39,7 @@ InventoryRegion::InventoryRegion(const TileRegionInit &init) : GridRegion(init)
 
 void InventoryRegion::pack_buffers()
 {
-    unsigned int i = 0 + (m_grid_page*mx*my - m_grid_page*2); // this has to match the logic in cursor_index()
+    uint32_t i = 0 + (m_grid_page*mx*my - m_grid_page*2); // this has to match the logic in cursor_index()
     for (int y = 0; y < my; y++)
     {
         for (int x = 0; x < mx; x++)
@@ -51,7 +51,7 @@ void InventoryRegion::pack_buffers()
 
             if (item.flag & TILEI_FLAG_FLOOR)
             {
-                if (i > (unsigned int) mx * my * (m_grid_page+1) && item.tile)
+                if (i > (uint32_t) mx * my * (m_grid_page+1) && item.tile)
                     break;
 
                 int num_floor = tile_dngn_count(tile_env.default_flavour.floor);
@@ -128,7 +128,7 @@ void InventoryRegion::pack_buffers()
 
 int InventoryRegion::handle_mouse(wm_mouse_event &event)
 {
-    unsigned int item_idx;
+    uint32_t item_idx;
     if (!place_cursor(event, item_idx))
         return 0;
 
@@ -203,7 +203,7 @@ int InventoryRegion::handle_mouse(wm_mouse_event &event)
 
 // Returns whether there's any action you can take with an item in inventory
 // apart from dropping it.
-static bool _can_use_item(const item_def &item, bool equipped)
+static bool _can_use_item(const ItemDef &item, bool equipped)
 {
 #if TAG_MAJOR_VERSION == 34
     // There's nothing you can do with an empty box if you can't unwield it.
@@ -238,7 +238,7 @@ bool InventoryRegion::update_tip_text(string& tip)
     if (m_cursor == NO_CURSOR)
         return false;
 
-    unsigned int item_idx = cursor_index();
+    uint32_t item_idx = cursor_index();
     if (item_idx >= m_items.size() || m_items[item_idx].empty())
         return false;
 
@@ -265,7 +265,7 @@ bool InventoryRegion::update_tip_text(string& tip)
     vector<command_type> cmd;
     if (m_items[item_idx].flag & TILEI_FLAG_FLOOR)
     {
-        const item_def &item = env.item[idx];
+        const ItemDef &item = env.item[idx];
 
         if (!item.defined())
             return false;
@@ -295,7 +295,7 @@ bool InventoryRegion::update_tip_text(string& tip)
     }
     else
     {
-        const item_def &item = you.inv[idx];
+        const ItemDef &item = you.inv[idx];
         if (!item.defined())
             return false;
 
@@ -422,18 +422,18 @@ bool InventoryRegion::update_alt_text(string &alt)
     if (m_cursor == NO_CURSOR)
         return false;
 
-    unsigned int item_idx = cursor_index();
+    uint32_t item_idx = cursor_index();
     if (item_idx >= m_items.size() || m_items[item_idx].empty())
         return false;
 
     if (m_last_clicked_item >= 0
-        && item_idx == (unsigned int) m_last_clicked_item)
+        && item_idx == (uint32_t) m_last_clicked_item)
     {
         return false;
     }
 
     int idx = m_items[item_idx].idx;
-    const item_def *item;
+    const ItemDef *item;
 
     if (m_items[item_idx].flag & TILEI_FLAG_FLOOR)
         item = &env.item[idx];
@@ -496,7 +496,7 @@ void InventoryRegion::activate()
     m_grid_page = 0;
 }
 
-static void _fill_item_info(InventoryTile &desc, const item_def &item)
+static void _fill_item_info(InventoryTile &desc, const ItemDef &item)
 {
     desc.tile = tileidx_item(item);
 
@@ -568,7 +568,7 @@ void InventoryRegion::update()
             break;
 
         bool show_any = !c;
-        object_class_type type = item_class_by_sym(c);
+        EObjectClassType type = item_class_by_sym(c);
 
         // First, normal inventory
         for (int i = 0; i < ENDOFPACK; ++i)
@@ -652,7 +652,7 @@ void InventoryRegion::update()
             }
 
             // Add extra rows, if needed.
-            unsigned int ground_rows = max((num_ground-1) / mx + 1, 1);
+            uint32_t ground_rows = max((num_ground-1) / mx + 1, 1);
 
             while ((int)(m_items.size() / mx + ground_rows) < my
                    && ((int)m_items.size()) < max_pack_items)
@@ -690,7 +690,7 @@ void InventoryRegion::update()
             break;
 
         bool show_any = !c;
-        object_class_type type = item_class_by_sym(c);
+        EObjectClassType type = item_class_by_sym(c);
 
         for (int i = you.visible_igrd(you.pos()); i != NON_ITEM;
              i = env.item[i].link)

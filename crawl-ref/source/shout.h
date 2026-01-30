@@ -11,8 +11,8 @@ bool fake_noisy(int loudness, const coord_def& where);
 void yell(const Actor* target = nullptr);
 void issue_orders();
 
-void item_noise(const item_def& item, Actor &act, string msg, int loudness = 25);
-void noisy_equipment(const item_def &item);
+void item_noise(const ItemDef& item, Actor &act, string msg, int loudness = 25);
+void noisy_equipment(const ItemDef &item);
 
 void monster_consider_shouting(Monster &mon);
 bool monster_attempt_shout(Monster &mon);

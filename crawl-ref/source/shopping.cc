@@ -54,7 +54,7 @@ ShoppingList shopping_list;
 // depth. Currently applies to all potions, scrolls, and wands. I have set this
 // up for more complicated handling if we want to restrict to certain subtypes
 // later on. - hellmonk
-static bool _item_has_extra_greed(const item_def& item)
+static bool _item_has_extra_greed(const ItemDef& item)
 {
     switch (item.base_type)
     {
@@ -67,7 +67,7 @@ static bool _item_has_extra_greed(const item_def& item)
     }
 }
 
-static int _shop_get_item_value(const item_def& item, int greed, bool id)
+static int _shop_get_item_value(const ItemDef& item, int greed, bool id)
 {
     int result = (greed * item_value(item, id) / 10);
 
@@ -77,7 +77,7 @@ static int _shop_get_item_value(const item_def& item, int greed, bool id)
     return max(result, 1);
 }
 
-int item_price(const item_def& item, const shop_struct& shop)
+int item_price(const ItemDef& item, const shop_struct& shop)
 {
     return _shop_get_item_value(item, shop.greed, shoptype_identifies_stock(shop.type));
 }
@@ -88,7 +88,7 @@ int item_price(const item_def& item, const shop_struct& shop)
 // be returning just over 30 right now. Note that this isn't used
 // as a multiple, its used in the old ring way: 7 * ret is added to
 // the price of the artefact. -- bwr
-int artefact_value(const item_def &item)
+int artefact_value(const ItemDef &item)
 {
     ASSERT(is_artefact(item));
 
@@ -220,7 +220,7 @@ bool have_voucher()
     return false;
 }
 
-unsigned int item_value(item_def item, bool ident)
+uint32_t item_value(ItemDef item, bool ident)
 {
     // Note that we pass item in by value, since we want a local
     // copy to mangle as necessary.
@@ -820,7 +820,7 @@ unsigned int item_value(item_def item, bool ident)
     return item.quantity * valued;
 }
 
-bool is_worthless_consumable(const item_def &item)
+bool is_worthless_consumable(const ItemDef &item)
 {
     switch (item.base_type)
     {
@@ -842,10 +842,10 @@ bool is_worthless_consumable(const item_def &item)
     }
 }
 
-static int _count_identical(const vector<item_def>& stock, const item_def& item)
+static int _count_identical(const vector<ItemDef>& stock, const ItemDef& item)
 {
     int count = 0;
-    for (const item_def& other : stock)
+    for (const ItemDef& other : stock)
         if (ShoppingList::items_are_same(item, other))
             count++;
 
@@ -864,7 +864,7 @@ static int _count_identical(const vector<item_def>& stock, const item_def& item)
 static bool _purchase(shop_struct& shop, const level_pos& pos, int index,
                       int cost, bool voucher)
 {
-    item_def item = shop.stock[index]; // intentional copy
+    ItemDef item = shop.stock[index]; // intentional copy
     shop.stock.erase(shop.stock.begin() + index);
 
     // Remove from shopping list if it's unique
@@ -1031,7 +1031,7 @@ class ShopEntry : public InvEntry
         InvEntry::select(qty);
     }
 public:
-    ShopEntry(const item_def& i, ShopMenu& m)
+    ShopEntry(const ItemDef& i, ShopMenu& m)
         : InvEntry(i),
           menu(m), cost(item_price(i, m.shop))
     {
@@ -1067,7 +1067,7 @@ ShopMenu::ShopMenu(shop_struct& _shop, const level_pos& _pos, bool _can_purchase
 void ShopMenu::init_entries()
 {
     menu_letter ckey = 'a';
-    for (item_def& item : shop.stock)
+    for (ItemDef& item : shop.stock)
     {
         auto newentry = make_unique<ShopEntry>(item, *this);
         newentry->hotkeys.clear();
@@ -1306,8 +1306,8 @@ void ShopMenu::purchase_selected()
     // pointers to later elements), but nothing else.
     for (auto entry : selected)
     {
-        const int i = static_cast<item_def*>(entry->data) - shop.stock.data();
-        item_def& item(shop.stock[i]);
+        const int i = static_cast<ItemDef*>(entry->data) - shop.stock.data();
+        ItemDef& item(shop.stock[i]);
         const int price = dynamic_cast<ShopEntry*>(entry)->cost;
         // Can happen if the price changes due to id status
         if (price > you.gold && price != voucher_value)
@@ -1397,11 +1397,11 @@ bool ShopMenu::examine_index(int i)
 {
     ASSERT(i < static_cast<int>(items.size()));
     // A hack to make the description more useful.
-    // The default copy constructor is non-const for item_def,
+    // The default copy constructor is non-const for ItemDef,
     // so we need this violation of const hygiene to tweak the flags
     // to make the description more useful. The flags are copied by
     // value by the default copy constructor so this is safe.
-    item_def& item(*const_cast<item_def*>(dynamic_cast<ShopEntry*>(
+    ItemDef& item(*const_cast<ItemDef*>(dynamic_cast<ShopEntry*>(
         items[i])->item));
     if (shoptype_identifies_stock(shop.type))
     {
@@ -1467,7 +1467,7 @@ bool ShopMenu::process_key(int keyin)
             // Move selected to shopping list.
             for (auto entry : selected)
             {
-                const item_def& item = *dynamic_cast<ShopEntry*>(entry)->item;
+                const ItemDef& item = *dynamic_cast<ShopEntry*>(entry)->item;
                 auto cost = dynamic_cast<ShopEntry*>(entry)->cost;
                 entry->selected_qty = 0;
                 if (!shopping_list.is_on_list(item, &pos))
@@ -1501,7 +1501,7 @@ bool ShopMenu::process_key(int keyin)
         const auto index = letter_to_index(keyin) % 26;
         auto entry = dynamic_cast<ShopEntry*>(items[index]);
         entry->selected_qty = 0;
-        const item_def& item(*entry->item);
+        const ItemDef& item(*entry->item);
         if (shopping_list.is_on_list(item, &pos))
             shopping_list.del_thing(item, &pos);
         else
@@ -1557,7 +1557,7 @@ void shop()
 
     StashTrack.get_shop(shop.pos) = ShopInfo(shop);
     bool any_on_list = any_of(begin(shop.stock), end(shop.stock),
-                              [](const item_def& item)
+                              [](const ItemDef& item)
                               {
                                   return shopping_list.is_on_list(item);
                               });
@@ -1694,7 +1694,7 @@ string shop_name(const shop_struct& shop)
     return sh_name;
 }
 
-bool is_shop_item(const item_def &item)
+bool is_shop_item(const ItemDef &item)
 {
     return item.link == ITEM_IN_SHOP;
 }
@@ -1708,7 +1708,7 @@ bool shoptype_identifies_stock(shop_type type)
 
 // Returns whether the type of an identified item in a shop is otherwise
 // unknown to the player (and it should be marked "(unknown)").
-bool shop_item_unknown(const item_def &item)
+bool shop_item_unknown(const ItemDef &item)
 {
     return item_type_has_ids(item.base_type)
            && !item_type_known(item)
@@ -1791,7 +1791,7 @@ ShoppingList::ShoppingList()
         pos = level_pos::current(); \
     ASSERT(pos.is_valid());
 
-bool ShoppingList::add_thing(const item_def &item, int cost,
+bool ShoppingList::add_thing(const ItemDef &item, int cost,
                              const level_pos* _pos)
 {
     ASSERT(item.defined());
@@ -1816,7 +1816,7 @@ bool ShoppingList::add_thing(const item_def &item, int cost,
     return true;
 }
 
-bool ShoppingList::is_on_list(const item_def &item, const level_pos* _pos) const
+bool ShoppingList::is_on_list(const ItemDef &item, const level_pos* _pos) const
 {
     SETUP_POS();
 
@@ -1852,7 +1852,7 @@ void ShoppingList::del_thing_at_indices(C const &idxs)
 
 void ShoppingList::del_things_from(const level_id &lid)
 {
-    for (unsigned int i = 0; i < list->size(); i++)
+    for (uint32_t i = 0; i < list->size(); i++)
     {
         const CrawlHashTable &thing = (*list)[i];
 
@@ -1862,7 +1862,7 @@ void ShoppingList::del_things_from(const level_id &lid)
     refresh();
 }
 
-bool ShoppingList::del_thing(const item_def &item,
+bool ShoppingList::del_thing(const ItemDef &item,
                              const level_pos* _pos)
 {
     SETUP_POS();
@@ -1909,7 +1909,7 @@ bool ShoppingList::del_thing(string desc, const level_pos* _pos)
 //
 // * If you collected enough spellbooks that all the spells in a
 //   shopping list book are covered, then auto-remove it.
-bool ShoppingList::cull_identical_items(const item_def& item, int cost)
+bool ShoppingList::cull_identical_items(const ItemDef& item, int cost)
 {
     // Dead men can't update their shopping lists.
     if (!crawl_state.need_save)
@@ -1959,7 +1959,7 @@ bool ShoppingList::cull_identical_items(const item_def& item, int cost)
 
     bool add_item = false;
 
-    typedef pair<item_def, level_pos> list_pair;
+    typedef pair<ItemDef, level_pos> list_pair;
     vector<list_pair> to_del;
 
     // NOTE: Don't modify the shopping list while iterating over it.
@@ -1968,7 +1968,7 @@ bool ShoppingList::cull_identical_items(const item_def& item, int cost)
         if (!thing_is_item(thing))
             continue;
 
-        const item_def& list_item = get_thing_item(thing);
+        const ItemDef& list_item = get_thing_item(thing);
 
         if (list_item.base_type != item.base_type
             || list_item.sub_type != item.sub_type)
@@ -2079,7 +2079,7 @@ void ShoppingList::do_excursion_work()
     need_excursions.clear();
 }
 
-void ShoppingList::item_type_identified(object_class_type base_type,
+void ShoppingList::item_type_identified(EObjectClassType base_type,
                                         int sub_type)
 {
     // Dead men can't update their shopping lists.
@@ -2110,7 +2110,7 @@ void ShoppingList::item_type_identified(object_class_type base_type,
         if (!thing_is_item(thing))
             continue;
 
-        const item_def& item = get_thing_item(thing);
+        const ItemDef& item = get_thing_item(thing);
 
         if (item.base_type != base_type || item.sub_type != sub_type)
             continue;
@@ -2141,7 +2141,7 @@ void ShoppingList::spells_added_to_library(const vector<ESpellType>& spells, boo
     {
         if (!thing_is_item(thing)) // ???
             continue;
-        const item_def& book = get_thing_item(thing);
+        const ItemDef& book = get_thing_item(thing);
         if (book.base_type != OBJ_BOOKS || book.sub_type == BOOK_MANUAL)
             continue;
 
@@ -2238,8 +2238,8 @@ int ShoppingList::size() const
     return list->size();
 }
 
-bool ShoppingList::items_are_same(const item_def& item_a,
-                                  const item_def& item_b)
+bool ShoppingList::items_are_same(const ItemDef& item_a,
+                                  const ItemDef& item_b)
 {
     return item_name_simple(item_a) == item_name_simple(item_b);
 }
@@ -2266,7 +2266,7 @@ void ShoppingList::forget_pos(const level_pos &pos)
     if (!crawl_state.need_save)
         return; // Shopping list is uninitialized and unneeded.
 
-    for (unsigned int i = 0; i < list->size(); i++)
+    for (uint32_t i = 0; i < list->size(); i++)
     {
         const CrawlHashTable &thing = (*list)[i];
 
@@ -2290,14 +2290,14 @@ void ShoppingList::gold_changed(int old_amount, int new_amount)
         ASSERT(min_unbuyable_idx < list->size());
 
         vector<string> descs;
-        for (unsigned int i = min_unbuyable_idx; i < list->size(); i++)
+        for (uint32_t i = min_unbuyable_idx; i < list->size(); i++)
         {
             const CrawlHashTable &thing = (*list)[i];
             const int            cost   = thing_cost(thing);
 
             if (cost > new_amount)
             {
-                ASSERT(i > (unsigned int) min_unbuyable_idx);
+                ASSERT(i > (uint32_t) min_unbuyable_idx);
                 break;
             }
 
@@ -2438,7 +2438,7 @@ void ShoppingList::fill_out_menu(Menu& shopmenu)
         if (thing_is_item(thing))
         {
             // Colour shopping list item according to menu colours.
-            const item_def &item = get_thing_item(thing);
+            const ItemDef &item = get_thing_item(thing);
 
             const string colprf = item_prefix(item, false);
             const int col = menu_colour(item.name(DESC_A),
@@ -2469,7 +2469,7 @@ bool ShoppingListMenu::examine_index(int i)
 
     if (is_item)
     {
-        const item_def &item = list.get_thing_item(*thing);
+        const ItemDef &item = list.get_thing_item(*thing);
         describe_item_popup(item);
     }
     else // not an item, so we only stored a description.
@@ -2598,7 +2598,7 @@ void ShoppingList::refresh()
 
     int total_cost = 0;
 
-    for (unsigned int i = 0; i < list->size(); i++)
+    for (uint32_t i = 0; i < list->size(); i++)
     {
         const CrawlHashTable &thing = (*list)[i];
 
@@ -2619,11 +2619,11 @@ void ShoppingList::refresh()
     you.props[SHOPPING_LIST_COST_KEY].get_int() = total_cost;
 }
 
-unordered_set<int> ShoppingList::find_thing(const item_def &item,
+unordered_set<int> ShoppingList::find_thing(const ItemDef &item,
                              const level_pos &pos) const
 {
     unordered_set<int> result;
-    for (unsigned int i = 0; i < list->size(); i++)
+    for (uint32_t i = 0; i < list->size(); i++)
     {
         const CrawlHashTable &thing = (*list)[i];
         const level_pos       _pos  = thing_pos(thing);
@@ -2634,7 +2634,7 @@ unordered_set<int> ShoppingList::find_thing(const item_def &item,
         if (!thing_is_item(thing))
             continue;
 
-        const item_def &_item = get_thing_item(thing);
+        const ItemDef &_item = get_thing_item(thing);
 
         if (item_name_simple(item) == item_name_simple(_item))
             result.insert(i);
@@ -2646,7 +2646,7 @@ unordered_set<int> ShoppingList::find_thing(const item_def &item,
 unordered_set<int> ShoppingList::find_thing(const string &desc, const level_pos &pos) const
 {
     unordered_set<int> result;
-    for (unsigned int i = 0; i < list->size(); i++)
+    for (uint32_t i = 0; i < list->size(); i++)
     {
         const CrawlHashTable &thing = (*list)[i];
         const level_pos       _pos  = thing_pos(thing);
@@ -2670,11 +2670,11 @@ bool ShoppingList::thing_is_item(const CrawlHashTable& thing)
     return thing.exists(SHOPPING_THING_ITEM_KEY);
 }
 
-const item_def& ShoppingList::get_thing_item(const CrawlHashTable& thing)
+const ItemDef& ShoppingList::get_thing_item(const CrawlHashTable& thing)
 {
     ASSERT(thing.exists(SHOPPING_THING_ITEM_KEY));
 
-    const item_def &item = thing[SHOPPING_THING_ITEM_KEY].get_item();
+    const ItemDef &item = thing[SHOPPING_THING_ITEM_KEY].get_item();
     ASSERT(item.defined());
 
     return item;
@@ -2705,7 +2705,7 @@ string ShoppingList::name_thing(const CrawlHashTable& thing,
 {
     if (thing_is_item(thing))
     {
-        const item_def &item = get_thing_item(thing);
+        const ItemDef &item = get_thing_item(thing);
         return item.name(descrip);
     }
     else
@@ -2730,7 +2730,7 @@ string ShoppingList::describe_thing(const CrawlHashTable& thing,
 }
 
 // Item name without inscription.
-string ShoppingList::item_name_simple(const item_def& item, bool ident)
+string ShoppingList::item_name_simple(const ItemDef& item, bool ident)
 {
     return item.name(DESC_PLAIN, false, ident, false, false);
 }

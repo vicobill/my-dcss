@@ -113,7 +113,7 @@ static void _pruneify()
 
 static void _moveto_maybe_repel_stairs()
 {
-    const dungeon_feature_type new_grid = env.grid(you.pos());
+    const EDungeonFeatureType new_grid = env.grid(you.pos());
     const command_type stair_dir = feat_stair_direction(new_grid);
 
     if (stair_dir == CMD_NO_CMD
@@ -527,8 +527,8 @@ bool Player::slow_in_water() const
         && you.body_size(PSIZE_BODY) <= SIZE_MEDIUM;
 }
 
-static void _enter_water(dungeon_feature_type old_feat,
-                         dungeon_feature_type new_grid, bool stepped)
+static void _enter_water(EDungeonFeatureType old_feat,
+                         EDungeonFeatureType new_grid, bool stepped)
 {
     if (you.can_water_walk())
         return;
@@ -634,7 +634,7 @@ static void _check_spatial_entanglement(const coord_def& oldpos)
         behaviour_event(mon, ME_ALERT, &you, you.pos());
 }
 
-bool Player::move_to(const coord_def& newpos, movement_type flags, bool defer_finalisation)
+bool Player::move_to(const coord_def& newpos, EMovementType flags, bool defer_finalisation)
 {
     ASSERT(!crawl_state.game_is_arena());
 
@@ -702,9 +702,9 @@ void Player::finalise_movement(const Actor* /*to_blame*/)
     }
 
     // Assuming that entering the same square means coming from above (flight)
-    const dungeon_feature_type new_grid = env.grid(pos());
+    const EDungeonFeatureType new_grid = env.grid(pos());
     const bool from_above = (last_move_pos == pos());
-    const dungeon_feature_type old_grid =
+    const EDungeonFeatureType old_grid =
         (from_above) ? DNGN_FLOOR : env.grid(last_move_pos);
 
     if (is_feat_dangerous(new_grid))
@@ -804,7 +804,7 @@ void Player::finalise_movement(const Actor* /*to_blame*/)
  *                      permanent flight)
  * @return              Whether the terrain is safe.
  */
-bool is_feat_dangerous(dungeon_feature_type grid, bool permanently,
+bool is_feat_dangerous(EDungeonFeatureType grid, bool permanently,
                        bool ignore_flight)
 {
     if (!ignore_flight
@@ -944,9 +944,9 @@ void update_vision_range()
 
 // For slots where characters may be able to equip some, but not all, possible
 // items, actually test different items.
-static maybe_bool _test_wear_armour_in_slot(equipment_slot slot, bool include_form)
+static maybe_bool _test_wear_armour_in_slot(EEquipmentSlot slot, bool include_form)
 {
-    item_def dummy, alternate;
+    ItemDef dummy, alternate;
     dummy.base_type = alternate.base_type = OBJ_ARMOUR;
     dummy.sub_type = alternate.sub_type = NUM_ARMOURS;
     dummy.unrand_idx = alternate.unrand_idx = 0;
@@ -1006,7 +1006,7 @@ static maybe_bool _test_wear_armour_in_slot(equipment_slot slot, bool include_fo
  *           maybe_bool::maybe if the player can only use some items for the slot;
  *           true              if the player can use any (fsvo any) item for the slot.
  */
-maybe_bool you_can_wear(equipment_slot slot, bool include_form)
+maybe_bool you_can_wear(EEquipmentSlot slot, bool include_form)
 {
     ASSERT_RANGE(slot, SLOT_FIRST_STANDARD, SLOT_LAST_STANDARD + 1);
 
@@ -1043,7 +1043,7 @@ bool player_can_use_armour()
         return false;
 
     for (int i = SLOT_MIN_ARMOUR; i <= SLOT_MAX_ARMOUR; i++)
-        if (you_can_wear(static_cast<equipment_slot>(i)) != false)
+        if (you_can_wear(static_cast<EEquipmentSlot>(i)) != false)
             return true;
 
     return false;
@@ -1092,7 +1092,7 @@ bool player_has_ears(bool temp)
 // Returns false if the player is wielding a weapon inappropriate for Berserk.
 bool berserk_check_wielded_weapon()
 {
-    const item_def * const wpn = you.weapon();
+    const ItemDef * const wpn = you.weapon();
     bool penance = false;
     if (wpn && wpn->defined()
         && (!is_melee_weapon(*wpn)
@@ -1113,13 +1113,13 @@ bool berserk_check_wielded_weapon()
     return true;
 }
 
-int Player::wearing(object_class_type obj_type, int sub_type, bool count_plus,
+int Player::wearing(EObjectClassType obj_type, int sub_type, bool count_plus,
                     bool check_attuned) const
 {
     return equipment.wearing(obj_type, sub_type, count_plus, check_attuned);
 }
 
-int Player::wearing_ego(object_class_type obj_type, int ego) const
+int Player::wearing_ego(EObjectClassType obj_type, int ego) const
 {
     return equipment.wearing_ego(obj_type, ego);
 }
@@ -1133,7 +1133,7 @@ bool Player::unrand_equipped(int unrand_index, bool include_melded) const
         return you.equipment.unrand_active.get(unrand_index - UNRAND_START);
 }
 
-bool Player::weapon_is_good_stab(const item_def *weapon) const
+bool Player::weapon_is_good_stab(const ItemDef *weapon) const
 {
     const ESkillType wpn_skill = weapon ? item_attack_skill(*weapon)
                                         : SK_UNARMED_COMBAT;
@@ -1147,8 +1147,8 @@ bool Player::weapon_is_good_stab(const item_def *weapon) const
 
 bool Player::has_good_stab() const
 {
-    const item_def *weapon = you.weapon();
-    const item_def *offhand = you.offhand_weapon();
+    const ItemDef *weapon = you.weapon();
+    const ItemDef *offhand = you.offhand_weapon();
 
     return you.weapon_is_good_stab(weapon) || you.weapon_is_good_stab(offhand);
 }
@@ -1184,8 +1184,8 @@ static int _player_bonus_regen()
     int rr = 0;
 
     // Amulets, troll leather armour, and artefacts.
-    vector<item_def*> eq = you.equipment.get_slot_items(SLOT_ALL_EQUIPMENT, false, true);
-    for (item_def* item : eq)
+    vector<ItemDef*> eq = you.equipment.get_slot_items(SLOT_ALL_EQUIPMENT, false, true);
+    for (ItemDef* item : eq)
     {
         if (item->base_type == OBJ_ARMOUR
             && armour_type_prop(item->sub_type, ARMF_REGENERATION))
@@ -1301,8 +1301,8 @@ int player_mp_regen()
         regen_amount *= 2;
 
     // Amulets and artefacts.
-    vector<item_def*> eq = you.equipment.get_slot_items(SLOT_ALL_EQUIPMENT, false, true);
-    for (item_def* item : eq)
+    vector<ItemDef*> eq = you.equipment.get_slot_items(SLOT_ALL_EQUIPMENT, false, true);
+    for (ItemDef* item : eq)
     {
         if (item->is_type(OBJ_JEWELLERY, AMU_MANA_REGENERATION))
             regen_amount += 40;
@@ -1435,7 +1435,7 @@ int player_res_steam(bool allow_random, bool temp, bool items)
 
     if (items)
     {
-        const item_def *body_armour = you.body_armour();
+        const ItemDef *body_armour = you.body_armour();
         if (body_armour)
             res += armour_type_prop(body_armour->sub_type, ARMF_RES_STEAM) * 2;
     }
@@ -1943,7 +1943,7 @@ int player_speed()
     return ps;
 }
 
-bool is_effectively_light_armour(const item_def *item)
+bool is_effectively_light_armour(const ItemDef *item)
 {
     return !item
            || (abs(property(*item, PARM_EVASION)) / 10 < 5);
@@ -1951,7 +1951,7 @@ bool is_effectively_light_armour(const item_def *item)
 
 bool player_effectively_in_light_armour()
 {
-    const item_def *armour = you.body_armour();
+    const ItemDef *armour = you.body_armour();
     return is_effectively_light_armour(armour);
 }
 
@@ -1982,7 +1982,7 @@ int player_parrying()
         sh /= 2;
     else
     {
-        item_def* item = you.equipment.get_first_slot_item(SLOT_OFFHAND);
+        ItemDef* item = you.equipment.get_first_slot_item(SLOT_OFFHAND);
         if (item && item->base_type != OBJ_WEAPONS)
             sh /= 2;
     }
@@ -2031,8 +2031,8 @@ static int _player_aux_evasion_penalty(const int scale)
     int piece_armour_evasion_penalty = 0;
 
     // Some lesser armours have small penalties now (barding).
-    vector<item_def*> armour = you.equipment.get_slot_items(SLOT_ALL_AUX_ARMOUR);
-    for (item_def* item : armour)
+    vector<ItemDef*> armour = you.equipment.get_slot_items(SLOT_ALL_AUX_ARMOUR);
+    for (ItemDef* item : armour)
     {
         // [ds] Evasion modifiers for armour are negatives, change
         // those to positive for penalty calc.
@@ -2224,7 +2224,7 @@ int player_armour_shield_spell_penalty()
 
 int player_armour_stealth_penalty()
 {
-    const item_def *body_armour = you.body_armour();
+    const ItemDef *body_armour = you.body_armour();
 
     if (body_armour && body_armour->sub_type == ARM_SHADOW_DRAGON_ARMOUR)
         return 0;
@@ -2253,7 +2253,7 @@ int player_channelling_chance(bool max)
     return 15 + skill * 30 / 27;
 }
 
-static int _sh_from_shield(const item_def &item)
+static int _sh_from_shield(const ItemDef &item)
 {
     const int base_shield = property(item, PARM_AC) * 2;
 
@@ -2285,7 +2285,7 @@ int player_shield_class(int scale, bool random, bool ignore_temporary)
     if (!ignore_temporary && you.incapacitated())
         return 0;
 
-    const item_def *shield_item = you.shield();
+    const ItemDef *shield_item = you.shield();
     if (shield_item)
         shield += _sh_from_shield(*shield_item);
 
@@ -2433,7 +2433,7 @@ int get_exp_progress()
 
 static void _recharge_xp_evokers(int exp)
 {
-    FixedVector<item_def*, NUM_MISCELLANY> evokers(nullptr);
+    FixedVector<ItemDef*, NUM_MISCELLANY> evokers(nullptr);
     list_charging_evokers(evokers);
 
     const int xp_by_xl = exp_needed(you.experience_level+1, 0)
@@ -2449,7 +2449,7 @@ static void _recharge_xp_evokers(int exp)
 
     for (int i = 0; i < NUM_MISCELLANY; ++i)
     {
-        item_def* evoker = evokers[i];
+        ItemDef* evoker = evokers[i];
         if (!evoker)
             continue;
 
@@ -2664,7 +2664,7 @@ static void _handle_god_wrath(int exp)
     }
 }
 
-unsigned int gain_exp(unsigned int exp_gained)
+uint32_t gain_exp(uint32_t exp_gained)
 {
     if (crawl_state.game_is_arena())
         return 0;
@@ -2674,7 +2674,7 @@ unsigned int gain_exp(unsigned int exp_gained)
     if (player_under_penance(GOD_HEPLIAKLQANA))
         return 0; // no XP for you!
 
-    const unsigned int max_gain = (unsigned int)MAX_EXP_TOTAL - you.experience;
+    const uint32_t max_gain = (uint32_t)MAX_EXP_TOTAL - you.experience;
     if (max_gain < exp_gained)
         return max_gain;
     return exp_gained;
@@ -2682,7 +2682,7 @@ unsigned int gain_exp(unsigned int exp_gained)
 
 void apply_exp()
 {
-    const unsigned int exp_gained = you.experience_pool;
+    const uint32_t exp_gained = you.experience_pool;
     if (exp_gained == 0)
         return;
 
@@ -2697,7 +2697,7 @@ void apply_exp()
         you.attribute[ATTR_EVOL_XP] -= exp_gained;
 
     // modified experience due to sprint inflation
-    unsigned int skill_xp = exp_gained;
+    uint32_t skill_xp = exp_gained;
     if (crawl_state.game_is_sprint())
         skill_xp = sprint_modify_exp(skill_xp);
 
@@ -2720,7 +2720,7 @@ void apply_exp()
 
     dprf("gain_exp: %d", exp_gained);
 
-    if (you.experience + exp_gained > (unsigned int)MAX_EXP_TOTAL)
+    if (you.experience + exp_gained > (uint32_t)MAX_EXP_TOTAL)
         you.experience = MAX_EXP_TOTAL;
     else
         you.experience += exp_gained;
@@ -3344,7 +3344,7 @@ int player_stealth()
     if (you.confused())
         stealth /= 3;
 
-    const item_def *arm = you.body_armour();
+    const ItemDef *arm = you.body_armour();
     if (arm)
     {
         // [ds] New stealth penalty formula from rob: SP = 6 * (EP^2)
@@ -3491,7 +3491,7 @@ static void _display_tohit()
 #endif
 }
 
-static bool _at_min_delay(const item_def *weapon)
+static bool _at_min_delay(const ItemDef *weapon)
 {
     return weapon
            && you.skill(item_attack_skill(*weapon))
@@ -3502,9 +3502,9 @@ static bool _at_min_delay(const item_def *weapon)
  * Print a message indicating the player's attack delay with their current
  * weapon(s) (if applicable).
  */
-static void _display_attack_delay(const item_def *offhand)
+static void _display_attack_delay(const ItemDef *offhand)
 {
-    const item_def* weapon = you.weapon();
+    const ItemDef* weapon = you.weapon();
     const int delay = you.attack_delay().expected();
     const bool at_min_delay = _at_min_delay(weapon)
                               && (!offhand || _at_min_delay(offhand));
@@ -3537,7 +3537,7 @@ static void _display_attack_delay(const item_def *offhand)
  * Print a message listing double the player's best-case damage with their current
  * weapon (if applicable), or with unarmed combat (if not).
  */
-static void _display_damage_rating(const item_def *weapon)
+static void _display_damage_rating(const ItemDef *weapon)
 {
     string weapon_name;
     if (weapon)
@@ -3584,7 +3584,7 @@ void display_char_status()
     if (!cinfo.empty())
         mpr(cinfo);
 
-    const item_def* offhand = you.offhand_weapon();
+    const ItemDef* offhand = you.offhand_weapon();
     _display_movement_speed();
     _display_tohit();
     _display_attack_delay(offhand);
@@ -3664,9 +3664,9 @@ bool Player::sunder_is_ready() const
  *  @param exp_apt      The XP aptitude to use. If -99, use the current species'.
  *  @return     The total number of XP points needed to get to the given XL.
  */
-unsigned int exp_needed(int lev, int exp_apt)
+uint32_t exp_needed(int lev, int exp_apt)
 {
-    unsigned int level = 0;
+    uint32_t level = 0;
 
     // Note: For historical reasons, all of the following numbers are for a
     // species (like human) with XP aptitude 1, not 0 as one might expect.
@@ -3745,7 +3745,7 @@ unsigned int exp_needed(int lev, int exp_apt)
     if (exp_apt == -99)
         exp_apt = species::get_exp_modifier(you.species);
 
-    return (unsigned int) ((level - 1) * apt_to_factor(exp_apt - 1));
+    return (uint32_t) ((level - 1) * apt_to_factor(exp_apt - 1));
 }
 
 // returns bonuses from rings of slaying, etc.
@@ -3795,7 +3795,7 @@ int Player::slaying(bool throwing, bool random) const
 // possible. If `matches' is non-nullptr, items with nonzero property are
 // pushed onto *matches.
 int Player::scan_artefacts(artefact_prop_type which_property,
-                           vector<const item_def *> *matches) const
+                           vector<const ItemDef *> *matches) const
 {
     // First, fetch the property total from our cache.
     int retval = you.equipment.get_artprop(which_property);
@@ -3807,7 +3807,7 @@ int Player::scan_artefacts(artefact_prop_type which_property,
 
     for (auto& entry : you.equipment.items)
     {
-        const item_def& item = entry.get_item();
+        const ItemDef& item = entry.get_item();
         if (is_artefact(item) && artefact_property(item, which_property))
             matches->push_back(&item);
     }
@@ -4326,7 +4326,7 @@ string describe_contamination(bool verbose)
         "completely saturated"
     };
 
-    const unsigned int lvl = you.magic_contamination / 1000;
+    const uint32_t lvl = you.magic_contamination / 1000;
     ASSERT(lvl < ARRAYSZ(verbose_desc));
 
     string msg = verbose ? verbose_desc[lvl] : terse_desc[lvl];
@@ -6108,7 +6108,7 @@ void Player::shield_block_succeeded(Actor *attacker)
         shield_blocks++;
 
     practise_shield_block();
-    item_def* sh = shield();
+    ItemDef* sh = shield();
     if (sh)
         count_action(CACT_BLOCK, sh->sub_type);
     else
@@ -6140,7 +6140,7 @@ int Player::missile_repulsion() const
  */
 int Player::unadjusted_body_armour_penalty(bool archery) const
 {
-    const item_def *body_armour = you.body_armour();
+    const ItemDef *body_armour = you.body_armour();
     if (!body_armour)
         return 0;
 
@@ -6175,7 +6175,7 @@ int Player::adjusted_body_armour_penalty(int scale, bool archery) const
  */
 int Player::adjusted_shield_penalty(int scale) const
 {
-    const item_def *shield_l = shield();
+    const ItemDef *shield_l = shield();
     if (!shield_l)
         return 0;
 
@@ -6204,7 +6204,7 @@ int Player::skill(ESkillType sk, int scale, bool real, bool temp) const
     // skills[sk] might not be updated yet if this is in the middle of
     // skill training, so make sure to use the correct value.
     int actual_skill = skills[sk];
-    unsigned int effective_points = skill_points[sk];
+    uint32_t effective_points = skill_points[sk];
     if (!real)
         effective_points += get_crosstrain_points(sk);
     effective_points = min(effective_points, skill_exp_needed(MAX_SKILL_LEVEL, sk));
@@ -6312,7 +6312,7 @@ int stone_body_armour_bonus()
  * @return          The AC from that armour, including armour skill, mutations
  *                  & divine blessings, but not enchantments or egos.
  */
-int Player::base_ac_from(const item_def &armour, int scale, bool include_form) const
+int Player::base_ac_from(const ItemDef &armour, int scale, bool include_form) const
 {
     const int base = property(armour, PARM_AC) * scale;
 
@@ -6455,12 +6455,12 @@ int Player::base_ac(int scale) const
 {
     int AC = 0;
 
-    for (const player_equip_entry& entry : equipment.items)
+    for (const PlayerEquipEntry& entry : equipment.items)
     {
         if (entry.melded || entry.is_overflow)
             continue;
 
-        const item_def& item = entry.get_item();
+        const ItemDef& item = entry.get_item();
         if (item.base_type != OBJ_ARMOUR)
             continue;
 
@@ -6652,7 +6652,7 @@ int Player::evasion_scaled(int scale, bool ignore_temporary, const Actor* act) c
  * @param fail      The player's raw spell fail for all spells if this item
  *                  were equipped.
  */
-void Player::preview_stats_with_specific_item(int scale, const item_def& new_item,
+void Player::preview_stats_with_specific_item(int scale, const ItemDef& new_item,
                                               int *ac, int *ev, int *sh,
                                               FixedVector<int, MAX_KNOWN_SPELLS> *fail)
 {
@@ -6663,7 +6663,7 @@ void Player::preview_stats_with_specific_item(int scale, const item_def& new_ite
 
     // Save the current state of player equipment, so that we can rewind once
     // we're done.
-    unwind_var<player_equip_set> rewind_eq(you.equipment);
+    unwind_var<PlayerEquipSet> rewind_eq(you.equipment);
 
     // Players can only equip items that are currently in their inventory, so if
     // we're trying to preview an item *not* in our inventory, we must copy it
@@ -6674,7 +6674,7 @@ void Player::preview_stats_with_specific_item(int scale, const item_def& new_ite
         you.inv[ENDOFPACK].pos = ITEM_IN_INVENTORY;
         you.inv[ENDOFPACK].link = ENDOFPACK;
     }
-    item_def& item = in_inventory(new_item) ? you.inv[new_item.link] : you.inv[ENDOFPACK];
+    ItemDef& item = in_inventory(new_item) ? you.inv[new_item.link] : you.inv[ENDOFPACK];
 
     // Figure out where this item should be equipped. If there is an empty slot,
     // use that. If there are no actually *choices* in what to remove to make
@@ -6685,19 +6685,19 @@ void Player::preview_stats_with_specific_item(int scale, const item_def& new_ite
     // the change that would happen if they used this item *on top* of their
     // current equipment.
 
-    vector<item_def*> to_remove;                   // List of items chosen to swap out
+    vector<ItemDef*> to_remove;                   // List of items chosen to swap out
     bool requires_replace = false;
-    equipment_slot slot = you.equipment.find_slot_to_equip_item(item, requires_replace, true);
+    EEquipmentSlot slot = you.equipment.find_slot_to_equip_item(item, requires_replace, true);
 
     // Check if the required removals involve any decisions. If they do not,
     // gather list of items to swap out.
     if (requires_replace)
     {
-        vector<equipment_slot> slots = get_all_item_slots(item);
-        vector<item_def*> slot_candidates;
-        for (equipment_slot wanted_slot : slots)
+        vector<EEquipmentSlot> slots = get_all_item_slots(item);
+        vector<ItemDef*> slot_candidates;
+        for (EEquipmentSlot wanted_slot : slots)
         {
-            equipment_slot free_slot = equipment.find_free_compatible_slot(wanted_slot);
+            EEquipmentSlot free_slot = equipment.find_free_compatible_slot(wanted_slot);
             if (free_slot != SLOT_UNUSED)
                 continue;
             equipment.find_removable_items_for_slot(wanted_slot, slot_candidates, true);
@@ -6716,7 +6716,7 @@ void Player::preview_stats_with_specific_item(int scale, const item_def& new_ite
         slot = get_all_item_slots(item)[0];
 
     // Swap out old gear.
-    for (item_def* _item : to_remove)
+    for (ItemDef* _item : to_remove)
         you.equipment.remove(*_item);
 
     // Now actually equip the item.
@@ -6737,7 +6737,7 @@ void Player::preview_stats_with_specific_item(int scale, const item_def& new_ite
 }
 
 void Player::preview_stats_without_specific_item(int scale,
-                                                 const item_def& item_to_remove,
+                                                 const ItemDef& item_to_remove,
                                                  int *ac, int *ev, int *sh,
                                                  FixedVector<int, MAX_KNOWN_SPELLS> *fail)
 {
@@ -6747,7 +6747,7 @@ void Player::preview_stats_without_specific_item(int scale,
 
     // Save the current state of player equipment, so that we can rewind once
     // we're done.
-    unwind_var<player_equip_set> rewind_eq(you.equipment);
+    unwind_var<PlayerEquipSet> rewind_eq(you.equipment);
 
     // Remove item and calculate resulting stats.
     you.equipment.remove(item_to_remove);
@@ -6771,7 +6771,7 @@ void Player::preview_stats_without_specific_item(int scale,
  * @param fail      The player's raw spell fail for all spells if this item
  *                  were equipped.
  */
-void Player::preview_stats_in_specific_form(int scale, const item_def& talisman,
+void Player::preview_stats_in_specific_form(int scale, const ItemDef& talisman,
     int *ac, int *ev, int *sh,
     FixedVector<int, MAX_KNOWN_SPELLS> *fail)
 {
@@ -6779,7 +6779,7 @@ void Player::preview_stats_in_specific_form(int scale, const item_def& talisman,
 
     // Save the current state of the player, so that we can rewind once
     // we're done.
-    unwind_var<player_equip_set> unwind_eq(you.equipment);
+    unwind_var<PlayerEquipSet> unwind_eq(you.equipment);
     unwind_var<int8_t> unwind_talisman(you.cur_talisman);
     unwind_var<transformation> unwind_default_form(you.default_form);
     unwind_var<transformation> unwind_form(you.form);
@@ -6793,7 +6793,7 @@ void Player::preview_stats_in_specific_form(int scale, const item_def& talisman,
         you.inv[ENDOFPACK].pos = ITEM_IN_INVENTORY;
         you.inv[ENDOFPACK].link = ENDOFPACK;
     }
-    item_def& _talisman = in_inventory(talisman) ? you.inv[talisman.link] : you.inv[ENDOFPACK];
+    ItemDef& _talisman = in_inventory(talisman) ? you.inv[talisman.link] : you.inv[ENDOFPACK];
 
     // Quickly simulate being in the new form
     transformation which_trans = form_for_talisman(talisman);
@@ -6804,8 +6804,8 @@ void Player::preview_stats_in_specific_form(int scale, const item_def& talisman,
     you.equipment.meld_equipment(get_form(which_trans)->blocked_slots, true);
 
     // Pretend incompatible items fell away.
-    vector<item_def*> forced_remove = you.equipment.get_forced_removal_list();
-    for (item_def* item : forced_remove)
+    vector<ItemDef*> forced_remove = you.equipment.get_forced_removal_list();
+    for (ItemDef* item : forced_remove)
         you.equipment.remove(*item);
 
     you.equipment.update();
@@ -7153,7 +7153,7 @@ string Player::no_tele_reason(bool blinking, bool temp) const
     if (temp && form == transformation::tree)
         problems.emplace_back("held in place by your roots");
 
-    vector<const item_def *> notele_items;
+    vector<const ItemDef *> notele_items;
     if (has_notele_item(&notele_items))
     {
         vector<string> worn_notele;
@@ -7273,8 +7273,8 @@ int Player::reach_range(bool include_weapon) const
     if (!include_weapon)
         return 1 + bonus;
 
-    const item_def *wpn = weapon();
-    const item_def *off = offhand_weapon();
+    const ItemDef *wpn = weapon();
+    const ItemDef *off = offhand_weapon();
     const int wpn_reach = wpn ? weapon_reach(*wpn) : 1;
     const int off_reach = off ? weapon_reach(*off) : 1;
 
@@ -7698,7 +7698,7 @@ int Player::usable_tentacles() const
     if (shield())
         free_tentacles -= 2;
 
-    const item_def* wp = you.equipment.get_first_slot_item(SLOT_WEAPON);
+    const ItemDef* wp = you.equipment.get_first_slot_item(SLOT_WEAPON);
     if (wp)
     {
         hands_reqd_type hands_req = hands_reqd(*wp);
@@ -8538,7 +8538,7 @@ bool Player::floodify(const Actor* attacker, int dur, const char* substance)
  * @param p the coordinates of the cell to check. Defaults to player position.
  * @return whether the player is in immediate danger.
  */
-bool need_expiration_warning(duration_type dur, dungeon_feature_type feat)
+bool need_expiration_warning(duration_type dur, EDungeonFeatureType feat)
 {
     if (!is_feat_dangerous(feat, true) || !dur_expiring(dur))
         return false;
@@ -8558,7 +8558,7 @@ bool need_expiration_warning(duration_type dur, coord_def p)
     return need_expiration_warning(dur, env.grid(p));
 }
 
-bool need_expiration_warning(dungeon_feature_type feat)
+bool need_expiration_warning(EDungeonFeatureType feat)
 {
     return need_expiration_warning(DUR_FLIGHT, feat)
            || need_expiration_warning(DUR_TRANSFORMATION, feat);
@@ -9478,7 +9478,7 @@ bool Player::allies_forbidden()
            || have_passive(passive_t::no_allies);
 }
 
-item_def* Player::active_talisman() const
+ItemDef* Player::active_talisman() const
 {
     if (cur_talisman >= 0)
         return &you.inv[cur_talisman];

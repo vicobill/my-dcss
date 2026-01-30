@@ -983,7 +983,7 @@ static int you_known_items(lua_State *ls)
     int index = 0;
     for (int ii = 0; ii < NUM_OBJECT_CLASSES; ii++)
     {
-        object_class_type basetype = (object_class_type)ii;
+        EObjectClassType basetype = (EObjectClassType)ii;
         if (!item_type_has_ids(basetype))
             continue;
         for (const auto subtype : all_item_subtypes(basetype))
@@ -991,7 +991,7 @@ static int you_known_items(lua_State *ls)
             if (basetype == OBJ_JEWELLERY && subtype >= NUM_RINGS && subtype < AMU_FIRST_AMULET)
                 continue;
             if (you.type_ids[basetype][subtype]) {
-                item_def it = item_def();
+                ItemDef it = ItemDef();
                 it.base_type = basetype;
                 it.sub_type  = subtype;
                 lua_pushstring(ls, it.name(DESC_PLAIN, true).c_str());

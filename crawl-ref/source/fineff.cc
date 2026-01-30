@@ -429,12 +429,12 @@ public:
     void fire() override;
 
     spectral_weapon_fineff(const Actor& attack, const Actor& defend,
-        item_def* wpn)
+        ItemDef* wpn)
         : final_effect(&attack, &defend, coord_def()), weapon(wpn)
     {
     }
 protected:
-    item_def* weapon;
+    ItemDef* weapon;
 };
 
 class lugonu_meddle_fineff : public final_effect
@@ -506,12 +506,12 @@ public:
     bool mergeable(const final_effect&/*a*/) const override { return false; };
     void fire() override;
 
-    detonation_fineff(const coord_def& pos, const item_def* wpn)
+    detonation_fineff(const coord_def& pos, const ItemDef* wpn)
         : final_effect(&you, nullptr, pos), weapon(wpn)
     {
     }
 protected:
-    const item_def* weapon;
+    const ItemDef* weapon;
 };
 
 class stardust_fineff : public final_effect
@@ -720,7 +720,7 @@ void schedule_summon_dismissal_fineff(const Actor* _defender)
 }
 
 void schedule_spectral_weapon_fineff(const Actor& attack, const Actor& defend,
-                                     item_def* weapon)
+                                     ItemDef* weapon)
 {
     _schedule_final_effect(new spectral_weapon_fineff(attack, defend, weapon));
 }
@@ -759,7 +759,7 @@ void schedule_death_spawn_fineff(mgen_data mg)
     _schedule_final_effect(new death_spawn_fineff(mg));
 }
 
-void schedule_detonation_fineff(const coord_def& pos, const item_def* wpn)
+void schedule_detonation_fineff(const coord_def& pos, const ItemDef* wpn)
 {
     _schedule_final_effect(new detonation_fineff(pos, wpn));
 }
@@ -1050,7 +1050,7 @@ void trj_spawn_fineff::fire()
 
     dprf("Trying to spawn %d jellies.", tospawn);
 
-    unsigned short foe = attack && attack->alive() ? attack->mindex() : MHITNOT;
+    uint16_t foe = attack && attack->alive() ? attack->mindex() : MHITNOT;
     // may be ANON_FRIENDLY_MONSTER
     if (invalid_monster_index(foe) && foe != MHITYOU)
         foe = MHITNOT;

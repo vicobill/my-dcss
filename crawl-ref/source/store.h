@@ -15,7 +15,7 @@ class  reader;
 class  writer;
 class  CrawlHashTable;
 class  CrawlVector;
-struct item_def;
+struct ItemDef;
 struct coord_def;
 struct level_pos;
 class  level_id;
@@ -91,7 +91,7 @@ public:
     CrawlStoreValue(const string &val);
     CrawlStoreValue(const char* val);
     CrawlStoreValue(const coord_def &val);
-    CrawlStoreValue(const item_def &val);
+    CrawlStoreValue(const ItemDef &val);
     CrawlStoreValue(const CrawlHashTable &val);
     CrawlStoreValue(const CrawlVector &val);
     CrawlStoreValue(const level_id &val);
@@ -129,7 +129,7 @@ public:
     coord_def      &get_coord();
     CrawlHashTable &get_table();
     CrawlVector    &get_vector();
-    item_def       &get_item();
+    ItemDef       &get_item();
     level_id       &get_level_id();
     level_pos      &get_level_pos();
     Monster        &get_monster();
@@ -148,7 +148,7 @@ public:
 
     const CrawlHashTable& get_table()  const;
     const CrawlVector&    get_vector() const;
-    const item_def&       get_item()   const;
+    const ItemDef&       get_item()   const;
     const Monster&        get_monster() const;
     const dlua_chunk&     get_lua() const;
 
@@ -182,7 +182,7 @@ public:
     operator coord_def&();
     operator CrawlHashTable&();
     operator CrawlVector&();
-    operator item_def&();
+    operator ItemDef&();
     operator level_id&();
     operator level_pos&();
     operator Monster& ();
@@ -211,7 +211,7 @@ public:
     CrawlStoreValue &operator = (const coord_def &val);
     CrawlStoreValue &operator = (const CrawlHashTable &val);
     CrawlStoreValue &operator = (const CrawlVector &val);
-    CrawlStoreValue &operator = (const item_def &val);
+    CrawlStoreValue &operator = (const ItemDef &val);
     CrawlStoreValue &operator = (const level_id &val);
     CrawlStoreValue &operator = (const level_pos &val);
     CrawlStoreValue &operator = (const Monster& val);

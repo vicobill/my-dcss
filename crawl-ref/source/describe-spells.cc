@@ -46,7 +46,7 @@ static string _effect_string(ESpellType spell, const monster_info *mon_owner,
  * @return          A single-element vector, containing the list of all
  *                  non-null spells in the given book, blank-labeled.
  */
-spellset item_spellset(const item_def &item)
+spellset item_spellset(const ItemDef &item)
 {
     if (!item.has_spells())
         return {};
@@ -283,7 +283,7 @@ static vector<ESpellType> _spellset_contents(const spellset &spells)
  * @param spell         The spell in question.
  * @param source_item   The physical item holding the spells. May be null.
  */
-static int _spell_colour(ESpellType spell, const item_def* const source_item)
+static int _spell_colour(ESpellType spell, const ItemDef* const source_item)
 {
     if (!crawl_state.need_save)
         return COL_UNKNOWN;
@@ -615,7 +615,7 @@ static string _effect_string(ESpellType spell, const monster_info *mon_owner,
  */
 static void _describe_book(const spellbook_contents &book,
                            vector<pair<ESpellType,char>> &spell_map,
-                           const item_def* const source_item,
+                           const ItemDef* const source_item,
                            formatted_string &description,
                            const monster_info *mon_owner)
 {
@@ -736,7 +736,7 @@ static void _describe_book(const spellbook_contents &book,
  *                          it's null.
  */
 void describe_spellset(const spellset &spells,
-                       const item_def* const source_item,
+                       const ItemDef* const source_item,
                        formatted_string &description,
                        const monster_info *mon_owner)
 {
@@ -748,7 +748,7 @@ void describe_spellset(const spellset &spells,
 #ifdef USE_TILE_WEB
 static void _write_book(const spellbook_contents &book,
                            vector<pair<ESpellType,char>> &spell_map,
-                           const item_def* const source_item,
+                           const ItemDef* const source_item,
                            const monster_info *mon_owner)
 {
     tiles.json_open_object();
@@ -803,7 +803,7 @@ static void _write_book(const spellbook_contents &book,
 }
 
 void write_spellset(const spellset &spells,
-                       const item_def* const source_item,
+                       const ItemDef* const source_item,
                        const monster_info *mon_owner)
 {
     auto spell_map = map_chars_to_spells(spells);
@@ -821,7 +821,7 @@ void write_spellset(const spellset &spells,
  * @return          A column-and-row listing of the spells in the given item,
  *                  including names, schools & levels.
  */
-string describe_item_spells(const item_def &item)
+string describe_item_spells(const ItemDef &item)
 {
     formatted_string description;
     describe_spellset(item_spellset(item), &item, description);
@@ -835,7 +835,7 @@ string describe_item_spells(const item_def &item)
  * @return          A one-line listing of the spells in the given item,
  *                  including names, schools & levels.
  */
-string terse_spell_list(const item_def &item)
+string terse_spell_list(const ItemDef &item)
 {
     vector<string> spell_descs;
     for (auto spell : spells_in_book(item))

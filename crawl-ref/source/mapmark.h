@@ -84,7 +84,7 @@ class map_feature_marker : public map_marker
 {
 public:
     map_feature_marker(const coord_def &pos = coord_def(0, 0),
-                       dungeon_feature_type feat = DNGN_UNSEEN);
+                       EDungeonFeatureType feat = DNGN_UNSEEN);
     map_feature_marker(const map_feature_marker &other);
     void write(writer &) const override;
     void read(reader &) override;
@@ -95,7 +95,7 @@ public:
     static map_marker *parse(const string &s, const string &);
 
 public:
-    dungeon_feature_type feat;
+    EDungeonFeatureType feat;
 };
 
 class map_corruption_marker : public map_marker
@@ -191,7 +191,7 @@ class map_door_seal_marker : public map_marker
 public:
     map_door_seal_marker (const coord_def& pos = coord_def(0, 0),
                     int dur = 0, int mnum = 0,
-                    dungeon_feature_type oldfeat = DNGN_CLOSED_DOOR);
+                    EDungeonFeatureType oldfeat = DNGN_CLOSED_DOOR);
 
     void write (writer &) const override;
     void read (reader &) override;
@@ -203,7 +203,7 @@ public:
 public:
     int duration;
     int mon_num;
-    dungeon_feature_type old_feature;
+    EDungeonFeatureType old_feature;
 };
 #endif
 
@@ -212,10 +212,10 @@ class map_terrain_change_marker : public map_marker
 {
 public:
     map_terrain_change_marker (const coord_def& pos = coord_def(0, 0),
-                    dungeon_feature_type oldfeat = DNGN_FLOOR,
-                    dungeon_feature_type newfeat = DNGN_FLOOR,
-                    unsigned short flv_oldfeat = 0,
-                    unsigned short flv_oldfeat_idx = 0,
+                    EDungeonFeatureType oldfeat = DNGN_FLOOR,
+                    EDungeonFeatureType newfeat = DNGN_FLOOR,
+                    uint16_t flv_oldfeat = 0,
+                    uint16_t flv_oldfeat_idx = 0,
                     int dur = 0, terrain_change_type type = TERRAIN_CHANGE_GENERIC,
                     int mnum = 0, int oldcol = BLACK);
 
@@ -230,10 +230,10 @@ public:
 public:
     int duration;
     int mon_num;
-    dungeon_feature_type old_feature;
-    dungeon_feature_type new_feature;
-    unsigned short flv_old_feature;
-    unsigned short flv_old_feature_idx;
+    EDungeonFeatureType old_feature;
+    EDungeonFeatureType new_feature;
+    uint16_t flv_old_feature;
+    uint16_t flv_old_feature_idx;
     terrain_change_type  change_type;
     int colour;
 };
@@ -327,7 +327,7 @@ class map_position_marker : public map_marker
 
 public:
     map_position_marker(const coord_def &pos = coord_def(0, 0),
-                        dungeon_feature_type feat = DNGN_UNSEEN,
+                        EDungeonFeatureType feat = DNGN_UNSEEN,
                         const coord_def _dest = INVALID_COORD);
     map_position_marker(const map_position_marker &other);
     void write(writer &) const override;
@@ -337,7 +337,7 @@ public:
     static map_marker *read(reader &, map_marker_type);
 
 public:
-    dungeon_feature_type feat;
+    EDungeonFeatureType feat;
     coord_def dest;
 
 };
@@ -389,5 +389,5 @@ private:
 };
 
 map_position_marker *get_position_marker_at(const coord_def &pos,
-                                            dungeon_feature_type feat);
+                                            EDungeonFeatureType feat);
 coord_def get_transporter_dest(const coord_def &pos);

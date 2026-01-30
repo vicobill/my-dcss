@@ -9,8 +9,8 @@
 #include "ability-type.h"
 #include "item-prop-enum.h" // missile_type
 
-void practise_hitting(const item_def *weapon);
-void practise_launching(const item_def &weapon);
+void practise_hitting(const ItemDef *weapon);
+void practise_launching(const ItemDef &weapon);
 void practise_throwing(missile_type mi_type);
 void practise_stabbing();
 

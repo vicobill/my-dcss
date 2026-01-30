@@ -170,10 +170,10 @@ struct MonsterWrap
 
 // XXX: These are currently defined outside cluautil.cc.
 void push_monster(lua_State *ls, Monster* mons);
-void clua_push_item(lua_State *ls, item_def *item);
-item_def *clua_get_item(lua_State *ls, int ndx);
+void clua_push_item(lua_State *ls, ItemDef *item);
+ItemDef *clua_get_item(lua_State *ls, int ndx);
 void lua_push_floor_items(lua_State *ls, int link);
-dungeon_feature_type check_lua_feature(lua_State *ls, int idx,
+EDungeonFeatureType check_lua_feature(lua_State *ls, int idx,
                                        bool optional = false);
 tileidx_t get_tile_idx(lua_State *ls, int arg);
 level_id dlua_level_id(lua_State *ls, int ndx);
@@ -200,7 +200,7 @@ level_id dlua_level_id(lua_State *ls, int ndx);
                                               luaL_safe_checkint(ls,p2)));
 
 #define FEAT(f, pos) \
-dungeon_feature_type f = check_lua_feature(ls, pos)
+EDungeonFeatureType f = check_lua_feature(ls, pos)
 
 #define LEVEL(br, pos)                                              \
     const char *branch_name = luaL_checkstring(ls, pos);            \
@@ -229,7 +229,7 @@ if (!var) \
     return 0
 
 #define LUA_ITEM(ls, name, n) \
-item_def *name = *(item_def **) luaL_checkudata(ls, n, ITEM_METATABLE); \
+ItemDef *name = *(ItemDef **) luaL_checkudata(ls, n, ITEM_METATABLE); \
 if (!name) \
     return 0
 

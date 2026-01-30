@@ -81,8 +81,8 @@ static bool _do_build_level()
     mprf("On %s; %d g, %d fail, %u err%s, %u uniq, "
          "%d try, %d (%.2f%%) vetos",
          level_id::current().describe().c_str(), levels_tried, levels_failed,
-         (unsigned int)errors.size(), last_error.empty() ? ""
-         : (" (" + last_error + ")").c_str(), (unsigned int) use_count.size(),
+         (uint32_t)errors.size(), last_error.empty() ? ""
+         : (" (" + last_error + ")").c_str(), (uint32_t) use_count.size(),
          build_attempts, level_vetoes,
          build_attempts ? level_vetoes * 100.0 / build_attempts : 0.0);
 
@@ -246,9 +246,9 @@ bool mapstat_build_levels()
         mprf("On %d of %d; %d g, %d fail, %u err%s, %u uniq, "
              "%d try, %d (%.2f%%) vetoes",
              i, SysEnv.map_gen_iters, levels_tried, levels_failed,
-             (unsigned int)errors.size(),
+             (uint32_t)errors.size(),
              last_error.empty() ? "" : (" (" + last_error + ")").c_str(),
-             (unsigned int)use_count.size(), build_attempts, level_vetoes,
+             (uint32_t)use_count.size(), build_attempts, level_vetoes,
              build_attempts ? level_vetoes * 100.0 / build_attempts : 0.0);
         printf("%d..", i + 1);
         fflush(stdout);

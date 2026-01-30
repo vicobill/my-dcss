@@ -388,7 +388,7 @@ void jiyva_eat_offlevel_items()
     }
 }
 
-static void _curse_boost_skills(const item_def &item)
+static void _curse_boost_skills(const ItemDef &item)
 {
     if (!item.props.exists(CURSE_KNOWLEDGE_KEY))
         return;
@@ -428,16 +428,16 @@ void ash_check_bondage()
         // Count melded slot-giving unrands here, since any melded items held
         // in those slots will be counted below, which can otherwise result in
         // having more cursed items than the game thinks we have slots.
-        num_slots += get_player_equip_slot_count(static_cast<equipment_slot>(j), nullptr, true);
+        num_slots += get_player_equip_slot_count(static_cast<EEquipmentSlot>(j), nullptr, true);
     }
 
     // Find what percentage of available slots have a cursed item in them.
     // Overflow slots are counted when determining piety (ie: a two-handed
     // weapon is worth the same piety as a one-hander + shield), but only count
     // a single time for the skill boost.
-    for (player_equip_entry& entry : you.equipment.items)
+    for (PlayerEquipEntry& entry : you.equipment.items)
     {
-        const item_def& item = entry.get_item();
+        const ItemDef& item = entry.get_item();
         if (item.cursed())
         {
             ++num_cursed;
@@ -457,11 +457,11 @@ void ash_id_inventory()
 {
     for (int slot = 0; slot < ENDOFPACK; ++slot)
     {
-        item_def &item = you.inv[slot];
+        ItemDef &item = you.inv[slot];
         if (item.defined() && !item.is_identified())
         {
             ash_id_item(item, false);
-            item_def * moved = auto_assign_item_slot(item);
+            ItemDef * moved = auto_assign_item_slot(item);
             // We moved the item to later in the pack, so don't
             // miss what we swapped with.
             if (moved != nullptr && moved->link > slot)
@@ -474,7 +474,7 @@ void ash_id_inventory()
 // needs to be called subsequently. However, moving an item in inventory
 // invalidates its reference, which is a different behavior than for floor
 // items, so we don't do it in this function.
-void ash_id_item(item_def& item, bool silent)
+void ash_id_item(ItemDef& item, bool silent)
 {
     if (!have_passive(passive_t::identify_items))
         return;
@@ -504,7 +504,7 @@ void ash_id_item(item_def& item, bool silent)
     seen_item(item);
 }
 
-static bool is_ash_portal(dungeon_feature_type feat)
+static bool is_ash_portal(EDungeonFeatureType feat)
 {
     if (feat_is_portal_entrance(feat))
         return true;
@@ -530,7 +530,7 @@ static bool is_ash_portal(dungeon_feature_type feat)
 // Yay for rectangle_iterator and radius_iterator not sharing a base type
 static bool _check_portal(coord_def where)
 {
-    const dungeon_feature_type feat = env.grid(where);
+    const EDungeonFeatureType feat = env.grid(where);
     if (feat != env.map_knowledge(where).feat() && is_ash_portal(feat))
     {
         env.map_knowledge(where).set_feature(feat);
@@ -596,9 +596,9 @@ bool ash_has_skill_boost(ESkillType sk)
  *
  * @return the skill point bonus to use.
  */
-unsigned int ash_skill_point_boost(ESkillType sk, int scaled_skill)
+uint32_t ash_skill_point_boost(ESkillType sk, int scaled_skill)
 {
-    unsigned int skill_points = 0;
+    uint32_t skill_points = 0;
     const int scale = 10;
     const int skill_boost = scale * (you.skill_boost[sk] * 4 + 3) / 3;
 
@@ -612,7 +612,7 @@ int ash_skill_boost(ESkillType sk, int scale)
     // It gives a bonus to skill points. The formula is:
     // ( curses * 4 / 3 + 1 ) * (piety_rank + 1) * skill_level
 
-    unsigned int skill_points = you.skill_points[sk]
+    uint32_t skill_points = you.skill_points[sk]
                   + get_crosstrain_points(sk)
                   + ash_skill_point_boost(sk, you.skill(sk, 10, true));
 
@@ -729,7 +729,7 @@ void qazlal_storm_clouds()
         return;
     shuffle_array(candidates);
     int placed = 0;
-    for (unsigned int i = 0; placed < count && i < candidates.size(); i++)
+    for (uint32_t i = 0; placed < count && i < candidates.size(); i++)
     {
         bool water = false;
         for (adjacent_iterator ai(candidates[i]); ai; ++ai)
@@ -942,13 +942,13 @@ Monster* dithmenos_get_player_shadow()
 }
 
 // Returns index of the new item
-static int _clone_player_weapon(const item_def* wpn)
+static int _clone_player_weapon(const ItemDef* wpn)
 {
     int index = get_mitm_slot(10);
     if (index == NON_ITEM)
         return index;
 
-    item_def& new_item = env.item[index];
+    ItemDef& new_item = env.item[index];
     if (wpn->base_type == OBJ_STAVES)
     {
         new_item.base_type = OBJ_WEAPONS;
@@ -990,7 +990,7 @@ Monster* create_player_shadow(coord_def pos, bool friendly, ESpellType spell_kno
     // Also magical staves become plain staves instead.
     int wpn_index  = NON_ITEM;
     int wpn2_index = NON_ITEM;
-    item_def* wpn = you.weapon();
+    ItemDef* wpn = you.weapon();
     if (wpn && is_weapon(*wpn))
     {
         wpn_index = _clone_player_weapon(wpn);
@@ -1459,10 +1459,10 @@ void dithmenos_shadow_shoot(const coord_def& targ, missile_type thrown_projectil
     // XXX: Code partially copied from handle_throw to populate fake/real
     //      projectiles, depending on whether the shadow is using a launcher
     //      or not, and whether can existing shadow is being reused or not.
-    item_def *launcher = mon->launcher();
-    item_def *throwable = mon->missiles();
-    item_def fake_proj;
-    item_def *missile = &fake_proj;
+    ItemDef *launcher = mon->launcher();
+    ItemDef *throwable = mon->missiles();
+    ItemDef fake_proj;
+    ItemDef *missile = &fake_proj;
     if (thrown_projectile != NUM_MISSILES)
     {
         // If the shadow doesn't already have a missile item, make one for them
@@ -1474,7 +1474,7 @@ void dithmenos_shadow_shoot(const coord_def& targ, missile_type thrown_projectil
                 monster_die(*mon, KILL_RESET, NON_MONSTER);
                 return;
             }
-            item_def& new_item = env.item[ammo_index];
+            ItemDef& new_item = env.item[ammo_index];
             missile = &new_item;
         }
 
@@ -1670,7 +1670,7 @@ static coord_def _find_shadow_prism_position(coord_def& aim)
     map.init(0);
 
     // Fill heatmap
-    for (unsigned int i = 0; i < valid_targs.size(); ++i)
+    for (uint32_t i = 0; i < valid_targs.size(); ++i)
     {
         for (distance_iterator di(valid_targs[i]->pos(), false, true, 2); di; ++di)
         {

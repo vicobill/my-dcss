@@ -52,20 +52,20 @@ class Monster;
 
 struct Bolt;
 
-item_def* monster_die(Monster& mons, const Actor *killer, bool silent = false,
+ItemDef* monster_die(Monster& mons, const Actor *killer, bool silent = false,
                       bool mount_death = false);
 
-item_def* monster_die(Monster& mons, killer_type killer,
+ItemDef* monster_die(Monster& mons, killer_type killer,
                       int killer_index, bool silent = false, bool mount_death = false);
 
-item_def* mounted_kill(Monster* daddy, EMonsterType mc, killer_type killer,
+ItemDef* mounted_kill(Monster* daddy, EMonsterType mc, killer_type killer,
                        int killer_index);
 
 bool mons_will_goldify(const Monster &mons);
 
 void handle_monster_dies_lua(Monster& mons, killer_type killer);
 
-item_def* place_monster_corpse(const Monster& mons, bool force = false);
+ItemDef* place_monster_corpse(const Monster& mons, bool force = false);
 void maybe_drop_monster_organ(EMonsterType mon, EMonsterType orig,
                               coord_def pos, bool silent = false);
 

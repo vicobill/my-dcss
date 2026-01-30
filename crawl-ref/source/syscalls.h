@@ -16,7 +16,7 @@ bool read_urandom(char *buf, int len);
 
 #ifdef TARGET_OS_WINDOWS
 # ifndef UNIX
-void alarm(unsigned int seconds);
+void alarm(uint32_t seconds);
 #  ifndef CRAWL_HAVE_MKSTEMP
 int mkstemp(char *dummy);
 #  endif

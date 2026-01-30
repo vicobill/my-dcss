@@ -79,7 +79,7 @@ int interrupt_block::interrupts_blocked = 0;
 
 static const char *_activity_interrupt_name(activity_interrupt ai);
 
-static string _eq_category(const item_def &equip)
+static string _eq_category(const ItemDef &equip)
 {
     if (is_weapon(equip))
         return "weapon";

@@ -123,8 +123,8 @@ public:
     int last_inv_pos;
 
     // XX these probably shouldn't be const...
-    vector<const item_def*> item_inv;
-    vector<const item_def*> item_floor;
+    vector<const ItemDef*> item_inv;
+    vector<const ItemDef*> item_floor;
 
     bool do_easy_floor;
 
@@ -390,7 +390,7 @@ bool UseItemMenu::populate_list(bool check_only)
         }
     }
     // Load floor items...
-    vector<const item_def*> floor = const_item_list_on_square(
+    vector<const ItemDef*> floor = const_item_list_on_square(
                                             you.visible_igrd(you.pos()));
 
     for (const auto *it : floor)
@@ -542,14 +542,14 @@ static bool _disable_item(const MenuEntry &)
     return true;
 }
 
-static item_def *_entry_to_item(MenuEntry *me)
+static ItemDef *_entry_to_item(MenuEntry *me)
 {
     if (!me)
         return nullptr;
     auto ie = dynamic_cast<InvEntry *>(me);
     if (!ie)
         return nullptr;
-    auto tgt = const_cast<item_def*>(ie->item);
+    auto tgt = const_cast<ItemDef*>(ie->item);
     return tgt;
 }
 
@@ -831,7 +831,7 @@ bool UseItemMenu::process_key(int key)
     return Menu::process_key(key);
 }
 
-static operation_types _item_type_to_oper(object_class_type type)
+static operation_types _item_type_to_oper(EObjectClassType type)
 {
     switch (type)
     {
@@ -849,7 +849,7 @@ static operation_types _item_type_to_oper(object_class_type type)
     }
 }
 
-static operation_types _item_type_to_remove_oper(object_class_type type)
+static operation_types _item_type_to_remove_oper(EObjectClassType type)
 {
     switch (type)
     {
@@ -862,7 +862,7 @@ static operation_types _item_type_to_remove_oper(object_class_type type)
     }
 }
 
-operation_types item_to_oper(const item_def *target)
+operation_types item_to_oper(const ItemDef *target)
 {
     if (!target)
         return OPER_WIELD; // unwield
@@ -870,7 +870,7 @@ operation_types item_to_oper(const item_def *target)
         return _item_type_to_oper(target->base_type);
 }
 
-static operation_types _item_to_removal(item_def *target)
+static operation_types _item_to_removal(ItemDef *target)
 {
     if (!target)
         return OPER_NONE;
@@ -884,12 +884,12 @@ static bool _equip_oper(operation_types oper)
     return gen == OPER_EQUIP || gen == OPER_UNEQUIP;
 }
 
-string item_equip_verb(const item_def& item)
+string item_equip_verb(const ItemDef& item)
 {
     return _oper_name(_item_type_to_oper(item.base_type));
 }
 
-string item_unequip_verb(const item_def& item)
+string item_unequip_verb(const ItemDef& item)
 {
     const operation_types oper = _item_type_to_remove_oper(item.base_type);
     if (oper == OPER_WIELD)
@@ -930,7 +930,7 @@ static bool _can_generically_use_armour(bool wear=true)
 
 static bool _can_wield_anything()
 {
-    item_def dummy_weapon;
+    ItemDef dummy_weapon;
     dummy_weapon.base_type = OBJ_WEAPONS;
     string veto_reason;
     bool ret = can_equip_item(dummy_weapon, true, &veto_reason);
@@ -1000,7 +1000,7 @@ static bool _can_generically_use(operation_types oper)
     return true;
 }
 
-bool use_an_item(operation_types oper, item_def *target)
+bool use_an_item(operation_types oper, ItemDef *target)
 {
     if (!_can_generically_use(oper))
         return false;
@@ -1009,7 +1009,7 @@ bool use_an_item(operation_types oper, item_def *target)
     // autoselect instead of prompt.
     if (!target && oper == OPER_REMOVE && !Options.jewellery_prompt)
     {
-        vector<item_def*> jewellery = you.equipment.get_slot_items(SLOT_ALL_JEWELLERY);
+        vector<ItemDef*> jewellery = you.equipment.get_slot_items(SLOT_ALL_JEWELLERY);
         if (jewellery.size() == 1 && !you.active_talisman())
             target = jewellery[0];
     }
@@ -1062,7 +1062,7 @@ bool use_an_item(operation_types oper, item_def *target)
  * @return int -1 if failure due to already full inventory; otherwise, index in
  *             you.inv where the item ended up
  */
-static int _move_item_from_floor_to_inv(const item_def &to_get)
+static int _move_item_from_floor_to_inv(const ItemDef &to_get)
 {
     map<int,int> tmp_l_p = you.last_pickup; // if we need to restore
     you.last_pickup.clear();
@@ -1090,7 +1090,7 @@ static int _move_item_from_floor_to_inv(const item_def &to_get)
  *               there or just got moved there), or -1 if we tried and failed to
  *               move the item into inventory
  */
-static int _get_item_slot_maybe_with_move(const item_def &item)
+static int _get_item_slot_maybe_with_move(const ItemDef &item)
 {
     int ret = item.pos == ITEM_IN_INVENTORY
         ? item.link : _move_item_from_floor_to_inv(item);
@@ -1100,10 +1100,10 @@ static int _get_item_slot_maybe_with_move(const item_def &item)
 static char _item_swap_keys[] =
 {'<', '>', '^', '1', '2', '3', '4', '5', '6', '7', '8'};
 
-static item_def* _item_swap_menu(const vector<item_def*>& candidates)
+static ItemDef* _item_swap_menu(const vector<ItemDef*>& candidates)
 {
     // Mark all items we want to display
-    for (item_def* item : candidates)
+    for (ItemDef* item : candidates)
         item->flags |= ISFLAG_MARKED_FOR_MENU;
 
     int ret = prompt_invent_item(
@@ -1112,7 +1112,7 @@ static item_def* _item_swap_menu(const vector<item_def*>& candidates)
                 invprompt_flag::no_warning | invprompt_flag::hide_known);
 
     // Immediatey unmark all items
-    for (item_def* item : candidates)
+    for (ItemDef* item : candidates)
         item->flags &= ~ISFLAG_MARKED_FOR_MENU;
 
     // Cancelled:
@@ -1131,7 +1131,7 @@ static item_def* _item_swap_menu(const vector<item_def*>& candidates)
     return nullptr;
 }
 
-static bool _equipment_effectively_identical(const item_def& item1, const item_def& item2)
+static bool _equipment_effectively_identical(const ItemDef& item1, const ItemDef& item2)
 {
     return item1.base_type == item2.base_type
            && item1.sub_type == item2.sub_type
@@ -1141,14 +1141,14 @@ static bool _equipment_effectively_identical(const item_def& item1, const item_d
            && !is_artefact(item1) && !is_artefact(item2);
 }
 
-static item_def* _item_swap_prompt(const vector<item_def*>& candidates)
+static ItemDef* _item_swap_prompt(const vector<ItemDef*>& candidates)
 {
     // If our list contains only identical items, return the first without a
     // prompt.
     bool found_non_match = false;
     for (size_t i = 0; i < candidates.size(); ++i)
     {
-        item_def* item = candidates[i];
+        ItemDef* item = candidates[i];
 
         // If this option is true, all jewellery is considered 'non-matching'
         if (item->base_type == OBJ_JEWELLERY && Options.jewellery_prompt)
@@ -1228,7 +1228,7 @@ static item_def* _item_swap_prompt(const vector<item_def*>& candidates)
         return nullptr;
 }
 
-static bool _is_slow_equip(const item_def& item)
+static bool _is_slow_equip(const ItemDef& item)
 {
     if (item.base_type == OBJ_JEWELLERY)
         return jewellery_is_amulet(item.sub_type);
@@ -1255,7 +1255,7 @@ static bool _is_slow_equip(const item_def& item)
  *         no warnings, or the player chose to accept them). False, if we should
  *         abort the process.
  */
-bool warn_about_changing_gear(const vector<item_def*>& to_remove, item_def* to_equip)
+bool warn_about_changing_gear(const vector<ItemDef*>& to_remove, ItemDef* to_equip)
 {
     // Switching to a launcher while berserk is likely a mistake.
     if (to_equip && you.berserk() && is_range_weapon(*to_equip))
@@ -1277,7 +1277,7 @@ bool warn_about_changing_gear(const vector<item_def*>& to_remove, item_def* to_e
     }
 
     bool needs_delay = to_equip && _is_slow_equip(*to_equip);
-    for (const item_def* item : to_remove)
+    for (const ItemDef* item : to_remove)
     {
         if (!maybe_warn_about_removing(*item))
         {
@@ -1302,7 +1302,7 @@ bool warn_about_changing_gear(const vector<item_def*>& to_remove, item_def* to_e
     {
         const int equipped_flight = you.equip_flight();
         int removed_flight = 0;
-        for (item_def* item : to_remove)
+        for (ItemDef* item : to_remove)
         {
             if (item_grants_flight(*item))
             {
@@ -1320,7 +1320,7 @@ bool warn_about_changing_gear(const vector<item_def*>& to_remove, item_def* to_e
     return true;
 }
 
-bool try_equip_item(item_def& item)
+bool try_equip_item(ItemDef& item)
 {
     if (item.base_type == OBJ_TALISMANS)
         return use_talisman(item);
@@ -1347,9 +1347,9 @@ bool try_equip_item(item_def& item)
             return false;
     }
 
-    vector<item_def*> to_remove;                   // Queue of items chosen to remove
+    vector<ItemDef*> to_remove;                   // Queue of items chosen to remove
     bool requires_replace;
-    equipment_slot slot = you.equipment.find_slot_to_equip_item(item, requires_replace);
+    EEquipmentSlot slot = you.equipment.find_slot_to_equip_item(item, requires_replace);
 
     // If there is nowhere to put it and nothing the player can do to change
     // this, abort immediately. (If a cursed item was the cause, a message was
@@ -1360,13 +1360,13 @@ bool try_equip_item(item_def& item)
     // Otherwise, maybe look into removing items to make room.
     if (requires_replace)
     {
-        player_equip_set equipment = you.equipment;
-        vector<equipment_slot> slots = get_all_item_slots(item);
-        vector<item_def*> candidates;
-        for (equipment_slot wanted_slot : slots)
+        PlayerEquipSet equipment = you.equipment;
+        vector<EEquipmentSlot> slots = get_all_item_slots(item);
+        vector<ItemDef*> candidates;
+        for (EEquipmentSlot wanted_slot : slots)
         {
             // Has freeing an earlier slot also freed this slot?
-            equipment_slot free_slot = equipment.find_free_compatible_slot(wanted_slot);
+            EEquipmentSlot free_slot = equipment.find_free_compatible_slot(wanted_slot);
             if (free_slot != SLOT_UNUSED)
             {
                 equipment.num_slots[free_slot] -= 1;
@@ -1400,14 +1400,14 @@ bool try_equip_item(item_def& item)
             else
             {
                 // Save which item was selected to remove.
-                if (item_def* ret = _item_swap_prompt(candidates))
+                if (ItemDef* ret = _item_swap_prompt(candidates))
                     to_remove.push_back(ret);
                 // User cancelled:
                 else
                     return false;
             }
 
-            equipment_slot used_slot = equipment.find_compatible_occupied_slot(
+            EEquipmentSlot used_slot = equipment.find_compatible_occupied_slot(
                                                              *to_remove.back(),
                                                              item);
 
@@ -1446,7 +1446,7 @@ bool try_equip_item(item_def& item)
     // Now do the actual removal and equipping.
 
     // Pick up item, if we need to.
-    item_def& real_item = you.inv[_get_item_slot_maybe_with_move(item)];
+    ItemDef& real_item = you.inv[_get_item_slot_maybe_with_move(item)];
     do_equipment_change(&real_item, slot, to_remove);
 
     return true;
@@ -1470,18 +1470,18 @@ bool try_equip_item(item_def& item)
  * @return True if removal may proceed. False if removal is impossible (or the
  *         player chose to cancel).
  */
-bool handle_chain_removal(vector<item_def*>& to_remove, bool interactive)
+bool handle_chain_removal(vector<ItemDef*>& to_remove, bool interactive)
 {
     if (to_remove.empty())
         return true;
 
     for (size_t n = 0; n < to_remove.size(); ++n)
     {
-        item_def& item = *to_remove[n];
+        ItemDef& item = *to_remove[n];
         if (!item_gives_equip_slots(item))
             continue;
 
-        vector<item_def*> chain_remove;
+        vector<ItemDef*> chain_remove;
         int chain_remove_num = you.equipment.needs_chain_removal(item, chain_remove, !interactive);
         if (chain_remove_num > 0)
         {
@@ -1494,7 +1494,7 @@ bool handle_chain_removal(vector<item_def*>& to_remove, bool interactive)
             // We must remove all of the items found.
             else if ((int)chain_remove.size() == chain_remove_num)
             {
-                for (item_def* _item : chain_remove)
+                for (ItemDef* _item : chain_remove)
                     to_remove.push_back(_item);
             }
             // We must remove some of the items found; let the player decide which.
@@ -1502,7 +1502,7 @@ bool handle_chain_removal(vector<item_def*>& to_remove, bool interactive)
             {
                 for (int i = 0; i < chain_remove_num;  ++i)
                 {
-                    if (item_def* ret = _item_swap_prompt(chain_remove))
+                    if (ItemDef* ret = _item_swap_prompt(chain_remove))
                     {
                         to_remove.push_back(ret);
 
@@ -1549,13 +1549,13 @@ bool handle_chain_removal(vector<item_def*>& to_remove, bool interactive)
  * @param to_remove    A vector of items to remove (possibly empty, if we're not
  *                     removing anything).
  */
-void do_equipment_change(item_def* to_equip, equipment_slot equip_slot,
-                         vector<item_def*> to_remove)
+void do_equipment_change(ItemDef* to_equip, EEquipmentSlot equip_slot,
+                         vector<ItemDef*> to_remove)
 {
     bool needs_delay = false;
     if (to_equip && _is_slow_equip(*to_equip))
         needs_delay = true;
-    for (const item_def* item : to_remove)
+    for (const ItemDef* item : to_remove)
         if (_is_slow_equip(*item))
             needs_delay = true;
 
@@ -1570,7 +1570,7 @@ void do_equipment_change(item_def* to_equip, equipment_slot equip_slot,
         // Macabre Finger)
         for (int i = to_remove.size() - 1; i >= 0; --i)
         {
-            item_def* item = to_remove[i];
+            ItemDef* item = to_remove[i];
             if (_is_slow_equip(*item))
                 start_delay<EquipOffDelay>(ARMOUR_EQUIP_DELAY, *item);
             // If this removal is queued after another removal, it needs to use
@@ -1608,7 +1608,7 @@ void do_equipment_change(item_def* to_equip, equipment_slot equip_slot,
     you.turn_is_over = true;
 }
 
-bool can_unequip_item(item_def& item, bool silent)
+bool can_unequip_item(ItemDef& item, bool silent)
 {
     if (item_is_melded(item))
     {
@@ -1653,7 +1653,7 @@ bool can_unequip_item(item_def& item, bool silent)
     return true;
 }
 
-bool try_unequip_item(item_def& item)
+bool try_unequip_item(ItemDef& item)
 {
     if (item.base_type == OBJ_TALISMANS && you.active_talisman() == &item)
         return use_talisman(item);
@@ -1661,7 +1661,7 @@ bool try_unequip_item(item_def& item)
     if (!can_unequip_item(item))
         return false;
 
-    vector<item_def*> to_remove = {&item};
+    vector<ItemDef*> to_remove = {&item};
 
     // Handle trying to remove items that may themselves require other
     // items to be removed, due to losing slots (ie: Macabre Finger)
@@ -1681,14 +1681,14 @@ bool try_unequip_item(item_def& item)
 // Return true if we actually did so.
 static bool _try_unwield_weapons()
 {
-    vector<item_def*> weapons = you.equipment.get_slot_items(SLOT_WEAPON);
+    vector<ItemDef*> weapons = you.equipment.get_slot_items(SLOT_WEAPON);
     if (weapons.empty())
     {
         canned_msg(MSG_EMPTY_HANDED_ALREADY);
         return false;
     }
 
-    for (item_def* item : weapons)
+    for (ItemDef* item : weapons)
         if (!can_unequip_item(*item))
             return false;
 
@@ -1704,7 +1704,7 @@ static bool _try_unwield_weapons()
  * Prompt use of an item from either player inventory or the floor.
  *
  * This function generates a menu containing type_expect items based on the
- * object_class_type to be acted on by another function. First it will list
+ * EObjectClassType to be acted on by another function. First it will list
  * items in inventory, then items on the floor. If the prompt is cancelled,
  * false is returned. If something is successfully chosen, then true is
  * returned, and at function exit the parameter target points to the object the
@@ -1712,7 +1712,7 @@ static bool _try_unwield_weapons()
  * only possible if oper is OPER_WIELD).
  *
  * @param target A pointer by reference to indicate the object selected.
- * @param item_type The object_class_type or OSEL_* of items to list.
+ * @param item_type The EObjectClassType or OSEL_* of items to list.
  * @param oper The operation being done to the selected item.
  * @param prompt The prompt on the menu title
  * @param allowcancel If the user tries to cancel out of the prompt, run this
@@ -1722,7 +1722,7 @@ static bool _try_unwield_weapons()
  * @return an operation to apply to the chosen item, OPER_NONE if the menu
  *         was aborted
  */
-operation_types use_an_item_menu(item_def *&target, operation_types oper, int item_type,
+operation_types use_an_item_menu(ItemDef *&target, operation_types oper, int item_type,
                       const char* prompt, function<bool ()> allowcancel)
 {
     UseItemMenu menu(oper, item_type, prompt);
@@ -1732,7 +1732,7 @@ operation_types use_an_item_menu(item_def *&target, operation_types oper, int it
         return OPER_NONE;
 
     bool choice_made = false;
-    item_def *tmp_tgt = nullptr; // We'll change target only if the player
+    ItemDef *tmp_tgt = nullptr; // We'll change target only if the player
                                  // actually chooses
 
     // XX fully let the menu run its input loop
@@ -1748,7 +1748,7 @@ operation_types use_an_item_menu(item_def *&target, operation_types oper, int it
             // handle an Options.easy_floor_use selection
             ASSERT(!menu.item_floor.empty());
             choice_made = true;
-            tmp_tgt = const_cast<item_def*>(menu.item_floor[0]);
+            tmp_tgt = const_cast<ItemDef*>(menu.item_floor[0]);
         }
         else if (isadigit(keyin))
         {
@@ -1806,8 +1806,8 @@ bool auto_wield()
     if (!_can_wield_anything())
         return false;
 
-    item_def *to_wield = &you.inv[0]; // default is 'a'
-    item_def *cur_wpn = you.weapon();
+    ItemDef *to_wield = &you.inv[0]; // default is 'a'
+    ItemDef *cur_wpn = you.weapon();
 
     if (to_wield == cur_wpn || !cur_wpn && !item_is_wieldable(*to_wield))
         to_wield = &you.inv[1];      // backup is 'b'
@@ -1904,7 +1904,7 @@ bool oni_drunken_swing()
     return false;
 }
 
-bool drink(item_def* potion)
+bool drink(ItemDef* potion)
 {
     string r = cannot_drink_item_reason(potion, true, true);
     if (!r.empty())
@@ -1939,7 +1939,7 @@ bool drink(item_def* potion)
     if (you.unrand_equipped(UNRAND_VICTORY, true)
         && !you.props.exists(VICTORY_CONDUCT_KEY))
     {
-        item_def *item = you.equipment.get_first_slot_item(SLOT_BODY_ARMOUR, true);
+        ItemDef *item = you.equipment.get_first_slot_item(SLOT_BODY_ARMOUR, true);
         string unrand_prompt = make_stringf("Really quaff with monsters nearby "
                                             "while wearing %s?",
                                             item->name(DESC_THE, false, true,
@@ -2059,7 +2059,7 @@ bool god_hates_brand(const int brand)
     return false;
 }
 
-static void _rebrand_weapon(item_def& wpn)
+static void _rebrand_weapon(ItemDef& wpn)
 {
     const brand_type old_brand = get_weapon_brand(wpn);
     if (old_brand == SPWPN_SPECTRAL)
@@ -2104,12 +2104,12 @@ static void _rebrand_weapon(item_def& wpn)
     set_item_ego_type(wpn, OBJ_WEAPONS, new_brand);
 }
 
-static string _item_name(item_def &item)
+static string _item_name(ItemDef &item)
 {
     return item.name(in_inventory(item) ? DESC_YOUR : DESC_THE);
 }
 
-static void _brand_weapon(item_def &wpn)
+static void _brand_weapon(ItemDef &wpn)
 {
     you.wield_change = true;
 
@@ -2226,10 +2226,10 @@ static void _brand_weapon(item_def &wpn)
     return;
 }
 
-static item_def* _choose_target_item_for_scroll(bool scroll_known, object_selector selector,
+static ItemDef* _choose_target_item_for_scroll(bool scroll_known, object_selector selector,
                                                 const char* prompt)
 {
-    item_def *target = nullptr;
+    ItemDef *target = nullptr;
 
     auto success = use_an_item_menu(target, OPER_ANY, selector, prompt,
                        [=]()
@@ -2255,12 +2255,12 @@ static object_selector _enchant_selector(scroll_type scroll)
 }
 
 // Returns nullptr if no weapon was chosen.
-static item_def* _scroll_choose_weapon(bool alreadyknown, const string &pre_msg,
+static ItemDef* _scroll_choose_weapon(bool alreadyknown, const string &pre_msg,
                                        scroll_type scroll)
 {
     const bool branding = scroll == SCR_BRAND_WEAPON;
 
-    item_def* target = _choose_target_item_for_scroll(alreadyknown, _enchant_selector(scroll),
+    ItemDef* target = _choose_target_item_for_scroll(alreadyknown, _enchant_selector(scroll),
                                                       branding ? "Brand which weapon?"
                                                                : "Enchant which weapon?");
     if (!target)
@@ -2275,7 +2275,7 @@ static item_def* _scroll_choose_weapon(bool alreadyknown, const string &pre_msg,
 // Returns true if succesful
 static bool _handle_brand_weapon(bool alreadyknown, const string &pre_msg)
 {
-    item_def* weapon = nullptr;
+    ItemDef* weapon = nullptr;
     string letter = "";
     if (!clua.callfn("c_choose_brand_weapon", ">s", &letter))
     {
@@ -2284,7 +2284,7 @@ static bool _handle_brand_weapon(bool alreadyknown, const string &pre_msg)
     }
     else if (isalpha(letter.c_str()[0]))
     {
-        item_def &item = you.inv[letter_to_index(letter.c_str()[0])];
+        ItemDef &item = you.inv[letter_to_index(letter.c_str()[0])];
         if (item.defined() && is_brandable_weapon(item, true))
             weapon = &item;
     }
@@ -2304,7 +2304,7 @@ bool uncancel_brand_weapon()
     return _handle_brand_weapon(false, "");
 }
 
-bool enchant_weapon(item_def &wpn, bool quiet)
+bool enchant_weapon(ItemDef &wpn, bool quiet)
 {
     bool success = false;
 
@@ -2343,7 +2343,7 @@ bool enchant_weapon(item_def &wpn, bool quiet)
  */
 static bool _identify(bool alreadyknown, const string &pre_msg)
 {
-    item_def* itemp = nullptr;
+    ItemDef* itemp = nullptr;
     string letter = "";
     if (!clua.callfn("c_choose_identify", ">s", &letter))
     {
@@ -2380,7 +2380,7 @@ static bool _identify(bool alreadyknown, const string &pre_msg)
     if (!itemp)
         return false;
 
-    item_def& item = *itemp;
+    ItemDef& item = *itemp;
     if (alreadyknown)
         mpr(pre_msg);
 
@@ -2415,7 +2415,7 @@ bool uncancel_identify()
 
 static bool _handle_enchant_weapon(bool alreadyknown, const string &pre_msg)
 {
-    item_def* weapon = nullptr;
+    ItemDef* weapon = nullptr;
     string letter = "";
     if (!clua.callfn("c_choose_enchant_weapon", ">s", &letter))
     {
@@ -2424,7 +2424,7 @@ static bool _handle_enchant_weapon(bool alreadyknown, const string &pre_msg)
     }
     else if (isalpha(letter.c_str()[0]))
     {
-        item_def &item = you.inv[letter_to_index(letter.c_str()[0])];
+        ItemDef &item = you.inv[letter_to_index(letter.c_str()[0])];
         if (item.defined() && is_enchantable_weapon(item, true))
             weapon = &item;
     }
@@ -2452,7 +2452,7 @@ bool uncancel_enchant_weapon()
     return _handle_enchant_weapon(false, "");
 }
 
-bool enchant_armour(item_def &arm, bool quiet)
+bool enchant_armour(ItemDef &arm, bool quiet)
 {
     ASSERT(arm.defined());
     ASSERT(arm.base_type == OBJ_ARMOUR);
@@ -2484,7 +2484,7 @@ bool enchant_armour(item_def &arm, bool quiet)
 /// Returns whether the scroll is used up.
 static bool _handle_enchant_armour(bool alreadyknown, const string &pre_msg)
 {
-    item_def* target= nullptr;
+    ItemDef* target= nullptr;
     string letter = "";
     if (!clua.callfn("c_choose_enchant_armour", ">s", &letter))
     {
@@ -2493,7 +2493,7 @@ static bool _handle_enchant_armour(bool alreadyknown, const string &pre_msg)
     }
     else if (isalpha(letter.c_str()[0]))
     {
-        item_def &item = you.inv[letter_to_index(letter.c_str()[0])];
+        ItemDef &item = you.inv[letter_to_index(letter.c_str()[0])];
         if (item.defined() && is_enchantable_armour(item, true))
             target = &item;
     }
@@ -2839,7 +2839,7 @@ static bool _scroll_has_forced_targeter(scroll_type scroll)
  * @param scroll The scroll to be read.
  * @param target targeting information, used by the quiver API
  */
-bool read(item_def* scroll, dist *target)
+bool read(ItemDef* scroll, dist *target)
 {
     string failure_reason = cannot_read_item_reason(scroll);
     if (!failure_reason.empty())
@@ -2911,7 +2911,7 @@ bool read(item_def* scroll, dist *target)
     if (you.unrand_equipped(UNRAND_VICTORY, true)
         && !you.props.exists(VICTORY_CONDUCT_KEY))
     {
-        item_def *item = you.equipment.get_first_slot_item(SLOT_BODY_ARMOUR, true);
+        ItemDef *item = you.equipment.get_first_slot_item(SLOT_BODY_ARMOUR, true);
         string unrand_prompt = make_stringf("Really read with monsters nearby "
                                             "while wearing %s?",
                                             item->name(DESC_THE, false, true,
@@ -3352,7 +3352,7 @@ bool invisibility_target_check(const char* prompt)
     return target.isValid && !target.isCancel;
 }
 
-string cannot_put_on_talisman_reason(const item_def& talisman, bool temp)
+string cannot_put_on_talisman_reason(const ItemDef& talisman, bool temp)
 {
     ASSERT(talisman.base_type == OBJ_TALISMANS);
 
@@ -3388,7 +3388,7 @@ string cannot_put_on_talisman_reason(const item_def& talisman, bool temp)
     return "";
 }
 
-bool use_talisman(item_def& talisman)
+bool use_talisman(ItemDef& talisman)
 {
     string reason = cannot_put_on_talisman_reason(talisman);
     if (!reason.empty())
@@ -3403,7 +3403,7 @@ bool use_talisman(item_def& talisman)
         return false;
     }
 
-    item_def& real_item = you.inv[_get_item_slot_maybe_with_move(talisman)];
+    ItemDef& real_item = you.inv[_get_item_slot_maybe_with_move(talisman)];
 
     if (real_item.sub_type == TALISMAN_PROTEAN)
     {
@@ -3491,7 +3491,7 @@ void tile_item_drop(int idx, bool partdrop)
 
 void tile_item_use(int idx)
 {
-    item_def &item = you.inv[idx];
+    ItemDef &item = you.inv[idx];
 
     // Equipped?
     const bool equipped = item_is_equipped(item);

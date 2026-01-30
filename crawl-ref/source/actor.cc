@@ -51,7 +51,7 @@ level_id Actor::shaft_dest() const
 }
 
 // Give hands required to wield weapon.
-hands_reqd_type Actor::hands_reqd(const item_def &item, bool base) const
+hands_reqd_type Actor::hands_reqd(const ItemDef &item, bool base) const
 {
     return basic_hands_reqd(item, body_size(PSIZE_TORSO, base));
 }
@@ -182,7 +182,7 @@ bool Actor::can_sleep(bool holi_only) const
 
 void Actor::shield_block_succeeded(Actor *attacker)
 {
-    item_def *sh = shield();
+    ItemDef *sh = shield();
     const unrandart_entry *unrand_entry;
 
     if (sh
@@ -244,7 +244,7 @@ bool Actor::holy_wrath_susceptible() const
 // not an actor is capable of teleporting, only whether they are specifically
 // under the influence of the "notele" effect. See actor::no_tele() for a
 // superset of this function.
-bool Actor::has_notele_item(vector<const item_def *> *matches) const
+bool Actor::has_notele_item(vector<const ItemDef *> *matches) const
 {
     return scan_artefacts(ARTP_PREVENT_TELEPORTATION, matches);
 }
@@ -340,26 +340,26 @@ int Actor::rampaging() const
            + scan_artefacts(ARTP_RAMPAGING);
 }
 
-int Actor::apply_ac(int damage, int max_damage, ac_type ac_rule, bool for_real) const
+int Actor::apply_ac(int damage, int max_damage, AcType ac_rule, bool for_real) const
 {
     int ac = max(armour_class(), 0);
     int gdr = gdr_perc();
     int saved = 0;
     switch (ac_rule)
     {
-    case ac_type::none:
+    case AcType::none:
         return damage;
-    case ac_type::proportional:
+    case AcType::proportional:
         saved = damage - apply_chunked_AC(damage, ac);
         return max(damage - saved, 0);
-    case ac_type::normal:
+    case AcType::normal:
         saved = random2(1 + ac);
         break;
-    case ac_type::half:
+    case AcType::half:
         saved = random2(1 + ac) / 2;
         ac /= 2;
         break;
-    case ac_type::triple:
+    case AcType::triple:
         saved = random2(1 + ac);
         saved += random2(1 + ac);
         saved += random2(1 + ac);
@@ -372,11 +372,11 @@ int Actor::apply_ac(int damage, int max_damage, ac_type ac_rule, bool for_real) 
     // We only support GDR for normal melee attacks at the moment.
     // EVIL HACK: other callers of this function always pass 0 for max_damage,
     // hence disabling GDR. This is very silly! We should do this better!
-    if (ac_rule == ac_type::normal)
+    if (ac_rule == AcType::normal)
         saved = max(saved, min(gdr * max_damage / 100, div_rand_round(ac, 2)));
     if (for_real && (damage > 0) && is_player())
     {
-        const item_def *armour = body_armour();
+        const ItemDef *armour = body_armour();
         if (armour)
             count_action(CACT_ARMOUR, armour->sub_type);
         else
@@ -388,7 +388,7 @@ int Actor::apply_ac(int damage, int max_damage, ac_type ac_rule, bool for_real) 
 
 int Actor::shield_block_limit() const
 {
-    const item_def *sh = shield();
+    const ItemDef *sh = shield();
     if (!sh)
         return 1;
     return ::shield_block_limit(*sh);
@@ -738,7 +738,7 @@ void Actor::constriction_damage_defender(Actor &defender)
     const auto typ = defender.constricted_type;
     int damage = constriction_damage(typ);
     DIAG_ONLY(const int basedam = damage);
-    damage = defender.apply_ac(damage, 0, ac_type::half);
+    damage = defender.apply_ac(damage, 0, AcType::half);
     DIAG_ONLY(const int acdam = damage);
     damage = timescale_damage(this, damage);
     DIAG_ONLY(const int timescale_dam = damage);
@@ -1149,7 +1149,7 @@ bool Actor::evil() const
 // Prefer using ::finalise_movement() wherever possible. This should ideally be
 // used only for situations where that is not practical, such as moving a
 // monster between floors.
-void Actor::trigger_movement_effects(movement_type mvflags, const Actor* to_blame)
+void Actor::trigger_movement_effects(EMovementType mvflags, const Actor* to_blame)
 {
     move_needs_finalisation = true;
     last_move_pos = pos();

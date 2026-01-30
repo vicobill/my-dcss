@@ -166,7 +166,7 @@ static void CALLBACK _abortion(PVOID /*dummy*/, BOOLEAN /*timedout*/)
     TerminateProcess(GetCurrentProcess(), 0);
 }
 
-void alarm(unsigned int seconds)
+void alarm(uint32_t seconds)
 {
     HANDLE dummy;
     CreateTimerQueueTimer(&dummy, 0, _abortion, 0, seconds * 1000, 0, 0);

@@ -63,7 +63,7 @@ namespace quiver
         virtual bool allow_autofight() const { return false; }
         virtual bool uses_mp() const { return false; }
         virtual bool autofight_check() const;
-        virtual item_def *get_launcher() const { return nullptr; }
+        virtual ItemDef *get_launcher() const { return nullptr; }
 
         // main quiver color. In some cases used internally by
         // quiver_description, but also used in cases where for whatever reason
@@ -129,7 +129,7 @@ namespace quiver
         shared_ptr<action> get() const;
         virtual bool is_empty() const { return *current == action(); }
         bool spell_is_quivered(ESpellType s) const;
-        bool item_is_quivered(const item_def &item);
+        bool item_is_quivered(const ItemDef &item);
         bool item_is_quivered(int item_slot) const;
 
         shared_ptr<action> next(int dir = 0, bool allow_disabled=true) const;
@@ -175,8 +175,8 @@ namespace quiver
 
         // Callbacks from engine
         // TODO: weird to have these on this object given the action refactor
-        void set_quiver(const item_def &item);
-        void on_item_fired(const item_def &item, bool explicitly_chosen = false);
+        void set_quiver(const ItemDef &item);
+        void on_item_fired(const ItemDef &item, bool explicitly_chosen = false);
         void maybe_swap(int from_slot, int to_slot);
 
 #if TAG_MAJOR_VERSION == 34

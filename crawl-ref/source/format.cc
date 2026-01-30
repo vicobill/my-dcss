@@ -58,8 +58,8 @@ void display_tagged_block(const string &s)
 
     int x = wherex();
     int y = wherey();
-    const unsigned int max_y = cgetsize(GOTO_CRT).y;
-    const int size = min<unsigned int>(lines.size(), max_y - y + 1);
+    const uint32_t max_y = cgetsize(GOTO_CRT).y;
+    const int size = min<uint32_t>(lines.size(), max_y - y + 1);
     for (int i = 0; i < size; ++i)
     {
         cgotoxy(x, y);

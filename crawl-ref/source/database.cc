@@ -342,13 +342,13 @@ void TextDB::_regenerate_db()
 
 void databaseSystemInit()
 {
-    for (unsigned int i = 0; i < NUM_DB; i++)
+    for (uint32_t i = 0; i < NUM_DB; i++)
         AllDBs[i].init();
 }
 
 void databaseSystemShutdown()
 {
-    for (unsigned int i = 0; i < NUM_DB; i++)
+    for (uint32_t i = 0; i < NUM_DB; i++)
         AllDBs[i].shutdown(true);
 }
 

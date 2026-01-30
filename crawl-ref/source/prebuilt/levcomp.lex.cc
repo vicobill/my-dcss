@@ -54,8 +54,8 @@ typedef signed char flex_int8_t;
 typedef short int flex_int16_t;
 typedef int flex_int32_t;
 typedef unsigned char flex_uint8_t; 
-typedef unsigned short int flex_uint16_t;
-typedef unsigned int flex_uint32_t;
+typedef uint16_t int flex_uint16_t;
+typedef uint32_t flex_uint32_t;
 #endif /* ! C99 */
 
 /* Limits of integral types. */
@@ -118,7 +118,7 @@ typedef unsigned int flex_uint32_t;
  * we want to instead treat it as an 8-bit unsigned char, hence the
  * double cast.
  */
-#define YY_SC_TO_UI(c) ((unsigned int) (unsigned char) c)
+#define YY_SC_TO_UI(c) ((uint32_t) (unsigned char) c)
 
 /* Enter a start condition.  This macro really ought to take a parameter,
  * but we do it the disgusting crufty way forced on us by the ()-less
@@ -1799,7 +1799,7 @@ static bool alloced = false;
 
 static queue<const char *> free_queue;
 
-static void flush_free_queue(unsigned int max_allowed)
+static void flush_free_queue(uint32_t max_allowed)
 {
     while (free_queue.size() > max_allowed)
     {
@@ -2165,9 +2165,9 @@ yy_match:
 				{
 				yy_current_state = (int) yy_def[yy_current_state];
 				if ( yy_current_state >= 1201 )
-					yy_c = yy_meta[(unsigned int) yy_c];
+					yy_c = yy_meta[(uint32_t) yy_c];
 				}
-			yy_current_state = yy_nxt[yy_base[yy_current_state] + (unsigned int) yy_c];
+			yy_current_state = yy_nxt[yy_base[yy_current_state] + (uint32_t) yy_c];
 			++yy_cp;
 			}
 		while ( yy_current_state != 1200 );
@@ -2999,9 +2999,9 @@ static int yy_get_next_buffer (void)
 			{
 			yy_current_state = (int) yy_def[yy_current_state];
 			if ( yy_current_state >= 1201 )
-				yy_c = yy_meta[(unsigned int) yy_c];
+				yy_c = yy_meta[(uint32_t) yy_c];
 			}
-		yy_current_state = yy_nxt[yy_base[yy_current_state] + (unsigned int) yy_c];
+		yy_current_state = yy_nxt[yy_base[yy_current_state] + (uint32_t) yy_c];
 		}
 
 	return yy_current_state;
@@ -3027,9 +3027,9 @@ static int yy_get_next_buffer (void)
 		{
 		yy_current_state = (int) yy_def[yy_current_state];
 		if ( yy_current_state >= 1201 )
-			yy_c = yy_meta[(unsigned int) yy_c];
+			yy_c = yy_meta[(uint32_t) yy_c];
 		}
-	yy_current_state = yy_nxt[yy_base[yy_current_state] + (unsigned int) yy_c];
+	yy_current_state = yy_nxt[yy_base[yy_current_state] + (uint32_t) yy_c];
 	yy_is_jam = (yy_current_state == 1200);
 
 	return yy_is_jam ? 0 : yy_current_state;

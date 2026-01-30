@@ -225,7 +225,7 @@ void UIMenu::update_items()
 
     item_info.resize(m_menu->items.size());
     do_layout(m_region.width, m_num_columns, true);
-    for (unsigned int i = 0; i < m_menu->items.size(); ++i)
+    for (uint32_t i = 0; i < m_menu->items.size(); ++i)
         update_item(i);
 
 #ifdef USE_TILE_LOCAL
@@ -1609,7 +1609,7 @@ int Menu::pre_process(int k)
 bool Menu::filter_with_regex(const char *re)
 {
     text_pattern tpat(re, true);
-    for (unsigned int i = 0; i < items.size(); ++i)
+    for (uint32_t i = 0; i < items.size(); ++i)
     {
         if (items[i]->level == MEL_ITEM
             && tpat.matches(items[i]->get_text()))
@@ -2399,7 +2399,7 @@ FeatureMenuEntry::FeatureMenuEntry(const string &str, const coord_def p,
 }
 
 FeatureMenuEntry::FeatureMenuEntry(const string &str,
-                                   const dungeon_feature_type f,
+                                   const EDungeonFeatureType f,
                                    int hotkey) :
     MenuEntry(str, MEL_ITEM, 1, hotkey)
 {
@@ -2511,7 +2511,7 @@ bool MonsterMenuEntry::get_tiles(vector<tile_def>& tileset) const
     {
         // other animated objects use regular monster tiles (TODO: animate
         // armour's seems broken in this menu)
-        item_def item;
+        ItemDef item;
 
         if (!fake && m->inv[MSLOT_WEAPON])
             item = *m->inv[MSLOT_WEAPON];

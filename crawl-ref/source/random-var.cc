@@ -25,7 +25,7 @@ random_var::random_var(int s, int e, weight_func w)
 random_var::random_var(int s, int e, vector<int> ws)
     : start(s), end(e), weights(ws)
 {
-    ASSERT(weights.size() == static_cast<unsigned int>(end - start));
+    ASSERT(weights.size() == static_cast<uint32_t>(end - start));
     init();
 }
 

@@ -23,7 +23,7 @@ struct fight_damage_stats
     string summary(const string prefix, bool tsv);
 
     // used while running an fsim
-    unsigned int cumulative_damage;
+    uint32_t cumulative_damage;
     int time_taken;
     int hits;
     int iterations;

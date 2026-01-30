@@ -360,7 +360,7 @@ int OGLStateManager::device_to_logical(int n, bool round) const
     return display_density.device_to_logical(n, round);
 }
 
-void OGLStateManager::set_scissor(int x, int y, unsigned int w, unsigned int h)
+void OGLStateManager::set_scissor(int x, int y, uint32_t w, uint32_t h)
 {
     glEnable(GL_SCISSOR_TEST);
     glScissor(logical_to_device(x), logical_to_device(m_window_height-y-h),
@@ -394,39 +394,39 @@ void OGLStateManager::reset_view_for_resize(const coord_def &m_windowsz,
     glDebug("glOrthof");
 }
 
-void OGLStateManager::pixelstore_unpack_alignment(unsigned int bpp)
+void OGLStateManager::pixelstore_unpack_alignment(uint32_t bpp)
 {
     glPixelStorei(GL_UNPACK_ALIGNMENT, bpp);
     glDebug("glPixelStorei");
 }
 
-void OGLStateManager::delete_textures(size_t count, unsigned int *textures)
+void OGLStateManager::delete_textures(size_t count, uint32_t *textures)
 {
     glDeleteTextures(count, (GLuint*)textures);
     glDebug("glDeleteTextures");
 }
 
-void OGLStateManager::generate_textures(size_t count, unsigned int *textures)
+void OGLStateManager::generate_textures(size_t count, uint32_t *textures)
 {
     glGenTextures(count, (GLuint*)textures);
     glDebug("glGenTextures");
 }
 
-void OGLStateManager::bind_texture(unsigned int texture)
+void OGLStateManager::bind_texture(uint32_t texture)
 {
     glBindTexture(GL_TEXTURE_2D, texture);
     glDebug("glBindTexture");
 }
 
-void OGLStateManager::load_texture(unsigned char *pixels, unsigned int width,
-                                   unsigned int height, MipMapOptions mip_opt,
+void OGLStateManager::load_texture(unsigned char *pixels, uint32_t width,
+                                   uint32_t height, MipMapOptions mip_opt,
                                    int xoffset, int yoffset)
 {
     // Assumptions...
 #ifdef __ANDROID__
     const GLenum bpp = GL_RGBA;
 #else
-    const unsigned int bpp = 4;
+    const uint32_t bpp = 4;
 #endif
     const GLenum texture_format = GL_RGBA;
     const GLenum format = GL_UNSIGNED_BYTE;
@@ -532,7 +532,7 @@ const char *OGLShapeBuffer::print_statistics() const
     return nullptr;
 }
 
-unsigned int OGLShapeBuffer::size() const
+uint32_t OGLShapeBuffer::size() const
 {
     return m_position_buffer.size();
 }
@@ -592,7 +592,7 @@ void OGLShapeBuffer::add_rect(const GLWPrim &rect)
     {
         // This is not the first box so make FOUR degenerate triangles
         m_ind_buffer.resize(last + 6);
-        unsigned short int val = m_ind_buffer[last - 1];
+        uint16_t int val = m_ind_buffer[last - 1];
 
         // the first three degens finish the previous box and move
         // to the first position of the new one we just added and

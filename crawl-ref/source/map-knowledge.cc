@@ -124,7 +124,7 @@ void reautomap_level()
 
 void set_terrain_seen(const coord_def pos)
 {
-    const dungeon_feature_type feat = env.grid(pos);
+    const EDungeonFeatureType feat = env.grid(pos);
     map_cell* cell = &env.map_knowledge(pos);
 
     // First time we've seen a notable feature.
@@ -175,7 +175,7 @@ void map_cell::set_detected_item()
 {
     clear_item();
     flags |= MAP_DETECTED_ITEM;
-    _item = make_unique<item_def>();
+    _item = make_unique<ItemDef>();
     _item->base_type = OBJ_DETECTED;
     _item->rnd       = 1;
 }
@@ -200,7 +200,7 @@ bool is_explore_horizon(const coord_def& c)
         if (in_bounds(*ai))
         {
             const auto& cell = env.map_knowledge(*ai);
-            dungeon_feature_type feat = cell.feat();
+            EDungeonFeatureType feat = cell.feat();
             if (feat != DNGN_UNSEEN
                 && (!feat_is_solid(feat) || feat_is_door(feat))
                 && !(cell.flags & MAP_MAGIC_MAPPED_FLAG))
@@ -380,7 +380,7 @@ bool in_known_map_bounds(const coord_def& p)
         && p.x <= b.second.x && p.y <= b.second.y;
 }
 
-static colour_t _feat_default_map_colour(dungeon_feature_type feat)
+static colour_t _feat_default_map_colour(EDungeonFeatureType feat)
 {
     if (player_in_branch(BRANCH_SEWER) && feat_is_water(feat))
         return feat == DNGN_DEEP_WATER ? GREEN : LIGHTGREEN;
@@ -490,7 +490,7 @@ bool magic_mapping(int map_radius, int proportion, bool suppress_msg,
             // before.
             if (knowledge.seen())
             {
-                dungeon_feature_type newfeat = env.grid(pos);
+                EDungeonFeatureType newfeat = env.grid(pos);
                 trap_type tr = feat_is_trap(newfeat) ? get_trap_type(pos) : TRAP_UNASSIGNED;
                 knowledge.set_feature(newfeat, env.grid_colours(pos), tr);
             }
@@ -508,7 +508,7 @@ bool magic_mapping(int map_radius, int proportion, bool suppress_msg,
         if (!full_info && (knowledge.seen() || already_mapped))
             continue;
 
-        dungeon_feature_type feat = env.grid(pos);
+        EDungeonFeatureType feat = env.grid(pos);
         if (!full_info)
             feat = magic_map_base_feat(feat);
 

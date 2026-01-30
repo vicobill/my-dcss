@@ -155,7 +155,7 @@ static int _spec_skills[NUM_SPECIES][NUM_SKILLS];
 // the same as XL (unless the player has been drained).
 
 // 130 exp apt is midway between +0 and -1 now. -- elliptic
-unsigned int skill_cost_needed(int level)
+uint32_t skill_cost_needed(int level)
 {
     return exp_needed(level, 1) * 13;
 }
@@ -224,8 +224,8 @@ float scaled_skill_cost(ESkillType sk)
 /// Ensure that all magic skills are at the same level, e.g. at game start or for save compat.
 void cleanup_innate_magic_skills()
 {
-    unsigned int magic_xp = 0;
-    unsigned int n_skills = 0;
+    uint32_t magic_xp = 0;
+    uint32_t n_skills = 0;
     for (ESkillType sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; sk++)
     {
         if (is_useless_skill(sk))
@@ -234,7 +234,7 @@ void cleanup_innate_magic_skills()
         ++n_skills;
     }
     // Lossy, sorry.
-    const unsigned int xp_per = magic_xp / n_skills;
+    const uint32_t xp_per = magic_xp / n_skills;
 
     int lvl = 0;
     while (xp_per > skill_exp_needed(lvl + 1, SK_SPELLCASTING))
@@ -265,7 +265,7 @@ void reassess_starting_skills(bool balance_djinn)
         you.skill_points[sk] = you.skills[sk] ?
             skill_exp_needed(you.skills[sk], sk, SP_HUMAN) + 1 : 0;
 
-        item_def* current_armour = you.body_armour();
+        ItemDef* current_armour = you.body_armour();
 
         // No one who can't wear mundane heavy armour should start with
         // the Armour skill -- D:1 dragon armour is too unlikely.
@@ -758,7 +758,7 @@ int calc_skill_cost_level(int xp, int start)
  */
 void init_training()
 {
-    FixedVector<unsigned int, NUM_SKILLS> skills;
+    FixedVector<uint32_t, NUM_SKILLS> skills;
     skills.init(0);
     for (int i = 0; i < NUM_SKILLS; ++i)
         if (skill_trained(i))
@@ -907,7 +907,7 @@ void reset_training()
         }
 
         // We count the practise events in the other queue.
-        FixedVector<unsigned int, NUM_SKILLS> exer_all;
+        FixedVector<uint32_t, NUM_SKILLS> exer_all;
         exer_all.init(0);
         for (auto sk : you.exercises_all)
         {
@@ -1019,9 +1019,9 @@ static int _magic_training()
 static const int NO_TRAINING = 10000;
 
 /// What is the skill you are currently training at the lowest non-zero percent?
-static unsigned int _min_training_level()
+static uint32_t _min_training_level()
 {
-    unsigned int min = NO_TRAINING;
+    uint32_t min = NO_TRAINING;
     for (ESkillType i = SK_FIRST_SKILL; i < NUM_SKILLS; ++i)
         if (you.training[i] && you.training[i] < min)
             min = you.training[i];
@@ -1361,7 +1361,7 @@ bool skill_trained(int i)
  *
  * @return whether the skill target has been met.
  */
-bool target_met(ESkillType sk, unsigned int target)
+bool target_met(ESkillType sk, uint32_t target)
 {
     return you.skill(sk, 10, false, false) >= (int) target;
 }
@@ -1634,7 +1634,7 @@ skill_diff skill_level_to_diffs(ESkillType skill, double amount,
         fractional = 0;
     }
 
-    unsigned int target = skill_exp_needed(level, skill);
+    uint32_t target = skill_exp_needed(level, skill);
     if (fractional)
     {
         target += (skill_exp_needed(level + 1, skill)
@@ -1644,7 +1644,7 @@ skill_diff skill_level_to_diffs(ESkillType skill, double amount,
     // We're calculating you.skill_points[skill] and calculating the new
     // you.total_experience to update skill cost.
 
-    unsigned int you_skill = you.skill_points[skill];
+    uint32_t you_skill = you.skill_points[skill];
 
     if (!base_only)
     {
@@ -2321,8 +2321,8 @@ ESkillType best_skill(ESkillType min_skill, ESkillType max_skill,
     ASSERT(min_skill < NUM_SKILLS);
     ASSERT(max_skill < NUM_SKILLS);
     ESkillType ret = SK_FIGHTING;
-    unsigned int best_skill_level = 0;
-    unsigned int best_position = 1000;
+    uint32_t best_skill_level = 0;
+    uint32_t best_position = 1000;
 
     for (int i = min_skill; i <= max_skill; i++)
     {
@@ -2330,7 +2330,7 @@ ESkillType best_skill(ESkillType min_skill, ESkillType max_skill,
         if (sk == excl_skill)
             continue;
 
-        const unsigned int skill_level = you.skill(sk, 10, true);
+        const uint32_t skill_level = you.skill(sk, 10, true);
         if (skill_level > best_skill_level)
         {
             ret = sk;
@@ -2365,7 +2365,7 @@ void init_skill_order()
 {
     for (ESkillType si = SK_FIRST_SKILL; si < NUM_SKILLS; ++si)
     {
-        const unsigned int i_points = you.skill_points[si]
+        const uint32_t i_points = you.skill_points[si]
                                       / species_apt_factor(si);
 
         you.skill_order[si] = 0;
@@ -2375,7 +2375,7 @@ void init_skill_order()
             if (si == sj)
                 continue;
 
-            const unsigned int j_points = you.skill_points[sj]
+            const uint32_t j_points = you.skill_points[sj]
                                           / species_apt_factor(sj);
 
             if (you.skills[sj] == you.skills[si]
@@ -2542,7 +2542,7 @@ static int _get_skill_cost_for(int level)
     return skill_cost_table[level];
 }
 
-unsigned int skill_exp_needed(int lev, ESkillType sk, species_type sp)
+uint32_t skill_exp_needed(int lev, ESkillType sk, species_type sp)
 {
     ASSERT_RANGE(lev, 0, MAX_SKILL_LEVEL + 1);
     return _get_skill_cost_for(lev) * species_apt_factor(sk, sp);

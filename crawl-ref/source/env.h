@@ -28,7 +28,7 @@ struct crawl_environment
     colour_t rock_colour;
     colour_t floor_colour;
 
-    FixedVector< item_def, MAX_ITEMS >       item;  // item list
+    FixedVector< ItemDef, MAX_ITEMS >       item;  // item list
     FixedVector< Monster, MAX_MONSTERS+2 >   mons;  // monster list, plus anon
 
     // Highest index into mons that might currently contain a real monster.
@@ -42,9 +42,9 @@ struct crawl_environment
 
     feature_grid                             grid;  // terrain grid
     FixedArray<terrain_property_t, GXM, GYM> pgrid; // terrain properties
-    FixedArray< unsigned short, GXM, GYM >   mgrid; // monster grid
+    FixedArray< uint16_t, GXM, GYM >   mgrid; // monster grid
     FixedArray< int, GXM, GYM >              igrid; // item grid
-    FixedArray< unsigned short, GXM, GYM >   grid_colours; // colour overrides
+    FixedArray< uint16_t, GXM, GYM >   grid_colours; // colour overrides
 
     map_mask                                 level_map_mask;
     map_mask                                 level_map_ids;
@@ -94,7 +94,7 @@ struct crawl_environment
     int turns_on_level;
 
     // Index into the delayed actions array.
-    unsigned int dactions_done;
+    uint32_t dactions_done;
 
     coord_def sanctuary_pos;
     coord_def orb_pos;
@@ -110,7 +110,7 @@ struct crawl_environment
     uint32_t level_state;
 
     // Mapping mid->mindex until the transition is finished.
-    map<mid_t, unsigned short> mid_cache;
+    map<mid_t, uint16_t> mid_cache;
 
     // Copies of monsters cached so they can be looked up during a final_effect
     // that will be processed after their death. Used mainly to assign proper

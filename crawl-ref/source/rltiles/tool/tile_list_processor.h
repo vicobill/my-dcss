@@ -32,8 +32,8 @@ protected:
 
     struct variation
     {
-        unsigned int from_idx;
-        unsigned int to_idx;
+        uint32_t from_idx;
+        uint32_t to_idx;
         int variety;
 
         bool operator<(const variation& other) const noexcept;
@@ -41,7 +41,7 @@ protected:
 
     struct pending_variation
     {
-        unsigned int idx;
+        uint32_t idx;
         int variety;
 
         bool operator==(const pending_variation& other) const noexcept;
@@ -50,7 +50,7 @@ protected:
     string m_name;
 
     tile_page m_page;
-    unsigned int m_last_enum;
+    uint32_t m_last_enum;
 
     // image options
     bool m_rim;

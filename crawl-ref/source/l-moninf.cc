@@ -377,7 +377,7 @@ static int moninf_get_target_spell(lua_State *ls)
 static int moninf_get_target_throw(lua_State *ls)
 {
     MONINF(ls, 1, mi);
-    item_def *item = *(item_def **) luaL_checkudata(ls, 2, ITEM_METATABLE);
+    ItemDef *item = *(ItemDef **) luaL_checkudata(ls, 2, ITEM_METATABLE);
     ostringstream result;
     describe_to_hit(*mi, result, item);
     lua_pushstring(ls, result.str().c_str());
@@ -392,7 +392,7 @@ static int moninf_get_target_throw(lua_State *ls)
 static int moninf_get_target_evoke(lua_State *ls)
 {
     MONINF(ls, 1, mi);
-    item_def *item = *(item_def **) luaL_checkudata(ls, 2, ITEM_METATABLE);
+    ItemDef *item = *(ItemDef **) luaL_checkudata(ls, 2, ITEM_METATABLE);
     if (!item)
     {
         lua_pushnil(ls);
@@ -708,7 +708,7 @@ LUAFN(moninf_get_items)
     int index = 0;
     for (unsigned i = 0; i <= MSLOT_LAST_VISIBLE_SLOT; ++i)
     {
-        item_def* item = mi->inv[i].get();
+        ItemDef* item = mi->inv[i].get();
         if (item)
         {
             clua_push_item(ls, item);

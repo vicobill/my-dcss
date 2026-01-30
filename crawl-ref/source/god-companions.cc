@@ -354,7 +354,7 @@ static void _remove_offlevel_companion(mid_t mid)
 void beogh_do_ostracism()
 {
     mprf(MSGCH_GOD, "Beogh sends your followers elsewhere.");
-    for (unsigned int i = FIRST_RECRUITED_APOSTLE; i < apostles.size(); ++i)
+    for (uint32_t i = FIRST_RECRUITED_APOSTLE; i < apostles.size(); ++i)
     {
         if (apostles[i].state == STATE_ALIVE)
         {
@@ -826,7 +826,7 @@ void beogh_dismiss_apostle(int slot)
 static int _get_num_dead_apostles()
 {
     int num_dead = 0;
-    for (unsigned int i = FIRST_RECRUITED_APOSTLE; i < apostles.size(); ++i)
+    for (uint32_t i = FIRST_RECRUITED_APOSTLE; i < apostles.size(); ++i)
     {
         if (apostles[i].state == STATE_DEAD || apostles[i].state == STATE_BANISHED)
             ++num_dead;
@@ -851,7 +851,7 @@ static int _get_apostle_revival_cost()
 
 static apostle_data& _get_saved_apostle(const Monster& apostle)
 {
-    for (unsigned int i = FIRST_RECRUITED_APOSTLE; i < apostles.size(); ++i)
+    for (uint32_t i = FIRST_RECRUITED_APOSTLE; i < apostles.size(); ++i)
     {
         if (apostles[i].apostle.mons.mid == apostle.mid)
             return apostles[i];
@@ -880,7 +880,7 @@ bool beogh_apostle_is_alive(int slot)
 // the apostles the player currently has.
 bool apostle_has_unique_name(const Monster& apostle)
 {
-    for (unsigned int i = FIRST_RECRUITED_APOSTLE; i < apostles.size(); ++i)
+    for (uint32_t i = FIRST_RECRUITED_APOSTLE; i < apostles.size(); ++i)
     {
         if (apostles[i].apostle.mons.name(DESC_PLAIN, true)
             == apostle.name(DESC_PLAIN, true))
@@ -972,7 +972,7 @@ void beogh_progress_vengeance()
 
         // Calculate total vengeance bonus and apply it
         int bonus = 0;
-        for (unsigned int i = 0; i < apostles.size(); ++i)
+        for (uint32_t i = 0; i < apostles.size(); ++i)
         {
             bonus += apostles[i].vengeance_bonus;
             apostles[i].vengeance_bonus = 0;
@@ -1008,7 +1008,7 @@ void beogh_resurrect_followers(bool end_ostracism_only)
     vector<string> revived_names;
     vector<bool> was_banished;
 
-    for (unsigned int i = FIRST_RECRUITED_APOSTLE; i < apostles.size(); ++i)
+    for (uint32_t i = FIRST_RECRUITED_APOSTLE; i < apostles.size(); ++i)
     {
         if (apostles[i].state != STATE_ALIVE)
         {
@@ -1025,7 +1025,7 @@ void beogh_resurrect_followers(bool end_ostracism_only)
         }
     }
 
-    for (unsigned int i = 0; i < dead_apostles.size(); ++i)
+    for (uint32_t i = 0; i < dead_apostles.size(); ++i)
     {
         // Attempt to place our revived apostle next to us. If this fails somehow,
         // they will still be added to the companion list so they can be recalled
@@ -1056,7 +1056,7 @@ void beogh_resurrect_followers(bool end_ostracism_only)
     }
 
     // Now clean up the corpses
-    for (unsigned int i = 0; i < dead_apostles.size(); ++i)
+    for (uint32_t i = 0; i < dead_apostles.size(); ++i)
     {
         // No corpses to clean up in this case
         if (was_banished[i])
@@ -1108,7 +1108,7 @@ static const char* _apostle_type_colours[] =
 //      _monster_attacks_description. Sadness.
 static int _calc_attack_damage(const Monster& apostle)
 {
-    const item_def* weapon = apostle.weapon();
+    const ItemDef* weapon = apostle.weapon();
     return mons_attack_spec(apostle, 0, false).damage
            + brand_adjust_weapon_damage(property(*weapon, PWPN_DAMAGE), weapon->brand, false)
            + weapon->plus;
@@ -1144,14 +1144,14 @@ string apostle_short_description(int slot)
         _calc_attack_damage(apostle));
 
     string item_str;
-    for (unsigned int i = 0; i < NUM_MONSTER_SLOTS; ++i)
+    for (uint32_t i = 0; i < NUM_MONSTER_SLOTS; ++i)
     {
         if (apostle.inv[i] != NON_ITEM)
             str += env.item[apostle.inv[i]].name(DESC_PLAIN, false, false, true, false) + "\n";
     }
 
     string spell_str;
-    for (unsigned int i = 0; i < apostle.spells.size(); ++i)
+    for (uint32_t i = 0; i < apostle.spells.size(); ++i)
     {
         if (!spell_str.empty())
             spell_str += ", ";

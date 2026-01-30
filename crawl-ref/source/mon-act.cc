@@ -802,7 +802,7 @@ static bool _handle_swoop_or_flank(Monster& mons)
     tracer.range = LOS_RADIUS;
     tracer.fire();
 
-    for (unsigned int j = 0; j < tracer.path_taken.size() - 1; ++j)
+    for (uint32_t j = 0; j < tracer.path_taken.size() - 1; ++j)
     {
         if (tracer.path_taken[j] != target)
             continue;
@@ -1075,7 +1075,7 @@ static void _handle_hellfire_mortar(Monster& mortar)
     // Then try to advance one tile further along our movement path.
     // If we cannot (either because our path has ended, or we're blocked), die.
     CrawlVector& path = mortar.props[HELLFIRE_PATH_KEY].get_vector();
-    for (unsigned int i = 0; i < path.size(); ++i)
+    for (uint32_t i = 0; i < path.size(); ++i)
     {
         if (path[i].get_coord() == mortar.pos())
         {
@@ -1429,7 +1429,7 @@ static void _mons_fire_wand(Monster& mons, ESpellType mzap, Bolt &beem)
 
 static bool _handle_wand(Monster& mons)
 {
-    item_def *wand = mons.mslot_item(MSLOT_WAND);
+    ItemDef *wand = mons.mslot_item(MSLOT_WAND);
     // Yes, there is a logic to this ordering {dlb}:
     // (no there's not -- pf)
     if (!wand
@@ -1526,10 +1526,10 @@ bool handle_throw(Monster* mons, Bolt & beem, bool teleport, bool check_only, bo
     if (mons_is_fleeing(*mons) || mons->pacified())
         return false;
 
-    item_def *launcher = mons->launcher();
-    item_def *throwable = mons->missiles();
+    ItemDef *launcher = mons->launcher();
+    ItemDef *throwable = mons->missiles();
     const bool can_throw = (throwable && is_throwable(mons, *throwable));
-    item_def *wpn = nullptr;
+    ItemDef *wpn = nullptr;
     // If a monster somehow has both a launcher and a throwable, use the
     // launcher 2/3 of the time.
     if (launcher && (!can_throw || !one_chance_in(3)))
@@ -2640,7 +2640,7 @@ static void _post_monster_move(Monster* mons)
 
     update_mons_cloud_ring(mons);
 
-    const item_def * weapon = mons->mslot_item(MSLOT_WEAPON);
+    const ItemDef * weapon = mons->mslot_item(MSLOT_WEAPON);
     if (weapon && get_weapon_brand(*weapon) == SPWPN_SPECTRAL
         && !mons_is_avatar(mons->type))
     {
@@ -2954,7 +2954,7 @@ static bool _handle_pickup(Monster* mons)
     // Flying over water doesn't let you pick up stuff. This is inexact, as
     // a merfolk could be flying, but that's currently impossible except for
     // being polar vortex'd, and with *that* low life expectancy let's not care.
-    dungeon_feature_type feat = env.grid(mons->pos());
+    EDungeonFeatureType feat = env.grid(mons->pos());
 
     if ((feat == DNGN_LAVA || feat == DNGN_DEEP_WATER) && mons->airborne())
         return false;
@@ -3225,7 +3225,7 @@ bool mon_can_move_to_pos(const Monster* mons, const coord_def& delta,
         return false;
     }
 
-    const dungeon_feature_type target_grid = env.grid(targ);
+    const EDungeonFeatureType target_grid = env.grid(targ);
 
     // No monster may enter the open sea.
     if (feat_is_endless(target_grid))
@@ -3892,7 +3892,7 @@ static bool _monster_move(Monster* mons, coord_def& delta)
                 good_move[count_x][count_y] = false;
                 continue;
             }
-            dungeon_feature_type target_grid = env.grid[targ_x][targ_y];
+            EDungeonFeatureType target_grid = env.grid[targ_x][targ_y];
 
             if (target_grid == DNGN_DEEP_WATER)
                 deep_water_available = true;
@@ -3946,7 +3946,7 @@ static bool _monster_move(Monster* mons, coord_def& delta)
 
     if (mons->type == MONS_SPATIAL_MAELSTROM)
     {
-        const dungeon_feature_type feat = env.grid(mons->pos() + delta);
+        const EDungeonFeatureType feat = env.grid(mons->pos() + delta);
         if (!feat_is_permarock(feat) && feat_is_solid(feat))
         {
             const coord_def target(mons->pos() + delta);
@@ -3960,7 +3960,7 @@ static bool _monster_move(Monster* mons, coord_def& delta)
 
     // Take care of Dissolution burrowing, lerny, etc
     const coord_def target = mons->pos() + delta;
-    const dungeon_feature_type feat = env.grid(target);
+    const EDungeonFeatureType feat = env.grid(target);
     const bool burrows = mons->can_burrow_through(target);
     const bool flattens_trees = mons->can_flatten_tree_at(target);
     const bool digs = _mons_can_cast_dig(mons, false) && feat_is_diggable(feat);

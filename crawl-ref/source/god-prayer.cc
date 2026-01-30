@@ -176,7 +176,7 @@ void try_god_conversion(EGodType god)
     }
 }
 
-int zin_tithe(const item_def& item, int quant, bool converting)
+int zin_tithe(const ItemDef& item, int quant, bool converting)
 {
     if (item.tithe_state == TS_NO_TITHE)
         return 0;

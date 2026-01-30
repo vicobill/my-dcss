@@ -55,12 +55,12 @@
 #include "unwind.h"
 #include "ui.h"
 
-static equipment_slot _acquirement_armour_slot(int);
-static armour_type _acquirement_armour_for_slot(equipment_slot);
+static EEquipmentSlot _acquirement_armour_slot(int);
+static armour_type _acquirement_armour_for_slot(EEquipmentSlot);
 static armour_type _acquirement_shield_type();
 static armour_type _acquirement_body_armour();
 static armour_type _useless_armour_type();
-static bool _armour_slot_seen(equipment_slot);
+static bool _armour_slot_seen(EEquipmentSlot);
 
 /**
  * Get a randomly rounded value for the player's specified skill, unmodified
@@ -89,7 +89,7 @@ static int _skill_rdiv(ESkillType skill, int mult = 1)
  */
 static int _acquirement_armour_subtype(int & /*quantity*/, int agent)
 {
-    const equipment_slot slot_type = _acquirement_armour_slot(agent);
+    const EEquipmentSlot slot_type = _acquirement_armour_slot(agent);
     return _acquirement_armour_for_slot(slot_type);
 }
 
@@ -132,7 +132,7 @@ M filtered_vector_select(vector<pair<M, int>> weights, function<bool(M)> filter)
  * @param agent     The source of the acquirement (e.g. a god)
  * @return          A random equipment slot; e.g. SLOT_OFFHAND, SLOT_BODY_ARMOUR...
  */
-static equipment_slot _acquirement_armour_slot(int agent)
+static EEquipmentSlot _acquirement_armour_slot(int agent)
 {
     if (you.can_wear_barding()
         && one_chance_in(you.seen_armour[ARM_BARDING] ? 4 : 2))
@@ -140,7 +140,7 @@ static equipment_slot _acquirement_armour_slot(int agent)
         return SLOT_BARDING;
     }
 
-    vector<pair<equipment_slot, int>> weights = {
+    vector<pair<EEquipmentSlot, int>> weights = {
         { SLOT_BODY_ARMOUR,   (agent == GOD_OKAWARU ? 6 : 2) },
         { SLOT_OFFHAND,       1 },
         { SLOT_CLOAK,         (_armour_slot_seen(SLOT_CLOAK)   ? 1 : 3) },
@@ -150,8 +150,8 @@ static equipment_slot _acquirement_armour_slot(int agent)
         { SLOT_BARDING,       (_armour_slot_seen(SLOT_BARDING) ? 1 : 3) },
     };
 
-    return filtered_vector_select<equipment_slot>(weights,
-        [] (equipment_slot etyp) {
+    return filtered_vector_select<EEquipmentSlot>(weights,
+        [] (EEquipmentSlot etyp) {
             // return true if the player can wear at least something in this
             // equipment type
             return you_can_wear(etyp) != false;
@@ -169,7 +169,7 @@ static equipment_slot _acquirement_armour_slot(int agent)
  *
  * @return          The armour_type of the armour to be generated.
  */
-static armour_type _acquirement_armour_for_slot(equipment_slot slot_type)
+static armour_type _acquirement_armour_for_slot(EEquipmentSlot slot_type)
 {
     switch (slot_type)
     {
@@ -272,7 +272,7 @@ static armour_type _acquirement_body_armour()
  */
 static armour_type _useless_armour_type()
 {
-    vector<pair<equipment_slot, int>> weights = {
+    vector<pair<EEquipmentSlot, int>> weights = {
         { SLOT_BODY_ARMOUR, 1 }, { SLOT_OFFHAND, 1 }, { SLOT_CLOAK, 1 },
         { SLOT_HELMET, 1 }, { SLOT_GLOVES, 1 }, { SLOT_BOOTS, 1 },
         { SLOT_BARDING, 1},
@@ -282,8 +282,8 @@ static armour_type _useless_armour_type()
         if (bool(you_can_wear(weight.first)))
             weight.second = 0;
 
-    const equipment_slot* slot_ptr = random_choose_weighted(weights);
-    const equipment_slot slot = slot_ptr ? *slot_ptr : SLOT_BARDING;
+    const EEquipmentSlot* slot_ptr = random_choose_weighted(weights);
+    const EEquipmentSlot slot = slot_ptr ? *slot_ptr : SLOT_BARDING;
 
     switch (slot)
     {
@@ -339,7 +339,7 @@ static bool _regular_staves_useless()
     if (!you.has_mutation(MUT_MISSING_HAND))
         return false;
 
-    item_def item_considered;
+    ItemDef item_considered;
     item_considered.base_type = OBJ_WEAPONS;
 
     // try to find a useful regular staff
@@ -405,7 +405,7 @@ static int _acquirement_weapon_subtype(int & /*quantity*/, int agent)
     // Now choose a subtype which uses that skill.
     int result = OBJ_RANDOM;
     int count = 0;
-    item_def item_considered;
+    ItemDef item_considered;
     item_considered.base_type = OBJ_WEAPONS;
     for (int i = 0; i < NUM_WEAPONS; ++i)
     {
@@ -757,7 +757,7 @@ static const acquirement_subtype_finder _subtype_finders[] =
     0, // no baubles
 };
 
-static int _find_acquirement_subtype(object_class_type &class_wanted,
+static int _find_acquirement_subtype(EObjectClassType &class_wanted,
                                      int &quantity,
                                      int agent)
 {
@@ -790,7 +790,7 @@ static int _find_acquirement_subtype(object_class_type &class_wanted,
         // Double-check our subtype for weapons is valid
         ASSERT(class_wanted != OBJ_WEAPONS || type_wanted < get_max_subtype(class_wanted));
 
-        item_def dummy;
+        ItemDef dummy;
         dummy.base_type = class_wanted;
         dummy.sub_type = type_wanted;
         dummy.plus = 1; // empty wands would be useless
@@ -929,7 +929,7 @@ static bool _should_acquire_manual(int agent)
  * @param book[out]     The book to be turned into a manual.
  * @return              Whether a manual was successfully created.
  */
-static bool _acquire_manual(item_def &book)
+static bool _acquire_manual(ItemDef &book)
 {
     int weights[NUM_SKILLS] = { 0 };
     int total_weights = 0;
@@ -962,7 +962,7 @@ static bool _acquire_manual(item_def &book)
     return true;
 }
 
-static bool _do_book_acquirement(item_def &book, int agent)
+static bool _do_book_acquirement(ItemDef &book, int agent)
 {
     // items() shouldn't make book a randart for acquirement items.
     ASSERT(!is_random_artefact(book));
@@ -1070,9 +1070,9 @@ static int _weapon_brand_reroll_denom(int brand)
     }
 }
 
-static bool _armour_slot_seen(equipment_slot slot)
+static bool _armour_slot_seen(EEquipmentSlot slot)
 {
-    item_def item;
+    ItemDef item;
     item.base_type = OBJ_ARMOUR;
     item.quantity = 1;
 
@@ -1107,7 +1107,7 @@ static bool _armour_slot_seen(equipment_slot slot)
  * @param agent     The source of the acquirement. For god gifts, it's equal to
  *                  the god.
  */
-static void _adjust_brand(item_def &item, int agent)
+static void _adjust_brand(ItemDef &item, int agent)
 {
     if (item.base_type != OBJ_WEAPONS && item.base_type != OBJ_ARMOUR)
         return; // don't reroll missile brands, I guess
@@ -1141,7 +1141,7 @@ static void _adjust_brand(item_def &item, int agent)
  * @return          A reason why the item should be rejected, if it should be;
  *                  otherwise, the empty string.
  */
-static string _why_reject(const item_def &item, int agent)
+static string _why_reject(const ItemDef &item, int agent)
 {
     if (agent != GOD_XOM
         && ((item.base_type == OBJ_WEAPONS || item.base_type == OBJ_ARMOUR)
@@ -1212,7 +1212,7 @@ static string _why_reject(const item_def &item, int agent)
     return ""; // all OK
 }
 
-int acquirement_create_item(object_class_type class_wanted,
+int acquirement_create_item(EObjectClassType class_wanted,
                             int agent, bool quiet,
                             const coord_def &pos,
                             int force_ego)
@@ -1254,7 +1254,7 @@ int acquirement_create_item(object_class_type class_wanted,
             continue;
         }
 
-        item_def &acq_item(env.item[thing_created]);
+        ItemDef &acq_item(env.item[thing_created]);
 
         // If we asked for a specific brand and got something back without it
         // (likely because we rolled an incompatible type), destroy the item and
@@ -1479,7 +1479,7 @@ class AcquireEntry : public InvEntry
     }
 
 public:
-    AcquireEntry(const item_def& i) : InvEntry(i)
+    AcquireEntry(const ItemDef& i) : InvEntry(i)
     {
         show_background = false;
     }
@@ -1507,7 +1507,7 @@ AcquireMenu::AcquireMenu(CrawlVector &aitems, string ikey,
         set_title("Choose an item to acquire.");
 }
 
-static void _create_acquirement_item(item_def &item, string items_key,
+static void _create_acquirement_item(ItemDef &item, string items_key,
                                      bool is_gizmo = false)
 {
     auto &acq_items = you.props[items_key].get_vector();
@@ -1515,7 +1515,7 @@ static void _create_acquirement_item(item_def &item, string items_key,
     // Now that we have a selection, mark any generated unrands as not having
     // been generated, so they go back in circulation. Exclude the selected
     // item from this, if it's an unrand.
-    for (item_def &aitem : acq_items)
+    for (ItemDef &aitem : acq_items)
     {
         if (is_unrandom_artefact(aitem)
             && (!is_unrandom_artefact(item)
@@ -1564,7 +1564,7 @@ void AcquireMenu::init_entries()
 {
     menu_letter ckey = 'a';
     string key = items_key;
-    for (item_def& item : acq_items)
+    for (ItemDef& item : acq_items)
     {
         auto newentry = make_unique<AcquireEntry>(item);
         newentry->hotkeys.clear();
@@ -1584,7 +1584,7 @@ void AcquireMenu::init_entries()
             return true;
         }
 
-        item_def &acq_item = *static_cast<item_def*>(item.data);
+        ItemDef &acq_item = *static_cast<ItemDef*>(item.data);
         _create_acquirement_item(acq_item, key, is_gizmo);
 
         return false;
@@ -1647,7 +1647,7 @@ bool AcquireMenu::examine_index(int i)
     // Use a copy to set flags that make the description better
     // See the similar code in shopping.cc for details about const
     // hygiene
-    item_def &item = *static_cast<item_def*>(items[i]->data);
+    ItemDef &item = *static_cast<ItemDef*>(items[i]->data);
 
     item.flags |= (ISFLAG_IDENTIFIED | ISFLAG_NOTED_ID | ISFLAG_NOTED_GET);
     describe_item_popup(item);
@@ -1662,9 +1662,9 @@ bool AcquireMenu::skip_process_command(int keyin)
     return Menu::skip_process_command(keyin);
 }
 
-static item_def _acquirement_item_def(object_class_type item_type, int agent)
+static ItemDef _acquirement_item_def(EObjectClassType item_type, int agent)
 {
-    item_def item;
+    ItemDef item;
 
     const int item_index = acquirement_create_item(item_type, agent, true);
 
@@ -1681,9 +1681,9 @@ static item_def _acquirement_item_def(object_class_type item_type, int agent)
     return item;
 }
 
-vector<object_class_type> shuffled_acquirement_classes(bool scroll)
+vector<EObjectClassType> shuffled_acquirement_classes(bool scroll)
 {
-    vector<object_class_type> rand_classes;
+    vector<EObjectClassType> rand_classes;
 
     if (!you.has_mutation(MUT_NO_ARMOUR))
         rand_classes.emplace_back(OBJ_ARMOUR);
@@ -1726,7 +1726,7 @@ vector<object_class_type> shuffled_acquirement_classes(bool scroll)
 
 void make_acquirement_items()
 {
-    vector<object_class_type> rand_classes = shuffled_acquirement_classes(true);
+    vector<EObjectClassType> rand_classes = shuffled_acquirement_classes(true);
     const int num_wanted = min(3, (int) rand_classes.size());
 
     CrawlVector &acq_items = you.props[ACQUIRE_ITEMS_KEY].get_vector();
@@ -1788,11 +1788,11 @@ bool acquirement_menu()
 }
 
 /// Does this item duplicate an already-generated item's base/subtype plus ego? (Ignore plus.)
-static bool _is_duplicate(const item_def &item, CrawlVector &acq_items)
+static bool _is_duplicate(const ItemDef &item, CrawlVector &acq_items)
 {
     if (is_artefact(item))
         return false;
-    for (item_def &aitem : acq_items)
+    for (ItemDef &aitem : acq_items)
     {
         if (!is_artefact(aitem)
             && aitem.is_type(item.base_type, item.sub_type)
@@ -1804,7 +1804,7 @@ static bool _is_duplicate(const item_def &item, CrawlVector &acq_items)
     return false;
 }
 
-static void _make_okawaru_gifts(object_class_type gift_type)
+static void _make_okawaru_gifts(EObjectClassType gift_type)
 {
     ASSERT(gift_type == OBJ_WEAPONS || gift_type == OBJ_ARMOUR);
 
@@ -1981,7 +1981,7 @@ static void _make_coglin_gizmos()
 
     // Generate the given number of gizmos, using previously announced names for
     // them, if they exist.
-    for (unsigned int i = 0; i < COGLIN_GIZMO_NUM; ++i)
+    for (uint32_t i = 0; i < COGLIN_GIZMO_NUM; ++i)
     {
         auto item = _acquirement_item_def(OBJ_GIZMOS, AQ_INVENTED);
         if (item.defined())

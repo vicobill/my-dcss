@@ -15,9 +15,9 @@
 #include "tag-version.h"
 #include "terrain.h"
 
-static dungeon_feature_type _pick_pseudorandom_wall(uint64_t val)
+static EDungeonFeatureType _pick_pseudorandom_wall(uint64_t val)
 {
-    static dungeon_feature_type features[] =
+    static EDungeonFeatureType features[] =
     {
         DNGN_STONE_WALL,
         DNGN_STONE_WALL,
@@ -40,7 +40,7 @@ ColumnLayout::operator()(const coord_def &p, const uint32_t offset) const
     if (x < _col_width && y < _row_width)
     {
         int w = _col_width + _col_space;
-        dungeon_feature_type feat = _pick_pseudorandom_wall(hash3(p.x/w, p.y/w, 2));
+        EDungeonFeatureType feat = _pick_pseudorandom_wall(hash3(p.x/w, p.y/w, 2));
         return ProceduralSample(p, feat, offset + 4096);
     }
     return ProceduralSample(p, DNGN_FLOOR, offset + 4096);
@@ -55,7 +55,7 @@ DiamondLayout::operator()(const coord_def &p, const uint32_t offset) const
     uint8_t y = abs(abs(p.y) % cellSize - halfCell);
     if (static_cast<uint32_t>(x+y) < w)
     {
-        dungeon_feature_type feat = _pick_pseudorandom_wall(hash3(p.x/w, p.y/w, 2));
+        EDungeonFeatureType feat = _pick_pseudorandom_wall(hash3(p.x/w, p.y/w, 2));
         return ProceduralSample(p, feat, offset + 4096);
     }
     return ProceduralSample(p, DNGN_FLOOR, offset + 4096);
@@ -121,7 +121,7 @@ WastesLayout::operator()(const coord_def &p, const uint32_t offset) const
     worley::noise_datum n = worley::noise(x, y, z);
     const uint32_t changepoint = offset + _get_changepoint(n, 3);
     ProceduralSample sample = ChaosLayout(n.id[0], 10)(p, offset);
-    dungeon_feature_type feat = feat_is_solid(sample.feat())
+    EDungeonFeatureType feat = feat_is_solid(sample.feat())
         ? DNGN_ROCK_WALL : DNGN_FLOOR;
     return ProceduralSample(p, feat, min(sample.changepoint(), changepoint));
 }
@@ -141,7 +141,7 @@ RiverLayout::operator()(const coord_def &p, const uint32_t offset) const
     double delta = n.distance[1] - n.distance[0];
     if (delta < 1.5/scalar)
     {
-        dungeon_feature_type feat = DNGN_SHALLOW_WATER;
+        EDungeonFeatureType feat = DNGN_SHALLOW_WATER;
         uint64_t hash = hash3(p.x, p.y, n.id[0] + seed);
         if (!(hash % 5))
             feat = DNGN_DEEP_WATER;
@@ -161,7 +161,7 @@ NewAbyssLayout::operator()(const coord_def &p, const uint32_t offset) const
             p.x * scale,
             p.y * scale,
             offset / 1000.0);
-    dungeon_feature_type feat = DNGN_FLOOR;
+    EDungeonFeatureType feat = DNGN_FLOOR;
 
     int dist = noise.distance[0] * 100;
     bool isWall = (dist > 118 || dist < 30);
@@ -182,7 +182,7 @@ NewAbyssLayout::operator()(const coord_def &p, const uint32_t offset) const
     return ProceduralSample(p, feat, offset + delta);
 }
 
-dungeon_feature_type sanitize_feature(dungeon_feature_type feature, bool strict)
+EDungeonFeatureType sanitize_feature(EDungeonFeatureType feature, bool strict)
 {
     if (feat_is_gate(feature)
 #if TAG_MAJOR_VERSION == 34
@@ -288,7 +288,7 @@ ProceduralSample
 LevelLayout::operator()(const coord_def &p, const uint32_t offset) const
 {
     coord_def cp = clip(p);
-    dungeon_feature_type feat = grid(cp);
+    EDungeonFeatureType feat = grid(cp);
     if (feat == DNGN_UNSEEN)
         return layout(p, offset);
     return ProceduralSample(p, feat, offset + 4096);
@@ -303,7 +303,7 @@ NoiseLayout::operator()(const coord_def &p, const uint32_t offset) const
 ProceduralSample
 ForestLayout::operator()(const coord_def &p, const uint32_t offset) const
 {
-    dungeon_feature_type feat = DNGN_FLOOR;
+    EDungeonFeatureType feat = DNGN_FLOOR;
 
     const static WorleyFunction base(0.32,0.4,0.5,0,0,0);
     const static WorleyFunction offx(0.6,0.6,0.2,854.3,123.4,0.0);
@@ -426,7 +426,7 @@ UnderworldLayout::operator()(const coord_def &p, const uint32_t offset) const
     double mountain_top_height = 0.95;
 
     // Default feature
-    dungeon_feature_type feat = DNGN_FLOOR;
+    EDungeonFeatureType feat = DNGN_FLOOR;
 
     // Lakes and rivers
     if (height < water_depth)
@@ -484,7 +484,7 @@ UnderworldLayout::operator()(const coord_def &p, const uint32_t offset) const
 
     if (enable_city && city >= city_outer_limit)
     {
-        dungeon_feature_type city_wall = DNGN_ROCK_WALL;
+        EDungeonFeatureType city_wall = DNGN_ROCK_WALL;
         if (rich > 0.5)
             city_wall = DNGN_STONE_WALL;
         else if (rich > 0.75)

@@ -92,7 +92,7 @@
  *                    are checked.
  * @returns whether a corpse could be created.
  */
-static bool _fill_out_corpse(const Monster& mons, item_def& corpse)
+static bool _fill_out_corpse(const Monster& mons, ItemDef& corpse)
 {
     corpse.clear();
 
@@ -176,7 +176,7 @@ static bool _fill_out_corpse(const Monster& mons, item_def& corpse)
     return true;
 }
 
-static bool _explode_corpse(item_def& corpse, const coord_def& where)
+static bool _explode_corpse(ItemDef& corpse, const coord_def& where)
 {
     // Don't want results to show up behind the player.
     los_def ld(where, opc_no_actor);
@@ -268,7 +268,7 @@ static void _give_player_experience(int experience, killer_type killer,
     if (experience <= 0 || crawl_state.game_is_arena())
         return;
 
-    const unsigned int exp_gain = gain_exp(experience);
+    const uint32_t exp_gain = gain_exp(experience);
 
     kill_category kc =
             (killer == KILL_YOU || killer == KILL_YOU_MISSILE) ? KC_YOU :
@@ -320,7 +320,7 @@ static void _give_player_experience(int experience, killer_type killer,
  *
  * @param corpse[out] The item to be Midasified.
  */
-static void _gold_pile(item_def &corpse, EMonsterType corpse_class)
+static void _gold_pile(ItemDef &corpse, EMonsterType corpse_class)
 {
     corpse.clear();
 
@@ -362,7 +362,7 @@ static void _create_monster_hide(EMonsterType mtyp, EMonsterType montype,
 
     if (o == NON_ITEM)
         return;
-    item_def& item = env.item[o];
+    ItemDef& item = env.item[o];
 
     if (!invalid_monster_type(montype) && mons_is_unique(montype))
         item.inscription = mons_type_name(montype, DESC_PLAIN);
@@ -426,7 +426,7 @@ static void _create_monster_wand(EMonsterType mtyp, coord_def pos, bool silent)
 
     if (w == NON_ITEM)
         return;
-    item_def& item = env.item[w];
+    ItemDef& item = env.item[w];
     move_item_to_grid(&w, pos);
 
     item.plus *= 2;
@@ -465,7 +465,7 @@ void maybe_drop_monster_organ(EMonsterType mon, EMonsterType orig,
  *          corpse or if the 50% chance is rolled; it may be gold, if the player
  *          worships Gozag, or it may be the corpse.
  */
-item_def* place_monster_corpse(const Monster& mons, bool force)
+ItemDef* place_monster_corpse(const Monster& mons, bool force)
 {
     if (mons.is_abjurable()
         || mons.flags & MF_BANISHED
@@ -532,7 +532,7 @@ item_def* place_monster_corpse(const Monster& mons, bool force)
     if (o == NON_ITEM)
         return nullptr;
 
-    item_def& corpse(env.item[o]);
+    ItemDef& corpse(env.item[o]);
     if (goldify)
     {
         _gold_pile(corpse, mons_species(mons.type));
@@ -779,7 +779,7 @@ static bool _vampire_make_thrall(Monster* mons, killer_type killer)
     }
 
     const xp_tracking_type xp_tracking = mons->xp_tracking;
-    const unsigned int exp = exp_value(*mons);
+    const uint32_t exp = exp_value(*mons);
 
     // Okay, let's try to make them for real!
     mprf("%s rises to serve you!", mons->name(DESC_THE).c_str());
@@ -1915,7 +1915,7 @@ static void _cassandra_death_ambush()
     {
         if (feat_is_travelable_stair(env.grid(*ri)))
         {
-            dungeon_feature_type stype;
+            EDungeonFeatureType stype;
             if (feat_stair_direction(env.grid(*ri)) == CMD_GO_UPSTAIRS)
                 stype = DNGN_SEALED_STAIRS_UP;
             else
@@ -2150,7 +2150,7 @@ static void _fire_kill_conducts(const Monster &mons, killer_type killer,
         did_kill_conduct(DID_KILL_FAST, mons);
 }
 
-item_def* monster_die(Monster& mons, const Actor *killer, bool silent, bool mount_death)
+ItemDef* monster_die(Monster& mons, const Actor *killer, bool silent, bool mount_death)
 {
     killer_type ktype = KILL_YOU;
     int kindex = NON_MONSTER;
@@ -2201,7 +2201,7 @@ static void _special_corpse_messaging(Monster &mons)
     const int num = mons.mons_species() == MONS_HYDRA
                     ? mons.props[OLD_HEADS_KEY].get_int()
                     : mons.number;
-    unwind_var<unsigned int> number(mons.number, num);
+    unwind_var<uint32_t> number(mons.number, num);
     const string message = " returns to " +
                             mons.pronoun(PRONOUN_POSSESSIVE) +
                             " original shape as " +
@@ -2501,7 +2501,7 @@ static void _player_on_kill_effects(Monster& mons, killer_type killer,
  * @param mount_death The death of the mount of a mounted monster (riders).
  * @returns a pointer to the created corpse, possibly null
  */
-item_def* monster_die(Monster& mons, killer_type killer,
+ItemDef* monster_die(Monster& mons, killer_type killer,
                       int killer_index, bool silent, bool mount_death)
 {
     ASSERT(!invalid_monster(&mons));
@@ -3507,11 +3507,11 @@ item_def* monster_die(Monster& mons, killer_type killer,
     if (!was_banished && !mons_reset && !exploded)
         _monster_die_cloud(mons, real_death);
 
-    item_def* corpse = nullptr;
+    ItemDef* corpse = nullptr;
     if (leaves_corpse && !was_banished && !spectralised && !corpse_consumed)
     {
         // Have to add case for disintegration effect here? {dlb}
-        item_def* daddy_corpse = nullptr;
+        ItemDef* daddy_corpse = nullptr;
 
         if (mons.type == MONS_GOBLIN_RIDER)
         {
@@ -3528,7 +3528,7 @@ item_def* monster_die(Monster& mons, killer_type killer,
             corpse = daddy_corpse;
     }
 
-    const unsigned int player_xp = gives_player_xp
+    const uint32_t player_xp = gives_player_xp
         ? _calc_player_experience(&mons) : 0;
 
     if (!crawl_state.game_is_arena() && leaves_corpse && !in_transit)
@@ -3737,7 +3737,7 @@ void monster_cleanup(Monster* mons)
 
     mons->remove_summons();
 
-    unsigned int monster_killed = mons->mindex();
+    uint32_t monster_killed = mons->mindex();
     for (monster_iterator mi; mi; ++mi)
     {
         if (mi->foe == monster_killed)
@@ -3750,7 +3750,7 @@ void monster_cleanup(Monster* mons)
     mons->reset();
 }
 
-item_def* mounted_kill(Monster* daddy, EMonsterType mc, killer_type killer,
+ItemDef* mounted_kill(Monster* daddy, EMonsterType mc, killer_type killer,
                        int killer_index)
 {
     Monster mon;
@@ -3794,7 +3794,7 @@ void mons_check_pool(Monster* mons, const coord_def &oldpos,
     if (mons->airborne())
         return;
 
-    dungeon_feature_type grid = env.grid(mons->pos());
+    EDungeonFeatureType grid = env.grid(mons->pos());
     if (grid != DNGN_LAVA && grid != DNGN_DEEP_WATER
         || monster_habitable_feat(mons, grid))
     {

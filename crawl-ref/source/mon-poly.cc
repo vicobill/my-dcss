@@ -59,7 +59,7 @@ bool current_feature_is_mimic_at(coord_def c)
     return base_feature_is_mimic_at(c) && !is_temp_terrain(c);
 }
 
-item_def* item_mimic_at(const coord_def &c)
+ItemDef* item_mimic_at(const coord_def &c)
 {
     for (stack_iterator si(c); si; ++si)
         if (si->flags & ISFLAG_MIMIC)
@@ -74,7 +74,7 @@ bool mimic_at(const coord_def &c)
 
 void monster_drop_things(Monster* mons,
                           bool mark_item_origins,
-                          bool (*suitable)(const item_def& item))
+                          bool (*suitable)(const ItemDef& item))
 {
     // Drop weapons and missiles last (i.e., on top), so others pick up.
     for (int i = NUM_MONSTER_SLOTS - 1; i >= 0; --i)

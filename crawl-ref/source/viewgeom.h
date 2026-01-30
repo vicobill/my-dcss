@@ -7,11 +7,11 @@ struct screen_cell_t
 {
     // Console output part.
     char32_t glyph;
-    unsigned short colour; // TODO: check if this is real colour (8 bit)
+    uint16_t colour; // TODO: check if this is real colour (8 bit)
     // Tiles output part.
 #ifdef USE_TILE
-    unsigned short flash_colour = 0;
-    unsigned short flash_alpha = 0;
+    uint16_t flash_colour = 0;
+    uint16_t flash_alpha = 0;
     packed_cell tile;
 #endif
 };

@@ -5,7 +5,7 @@
 class unique_creature_list : public FixedBitVector<NUM_MONSTERS>
 {
 public:
-    inline void set(unsigned int i, bool value = true) override
+    inline void set(uint32_t i, bool value = true) override
     {
         switch (i)
         {

@@ -387,7 +387,7 @@ void debug_stethoscope(int mon)
     ostringstream spl;
     const monster_spells &hspell_pass = mons.spells;
     bool found_spell = false;
-    for (unsigned int k = 0; k < hspell_pass.size(); ++k)
+    for (uint32_t k = 0; k < hspell_pass.size(); ++k)
     {
         if (found_spell)
             spl << ", ";
@@ -580,7 +580,7 @@ void wizard_give_monster_item(Monster* mon)
     if (prompt_failed(player_slot))
         return;
 
-    item_def &item = you.inv[player_slot];
+    ItemDef &item = you.inv[player_slot];
 
     if (item_is_equipped(item))
     {
@@ -842,7 +842,7 @@ void debug_pathfind(int idx)
         for (coord_def pos : path)
             path_str += make_stringf("(%d, %d)  ", pos.x, pos.y);
         mpr(path_str);
-        mprf("-> path length: %u", (unsigned int)path.size());
+        mprf("-> path length: %u", (uint32_t)path.size());
 
         mpr("");
         path = mp.calc_waypoints();
@@ -852,7 +852,7 @@ void debug_pathfind(int idx)
         for (coord_def pos : path)
             path_str += make_stringf("(%d, %d)  ", pos.x, pos.y);
         mpr(path_str);
-        mprf("-> #waypoints: %u", (unsigned int)path.size());
+        mprf("-> #waypoints: %u", (uint32_t)path.size());
     }
 }
 

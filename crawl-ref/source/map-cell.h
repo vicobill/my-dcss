@@ -49,7 +49,7 @@ struct cloud_info
     { }
 
     cloud_info(cloud_type t, colour_t c,
-               uint8_t dur, unsigned short til, coord_def gc,
+               uint8_t dur, uint16_t til, coord_def gc,
                killer_type kill)
         : type(t), colour(c), variety(dur), tile(til), pos(gc), killer(kill)
     { }
@@ -74,7 +74,7 @@ struct cloud_info
     // for vortex clouds: the vortex phase
     uint8_t variety;
     // TODO: should this be tileidx_t?
-    unsigned short tile;
+    uint16_t tile;
     coord_def pos;
     killer_type killer;
 };
@@ -111,7 +111,7 @@ struct map_cell
         _feat_colour = o._feat_colour;
         _trap = o._trap;
         _cloud = o._cloud ? make_unique<cloud_info>(*o._cloud) : nullptr;
-        _item = o._item ? make_unique<item_def>(*o._item) : nullptr;
+        _item = o._item ? make_unique<ItemDef>(*o._item) : nullptr;
         _mons = o._mons ? make_unique<monster_info>(*o._mons) : nullptr;
 
         return *this;
@@ -136,7 +136,7 @@ struct map_cell
 
     friend bool operator==(const map_cell &lhs, const map_cell &rhs) {
         // TODO: consider providing a proper equality operator
-        // item_def and monster_info currently lack such operators
+        // ItemDef and monster_info currently lack such operators
         // Which makes it impossible for map_cell to provide one
         // As far as I can tell, packed_cell is the only user of this
         // And packed_cell operator== doesn't *seem* to be used
@@ -161,12 +161,12 @@ struct map_cell
         flags = f;
     }
 
-    dungeon_feature_type feat() const
+    EDungeonFeatureType feat() const
     {
         // Ugh; MSVC makes the bit field signed even though that means it can't
         // actually hold all the enum values. That seems to be in contradiction
         // of the standard (§9.6 [class.bit] paragraph 4) but what can you do?
-        return static_cast<dungeon_feature_type>(static_cast<uint8_t>(_feat));
+        return static_cast<EDungeonFeatureType>(static_cast<uint8_t>(_feat));
     }
 
     unsigned feat_colour() const
@@ -174,7 +174,7 @@ struct map_cell
         return _feat_colour;
     }
 
-    void set_feature(dungeon_feature_type nfeat, unsigned colour = 0,
+    void set_feature(EDungeonFeatureType nfeat, unsigned colour = 0,
                      trap_type tr = TRAP_UNASSIGNED)
     {
         _feat = nfeat;
@@ -182,7 +182,7 @@ struct map_cell
         _trap = tr;
     }
 
-    item_def* item() const
+    ItemDef* item() const
     {
         return _item.get();
     }
@@ -199,10 +199,10 @@ struct map_cell
         return ret;
     }
 
-    void set_item(const item_def& ii, bool more_items)
+    void set_item(const ItemDef& ii, bool more_items)
     {
         clear_item();
-        _item = make_unique<item_def>(ii);
+        _item = make_unique<ItemDef>(ii);
         if (more_items)
             flags |= MAP_MORE_ITEMS;
     }
@@ -337,10 +337,10 @@ public:
     uint32_t flags = 0;   // Flags describing the mappedness of this square.
 private:
     // TODO: shrink enums, shrink/re-order cloud_info and inline it
-    dungeon_feature_type _feat:8;
+    EDungeonFeatureType _feat:8;
     colour_t _feat_colour = 0;
     trap_type _trap:8;
     unique_ptr<cloud_info> _cloud;
-    unique_ptr<item_def> _item;
+    unique_ptr<ItemDef> _item;
     unique_ptr<monster_info> _mons;
 };

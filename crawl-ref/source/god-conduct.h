@@ -44,7 +44,7 @@ void god_conduct_turn_start();
 bool god_punishes_memorising_spells(EGodType god);
 bool god_punishes_spell(ESpellType spell, EGodType god);
 
-conduct_type god_hates_item_handling(const item_def& item);
+conduct_type god_hates_item_handling(const ItemDef& item);
 
 string get_god_likes(EGodType which_god);
 string get_god_dislikes(EGodType which_god);

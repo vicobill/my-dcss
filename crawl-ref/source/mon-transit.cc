@@ -405,7 +405,7 @@ void follower::restore_mons_items(Monster& m)
             if (islot == NON_ITEM)
                 continue;
 
-            item_def &it = env.item[islot];
+            ItemDef &it = env.item[islot];
             it = items[i];
             it.set_holding_monster(m);
         }

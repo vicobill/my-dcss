@@ -29,7 +29,7 @@
 #include "xom.h"
 
 ranged_attack::ranged_attack(Actor *attk, Actor *defn,
-                             const item_def *wpn,
+                             const ItemDef *wpn,
                              bool tele, Actor *blame)
     : ::attack(attk, defn, blame), range_used(0), reflected(false),
         will_mulch(false), teleport(tele), _did_net(false)

@@ -275,7 +275,7 @@ static const map<spschool, miscast_datum> miscast_effects = {
             BEAM_NONE, // use special effect to check AC
             [] (Actor& target, Actor* source, miscast_source_info mc_info,
                 int dam, string cause) {
-                dam = target.apply_ac(dam, 0, ac_type::triple);
+                dam = target.apply_ac(dam, 0, AcType::triple);
                 _ouch(target, source, mc_info, dam, BEAM_FRAG, cause);
             }
         },

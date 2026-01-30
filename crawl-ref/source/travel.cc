@@ -224,7 +224,7 @@ static inline bool _is_safe_cloud(const coord_def& c)
 
 // Returns an estimate for the time needed to cross this feature.
 // This is done, so traps etc. will usually be circumvented where possible.
-static inline int _feature_traverse_cost(dungeon_feature_type feature)
+static inline int _feature_traverse_cost(EDungeonFeatureType feature)
 {
     const bool safe_trap = (feature == DNGN_TRAP_WEB || feature == DNGN_TRAP_NET)
                            && you.is_web_immune()
@@ -243,7 +243,7 @@ static inline int _feature_traverse_cost(dungeon_feature_type feature)
 
 bool is_unknown_stair(const coord_def &p)
 {
-    dungeon_feature_type feat = env.map_knowledge(p).feat();
+    EDungeonFeatureType feat = env.map_knowledge(p).feat();
 
     return feat_is_travelable_stair(feat) && !travel_cache.know_stair(p)
            && feat != DNGN_EXIT_DUNGEON;
@@ -258,14 +258,14 @@ bool is_unknown_stair(const coord_def &p)
  **/
 bool is_unknown_transporter(const coord_def &p)
 {
-    dungeon_feature_type feat = env.map_knowledge(p).feat();
+    EDungeonFeatureType feat = env.map_knowledge(p).feat();
 
     return feat == DNGN_TRANSPORTER && !travel_cache.know_transporter(p);
 }
 
 // Returns true if the character can cross this dungeon feature, and
 // the player hasn't requested that travel avoid the feature.
-bool feat_is_traversable_now(dungeon_feature_type grid, bool try_fallback,
+bool feat_is_traversable_now(EDungeonFeatureType grid, bool try_fallback,
                              bool assume_flight)
 {
     if (!ignore_player_traversability)
@@ -307,7 +307,7 @@ bool feat_is_traversable_now(dungeon_feature_type grid, bool try_fallback,
 
 // Returns true if a generic character can cross this dungeon feature.
 // Ignores swimming, flying, and travel_avoid_terrain.
-bool feat_is_traversable(dungeon_feature_type feat, bool try_fallback)
+bool feat_is_traversable(EDungeonFeatureType feat, bool try_fallback)
 {
     if (feat_is_trap(feat) && feat != DNGN_PASSAGE_OF_GOLUBRIA)
     {
@@ -358,7 +358,7 @@ static bool _monster_blocks_travel(const monster_info *mons)
 
 // Returns true if the feature type "grid" is a closed door which
 // autoexplore/travel will not normally approach in order to go through it.
-static bool _feat_is_blocking_door(const dungeon_feature_type grid)
+static bool _feat_is_blocking_door(const EDungeonFeatureType grid)
 {
     if (Options.travel_open_doors == travel_open_doors_type::avoid)
         return feat_is_closed_door(grid);
@@ -373,7 +373,7 @@ static bool _feat_is_blocking_door(const dungeon_feature_type grid)
 // and no game time has passed since the player pressed (say) "o", "" otherwise.
 // This function should only be used for the choice to open the door itself.
 static pair<bool, string> _feat_is_blocking_door_strict(
-    const dungeon_feature_type grid)
+    const EDungeonFeatureType grid)
 {
     if (Options.travel_open_doors == travel_open_doors_type::open
         ? !feat_is_runed(grid) : !feat_is_closed_door(grid))
@@ -404,7 +404,7 @@ static pair<bool, string> _feat_is_blocking_door_strict(
 static bool _is_reseedable(const coord_def& c, bool ignore_danger = false)
 {
     map_cell &cell(env.map_knowledge(c));
-    const dungeon_feature_type grid = cell.feat();
+    const EDungeonFeatureType grid = cell.feat();
 
     if (feat_is_wall(grid) || feat_is_tree(grid))
         return false;
@@ -493,7 +493,7 @@ bool is_travelsafe_square(const coord_def& c, bool ignore_hostile,
     if (!env.map_knowledge(c).known())
         return false;
 
-    const dungeon_feature_type grid = env.map_knowledge(c).feat();
+    const EDungeonFeatureType grid = env.map_knowledge(c).feat();
 
     // Only try pathing through temporary obstructions we remember, not
     // those we can actually see (since the latter are clearly still blockers)
@@ -837,7 +837,7 @@ void explore_pickup_event(int did_pickup, int tried_pickup)
     {
         if (explore_stopped_pos == you.pos())
         {
-            vector<item_def*> to_pickup;
+            vector<ItemDef*> to_pickup;
             for (stack_iterator si(you.pos()); si; ++si)
             {
                 if (item_needs_autopickup(*si))
@@ -845,7 +845,7 @@ void explore_pickup_event(int did_pickup, int tried_pickup)
             }
 
             string wishlist = comma_separated_fn(to_pickup.begin(), to_pickup.end(),
-                    [] (const item_def* item) { return item->name(DESC_A); },
+                    [] (const ItemDef* item) { return item->name(DESC_A); },
                     " and ", ", ");
 
             // XX [A] doesn't make sense for items being picked up only because
@@ -1100,7 +1100,7 @@ command_type travel()
             return CMD_WAIT;
         }
 
-        for (unsigned int i = 0; i < Options.explore_auto_rest_status.size(); ++i)
+        for (uint32_t i = 0; i < Options.explore_auto_rest_status.size(); ++i)
         {
             if (you.running.skip_autorest)
                 break;
@@ -1581,7 +1581,7 @@ void travel_pathfind::get_features()
     for (dc.x = X_BOUND_1; dc.x <= X_BOUND_2; ++dc.x)
         for (dc.y = Y_BOUND_1; dc.y <= Y_BOUND_2; ++dc.y)
         {
-            const dungeon_feature_type feature = env.map_knowledge(dc).feat();
+            const EDungeonFeatureType feature = env.map_knowledge(dc).feat();
 
             if ((feature != DNGN_FLOOR
                     && !feat_is_water(feature)
@@ -1611,7 +1611,7 @@ bool travel_pathfind::square_slows_movement(const coord_def &c)
     // c is a known (explored) location - we never put unknown points in the
     // circumference vector, so we don't need to examine the map array, just the
     // grid array.
-    const dungeon_feature_type feature = env.map_knowledge(c).feat();
+    const EDungeonFeatureType feature = env.map_knowledge(c).feat();
 
     // If this is a feature that'll take time to travel past, we simulate that
     // extra turn by taking this feature next turn, thereby artificially
@@ -1845,7 +1845,7 @@ bool travel_pathfind::path_flood(const coord_def &c, const coord_def &dc)
 
         if (features && !ignore_hostile)
         {
-            dungeon_feature_type feature = env.map_knowledge(dc).feat();
+            EDungeonFeatureType feature = env.map_knowledge(dc).feat();
 
             if (dc != start
                 && (feature != DNGN_FLOOR
@@ -3647,7 +3647,7 @@ void transporter_info::load(reader& inf)
 void stair_info::load(reader& inf)
 {
     position = unmarshallCoord(inf);
-    grid = static_cast<dungeon_feature_type>(unmarshallShort(inf));
+    grid = static_cast<EDungeonFeatureType>(unmarshallShort(inf));
     destination.load(inf);
     guessed_pos = unmarshallByte(inf) != 0;
     type = static_cast<stair_type>(unmarshallByte(inf));
@@ -3847,7 +3847,7 @@ void LevelInfo::sync_branch_stairs(const stair_info *si)
     }
 }
 
-void LevelInfo::clear_stairs(dungeon_feature_type grid)
+void LevelInfo::clear_stairs(EDungeonFeatureType grid)
 {
     for (stair_info &si : stairs)
     {
@@ -4049,7 +4049,7 @@ void LevelInfo::get_transporters(vector<coord_def> &tr)
 {
     for (rectangle_iterator ri(1); ri; ++ri)
     {
-        const dungeon_feature_type feat = env.grid(*ri);
+        const EDungeonFeatureType feat = env.grid(*ri);
 
         if (feat == DNGN_TRANSPORTER
             && (*ri == you.pos() || env.map_knowledge(*ri).known())
@@ -4064,7 +4064,7 @@ void LevelInfo::get_stairs(vector<coord_def> &st)
 {
     for (rectangle_iterator ri(1); ri; ++ri)
     {
-        const dungeon_feature_type feat = env.grid(*ri);
+        const EDungeonFeatureType feat = env.grid(*ri);
 
         if ((*ri == you.pos() || env.map_knowledge(*ri).known())
             && feat_is_travelable_stair(feat)
@@ -4201,10 +4201,10 @@ void TravelCache::update_stone_stair(const coord_def &c)
     // Don't bother proceeding further if we already know where the stair goes.
     if (si && si->destination.is_valid())
         return;
-    const dungeon_feature_type feat1 = env.grid(c);
+    const EDungeonFeatureType feat1 = env.grid(c);
     ASSERT(feat_is_stone_stair(feat1));
     // Compute the corresponding feature type on the other side of the stairs.
-    const dungeon_feature_type feat2 = (dungeon_feature_type)
+    const EDungeonFeatureType feat2 = (EDungeonFeatureType)
           (feat1 + (feat_is_stone_stair_up(feat1) ? 1 : -1)
                    * (DNGN_STONE_STAIRS_DOWN_I - DNGN_STONE_STAIRS_UP_I));
     LevelInfo *li2 = find_level_info(level_id::get_next_level_id(c));
@@ -4236,7 +4236,7 @@ void TravelCache::update_stone_stair(const coord_def &c)
 
 void TravelCache::update_transporter(const coord_def &c)
 {
-    const dungeon_feature_type feat = env.grid(c);
+    const EDungeonFeatureType feat = env.grid(c);
     ASSERT(feat == DNGN_TRANSPORTER);
 
     if (!env.map_knowledge(c).seen())
@@ -4568,12 +4568,12 @@ void TravelCache::update_daction_counters()
     ::update_daction_counters(&get_level_info(level_id::current()));
 }
 
-unsigned int TravelCache::query_daction_counter(daction_type c)
+uint32_t TravelCache::query_daction_counter(daction_type c)
 {
     // other levels are up to date, the current one not necessarily so
     update_daction_counters();
 
-    unsigned int sum = 0;
+    uint32_t sum = 0;
 
     for (const auto &entry : levels)
         sum += entry.second.daction_counters[c];
@@ -4675,7 +4675,7 @@ const runrest &runrest::operator = (int newrunmode)
     return *this;
 }
 
-static dungeon_feature_type _base_feat_type(dungeon_feature_type grid)
+static EDungeonFeatureType _base_feat_type(EDungeonFeatureType grid)
 {
     // Merge walls.
     if (feat_is_wall(grid))
@@ -4728,7 +4728,7 @@ bool runrest::run_should_stop() const
     for (int i = 0; i < 3; i++)
     {
         const coord_def p = you.pos() + run_check[i].delta;
-        const dungeon_feature_type feat =
+        const EDungeonFeatureType feat =
             _base_feat_type(env.map_knowledge(p).feat());
 
         if (run_check[i].grid != feat)
@@ -4883,7 +4883,7 @@ bool explore_discoveries::merge_feature(
     return false;
 }
 
-static bool _feat_is_branchlike(dungeon_feature_type feat)
+static bool _feat_is_branchlike(EDungeonFeatureType feat)
 {
     return feat_is_branch_entrance(feat)
         || feat_is_hell_subbranch_exit(feat)
@@ -4893,7 +4893,7 @@ static bool _feat_is_branchlike(dungeon_feature_type feat)
 }
 
 void explore_discoveries::found_feature(const coord_def &pos,
-                                        dungeon_feature_type feat)
+                                        EDungeonFeatureType feat)
 {
     if (feat == DNGN_ENTER_SHOP && ES_shop)
     {
@@ -5015,14 +5015,14 @@ void explore_discoveries::add_stair(
         portals.push_back(stair);
 }
 
-void explore_discoveries::add_item(const item_def &i)
+void explore_discoveries::add_item(const ItemDef &i)
 {
-    item_def copy = i;
+    ItemDef copy = i;
     copy.quantity = 1;
     const string cname = copy.name(DESC_PLAIN);
 
     // Try to find something to stack it with, stacking by name.
-    for (named_thing<item_def> &item : items)
+    for (named_thing<ItemDef> &item : items)
     {
         const int orig_quantity = item.thing.quantity;
         item.thing.quantity = 1;
@@ -5050,7 +5050,7 @@ void explore_discoveries::add_item(const item_def &i)
     hints_first_item(i);
 }
 
-void explore_discoveries::found_item(const coord_def &pos, const item_def &i)
+void explore_discoveries::found_item(const coord_def &pos, const ItemDef &i)
 {
     if (you.running == RMODE_EXPLORE_GREEDY)
     {
@@ -5332,7 +5332,7 @@ void clear_travel_trail()
 
 int travel_trail_index(const coord_def& gc)
 {
-    unsigned int idx = find(env.travel_trail.begin(), env.travel_trail.end(), gc)
+    uint32_t idx = find(env.travel_trail.begin(), env.travel_trail.end(), gc)
         - env.travel_trail.begin();
     if (idx < env.travel_trail.size())
         return idx;

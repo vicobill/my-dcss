@@ -544,7 +544,7 @@ void gotoxy_sys(int x, int y)
     cy = y - 1;
 }
 
-static unsigned short _dos_reverse_highlight(unsigned short colour)
+static uint16_t _dos_reverse_highlight(uint16_t colour)
 {
     if (Options.dos_use_background_intensity)
     {
@@ -591,8 +591,8 @@ static unsigned short _dos_reverse_highlight(unsigned short colour)
     return colour;
 }
 
-static unsigned short _dos_do_highlight(unsigned short colour,
-                                        unsigned short highlite)
+static uint16_t _dos_do_highlight(uint16_t colour,
+                                        uint16_t highlite)
 {
     if (!highlite)
         return colour;
@@ -604,7 +604,7 @@ static unsigned short _dos_do_highlight(unsigned short colour,
     return colour;
 }
 
-static unsigned short _dos_highlight(unsigned short colour, unsigned highlight)
+static uint16_t _dos_highlight(uint16_t colour, unsigned highlight)
 {
     if ((highlight & CHATTR_ATTRMASK) == CHATTR_NORMAL)
         return colour;
@@ -635,7 +635,7 @@ static inline unsigned get_highlight(int col)
 
 static void update_text_colours(int highlight)
 {
-    unsigned short highlighted_bg_fg = _dos_highlight(FG_COL, highlight);
+    uint16_t highlighted_bg_fg = _dos_highlight(FG_COL, highlight);
     const bool highlight_overrides_bg = highlighted_bg_fg & 0xF0;
 
     const short fg = highlighted_bg_fg & 0x0F;
@@ -928,7 +928,7 @@ bool kbhit()
     return 0;
 }
 
-void delay(unsigned int ms)
+void delay(uint32_t ms)
 {
     if (crawl_state.disables[DIS_DELAY])
         return;

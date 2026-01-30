@@ -405,7 +405,7 @@ void debug_mons_scan()
                      pos.x, pos.y, idx, j);
                 continue;
             }
-            item_def &item(env.item[idx]);
+            ItemDef &item(env.item[idx]);
 
             if (!item.defined())
             {
@@ -503,7 +503,7 @@ void debug_mons_scan()
 
     for (const auto &entry : env.mid_cache)
     {
-        unsigned short idx = entry.second;
+        uint16_t idx = entry.second;
         ASSERT(!invalid_monster_index(idx));
         if (env.mons[idx].mid != entry.first)
         {
@@ -566,7 +566,7 @@ void debug_mons_scan()
 
     mpr("");
 
-    for (unsigned int i = 0; i < bogus_pos.size(); ++i)
+    for (uint32_t i = 0; i < bogus_pos.size(); ++i)
     {
         const coord_def pos = bogus_pos[i];
         const int       idx = bogus_idx[i];
@@ -617,7 +617,7 @@ void debug_mons_scan()
 void check_map_validity()
 {
 #if defined(ASSERTS) && !defined(DEBUG_VETO_RESUME)
-    dungeon_feature_type portal = DNGN_UNSEEN;
+    EDungeonFeatureType portal = DNGN_UNSEEN;
     if (player_in_branch(BRANCH_DEPTHS))
     {
         // TODO: centralize these numbers
@@ -630,7 +630,7 @@ void check_map_validity()
             portal = DNGN_ENTER_ABYSS;
     }
 
-    dungeon_feature_type exit = DNGN_UNSEEN;
+    EDungeonFeatureType exit = DNGN_UNSEEN;
     if (you.depth == 1 && !player_in_branch(root_branch))
         exit = branches[you.where_are_you].exit_stairs;
 
@@ -642,7 +642,7 @@ void check_map_validity()
 
     for (rectangle_iterator ri(0); ri; ++ri)
     {
-        dungeon_feature_type feat = env.grid(*ri);
+        EDungeonFeatureType feat = env.grid(*ri);
         if (feat <= DNGN_UNSEEN || feat >= NUM_FEATURES)
             die("invalid feature %d at (%d,%d)", feat, ri->x, ri->y);
         const char *name = dungeon_feature_name(feat);
@@ -662,7 +662,7 @@ void check_map_validity()
             continue;
         // no mimics below
 
-        const dungeon_feature_type orig = orig_terrain(*ri);
+        const EDungeonFeatureType orig = orig_terrain(*ri);
         if (feat == portal || orig == portal)
             portal = DNGN_UNSEEN;
         if (feat == exit || orig == exit)

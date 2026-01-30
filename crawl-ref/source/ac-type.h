@@ -1,6 +1,6 @@
 #pragma once
 
-enum class ac_type
+enum class AcType
 {
     none,
     // These types block small amounts of damage, hardly affecting big hits.

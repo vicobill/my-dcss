@@ -1072,7 +1072,7 @@ static const vector<random_pick_entry<EMonsterType>> _yred_servants =
   { 25,  32,  120, SEMI, MONS_BONE_DRAGON },
 };
 
-bool yred_random_servant(unsigned int pow, bool force_hostile, int num)
+bool yred_random_servant(uint32_t pow, bool force_hostile, int num)
 {
     monster_picker yred_picker;
 
@@ -1335,7 +1335,7 @@ static ESpellType _vehumet_find_spell_gift(set<ESpellType> excluded_spells)
 static set<ESpellType> _vehumet_get_spell_gifts()
 {
     set<ESpellType> offers;
-    unsigned int num_offers = you.num_total_gifts[you.religion] == 12 ? 3 : 1;
+    uint32_t num_offers = you.num_total_gifts[you.religion] == 12 ? 3 : 1;
     while (offers.size() < num_offers)
     {
         ESpellType offer = _vehumet_find_spell_gift(offers);
@@ -1365,7 +1365,7 @@ static bool _give_trog_oka_gift(bool forced)
                                && (forced || you.piety() >= piety_breakpoint(4)
                                              && random2(you.piety()) > 120
                                              && x_chance_in_y(2,5));
-    object_class_type gift_type;
+    EObjectClassType gift_type;
 
     if (want_weapons)
         gift_type = OBJ_WEAPONS;
@@ -1801,7 +1801,7 @@ static void _regain_memory(const Monster &ancestor, string memory)
          memory.c_str());
 }
 
-static string _item_ego_name(object_class_type base_type, int brand)
+static string _item_ego_name(EObjectClassType base_type, int brand)
 {
     switch (base_type)
     {
@@ -1823,7 +1823,7 @@ static string _item_ego_name(object_class_type base_type, int brand)
 
 /// Print a message for an ancestor's item being gained/type upgraded.
 static void _regain_item_memory(const Monster &ancestor,
-                                object_class_type base_type,
+                                EObjectClassType base_type,
                                 int sub_type,
                                 int brand)
 {
@@ -1991,7 +1991,7 @@ static brand_type _hepliaklqana_weapon_brand(EMonsterType mc, int HD)
  * @param       notify        Whether messages should be printed when something
  *                            changes. (Weapon type or brand.)
  */
-void upgrade_hepliaklqana_weapon(EMonsterType mtyp, item_def &item)
+void upgrade_hepliaklqana_weapon(EMonsterType mtyp, ItemDef &item)
 {
     ASSERT(mons_is_hepliaklqana_ancestor(mtyp));
     if (mtyp == MONS_ANCESTOR)
@@ -2035,7 +2035,7 @@ static special_armour_type _hepliaklqana_shield_ego(int HD)
  * @param[out]  item          The item to be configured.
  * @return                    True iff the ancestor should have a weapon.
  */
-void upgrade_hepliaklqana_shield(const Monster &ancestor, item_def &item)
+void upgrade_hepliaklqana_shield(const Monster &ancestor, ItemDef &item)
 {
     ASSERT(mons_is_hepliaklqana_ancestor(ancestor.type));
     const int HD = ancestor.get_experience_level();
@@ -2827,7 +2827,7 @@ static void _ash_uncurse()
     bool uncursed = false;
     // iterate backwards so we shatter a ring on the macabre finger
     // necklace before the amulet
-    for (player_equip_entry& entry : you.equipment.items)
+    for (PlayerEquipEntry& entry : you.equipment.items)
     {
         if (!entry.get_item().cursed())
             continue;
@@ -3361,8 +3361,8 @@ static void _god_welcome_handle_gear()
         ash_detect_portals(true);
 
     // Give a reminder to remove any disallowed equipment.
-    vector<item_def*> all_eq = you.equipment.get_slot_items(SLOT_ALL_EQUIPMENT, true);
-    for (item_def* item : all_eq)
+    vector<ItemDef*> all_eq = you.equipment.get_slot_items(SLOT_ALL_EQUIPMENT, true);
+    for (ItemDef* item : all_eq)
     {
         if (god_hates_item(*item))
         {
@@ -3374,7 +3374,7 @@ static void _god_welcome_handle_gear()
 
     if (you.props.exists(PARAGON_WEAPON_KEY))
     {
-        item_def wpn = you.props[PARAGON_WEAPON_KEY].get_item();
+        ItemDef wpn = you.props[PARAGON_WEAPON_KEY].get_item();
         if (god_hates_item(wpn))
         {
             mprf(MSGCH_GOD, "%s removes the imprint of %s from your paragon.",
@@ -3725,7 +3725,7 @@ static void _join_zin()
     // Need to pay St. Peters.
     if (you.attribute[ATTR_DONATIONS] * 9 < you.gold)
     {
-        item_def lucre;
+        ItemDef lucre;
         lucre.base_type = OBJ_GOLD;
         // If you worshipped Zin before, the already tithed for part is fine.
         lucre.quantity = you.gold - you.attribute[ATTR_DONATIONS] * 9;
@@ -3821,7 +3821,7 @@ static const map<EGodType, function<void ()>> on_join = {
     { GOD_JIYVA, []() { you.redraw_armour_class = true; /* slime wall immunity */ }}
 };
 
-static void _print_good_god_brand_changes(item_def *weapon, bool joining_good)
+static void _print_good_god_brand_changes(ItemDef *weapon, bool joining_good)
 {
     if (!weapon
         || get_weapon_brand(*weapon) != SPWPN_FOUL_FLAME)
@@ -4506,7 +4506,7 @@ int piety_rank(int piety)
     if (you_worship(GOD_XOM))
     {
         const int breakpoints[] = { 20, 50, 80, 120, 180, INT_MAX };
-        for (unsigned int i = 0; i < ARRAYSZ(breakpoints); ++i)
+        for (uint32_t i = 0; i < ARRAYSZ(breakpoints); ++i)
             if (piety <= breakpoints[i])
                 return i + 1;
         die("INT_MAX is no good");
@@ -4764,7 +4764,7 @@ int get_fuzzied_monster_difficulty(const Monster& mons)
 
 static vector<mgen_data>       _delayed_data;
 static deque<delayed_callback> _delayed_callbacks;
-static deque<unsigned int>     _delayed_done_trigger_pos;
+static deque<uint32_t>     _delayed_done_trigger_pos;
 static deque<delayed_callback> _delayed_done_callbacks;
 static deque<string>      _delayed_success;
 
@@ -4776,7 +4776,7 @@ void delayed_monster(const mgen_data &mg, delayed_callback callback)
 
 void delayed_monster_done(string success, delayed_callback callback)
 {
-    const unsigned int size = _delayed_data.size();
+    const uint32_t size = _delayed_data.size();
     ASSERT(size > 0);
 
     _delayed_done_trigger_pos.push_back(size - 1);
@@ -4802,7 +4802,7 @@ static void _place_delayed_monsters()
     int      placed   = 0;
     EGodType prev_god = GOD_NO_GOD;
 
-    for (unsigned int i = 0; i < _delayed_data.size(); i++)
+    for (uint32_t i = 0; i < _delayed_data.size(); i++)
     {
         mgen_data &mg          = _delayed_data[i];
         delayed_callback cback = _delayed_callbacks[i];

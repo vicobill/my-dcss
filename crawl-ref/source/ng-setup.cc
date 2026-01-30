@@ -88,12 +88,12 @@ static void _autopickup_ammo(missile_type missile)
  *
  * @param base, sub_type what the item is
  * @param qty            what size stack to make
- * @param plus           what the value of item_def::plus should be
- * @param force_ego      what the value of item_def::special should be
+ * @param plus           what the value of ItemDef::plus should be
+ * @param force_ego      what the value of ItemDef::special should be
  * @param force_tutorial whether to create it even in the tutorial
  * @returns a pointer to the item created, if any.
  */
-item_def* newgame_make_item(object_class_type base,
+ItemDef* newgame_make_item(EObjectClassType base,
                             int sub_type, int qty, int plus,
                             int force_ego, bool force_tutorial)
 {
@@ -113,7 +113,7 @@ item_def* newgame_make_item(object_class_type base,
     int end = category == INVENT_GEAR ? MAX_GEAR : ENDOFPACK;
     for (slot = start; slot < end; ++slot)
     {
-        item_def& item = you.inv[slot];
+        ItemDef& item = you.inv[slot];
         if (!item.defined())
             break;
 
@@ -125,7 +125,7 @@ item_def* newgame_make_item(object_class_type base,
         }
     }
 
-    item_def &item(you.inv[slot]);
+    ItemDef &item(you.inv[slot]);
     item.base_type = base;
     item.sub_type  = sub_type;
     item.quantity  = qty;
@@ -165,7 +165,7 @@ item_def* newgame_make_item(object_class_type base,
     // If that didn't help, nothing will.
     if (is_useless_item(item, false, true))
     {
-        item = item_def();
+        item = ItemDef();
         return nullptr;
     }
 
@@ -223,7 +223,7 @@ static void _give_job_spells(job_type job)
 
 static void _give_offhand_weapon()
 {
-    const item_def *wpn = you.weapon();
+    const ItemDef *wpn = you.weapon();
     if (!wpn || you.offhand_item() || you.hands_reqd(*wpn) != HANDS_ONE)
         return;
     if (is_range_weapon(*wpn))
@@ -315,7 +315,7 @@ void give_items_skills(const newgame_def& ng)
         // Coglins would rather have two slings than one bow.
         if (you.char_class == JOB_HUNTER)
         {
-            item_def *wpn = you.weapon();
+            ItemDef *wpn = you.weapon();
             unequip_item(*wpn, false, true);
             wpn->sub_type = WPN_SLING;
             wpn->plus = 2;
@@ -590,7 +590,7 @@ static void _setup_generic(const newgame_def& ng,
     }
 
     // Put our weapon in our first item slot, if we have one.
-    if (item_def* wpn = you.weapon())
+    if (ItemDef* wpn = you.weapon())
         swap_inv_slots(*wpn, 0, false);
 
     // A second pass to apply the item_slot option.
@@ -607,7 +607,7 @@ static void _setup_generic(const newgame_def& ng,
 
     if (you.char_class == JOB_SHAPESHIFTER)
     {
-        const item_def* talisman = nullptr;
+        const ItemDef* talisman = nullptr;
         for (auto& item : you.inv)
         {
             if (item.is_type(OBJ_TALISMANS, TALISMAN_QUILL))

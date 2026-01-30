@@ -49,7 +49,7 @@ static int dgn_item_from_index(lua_State *ls)
 {
     const int index = luaL_safe_checkint(ls, 1);
 
-    item_def *item = &env.item[index];
+    ItemDef *item = &env.item[index];
 
     if (item->defined())
         clua_push_item(ls, item);
@@ -93,14 +93,14 @@ static int dgn_create_item(lua_State *ls)
 
 static int dgn_item_property_remove(lua_State *ls)
 {
-    if (item_def *item = clua_get_item(ls, 1))
+    if (ItemDef *item = clua_get_item(ls, 1))
         item->props.erase(luaL_checkstring(ls, 2));
     return 0;
 }
 
 static int dgn_item_property_set(lua_State *ls)
 {
-    if (item_def *item = clua_get_item(ls, 1))
+    if (ItemDef *item = clua_get_item(ls, 1))
     {
         const string key = luaL_checkstring(ls, 2);
         const string type = luaL_checkstring(ls, 3);
@@ -144,7 +144,7 @@ static int dgn_item_property_set(lua_State *ls)
 
 static int dgn_item_property(lua_State *ls)
 {
-    if (item_def *item = clua_get_item(ls, 1))
+    if (ItemDef *item = clua_get_item(ls, 1))
     {
         const string key = luaL_checkstring(ls, 2);
         const string type = luaL_checkstring(ls, 3);
@@ -201,8 +201,8 @@ static int dgn_stash_items(lua_State *ls)
     unsigned min_value  = lua_isnumber(ls, 1)  ? luaL_safe_checkint(ls, 1) : 0;
     bool skip_stackable = lua_isboolean(ls, 2) ? lua_toboolean(ls, 2)
                                                 : false;
-    vector<const item_def*> floor_items;
-    vector<const item_def*> shop_items;
+    vector<const ItemDef*> floor_items;
+    vector<const ItemDef*> shop_items;
 
     for (ST_ItemIterator stii; stii; ++stii)
     {
@@ -232,18 +232,18 @@ static int dgn_stash_items(lua_State *ls)
     lua_newtable(ls);
     int index = 0;
 
-    for (const item_def *item : floor_items)
+    for (const ItemDef *item : floor_items)
     {
-        clua_push_item(ls, const_cast<item_def*>(item));
+        clua_push_item(ls, const_cast<ItemDef*>(item));
         lua_rawseti(ls, -2, ++index);
     }
 
     lua_newtable(ls);
     index = 0;
 
-    for (const item_def *item : shop_items)
+    for (const ItemDef *item : shop_items)
     {
-        clua_push_item(ls, const_cast<item_def*>(item));
+        clua_push_item(ls, const_cast<ItemDef*>(item));
         lua_rawseti(ls, -2, ++index);
     }
 

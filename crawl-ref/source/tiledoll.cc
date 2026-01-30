@@ -54,7 +54,7 @@ dolls_data::~dolls_data()
 
 bool dolls_data::operator==(const dolls_data& other) const
 {
-    for (unsigned int i = 0; i < TILEP_PART_MAX; i++)
+    for (uint32_t i = 0; i < TILEP_PART_MAX; i++)
         if (parts[i] != other.parts[i]) return false;
     return true;
 }
@@ -92,7 +92,7 @@ bool save_doll_data(int mode, int num, const dolls_data* dolls)
                     "Hair/Beard/Helmet/Halo/Enchant/DrcWing\n");
         fprintf(fp, "#Sh:Bse:Clk:Bts:Leg:Bdy:Glv:Wpn:Shd:Hai:Brd:Hlm:Hal:Enc:Drc:Wng\n");
         char fbuf[80];
-        for (unsigned int i = 0; i < NUM_MAX_DOLLS; ++i)
+        for (uint32_t i = 0; i < NUM_MAX_DOLLS; ++i)
         {
             tilep_print_parts(fbuf, dolls[i]);
             fprintf(fp, "%s", fbuf);
@@ -477,7 +477,7 @@ void fill_doll_equipment(dolls_data &result)
             // non-body-armour wearing species would need this tile to go elswhere
             // except for draconians
             const tileidx_t maw = TILEP_BODY_MAW_FORM;
-            const unsigned int count = tile_player_count(maw);
+            const uint32_t count = tile_player_count(maw);
             result.parts[TILEP_PART_BODY] = maw + you.frame_no % count;
         }
         break;
@@ -722,7 +722,7 @@ void fill_doll_equipment(dolls_data &result)
     // Main hand.
     if (result.parts[TILEP_PART_HAND1] == TILEP_SHOW_EQUIP)
     {
-        item_def* wpn = you.weapon();
+        ItemDef* wpn = you.weapon();
         if (wpn)
             result.parts[TILEP_PART_HAND1] = tilep_equ_weapon(*wpn);
         else
@@ -731,9 +731,9 @@ void fill_doll_equipment(dolls_data &result)
     // Off hand.
     if (result.parts[TILEP_PART_HAND2] == TILEP_SHOW_EQUIP)
     {
-        if (item_def* wpn = you.offhand_weapon())
+        if (ItemDef* wpn = you.offhand_weapon())
             result.parts[TILEP_PART_HAND2] = mirror_weapon(*wpn);
-        else if (item_def* item = you.equipment.get_first_slot_item(SLOT_OFFHAND))
+        else if (ItemDef* item = you.equipment.get_first_slot_item(SLOT_OFFHAND))
             result.parts[TILEP_PART_HAND2] = tilep_equ_shield(*item);
         else
             result.parts[TILEP_PART_HAND2] = 0;
@@ -741,7 +741,7 @@ void fill_doll_equipment(dolls_data &result)
     // Body armour.
     if (result.parts[TILEP_PART_BODY] == TILEP_SHOW_EQUIP)
     {
-        if (item_def* armour = you.body_armour())
+        if (ItemDef* armour = you.body_armour())
             result.parts[TILEP_PART_BODY] = tilep_equ_armour(*armour);
         else
             result.parts[TILEP_PART_BODY] = 0;
@@ -749,7 +749,7 @@ void fill_doll_equipment(dolls_data &result)
     // Helmet.
     if (result.parts[TILEP_PART_HELM] == TILEP_SHOW_EQUIP)
     {
-        if (item_def* helm = you.equipment.get_first_slot_item(SLOT_HELMET))
+        if (ItemDef* helm = you.equipment.get_first_slot_item(SLOT_HELMET))
             result.parts[TILEP_PART_HELM] = tilep_equ_helm(*helm);
         else if (you.get_mutation_level(MUT_HORNS) > 0)
         {
@@ -796,7 +796,7 @@ void fill_doll_equipment(dolls_data &result)
     // Cloak.
     if (result.parts[TILEP_PART_CLOAK] == TILEP_SHOW_EQUIP)
     {
-        if (item_def* cloak = you.equipment.get_first_slot_item(SLOT_CLOAK))
+        if (ItemDef* cloak = you.equipment.get_first_slot_item(SLOT_CLOAK))
         {
             result.parts[TILEP_PART_CLOAK] = tilep_equ_cloak(*cloak);
 
@@ -817,9 +817,9 @@ void fill_doll_equipment(dolls_data &result)
     // Boots.
     if (result.parts[TILEP_PART_BOOTS] == TILEP_SHOW_EQUIP)
     {
-        if (item_def* boots = you.equipment.get_first_slot_item(SLOT_BOOTS))
+        if (ItemDef* boots = you.equipment.get_first_slot_item(SLOT_BOOTS))
             result.parts[TILEP_PART_BOOTS] = tilep_equ_boots(*boots);
-        else if (item_def* barding = you.equipment.get_first_slot_item(SLOT_BARDING))
+        else if (ItemDef* barding = you.equipment.get_first_slot_item(SLOT_BARDING))
             result.parts[TILEP_PART_BOOTS] = tilep_equ_boots(*barding);
         else
             result.parts[TILEP_PART_BOOTS] = 0;
@@ -827,7 +827,7 @@ void fill_doll_equipment(dolls_data &result)
     // Gloves.
     if (result.parts[TILEP_PART_ARM] == TILEP_SHOW_EQUIP)
     {
-        if (item_def* gloves = you.equipment.get_first_slot_item(SLOT_GLOVES))
+        if (ItemDef* gloves = you.equipment.get_first_slot_item(SLOT_GLOVES))
             result.parts[TILEP_PART_ARM] = tilep_equ_gloves(*gloves);
         else if (you.has_mutation(MUT_TENTACLE_SPIKE))
             result.parts[TILEP_PART_ARM] = TILEP_ARM_OCTOPODE_SPIKE;
@@ -937,15 +937,15 @@ void pack_doll_buf(SubmergedTileBuffer& buf, const dolls_data &doll,
     {
         monster_info minfo(MONS_PLAYER, MONS_PLAYER);
         minfo.props[MONSTER_TILE_KEY] = int(doll.parts[TILEP_PART_BASE]);
-        item_def *item;
-        if (const item_def* eq = you.equipment.get_first_slot_item(SLOT_WEAPON))
+        ItemDef *item;
+        if (const ItemDef* eq = you.equipment.get_first_slot_item(SLOT_WEAPON))
         {
-            item = new item_def(*eq);
+            item = new ItemDef(*eq);
             minfo.inv[MSLOT_WEAPON].reset(item);
         }
-        if (const item_def* eq = you.equipment.get_first_slot_item(SLOT_OFFHAND))
+        if (const ItemDef* eq = you.equipment.get_first_slot_item(SLOT_OFFHAND))
         {
-            item = new item_def(*eq);
+            item = new ItemDef(*eq);
             minfo.inv[MSLOT_SHIELD].reset(item);
         }
         tileidx_t mcache_idx = mcache.register_monster(minfo);

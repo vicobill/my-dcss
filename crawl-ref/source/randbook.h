@@ -44,7 +44,7 @@ void theme_book_spells(spschool discipline_1,
                        int num_spells,
                        vector<ESpellType> &spells);
 
-void build_themed_book(item_def &book,
+void build_themed_book(ItemDef &book,
                        themed_spell_filter filter = basic_themed_spell_filter,
                        function<spschool()> get_discipline
                             = random_book_theme,
@@ -54,13 +54,13 @@ void build_themed_book(item_def &book,
 void fixup_randbook_disciplines(spschool &discipline_1,
                                 spschool &discipline_2,
                                 const vector<ESpellType> &spells);
-void init_book_theme_randart(item_def &book, vector<ESpellType> spells);
-void name_book_theme_randart(item_def &book, spschool discipline_1,
+void init_book_theme_randart(ItemDef &book, vector<ESpellType> spells);
+void name_book_theme_randart(ItemDef &book, spschool discipline_1,
                              spschool discipline_2,
                              string owner = "", string subject = "");
 
-bool make_book_level_randart(item_def &book, int level = -1, bool sif = false);
-void acquire_themed_randbook(item_def &book, int agent);
+bool make_book_level_randart(ItemDef &book, int level = -1, bool sif = false);
+void acquire_themed_randbook(ItemDef &book, int agent);
 
 /* Public for testing purposes only: do not use elsewhere */
-void _set_book_spell_list(item_def &book, vector<ESpellType> spells);
+void _set_book_spell_list(ItemDef &book, vector<ESpellType> spells);

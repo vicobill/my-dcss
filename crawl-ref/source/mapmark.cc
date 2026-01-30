@@ -116,7 +116,7 @@ map_marker *map_marker::parse_marker(const string &s, const string &ctx)
 
 map_feature_marker::map_feature_marker(
     const coord_def &p,
-    dungeon_feature_type _feat)
+    EDungeonFeatureType _feat)
     : map_marker(MAT_FEATURE, p), feat(_feat)
 {
 }
@@ -136,7 +136,7 @@ void map_feature_marker::write(writer &outf) const
 void map_feature_marker::read(reader &inf)
 {
     map_marker::read(inf);
-    feat = static_cast<dungeon_feature_type>(unmarshallShort(inf));
+    feat = static_cast<EDungeonFeatureType>(unmarshallShort(inf));
 }
 
 map_marker *map_feature_marker::clone() const
@@ -158,7 +158,7 @@ map_marker *map_feature_marker::parse(const string &s, const string &)
     string raw = s;
     strip_tag(raw, "feat:", true);
 
-    const dungeon_feature_type ft = dungeon_feature_by_name(raw);
+    const EDungeonFeatureType ft = dungeon_feature_by_name(raw);
     if (ft == DNGN_UNSEEN)
     {
         throw bad_map_marker_f("Bad feature marker: %s (unknown feature '%s')",
@@ -733,7 +733,7 @@ string map_phoenix_marker::debug_describe() const
 // map_door_seal_marker
 
 map_door_seal_marker::map_door_seal_marker(const coord_def& p,
-                    int dur, int mnum, dungeon_feature_type oldfeat)
+                    int dur, int mnum, EDungeonFeatureType oldfeat)
     : map_marker(MAT_DOOR_SEAL, p), duration(dur), mon_num(mnum),
         old_feature(oldfeat)
 {
@@ -753,7 +753,7 @@ void map_door_seal_marker::read(reader &in)
 
     duration = unmarshallShort(in);
     mon_num = unmarshallShort(in);
-    old_feature = static_cast<dungeon_feature_type>(unmarshallUByte(in));
+    old_feature = static_cast<EDungeonFeatureType>(unmarshallUByte(in));
 }
 
 map_marker *map_door_seal_marker::read(reader &in, map_marker_type)
@@ -779,8 +779,8 @@ string map_door_seal_marker::debug_describe() const
 // map_terrain_change_marker
 
 map_terrain_change_marker::map_terrain_change_marker (const coord_def& p,
-                    dungeon_feature_type oldfeat, dungeon_feature_type newfeat,
-                    unsigned short flv_oldfeat, unsigned short flv_oldfeat_idx,
+                    EDungeonFeatureType oldfeat, EDungeonFeatureType newfeat,
+                    uint16_t flv_oldfeat, uint16_t flv_oldfeat_idx,
                     int dur, terrain_change_type ctype, int mnum, int oldcol)
     : map_marker(MAT_TERRAIN_CHANGE, p), duration(dur), mon_num(mnum),
       old_feature(oldfeat), new_feature(newfeat), flv_old_feature(flv_oldfeat),
@@ -806,8 +806,8 @@ void map_terrain_change_marker::read(reader &in)
     map_marker::read(in);
 
     duration = unmarshallShort(in);
-    old_feature = static_cast<dungeon_feature_type>(unmarshallUByte(in));
-    new_feature = static_cast<dungeon_feature_type>(unmarshallUByte(in));
+    old_feature = static_cast<EDungeonFeatureType>(unmarshallUByte(in));
+    new_feature = static_cast<EDungeonFeatureType>(unmarshallUByte(in));
 #if TAG_MAJOR_VERSION == 34
     if (in.getMinorVersion() < TAG_MINOR_SAVE_TERRAIN_FLAVOUR)
     {
@@ -944,7 +944,7 @@ string map_cloud_spreader_marker::debug_describe() const
 
 map_position_marker::map_position_marker(
     const coord_def &p,
-    dungeon_feature_type _feat,
+    EDungeonFeatureType _feat,
     const coord_def _dest)
     : map_marker(MAT_POSITION, p), feat(_feat), dest(_dest)
 {
@@ -1371,7 +1371,7 @@ void remove_markers_and_listeners_at(coord_def p)
  * @returns       The position marker if one exists, otherwise nullptr.
  **/
 map_position_marker *get_position_marker_at(const coord_def &pos,
-                                            dungeon_feature_type feat)
+                                            EDungeonFeatureType feat)
 {
     for (map_marker *m : env.markers.get_markers_at(pos))
     {

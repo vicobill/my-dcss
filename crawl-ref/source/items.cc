@@ -85,19 +85,19 @@
 #include "xom.h"
 #include "zot.h" // bezotted, print_gem_warnings
 
-static int _autopickup_subtype(const item_def &item);
-static void _autoinscribe_item(item_def& item);
+static int _autopickup_subtype(const ItemDef &item);
+static void _autoinscribe_item(ItemDef& item);
 static void _autoinscribe_floor_items();
 static void _autoinscribe_inventory();
 static void _maybe_disable_autopickup_for_dropped_items(vector<SelItem> &items);
 static void _multidrop(vector<SelItem> tmp_items);
-static bool _merge_items_into_inv(item_def &it, int quant_got,
+static bool _merge_items_into_inv(ItemDef &it, int quant_got,
                                   int &inv_slot, bool quiet);
 
 static bool will_autopickup   = false;
 static bool will_autoinscribe = false;
 
-static inline string _autopickup_item_name(const item_def &item)
+static inline string _autopickup_item_name(const ItemDef &item)
 {
     return userdef_annotate_item(STASH_LUA_SEARCH_ANNOTATE, &item)
            + item_prefix(item, false) + " " + item.name(DESC_PLAIN);
@@ -289,13 +289,13 @@ stack_iterator::operator bool() const
     return cur_link != NON_ITEM;
 }
 
-item_def& stack_iterator::operator*() const
+ItemDef& stack_iterator::operator*() const
 {
     ASSERT(cur_link != NON_ITEM);
     return env.item[cur_link];
 }
 
-item_def* stack_iterator::operator->() const
+ItemDef* stack_iterator::operator->() const
 {
     ASSERT(cur_link != NON_ITEM);
     return &env.item[cur_link];
@@ -339,13 +339,13 @@ mon_inv_iterator::operator bool() const
     return type < NUM_MONSTER_SLOTS;
 }
 
-item_def& mon_inv_iterator::operator*() const
+ItemDef& mon_inv_iterator::operator*() const
 {
     ASSERT(mon.inv[type] != NON_ITEM);
     return env.item[mon.inv[type]];
 }
 
-item_def* mon_inv_iterator::operator->() const
+ItemDef* mon_inv_iterator::operator->() const
 {
     ASSERT(mon.inv[type] != NON_ITEM);
     return &env.item[mon.inv[type]];
@@ -405,7 +405,7 @@ bool dec_inv_item_quantity(int obj, int amount)
 // Returns true if stack of items no longer exists.
 bool dec_mitm_item_quantity(int obj, int amount, bool player_action)
 {
-    item_def &item = env.item[obj];
+    ItemDef &item = env.item[obj];
     if (amount > item.quantity)
         amount = item.quantity; // can't use min due to type mismatch
 
@@ -501,7 +501,7 @@ void unlink_item(int dest)
         {
             if (ii->index() == dest)
             {
-                item_def& item = *ii;
+                ItemDef& item = *ii;
                 mons->inv[ii.slot()] = NON_ITEM;
 
                 item.pos.reset();
@@ -619,7 +619,7 @@ void unlink_item(int dest)
 #endif
 }
 
-void destroy_item(item_def &item, bool never_created)
+void destroy_item(ItemDef &item, bool never_created)
 {
     if (!item.defined())
         return;
@@ -645,7 +645,7 @@ void destroy_item(int dest, bool never_created)
     destroy_item(env.item[dest], never_created);
 }
 
-static void _handle_gone_item(const item_def &item)
+static void _handle_gone_item(const ItemDef &item)
 {
     if (player_in_branch(BRANCH_ABYSS)
         && item.orig_place.branch == BRANCH_ABYSS)
@@ -655,13 +655,13 @@ static void _handle_gone_item(const item_def &item)
     }
 }
 
-void item_was_lost(const item_def &item)
+void item_was_lost(const ItemDef &item)
 {
     _handle_gone_item(item);
     xom_check_lost_item(item);
 }
 
-void item_was_destroyed(const item_def &item)
+void item_was_destroyed(const ItemDef &item)
 {
     _handle_gone_item(item);
     xom_check_destroyed_item(item);
@@ -705,9 +705,9 @@ int count_movable_items(int obj)
  * @param[in] obj The location link; an index in env.item.
  * @param exclude_stationary If true, don't include stationary items.
 */
-vector<item_def*> item_list_on_square(int obj)
+vector<ItemDef*> item_list_on_square(int obj)
 {
-    vector<item_def*> items;
+    vector<ItemDef*> items;
     for (stack_iterator si(obj); si; ++si)
         items.push_back(& (*si));
     return items;
@@ -715,9 +715,9 @@ vector<item_def*> item_list_on_square(int obj)
 
 // no overloading by return type, so some ugly code duplication. (There may be
 // cleverer template things to do.)
-vector<const item_def*> const_item_list_on_square(int obj)
+vector<const ItemDef*> const_item_list_on_square(int obj)
 {
-    vector<const item_def*> items;
+    vector<const ItemDef*> items;
     for (stack_iterator si(obj); si; ++si)
         items.push_back(& (*si));
     return items;
@@ -734,7 +734,7 @@ void request_autopickup(bool do_pickup)
     will_autopickup = do_pickup;
 }
 
-bool item_is_branded(const item_def& item)
+bool item_is_branded(const ItemDef& item)
 {
     switch (item.base_type)
     {
@@ -774,7 +774,7 @@ static bool _immune_to_brand(brand_type brand)
     }
 }
 
-bool item_is_unusual(const item_def& item)
+bool item_is_unusual(const ItemDef& item)
 {
     if (item.base_type == OBJ_WEAPONS)
     {
@@ -797,7 +797,7 @@ bool item_is_unusual(const item_def& item)
                   { return p.matches(name); });
 }
 
-bool item_is_worth_listing(const item_def& item)
+bool item_is_worth_listing(const ItemDef& item)
 {
     if (item_is_unusual(item))
         return true;
@@ -819,7 +819,7 @@ bool item_is_worth_listing(const item_def& item)
 }
 
 // 3 - unrandart, 2 - artefact, 1 - glowing/runed, 0 - mundane
-static int _item_name_specialness(const item_def& item)
+static int _item_name_specialness(const ItemDef& item)
 {
     if (is_unrandom_artefact(item) || is_xp_evoker(item))
         return 3;
@@ -851,13 +851,13 @@ static int _item_name_specialness(const item_def& item)
     return 0;
 }
 
-string item_message(vector<const item_def *> const &items)
+string item_message(vector<const ItemDef *> const &items)
 {
     if (static_cast<int>(items.size()) >= Options.item_stack_summary_minimum)
     {
         string out_string;
-        vector<unsigned int> item_chars;
-        for (unsigned int i = 0; i < items.size() && i < 50; ++i)
+        vector<uint32_t> item_chars;
+        for (uint32_t i = 0; i < items.size() && i < 50; ++i)
         {
             cglyph_t g = get_item_glyph(*items[i]);
             item_chars.push_back(g.ch * 0x100 +
@@ -867,7 +867,7 @@ string item_message(vector<const item_def *> const &items)
 
         int cur_state = -1;
         string colour = "";
-        for (unsigned int i = 0; i < item_chars.size(); ++i)
+        for (uint32_t i = 0; i < item_chars.size(); ++i)
         {
             const int specialness = 10 - (item_chars[i] % 0x100);
             if (specialness != cur_state)
@@ -900,7 +900,7 @@ string item_message(vector<const item_def *> const &items)
     }
 
     vector<string> colour_names;
-    for (const item_def *it : items)
+    for (const ItemDef *it : items)
         colour_names.push_back(menu_colour_item_name(*it, DESC_A));
 
     return join_strings(colour_names.begin(), colour_names.end(), "; ");
@@ -921,7 +921,7 @@ void item_check()
     // Special case
     if (items.size() == 1)
     {
-        const item_def& it(*items[0]);
+        const ItemDef& it(*items[0]);
         string name = menu_colour_item_name(it, DESC_A);
         strm << "You see here " << name << '.' << endl;
         return;
@@ -944,7 +944,7 @@ void item_check()
         // If there are 2 or more non-corpse items here, we might need
         // a hint.
         int count = 0;
-        for (const item_def *it : items)
+        for (const ItemDef *it : items)
         {
             if (it->base_type == OBJ_CORPSES)
                 continue;
@@ -958,7 +958,7 @@ void item_check()
     }
 }
 
-bool item_def::is_identified() const
+bool ItemDef::is_identified() const
 {
     if (flags & ISFLAG_IDENTIFIED)
         return true;
@@ -969,7 +969,7 @@ bool item_def::is_identified() const
     return false;
 }
 
-void identify_item(item_def& item)
+void identify_item(ItemDef& item)
 {
     if (item.is_identified())
         return;
@@ -1003,7 +1003,7 @@ void identify_item(item_def& item)
 
 // Identify a wand or equipment item the player stepped on.
 // Returns true if the player learned something.
-static bool _id_floor_item(item_def &item)
+static bool _id_floor_item(ItemDef &item)
 {
     if (item.base_type == OBJ_WANDS)
     {
@@ -1113,19 +1113,19 @@ void pickup_menu(int item_link)
         you.turn_is_over = true;
 }
 
-bool origin_known(const item_def &item)
+bool origin_known(const ItemDef &item)
 {
     return item.orig_place != level_id();
 }
 
-void origin_reset(item_def &item)
+void origin_reset(ItemDef &item)
 {
     item.orig_place.clear();
     item.orig_monnum = 0;
 }
 
 // We have no idea where the player found this item.
-void origin_set_unknown(item_def &item)
+void origin_set_unknown(ItemDef &item)
 {
     if (!origin_known(item))
     {
@@ -1135,7 +1135,7 @@ void origin_set_unknown(item_def &item)
 }
 
 // This item is starting equipment.
-void origin_set_startequip(item_def &item)
+void origin_set_startequip(ItemDef &item)
 {
     if (!origin_known(item))
     {
@@ -1144,7 +1144,7 @@ void origin_set_startequip(item_def &item)
     }
 }
 
-void origin_set_monster(item_def &item, const Monster* mons)
+void origin_set_monster(ItemDef &item, const Monster* mons)
 {
     if (!origin_known(item))
     {
@@ -1154,26 +1154,26 @@ void origin_set_monster(item_def &item, const Monster* mons)
     }
 }
 
-void origin_purchased(item_def &item)
+void origin_purchased(ItemDef &item)
 {
     // We don't need to check origin_known if it's a shop purchase
     item.orig_place  = level_id::current();
     item.orig_monnum = -IT_SRC_SHOP;
 }
 
-void origin_acquired(item_def &item, int agent)
+void origin_acquired(ItemDef &item, int agent)
 {
     // We don't need to check origin_known if it's a divine gift
     item.orig_place  = level_id::current();
     item.orig_monnum = -agent;
 }
 
-static string _milestone_collectible(const item_def &item)
+static string _milestone_collectible(const ItemDef &item)
 {
     return string("found ") + item.name(DESC_A) + ".";
 }
 
-void milestone_check(const item_def &item)
+void milestone_check(const ItemDef &item)
 {
     if (item.base_type == OBJ_RUNES)
         mark_milestone("rune", _milestone_collectible(item));
@@ -1183,7 +1183,7 @@ void milestone_check(const item_def &item)
         mark_milestone("orb", "found the Orb of Zot!");
 }
 
-static void _check_note_item(item_def &item)
+static void _check_note_item(ItemDef &item)
 {
     if (item.flags & (ISFLAG_NOTED_GET | ISFLAG_NOTED_ID))
         return;
@@ -1214,7 +1214,7 @@ void origin_set(const coord_def& where)
     }
 }
 
-static void _origin_freeze(item_def &item)
+static void _origin_freeze(ItemDef &item)
 {
     if (!origin_known(item))
     {
@@ -1223,7 +1223,7 @@ static void _origin_freeze(item_def &item)
     }
 }
 
-static string _origin_monster_name(const item_def &item)
+static string _origin_monster_name(const ItemDef &item)
 {
     const EMonsterType monnum = static_cast<EMonsterType>(item.orig_monnum);
     if (monnum == MONS_PLAYER_GHOST)
@@ -1233,17 +1233,17 @@ static string _origin_monster_name(const item_def &item)
     return mons_type_name(monnum, DESC_A);
 }
 
-static string _origin_place_desc(const item_def &item)
+static string _origin_place_desc(const ItemDef &item)
 {
     return prep_branch_level_name(item.orig_place);
 }
 
-static bool _origin_is_special(const item_def &item)
+static bool _origin_is_special(const ItemDef &item)
 {
     return item.orig_place == level_id(BRANCH_DUNGEON, 0);
 }
 
-bool origin_describable(const item_def &item)
+bool origin_describable(const ItemDef &item)
 {
     return origin_known(item)
            && !_origin_is_special(item)
@@ -1252,13 +1252,13 @@ bool origin_describable(const item_def &item)
            && item.base_type != OBJ_CORPSES;
 }
 
-static string _article_it(const item_def &/*item*/)
+static string _article_it(const ItemDef &/*item*/)
 {
     // "it" is always correct, since gloves and boots also come in pairs.
     return "it";
 }
 
-static bool _origin_is_original_equip(const item_def &item)
+static bool _origin_is_original_equip(const ItemDef &item)
 {
     return _origin_is_special(item) && item.orig_monnum == -IT_SRC_START;
 }
@@ -1270,7 +1270,7 @@ static bool _origin_is_original_equip(const item_def &item)
  * @returns         The god that gifted this item to the player, if any;
  *                  else GOD_NO_GOD.
  */
-EGodType origin_as_god_gift(const item_def& item)
+EGodType origin_as_god_gift(const ItemDef& item)
 {
     const EGodType ogod = static_cast<EGodType>(-item.orig_monnum);
     if (ogod <= GOD_NO_GOD || ogod >= NUM_GODS)
@@ -1278,7 +1278,7 @@ EGodType origin_as_god_gift(const item_def& item)
     return ogod;
 }
 
-bool origin_is_acquirement(const item_def& item, item_source_type *type)
+bool origin_is_acquirement(const ItemDef& item, item_source_type *type)
 {
     item_source_type junk;
     if (type == nullptr)
@@ -1304,7 +1304,7 @@ bool origin_is_acquirement(const item_def& item, item_source_type *type)
     return false;
 }
 
-string origin_desc(const item_def &item)
+string origin_desc(const ItemDef &item)
 {
     if (!origin_describable(item))
         return "";
@@ -1381,7 +1381,7 @@ bool pickup_single_item(int link, int qty)
 {
     ASSERT(link != NON_ITEM);
 
-    item_def* item = &env.item[link];
+    ItemDef* item = &env.item[link];
     if (item_is_stationary(env.item[link]))
     {
         mpr("You can't pick that up.");
@@ -1558,7 +1558,7 @@ void pickup(bool partial_quantity)
         you.last_pickup = tmp_l_p;
 }
 
-bool is_stackable_item(const item_def &item)
+bool is_stackable_item(const ItemDef &item)
 {
     if (!item.defined())
         return false;
@@ -1583,7 +1583,7 @@ bool is_stackable_item(const item_def &item)
     return false;
 }
 
-bool items_similar(const item_def &item1, const item_def &item2)
+bool items_similar(const ItemDef &item1, const ItemDef &item2)
 {
     // Base and sub-types must always be the same to stack.
     if (item1.base_type != item2.base_type || item1.sub_type != item2.sub_type)
@@ -1611,7 +1611,7 @@ bool items_similar(const item_def &item1, const item_def &item2)
     return true;
 }
 
-bool items_stack(const item_def &item1, const item_def &item2)
+bool items_stack(const ItemDef &item1, const ItemDef &item2)
 {
     // Both items must be stackable.
     if (!is_stackable_item(item1) || !is_stackable_item(item2)
@@ -1627,7 +1627,7 @@ bool items_stack(const item_def &item1, const item_def &item2)
         && item1.is_identified() == item2.is_identified();
 }
 
-static int _userdef_find_free_slot(const item_def &i)
+static int _userdef_find_free_slot(const ItemDef &i)
 {
     int slot = -1;
     if (!clua.callfn("c_assign_invletter", "i>d", &i, &slot))
@@ -1640,7 +1640,7 @@ static int _userdef_find_free_slot(const item_def &i)
 // For gear, this slot will match the letter assigned to the item.
 // For consumables, it will be the first free index (regardless of letter) and
 // the letter must be determined later.
-int find_free_slot(const item_def &i)
+int find_free_slot(const ItemDef &i)
 {
     if (inventory_category_for(i) == INVENT_CONSUMABLE)
     {
@@ -1720,7 +1720,7 @@ int find_free_slot(const item_def &i)
 #undef slotisfree
 }
 
-static void _got_item(item_def& item)
+static void _got_item(ItemDef& item)
 {
     seen_item(item);
     shopping_list.cull_identical_items(item);
@@ -1730,7 +1730,7 @@ static void _got_item(item_def& item)
         item.props.erase(NEEDS_AUTOPICKUP_KEY);
 }
 
-void get_gold(const item_def& item, int quant, bool quiet)
+void get_gold(const ItemDef& item, int quant, bool quiet)
 {
     you.attribute[ATTR_GOLD_FOUND] += quant;
 
@@ -1752,14 +1752,14 @@ void get_gold(const item_def& item, int quant, bool quiet)
     }
 }
 
-void note_inscribe_item(item_def &item)
+void note_inscribe_item(ItemDef &item)
 {
     _autoinscribe_item(item);
     _origin_freeze(item);
     _check_note_item(item);
 }
 
-static bool _put_item_in_inv(item_def& it, int quant_got, bool quiet, bool& put_in_inv)
+static bool _put_item_in_inv(ItemDef& it, int quant_got, bool quiet, bool& put_in_inv)
 {
     put_in_inv = false;
     if (item_is_stationary(it))
@@ -1797,7 +1797,7 @@ static bool _put_item_in_inv(item_def& it, int quant_got, bool quiet, bool& put_
 // Currently only used for moving shop items into inventory, since they are
 // not in env.item. This doesn't work with partial pickup, because that requires
 // an env.item slot...
-bool move_item_to_inv(item_def& item, bool quiet)
+bool move_item_to_inv(ItemDef& item, bool quiet)
 {
     bool junk;
     return _put_item_in_inv(item, item.quantity, quiet, junk);
@@ -1815,7 +1815,7 @@ bool move_item_to_inv(item_def& item, bool quiet)
 */
 bool move_item_to_inv(int obj, int quant_got, bool quiet)
 {
-    item_def &it = env.item[obj];
+    ItemDef &it = env.item[obj];
     const coord_def old_item_pos = it.pos;
 
     bool actually_went_in = false;
@@ -1842,7 +1842,7 @@ bool move_item_to_inv(int obj, int quant_got, bool quiet)
     return keep_going;
 }
 
-static void _get_book(item_def& it)
+static void _get_book(ItemDef& it)
 {
     if (it.sub_type != BOOK_MANUAL)
     {
@@ -1888,7 +1888,7 @@ static void _get_book(item_def& it)
     you.skills_to_show.insert(sk);
 }
 
-static void _get_voucher(item_def& it)
+static void _get_voucher(ItemDef& it)
 {
     if (it.sub_type != MISC_SHOP_VOUCHER)
         return;
@@ -1902,7 +1902,7 @@ static void _get_voucher(item_def& it)
 // Declared here for use by tags to load old saves.
 void add_held_books_to_library()
 {
-    for (item_def& it : you.inv)
+    for (ItemDef& it : you.inv)
     {
         if (it.base_type == OBJ_BOOKS)
         {
@@ -1926,7 +1926,7 @@ static bool _got_all_pan_runes()
  * @param it      The item (rune) to pick up.
  * @param quiet   Whether to suppress (most?) messages.
  */
-static void _get_rune(const item_def& it, bool quiet)
+static void _get_rune(const ItemDef& it, bool quiet)
 {
     if (!you.runes[it.sub_type])
         you.runes.set(it.sub_type);
@@ -1993,7 +1993,7 @@ static bool _got_all_gems()
     return true;
 }
 
-static void _get_gem(const item_def& it, bool quiet)
+static void _get_gem(const ItemDef& it, bool quiet)
 {
     you.gems_found.set(it.sub_type);
     if (quiet)
@@ -2046,7 +2046,7 @@ static void _get_orb()
  * not placed.
  * @param quiet             Whether to suppress pickup messages.
  */
-static bool _merge_stackable_item_into_inv(const item_def &it, int quant_got,
+static bool _merge_stackable_item_into_inv(const ItemDef &it, int quant_got,
                                            int &inv_slot, bool quiet)
 {
     for (inv_slot = 0; inv_slot < ENDOFPACK; inv_slot++)
@@ -2098,7 +2098,7 @@ static bool _merge_stackable_item_into_inv(const item_def &it, int quant_got,
     return false;
 }
 
-static bool _merge_evokers(const item_def &it, int &inv_slot, bool quiet)
+static bool _merge_evokers(const ItemDef &it, int &inv_slot, bool quiet)
 {
     for (inv_slot = MAX_GEAR; inv_slot < ENDOFPACK; inv_slot++)
     {
@@ -2150,7 +2150,7 @@ static bool _merge_evokers(const item_def &it, int &inv_slot, bool quiet)
  * not placed.
  * @param quiet             Whether to suppress pickup messages.
  */
-static bool _merge_wand_charges(const item_def &it, int &inv_slot, bool quiet)
+static bool _merge_wand_charges(const ItemDef &it, int &inv_slot, bool quiet)
 {
     for (inv_slot = MAX_GEAR; inv_slot < ENDOFPACK; inv_slot++)
     {
@@ -2181,7 +2181,7 @@ static bool _merge_wand_charges(const item_def &it, int &inv_slot, bool quiet)
 }
 
 // Returns the preferred letter for a given consumable item.
-static int _letter_for_consumable(item_def& item, bool first_pickup)
+static int _letter_for_consumable(ItemDef& item, bool first_pickup)
 {
     // If this is an identified item, first check the consumable_slot option to
     // see any default assignment and use this.
@@ -2311,7 +2311,7 @@ static int _letter_for_consumable(item_def& item, bool first_pickup)
 // Assigns a letter to an item in you.inv.
 // For gear, this will strictly correspond to its index.
 // For consumables, this is more complicated.
-static int _assign_inventory_letter(item_def& item)
+static int _assign_inventory_letter(ItemDef& item)
 {
     if (inventory_category_for(item) == INVENT_GEAR)
         return index_to_letter(item.link);
@@ -2327,7 +2327,7 @@ static int _assign_inventory_letter(item_def& item)
  * @param quiet    If true, don't print a message about moving this item.
  * @returns the new location of the item if it was moved, null otherwise.
  */
-item_def *auto_assign_item_slot(item_def& item, bool quiet)
+ItemDef *auto_assign_item_slot(ItemDef& item, bool quiet)
 {
     if (!item.defined())
         return nullptr;
@@ -2402,14 +2402,14 @@ item_def *auto_assign_item_slot(item_def& item, bool quiet)
  * @param quiet           Suppresses pickup messages.
  * @return                The inventory slot the item was placed in.
  */
-static int _place_item_in_free_slot(item_def &it, int quant_got,
+static int _place_item_in_free_slot(ItemDef &it, int quant_got,
                                     bool quiet)
 {
     int freeslot = find_free_slot(it);
     ASSERT_RANGE(freeslot, 0, ENDOFPACK);
     ASSERT(!you.inv[freeslot].defined());
 
-    item_def &item = you.inv[freeslot];
+    ItemDef &item = you.inv[freeslot];
     // Copy item.
     item          = it;
     item.link     = freeslot;
@@ -2432,7 +2432,7 @@ static int _place_item_in_free_slot(item_def &it, int quant_got,
     quiver::on_actions_changed();
     item_skills(item, you.skills_to_show);
 
-    if (const item_def* newitem = auto_assign_item_slot(item))
+    if (const ItemDef* newitem = auto_assign_item_slot(item))
         return newitem->link;
     else if (!quiet)
     {
@@ -2457,7 +2457,7 @@ static int _place_item_in_free_slot(item_def &it, int quant_got,
  *              item pickup failure) aren't printed.
  * @return Whether something was successfully picked up.
  */
-static bool _merge_items_into_inv(item_def &it, int quant_got,
+static bool _merge_items_into_inv(ItemDef &it, int quant_got,
                                   int &inv_slot, bool quiet)
 {
     inv_slot = -1;
@@ -2546,7 +2546,7 @@ void mark_items_non_pickup_at(const coord_def &pos)
     }
 }
 
-void clear_item_pickup_flags(item_def &item)
+void clear_item_pickup_flags(ItemDef &item)
 {
     item.flags &= ~(ISFLAG_THROWN | ISFLAG_DROPPED | ISFLAG_NO_PICKUP);
 }
@@ -2569,7 +2569,7 @@ bool move_item_to_grid(int *const obj, const coord_def& p, bool silent)
     if (ob == NON_ITEM || !env.item[ob].defined())
         return false;
 
-    item_def& item(env.item[ob]);
+    ItemDef& item(env.item[ob]);
     bool move_below = item_is_stationary(item);
 
     if (!silenced(p) && !silent)
@@ -2683,7 +2683,7 @@ void move_item_stack_to_grid(const coord_def& from, const coord_def& to)
 
 // Returns the mitm index of the item. If the item was copied but destroyed,
 // returns -1. If there was no space to copy it, returns NON_ITEM.
-int copy_item_to_grid(const item_def &item, const coord_def& p,
+int copy_item_to_grid(const ItemDef &item, const coord_def& p,
                         int quant_drop, bool mark_dropped, bool silent)
 {
     ASSERT_IN_BOUNDS(p);
@@ -2711,7 +2711,7 @@ int copy_item_to_grid(const item_def &item, const coord_def& p,
         {
             if (items_stack(item, *si))
             {
-                item_def copy = item;
+                ItemDef copy = item;
                 inc_mitm_item_quantity(si->index(), quant_drop);
 
                 if (mark_dropped)
@@ -2733,7 +2733,7 @@ int copy_item_to_grid(const item_def &item, const coord_def& p,
     int new_item_idx = get_mitm_slot(10);
     if (new_item_idx == NON_ITEM)
         return NON_ITEM;
-    item_def& new_item = env.item[new_item_idx];
+    ItemDef& new_item = env.item[new_item_idx];
 
     // Copy item.
     new_item = item;
@@ -2756,7 +2756,7 @@ int copy_item_to_grid(const item_def &item, const coord_def& p,
     return new_item_idx;
 }
 
-coord_def item_pos(const item_def &item)
+coord_def item_pos(const ItemDef &item)
 {
     coord_def pos = item.pos;
     if (pos == ITEM_IN_MONSTER_INVENTORY)
@@ -2793,13 +2793,13 @@ bool move_top_item(const coord_def &pos, const coord_def &dest)
     return true;
 }
 
-const item_def* top_item_at(const coord_def& where)
+const ItemDef* top_item_at(const coord_def& where)
 {
     const int link = you.visible_igrd(where);
     return (link == NON_ITEM) ? nullptr : &env.item[link];
 }
 
-static bool _check_dangerous_drop(const item_def & item)
+static bool _check_dangerous_drop(const ItemDef & item)
 {
     if (!feat_eliminates_items(env.grid(you.pos())))
         return true;
@@ -2832,7 +2832,7 @@ static bool _check_dangerous_drop(const item_def & item)
  */
 bool drop_item(int item_dropped, int quant_drop)
 {
-    item_def &item = you.inv[item_dropped];
+    ItemDef &item = you.inv[item_dropped];
 
     if (quant_drop < 0 || quant_drop > item.quantity)
         quant_drop = item.quantity;
@@ -2906,7 +2906,7 @@ void drop_last()
 
     for (const auto &entry : you.last_pickup)
     {
-        const item_def* item = &you.inv[entry.first];
+        const ItemDef* item = &you.inv[entry.first];
         if (item->quantity > 0)
             items_to_drop.emplace_back(entry.first, entry.second, item);
     }
@@ -2921,7 +2921,7 @@ void drop_last()
     }
 }
 
-mon_inv_type get_mon_equip_slot(const Monster* mon, const item_def &item)
+mon_inv_type get_mon_equip_slot(const Monster* mon, const ItemDef &item)
 {
     ASSERT(mon->alive());
 
@@ -2955,12 +2955,12 @@ static bool _drop_item_order(const SelItem &first, const SelItem &second)
         return first.slot < second.slot;
 }
 
-void set_item_autopickup(const item_def &item, autopickup_level_type ap)
+void set_item_autopickup(const ItemDef &item, autopickup_level_type ap)
 {
     you.force_autopickup[item.base_type][_autopickup_subtype(item)] = ap;
 }
 
-int item_autopickup_level(const item_def &item)
+int item_autopickup_level(const ItemDef &item)
 {
     return you.force_autopickup[item.base_type][_autopickup_subtype(item)];
 }
@@ -2968,10 +2968,10 @@ int item_autopickup_level(const item_def &item)
 static void _maybe_disable_autopickup_for_dropped_items(vector<SelItem> &items)
 {
     int autopickup_remove_count = 0;
-    const item_def *last_touched_item;
+    const ItemDef *last_touched_item;
     for (SelItem &si : items)
     {
-        const item_def& item = *si.item;
+        const ItemDef& item = *si.item;
         if (!item.is_identified() || is_artefact(item))
             continue;
 
@@ -3036,14 +3036,14 @@ static void _multidrop(vector<SelItem> tmp_items)
         // in order to prevent misleading messages when dropping
         // 15 of 25 arrows inscribed with {!d}.
         if (si.quantity && si.quantity != item_quant)
-            const_cast<item_def*>(si.item)->quantity = si.quantity;
+            const_cast<ItemDef*>(si.item)->quantity = si.quantity;
 
         // Check if we can add it to the multidrop list.
         bool warning_ok = check_warning_inscriptions(*(si.item), OPER_DROP);
 
         // Restore the item quantity if we mangled it.
         if (item_quant != si.item->quantity)
-            const_cast<item_def*>(si.item)->quantity = item_quant;
+            const_cast<ItemDef*>(si.item)->quantity = item_quant;
 
         if (warning_ok)
             items_for_multidrop.push_back(si);
@@ -3064,7 +3064,7 @@ static void _multidrop(vector<SelItem> tmp_items)
         start_delay<MultidropDelay>(items_for_multidrop.size(), items_for_multidrop);
 }
 
-static void _autoinscribe_item(item_def& item)
+static void _autoinscribe_item(ItemDef& item)
 {
     // If there's an inscription already, do nothing - except
     // for automatically generated inscriptions
@@ -3140,7 +3140,7 @@ void autoinscribe()
  * sub_type or where the sub_type is always known. Otherwise the value of the
  * max subtype.
 */
-static int _autopickup_subtype(const item_def &item)
+static int _autopickup_subtype(const ItemDef &item)
 {
     // Sensed items.
     if (item.base_type >= NUM_OBJECT_CLASSES)
@@ -3182,7 +3182,7 @@ static int _autopickup_subtype(const item_def &item)
     }
 }
 
-static bool _is_option_autopickup(const item_def &item, bool ignore_force)
+static bool _is_option_autopickup(const ItemDef &item, bool ignore_force)
 {
     if (item.base_type < NUM_OBJECT_CLASSES)
     {
@@ -3224,7 +3224,7 @@ static bool _is_option_autopickup(const item_def &item, bool ignore_force)
  *                     \ menu (default false).
  * @return True if the object should be picked up.
  */
-bool item_needs_autopickup(const item_def &item, bool ignore_force)
+bool item_needs_autopickup(const ItemDef &item, bool ignore_force)
 {
     if (crawl_state.game_is_arena())
         return false;
@@ -3264,19 +3264,19 @@ bool can_autopickup()
     return true;
 }
 
-typedef bool (*item_comparer)(const item_def& pickup_item,
-                              const item_def& inv_item);
+typedef bool (*item_comparer)(const ItemDef& pickup_item,
+                              const ItemDef& inv_item);
 
-static bool _identical_types(const item_def& pickup_item,
-                             const item_def& inv_item)
+static bool _identical_types(const ItemDef& pickup_item,
+                             const ItemDef& inv_item)
 {
     return pickup_item.is_type(inv_item.base_type, inv_item.sub_type);
 }
 
-static bool _similar_equip(const item_def& pickup_item,
-                           const item_def& inv_item)
+static bool _similar_equip(const ItemDef& pickup_item,
+                           const ItemDef& inv_item)
 {
-    const equipment_slot inv_slot = get_item_slot(inv_item);
+    const EEquipmentSlot inv_slot = get_item_slot(inv_item);
 
     if (inv_slot == SLOT_UNUSED)
         return false;
@@ -3293,8 +3293,8 @@ static bool _similar_equip(const item_def& pickup_item,
            && get_damage_type(pickup_item) == get_damage_type(inv_item);
 }
 
-static bool _similar_wands(const item_def& pickup_item,
-                           const item_def& inv_item)
+static bool _similar_wands(const ItemDef& pickup_item,
+                           const ItemDef& inv_item)
 {
     if (inv_item.base_type != OBJ_WANDS)
         return false;
@@ -3309,8 +3309,8 @@ static bool _similar_wands(const item_def& pickup_item,
 #endif
 }
 
-static bool _similar_jewellery(const item_def& pickup_item,
-                               const item_def& inv_item)
+static bool _similar_jewellery(const ItemDef& pickup_item,
+                               const ItemDef& inv_item)
 {
     if (inv_item.base_type != OBJ_JEWELLERY)
         return false;
@@ -3325,18 +3325,18 @@ static bool _similar_jewellery(const item_def& pickup_item,
            && !ring_has_stackable_effect(inv_item);
 }
 
-static bool _item_different_than_inv(const item_def& pickup_item,
+static bool _item_different_than_inv(const ItemDef& pickup_item,
                                      item_comparer comparer)
 {
     return none_of(begin(you.inv), end(you.inv),
-                   [&] (const item_def &inv_item) -> bool
+                   [&] (const ItemDef &inv_item) -> bool
                    {
                        return inv_item.defined()
                            && comparer(pickup_item, inv_item);
                    });
 }
 
-static bool _interesting_explore_pickup(const item_def& item)
+static bool _interesting_explore_pickup(const ItemDef& item)
 {
     if (!(Options.explore_stop & ES_GREEDY_PICKUP_MASK))
         return false;
@@ -3444,7 +3444,7 @@ static void _do_autopickup()
     while (o != NON_ITEM)
     {
         const int next = env.item[o].link;
-        item_def& mi = env.item[o];
+        ItemDef& mi = env.item[o];
 
         if (item_needs_autopickup(mi))
         {
@@ -3524,7 +3524,7 @@ int inv_count(inventory_category category)
 }
 
 // Returns whether there is room in the player's inventory for a given item.
-bool room_in_inventory(const item_def& new_item)
+bool room_in_inventory(const ItemDef& new_item)
 {
     // Assume we always have room for any consumable. That is true as of this
     // function being written, and ENDOFPACK should be increased before that
@@ -3550,7 +3550,7 @@ bool room_in_inventory(const item_def& new_item)
     return false;
 }
 
-inventory_category inventory_category_for(object_class_type type)
+inventory_category inventory_category_for(EObjectClassType type)
 {
     switch (type)
     {
@@ -3574,13 +3574,13 @@ inventory_category inventory_category_for(object_class_type type)
     }
 }
 
-inventory_category inventory_category_for(const item_def& item)
+inventory_category inventory_category_for(const ItemDef& item)
 {
     return inventory_category_for(item.base_type);
 }
 
 // sub_type == -1 means look for any item of the class
-item_def *find_floor_item(object_class_type cls, int sub_type)
+ItemDef *find_floor_item(EObjectClassType cls, int sub_type)
 {
     for (int y = 0; y < GYM; ++y)
         for (int x = 0; x < GXM; ++x)
@@ -3596,7 +3596,7 @@ item_def *find_floor_item(object_class_type cls, int sub_type)
     return nullptr;
 }
 
-int item_on_floor(const item_def &item, const coord_def& where)
+int item_on_floor(const ItemDef &item, const coord_def& where)
 {
     // Check if the item is on the floor and reachable.
     for (int link = env.igrid(where); link != NON_ITEM; link = env.item[link].link)
@@ -3606,7 +3606,7 @@ int item_on_floor(const item_def &item, const coord_def& where)
     return NON_ITEM;
 }
 
-int get_max_subtype(object_class_type base_type)
+int get_max_subtype(EObjectClassType base_type)
 {
     static int max_subtype[] =
     {
@@ -3642,7 +3642,7 @@ int get_max_subtype(object_class_type base_type)
     return max_subtype[base_type];
 }
 
-equipment_slot item_equip_slot(const item_def& item)
+EEquipmentSlot item_equip_slot(const ItemDef& item)
 {
     if (!item.defined() || !in_inventory(item))
         return SLOT_UNUSED;
@@ -3651,7 +3651,7 @@ equipment_slot item_equip_slot(const item_def& item)
 }
 
 // Includes melded items.
-bool item_is_equipped(const item_def &item, bool quiver_too)
+bool item_is_equipped(const ItemDef &item, bool quiver_too)
 {
     if (item.base_type == OBJ_TALISMANS)
         return you.active_talisman() == &item;
@@ -3662,25 +3662,25 @@ bool item_is_equipped(const item_def &item, bool quiver_too)
     }
 }
 
-bool item_is_melded(const item_def& item)
+bool item_is_melded(const ItemDef& item)
 {
     return you.equipment.is_melded(item);
 }
 
 ////////////////////////////////////////////////////////////////////////
-// item_def functions.
+// ItemDef functions.
 
-bool item_def::has_spells() const
+bool ItemDef::has_spells() const
 {
     return item_is_spellbook(*this);
 }
 
-bool item_def::cursed() const
+bool ItemDef::cursed() const
 {
     return flags & ISFLAG_CURSED;
 }
 
-int item_def::index() const
+int ItemDef::index() const
 {
     return this - env.item.buffer();
 }
@@ -3690,7 +3690,7 @@ bool valid_item_index(int i)
     return i >= 0 && i < MAX_ITEMS;
 }
 
-int item_def::armour_rating() const
+int ItemDef::armour_rating() const
 {
     if (!defined() || base_type != OBJ_ARMOUR)
         return 0;
@@ -3698,7 +3698,7 @@ int item_def::armour_rating() const
     return property(*this, PARM_AC) + plus;
 }
 
-Monster* item_def::holding_monster() const
+Monster* ItemDef::holding_monster() const
 {
     if (pos != ITEM_IN_MONSTER_INVENTORY)
         return nullptr;
@@ -3709,7 +3709,7 @@ Monster* item_def::holding_monster() const
     return &env.mons[midx];
 }
 
-void item_def::set_holding_monster(const Monster& mon)
+void ItemDef::set_holding_monster(const Monster& mon)
 {
     pos = ITEM_IN_MONSTER_INVENTORY;
     link = NON_ITEM + 1 + mon.mindex();
@@ -3717,7 +3717,7 @@ void item_def::set_holding_monster(const Monster& mon)
 
 // Note: should not check env.mons, since it may be called by link_items() from
 // tags.cc before monsters are unmarshalled.
-bool item_def::held_by_monster() const
+bool ItemDef::held_by_monster() const
 {
     return pos == ITEM_IN_MONSTER_INVENTORY
              && !invalid_monster_index(link - NON_ITEM - 1);
@@ -3729,14 +3729,14 @@ bool item_def::held_by_monster() const
 //        It shouldn't be used a a substitute for those cases
 //        which actually want to check the quantity (as the
 //        rules for unused objects might change).
-bool item_def::defined() const
+bool ItemDef::defined() const
 {
     return base_type != OBJ_UNASSIGNED && quantity > 0;
 }
 /**
  * Has this item's appearance been initialized?
  */
-bool item_def::appearance_initialized() const
+bool ItemDef::appearance_initialized() const
 {
     return rnd != 0 || is_unrandom_artefact(*this);
 }
@@ -3745,7 +3745,7 @@ bool item_def::appearance_initialized() const
 /**
  * Assuming this item is a randart weapon/armour, what colour is it?
  */
-colour_t item_def::randart_colour() const
+colour_t ItemDef::randart_colour() const
 {
     ASSERT(is_artefact(*this));
     static colour_t colours[] = { YELLOW, LIGHTGREEN, LIGHTRED, LIGHTMAGENTA };
@@ -3755,7 +3755,7 @@ colour_t item_def::randart_colour() const
 /**
  * Assuming this item is a weapon, what colour is it?
  */
-colour_t item_def::weapon_colour() const
+colour_t ItemDef::weapon_colour() const
 {
     ASSERT(base_type == OBJ_WEAPONS);
 
@@ -3793,7 +3793,7 @@ colour_t item_def::weapon_colour() const
 /**
  * Assuming this item is a missile (stone/arrow/Bolt/etc), what colour is it?
  */
-colour_t item_def::missile_colour() const
+colour_t ItemDef::missile_colour() const
 {
     ASSERT(base_type == OBJ_MISSILES);
 
@@ -3828,7 +3828,7 @@ colour_t item_def::missile_colour() const
 /**
  * Assuming this item is a piece of armour, what colour is it?
  */
-colour_t item_def::armour_colour() const
+colour_t ItemDef::armour_colour() const
 {
     ASSERT(base_type == OBJ_ARMOUR);
 
@@ -3877,7 +3877,7 @@ colour_t item_def::armour_colour() const
 /**
  * Assuming this item is a wand, what colour is it?
  */
-colour_t item_def::wand_colour() const
+colour_t ItemDef::wand_colour() const
 {
     ASSERT(base_type == OBJ_WANDS);
 
@@ -3911,7 +3911,7 @@ colour_t item_def::wand_colour() const
 /**
  * Assuming this item is a potion, what colour is it?
  */
-colour_t item_def::potion_colour() const
+colour_t ItemDef::potion_colour() const
 {
     ASSERT(base_type == OBJ_POTIONS);
 
@@ -3939,7 +3939,7 @@ colour_t item_def::potion_colour() const
 /**
  * Assuming this item is a ring, what colour is it?
  */
-colour_t item_def::ring_colour() const
+colour_t ItemDef::ring_colour() const
 {
     ASSERT(!jewellery_is_amulet(*this));
     // jewellery_is_amulet asserts base type
@@ -3991,7 +3991,7 @@ colour_t item_def::ring_colour() const
 /**
  * Assuming this item is an amulet, what colour is it?
  */
-colour_t item_def::amulet_colour() const
+colour_t ItemDef::amulet_colour() const
 {
     ASSERT(jewellery_is_amulet(*this));
     // jewellery_is_amulet asserts base type
@@ -4043,7 +4043,7 @@ colour_t item_def::amulet_colour() const
 /**
  * Assuming this is a piece of jewellery (ring or amulet), what colour is it?
  */
-colour_t item_def::jewellery_colour() const
+colour_t ItemDef::jewellery_colour() const
 {
     ASSERT(base_type == OBJ_JEWELLERY);
 
@@ -4059,7 +4059,7 @@ colour_t item_def::jewellery_colour() const
 /**
  * Assuming this item is a book, what colour is it?
  */
-colour_t item_def::book_colour() const
+colour_t ItemDef::book_colour() const
 {
     ASSERT(base_type == OBJ_BOOKS);
 
@@ -4094,7 +4094,7 @@ colour_t item_def::book_colour() const
 /**
  * Assuming this item is a Rune of Zot, what colour is it?
  */
-colour_t item_def::rune_colour() const
+colour_t ItemDef::rune_colour() const
 {
     switch (sub_type)
     {
@@ -4161,7 +4161,7 @@ colour_t item_def::rune_colour() const
 /**
  * Assuming this item is a gem, what colour is it?
  */
-colour_t item_def::gem_colour() const
+colour_t ItemDef::gem_colour() const
 {
     switch (sub_type)
     {
@@ -4199,7 +4199,7 @@ static colour_t _zigfig_colour()
 /**
  * Assuming this item is a talisman, what colour is it?
  */
-colour_t item_def::talisman_colour() const
+colour_t ItemDef::talisman_colour() const
 {
     ASSERT(base_type == OBJ_TALISMANS);
 
@@ -4257,7 +4257,7 @@ colour_t item_def::talisman_colour() const
 /**
  * Assuming this item is a misc (non-wand evocable) item, what colour is it?
  */
-colour_t item_def::miscellany_colour() const
+colour_t ItemDef::miscellany_colour() const
 {
     ASSERT(base_type == OBJ_MISCELLANY);
 
@@ -4318,7 +4318,7 @@ colour_t item_def::miscellany_colour() const
 /**
  * Assuming this item is a corpse, what colour is it?
  */
-colour_t item_def::corpse_colour() const
+colour_t ItemDef::corpse_colour() const
 {
     ASSERT(base_type == OBJ_CORPSES);
 
@@ -4348,7 +4348,7 @@ colour_t item_def::corpse_colour() const
  * @return The colour that the item should be displayed as.
  *         Used for console glyphs.
  */
-colour_t item_def::get_colour() const
+colour_t ItemDef::get_colour() const
 {
     // props take first priority
     if (props.exists(FORCED_ITEM_COLOUR_KEY))
@@ -4420,7 +4420,7 @@ colour_t item_def::get_colour() const
     }
 }
 
-bool item_type_has_unidentified(object_class_type base_type)
+bool item_type_has_unidentified(EObjectClassType base_type)
 {
     return base_type == OBJ_WANDS
         || base_type == OBJ_SCROLLS
@@ -4436,7 +4436,7 @@ bool item_type_has_unidentified(object_class_type base_type)
 
 // Checks whether the item is actually a good one.
 // TODO: check brands, etc.
-bool item_def::is_valid(bool iinfo, bool error) const
+bool ItemDef::is_valid(bool iinfo, bool error) const
 {
     auto channel = error ? MSGCH_ERROR : MSGCH_DIAGNOSTICS;
     if (base_type == OBJ_DETECTED)
@@ -4478,7 +4478,7 @@ bool item_def::is_valid(bool iinfo, bool error) const
 }
 
 // The Orb of Zot, gems, and unique runes are considered critical.
-bool item_def::is_critical() const
+bool ItemDef::is_critical() const
 {
     if (!defined())
         return false;
@@ -4490,7 +4490,7 @@ bool item_def::is_critical() const
 }
 
 // Is item something that no one would usually bother enchanting?
-bool item_def::is_mundane() const
+bool ItemDef::is_mundane() const
 {
     switch (base_type)
     {
@@ -4514,7 +4514,7 @@ bool item_def::is_mundane() const
     return false;
 }
 
-static void _rune_from_specs(const char* _specs, item_def &item)
+static void _rune_from_specs(const char* _specs, ItemDef &item)
 {
     char specs[80];
 
@@ -4570,7 +4570,7 @@ static void _rune_from_specs(const char* _specs, item_def &item)
     }
 }
 
-static bool _book_from_spell(const char* specs, item_def &item)
+static bool _book_from_spell(const char* specs, ItemDef &item)
 {
     ESpellType type = spell_by_name(specs, true);
 
@@ -4585,8 +4585,8 @@ static bool _book_from_spell(const char* specs, item_def &item)
     return true;
 }
 
-bool get_item_by_name(item_def *item, const char* specs,
-                      object_class_type class_wanted, bool create_for_real)
+bool get_item_by_name(ItemDef *item, const char* specs,
+                      EObjectClassType class_wanted, bool create_for_real)
 {
     // used only for wizmode and item lookup
 
@@ -4804,7 +4804,7 @@ bool get_item_by_name(item_def *item, const char* specs,
     return true;
 }
 
-static bool _locate_manual_by_exact_name(item_def &item, const char *lc_name)
+static bool _locate_manual_by_exact_name(ItemDef &item, const char *lc_name)
 {
     // lookup manual names. We need to line up pluses with names to get this
     // right; in contrast to the regular strategy for exact name lookup, this
@@ -4829,7 +4829,7 @@ static bool _locate_manual_by_exact_name(item_def &item, const char *lc_name)
     return true;
 }
 
-bool get_item_by_exact_name(item_def &item, const char* name)
+bool get_item_by_exact_name(ItemDef &item, const char* name)
 {
     item.clear();
     item.quantity = 1;
@@ -4844,7 +4844,7 @@ bool get_item_by_exact_name(item_def &item, const char* name)
         if (i == OBJ_RUNES) // runes aren't shown in ?/I
             continue;
 
-        item.base_type = static_cast<object_class_type>(i);
+        item.base_type = static_cast<EObjectClassType>(i);
         item.sub_type = 0;
 
         if (!item.sub_type)
@@ -4917,7 +4917,7 @@ int gems_held_intact()
     return gems_found() - gems_lost();
 }
 
-object_class_type get_random_item_mimic_type()
+EObjectClassType get_random_item_mimic_type()
 {
    return random_choose(OBJ_GOLD, OBJ_WEAPONS, OBJ_ARMOUR, OBJ_SCROLLS,
                         OBJ_POTIONS, OBJ_BOOKS, OBJ_STAVES,
@@ -4933,7 +4933,7 @@ object_class_type get_random_item_mimic_type()
  *                  If the item isn't in a category of identifiable items,
  *                  returns 0.
  */
-static int _items_in_category(const item_def &item)
+static int _items_in_category(const ItemDef &item)
 {
     switch (item.base_type)
     {
@@ -4960,7 +4960,7 @@ static int _items_in_category(const item_def &item)
  * @param item  The item in question.
  * @return      The enum value for the first item of the given type.
  */
-static int _get_item_base(const item_def &item)
+static int _get_item_base(const ItemDef &item)
 {
     if (item.base_type != OBJ_JEWELLERY)
         return 0; // XXX: dubious
@@ -4974,7 +4974,7 @@ static int _get_item_base(const item_def &item)
  *
  8 @param item  The item to identify.
  */
-static void _identify_last_item(item_def &item)
+static void _identify_last_item(ItemDef &item)
 {
     if (!in_inventory(item) && item_needs_autopickup(item)
         && (item.base_type == OBJ_STAVES
@@ -5009,7 +5009,7 @@ static void _identify_last_item(item_def &item)
  * @param item  The item in question.
  * @return      Whether the item was identified.
  */
-bool maybe_identify_base_type(item_def &item)
+bool maybe_identify_base_type(ItemDef &item)
 {
     if (is_artefact(item))
         return false;
@@ -5042,7 +5042,7 @@ bool maybe_identify_base_type(item_def &item)
     return true;
 }
 
-void name_weapon(item_def &item)
+void name_weapon(ItemDef &item)
 {
     string name = getRandMonNameString("steelspirit");
     name = do_mon_name_replacements(name);
@@ -5053,7 +5053,7 @@ void name_weapon(item_def &item)
     item.inscription += name;
 }
 
-string get_weapon_name(const item_def &item, bool full_name)
+string get_weapon_name(const ItemDef &item, bool full_name)
 {
     const string it_name = item.name(DESC_YOUR, false, false, false);
 
@@ -5072,7 +5072,7 @@ string get_weapon_name(const item_def &item, bool full_name)
     return it_name + " \"" + name + "\"";
 }
 
-void maybe_name_weapon(item_def &item, bool silent)
+void maybe_name_weapon(ItemDef &item, bool silent)
 {
     const bool has_own_name = is_artefact(item);
     const bool new_name = has_own_name
@@ -5091,7 +5091,7 @@ void maybe_name_weapon(item_def &item, bool silent)
          new_name ? "" : " back");
 }
 
-void say_farewell_to_weapon(const item_def &item)
+void say_farewell_to_weapon(const ItemDef &item)
 {
     string name = get_weapon_name(item, false);
 
@@ -5101,7 +5101,7 @@ void say_farewell_to_weapon(const item_def &item)
 
 // Returns whether an additional copy of a given item in the player's inventory
 // would be strictly redundant with ones they already have.
-bool jewellery_is_redundant(const item_def& item)
+bool jewellery_is_redundant(const ItemDef& item)
 {
     if (item.base_type != OBJ_JEWELLERY || is_artefact(item))
         return false;

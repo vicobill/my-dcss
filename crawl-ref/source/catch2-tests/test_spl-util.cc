@@ -13,7 +13,7 @@ TEST_CASE("All spells are valid")
 
     for (int s = SPELL_FIRST_SPELL; s < NUM_SPELLS; s++)
     {
-        const spell_type spell = static_cast<spell_type>(s);
+        const ESpellType spell = static_cast<ESpellType>(s);
         if (spell == SPELL_NO_SPELL)
             continue;
         // A fail here means that there is a removed spell with no data at all.
@@ -39,7 +39,7 @@ TEST_CASE("Removed spells and AXED_SPELLs are in sync" )
 
     for (int s = SPELL_FIRST_SPELL; s < NUM_SPELLS; s++)
     {
-        const spell_type spell = static_cast<spell_type>(s);
+        const ESpellType spell = static_cast<ESpellType>(s);
         // validity is tested separately: a completely invalid spell will
         // crash below this check.
         if (spell == SPELL_NO_SPELL || !is_valid_spell(spell))

@@ -14,11 +14,11 @@
 #include "test_player_fixture.h"
 
 TEST_CASE( "Create item def", "[single-file]" ) {
-    item_def foo;
+    ItemDef foo;
 }
 
 TEST_CASE( "Create a specific item def", "[single-file]" ) {
-    item_def scroll_of_fear;
+    ItemDef scroll_of_fear;
 
     get_item_by_exact_name(scroll_of_fear, "scroll of fear");
 
@@ -35,14 +35,14 @@ TEST_CASE_METHOD( MockPlayerYouTestsFixture,
 
 }
 
-static item_def simple_create_item(object_class_type base_type,
+static ItemDef simple_create_item(EObjectClassType base_type,
                                    int sub_type, int plus = 0,
                                    special_armour_type ego = SPARM_NORMAL);
 
-static item_def simple_create_item(object_class_type base_type,
+static ItemDef simple_create_item(EObjectClassType base_type,
                                    int sub_type, int plus,
                                    special_armour_type ego){
-    item_def item;
+    ItemDef item;
 
     item.clear();
 
@@ -55,11 +55,11 @@ static item_def simple_create_item(object_class_type base_type,
     return item;
 }
 
-static int find_inv_index_with_exact_item(object_class_type base_type, int sub_type){
+static int find_inv_index_with_exact_item(EObjectClassType base_type, int sub_type){
 
     for (int i=0; i < ENDOFPACK; i++)
     {
-        item_def item = you.inv[i];
+        ItemDef item = you.inv[i];
         if (item.base_type == base_type
                && item.sub_type == sub_type)
         {
@@ -72,7 +72,7 @@ static int find_inv_index_with_exact_item(object_class_type base_type, int sub_t
 
 TEST_CASE_METHOD( MockPlayerYouTestsFixture,
                   "Give mock player item", "[single-file]" ) {
-    item_def scroll_of_fear;
+    ItemDef scroll_of_fear;
 
     get_item_by_exact_name(scroll_of_fear, "scroll of fear");
 
@@ -84,7 +84,7 @@ TEST_CASE_METHOD( MockPlayerYouTestsFixture,
 
     for (int i=0; i < ENDOFPACK; i++)
     {
-        item_def item = you.inv[i];
+        ItemDef item = you.inv[i];
         if (item.base_type == OBJ_SCROLLS
                && item.sub_type == SCR_FEAR)
         {
@@ -104,7 +104,7 @@ TEST_CASE_METHOD( MockPlayerYouTestsFixture,
 TEST_CASE_METHOD( MockPlayerYouTestsFixture,
                   "Give mock armour", "[single-file]" ) {
 
-    item_def armour = simple_create_item(OBJ_ARMOUR, ARM_SCALE_MAIL);
+    ItemDef armour = simple_create_item(OBJ_ARMOUR, ARM_SCALE_MAIL);
 
     move_item_to_inv(armour);
 
@@ -116,7 +116,7 @@ TEST_CASE_METHOD( MockPlayerYouTestsFixture,
 
     for (int i=0; i < ENDOFPACK; i++)
     {
-        item_def item = you.inv[i];
+        ItemDef item = you.inv[i];
         if (item.base_type == OBJ_ARMOUR
                && item.sub_type == ARM_SCALE_MAIL)
         {
@@ -129,11 +129,11 @@ TEST_CASE_METHOD( MockPlayerYouTestsFixture,
     REQUIRE(you.base_ac(100) == 0);
 }
 
-static void make_and_equip_item(object_class_type base_type, int sub_type,
+static void make_and_equip_item(EObjectClassType base_type, int sub_type,
                                 int plus = 0,
                                 special_armour_type ego = SPARM_NORMAL);
 
-static void find_and_equip_exact_item(item_def item){
+static void find_and_equip_exact_item(ItemDef item){
     move_item_to_inv(item);
 
     int index =
@@ -144,10 +144,10 @@ static void find_and_equip_exact_item(item_def item){
     equip_item(get_all_item_slots(item)[0], index);
 }
 
-static void make_and_equip_item(object_class_type base_type, int sub_type,
+static void make_and_equip_item(EObjectClassType base_type, int sub_type,
                                 int plus, special_armour_type ego){
 
-    item_def item = simple_create_item(base_type, sub_type, plus,
+    ItemDef item = simple_create_item(base_type, sub_type, plus,
                                        ego);
     find_and_equip_exact_item(item);
 

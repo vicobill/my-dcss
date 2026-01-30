@@ -418,7 +418,7 @@ static const auto HUD_VALUE_COLOUR = LIGHTGREY;
 
 class colour_bar
 {
-    typedef unsigned short colour_t;
+    typedef uint16_t colour_t;
 public:
     colour_t m_default;
     colour_t m_change_pos;
@@ -697,7 +697,7 @@ static int _count_digits(int val)
     return 1;
 }
 
-static const equipment_slot slot_order[] =
+static const EEquipmentSlot slot_order[] =
 {
     SLOT_WEAPON, SLOT_OFFHAND, SLOT_WEAPON_OR_OFFHAND, SLOT_BODY_ARMOUR,
     SLOT_HAUNTED_AUX,
@@ -716,7 +716,7 @@ static void _print_stats_equip(int x, int y)
 
     cprintf(total_slots > 8 ? "Eq: " : "Equip: ");
     textcolour(LIGHTGREY);
-    for (equipment_slot slot : slot_order)
+    for (EEquipmentSlot slot : slot_order)
     {
         const int num_slots = you.equipment.num_slots[slot];
         if (num_slots == 0)
@@ -727,7 +727,7 @@ static void _print_stats_equip(int x, int y)
                 cprintf(" ");
         else
         {
-            vector<player_equip_entry> entries = you.equipment.get_slot_entries(slot);
+            vector<PlayerEquipEntry> entries = you.equipment.get_slot_entries(slot);
             for (int i = 0; i < num_slots; ++i)
             {
                 if (i >= (int)entries.size())
@@ -736,7 +736,7 @@ static void _print_stats_equip(int x, int y)
                     cprintf(" ");
                 else
                 {
-                    const item_def& item = entries[i].get_item();
+                    const ItemDef& item = entries[i].get_item();
                     cglyph_t g = get_item_glyph(item);
                     g.col = element_colour(g.col, you.pos(),
                                            !Options.animate_equip_bar);
@@ -1128,7 +1128,7 @@ static void _print_stats_ev(int x, int y)
  *
  * @return     A colour enum for the given weapon.
  */
-static int _wpn_name_colour(const item_def &wpn)
+static int _wpn_name_colour(const ItemDef &wpn)
 {
     if (you.corrosion_amount())
         return RED;
@@ -1141,12 +1141,12 @@ static int _wpn_name_colour(const item_def &wpn)
     return LIGHTGREY;
 }
 
-static string _wpn_name_corroded(const item_def &weapon)
+static string _wpn_name_corroded(const ItemDef &weapon)
 {
     if (!you.corrosion_amount() || weapon.base_type != OBJ_WEAPONS)
         return weapon.name(DESC_PLAIN, true);
 
-    item_def wpn_copy = weapon;
+    ItemDef wpn_copy = weapon;
     wpn_copy.plus -= you.corrosion_amount();
     return wpn_copy.name(DESC_PLAIN, true);
 }
@@ -1163,7 +1163,7 @@ static void _print_unarmed_name()
     textcolour(LIGHTGREY);
 }
 
-static void _print_weapon_name(const item_def &weapon, int width)
+static void _print_weapon_name(const ItemDef &weapon, int width)
 {
     textcolour(HUD_CAPTION_COLOUR);
     const char slot_letter = weapon.slot;
@@ -1191,8 +1191,8 @@ static void _print_stats_wp(int y)
 
     CGOTOXY(1, y, GOTO_STAT);
 
-    const item_def *weapon = you.weapon();
-    const item_def *offhand = you.offhand_weapon();
+    const ItemDef *weapon = you.weapon();
+    const ItemDef *offhand = you.offhand_weapon();
     if (weapon && offhand)
     {
         _print_weapon_name(*weapon, crawl_view.hudsz.x/2-1);
@@ -1273,7 +1273,7 @@ static void _get_status_lights(vector<status_light>& out)
 
     // We used to have to hardcode every status, now we just hardcode the
     // statuses important enough to appear first. (Rightmost)
-    const unsigned int important_statuses[] =
+    const uint32_t important_statuses[] =
     {
         STATUS_TESSERACT,
         STATUS_ORB,
@@ -1412,7 +1412,7 @@ static void _draw_wizmode_flag(const char *word)
 
 static void _redraw_title()
 {
-    const unsigned int WIDTH = crawl_view.hudsz.x;
+    const uint32_t WIDTH = crawl_view.hudsz.x;
     string title = filtered_lang(player_title());
     title = you.your_name + (title[0] == ',' ? "" : " ") + title;
     const bool small_layout = _is_using_small_layout();
@@ -1421,12 +1421,12 @@ static void _redraw_title()
         title = you.your_name;
     else
     {
-        unsigned int in_len = strwidth(title);
+        uint32_t in_len = strwidth(title);
         if (in_len > WIDTH)
         {
             in_len -= 3;  // strwidth(" the ") - strwidth(", ")
 
-            const unsigned int name_len = strwidth(you.your_name);
+            const uint32_t name_len = strwidth(you.your_name);
             string trimmed_name = you.your_name;
             // Squeeze name if required, the "- 8" is to not squeeze too much.
             if (in_len > WIDTH && (name_len - 8) > (in_len - WIDTH))
@@ -1469,7 +1469,7 @@ static void _redraw_title()
                 CGOTOXY(3, 2, GOTO_STAT);
             string godpiety = "**....";
             textcolour(DARKGREY);
-            if (small_layout || ((unsigned int)(strwidth(species) + strwidth(godpiety) + 1) <= WIDTH))
+            if (small_layout || ((uint32_t)(strwidth(species) + strwidth(godpiety) + 1) <= WIDTH))
                 NOWRAP_EOL_CPRINTF(" %s", godpiety.c_str());
             clear_to_end_of_line();
         }
@@ -1494,7 +1494,7 @@ static void _redraw_title()
         NOWRAP_EOL_CPRINTF("%s", god.c_str());
         formatted_string piety = formatted_string::parse_string(_god_asterisks(true));
         textcolour(_god_status_colour(YELLOW));
-        const unsigned int textwidth = (unsigned int)(strwidth(species) + strwidth(god) + strwidth(piety) + 1);
+        const uint32_t textwidth = (uint32_t)(strwidth(species) + strwidth(god) + strwidth(piety) + 1);
         if (small_layout)
         {
             CGOTOXY(3, 2, GOTO_STAT);
@@ -1808,7 +1808,7 @@ string mpr_monster_list(bool past)
     vector<string> describe;
 
     int count = 0;
-    for (unsigned int i = 0; i < mons.size(); ++i)
+    for (uint32_t i = 0; i < mons.size(); ++i)
     {
         if (i > 0 && monster_info::less_than(mons[i-1], mons[i]))
         {
@@ -1838,7 +1838,7 @@ static void _print_next_monster_desc(const vector<monster_info>& mons,
                                      int& start, bool zombified = false)
 {
     // Skip forward to past the end of the range of identical monsters.
-    unsigned int end;
+    uint32_t end;
     for (end = start + 1; end < mons.size(); ++end)
     {
         // Array is sorted, so if !(m1 < m2), m1 and m2 are "equal".
@@ -1852,7 +1852,7 @@ static void _print_next_monster_desc(const vector<monster_info>& mons,
         int printed = 0;
 
         // One glyph for each monster.
-        for (unsigned int i_mon = start; i_mon < end; i_mon++)
+        for (uint32_t i_mon = start; i_mon < end; i_mon++)
         {
             monster_info mi = mons[i_mon];
             cglyph_t g = get_mons_glyph(mi);
@@ -1938,13 +1938,13 @@ int update_monster_pane()
         get_monster_info(mons);
 
         // Count how many groups of monsters there are.
-        unsigned int lines_needed = mons.size();
-        for (unsigned int i = 1; i < mons.size(); i++)
+        uint32_t lines_needed = mons.size();
+        for (uint32_t i = 1; i < mons.size(); i++)
             if (!monster_info::less_than(mons[i-1], mons[i]))
                 --lines_needed;
 
         bool full_info = true;
-        if (lines_needed > (unsigned int) max_print)
+        if (lines_needed > (uint32_t) max_print)
         {
             full_info = false;
 
@@ -1952,7 +1952,7 @@ int update_monster_pane()
             // "rat zombie") in order to take up fewer lines.
 
             lines_needed = mons.size();
-            for (unsigned int i = 1; i < mons.size(); i++)
+            for (uint32_t i = 1; i < mons.size(); i++)
                 if (!monster_info::less_than(mons[i-1], mons[i], false, false))
                     --lines_needed;
         }
@@ -2004,7 +2004,7 @@ int equip_slot_by_name(const char *s)
 {
     for (int i = SLOT_FIRST_STANDARD; i <= SLOT_LAST_STANDARD; ++i)
     {
-        const equipment_slot slot = static_cast<equipment_slot>(i);
+        const EEquipmentSlot slot = static_cast<EEquipmentSlot>(i);
         if (!strcasecmp(s, equip_slot_name(slot, true)) ||
             !strcasecmp(s, equip_slot_name(slot, false)))
         {
@@ -2080,7 +2080,7 @@ static string _status_mut_rune_list(int sw);
 static void _append_overview_screen_item(column_composer& cols,
                                          vector<char>& equip_chars,
                                          int sw,
-                                         const item_def& item,
+                                         const ItemDef& item,
                                          bool melded)
 {
     const string prefix = item_prefix(item);
@@ -2115,7 +2115,7 @@ static void _print_overview_screen_equip(column_composer& cols,
     if (Options.show_resist_percent)
         sw -= 3;
 
-    for (equipment_slot slot : slot_order)
+    for (EEquipmentSlot slot : slot_order)
     {
         // Skip slots the player doesn't have any of
         const int num_slots = you.equipment.num_slots[slot];
@@ -2126,7 +2126,7 @@ static void _print_overview_screen_equip(column_composer& cols,
         const bool slot_melded = slot_is_melded(slot);
         string str;
 
-        vector<player_equip_entry> equipped = you.equipment.get_slot_entries(slot);
+        vector<PlayerEquipEntry> equipped = you.equipment.get_slot_entries(slot);
         for (int i = 0; i < num_slots; ++i)
         {
             if (i >= (int)equipped.size())
@@ -2149,13 +2149,13 @@ static void _print_overview_screen_equip(column_composer& cols,
                 continue;
             }
 
-            const item_def& item = equipped[i].get_item();
+            const ItemDef& item = equipped[i].get_item();
             const bool melded    = equipped[i].melded;
             _append_overview_screen_item(cols, equip_chars, sw, item, melded);
         }
     }
 
-    if (item_def* item = you.active_talisman())
+    if (ItemDef* item = you.active_talisman())
     {
         _append_overview_screen_item(cols, equip_chars, sw, *item,
                                      you.form != you.default_form);
@@ -2636,7 +2636,7 @@ private:
     {
         if (find(equip_chars.begin(), equip_chars.end(), ch) != equip_chars.end())
         {
-            item_def& item = you.inv[letter_to_index(ch)];
+            ItemDef& item = you.inv[letter_to_index(ch)];
             return describe_item(item);
         }
         return formatted_scroller::process_key(ch);
@@ -2662,7 +2662,7 @@ void print_overview_screen()
         vector<formatted_string> blines =
             _get_overview_resistances(overview.equip_chars, num_cols);
 
-        for (unsigned int i = 0; i < blines.size(); ++i)
+        for (uint32_t i = 0; i < blines.size(); ++i)
             overview.add_text(blines[i].to_colour_string() + "\n");
     }
 

@@ -14,7 +14,7 @@ public:
 // Public Methods
 public:
     ranged_attack(Actor *attacker, Actor *defender,
-                  const item_def *wpn,
+                  const ItemDef *wpn,
                   bool teleport = false, Actor *blame = 0);
 
     // Applies attack damage and other effects.

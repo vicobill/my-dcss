@@ -142,22 +142,22 @@ public:
 
     // State Manipulation
     virtual void set(const GLState& state) = 0;
-    virtual void pixelstore_unpack_alignment(unsigned int bpp) = 0;
+    virtual void pixelstore_unpack_alignment(uint32_t bpp) = 0;
     virtual void reset_view_for_redraw() = 0;
     virtual void reset_view_for_resize(const coord_def &m_windowsz,
                                        const coord_def &m_drawablesz) = 0;
     virtual void set_transform(const GLW_3VF &trans, const GLW_3VF &scale) = 0;
     virtual void reset_transform() = 0;
     virtual void get_transform(GLW_3VF *trans, GLW_3VF *scale) = 0;
-    virtual void set_scissor(int x, int y, unsigned int w, unsigned int h) = 0;
+    virtual void set_scissor(int x, int y, uint32_t w, uint32_t h) = 0;
     virtual void reset_scissor() = 0;
 
     // Texture-specific functions
-    virtual void delete_textures(size_t count, unsigned int *textures) = 0;
-    virtual void generate_textures(size_t count, unsigned int *textures) = 0;
-    virtual void bind_texture(unsigned int texture) = 0;
-    virtual void load_texture(unsigned char *pixels, unsigned int width,
-                              unsigned int height, MipMapOptions mip_opt,
+    virtual void delete_textures(size_t count, uint32_t *textures) = 0;
+    virtual void generate_textures(size_t count, uint32_t *textures) = 0;
+    virtual void bind_texture(uint32_t texture) = 0;
+    virtual void load_texture(unsigned char *pixels, uint32_t width,
+                              uint32_t height, MipMapOptions mip_opt,
                               int xoffset=-1, int yoffset=-1) = 0;
 
     virtual int logical_to_device(int n) const = 0;
@@ -183,7 +183,7 @@ public:
                                  drawing_modes prim = GLW_RECTANGLE);
 
     virtual const char *print_statistics() const = 0;
-    virtual unsigned int size() const = 0;
+    virtual uint32_t size() const = 0;
 
     // Add a primitive to be drawn.
     virtual void add(const GLWPrim &prim) = 0;

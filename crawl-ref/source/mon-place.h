@@ -108,10 +108,10 @@ EMonsterType summon_any_demon(EMonsterType dct, bool use_local_demons = false);
 
 habitat_type habitat_for_any(const vector<EMonsterType>& mon_types);
 
-bool habitat_is_compatible(habitat_type ht, dungeon_feature_type feat);
+bool habitat_is_compatible(habitat_type ht, EDungeonFeatureType feat);
 bool monster_habitable_feat(const Monster* mon,
-                            dungeon_feature_type feat);
-bool monster_habitable_feat(EMonsterType mt, dungeon_feature_type feat);
+                            EDungeonFeatureType feat);
+bool monster_habitable_feat(EMonsterType mt, EDungeonFeatureType feat);
 bool monster_habitable_grid(const Monster* mon, const coord_def& pos);
 bool monster_habitable_grid(EMonsterType mt, const coord_def& pos);
 bool has_non_solid_adjacent(coord_def pos);

@@ -51,7 +51,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 // Inventory menu shenanigans
 
-static void _get_inv_items_to_show(vector<const item_def*> &v,
+static void _get_inv_items_to_show(vector<const ItemDef*> &v,
                                    int selector, int excluded_slot = -1);
 
 InvTitle::InvTitle(Menu *mn, const string &title, invtitle_annotator tfn)
@@ -67,7 +67,7 @@ string InvTitle::get_text() const
                    : MenuEntry::get_text();
 }
 
-InvEntry::InvEntry(const item_def &i)
+InvEntry::InvEntry(const ItemDef &i)
     : MenuEntry("", MEL_ITEM), item(&i)
 {
     indent_no_hotkeys = true;
@@ -76,7 +76,7 @@ InvEntry::InvEntry(const item_def &i)
 
     // Data is an inherited void *. When using InvEntry in menus
     // use the const item in this class whenever possible
-    data = const_cast<item_def *>(item);
+    data = const_cast<ItemDef *>(item);
 
     if (in_inventory(i) && i.base_type != OBJ_GOLD)
     {
@@ -264,7 +264,7 @@ void get_class_hotkeys(const int type, vector<char> &glyphs)
     }
 }
 
-void InvEntry::add_class_hotkeys(const item_def &i)
+void InvEntry::add_class_hotkeys(const ItemDef &i)
 {
     const int type = i.base_type;
     if (type == OBJ_JEWELLERY)
@@ -523,7 +523,7 @@ bool InvMenu::examine_index(int i)
     else if (type == menu_type::pickup)
     {
         // item is a floor item.
-        auto desc_tgt = const_cast<item_def*>(ie->item);
+        auto desc_tgt = const_cast<ItemDef*>(ie->item);
         ASSERT(desc_tgt);
         return describe_item(*desc_tgt, nullptr, do_actions);
     }
@@ -634,7 +634,7 @@ string no_selectables_message(int item_selector)
 void InvMenu::load_inv_items(int item_selector, int excluded_slot,
                              function<MenuEntry* (MenuEntry*)> procfn)
 {
-    vector<const item_def *> tobeshown;
+    vector<const ItemDef *> tobeshown;
     _get_inv_items_to_show(tobeshown, item_selector, excluded_slot);
 
     load_items(tobeshown, procfn, 'a', true, true);
@@ -645,7 +645,7 @@ void InvMenu::load_inv_items(int item_selector, int excluded_slot,
         set_title("");
 }
 
-bool get_tiles_for_item(const item_def &item, vector<tile_def>& tileset, bool show_background)
+bool get_tiles_for_item(const ItemDef &item, vector<tile_def>& tileset, bool show_background)
 {
     tileidx_t idx = tileidx_item(item);
     if (!idx)
@@ -653,7 +653,7 @@ bool get_tiles_for_item(const item_def &item, vector<tile_def>& tileset, bool sh
 
     if (in_inventory(item))
     {
-        const equipment_slot eq = item_equip_slot(item);
+        const EEquipmentSlot eq = item_equip_slot(item);
         if (eq != SLOT_UNUSED)
         {
             if (item.cursed())
@@ -961,24 +961,24 @@ FixedVector<int, NUM_OBJECT_CLASSES> inv_order(
     OBJ_ORBS,
     OBJ_GOLD);
 
-menu_letter InvMenu::load_items(const vector<item_def>& mitems,
+menu_letter InvMenu::load_items(const vector<ItemDef>& mitems,
                                 function<MenuEntry* (MenuEntry*)> procfn,
                                 menu_letter ckey, bool sort, bool subkeys)
 {
-    vector<const item_def*> xlatitems;
-    for (const item_def &item : mitems)
+    vector<const ItemDef*> xlatitems;
+    for (const ItemDef &item : mitems)
         xlatitems.push_back(&item);
     return load_items(xlatitems, procfn, ckey, sort, subkeys);
 }
 
-menu_letter InvMenu::load_items(const vector<const item_def*> &mitems,
+menu_letter InvMenu::load_items(const vector<const ItemDef*> &mitems,
                                 function<MenuEntry* (MenuEntry*)> procfn,
                                 menu_letter ckey, bool sort, bool subkeys)
 {
     subkeys |= is_set(MF_MULTISELECT); // XXX Can the caller do this?
 
     FixedVector< int, NUM_OBJECT_CLASSES > inv_class(0);
-    for (const item_def * const mitem : mitems)
+    for (const ItemDef * const mitem : mitems)
         inv_class[mitem->base_type]++;
 
     vector<InvEntry*> items_in_class;
@@ -1028,7 +1028,7 @@ menu_letter InvMenu::load_items(const vector<const item_def*> &mitems,
         items_in_class.clear();
 
         InvEntry *forced_first = nullptr;
-        for (const item_def * const mitem : mitems)
+        for (const ItemDef * const mitem : mitems)
         {
             if (mitem->base_type != i)
                 continue;
@@ -1146,7 +1146,7 @@ int InvMenu::getkey() const
 
 //////////////////////////////////////////////////////////////////////////////
 
-bool in_inventory(const item_def &i)
+bool in_inventory(const ItemDef &i)
 {
     return i.pos == ITEM_IN_INVENTORY;
 }
@@ -1159,7 +1159,7 @@ const char *item_class_name(int type, bool terse)
         {
         case OBJ_STAVES:     return "magical staff";
         case OBJ_MISCELLANY: return "misc";
-        default:             return base_type_string((object_class_type) type);
+        default:             return base_type_string((EObjectClassType) type);
         }
     }
     else
@@ -1195,7 +1195,7 @@ const char *item_class_name(int type, bool terse)
     return "";
 }
 
-const char* equip_slot_name(equipment_slot type, bool terse)
+const char* equip_slot_name(EEquipmentSlot type, bool terse)
 {
     switch (type)
     {
@@ -1216,7 +1216,7 @@ const char* equip_slot_name(equipment_slot type, bool terse)
     }
 }
 
-vector<SelItem> select_items(const vector<const item_def*> &items,
+vector<SelItem> select_items(const vector<const ItemDef*> &items,
                              const char *title, bool noselect,
                              menu_type mtype)
 {
@@ -1252,9 +1252,9 @@ vector<SelItem> select_items(const vector<const item_def*> &items,
     return selected;
 }
 
-bool item_is_selected(const item_def &i, int selector)
+bool item_is_selected(const ItemDef &i, int selector)
 {
-    const object_class_type itype = i.base_type;
+    const EObjectClassType itype = i.base_type;
     if (selector == OSEL_ANY || selector == itype
                                 && itype != OBJ_ARMOUR)
     {
@@ -1364,7 +1364,7 @@ bool item_is_selected(const item_def &i, int selector)
     }
 }
 
-static void _get_inv_items_to_show(vector<const item_def*> &v,
+static void _get_inv_items_to_show(vector<const ItemDef*> &v,
                                    int selector, int excluded_slot)
 {
     for (const auto &item : you.inv)
@@ -1393,7 +1393,7 @@ static void _get_inv_items_to_show(vector<const item_def*> &v,
 bool any_items_of_type(int selector, int excluded_slot, bool inspect_floor)
 {
     bool ret = any_of(begin(you.inv), end(you.inv),
-                  [=] (const item_def &item) -> bool
+                  [=] (const ItemDef &item) -> bool
                   {
                       return item.defined() && item.link != excluded_slot
                           && item_is_selected(item, selector);
@@ -1402,7 +1402,7 @@ bool any_items_of_type(int selector, int excluded_slot, bool inspect_floor)
     {
         auto item_floor = item_list_on_square(you.visible_igrd(you.pos()));
         ret = any_of(begin(item_floor), end(item_floor),
-                      [=] (const item_def* item) -> bool
+                      [=] (const ItemDef* item) -> bool
                       {
                           return item->defined()
                                     && item_is_selected(*item, selector);
@@ -1518,17 +1518,17 @@ vector<SelItem> prompt_drop_items(const vector<SelItem> &preselected_items)
     return items;
 }
 
-static bool item_matches_digit_inscription(item_def &item, char digit, operation_types oper)
+static bool item_matches_digit_inscription(ItemDef &item, char digit, operation_types oper)
 {
     const string& r(item.inscription);
     const char iletter = static_cast<char>(oper);
-    for (unsigned int j = 0; j + 2 < r.size(); ++j)
+    for (uint32_t j = 0; j + 2 < r.size(); ++j)
         if (r[j] == '@' && (r[j+1] == iletter || r[j+1] == '*') && r[j+2] == digit)
             return true;
     return false;
 }
 
-item_def *digit_inscription_to_item(char digit, operation_types oper)
+ItemDef *digit_inscription_to_item(char digit, operation_types oper)
 {
     for (int i = 0; i < ENDOFPACK; ++i)
         if (you.inv[i].defined()
@@ -1563,13 +1563,13 @@ operation_types generalize_oper(operation_types oper)
 }
 
 
-static bool _has_warning_inscription(const item_def& item,
+static bool _has_warning_inscription(const ItemDef& item,
                              operation_types oper)
 {
     const char iletter = static_cast<char>(oper);
 
     const string& r(item.inscription);
-    for (unsigned int i = 0; i + 1 < r.size(); ++i)
+    for (uint32_t i = 0; i + 1 < r.size(); ++i)
     {
         if (r[i] == '!')
         {
@@ -1608,7 +1608,7 @@ static bool _has_warning_inscription(const item_def& item,
 
 // Returns whether the player either confirmed the removal, or did not need to
 // be prompted.
-bool maybe_warn_about_removing(const item_def& item)
+bool maybe_warn_about_removing(const ItemDef& item)
 {
     string prompt;
     bool penance = false;
@@ -1658,7 +1658,7 @@ static string _operation_verb(operation_types oper)
     }
 }
 
-static bool _is_known_no_tele_item(const item_def &item)
+static bool _is_known_no_tele_item(const ItemDef &item)
 {
     if (!item.is_identified() || !is_artefact(item))
         return false;
@@ -1666,13 +1666,13 @@ static bool _is_known_no_tele_item(const item_def &item)
     return artefact_property(item, ARTP_PREVENT_TELEPORTATION);
 }
 
-bool needs_notele_warning(const item_def &item, operation_types oper)
+bool needs_notele_warning(const ItemDef &item, operation_types oper)
 {
     return (oper == OPER_EQUIP)
                 && (_is_known_no_tele_item(item) && you.duration[DUR_TELEPORT]);
 }
 
-bool needs_handle_warning(const item_def &item, operation_types oper,
+bool needs_handle_warning(const ItemDef &item, operation_types oper,
                           bool &penance, bool check_inscriptions)
 {
     if (check_inscriptions && _has_warning_inscription(item, oper))
@@ -1731,7 +1731,7 @@ bool needs_handle_warning(const item_def &item, operation_types oper,
 // If there are warning inscriptions associated with performing this operation
 // on this item, prompt the user for confirmation. Return true if all prompts
 // are OK'd.
-bool check_warning_inscriptions(const item_def& item,
+bool check_warning_inscriptions(const ItemDef& item,
                                  operation_types oper)
 {
     bool penance = false;
@@ -1772,7 +1772,7 @@ bool check_warning_inscriptions(const item_def& item,
  *
  * @param prompt           The question to ask the user.
  * @param mtype            The menu type.
- * @param type_expect      The object_class_type or object_selector for
+ * @param type_expect      The EObjectClassType or object_selector for
  *                         items to be listed.
  * @param oper             The operation_type that will be used on the result.
  *                         Modifies some checks, including applicability of
@@ -1850,7 +1850,7 @@ int prompt_invent_item(const char *prompt,
         }
 
         // Item chosen by menu.
-        item_def* chosen = nullptr;
+        ItemDef* chosen = nullptr;
         if (keyin == '?' || keyin == '*')
         {
             // The "view inventory listing" mode.
@@ -1917,7 +1917,7 @@ int prompt_invent_item(const char *prompt,
         if (isadigit(keyin))
         {
             // scan for our item
-            item_def *item = digit_inscription_to_item(keyin, oper);
+            ItemDef *item = digit_inscription_to_item(keyin, oper);
             if (item && in_inventory(*item))
             {
                 ret = item->link;
@@ -1983,7 +1983,7 @@ bool prompt_failed(int retval)
     return true;
 }
 
-bool item_is_wieldable(const item_def &item)
+bool item_is_wieldable(const ItemDef &item)
 {
     return is_weapon(item) && !you.has_mutation(MUT_NO_GRASPING);
 }
@@ -1996,7 +1996,7 @@ bool item_is_wieldable(const item_def &item)
  *                      evokers that the player is currently charging.
  *                      (Only one of a type is charged at a time.)
  */
-void list_charging_evokers(FixedVector<item_def*, NUM_MISCELLANY> &evokers)
+void list_charging_evokers(FixedVector<ItemDef*, NUM_MISCELLANY> &evokers)
 {
     for (auto &item : you.inv)
     {

@@ -49,7 +49,7 @@ void GridRegion::on_resize()
     m_dirty = true;
 }
 
-unsigned int GridRegion::cursor_index() const
+uint32_t GridRegion::cursor_index() const
 {
     ASSERT(m_cursor != NO_CURSOR);
     return m_cursor.x + m_cursor.y * mx + m_grid_page*mx*my - m_grid_page*2;
@@ -92,7 +92,7 @@ void GridRegion::draw_desc(const char *desc)
     m_tag_font->render_string(x, y, formatted_string(desc, WHITE));
 }
 
-bool GridRegion::place_cursor(wm_mouse_event &event, unsigned int &item_idx)
+bool GridRegion::place_cursor(wm_mouse_event &event, uint32_t &item_idx)
 {
     int cx, cy;
     if (!mouse_pos(event.px, event.py, cx, cy))

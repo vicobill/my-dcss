@@ -73,12 +73,12 @@ public:
     wu_jian_attack_type wu_jian_attack;
     int wu_jian_number_of_targets;
     coord_def attack_position;
-    item_def *mutable_wpn;
+    ItemDef *mutable_wpn;
 
 public:
     melee_attack(Actor *attacker, Actor *defender,
                  int attack_num = 0, int effective_attack_num = 0);
-    void set_weapon(item_def *weapon);
+    void set_weapon(ItemDef *weapon);
 
     bool launch_attack_set(bool skip_player_post_attack = false);
     bool attack();
@@ -128,7 +128,7 @@ private:
     void decapitate();
 
     bool run_player_attack_set();
-    bool swing_with(item_def &weapon);
+    bool swing_with(ItemDef &weapon);
 
     bool run_monster_attack_set();
 
@@ -222,8 +222,8 @@ private:
 
     bool can_reach(int dist);
 
-    item_def *primary_weapon() const;
-    item_def *offhand_weapon() const;
+    ItemDef *primary_weapon() const;
+    ItemDef *offhand_weapon() const;
 
     // XXX: set up a copy constructor instead?
     void copy_params_to(melee_attack &other);

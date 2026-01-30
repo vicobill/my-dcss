@@ -195,7 +195,7 @@ int store_tilename_get_index(const string& tilename)
         return 0;
 
     // Increase index by 1 to distinguish between first entry and none.
-    unsigned int i;
+    uint32_t i;
     for (i = 0; i < tile_env.names.size(); ++i)
         if (tilename == tile_env.names[i])
             return i+1;
@@ -2556,7 +2556,7 @@ void map_def::read_index(reader& inf)
     orient = static_cast<map_section_type>(unmarshallShort(inf));
     // XXX: Hack. See the comment in l-dgn.cc.
     border_fill_type =
-        static_cast<dungeon_feature_type>(unmarshallShort(inf));
+        static_cast<EDungeonFeatureType>(unmarshallShort(inf));
 
     _chance = range_chance_t::read(inf, _unmarshall_map_chance);
     _weight = range_weight_t::read(inf, unmarshallInt);
@@ -2756,7 +2756,7 @@ string map_def::validate_temple_map()
         if (has_tag_prefix("temple_overflow_generic_"))
         {
             string matching_tag = make_stringf("temple_overflow_generic_%u",
-                (unsigned int) altars.size());
+                (uint32_t) altars.size());
             if (!has_tag(matching_tag))
             {
                 return make_stringf(
@@ -2764,7 +2764,7 @@ string map_def::validate_temple_map()
                     "'temple_overflow_generic_' tag, but does not match the "
                     "number of altars: should have at least '%s'.",
                                     tags_string().c_str(),
-                                    (unsigned int) altars.size(),
+                                    (uint32_t) altars.size(),
                                     matching_tag.c_str());
             }
         }
@@ -2833,7 +2833,7 @@ bool map_def::has_exit() const
             if (!map.in_map(coord_def(x, y)))
                 continue;
             const char glyph = map.glyph(x, y);
-            dungeon_feature_type feat =
+            EDungeonFeatureType feat =
                 map_feature_at(&dup, coord_def(x, y), -1);
             // If we have a stair, assume the vault can be disconnected.
             if (feat_is_stair(feat) && !feat_is_escape_hatch(feat))
@@ -3163,8 +3163,8 @@ coord_def map_def::float_aligned_place() const
 
     dprf(DIAG_DNGN, "Aligning floating vault with %u points vs %u"
                     " reference points",
-                    (unsigned int)our_anchors.size(),
-                    (unsigned int)map_anchor_points.size());
+                    (uint32_t)our_anchors.size(),
+                    (uint32_t)map_anchor_points.size());
 
     // Mismatch in the number of points we have to align, bail.
     if (our_anchors.size() != map_anchor_points.size())
@@ -4962,7 +4962,7 @@ void item_list::set_from_slot(const item_list &list, int slot_index)
 // TODO: More checking for inappropriate combinations, like the holy
 // wrath brand on a demonic weapon or the running ego on a helmet.
 // NOTE: Be sure to update the reference in syntax.txt if this gets moved!
-int str_to_ego(object_class_type item_type, string ego_str)
+int str_to_ego(EObjectClassType item_type, string ego_str)
 {
     const char* armour_egos[] =
     {
@@ -5745,7 +5745,7 @@ void item_list::parse_random_by_class(string c, item_spec &spec)
     {
         if (c == item_class_name(type, true))
         {
-            spec.base_type = static_cast<object_class_type>(type);
+            spec.base_type = static_cast<EObjectClassType>(type);
             return;
         }
     }

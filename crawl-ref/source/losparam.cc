@@ -25,7 +25,7 @@ const opacity_excl opc_excl = opacity_excl();
 
 opacity_type opacity_default::operator()(const coord_def& p) const
 {
-    dungeon_feature_type f = env.grid(p);
+    EDungeonFeatureType f = env.grid(p);
     if (feat_is_opaque(f))
         return OPC_OPAQUE;
     else if (is_opaque_cloud(cloud_type_at(p)))
@@ -45,7 +45,7 @@ opacity_type opacity_fullyopaque::operator()(const coord_def& p) const
 
 opacity_type opacity_no_trans::operator()(const coord_def& p) const
 {
-    dungeon_feature_type f = env.grid(p);
+    EDungeonFeatureType f = env.grid(p);
     if (feat_is_opaque(f) || feat_is_wall(f) || feat_is_closed_door(f))
         return OPC_OPAQUE;
     else if (is_opaque_cloud(cloud_type_at(p)))
@@ -57,7 +57,7 @@ opacity_type opacity_no_trans::operator()(const coord_def& p) const
 
 opacity_type opacity_fully_no_trans::operator()(const coord_def& p) const
 {
-    dungeon_feature_type f = env.grid(p);
+    EDungeonFeatureType f = env.grid(p);
     if (feat_is_opaque(f) || feat_is_wall(f) || feat_is_closed_door(f))
         return OPC_OPAQUE;
     return OPC_CLEAR;
@@ -80,7 +80,7 @@ opacity_type opacity_mons_immob::operator()(const coord_def& p) const
 
 opacity_type opacity_solid::operator()(const coord_def& p) const
 {
-    dungeon_feature_type f = env.grid(p);
+    EDungeonFeatureType f = env.grid(p);
     if (feat_is_solid(f))
         return OPC_OPAQUE;
 
@@ -91,7 +91,7 @@ opacity_type opacity_solid::operator()(const coord_def& p) const
 // That includes statues and grates in addition to opacity_no_trans.
 opacity_type opacity_solid_see::operator()(const coord_def& p) const
 {
-    dungeon_feature_type f = env.grid(p);
+    EDungeonFeatureType f = env.grid(p);
     if (feat_is_solid(f))
         return OPC_OPAQUE;
     else if (is_opaque_cloud(cloud_type_at(p)))
@@ -104,7 +104,7 @@ opacity_type opacity_solid_see::operator()(const coord_def& p) const
 
 opacity_type opacity_monmove::operator()(const coord_def& p) const
 {
-    dungeon_feature_type feat = env.grid(p);
+    EDungeonFeatureType feat = env.grid(p);
     if (feat_is_solid(feat) || !mon.can_pass_through_feat(feat))
         return OPC_OPAQUE;
     else

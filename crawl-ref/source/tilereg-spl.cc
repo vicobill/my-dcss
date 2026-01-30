@@ -55,7 +55,7 @@ void SpellRegion::draw_tag()
 
 int SpellRegion::handle_mouse(wm_mouse_event &event)
 {
-    unsigned int item_idx;
+    uint32_t item_idx;
     if (!place_cursor(event, item_idx)
         || tile_command_not_applicable(CMD_CAST_SPELL, true))
     {
@@ -98,7 +98,7 @@ bool SpellRegion::update_tip_text(string& tip)
     if (m_cursor == NO_CURSOR)
         return false;
 
-    unsigned int item_idx = cursor_index();
+    uint32_t item_idx = cursor_index();
     if (item_idx >= m_items.size() || m_items[item_idx].empty())
         return false;
 
@@ -124,12 +124,12 @@ bool SpellRegion::update_alt_text(string &alt)
     if (m_cursor == NO_CURSOR)
         return false;
 
-    unsigned int item_idx = cursor_index();
+    uint32_t item_idx = cursor_index();
     if (item_idx >= m_items.size() || m_items[item_idx].empty())
         return false;
 
     if (m_last_clicked_item >= 0
-        && item_idx == (unsigned int) m_last_clicked_item)
+        && item_idx == (uint32_t) m_last_clicked_item)
     {
         return false;
     }
@@ -194,7 +194,7 @@ void SpellRegion::update()
     if (mx * my == 0)
         return;
 
-    const unsigned int max_spells = min(22, mx*my);
+    const uint32_t max_spells = min(22, mx*my);
 
     for (int i = 0; i < 52; ++i)
     {

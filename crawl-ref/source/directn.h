@@ -353,7 +353,7 @@ string cell_floor_description(const coord_def& pos, bool boring_too);
 vector<string> get_monster_status_descriptors(const monster_info& mi);
 
 void describe_floor();
-void _walk_on_decor(dungeon_feature_type new_grid);
+void _walk_on_decor(EDungeonFeatureType new_grid);
 string get_monster_equipment_desc(const monster_info& mi,
                                   //bool full_desc = true,
                                   mons_equip_desc_level_type level = DESC_FULL,
@@ -363,13 +363,13 @@ string get_monster_equipment_desc(const monster_info& mi,
 string feature_description_at(const coord_def& where, bool covering = false,
                               description_level_type dtype = DESC_A);
 string raw_feature_description(const coord_def& where);
-string feature_description(dungeon_feature_type grid,
+string feature_description(EDungeonFeatureType grid,
                            trap_type trap = NUM_TRAPS,
                            const string & cover_desc = "",
                            description_level_type dtype = DESC_A,
                            level_id place = level_id::current());
 
-vector<dungeon_feature_type> features_by_desc(const base_pattern &pattern);
+vector<EDungeonFeatureType> features_by_desc(const base_pattern &pattern);
 
 void full_describe_view();
 void do_look_around(const coord_def &whence = coord_def(0, 0));

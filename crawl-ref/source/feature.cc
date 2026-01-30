@@ -139,7 +139,7 @@ static void _init_feature_index()
 
     for (int i = 0; i < (int) ARRAYSZ(feat_defs); ++i)
     {
-        const dungeon_feature_type feat = feat_defs[i].feat;
+        const EDungeonFeatureType feat = feat_defs[i].feat;
         ASSERT_RANGE(feat, 0, NUM_FEATURES);
         ASSERT(feat_index[feat] == -1); // enum repeated in feature-data!
         feat_index[feat] = i;
@@ -203,26 +203,26 @@ const feature_def &get_feature_def(show_type object)
 
 /** Does an entry matching this type exist in feat_defs?
  *
- *  Since there is a gap in the dungeon_feature_type enum, a loop that iterates
+ *  Since there is a gap in the EDungeonFeatureType enum, a loop that iterates
  *  over all its entries will run into values that don't correspond to any real
  *  feature type. get_feature_def can't return a good value for this, so anything
  *  that might reference an invalid type should check this function first.
  *
- *  @param feat The dungeon_feature_type that might be invalid.
+ *  @param feat The EDungeonFeatureType that might be invalid.
  *  @returns true if feat exists in feature-data, false otherwise.
  */
-bool is_valid_feature_type(dungeon_feature_type feat)
+bool is_valid_feature_type(EDungeonFeatureType feat)
 {
     return feat >= 0 && (size_t) feat < ARRAYSZ(feat_index)
            && feat_index[feat] != -1;
 }
 
-/** Get the feature_def in feat_defs for this dungeon_feature_type.
+/** Get the feature_def in feat_defs for this EDungeonFeatureType.
  *
- *  @param feat The dungeon_feature_type for which the feature_def needs to be found.
+ *  @param feat The EDungeonFeatureType for which the feature_def needs to be found.
  *  @returns a feature_def with the data in feature-data.h.
  */
-const feature_def &get_feature_def(dungeon_feature_type feat)
+const feature_def &get_feature_def(EDungeonFeatureType feat)
 {
     ASSERT_RANGE(feat, 0, NUM_FEATURES);
     ASSERTM(is_valid_feature_type(feat), "Invalid feature type %d", int(feat));
@@ -234,7 +234,7 @@ const feature_def &get_feature_def(dungeon_feature_type feat)
  *  @param feat The feat to be hidden by magic mapping.
  *  @returns the converted type.
  */
-dungeon_feature_type magic_map_base_feat(dungeon_feature_type feat)
+EDungeonFeatureType magic_map_base_feat(EDungeonFeatureType feat)
 {
     const feature_def& fdef = get_feature_def(feat);
     switch (fdef.dchar)

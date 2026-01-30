@@ -202,7 +202,7 @@ static void _ench_animation(EBeamType flavour, const Actor& act, bool force)
         view_add_tile_overlay(p, tileidx_zap(colour, p));
 #endif
         view_add_glyph_overlay(p, {dchar_glyph(DCHAR_FIRED_ZAP),
-                                   static_cast<unsigned short>(colour)});
+                                   static_cast<uint16_t>(colour)});
         animation_delay(50, true);
     }
 }
@@ -310,8 +310,8 @@ static bool _stop_because_god_hates_target_prompt(const Monster* mon,
 {
     if (spell == SPELL_TUKIMAS_DANCE)
     {
-        const item_def * const first = mon->weapon(0);
-        const item_def * const second = mon->weapon(1);
+        const ItemDef * const first = mon->weapon(0);
+        const ItemDef * const second = mon->weapon(1);
         bool prompt = first && god_hates_item(*first)
                       || second && god_hates_item(*second);
         if (prompt)
@@ -357,7 +357,7 @@ void init_zap_index()
     for (int i = 0; i < NUM_ZAPS; ++i)
         zap_index[i] = -1;
 
-    for (unsigned int i = 0; i < ARRAYSZ(zap_data); ++i)
+    for (uint32_t i = 0; i < ARRAYSZ(zap_data); ++i)
         zap_index[zap_data[i].ztype] = i;
 }
 
@@ -765,7 +765,7 @@ void Bolt::draw(const coord_def& p, bool force_refresh)
     view_add_tile_overlay(p, vary_bolt_tile(tile_beam, source, target, p));
 #endif
     colour_t adjusted_colour = colour == BLACK ? colour_t{ETC_RANDOM} : colour;
-    const unsigned short c = element_colour(adjusted_colour, p);
+    const uint16_t c = element_colour(adjusted_colour, p);
     view_add_glyph_overlay(p, {glyph, c});
 
     // If reduce_animations is set, the redraw is unnecessary and
@@ -791,7 +791,7 @@ void Bolt::bounce()
     // incorrectly thought were non-bouncy.
     if (is_tracer() && agent() == &you)
     {
-        const dungeon_feature_type feat = env.map_knowledge(ray.pos()).feat();
+        const EDungeonFeatureType feat = env.map_knowledge(ray.pos()).feat();
 
         if (feat == DNGN_UNSEEN || !feat_is_solid(feat) || !is_bouncy(feat))
         {
@@ -845,7 +845,7 @@ void Bolt::digging_wall_effect()
         return;
     }
 
-    const dungeon_feature_type feat = env.grid(pos());
+    const EDungeonFeatureType feat = env.grid(pos());
     if (feat_is_diggable(feat))
     {
         // If this is temporary terrain and the underlying terrain is *not*
@@ -900,7 +900,7 @@ void Bolt::digging_wall_effect()
 
 void Bolt::burn_wall_effect()
 {
-    dungeon_feature_type feat = env.grid(pos());
+    EDungeonFeatureType feat = env.grid(pos());
     // Fire only affects things that can burn.
     if (!feat_is_flammable(feat)
         || env.markers.property_at(pos(), MAT_ANY, "veto_destroy") == "veto"
@@ -1052,7 +1052,7 @@ coord_def Bolt::get_last_affected_pos(int step)
         return last_affected_actor_pos;
 
     // If we want to step forward/backward from this spot, we must iterate the path taken.
-    for (unsigned int i = 0; i < path_taken.size(); ++i)
+    for (uint32_t i = 0; i < path_taken.size(); ++i)
     {
         if (path_taken[i] == last_affected_actor_pos)
         {
@@ -1135,7 +1135,7 @@ void Bolt::affect_cell()
             if (!ignored)
                 last_affected_actor_pos = pos();
 
-            const dungeon_feature_type feat = env.grid(pos());
+            const EDungeonFeatureType feat = env.grid(pos());
             if (hit == AUTOMATIC_HIT && !ignored
                 // Piercing beams are still stopped by wall monsters
                 // unless they were going to bounce
@@ -1253,7 +1253,7 @@ void Bolt::do_fire()
             break;
         }
 
-        const dungeon_feature_type feat = env.grid(pos());
+        const EDungeonFeatureType feat = env.grid(pos());
 
         if (in_bounds(target)
             // Starburst beams are essentially untargeted; some might even hit
@@ -2240,13 +2240,13 @@ set<coord_def> create_feat_splash(coord_def center,
                                 int radius,
                                 int number,
                                 int duration,
-                                dungeon_feature_type new_feat)
+                                EDungeonFeatureType new_feat)
 {
     set<coord_def> splash_coords;
 
     for (distance_iterator di(center, true, false, radius); di && number > 0; ++di)
     {
-        const dungeon_feature_type feat = env.grid(*di);
+        const EDungeonFeatureType feat = env.grid(*di);
         if ((feat == DNGN_FLOOR || feat == DNGN_SHALLOW_WATER)
             && cell_see_cell(center, *di, LOS_NO_TRANS))
         {
@@ -2393,7 +2393,7 @@ static void _unravelling_explode(Bolt &beam)
     // and it'll explode 'naturally' a little later.
 }
 
-bool Bolt::is_bouncy(dungeon_feature_type feat) const
+bool Bolt::is_bouncy(EDungeonFeatureType feat) const
 {
     // Beams with no directionality will assert if we try to bounce them.
     if (aimed_at_feet)
@@ -2959,7 +2959,7 @@ bool Bolt::can_burn_trees() const
 
 bool Bolt::can_affect_wall(const coord_def& p, bool map_knowledge) const
 {
-    dungeon_feature_type wall = map_knowledge ? env.map_knowledge(p).feat()
+    EDungeonFeatureType wall = map_knowledge ? env.map_knowledge(p).feat()
                                               : env.grid(p);
 
     // digging
@@ -3012,7 +3012,7 @@ void Bolt::affect_place_clouds()
             explode_blastmotes_at(p);
     }
 
-    const dungeon_feature_type feat = env.grid(p);
+    const EDungeonFeatureType feat = env.grid(p);
 
     if (origin_spell == SPELL_POISONOUS_CLOUD)
         place_cloud(CLOUD_POISON, p, random2(5) + 3, agent());
@@ -3556,7 +3556,7 @@ bool Bolt::misses_player()
                                         spell_title(origin_spell) :
                                         name;
 
-            const item_def *shield = you.shield();
+            const ItemDef *shield = you.shield();
             if (is_reflectable(you))
             {
                 if (shield && shield_reflects(*shield))
@@ -4587,14 +4587,14 @@ bool Bolt::ignores_player() const
 int Bolt::apply_AC(const Actor *victim, int hurted)
 {
     // Apply automatic AC rules if ac_rule was not manually specified.
-    if (ac_rule == ac_type::normal)
+    if (ac_rule == AcType::normal)
     {
         if (flavour == BEAM_DAMNATION)
-            ac_rule = ac_type::none;
+            ac_rule = AcType::none;
         else if (get_beam_resist_type(flavour) == BEAM_ELECTRICITY)
-            ac_rule = ac_type::half;
+            ac_rule = AcType::half;
         else if (flavour == BEAM_FRAG)
-            ac_rule = ac_type::triple;
+            ac_rule = AcType::triple;
     }
 
     // beams don't obey GDR -> max_damage is 0
@@ -5122,7 +5122,7 @@ void Bolt::kill_monster(Monster &mon)
     if (flavour == BEAM_BLOODRITE)
         mon.props[MAKHLEB_BLOODRITE_KILL_KEY] = true;
 
-    item_def *corpse = monster_die(mon, ref_killer, kindex);
+    ItemDef *corpse = monster_die(mon, ref_killer, kindex);
 
     if (origin_spell != SPELL_GLACIATE && origin_spell != SPELL_GLACIAL_BREATH
         || goldify)
@@ -5440,7 +5440,7 @@ bool Bolt::attempt_block(Monster* mon)
     if (sh_hit >= shield_block || mon->shield_exhausted())
         return false;
 
-    item_def *shield = mon->mslot_item(MSLOT_SHIELD);
+    ItemDef *shield = mon->mslot_item(MSLOT_SHIELD);
     if (is_reflectable(*mon))
     {
         if (mon->observable())
@@ -7137,7 +7137,7 @@ bool Bolt::explosion_draw_cell(const coord_def& p)
             view_add_tile_overlay(p, vary_bolt_tile(tile_explode, source, target, p));
 #endif
             colour_t adjusted_colour = colour == BLACK ? colour_t{ETC_RANDOM} : colour;
-            const unsigned short c = element_colour(adjusted_colour, p, false);
+            const uint16_t c = element_colour(adjusted_colour, p, false);
             view_add_glyph_overlay(p, {dchar_glyph(DCHAR_EXPLOSION), c});
 
             return true;
@@ -7178,7 +7178,7 @@ void Bolt::determine_affected_cells(explosion_map& m, const coord_def& delta,
         return;
     }
 
-    const dungeon_feature_type dngn_feat = env.grid(loc);
+    const EDungeonFeatureType dngn_feat = env.grid(loc);
 
     bool at_wall = false;
 

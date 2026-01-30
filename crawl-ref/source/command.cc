@@ -269,7 +269,7 @@ static void _print_version()
 }
 
 // Output a short list of currently equipped items to the message log.
-static void _list_equipment(equipment_slot first_slot, equipment_slot last_slot)
+static void _list_equipment(EEquipmentSlot first_slot, EEquipmentSlot last_slot)
 {
     string jstr;
     ostringstream estr;
@@ -278,7 +278,7 @@ static void _list_equipment(equipment_slot first_slot, equipment_slot last_slot)
     int max_len = 0;
     for (int j = first_slot; j <= last_slot; j++)
     {
-        const equipment_slot i = static_cast<equipment_slot>(j);
+        const EEquipmentSlot i = static_cast<EEquipmentSlot>(j);
         const int num_slots = you.equipment.num_slots[i];
         if (num_slots == 0)
             continue;
@@ -289,7 +289,7 @@ static void _list_equipment(equipment_slot first_slot, equipment_slot last_slot)
             continue;
         }
 
-        vector<player_equip_entry> items = you.equipment.get_slot_entries(i);
+        vector<PlayerEquipEntry> items = you.equipment.get_slot_entries(i);
 
         for (int num = 0; num < num_slots; ++num)
         {
@@ -316,7 +316,7 @@ static void _list_equipment(equipment_slot first_slot, equipment_slot last_slot)
                 estr << "<darkgrey>(unavailable)</darkgrey>";
             else
             {
-                const item_def& item = items[num].get_item();
+                const ItemDef& item = items[num].get_item();
                 const string item_name = item.name(DESC_INVENTORY);
                 colour = menu_colour(item_name, item_prefix(item), "equip", false);
                 if (colour == MSGCOL_BLACK)
@@ -466,7 +466,7 @@ static void _handle_FAQ()
     title->colour = YELLOW;
     FAQmenu.set_title(title);
 
-    for (unsigned int i = 0, size = question_keys.size(); i < size; i++)
+    for (uint32_t i = 0, size = question_keys.size(); i < size; i++)
     {
         const char letter = index_to_letter(i);
         string question = getFAQ_Question(question_keys[i]);
@@ -612,7 +612,7 @@ void show_spell_library_help()
 static void _add_command(column_composer &cols, const int column,
                          const command_type cmd,
                          const string &desc,
-                         const unsigned int space_to_colon = 7)
+                         const uint32_t space_to_colon = 7)
 {
     string command_name = command_to_string(cmd);
     if (strcmp(command_name.c_str(), "<") == 0)
@@ -620,7 +620,7 @@ static void _add_command(column_composer &cols, const int column,
 
     const int cmd_len = strwidth(command_name);
     string line = "<w>" + command_name + "</w>";
-    for (unsigned int i = cmd_len; i < space_to_colon; ++i)
+    for (uint32_t i = cmd_len; i < space_to_colon; ++i)
         line += " ";
     line += ": " + untag_tiles_console(desc) + "\n";
 
@@ -631,7 +631,7 @@ static void _add_command(column_composer &cols, const int column,
 }
 
 static void _add_insert_commands(column_composer &cols, const int column,
-                                 const unsigned int space_to_colon,
+                                 const uint32_t space_to_colon,
                                  command_type lead_cmd, string desc,
                                  const vector<command_type> &cmd_vector)
 {

@@ -219,7 +219,7 @@ static monster_info_flags ench_to_mb(const Monster& mons, enchant_type ench)
 }
 
 static bool _blocked_ray(const coord_def &where,
-                         dungeon_feature_type* feat = nullptr)
+                         EDungeonFeatureType* feat = nullptr)
 {
     if (exists_ray(you.pos(), where, opc_solid_see)
         || !exists_ray(you.pos(), where, opc_default))
@@ -555,18 +555,18 @@ monster_info::monster_info(const Monster* m, int milev)
         if (mons_class_is_animated_weapon(type))
         {
             if (m->get_defining_object())
-                inv[MSLOT_WEAPON].reset(new item_def(*m->get_defining_object()));
+                inv[MSLOT_WEAPON].reset(new ItemDef(*m->get_defining_object()));
             // animated launchers may have a missile too
             if (m->inv[MSLOT_MISSILE] != NON_ITEM)
             {
-                inv[MSLOT_MISSILE].reset(new item_def(
+                inv[MSLOT_MISSILE].reset(new ItemDef(
                     env.item[m->inv[MSLOT_MISSILE]]));
             }
         }
         else if ((type == MONS_ARMOUR_ECHO || type == MONS_HAUNTED_ARMOUR)
                  && m->get_defining_object())
         {
-            inv[MSLOT_ARMOUR].reset(new item_def(*m->get_defining_object()));
+            inv[MSLOT_ARMOUR].reset(new ItemDef(*m->get_defining_object()));
         }
         return;
     }
@@ -784,7 +784,7 @@ monster_info::monster_info(const Monster* m, int milev)
             ok = true;
         if (ok)
         {
-            inv[i].reset(new item_def(env.item[m->inv[i]]));
+            inv[i].reset(new ItemDef(env.item[m->inv[i]]));
             // Monsters have unlimited ammo for wands and for non-net throwing.
             if (i == MSLOT_WAND)
                 inv[i]->charges = 0;
@@ -1051,7 +1051,7 @@ string monster_info::_core_name() const
         case MONS_SPECTRAL_WEAPON:
             if (inv[MSLOT_WEAPON])
             {
-                const item_def& item = *inv[MSLOT_WEAPON];
+                const ItemDef& item = *inv[MSLOT_WEAPON];
                 s = "dancing " + item.name(DESC_PLAIN);
             }
             break;
@@ -1059,7 +1059,7 @@ string monster_info::_core_name() const
         case MONS_ARMOUR_ECHO:
             if (inv[MSLOT_ARMOUR])
             {
-                const item_def& item = *inv[MSLOT_ARMOUR];
+                const ItemDef& item = *inv[MSLOT_ARMOUR];
                 s = "echoed " + item.name(DESC_PLAIN);
             }
             break;
@@ -1067,7 +1067,7 @@ string monster_info::_core_name() const
         case MONS_HAUNTED_ARMOUR:
             if (inv[MSLOT_ARMOUR])
             {
-                const item_def& item = *inv[MSLOT_ARMOUR];
+                const ItemDef& item = *inv[MSLOT_ARMOUR];
                 s = "haunted " + item.name(DESC_QUALNAME);
             }
             break;
@@ -1587,11 +1587,11 @@ int monster_info::randarts(artefact_prop_type ra_prop) const
 
     if (itemuse() >= MONUSE_STARTING_EQUIPMENT)
     {
-        item_def* weapon = inv[MSLOT_WEAPON].get();
-        item_def* second = inv[MSLOT_ALT_WEAPON].get(); // Two-headed ogres, etc.
-        item_def* armour = inv[MSLOT_ARMOUR].get();
-        item_def* shield = inv[MSLOT_SHIELD].get();
-        item_def* ring   = inv[MSLOT_JEWELLERY].get();
+        ItemDef* weapon = inv[MSLOT_WEAPON].get();
+        ItemDef* second = inv[MSLOT_ALT_WEAPON].get(); // Two-headed ogres, etc.
+        ItemDef* armour = inv[MSLOT_ARMOUR].get();
+        ItemDef* shield = inv[MSLOT_SHIELD].get();
+        ItemDef* ring   = inv[MSLOT_JEWELLERY].get();
 
         if (weapon && weapon->base_type == OBJ_WEAPONS && is_artefact(*weapon))
             ret += artefact_property(*weapon, ra_prop);
@@ -1727,7 +1727,7 @@ int monster_info::reach_range(bool items) const
 
     if (items)
     {
-        const item_def *weapon = inv[MSLOT_WEAPON].get();
+        const ItemDef *weapon = inv[MSLOT_WEAPON].get();
         if (weapon)
             range = max(range, weapon_reach(*weapon));
     }
@@ -1809,12 +1809,12 @@ bool monster_info::fellow_slime() const {
 vector<string> monster_info::get_unusual_items() const
 {
     vector<string> names;
-    for (unsigned int i = 0; i <= MSLOT_LAST_VISIBLE_SLOT; ++i)
+    for (uint32_t i = 0; i <= MSLOT_LAST_VISIBLE_SLOT; ++i)
     {
         if (!inv[i])
             continue;
 
-        const item_def* item = inv[i].get();
+        const ItemDef* item = inv[i].get();
         if (item_is_unusual(*item))
             names.push_back(item->name(DESC_A, false, false, true, false));
     }
@@ -1879,7 +1879,7 @@ ESpellType monster_info::get_wand_spell() const
     if (itemuse() < MONUSE_STARTING_EQUIPMENT)
         return SPELL_NO_SPELL;
 
-    const item_def* wand = inv[MSLOT_WAND].get();
+    const ItemDef* wand = inv[MSLOT_WAND].get();
     if (!wand)
         return SPELL_NO_SPELL;
 
@@ -1978,11 +1978,11 @@ static bool _has_polearm(const monster_info& mi)
 {
     if (mi.itemuse() >= MONUSE_STARTING_EQUIPMENT)
     {
-        const item_def* weapon = mi.inv[MSLOT_WEAPON].get();
+        const ItemDef* weapon = mi.inv[MSLOT_WEAPON].get();
         if (weapon && weapon_reach(*weapon) >= 2)
             return true;
 
-        const item_def* alt_weapon = mi.inv[MSLOT_ALT_WEAPON].get();
+        const ItemDef* alt_weapon = mi.inv[MSLOT_ALT_WEAPON].get();
         if (alt_weapon && weapon_reach(*alt_weapon) >= 2)
             return true;
 
@@ -1997,11 +1997,11 @@ static bool _has_launcher(const monster_info& mi)
     if (mi.itemuse() < MONUSE_STARTING_EQUIPMENT)
         return false;
 
-    const item_def* weapon = mi.inv[MSLOT_WEAPON].get();
+    const ItemDef* weapon = mi.inv[MSLOT_WEAPON].get();
     if (weapon && is_range_weapon(*weapon))
         return true;
 
-    const item_def* alt_weapon = mi.inv[MSLOT_ALT_WEAPON].get();
+    const ItemDef* alt_weapon = mi.inv[MSLOT_ALT_WEAPON].get();
     if (alt_weapon && is_range_weapon(*alt_weapon))
         return true;
 
@@ -2012,7 +2012,7 @@ static bool _has_missile(const monster_info& mi)
 {
     if (mi.itemuse() >= MONUSE_STARTING_EQUIPMENT)
     {
-        const item_def* missile = mi.inv[MSLOT_MISSILE].get();
+        const ItemDef* missile = mi.inv[MSLOT_MISSILE].get();
         // Assume that if the monster don't pick up items they can't use.
         return missile && is_throwable(nullptr, *missile);
     }

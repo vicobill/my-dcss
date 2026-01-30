@@ -1692,7 +1692,7 @@ static void _construct_weapon_menu(const newgame_def& ng,
     };
     vector<weapon_menu_item> choices;
 
-    for (unsigned int i = 0; i < weapons.size(); ++i)
+    for (uint32_t i = 0; i < weapons.size(); ++i)
     {
         weapon_type wpn_type = weapons[i].first;
 
@@ -1702,7 +1702,7 @@ static void _construct_weapon_menu(const newgame_def& ng,
                         species::has_claws(ng.species) ? "claws" : "unarmed");
         } else {
             string text = weapon_base_name(wpn_type);
-            item_def dummy;
+            ItemDef dummy;
             dummy.base_type = OBJ_WEAPONS;
             dummy.sub_type = wpn_type;
             choices.emplace_back(item_attack_skill(dummy), text
@@ -1717,7 +1717,7 @@ static void _construct_weapon_menu(const newgame_def& ng,
     for (const auto& choice : choices)
         max_text_width = max(max_text_width, strwidth(choice.label));
 
-    for (unsigned int i = 0; i < weapons.size(); ++i)
+    for (uint32_t i = 0; i < weapons.size(); ++i)
     {
         const auto& choice = choices[i];
 

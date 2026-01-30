@@ -10,11 +10,11 @@
 
 TEST_CASE( "When setting book spell list", "[single-file]" ) {
 
-    item_def book;
+    ItemDef book;
 
     SECTION("spells will be padded with SPELL_NO_SPELL") {
         init_spell_descs();
-        vector<spell_type> spells = {SPELL_MAGIC_DART, SPELL_CAUSE_FEAR};
+        vector<ESpellType> spells = {SPELL_MAGIC_DART, SPELL_CAUSE_FEAR};
 
         _set_book_spell_list(book, spells);
 
@@ -26,7 +26,7 @@ TEST_CASE( "When setting book spell list", "[single-file]" ) {
 
     SECTION("the spell list will be truncated to RANDBOOK_SIZE entries") {
         init_spell_descs();
-        vector<spell_type> spells = {
+        vector<ESpellType> spells = {
             SPELL_FREEZE,
             SPELL_SOUL_SPLINTER,
             SPELL_APPORTATION,

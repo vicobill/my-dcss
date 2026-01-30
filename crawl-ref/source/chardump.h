@@ -40,7 +40,7 @@ void dump_map(const char* fname, bool debug = false, bool dist = false, bool log
 void dump_map(FILE *fp, bool debug = false, bool dist = false, bool log = false);
 void display_notes();
 void display_char_dump();
-string chardump_desc(const item_def& item);
+string chardump_desc(const ItemDef& item);
 
 string seed_description();
 

@@ -384,7 +384,7 @@ static void prepend_node(JsonNode *parent, JsonNode *child);
 static void append_member(JsonNode *object, char *key, JsonNode *value);
 
 /* Assertion-friendly validity checks */
-static bool tag_is_valid(unsigned int tag);
+static bool tag_is_valid(uint32_t tag);
 static bool number_is_valid(const char *num);
 
 JsonNode *json_decode(const char *json)
@@ -1325,7 +1325,7 @@ static void emit_number(SB *out, double num)
         sb_puts(out, "null");
 }
 
-static bool tag_is_valid(unsigned int tag)
+static bool tag_is_valid(uint32_t tag)
 {
     return /* tag >= JSON_NULL && */ tag <= JSON_OBJECT;
 }

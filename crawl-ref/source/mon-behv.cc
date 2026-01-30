@@ -63,7 +63,7 @@ static void _guess_invis_foe_pos(Monster* mon)
         mon->target = dgn_random_point_from(mon->pos(), guess_radius);
 }
 
-static bool _is_valid_foe(Monster* mon, unsigned short foe)
+static bool _is_valid_foe(Monster* mon, uint16_t foe)
 {
     // Assume a spectral weapon has a valid target
     // Ideally this is not outside special cased like this
@@ -499,7 +499,7 @@ void handle_behaviour(Monster* mon)
 
         // Track changes to state; attitude never changes here.
         beh_type new_beh       = mon->behaviour;
-        unsigned short new_foe = mon->foe;
+        uint16_t new_foe = mon->foe;
 
         // Take care of monster state changes.
         switch (mon->behaviour)
@@ -1455,7 +1455,7 @@ void shake_off_monsters(const Actor* target)
 // types, this should be expanded along with it.
 static void _mons_indicate_level_exit(const Monster* mon)
 {
-    const dungeon_feature_type feat = env.grid(mon->pos());
+    const EDungeonFeatureType feat = env.grid(mon->pos());
     const bool is_shaft = (get_trap_type(mon->pos()) == TRAP_SHAFT);
 
     if (feat_is_gate(feat))

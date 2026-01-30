@@ -18,8 +18,8 @@ int debug_cap_stat(int stat);
 void debug_dump_levgen();
 void debug_show_builder_logs();
 
-struct item_def;
-string debug_art_val_str(const item_def& item);
+struct ItemDef;
+string debug_art_val_str(const ItemDef& item);
 
 class Monster;
 struct coord_def;
@@ -29,7 +29,7 @@ string debug_coord_str(const coord_def &pos);
 string debug_constriction_string(const Actor *act);
 void debug_dump_constriction(const Actor *act);
 void debug_dump_mon(const Monster* mon, bool recurse);
-void debug_dump_item(const char *name, int num, const item_def &item,
+void debug_dump_item(const char *name, int num, const ItemDef &item,
                        PRINTF(3, ));
 
 

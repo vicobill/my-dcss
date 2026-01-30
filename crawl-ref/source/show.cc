@@ -52,7 +52,7 @@ show_type::show_type(EMonsterType montype)
 {
 }
 
-show_type::show_type(dungeon_feature_type f)
+show_type::show_type(EDungeonFeatureType f)
     : cls(SH_FEATURE),
       feat(f),
       item(SHOW_ITEM_NONE),
@@ -61,9 +61,9 @@ show_type::show_type(dungeon_feature_type f)
 {
 }
 
-static show_item_type _item_to_show_code(const item_def &item);
+static show_item_type _item_to_show_code(const ItemDef &item);
 
-show_type::show_type(const item_def &it)
+show_type::show_type(const ItemDef &it)
     : cls(SH_ITEM),
       feat(DNGN_UNSEEN),
       item(_item_to_show_code(it)),
@@ -110,7 +110,7 @@ bool show_type::is_cleanable_monster() const
 
 static void _update_feat_at(const coord_def &gp)
 {
-    dungeon_feature_type feat = env.grid(gp);
+    EDungeonFeatureType feat = env.grid(gp);
     unsigned colour = env.grid_colours(gp);
     trap_type trap = TRAP_UNASSIGNED;
     if (feat_is_trap(feat))
@@ -214,7 +214,7 @@ static void _update_feat_at(const coord_def &gp)
     dgn_seen_vault_at(gp);
 }
 
-static show_item_type _item_to_show_code(const item_def &item)
+static show_item_type _item_to_show_code(const ItemDef &item)
 {
     switch (item.base_type)
     {
@@ -256,7 +256,7 @@ void update_item_at(const coord_def &gp, bool wizard)
     if (!in_bounds(gp))
         return;
 
-    item_def eitem;
+    ItemDef eitem;
     bool more_items = false;
 
     if (you.see_cell(gp) || wizard)
@@ -277,7 +277,7 @@ void update_item_at(const coord_def &gp, bool wizard)
     }
     else
     {
-        const vector<item_def> stash = item_list_in_stash(gp);
+        const vector<ItemDef> stash = item_list_in_stash(gp);
         if (stash.empty())
             return;
 

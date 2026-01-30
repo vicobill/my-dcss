@@ -24,16 +24,16 @@ public:
     Stash(const Stash &) = default;
     Stash& operator=(const Stash &) = default;
 
-    static bool is_boring_feature(dungeon_feature_type feat);
+    static bool is_boring_feature(EDungeonFeatureType feat);
 
-    static string stash_item_name(const item_def &item);
+    static string stash_item_name(const ItemDef &item);
     void update();
     void save(writer&) const;
     void load(reader&);
 
     string description() const;
     string feature_description() const;
-    vector<item_def> get_items() const;
+    vector<ItemDef> get_items() const;
 
     // Returns true if this Stash contains items that are eligible for
     // autopickup.
@@ -62,18 +62,18 @@ public:
 private:
     void _update_corpses(int rot_time);
     void _update_identification();
-    void add_item(item_def &item, bool add_to_front = false);
+    void add_item(ItemDef &item, bool add_to_front = false);
 
 private:
     bool visited;      // Is this correct to the best of our knowledge?
     coord_def pos;
-    dungeon_feature_type feat;
+    EDungeonFeatureType feat;
     string feat_desc; // Only for interesting features.
     trap_type trap;
 
-    vector<item_def> items;
+    vector<ItemDef> items;
 
-    static bool are_items_same(const item_def &, const item_def &,
+    static bool are_items_same(const ItemDef &, const ItemDef &,
                                bool exact = false);
 
     friend class LevelStashes;
@@ -100,8 +100,8 @@ public:
     shop_struct shop;
 
 private:
-    string shop_item_name(const item_def &it) const;
-    string shop_item_desc(const item_def &it) const;
+    string shop_item_name(const ItemDef &it) const;
+    string shop_item_desc(const ItemDef &it) const;
 
     friend class ST_ItemIterator;
 };
@@ -135,13 +135,13 @@ struct stash_search_result
     string primary_sort;
 
     // Item that was matched.
-    item_def item;
+    ItemDef item;
 
     // The shop in question, if this result is for a shop name.
     const ShopInfo *shop;
 
     // Type of feature, if this result is for a feature.
-    dungeon_feature_type feat;
+    EDungeonFeatureType feat;
 
     // Type of trap, if this result is for a trap.
     trap_type trap;
@@ -298,8 +298,8 @@ public:
     ST_ItemIterator operator ++ (int);
 
     operator bool() const;
-    const item_def& operator *() const;
-    const item_def* operator->() const;
+    const ItemDef& operator *() const;
+    const ItemDef* operator->() const;
 
     const level_id  &place();
     const ShopInfo*  shop();
@@ -307,15 +307,15 @@ public:
 
 private:
     level_id        m_place;
-    const item_def* m_item;
+    const ItemDef* m_item;
     unsigned        m_price;
     const ShopInfo* m_shop;
 
     StashTracker::stash_levels_t::const_iterator m_stash_level_it;
     LevelStashes::stashes_t::const_iterator      m_stash_it;
     LevelStashes::shops_t::const_iterator        m_shop_it;
-    vector<item_def>::const_iterator             m_stash_item_it;
-    vector<item_def>::const_iterator             m_shop_item_it;
+    vector<ItemDef>::const_iterator             m_stash_item_it;
+    vector<ItemDef>::const_iterator             m_shop_item_it;
 
 private:
     void new_level();
@@ -328,10 +328,10 @@ bool is_stash(const coord_def& c);
 string get_stash_desc(const coord_def& c);
 void describe_stash(const coord_def& c);
 
-vector<item_def> item_list_in_stash(const coord_def& pos);
+vector<ItemDef> item_list_in_stash(const coord_def& pos);
 
-string userdef_annotate_item(const char *s, const item_def *item);
-string stash_annotate_item(const char *s, const item_def *item);
+string userdef_annotate_item(const char *s, const ItemDef *item);
+string stash_annotate_item(const char *s, const ItemDef *item);
 
 #define STASH_LUA_SEARCH_ANNOTATE "ch_stash_search_annotate_item"
 #define STASH_LUA_DUMP_ANNOTATE   "ch_stash_dump_annotate_item"

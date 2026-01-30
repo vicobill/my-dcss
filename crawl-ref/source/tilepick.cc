@@ -174,7 +174,7 @@ tileidx_t tileidx_shop(const shop_struct *shop)
     }
 }
 
-tileidx_t tileidx_feature_base(dungeon_feature_type feat)
+tileidx_t tileidx_feature_base(EDungeonFeatureType feat)
 {
     switch (feat)
     {
@@ -847,7 +847,7 @@ static colour_t _feat_colour(coord_def gc)
     colour_t colour = env.map_knowledge(gc).feat_colour();
     if (colour != COLOUR_UNDEF)
         return colour;
-    dungeon_feature_type feat = env.map_knowledge(gc).feat();
+    EDungeonFeatureType feat = env.map_knowledge(gc).feat();
     switch (feat)
     {
         // Floor and rock tiles already have a colour e.g. a red floor might
@@ -958,7 +958,7 @@ void apply_variations(const tile_flavour &flv, tileidx_t *bg,
     tileidx_t variety = tile - base;
     colour_t colour = _feat_colour(gc);
     tile = tile_dngn_coloured(base, real_colour(colour, gc));
-    unsigned int count = tile_dngn_count(tile);
+    uint32_t count = tile_dngn_count(tile);
     if (variety < count)
         tile += variety;
 
@@ -988,7 +988,7 @@ void apply_variations(const tile_flavour &flv, tileidx_t *bg,
 
 static tileidx_t _tileidx_feature_no_overrides(const coord_def &gc)
 {
-    dungeon_feature_type feat = env.map_knowledge(gc).feat();
+    EDungeonFeatureType feat = env.map_knowledge(gc).feat();
 
     tileidx_t override = tile_env.flv(gc).feat;
     bool can_override = !feat_is_door(feat)
@@ -2260,7 +2260,7 @@ static tileidx_t _tileidx_monster_no_props(const monster_info& mon)
         case MONS_GOBLIN_RIDER:
         {
             // Their tile only covers spears.
-            const item_def * const weapon = mon.inv[MSLOT_WEAPON].get();
+            const ItemDef * const weapon = mon.inv[MSLOT_WEAPON].get();
             if (weapon && weapon->is_type(OBJ_WEAPONS, WPN_SPEAR))
                 if (get_weapon_brand(*weapon) != SPWPN_NORMAL)
                     return TILEP_MONS_GOBLIN_RIDER_GOOD_SPEAR;
@@ -2272,7 +2272,7 @@ static tileidx_t _tileidx_monster_no_props(const monster_info& mon)
 
         case MONS_REAPER:
         {
-            const item_def * const weapon = mon.inv[MSLOT_WEAPON].get();
+            const ItemDef * const weapon = mon.inv[MSLOT_WEAPON].get();
             if (weapon && weapon->is_type(OBJ_WEAPONS, WPN_HALBERD))
                 return TILEP_MONS_REAPER;
             else
@@ -2295,7 +2295,7 @@ static tileidx_t _tileidx_monster_no_props(const monster_info& mon)
             // Arachne normally is drawn with her staff wielded two-handed,
             // but will use a regular stance if she picks up a shield
             // (enhancer staves are compatible with those).
-            const item_def* weapon = mon.inv[MSLOT_WEAPON].get();
+            const ItemDef* weapon = mon.inv[MSLOT_WEAPON].get();
             if (!mon.inv[MSLOT_SHIELD] && weapon
                 && (weapon->is_type(OBJ_STAVES, STAFF_ALCHEMY)
                     || is_unrandom_artefact(*weapon, UNRAND_OLGREB)))
@@ -2309,7 +2309,7 @@ static tileidx_t _tileidx_monster_no_props(const monster_info& mon)
         case MONS_AGNES:
         {
             // For if Agnes loses her lajatang
-            const item_def * const weapon = mon.inv[MSLOT_WEAPON].get();
+            const ItemDef * const weapon = mon.inv[MSLOT_WEAPON].get();
             if (weapon && weapon->is_type(OBJ_WEAPONS, WPN_LAJATANG))
                 return TILEP_MONS_AGNES;
             else
@@ -2319,7 +2319,7 @@ static tileidx_t _tileidx_monster_no_props(const monster_info& mon)
         case MONS_EDMUND:
         {
             // For if Edmund loses his weapon
-            const item_def * const weapon = mon.inv[MSLOT_WEAPON].get();
+            const ItemDef * const weapon = mon.inv[MSLOT_WEAPON].get();
             if (weapon && (weapon->is_type(OBJ_WEAPONS, WPN_DIRE_FLAIL)
                             || weapon->is_type(OBJ_WEAPONS, WPN_FLAIL)))
             {
@@ -2332,7 +2332,7 @@ static tileidx_t _tileidx_monster_no_props(const monster_info& mon)
         case MONS_PIKEL:
         {
             // For if Pikel loses his whip
-            const item_def * const weapon = mon.inv[MSLOT_WEAPON].get();
+            const ItemDef * const weapon = mon.inv[MSLOT_WEAPON].get();
             if (weapon && weapon->is_type(OBJ_WEAPONS, WPN_WHIP))
                 return TILEP_MONS_PIKEL;
             else
@@ -2342,7 +2342,7 @@ static tileidx_t _tileidx_monster_no_props(const monster_info& mon)
         case MONS_ERICA:
         {
             // For if Erica loses her flaming scimitar
-            const item_def * const weapon = mon.inv[MSLOT_WEAPON].get();
+            const ItemDef * const weapon = mon.inv[MSLOT_WEAPON].get();
             if (weapon
                 && weapon->is_type(OBJ_WEAPONS, WPN_SCIMITAR)
                 && get_weapon_brand(*weapon) == SPWPN_FLAMING)
@@ -2355,7 +2355,7 @@ static tileidx_t _tileidx_monster_no_props(const monster_info& mon)
 
         case MONS_SIGMUND:
         {
-            const item_def * const weapon = mon.inv[MSLOT_WEAPON].get();
+            const ItemDef * const weapon = mon.inv[MSLOT_WEAPON].get();
             if (weapon && weapon->is_type(OBJ_WEAPONS, WPN_HALBERD)) // scythe
             {
                 if (december_holidays())
@@ -2382,7 +2382,7 @@ static tileidx_t _tileidx_monster_no_props(const monster_info& mon)
 
         case MONS_NESSOS:
         {
-            const item_def * const weapon = mon.inv[MSLOT_WEAPON].get();
+            const ItemDef * const weapon = mon.inv[MSLOT_WEAPON].get();
             if (weapon && weapon->is_type(OBJ_WEAPONS, WPN_LONGBOW))
                 return TILEP_MONS_NESSOS;
             return TILEP_MONS_NESSOS_BOWLESS;
@@ -2407,7 +2407,7 @@ static tileidx_t _tileidx_monster_no_props(const monster_info& mon)
         {
             // Use item tile.
             ASSERT(mon.inv[MSLOT_WEAPON]);
-            const item_def& item = *mon.inv[MSLOT_WEAPON];
+            const ItemDef& item = *mon.inv[MSLOT_WEAPON];
             return tileidx_item(item);
         }
 
@@ -2416,7 +2416,7 @@ static tileidx_t _tileidx_monster_no_props(const monster_info& mon)
             // Use item tile.
             if (mon.inv[MSLOT_ARMOUR])
             {
-                const item_def& item = *mon.inv[MSLOT_ARMOUR];
+                const ItemDef& item = *mon.inv[MSLOT_ARMOUR];
                 return tileidx_item(item);
             }
             // Fallback for monster lookup menu
@@ -2432,7 +2432,7 @@ static tileidx_t _tileidx_monster_no_props(const monster_info& mon)
                 return TILEP_MONS_SPECTRAL_SBL;
 
             // Tiles exist for each class of weapon.
-            const item_def& item = *mon.inv[MSLOT_WEAPON];
+            const ItemDef& item = *mon.inv[MSLOT_WEAPON];
             switch (item_attack_skill(item))
             {
             case SK_LONG_BLADES:
@@ -2963,7 +2963,7 @@ static tileidx_t _tileidx_wyrmbane(int plus)
         return TILE_UNRAND_WYRMBANE4;
 }
 
-static tileidx_t _tileidx_weapon_base(const item_def &item)
+static tileidx_t _tileidx_weapon_base(const ItemDef &item)
 {
     if (item.props.exists(ITEM_TILE_KEY))
         return item.props[ITEM_TILE_KEY].get_short();
@@ -3026,13 +3026,13 @@ static tileidx_t _tileidx_weapon_base(const item_def &item)
     return TILE_ERROR;
 }
 
-static tileidx_t _tileidx_weapon(const item_def &item)
+static tileidx_t _tileidx_weapon(const ItemDef &item)
 {
     tileidx_t tile = _tileidx_weapon_base(item);
     return tileidx_enchant_equ(item, tile);
 }
 
-static tileidx_t _tileidx_missile_base(const item_def &item)
+static tileidx_t _tileidx_missile_base(const ItemDef &item)
 {
     int brand = item.brand;
     // 0 indicates no ego at all
@@ -3078,13 +3078,13 @@ static tileidx_t _tileidx_missile_base(const item_def &item)
     }
 }
 
-static tileidx_t _tileidx_missile(const item_def &item)
+static tileidx_t _tileidx_missile(const ItemDef &item)
 {
     int tile = _tileidx_missile_base(item);
     return tileidx_enchant_equ(item, tile);
 }
 
-static tileidx_t _tileidx_armour_base(const item_def &item)
+static tileidx_t _tileidx_armour_base(const ItemDef &item)
 {
     if (item.props.exists(ITEM_TILE_KEY))
         return item.props[ITEM_TILE_KEY].get_short();
@@ -3191,7 +3191,7 @@ static tileidx_t _tileidx_armour_base(const item_def &item)
     return TILE_ERROR;
 }
 
-static tileidx_t _tileidx_armour(const item_def &item)
+static tileidx_t _tileidx_armour(const ItemDef &item)
 {
     tileidx_t tile = _tileidx_armour_base(item);
     return tileidx_enchant_equ(item, tile);
@@ -3199,7 +3199,7 @@ static tileidx_t _tileidx_armour(const item_def &item)
 
 // Returns index of skeleton tiles.
 // Parameter item holds the skeleton.
-static tileidx_t _tileidx_bone(const item_def &item)
+static tileidx_t _tileidx_bone(const ItemDef &item)
 {
     const EMonsterType mc = item.mon_type;
     const size_type st = get_monster_data(mc)->size;
@@ -3219,7 +3219,7 @@ static tileidx_t _tileidx_bone(const item_def &item)
 
 // Returns index of corpse tiles.
 // Parameter item holds the corpse.
-static tileidx_t _tileidx_corpse(const item_def &item)
+static tileidx_t _tileidx_corpse(const ItemDef &item)
 {
     const int type = item.plus;
     const tileidx_t base = get_mon_base_corpse_tile((EMonsterType)type);
@@ -3246,7 +3246,7 @@ static tileidx_t _tileidx_corpse(const item_def &item)
     }
 }
 
-static tileidx_t _tileidx_gem_base(const item_def &item)
+static tileidx_t _tileidx_gem_base(const ItemDef &item)
 {
     if (item.quantity <= 0)
         return TILE_GEM_GENERIC;
@@ -3273,7 +3273,7 @@ static tileidx_t _tileidx_gem_base(const item_def &item)
     }
 }
 
-static tileidx_t _tileidx_gem(const item_def &item)
+static tileidx_t _tileidx_gem(const ItemDef &item)
 {
     const tileidx_t base = _tileidx_gem_base(item);
     if (item.sub_type < NUM_GEM_TYPES && you.gems_shattered[item.sub_type]
@@ -3284,7 +3284,7 @@ static tileidx_t _tileidx_gem(const item_def &item)
     return base;
 }
 
-static tileidx_t _tileidx_uncollected_rune(const item_def &item)
+static tileidx_t _tileidx_uncollected_rune(const ItemDef &item)
 {
     switch (item.sub_type)
     {
@@ -3317,7 +3317,7 @@ static tileidx_t _tileidx_uncollected_rune(const item_def &item)
     }
 }
 
-static tileidx_t _tileidx_rune(const item_def &item)
+static tileidx_t _tileidx_rune(const ItemDef &item)
 {
     switch (item.sub_type)
     {
@@ -3351,7 +3351,7 @@ static tileidx_t _tileidx_rune(const item_def &item)
     }
 }
 
-static tileidx_t _tileidx_talisman(const item_def &item)
+static tileidx_t _tileidx_talisman(const ItemDef &item)
 {
     switch (item.sub_type)
     {
@@ -3381,7 +3381,7 @@ static tileidx_t _tileidx_talisman(const item_def &item)
     }
 }
 
-static tileidx_t _tileidx_misc(const item_def &item)
+static tileidx_t _tileidx_misc(const ItemDef &item)
 {
     switch (item.sub_type)
     {
@@ -3458,7 +3458,7 @@ static tileidx_t _tileidx_misc(const item_def &item)
     return TILE_ERROR;
 }
 
-static tileidx_t _tileidx_gold(const item_def &item)
+static tileidx_t _tileidx_gold(const ItemDef &item)
 {
     if (item.quantity >= 1 && item.quantity <= 10)
         return TILE_GOLD01 + item.quantity - 1;
@@ -3471,7 +3471,7 @@ static tileidx_t _tileidx_gold(const item_def &item)
     return TILE_GOLD25;
 }
 
-tileidx_t tileidx_item(const item_def &item)
+tileidx_t tileidx_item(const ItemDef &item)
 {
     const int clas        = item.base_type;
     const int type        = item.sub_type;
@@ -3655,7 +3655,7 @@ static int _tile_bolt_dir(int dx, int dy)
         return (dy > 0) ? 5: 7;
 }
 
-tileidx_t tileidx_item_projectile(const item_def &item)
+tileidx_t tileidx_item_projectile(const ItemDef &item)
 {
     if (item.base_type == OBJ_MISSILES)
     {
@@ -3770,7 +3770,7 @@ tileidx_t tileidx_cloud(const cloud_info &cl)
 {
     const cloud_type type  = cl.type;
     const int colour = cl.colour;
-    const unsigned int variety = cl.variety;
+    const uint32_t variety = cl.variety;
 
     tileidx_t ch = cl.tile;
 
@@ -4816,7 +4816,7 @@ tileidx_t tileidx_player_job(const job_type job, bool recommended)
     return _tileidx_player_job_base(job) + off;
 }
 
-tileidx_t tileidx_known_brand(const item_def &item)
+tileidx_t tileidx_known_brand(const ItemDef &item)
 {
     if (!item.is_identified())
         return 0;
@@ -4926,7 +4926,7 @@ tileidx_t tileidx_unseen_flag(const coord_def &gc)
 }
 # endif
 
-int enchant_to_int(const item_def &item)
+int enchant_to_int(const ItemDef &item)
 {
     if (is_random_artefact(item))
         return 4;
@@ -4946,7 +4946,7 @@ int enchant_to_int(const item_def &item)
 
 
 
-tileidx_t tileidx_enchant_equ(const item_def &item, tileidx_t tile)
+tileidx_t tileidx_enchant_equ(const ItemDef &item, tileidx_t tile)
 {
     const int etype = enchant_to_int(item);
     const bool is_player_tile = tile >= TILE_MAIN_MAX;
@@ -5033,8 +5033,8 @@ string tile_debug_string(tileidx_t fg, tileidx_t bg, char prefix)
         if (entry)
         {
             tile_draw_info dinfo[mcache_entry::MAX_INFO_COUNT];
-            unsigned int count = entry->info(&dinfo[0]);
-            for (unsigned int i = 0; i < count; ++i)
+            uint32_t count = entry->info(&dinfo[0]);
+            for (uint32_t i = 0; i < count; ++i)
             {
                 tileidx_t mc_idx = dinfo[i].idx;
                 if (mc_idx < TILE_MAIN_MAX)
@@ -5068,7 +5068,7 @@ string tile_debug_string(tileidx_t fg, tileidx_t bg, char prefix)
 }
 #endif // USE_TILE
 
-void bind_item_tile(item_def &item)
+void bind_item_tile(ItemDef &item)
 {
     if (item.props.exists(ITEM_TILE_NAME_KEY))
     {

@@ -47,9 +47,9 @@
 
 #define LAST_MISSILE_SLOT_KEY "last_missile_type"
 
-static int _get_pack_slot(const item_def&);
-static bool _item_matches(const item_def &item, fire_type types, bool manual);
-static bool _items_similar(const item_def& a, const item_def& b,
+static int _get_pack_slot(const ItemDef&);
+static bool _item_matches(const ItemDef &item, fire_type types, bool manual);
+static bool _items_similar(const ItemDef& a, const ItemDef& b,
                            bool force = true);
 
 // TODO: how should newquivers integrate with the local tiles UI?
@@ -287,7 +287,7 @@ namespace quiver
 
         for (int i_inv = inv_start; i_inv < ENDOFPACK; i_inv++)
         {
-            const item_def& item = you.inv[i_inv];
+            const ItemDef& item = you.inv[i_inv];
             if (!item.defined())
                 continue;
 
@@ -296,7 +296,7 @@ namespace quiver
             if (!ignore_inscription_etc && bool(!i_check))
                 continue;
 
-            for (unsigned int i_flags = 0; i_flags < Options.fire_order.size();
+            for (uint32_t i_flags = 0; i_flags < Options.fire_order.size();
                  i_flags++)
             {
                 if (_item_matches(item, (fire_type)Options.fire_order[i_flags],
@@ -311,7 +311,7 @@ namespace quiver
 
         sort(order.begin(), order.end());
 
-        for (unsigned int i = 0; i < order.size(); i++)
+        for (uint32_t i = 0; i < order.size(); i++)
             order[i] &= 0xffff;
     }
 
@@ -356,14 +356,14 @@ namespace quiver
             aim_player_ranged_attack(*this);
         }
 
-        item_def *get_launcher() const override
+        ItemDef *get_launcher() const override
         {
             return you.weapon();
         }
 
         int get_item() const override
         {
-            const item_def* wpn = you.weapon();
+            const ItemDef* wpn = you.weapon();
             return wpn ? wpn->link : -1;
         };
 
@@ -378,7 +378,7 @@ namespace quiver
                 return action::quiver_description(short_desc);
 
             formatted_string qdesc;
-            const item_def &weapon = *get_launcher();
+            const ItemDef &weapon = *get_launcher();
 
             // TODO: or just lightgrey?
             qdesc.textcolour(Options.status_caption_colour);
@@ -448,7 +448,7 @@ namespace quiver
 
         string quiver_verb() const override
         {
-            const item_def *weapon = you.weapon();
+            const ItemDef *weapon = you.weapon();
 
             if (!weapon)
             {
@@ -481,7 +481,7 @@ namespace quiver
                 return action::quiver_description(short_desc);
 
             formatted_string qdesc;
-            const item_def *weapon = you.weapon();
+            const ItemDef *weapon = you.weapon();
 
             // TODO: or just lightgrey?
             qdesc.textcolour(Options.status_caption_colour);
@@ -754,7 +754,7 @@ namespace quiver
 
         int get_item() const override
         {
-            const item_def* wpn = you.weapon();
+            const ItemDef* wpn = you.weapon();
             return wpn ? wpn->link : -1;
         };
 
@@ -809,7 +809,7 @@ namespace quiver
 
             formatted_string qdesc;
 
-            const item_def& quiver = you.inv[item_slot];
+            const ItemDef& quiver = you.inv[item_slot];
             ASSERT(quiver.link != NON_ITEM);
             qdesc.textcolour(Options.status_caption_colour);
             qdesc.cprintf("%s: ", quiver_verb().c_str());
@@ -919,7 +919,7 @@ namespace quiver
 
             formatted_string qdesc;
 
-            const item_def& quiver = you.inv[item_slot];
+            const ItemDef& quiver = you.inv[item_slot];
             ASSERT(quiver.link != NON_ITEM);
             // TODO: or just lightgrey?
             qdesc.textcolour(Options.status_caption_colour);
@@ -1466,7 +1466,7 @@ namespace quiver
                 && last_feat != DNGN_UNSEEN)
             {
                 qdesc.cprintf("Build '%s'", dungeon_feature_name(
-                    static_cast<dungeon_feature_type>(last_feat)));
+                    static_cast<EDungeonFeatureType>(last_feat)));
             }
             else
 #endif
@@ -1527,7 +1527,7 @@ namespace quiver
         {
             if (!item_action::is_valid())
                 return false;
-            const item_def& c = you.inv[item_slot];
+            const ItemDef& c = you.inv[item_slot];
             return c.base_type == OBJ_POTIONS || c.base_type == OBJ_SCROLLS;
         }
 
@@ -1535,7 +1535,7 @@ namespace quiver
         {
             if (!is_valid())
                 return false;
-            const item_def& c = you.inv[item_slot];
+            const ItemDef& c = you.inv[item_slot];
             if (!item_type_known(c))
                 return false;
             else if (c.base_type == OBJ_POTIONS)
@@ -1588,7 +1588,7 @@ namespace quiver
                 target.target = you.pos();
 
 
-            item_def& c = you.inv[item_slot];
+            ItemDef& c = you.inv[item_slot];
             if (c.base_type == OBJ_POTIONS)
                 drink(&c);
             else if (c.base_type == OBJ_SCROLLS)
@@ -1633,7 +1633,7 @@ namespace quiver
 
         bool is_enabled() const override
         {
-            const item_def *item = item_slot == -1 ? nullptr : &you.inv[item_slot];
+            const ItemDef *item = item_slot == -1 ? nullptr : &you.inv[item_slot];
             return cannot_evoke_item_reason(item).empty();
         }
 
@@ -1679,7 +1679,7 @@ namespace quiver
 
             if (!is_enabled())
             {
-                const item_def *item = item_slot == -1 ? nullptr : &you.inv[item_slot];
+                const ItemDef *item = item_slot == -1 ? nullptr : &you.inv[item_slot];
                 mpr(cannot_evoke_item_reason(item));
                 return;
             }
@@ -2066,7 +2066,7 @@ namespace quiver
     }
 
 
-    bool action_cycler::item_is_quivered(const item_def &item)
+    bool action_cycler::item_is_quivered(const ItemDef &item)
     {
         return in_inventory(item) && item_is_quivered(item.link);
     }
@@ -2219,8 +2219,8 @@ namespace quiver
         {
             return;
         }
-        const item_def &item = you.inv[slot];
-        for (unsigned int i_flags = 0; i_flags < Options.fire_order.size();
+        const ItemDef &item = you.inv[slot];
+        for (uint32_t i_flags = 0; i_flags < Options.fire_order.size();
              i_flags++)
         {
             const fire_type ftyp = (fire_type)Options.fire_order[i_flags];
@@ -2289,7 +2289,7 @@ namespace quiver
      */
     shared_ptr<action> get_primary_action()
     {
-        const item_def* weapon = you.weapon();
+        const ItemDef* weapon = you.weapon();
         if (weapon && is_range_weapon(*weapon))
             return make_shared<ranged_action>();
         return make_shared<melee_action>(); // always valid
@@ -2743,7 +2743,7 @@ namespace quiver
             }
             else if (isadigit(key))
             {
-                item_def *item = digit_inscription_to_item(key, OPER_QUIVER);
+                ItemDef *item = digit_inscription_to_item(key, OPER_QUIVER);
                 if (item && in_inventory(*item))
                 {
                     auto a = slot_to_action(item->link);
@@ -2955,7 +2955,7 @@ namespace quiver
         return you.props[LAST_MISSILE_SLOT_KEY].get_int();
     }
 
-    void ammo_history::set_quiver(const item_def &item)
+    void ammo_history::set_quiver(const ItemDef &item)
     {
         you.props[LAST_MISSILE_SLOT_KEY] = _get_pack_slot(item);
         you.redraw_quiver = true;
@@ -2971,7 +2971,7 @@ namespace quiver
     }
 
     // Notification that item was fired
-    void ammo_history::on_item_fired(const item_def& item, bool explicitly_chosen)
+    void ammo_history::on_item_fired(const ItemDef& item, bool explicitly_chosen)
     {
         if (!explicitly_chosen)
         {
@@ -3007,12 +3007,12 @@ namespace quiver
         const short cooky = unmarshallShort(inf);
         ASSERT(cooky == QUIVER_COOKIE); (void)cooky;
 
-        auto dummy = item_def();
+        auto dummy = ItemDef();
         unmarshallItem(inf, dummy); // was: m_last_weapon
         unmarshallInt(inf); // was: m_last_used_type;
 
-        const unsigned int count = unmarshallInt(inf);
-        for (unsigned int i = 0; i < count; i++)
+        const uint32_t count = unmarshallInt(inf);
+        for (uint32_t i = 0; i < count; i++)
             unmarshallItem(inf, dummy);
     }
 #endif
@@ -3063,7 +3063,7 @@ namespace quiver
 
 // Helper for ammo _get_fire_order. Ammo only.
 // Types may actually contain more than one fire_type.
-static bool _item_matches(const item_def &item, fire_type types, bool manual)
+static bool _item_matches(const ItemDef &item, fire_type types, bool manual)
 {
     // TODO: refactor into something less annoying? This is all a semi-duplicate
     // of is_valid code...
@@ -3095,7 +3095,7 @@ static bool _item_matches(const item_def &item, fire_type types, bool manual)
 
 // Returns inv slot that contains a missile of the given subtype.
 // or -1 if not in inv.
-static int _get_pack_slot(const item_def &item)
+static int _get_pack_slot(const ItemDef &item)
 {
     if (!item.defined())
         return -1;
@@ -3106,7 +3106,7 @@ static int _get_pack_slot(const item_def &item)
     // First try to find the exact same item.
     for (int i = 0; i < MAX_GEAR; i++)
     {
-        const item_def &inv_item = you.inv[i];
+        const ItemDef &inv_item = you.inv[i];
         if (inv_item.quantity && _items_similar(item, inv_item, false))
             return i;
     }
@@ -3114,7 +3114,7 @@ static int _get_pack_slot(const item_def &item)
     // If that fails, try to find an item sufficiently similar.
     for (int i = 0; i < MAX_GEAR; i++)
     {
-        const item_def &inv_item = you.inv[i];
+        const ItemDef &inv_item = you.inv[i];
         if (inv_item.quantity && _items_similar(item, inv_item, true))
         {
             // =f prevents item from being autoquivered.
@@ -3128,7 +3128,7 @@ static int _get_pack_slot(const item_def &item)
     return -1;
 }
 
-static bool _items_similar(const item_def& a, const item_def& b, bool force)
+static bool _items_similar(const ItemDef& a, const ItemDef& b, bool force)
 {
     return items_similar(a, b) && (force || a.slot == b.slot);
 }

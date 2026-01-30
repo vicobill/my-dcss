@@ -60,7 +60,7 @@ struct spell_desc
     const char  *title;
     spschools_type disciplines;
     spell_flags flags;       // bitfield
-    unsigned int level;
+    uint32_t level;
 
     // Spellpower cap for players. Usually in the range 0..200 (0 means uncapped).
     int power_cap;
@@ -107,7 +107,7 @@ void init_spell_descs()
 {
     vector<int> &spell_list = _get_spell_list();
 
-    for (unsigned int i = 0; i < SPELLDATASIZE; i++)
+    for (uint32_t i = 0; i < SPELLDATASIZE; i++)
     {
         const spell_desc &data = spelldata[i];
 
@@ -826,7 +826,7 @@ void apply_area_cloud(cloud_func func, const coord_def& where,
     targeter_cloud place(agent, ctype, GDM, number, number);
     if (!place.set_aim(where))
         return;
-    unsigned int dist = 0;
+    uint32_t dist = 0;
     while (number > 0)
     {
         while (place.queue[dist].empty())
@@ -967,7 +967,7 @@ ESkillType spell_type2skill(spschool spelltype)
 
     default:
         dprf("spell_type2skill: called with unmapped spell school %u"
-             " (name '%s')", static_cast<unsigned int>(spelltype),
+             " (name '%s')", static_cast<uint32_t>(spelltype),
              spelltype_long_name(spelltype));
         return SK_NONE;
     }

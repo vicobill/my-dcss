@@ -85,8 +85,8 @@ public:
     void init_player_ghost();
     void init_ugly_thing(bool very_ugly, bool only_mutate = false,
                          colour_t force_colour = BLACK);
-    void init_dancing_weapon(const item_def& weapon, int power);
-    void init_spectral_weapon(const item_def& weapon);
+    void init_dancing_weapon(const ItemDef& weapon, int power);
+    void init_spectral_weapon(const ItemDef& weapon);
     void init_orc_apostle(apostle_type type, int pow);
 
     void ugly_thing_to_very_ugly_thing();

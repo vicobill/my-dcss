@@ -37,72 +37,72 @@ bool cell_is_solid(const coord_def &c);
 bool cell_is_invalid_target(const coord_def &c);
 bool cell_is_runed(const coord_def &p);
 
-bool feat_is_malign_gateway_suitable(dungeon_feature_type feat);
-bool feat_is_wall(dungeon_feature_type feat);
-bool feat_is_opaque(dungeon_feature_type feat);
-bool feat_is_solid(dungeon_feature_type feat);
-bool feat_has_solid_floor(dungeon_feature_type feat);
-bool feat_has_dry_floor(dungeon_feature_type feat);
-bool feat_is_door(dungeon_feature_type feat);
-bool feat_is_closed_door(dungeon_feature_type feat);
-bool feat_is_open_door(dungeon_feature_type feat);
-bool feat_is_sealed(dungeon_feature_type feat);
-bool feat_is_runed(dungeon_feature_type feat);
-bool feat_is_statuelike(dungeon_feature_type feat);
-bool feat_is_permarock(dungeon_feature_type feat);
-bool feat_is_endless(dungeon_feature_type feat);
-bool feat_can_wall_jump_against(dungeon_feature_type feat);
-bool feat_is_diggable(dungeon_feature_type feat);
+bool feat_is_malign_gateway_suitable(EDungeonFeatureType feat);
+bool feat_is_wall(EDungeonFeatureType feat);
+bool feat_is_opaque(EDungeonFeatureType feat);
+bool feat_is_solid(EDungeonFeatureType feat);
+bool feat_has_solid_floor(EDungeonFeatureType feat);
+bool feat_has_dry_floor(EDungeonFeatureType feat);
+bool feat_is_door(EDungeonFeatureType feat);
+bool feat_is_closed_door(EDungeonFeatureType feat);
+bool feat_is_open_door(EDungeonFeatureType feat);
+bool feat_is_sealed(EDungeonFeatureType feat);
+bool feat_is_runed(EDungeonFeatureType feat);
+bool feat_is_statuelike(EDungeonFeatureType feat);
+bool feat_is_permarock(EDungeonFeatureType feat);
+bool feat_is_endless(EDungeonFeatureType feat);
+bool feat_can_wall_jump_against(EDungeonFeatureType feat);
+bool feat_is_diggable(EDungeonFeatureType feat);
 
-bool feat_is_stone_stair_down(dungeon_feature_type feat);
-bool feat_is_stone_stair_up(dungeon_feature_type feat);
-bool feat_is_stone_stair(dungeon_feature_type feat);
-bool feat_is_staircase(dungeon_feature_type feat);
-bool feat_is_escape_hatch(dungeon_feature_type feat);
-bool feat_is_trap(dungeon_feature_type feat);
-command_type feat_stair_direction(dungeon_feature_type feat);
-bool feat_is_portal(dungeon_feature_type feat);
-bool feat_is_tree(dungeon_feature_type feat);
-bool feat_is_flammable(dungeon_feature_type feat);
-bool feat_is_metal(dungeon_feature_type feat);
+bool feat_is_stone_stair_down(EDungeonFeatureType feat);
+bool feat_is_stone_stair_up(EDungeonFeatureType feat);
+bool feat_is_stone_stair(EDungeonFeatureType feat);
+bool feat_is_staircase(EDungeonFeatureType feat);
+bool feat_is_escape_hatch(EDungeonFeatureType feat);
+bool feat_is_trap(EDungeonFeatureType feat);
+command_type feat_stair_direction(EDungeonFeatureType feat);
+bool feat_is_portal(EDungeonFeatureType feat);
+bool feat_is_tree(EDungeonFeatureType feat);
+bool feat_is_flammable(EDungeonFeatureType feat);
+bool feat_is_metal(EDungeonFeatureType feat);
 
-bool feat_is_stair(dungeon_feature_type feat);
-bool feat_is_travelable_stair(dungeon_feature_type feat);
-bool feat_is_gate(dungeon_feature_type feat);
+bool feat_is_stair(EDungeonFeatureType feat);
+bool feat_is_travelable_stair(EDungeonFeatureType feat);
+bool feat_is_gate(EDungeonFeatureType feat);
 
-string feat_preposition(dungeon_feature_type feat, bool active = false,
+string feat_preposition(EDungeonFeatureType feat, bool active = false,
                         const Actor* who = nullptr);
-string stair_climb_verb(dungeon_feature_type feat);
+string stair_climb_verb(EDungeonFeatureType feat);
 
-bool feat_is_deep_water(dungeon_feature_type feat);
-bool feat_is_shallow_water(dungeon_feature_type feat);
-bool feat_is_water(dungeon_feature_type feat);
-bool feat_is_lava(dungeon_feature_type feat);
-EGodType feat_altar_god(dungeon_feature_type feat);
-dungeon_feature_type altar_for_god(EGodType god);
+bool feat_is_deep_water(EDungeonFeatureType feat);
+bool feat_is_shallow_water(EDungeonFeatureType feat);
+bool feat_is_water(EDungeonFeatureType feat);
+bool feat_is_lava(EDungeonFeatureType feat);
+EGodType feat_altar_god(EDungeonFeatureType feat);
+EDungeonFeatureType altar_for_god(EGodType god);
 
-bool feat_is_altar(dungeon_feature_type feat);
-bool feat_is_player_altar(dungeon_feature_type grid);
-bool feat_is_hell_subbranch_exit(dungeon_feature_type feat);
+bool feat_is_altar(EDungeonFeatureType feat);
+bool feat_is_player_altar(EDungeonFeatureType grid);
+bool feat_is_hell_subbranch_exit(EDungeonFeatureType feat);
 
-bool feat_is_branch_entrance(dungeon_feature_type feat);
-bool feat_is_branch_exit(dungeon_feature_type feat);
-bool feat_is_portal_entrance(dungeon_feature_type feat);
-bool feat_is_portal_exit(dungeon_feature_type feat);
+bool feat_is_branch_entrance(EDungeonFeatureType feat);
+bool feat_is_branch_exit(EDungeonFeatureType feat);
+bool feat_is_portal_entrance(EDungeonFeatureType feat);
+bool feat_is_portal_exit(EDungeonFeatureType feat);
 
-bool feat_is_bidirectional_portal(dungeon_feature_type feat);
-bool feat_is_descent_exitable(dungeon_feature_type feat);
-bool feat_is_fountain(dungeon_feature_type feat);
-bool feat_is_food(dungeon_feature_type feat);
-bool feat_is_reachable_past(dungeon_feature_type feat);
+bool feat_is_bidirectional_portal(EDungeonFeatureType feat);
+bool feat_is_descent_exitable(EDungeonFeatureType feat);
+bool feat_is_fountain(EDungeonFeatureType feat);
+bool feat_is_food(EDungeonFeatureType feat);
+bool feat_is_reachable_past(EDungeonFeatureType feat);
 
-bool feat_is_critical(dungeon_feature_type feat);
-bool feat_is_valid_border(dungeon_feature_type feat);
-bool feat_is_mimicable(dungeon_feature_type feat, bool strict = true);
-bool feat_is_shaftable(dungeon_feature_type feat);
-bool feat_suppress_blood(dungeon_feature_type feat);
+bool feat_is_critical(EDungeonFeatureType feat);
+bool feat_is_valid_border(EDungeonFeatureType feat);
+bool feat_is_mimicable(EDungeonFeatureType feat, bool strict = true);
+bool feat_is_shaftable(EDungeonFeatureType feat);
+bool feat_suppress_blood(EDungeonFeatureType feat);
 
-int count_neighbours_with_func(const coord_def& c, bool (*checker)(dungeon_feature_type));
+int count_neighbours_with_func(const coord_def& c, bool (*checker)(EDungeonFeatureType));
 
 void find_connected_identical(const coord_def& d, set<coord_def>& out, bool known_only = false);
 
@@ -117,17 +117,17 @@ bool near_visible_wall(coord_def observer_pos, coord_def cell);
 
 void get_door_description(int door_size, const char** adjective,
                           const char** noun);
-void feat_splash_noise(dungeon_feature_type feat);
-bool feat_destroys_items(dungeon_feature_type feat);
-bool feat_eliminates_items(dungeon_feature_type feat);
+void feat_splash_noise(EDungeonFeatureType feat);
+bool feat_destroys_items(EDungeonFeatureType feat);
+bool feat_eliminates_items(EDungeonFeatureType feat);
 
 // Terrain changed under 'pos', perform necessary effects.
 void dungeon_terrain_changed(const coord_def &pos,
-                             dungeon_feature_type feat = DNGN_UNSEEN,
+                             EDungeonFeatureType feat = DNGN_UNSEEN,
                              bool preserve_features = false,
                              bool preserve_items = false,
                              bool wizmode = false);
-void dungeon_change_base_terrain(coord_def pos, dungeon_feature_type nfeat);
+void dungeon_change_base_terrain(coord_def pos, EDungeonFeatureType nfeat);
 
 // Moves everything on the level at src to dst.
 void dgn_move_entities_at(coord_def src,
@@ -143,26 +143,26 @@ bool slide_feature_over(const coord_def &src,
                         coord_def preferred_dest = coord_def(-1, -1),
                         bool announce = false);
 
-void fall_into_a_pool(dungeon_feature_type terrain);
+void fall_into_a_pool(EDungeonFeatureType terrain);
 
 void                 init_feat_desc_cache();
-dungeon_feature_type feat_by_desc(string desc);
-const char* feat_type_name(dungeon_feature_type feat);
+EDungeonFeatureType feat_by_desc(string desc);
+const char* feat_type_name(EDungeonFeatureType feat);
 
-dungeon_feature_type dungeon_feature_by_name(const string &name);
+EDungeonFeatureType dungeon_feature_by_name(const string &name);
 vector<string> dungeon_feature_matches(const string &name);
-const char *dungeon_feature_name(dungeon_feature_type rfeat);
+const char *dungeon_feature_name(EDungeonFeatureType rfeat);
 void destroy_wall(const coord_def& p);
 void set_terrain_changed(const coord_def c);
 bool cell_triggers_conduct(const coord_def pos);
-bool is_boring_terrain(dungeon_feature_type feat);
+bool is_boring_terrain(EDungeonFeatureType feat);
 
 void dgn_check_terrain_items(const coord_def &pos, bool preserve_items,
                              bool keep_in_sight = false);
 
-dungeon_feature_type orig_terrain(coord_def pos);
-dungeon_feature_type orig_terrain_no_mimic(coord_def pos);
-void temp_change_terrain(coord_def pos, dungeon_feature_type newfeat, int dur,
+EDungeonFeatureType orig_terrain(coord_def pos);
+EDungeonFeatureType orig_terrain_no_mimic(coord_def pos);
+void temp_change_terrain(coord_def pos, EDungeonFeatureType newfeat, int dur,
                          terrain_change_type type = TERRAIN_CHANGE_GENERIC,
                          int mid = MID_NOBODY);
 bool revert_terrain_change(coord_def pos,
@@ -189,4 +189,4 @@ void frigid_walls_damage(int delay);
 void descent_crumble_stairs();
 void descent_reveal_stairs();
 
-dungeon_feature_type feat_at_no_mimic(coord_def pos);
+EDungeonFeatureType feat_at_no_mimic(coord_def pos);

@@ -1,6 +1,8 @@
 #ifndef TILE_COLOUR_H
 #define TILE_COLOUR_H
 
+#include <stdint.h>
+
 enum COLORS
 {
     BLACK,
@@ -77,5 +79,5 @@ public:
 };
 
 bool write_png(const char *filename, tile_colour *pixels,
-               unsigned int width, unsigned int height);
+               uint32_t width, uint32_t height);
 #endif

@@ -453,7 +453,7 @@ void handle_time()
     if (!crawl_state.game_is_arena())
         _apply_contam_over_time();
 
-    for (unsigned int i = 0; i < ARRAYSZ(timed_effects); i++)
+    for (uint32_t i = 0; i < ARRAYSZ(timed_effects); i++)
     {
         if (crawl_state.game_is_arena() && !timed_effects[i].arena)
             continue;
@@ -1009,12 +1009,12 @@ void setup_environment_effects()
             }
         }
     }
-    dprf("%u environment effect seeds", (unsigned int)sfx_seeds.size());
+    dprf("%u environment effect seeds", (uint32_t)sfx_seeds.size());
 }
 
 static void apply_environment_effect(const coord_def &c)
 {
-    const dungeon_feature_type grid = env.grid(c);
+    const EDungeonFeatureType grid = env.grid(c);
     // Don't apply if if the feature doesn't want it.
     if (testbits(env.pgrid(c), FPROP_NO_CLOUD_GEN))
         return;

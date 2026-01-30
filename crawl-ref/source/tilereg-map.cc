@@ -124,7 +124,7 @@ void MapRegion::recenter()
 
 void MapRegion::set(const coord_def &gc, map_feature f)
 {
-    ASSERT((unsigned int)f <= (unsigned char)~0);
+    ASSERT((uint32_t)f <= (unsigned char)~0);
     m_buf[gc.x + gc.y * GXM] = f;
 
     if (f == MF_UNSEEN)

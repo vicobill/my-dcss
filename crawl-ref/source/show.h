@@ -51,14 +51,14 @@ enum show_class
 struct show_type
 {
     show_class cls;
-    dungeon_feature_type feat;
+    EDungeonFeatureType feat;
     show_item_type item;
     EMonsterType mons;
     colour_t colour;
 
     show_type();
-    show_type(dungeon_feature_type f);
-    show_type(const item_def &item);
+    show_type(EDungeonFeatureType f);
+    show_type(const ItemDef &item);
     show_type(show_item_type itemtype);
     show_type(EMonsterType montype);
 
@@ -70,7 +70,7 @@ struct show_type
 
 struct show_info
 {
-    dungeon_feature_type feat;
+    EDungeonFeatureType feat;
     show_item_type item;
     EMonsterType mons;
 };

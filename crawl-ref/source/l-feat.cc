@@ -19,7 +19,7 @@
             lua_pushboolean(ls, val(env.grid(c)));\
         } \
         else if (lua_isnumber(ls, 1)) \
-             lua_pushboolean(ls, val(static_cast<dungeon_feature_type>( \
+             lua_pushboolean(ls, val(static_cast<EDungeonFeatureType>( \
                                                 luaL_safe_checkint(ls, 1)))); \
         else if (lua_isstring(ls, 1)) \
             lua_pushboolean(ls, val(dungeon_feature_by_name(\

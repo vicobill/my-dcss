@@ -637,7 +637,7 @@ move_again:
                 return true;
             }
 
-            item_def *shield = victim->shield();
+            ItemDef *shield = victim->shield();
             if (victim->is_player())
             {
                 if (shield && shield_reflects(*shield))

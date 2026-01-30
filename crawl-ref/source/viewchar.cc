@@ -171,7 +171,7 @@ string stringize_glyph(char32_t glyph)
     return buf;
 }
 
-dungeon_char_type get_feature_dchar(dungeon_feature_type feat)
+dungeon_char_type get_feature_dchar(EDungeonFeatureType feat)
 {
     return get_feature_def(feat).dchar;
 }

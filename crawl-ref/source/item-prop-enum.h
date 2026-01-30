@@ -129,7 +129,7 @@ const int SP_FORBID_BRAND = -1;
 const int SUNDERING_THRESHOLD = 5;
 
 // Be sure to update _debug_acquirement_stats and _str_to_ego to match.
-enum brand_type // item_def.special
+enum brand_type // ItemDef.special
 {
     SPWPN_FORBID_BRAND = -1,
     SPWPN_NORMAL,

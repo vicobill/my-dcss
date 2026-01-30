@@ -29,6 +29,6 @@ void arena_placed_monster(Monster* mons);
 void arena_split_monster(Monster* split_from, Monster* split_to);
 
 void arena_monster_died(Monster* mons, killer_type killer,
-                        int killer_index, bool silent, const item_def* corpse);
+                        int killer_index, bool silent, const ItemDef* corpse);
 
 int arena_cull_items();

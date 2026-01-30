@@ -15,8 +15,8 @@ enum MipMapOptions
 };
 
 // Arbitrary post-load texture processing
-typedef bool(*tex_proc_func)(unsigned char *pixels, unsigned int w,
-    unsigned int h);
+typedef bool(*tex_proc_func)(unsigned char *pixels, uint32_t w,
+    uint32_t h);
 
 class GenericTexture
 {
@@ -27,24 +27,24 @@ public:
     bool load_texture(const char *filename, MipMapOptions mip_opt,
                       tex_proc_func proc = nullptr,
                       bool force_power_of_two = true);
-    bool load_texture(unsigned char *pixels, unsigned int w, unsigned int h,
+    bool load_texture(unsigned char *pixels, uint32_t w, uint32_t h,
                       MipMapOptions mip_opt, int offsetx=-1, int offsety=-1);
     void unload_texture();
 
-    unsigned int width() const { return m_width; }
-    unsigned int height() const { return m_height; }
+    uint32_t width() const { return m_width; }
+    uint32_t height() const { return m_height; }
     void bind() const;
 
-    unsigned int orig_width() const { return m_orig_width; }
-    unsigned int orig_height() const { return m_orig_height; }
+    uint32_t orig_width() const { return m_orig_width; }
+    uint32_t orig_height() const { return m_orig_height; }
 
 protected:
-    unsigned int m_handle;
-    unsigned int m_width;
-    unsigned int m_height;
+    uint32_t m_handle;
+    uint32_t m_width;
+    uint32_t m_height;
 
-    unsigned int m_orig_width;
-    unsigned int m_orig_height;
+    uint32_t m_orig_width;
+    uint32_t m_orig_height;
 };
 
 class TilesTexture : public GenericTexture

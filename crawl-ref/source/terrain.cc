@@ -58,7 +58,7 @@
 #include "viewchar.h"
 #include "view.h"
 
-static bool _revert_terrain_to(coord_def pos, dungeon_feature_type feat);
+static bool _revert_terrain_to(coord_def pos, EDungeonFeatureType feat);
 
 Actor* actor_at(const coord_def& c)
 {
@@ -71,21 +71,21 @@ Actor* actor_at(const coord_def& c)
 
 /** Can a malign gateway be placed on this feature?
  */
-bool feat_is_malign_gateway_suitable(dungeon_feature_type feat)
+bool feat_is_malign_gateway_suitable(EDungeonFeatureType feat)
 {
     return feat == DNGN_FLOOR || feat == DNGN_SHALLOW_WATER;
 }
 
 /** Is this feature a type of wall?
  */
-bool feat_is_wall(dungeon_feature_type feat)
+bool feat_is_wall(EDungeonFeatureType feat)
 {
     return get_feature_def(feat).flags & FFT_WALL;
 }
 
 /** Is this feature one of the main stone downstairs of a level?
  */
-bool feat_is_stone_stair_down(dungeon_feature_type feat)
+bool feat_is_stone_stair_down(EDungeonFeatureType feat)
 {
      return feat == DNGN_STONE_STAIRS_DOWN_I
             || feat == DNGN_STONE_STAIRS_DOWN_II
@@ -94,7 +94,7 @@ bool feat_is_stone_stair_down(dungeon_feature_type feat)
 
 /** Is this feature one of the main stone upstairs of a level?
  */
-bool feat_is_stone_stair_up(dungeon_feature_type feat)
+bool feat_is_stone_stair_up(EDungeonFeatureType feat)
 {
     return feat == DNGN_STONE_STAIRS_UP_I
            || feat == DNGN_STONE_STAIRS_UP_II
@@ -103,14 +103,14 @@ bool feat_is_stone_stair_up(dungeon_feature_type feat)
 
 /** Is this feature one of the main stone stairs of a level?
  */
-bool feat_is_stone_stair(dungeon_feature_type feat)
+bool feat_is_stone_stair(EDungeonFeatureType feat)
 {
     return feat_is_stone_stair_up(feat) || feat_is_stone_stair_down(feat);
 }
 
 /** Is it possible to call this feature a staircase? (purely cosmetic)
  */
-bool feat_is_staircase(dungeon_feature_type feat)
+bool feat_is_staircase(EDungeonFeatureType feat)
 {
     if (feat_is_stone_stair(feat))
         return true;
@@ -133,7 +133,7 @@ bool feat_is_staircase(dungeon_feature_type feat)
 
 /** Is this the exit from a sub-branch of Hell?
  */
-bool feat_is_hell_subbranch_exit(dungeon_feature_type feat)
+bool feat_is_hell_subbranch_exit(EDungeonFeatureType feat)
 {
     static bool init, cached[NUM_FEATURES+1];
     if (!init)
@@ -149,23 +149,23 @@ bool feat_is_hell_subbranch_exit(dungeon_feature_type feat)
 }
 
 /**
- * Define a memoized function from dungeon_feature_type to bool.
+ * Define a memoized function from EDungeonFeatureType to bool.
  * This macro should be followed by the non-memoized version of the
  * function body: see feat_is_branch_entrance below for an example.
  *
  * @param funcname The name of the function to define.
  * @param paramname The name under which the function's single parameter,
- *        of type dungeon_feature_type, is visible in the function body.
+ *        of type EDungeonFeatureType, is visible in the function body.
  */
 #define FEATFN_MEMOIZED(funcname, paramname) \
-    static bool _raw_ ## funcname (dungeon_feature_type); \
-    bool funcname (dungeon_feature_type feat) \
+    static bool _raw_ ## funcname (EDungeonFeatureType); \
+    bool funcname (EDungeonFeatureType feat) \
     { \
         static int cached[NUM_FEATURES+1] = { 0 }; \
         if (!cached[feat]) cached[feat] = _raw_ ## funcname (feat) ? 1 : -1; \
         return cached[feat] > 0; \
     } \
-    static bool _raw_ ## funcname (dungeon_feature_type paramname)
+    static bool _raw_ ## funcname (EDungeonFeatureType paramname)
 
 /** Is this feature a branch entrance that should show up on ^O?
  */
@@ -250,7 +250,7 @@ FEATFN_MEMOIZED(feat_is_portal_exit, feat)
 
 /** Is this feature a kind of portal?
  */
-bool feat_is_portal(dungeon_feature_type feat)
+bool feat_is_portal(EDungeonFeatureType feat)
 {
     return feat == DNGN_MALIGN_GATEWAY
         || feat_is_portal_entrance(feat)
@@ -259,14 +259,14 @@ bool feat_is_portal(dungeon_feature_type feat)
 
 /** Is this feature a kind of level exit?
  */
-bool feat_is_stair(dungeon_feature_type gridc)
+bool feat_is_stair(EDungeonFeatureType gridc)
 {
     return feat_is_travelable_stair(gridc) || feat_is_gate(gridc);
 }
 
 /** Is this feature a level exit stair with a consistent endpoint?
  */
-bool feat_is_travelable_stair(dungeon_feature_type feat)
+bool feat_is_travelable_stair(EDungeonFeatureType feat)
 {
     return feat_is_stone_stair(feat)
            || feat_is_escape_hatch(feat)
@@ -276,7 +276,7 @@ bool feat_is_travelable_stair(dungeon_feature_type feat)
 
 /** Is this feature an escape hatch?
  */
-bool feat_is_escape_hatch(dungeon_feature_type feat)
+bool feat_is_escape_hatch(EDungeonFeatureType feat)
 {
     return feat == DNGN_ESCAPE_HATCH_DOWN
            || feat == DNGN_ESCAPE_HATCH_UP;
@@ -285,7 +285,7 @@ bool feat_is_escape_hatch(dungeon_feature_type feat)
 /** Is this feature a gate?
   * XXX: Why does this matter??
  */
-bool feat_is_gate(dungeon_feature_type feat)
+bool feat_is_gate(EDungeonFeatureType feat)
 {
     if (feat_is_portal_entrance(feat)
         || feat_is_portal_exit(feat)
@@ -325,7 +325,7 @@ bool feat_is_gate(dungeon_feature_type feat)
  *  @returns CMD_GO_UPSTAIRS if it's a stair up, CMD_GO_DOWNSTAIRS if it's a
  *           stair down, and CMD_NO_CMD if it can't be used to move.
  */
-command_type feat_stair_direction(dungeon_feature_type feat)
+command_type feat_stair_direction(EDungeonFeatureType feat)
 {
     if (feat_is_portal_entrance(feat)
         || feat_is_branch_entrance(feat))
@@ -372,21 +372,21 @@ command_type feat_stair_direction(dungeon_feature_type feat)
 
 /** Can you normally see through this feature?
  */
-bool feat_is_opaque(dungeon_feature_type feat)
+bool feat_is_opaque(EDungeonFeatureType feat)
 {
     return get_feature_def(feat).flags & FFT_OPAQUE;
 }
 
 /** Can you move into this feature in normal play?
  */
-bool feat_is_solid(dungeon_feature_type feat)
+bool feat_is_solid(EDungeonFeatureType feat)
 {
     return get_feature_def(feat).flags & FFT_SOLID;
 }
 
 /** Can you wall jump against this feature? (Wu Jian)?
  */
-bool feat_can_wall_jump_against(dungeon_feature_type feat)
+bool feat_can_wall_jump_against(EDungeonFeatureType feat)
 {
     return feat_is_wall(feat)
            || feat == DNGN_GRATE
@@ -411,7 +411,7 @@ bool cell_is_invalid_target(const coord_def &c)
 
 /** Can a human stand on this feature without flying?
  */
-bool feat_has_solid_floor(dungeon_feature_type feat)
+bool feat_has_solid_floor(EDungeonFeatureType feat)
 {
     return !feat_is_solid(feat) && feat != DNGN_DEEP_WATER
            && feat != DNGN_LAVA;
@@ -419,21 +419,21 @@ bool feat_has_solid_floor(dungeon_feature_type feat)
 
 /** Is there enough dry floor on this feature to stand without penalty?
  */
-bool feat_has_dry_floor(dungeon_feature_type feat)
+bool feat_has_dry_floor(EDungeonFeatureType feat)
 {
     return feat_has_solid_floor(feat) && !feat_is_water(feat) && feat != DNGN_MUD;
 }
 
 /** Is this feature a variety of door?
  */
-bool feat_is_door(dungeon_feature_type feat)
+bool feat_is_door(EDungeonFeatureType feat)
 {
     return feat_is_closed_door(feat) || feat_is_open_door(feat);
 }
 
 /** Is this feature a variety of closed door?
  */
-bool feat_is_closed_door(dungeon_feature_type feat)
+bool feat_is_closed_door(EDungeonFeatureType feat)
 {
     return feat == DNGN_CLOSED_DOOR
            || feat == DNGN_CLOSED_CLEAR_DOOR
@@ -444,7 +444,7 @@ bool feat_is_closed_door(dungeon_feature_type feat)
 
 /** Is this feature a variety of open door?
  */
-bool feat_is_open_door(dungeon_feature_type feat)
+bool feat_is_open_door(EDungeonFeatureType feat)
 {
     return feat == DNGN_OPEN_DOOR
         || feat == DNGN_OPEN_CLEAR_DOOR
@@ -454,7 +454,7 @@ bool feat_is_open_door(dungeon_feature_type feat)
 
 /** Has this feature been sealed by a vault warden?
  */
-bool feat_is_sealed(dungeon_feature_type feat)
+bool feat_is_sealed(EDungeonFeatureType feat)
 {
     return feat == DNGN_SEALED_STAIRS_DOWN
         || feat == DNGN_SEALED_STAIRS_UP
@@ -464,7 +464,7 @@ bool feat_is_sealed(dungeon_feature_type feat)
 
 /** Is this feature a type of runed door?
  */
-bool feat_is_runed(dungeon_feature_type feat)
+bool feat_is_runed(EDungeonFeatureType feat)
 {
     return feat == DNGN_RUNED_DOOR || feat == DNGN_RUNED_CLEAR_DOOR;
 }
@@ -479,7 +479,7 @@ bool cell_is_runed(const coord_def &p)
 
 /** Is this feature a type of statue, i.e., granite or an idol?
  */
-bool feat_is_statuelike(dungeon_feature_type feat)
+bool feat_is_statuelike(EDungeonFeatureType feat)
 {
     return feat == DNGN_ORCISH_IDOL
       || feat == DNGN_GRANITE_STATUE
@@ -489,14 +489,14 @@ bool feat_is_statuelike(dungeon_feature_type feat)
 
 /** Is this feature permanent, unalterable rock?
  */
-bool feat_is_permarock(dungeon_feature_type feat)
+bool feat_is_permarock(EDungeonFeatureType feat)
 {
     return feat == DNGN_PERMAROCK_WALL || feat == DNGN_CLEAR_PERMAROCK_WALL;
 }
 
 /** Is this feature an open expanse used only as a map border?
  */
-bool feat_is_endless(dungeon_feature_type feat)
+bool feat_is_endless(EDungeonFeatureType feat)
 {
     return feat == DNGN_OPEN_SEA || feat == DNGN_LAVA_SEA
            || feat == DNGN_ENDLESS_SALT;
@@ -504,7 +504,7 @@ bool feat_is_endless(dungeon_feature_type feat)
 
 /** Can this feature be dug?
  */
-bool feat_is_diggable(dungeon_feature_type feat)
+bool feat_is_diggable(EDungeonFeatureType feat)
 {
     return feat == DNGN_ROCK_WALL || feat == DNGN_CLEAR_ROCK_WALL
            || feat == DNGN_SLIMY_WALL || feat == DNGN_GRATE
@@ -517,7 +517,7 @@ bool feat_is_diggable(dungeon_feature_type feat)
  *  @param feat the feature.
  *  @returns true if it's a trap.
  */
-bool feat_is_trap(dungeon_feature_type feat)
+bool feat_is_trap(EDungeonFeatureType feat)
 {
     if (!is_valid_feature_type(feat))
         return false; // ???
@@ -527,7 +527,7 @@ bool feat_is_trap(dungeon_feature_type feat)
 /** Is this feature a type of water that is too deep for most creatures to
 *   wade through?
 */
-bool feat_is_deep_water(dungeon_feature_type feat)
+bool feat_is_deep_water(EDungeonFeatureType feat)
 {
     return feat == DNGN_DEEP_WATER
            || feat == DNGN_OPEN_SEA;
@@ -535,7 +535,7 @@ bool feat_is_deep_water(dungeon_feature_type feat)
 
 /** Is this feature a type of water that is shallow enough to wade through?
 */
-bool feat_is_shallow_water(dungeon_feature_type feat)
+bool feat_is_shallow_water(EDungeonFeatureType feat)
 {
     return feat == DNGN_SHALLOW_WATER
            || feat == DNGN_TOXIC_BOG
@@ -544,7 +544,7 @@ bool feat_is_shallow_water(dungeon_feature_type feat)
 
 /** Is this feature a type of water, with the concomitant dangers/bonuses?
  */
-bool feat_is_water(dungeon_feature_type feat)
+bool feat_is_water(EDungeonFeatureType feat)
 {
     return feat_is_shallow_water(feat)
            || feat_is_deep_water(feat);
@@ -552,12 +552,12 @@ bool feat_is_water(dungeon_feature_type feat)
 
 /** Is this feature a kind of lava?
  */
-bool feat_is_lava(dungeon_feature_type feat)
+bool feat_is_lava(EDungeonFeatureType feat)
 {
     return feat == DNGN_LAVA || feat == DNGN_LAVA_SEA;
 }
 
-static const pair<EGodType, dungeon_feature_type> _god_altars[] =
+static const pair<EGodType, EDungeonFeatureType> _god_altars[] =
 {
     { GOD_ZIN, DNGN_ALTAR_ZIN },
     { GOD_SHINING_ONE, DNGN_ALTAR_SHINING_ONE },
@@ -598,7 +598,7 @@ COMPILE_CHECK(ARRAYSZ(_god_altars) == NUM_GODS );
  *  @param feat the feature.
  *  @returns GOD_NO_GOD if not an altar, otherwise the EGodType of the god.
  */
-EGodType feat_altar_god(dungeon_feature_type feat)
+EGodType feat_altar_god(EDungeonFeatureType feat)
 {
     for (const auto &altar : _god_altars)
         if (altar.second == feat)
@@ -612,7 +612,7 @@ EGodType feat_altar_god(dungeon_feature_type feat)
  *  @param god the god.
  *  @returns DNGN_FLOOR for an invalid god, the god's altar otherwise.
  */
-dungeon_feature_type altar_for_god(EGodType god)
+EDungeonFeatureType altar_for_god(EGodType god)
 {
     for (const auto &altar : _god_altars)
         if (altar.first == god)
@@ -633,14 +633,14 @@ FEATFN_MEMOIZED(feat_is_altar, grid)
  *  @param feat the feature.
  *  @returns true if the player has a god and this is its altar.
  */
-bool feat_is_player_altar(dungeon_feature_type grid)
+bool feat_is_player_altar(EDungeonFeatureType grid)
 {
     return !you_worship(GOD_NO_GOD) && you_worship(feat_altar_god(grid));
 }
 
 /** Is this feature a tree?
  */
-bool feat_is_tree(dungeon_feature_type feat)
+bool feat_is_tree(EDungeonFeatureType feat)
 {
     return feat == DNGN_TREE || feat == DNGN_MANGROVE
         || feat == DNGN_PETRIFIED_TREE || feat == DNGN_DEMONIC_TREE;
@@ -648,7 +648,7 @@ bool feat_is_tree(dungeon_feature_type feat)
 
 /** Is this feature flammable?
  */
-bool feat_is_flammable(dungeon_feature_type feat)
+bool feat_is_flammable(EDungeonFeatureType feat)
 {
     return feat == DNGN_TREE || feat == DNGN_MANGROVE
         || feat == DNGN_DEMONIC_TREE;
@@ -657,14 +657,14 @@ bool feat_is_flammable(dungeon_feature_type feat)
 
 /** Is this feature made of metal?
  */
-bool feat_is_metal(dungeon_feature_type feat)
+bool feat_is_metal(EDungeonFeatureType feat)
 {
     return feat == DNGN_METAL_WALL || feat == DNGN_GRATE;
 }
 
 /** Is this feature ambivalent about whether we're going up or down?
  */
-bool feat_is_bidirectional_portal(dungeon_feature_type feat)
+bool feat_is_bidirectional_portal(EDungeonFeatureType feat)
 {
     return get_feature_dchar(feat) == DCHAR_ARCH
            && feat_stair_direction(feat) != CMD_NO_CMD
@@ -678,7 +678,7 @@ bool feat_is_bidirectional_portal(dungeon_feature_type feat)
 }
 /** Will this stair-like feature stick around after the player stops using it? (In descent mode?)
  */
-bool feat_is_descent_exitable(dungeon_feature_type feat)
+bool feat_is_descent_exitable(EDungeonFeatureType feat)
 {
     return feat == DNGN_EXIT_DUNGEON
            || feat == DNGN_EXIT_HELL
@@ -690,7 +690,7 @@ bool feat_is_descent_exitable(dungeon_feature_type feat)
 
 /** Is this feature a type of fountain?
  */
-bool feat_is_fountain(dungeon_feature_type feat)
+bool feat_is_fountain(EDungeonFeatureType feat)
 {
     return feat == DNGN_FOUNTAIN_BLUE
            || feat == DNGN_FOUNTAIN_SPARKLING
@@ -701,7 +701,7 @@ bool feat_is_fountain(dungeon_feature_type feat)
 
 /** Is this feature a pile of food?
  */
-bool feat_is_food(dungeon_feature_type feat)
+bool feat_is_food(EDungeonFeatureType feat)
 {
     return feat == DNGN_CACHE_OF_FRUIT
            || feat == DNGN_CACHE_OF_MEAT
@@ -710,7 +710,7 @@ bool feat_is_food(dungeon_feature_type feat)
 
 /** Is this feature non-solid enough that you can reach past it?
  */
-bool feat_is_reachable_past(dungeon_feature_type feat)
+bool feat_is_reachable_past(EDungeonFeatureType feat)
 {
     return !feat_is_opaque(feat)
         && !feat_is_wall(feat)
@@ -734,7 +734,7 @@ FEATFN_MEMOIZED(feat_is_critical, feat)
 
 /** Can you use this feature for a map border?
  */
-bool feat_is_valid_border(dungeon_feature_type feat)
+bool feat_is_valid_border(EDungeonFeatureType feat)
 {
     return feat_is_wall(feat)
            || feat_is_tree(feat)
@@ -750,7 +750,7 @@ bool feat_is_valid_border(dungeon_feature_type feat)
                   normal generation; vaults can still use such mimics.
  *  @returns whether this could make a valid mimic type.
  */
-bool feat_is_mimicable(dungeon_feature_type feat, bool strict)
+bool feat_is_mimicable(EDungeonFeatureType feat, bool strict)
 {
     if (!strict && feat != DNGN_FLOOR && feat != DNGN_SHALLOW_WATER
         && feat != DNGN_DEEP_WATER)
@@ -773,14 +773,14 @@ bool feat_is_mimicable(dungeon_feature_type feat, bool strict)
  * @returns Whether creatures standing on this feature can be shafted (by
  *          magical effects, Formicid digging, etc).
  */
-bool feat_is_shaftable(dungeon_feature_type feat)
+bool feat_is_shaftable(EDungeonFeatureType feat)
 {
     return feat_has_dry_floor(feat)
            && !feat_is_stair(feat)
            && !feat_is_portal(feat);
 }
 
-int count_neighbours_with_func(const coord_def& c, bool (*checker)(dungeon_feature_type))
+int count_neighbours_with_func(const coord_def& c, bool (*checker)(EDungeonFeatureType))
 {
     int count = 0;
     for (adjacent_iterator ai(c); ai; ++ai)
@@ -793,7 +793,7 @@ int count_neighbours_with_func(const coord_def& c, bool (*checker)(dungeon_featu
 
 // For internal use by find_connected_identical only.
 static void _find_connected_identical(const coord_def &d,
-                                      dungeon_feature_type ft,
+                                      EDungeonFeatureType ft,
                                       set<coord_def>& out,
                                       bool known_only)
 {
@@ -841,7 +841,7 @@ void get_door_description(int door_size, const char** adjective, const char** no
     };
 
     int max_idx = static_cast<int>(ARRAYSZ(descriptions) - 2);
-    const unsigned int idx = min(door_size*2, max_idx);
+    const uint32_t idx = min(door_size*2, max_idx);
 
     *adjective = descriptions[idx];
     *noun = descriptions[idx+1];
@@ -969,7 +969,7 @@ bool near_visible_wall(coord_def observer_pos, coord_def cell)
     return false;
 }
 
-void feat_splash_noise(dungeon_feature_type feat)
+void feat_splash_noise(EDungeonFeatureType feat)
 {
     if (crawl_state.generating_level)
         return;
@@ -1014,14 +1014,14 @@ FEATFN_MEMOIZED(feat_suppress_blood, feat)
 
 /** Does this feature destroy any items that fall into it?
  */
-bool feat_destroys_items(dungeon_feature_type feat)
+bool feat_destroys_items(EDungeonFeatureType feat)
 {
     return feat == DNGN_LAVA;
 }
 
 /** Does this feature make items that fall into it permanently inaccessible?
  */
-bool feat_eliminates_items(dungeon_feature_type feat)
+bool feat_eliminates_items(EDungeonFeatureType feat)
 {
     return feat_destroys_items(feat)
             // intentionally use the species version rather than the player
@@ -1075,7 +1075,7 @@ static coord_def _dgn_find_nearest_square(
 
 static bool _item_safe_square(const coord_def &pos)
 {
-    const dungeon_feature_type feat = env.grid(pos);
+    const EDungeonFeatureType feat = env.grid(pos);
     return feat_is_traversable(feat)
             && !feat_is_closed_door(feat)
             && !feat_destroys_items(feat);
@@ -1092,7 +1092,7 @@ static bool _item_visible_square(const coord_def &pos)
 }
 
 // Moves an item on the floor to the nearest adjacent floor-space.
-static bool _dgn_shift_item(const coord_def &pos, item_def &item,
+static bool _dgn_shift_item(const coord_def &pos, ItemDef &item,
                             bool keep_visible)
 {
     // First try to avoid pushing things through solid features...
@@ -1145,7 +1145,7 @@ void dgn_move_entities_at(coord_def src, coord_def dst,
 
     move_notable_thing(src, dst);
 
-    dungeon_feature_type dfeat = env.grid(src);
+    EDungeonFeatureType dfeat = env.grid(src);
     if (dfeat == DNGN_ENTER_SHOP)
     {
         ASSERT(shop_at(src));
@@ -1228,7 +1228,7 @@ void dgn_move_entities_at(coord_def src, coord_def dst,
 
 static bool _dgn_shift_feature(const coord_def &pos)
 {
-    const dungeon_feature_type dfeat = env.grid(pos);
+    const EDungeonFeatureType dfeat = env.grid(pos);
     if (!feat_is_critical(dfeat) && !env.markers.find(pos, MAT_ANY))
         return false;
 
@@ -1242,7 +1242,7 @@ static bool _dgn_shift_feature(const coord_def &pos)
 void dgn_check_terrain_items(const coord_def &pos, bool preserve_items,
                              bool keep_in_sight)
 {
-    const dungeon_feature_type feat = env.grid(pos);
+    const EDungeonFeatureType feat = env.grid(pos);
 
     int item = env.igrid(pos);
     while (item != NON_ITEM)
@@ -1275,8 +1275,8 @@ static void _dgn_check_terrain_monsters(const coord_def &pos)
 // a bloody wall has been dug out and replaced by a floor, or if a bloody floor
 // has been replaced by a wall.
 static void _dgn_check_terrain_covering(const coord_def &pos,
-                                     dungeon_feature_type old_feat,
-                                     dungeon_feature_type new_feat)
+                                     EDungeonFeatureType old_feat,
+                                     EDungeonFeatureType new_feat)
 {
     if (!testbits(env.pgrid(pos), FPROP_BLOODY))
         return;
@@ -1314,12 +1314,12 @@ static void _dgn_check_terrain_player(const coord_def pos)
 }
 
 static void _current_terrain_changed(coord_def pos,
-                                     dungeon_feature_type nfeat,
+                                     EDungeonFeatureType nfeat,
                                      bool preserve_features,
                                      bool preserve_items,
                                      bool wizmode,
-                                     unsigned short flv_nfeat,
-                                     unsigned short flv_nfeat_idx)
+                                     uint16_t flv_nfeat,
+                                     uint16_t flv_nfeat_idx)
 {
     if (env.grid(pos) == nfeat)
         return;
@@ -1373,7 +1373,7 @@ static void _current_terrain_changed(coord_def pos,
 }
 
 static void _permanent_terrain_changed(coord_def pos,
-                                       dungeon_feature_type nfeat)
+                                       EDungeonFeatureType nfeat)
 {
     // XXX: do we ever call this with nfeat == DNGN_UNSEEN?
     if (nfeat != DNGN_UNSEEN)
@@ -1395,7 +1395,7 @@ static void _permanent_terrain_changed(coord_def pos,
  *                          exist in the new feature.
  */
 void dungeon_terrain_changed(const coord_def &pos,
-                             dungeon_feature_type nfeat,
+                             EDungeonFeatureType nfeat,
                              bool preserve_features,
                              bool preserve_items,
                              bool wizmode)
@@ -1408,7 +1408,7 @@ void dungeon_terrain_changed(const coord_def &pos,
                              wizmode, 0, 0);
 }
 
-void dungeon_change_base_terrain(coord_def pos, dungeon_feature_type nfeat)
+void dungeon_change_base_terrain(coord_def pos, EDungeonFeatureType nfeat)
 {
     bool temp_terrain = false;
     for (map_marker* marker : env.markers.get_markers_at(pos))
@@ -1431,7 +1431,7 @@ void dungeon_change_base_terrain(coord_def pos, dungeon_feature_type nfeat)
 
 static void _announce_swap_real(coord_def orig_pos, coord_def dest_pos)
 {
-    const dungeon_feature_type orig_feat = env.grid(dest_pos);
+    const EDungeonFeatureType orig_feat = env.grid(dest_pos);
 
     const string orig_name =
         feature_description_at(dest_pos, false,
@@ -1487,8 +1487,8 @@ static void _announce_swap(coord_def pos1, coord_def pos2)
     if (!you.see_cell(pos1) && !you.see_cell(pos2))
         return;
 
-    const dungeon_feature_type feat1 = env.grid(pos1);
-    const dungeon_feature_type feat2 = env.grid(pos2);
+    const EDungeonFeatureType feat1 = env.grid(pos1);
+    const EDungeonFeatureType feat2 = env.grid(pos2);
 
     if (feat1 == feat2)
         return;
@@ -1521,8 +1521,8 @@ bool swap_features(const coord_def &pos1, const coord_def &pos2,
     if (is_sanctuary(pos1) || is_sanctuary(pos2))
         return false;
 
-    const dungeon_feature_type feat1 = env.grid(pos1);
-    const dungeon_feature_type feat2 = env.grid(pos2);
+    const EDungeonFeatureType feat1 = env.grid(pos1);
+    const EDungeonFeatureType feat2 = env.grid(pos2);
 
     if (is_notable_terrain(feat1) && !you.see_cell(pos1)
         && env.map_knowledge(pos1).known())
@@ -1536,8 +1536,8 @@ bool swap_features(const coord_def &pos1, const coord_def &pos2,
         return false;
     }
 
-    const unsigned short col1 = env.grid_colours(pos1);
-    const unsigned short col2 = env.grid_colours(pos2);
+    const uint16_t col1 = env.grid_colours(pos1);
+    const uint16_t col2 = env.grid_colours(pos2);
 
     const terrain_property_t prop1 = env.pgrid(pos1);
     const terrain_property_t prop2 = env.pgrid(pos2);
@@ -1717,10 +1717,10 @@ bool swap_features(const coord_def &pos1, const coord_def &pos2,
 }
 
 static bool _ok_dest_cell(const Actor* orig_actor,
-                          const dungeon_feature_type orig_feat,
+                          const EDungeonFeatureType orig_feat,
                           const coord_def dest_pos)
 {
-    const dungeon_feature_type dest_feat = env.grid(dest_pos);
+    const EDungeonFeatureType dest_feat = env.grid(dest_pos);
 
     if (orig_feat == dest_feat)
         return false;
@@ -1746,7 +1746,7 @@ bool slide_feature_over(const coord_def &src, coord_def preferred_dest,
 {
     ASSERT_IN_BOUNDS(src);
 
-    const dungeon_feature_type orig_feat = env.grid(src);
+    const EDungeonFeatureType orig_feat = env.grid(src);
     const Actor* orig_actor = actor_at(src);
 
     if (in_bounds(preferred_dest)
@@ -1780,7 +1780,7 @@ bool slide_feature_over(const coord_def &src, coord_def preferred_dest,
  *
  * @param entry     The terrain type in question.
  */
-void fall_into_a_pool(dungeon_feature_type terrain)
+void fall_into_a_pool(EDungeonFeatureType terrain)
 {
     if (terrain == DNGN_DEEP_WATER && (you.can_water_walk()
                                        || form_can_swim()))
@@ -1796,14 +1796,14 @@ void fall_into_a_pool(dungeon_feature_type terrain)
     enable_emergency_flight();
 }
 
-typedef map<string, dungeon_feature_type> feat_desc_map;
+typedef map<string, EDungeonFeatureType> feat_desc_map;
 static feat_desc_map feat_desc_cache;
 
 void init_feat_desc_cache()
 {
     for (int i = 0; i < NUM_FEATURES; i++)
     {
-        dungeon_feature_type feat = static_cast<dungeon_feature_type>(i);
+        EDungeonFeatureType feat = static_cast<EDungeonFeatureType>(i);
         string               desc = feature_description(feat);
 
         lowercase(desc);
@@ -1812,7 +1812,7 @@ void init_feat_desc_cache()
     }
 }
 
-dungeon_feature_type feat_by_desc(string desc)
+EDungeonFeatureType feat_by_desc(string desc)
 {
     lowercase(desc);
 
@@ -1830,7 +1830,7 @@ dungeon_feature_type feat_by_desc(string desc)
 // message: "<feature> slides away as you move <prep> it!"
 // Else, the actor is already on the feature:
 // "<feature> moves from <prep origin> to <prep destination>!"
-string feat_preposition(dungeon_feature_type feat, bool active, const Actor* who)
+string feat_preposition(EDungeonFeatureType feat, bool active, const Actor* who)
 {
     const bool         airborne = !who || who->airborne();
     const command_type dir      = feat_stair_direction(feat);
@@ -1893,7 +1893,7 @@ string feat_preposition(dungeon_feature_type feat, bool active, const Actor* who
         return "beside";
 }
 
-string stair_climb_verb(dungeon_feature_type feat)
+string stair_climb_verb(EDungeonFeatureType feat)
 {
     ASSERT(feat_stair_direction(feat) != CMD_NO_CMD);
 
@@ -1912,14 +1912,14 @@ string stair_climb_verb(dungeon_feature_type feat)
  *           dead/forbidden god, and the first entry in the enum with a
  *           matching name otherwise.
  */
-dungeon_feature_type dungeon_feature_by_name(const string &name)
+EDungeonFeatureType dungeon_feature_by_name(const string &name)
 {
     if (name.empty())
         return DNGN_UNSEEN;
 
     for (unsigned i = 0; i < NUM_FEATURES; ++i)
     {
-        dungeon_feature_type feat = static_cast<dungeon_feature_type>(i);
+        EDungeonFeatureType feat = static_cast<EDungeonFeatureType>(i);
 
         if (!is_valid_feature_type(feat))
             continue;
@@ -1954,7 +1954,7 @@ vector<string> dungeon_feature_matches(const string &name)
 
     for (unsigned i = 0; i < NUM_FEATURES; ++i)
     {
-        dungeon_feature_type feat = static_cast<dungeon_feature_type>(i);
+        EDungeonFeatureType feat = static_cast<EDungeonFeatureType>(i);
 
         if (!is_valid_feature_type(feat))
             continue;
@@ -1973,7 +1973,7 @@ vector<string> dungeon_feature_matches(const string &name)
  *  @returns nullptr if rfeat is not defined, the vaultname of the corresponding
  *           feature_def otherwise.
  */
-const char *dungeon_feature_name(dungeon_feature_type rfeat)
+const char *dungeon_feature_name(EDungeonFeatureType rfeat)
 {
     if (!is_valid_feature_type(rfeat))
         return nullptr;
@@ -1995,7 +1995,7 @@ void destroy_wall(const coord_def& p)
     env.level_map_mask(p) |= MMT_TURNED_TO_FLOOR;
 }
 
-const char* feat_type_name(dungeon_feature_type feat)
+const char* feat_type_name(EDungeonFeatureType feat)
 {
     if (feat_is_door(feat))
         return "door";
@@ -2083,7 +2083,7 @@ bool cell_triggers_conduct(const coord_def p)
              || env.pgrid(p) & FPROP_SEEN_OR_NOEXP);
 }
 
-bool is_boring_terrain(dungeon_feature_type feat)
+bool is_boring_terrain(EDungeonFeatureType feat)
 {
     if (!is_notable_terrain(feat))
         return true;
@@ -2111,7 +2111,7 @@ bool is_boring_terrain(dungeon_feature_type feat)
     return false;
 }
 
-dungeon_feature_type orig_terrain(coord_def pos)
+EDungeonFeatureType orig_terrain(coord_def pos)
 {
     const map_marker *mark = env.markers.find(pos, MAT_TERRAIN_CHANGE);
     if (!mark)
@@ -2124,17 +2124,17 @@ dungeon_feature_type orig_terrain(coord_def pos)
     return terch->old_feature;
 }
 
-dungeon_feature_type orig_terrain_no_mimic(coord_def pos)
+EDungeonFeatureType orig_terrain_no_mimic(coord_def pos)
 {
     if (base_feature_is_mimic_at(pos))
         return DNGN_FLOOR;
     return orig_terrain(pos);
 }
 
-void temp_change_terrain(coord_def pos, dungeon_feature_type newfeat, int dur,
+void temp_change_terrain(coord_def pos, EDungeonFeatureType newfeat, int dur,
                          terrain_change_type type, int mid)
 {
-    dungeon_feature_type old_feat = env.grid(pos);
+    EDungeonFeatureType old_feat = env.grid(pos);
 
     // We can't actually change this, so don't add a map marker that will add
     // a confusing 'summoned' to the feature name when examining it.
@@ -2196,9 +2196,9 @@ void temp_change_terrain(coord_def pos, dungeon_feature_type newfeat, int dur,
     _current_terrain_changed(pos, newfeat, false, true, false, 0, 0);
 }
 
-static bool _revert_terrain_to(coord_def pos, dungeon_feature_type feat)
+static bool _revert_terrain_to(coord_def pos, EDungeonFeatureType feat)
 {
-    dungeon_feature_type newfeat = feat;
+    EDungeonFeatureType newfeat = feat;
     for (map_marker *marker : env.markers.get_markers_at(pos))
     {
         if (marker->get_type() == MAT_TERRAIN_CHANGE)
@@ -2257,9 +2257,9 @@ static bool _revert_terrain_to(coord_def pos, dungeon_feature_type feat)
 // the given pos.
 bool revert_terrain_change(coord_def pos, terrain_change_type ctype)
 {
-    dungeon_feature_type newfeat = DNGN_UNSEEN;
-    unsigned short newfeat_flv = 0;
-    unsigned short newfeat_flv_idx = 0;
+    EDungeonFeatureType newfeat = DNGN_UNSEEN;
+    uint16_t newfeat_flv = 0;
+    uint16_t newfeat_flv_idx = 0;
     int colour = BLACK;
 
     for (map_marker *marker : env.markers.get_markers_at(pos))
@@ -2395,12 +2395,12 @@ vector<coord_def> get_push_spaces(const coord_def& pos, bool push_actor,
             return results;
     }
 
-    dungeon_feature_type starting_feat = env.grid(pos);
+    EDungeonFeatureType starting_feat = env.grid(pos);
     vector<coord_def> bad_spots; // used for items
 
     for (adjacent_iterator ai(pos); ai; ++ai)
     {
-        dungeon_feature_type feat = env.grid(*ai);
+        EDungeonFeatureType feat = env.grid(*ai);
 
         // Make sure the spot wasn't already vetoed. This is used e.g. for
         // imprison, to pre-exclude all the spots where a wall will be.
@@ -2679,7 +2679,7 @@ void frigid_walls_damage(int delay)
     }
 }
 
-static bool _feat_is_descent_upstairs(dungeon_feature_type feat)
+static bool _feat_is_descent_upstairs(EDungeonFeatureType feat)
 {
     if (feat_is_descent_exitable(feat))
         return false;
@@ -2698,7 +2698,7 @@ void descent_crumble_stairs()
 
     for (rectangle_iterator ri(0); ri; ++ri)
     {
-        dungeon_feature_type original_feat = orig_terrain(*ri);
+        EDungeonFeatureType original_feat = orig_terrain(*ri);
         if (!_feat_is_descent_upstairs(original_feat))
             continue;
 
@@ -2742,13 +2742,13 @@ void descent_reveal_stairs()
     // possible this should be in another file.
     for (rectangle_iterator ri(0); ri; ++ri)
     {
-        dungeon_feature_type feat = env.grid(*ri);
+        EDungeonFeatureType feat = env.grid(*ri);
         if (_feat_is_descent_upstairs(feat))
             _descent_reveal_around(*ri);
     }
 }
 
-dungeon_feature_type feat_at_no_mimic(coord_def pos)
+EDungeonFeatureType feat_at_no_mimic(coord_def pos)
 {
     if (current_feature_is_mimic_at(pos))
         return DNGN_FLOOR;
