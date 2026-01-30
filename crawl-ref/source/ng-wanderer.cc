@@ -15,7 +15,7 @@
 #include "spl-book.h" // you_can_memorise
 #include "spl-util.h"
 
-static void _give_wanderer_weapon(skill_type wpn_skill, bool good_item)
+static void _give_wanderer_weapon(ESkillType wpn_skill, bool good_item)
 {
     if (wpn_skill == SK_THROWING)
     {
@@ -108,17 +108,17 @@ static void _give_wanderer_weapon(skill_type wpn_skill, bool good_item)
     newgame_make_item(OBJ_WEAPONS, sub_type, 1, plus, ego);
 }
 
-static void _assign_wanderer_stats(skill_type sk1, skill_type sk2,
-                                    skill_type sk3)
+static void _assign_wanderer_stats(ESkillType sk1, ESkillType sk2,
+                                    ESkillType sk3)
 {
-    skill_type skills[] = {sk1, sk2, sk3};
+    ESkillType skills[] = {sk1, sk2, sk3};
     int str_count = 0;
     int dex_count = 0;
     int int_count = 0;
 
     for (int i = 0; i < (int)ARRAYSZ(skills); i++)
     {
-        skill_type sk = skills[i];
+        ESkillType sk = skills[i];
         switch (sk)
         {
             case SK_AXES:
@@ -185,7 +185,7 @@ static void _assign_wanderer_stats(skill_type sk1, skill_type sk2,
     }
 }
 
-static skill_type _apt_weighted_choice(const skill_type * skill_array,
+static ESkillType _apt_weighted_choice(const ESkillType * skill_array,
                                        unsigned arr_size)
 {
     int total_apt = 0;
@@ -211,8 +211,8 @@ static skill_type _apt_weighted_choice(const skill_type * skill_array,
     return NUM_SKILLS;
 }
 
-static bool _wanderer_is_useful_skill(skill_type skill,
-                                      skill_type sk1, skill_type sk2)
+static bool _wanderer_is_useful_skill(ESkillType skill,
+                                      ESkillType sk1, ESkillType sk2)
 {
     // Reroll duplicate skills
     if (skill == sk1 || skill == sk2)
@@ -242,12 +242,12 @@ static bool _wanderer_is_useful_skill(skill_type skill,
     return true;
 }
 
-static skill_type _wanderer_role_skill_select(bool defense,
-                                              skill_type sk1 = SK_NONE,
-                                              skill_type sk2 = SK_NONE)
+static ESkillType _wanderer_role_skill_select(bool defense,
+                                              ESkillType sk1 = SK_NONE,
+                                              ESkillType sk2 = SK_NONE)
 {
-    skill_type skill = NUM_SKILLS;
-    const skill_type offense_skills[] =
+    ESkillType skill = NUM_SKILLS;
+    const ESkillType offense_skills[] =
         { SK_AXES, SK_MACES_FLAILS, SK_RANGED_WEAPONS, SK_POLEARMS,
           SK_SHORT_BLADES, SK_LONG_BLADES, SK_STAVES, SK_UNARMED_COMBAT,
           SK_SUMMONINGS, SK_NECROMANCY, SK_TRANSLOCATIONS,
@@ -257,20 +257,20 @@ static skill_type _wanderer_role_skill_select(bool defense,
 
     int offense_size = ARRAYSZ(offense_skills);
 
-    const skill_type physical_skills[] =
+    const ESkillType physical_skills[] =
         { SK_AXES, SK_MACES_FLAILS, SK_RANGED_WEAPONS, SK_POLEARMS,
           SK_SHORT_BLADES, SK_LONG_BLADES, SK_STAVES, SK_UNARMED_COMBAT,
           SK_SHAPESHIFTING, SK_FIGHTING };
 
     int physical_size = ARRAYSZ(physical_skills);
 
-    const skill_type defense_skills[] =
+    const ESkillType defense_skills[] =
         { SK_FIGHTING, SK_DODGING, SK_ARMOUR, SK_SHIELDS, SK_EVOCATIONS,
           SK_STEALTH, SK_THROWING };
 
     int defense_size = ARRAYSZ(defense_skills);
 
-    const skill_type weapon_skills[] =
+    const ESkillType weapon_skills[] =
         { SK_AXES, SK_MACES_FLAILS, SK_RANGED_WEAPONS, SK_POLEARMS,
           SK_SHORT_BLADES, SK_LONG_BLADES, SK_STAVES, SK_UNARMED_COMBAT };
 
@@ -296,14 +296,14 @@ static skill_type _wanderer_role_skill_select(bool defense,
     return skill;
 }
 
-static void _setup_starting_skills(skill_type sk1, skill_type sk2,
-                                   skill_type sk3, int levels)
+static void _setup_starting_skills(ESkillType sk1, ESkillType sk2,
+                                   ESkillType sk3, int levels)
 {
     ASSERT(levels > 4);
 
     int martial = 0;
     int magical = 0;
-    set<skill_type> skills = {sk1, sk2, sk3};
+    set<ESkillType> skills = {sk1, sk2, sk3};
 
 
     // give a baseline of our points away to our "role" skills, if they weren't
@@ -320,7 +320,7 @@ static void _setup_starting_skills(skill_type sk1, skill_type sk2,
         levels--;
     }
 
-    skill_type selected = SK_NONE;
+    ESkillType selected = SK_NONE;
 
     do
     {
@@ -365,8 +365,8 @@ static void _setup_starting_skills(skill_type sk1, skill_type sk2,
 static bool exact_level_spell_filter(spschool discipline_1,
                                      spschool discipline_2,
                                      int agent,
-                                     const vector<spell_type> &prev,
-                                     spell_type spell)
+                                     const vector<ESpellType> &prev,
+                                     ESpellType spell)
 {
     if (!basic_themed_spell_filter(discipline_1, discipline_2, agent, prev,
                                    spell))
@@ -386,10 +386,10 @@ static bool exact_level_spell_filter(spschool discipline_1,
     // we need to check to see there is some possible second spell; otherwise
     // we could be walking into a trap, if we select e.g. a level 2 spell when
     // there's only one player-castable level 2 spell in the school.
-    const vector<spell_type> incl_spell = {spell};
+    const vector<ESpellType> incl_spell = {spell};
     for (int s = 0; s < NUM_SPELLS; ++s)
     {
-        const spell_type second_spell = static_cast<spell_type>(s);
+        const ESpellType second_spell = static_cast<ESpellType>(s);
         if (exact_level_spell_filter(discipline_1, discipline_2,
                                      agent, incl_spell, second_spell))
         {
@@ -400,20 +400,20 @@ static bool exact_level_spell_filter(spschool discipline_1,
     return false;
 }
 
-static vector<spell_type> _give_wanderer_major_spells(skill_type skill,
+static vector<ESpellType> _give_wanderer_major_spells(ESkillType skill,
                                                       int num, int max_level)
 {
     spschool school = skill2spell_type(skill);
-    vector<spell_type> spells;
-    set<spell_type> spellset;
+    vector<ESpellType> spells;
+    set<ESpellType> spellset;
 
     for (int i = 0; i < num; i++)
     {
-        spell_type next_spell = SPELL_NO_SPELL;
+        ESpellType next_spell = SPELL_NO_SPELL;
         int seen = 0;
         for (int s = 0; s < NUM_SPELLS; ++s)
         {
-            const spell_type spell = static_cast<spell_type>(s);
+            const ESpellType spell = static_cast<ESpellType>(s);
 
             if (!is_player_book_spell(spell)
                 || spell_is_useless(spell, false)
@@ -447,19 +447,19 @@ static vector<spell_type> _give_wanderer_major_spells(skill_type skill,
 
 // Give the wanderer two spells of total level 4.
 // The theme of these spells is the school of the chosen skill.
-static vector<spell_type> _give_wanderer_minor_spells(skill_type skill)
+static vector<ESpellType> _give_wanderer_minor_spells(ESkillType skill)
 {
     // Doing a rejection loop for this because I am lazy.
     while (skill == SK_SPELLCASTING)
     {
         int value = SK_LAST_MAGIC - SK_FIRST_MAGIC_SCHOOL + 1;
-        skill = skill_type(SK_FIRST_MAGIC_SCHOOL + random2(value));
+        skill = ESkillType(SK_FIRST_MAGIC_SCHOOL + random2(value));
     }
 
     spschool school = skill2spell_type(skill);
     spschool discipline_1 = forced_book_theme(school)();
     spschool discipline_2 = forced_book_theme(school)();
-    vector<spell_type> spells;
+    vector<ESpellType> spells;
     theme_book_spells(discipline_1, discipline_2,
                       exact_level_spell_filter,
                       IT_SRC_NONE, 2, spells);
@@ -643,7 +643,7 @@ static void _give_wanderer_aux_armour(int plus = 0)
         newgame_make_item(OBJ_ARMOUR, choice, 1, plus);
 }
 
-static vector<spell_type> _wanderer_good_equipment(skill_type skill)
+static vector<ESpellType> _wanderer_good_equipment(ESkillType skill)
 {
     switch (skill)
     {
@@ -745,12 +745,12 @@ static vector<spell_type> _wanderer_good_equipment(skill_type skill)
         break;
     }
 
-    return vector<spell_type>{};
+    return vector<ESpellType>{};
 }
 
-static bool _wanderer_has_spell_skill(set<skill_type>& skills)
+static bool _wanderer_has_spell_skill(set<ESkillType>& skills)
 {
-    for (skill_type sk = SK_FIRST_MAGIC_SCHOOL; sk <= SK_LAST_MAGIC; ++sk)
+    for (ESkillType sk = SK_FIRST_MAGIC_SCHOOL; sk <= SK_LAST_MAGIC; ++sk)
     {
         if (skills.count(sk))
             return true;
@@ -759,8 +759,8 @@ static bool _wanderer_has_spell_skill(set<skill_type>& skills)
     return false;
 }
 
-static vector<spell_type> _wanderer_decent_equipment(skill_type skill,
-                                                     set<skill_type> & gift_skills)
+static vector<ESpellType> _wanderer_decent_equipment(ESkillType skill,
+                                                     set<ESkillType> & gift_skills)
 {
 
     // don't give the player a second piece of armour
@@ -852,7 +852,7 @@ static vector<spell_type> _wanderer_decent_equipment(skill_type skill,
         break;
     }
 
-    return vector<spell_type>{};
+    return vector<ESpellType>{};
 }
 
 // We don't actually want to send adventurers wandering naked into the
@@ -873,25 +873,25 @@ static void _wanderer_cover_equip_holes()
     }
 }
 
-static void _add_spells(set<spell_type> &all_spells,
-                        const vector<spell_type> &new_spells)
+static void _add_spells(set<ESpellType> &all_spells,
+                        const vector<ESpellType> &new_spells)
 {
     all_spells.insert(new_spells.begin(), new_spells.end());
 }
 
-static void _handle_start_spells(const set<spell_type> &spells)
+static void _handle_start_spells(const set<ESpellType> &spells)
 {
     if (you.has_mutation(MUT_INNATE_CASTER))
     {
-        for (spell_type s : spells)
+        for (ESpellType s : spells)
             if (you.spell_no < MAX_DJINN_SPELLS)
                 add_spell_to_memory(s);
         return;
     }
 
     int lvl_1s = 0;
-    spell_type to_memorise = SPELL_NO_SPELL;
-    for (spell_type s : spells)
+    ESpellType to_memorise = SPELL_NO_SPELL;
+    for (ESpellType s : spells)
     {
         if (spell_difficulty(s) == 1)
         {
@@ -914,12 +914,12 @@ void create_wanderer()
         return;
     // Keep track of what skills we got items from, mostly to prevent
     // giving a good and then a normal version of the same weapon.
-    set<skill_type> gift_skills;
+    set<ESkillType> gift_skills;
 
     // always give at least one "offense skill" and one "defence skill"
-    skill_type gift_skill_1 = _wanderer_role_skill_select(one_chance_in(3));
-    skill_type gift_skill_2 = _wanderer_role_skill_select(false, gift_skill_1);
-    skill_type gift_skill_3 = _wanderer_role_skill_select(true, gift_skill_1,
+    ESkillType gift_skill_1 = _wanderer_role_skill_select(one_chance_in(3));
+    ESkillType gift_skill_2 = _wanderer_role_skill_select(false, gift_skill_1);
+    ESkillType gift_skill_3 = _wanderer_role_skill_select(true, gift_skill_1,
                                                           gift_skill_2);
 
     // assign remaining wanderer stat points according to gift skills
@@ -929,7 +929,7 @@ void create_wanderer()
     // 1 last stage to fill any glaring equipment holes (no clothes,
     // etc.).
 
-    set<spell_type> spells;
+    set<ESpellType> spells;
     _add_spells(spells, _wanderer_good_equipment(gift_skill_1));
     gift_skills.insert(gift_skill_1);
 

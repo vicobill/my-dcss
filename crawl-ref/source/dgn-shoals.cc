@@ -70,7 +70,7 @@ enum class tide_dir
 };
 
 static tide_dir _shoals_tide_direction;
-static monster* tide_caller = nullptr;
+static Monster* tide_caller = nullptr;
 static coord_def tide_caller_pos;
 static int tide_called_turns = 0;
 static int tide_called_peak = 0;
@@ -990,7 +990,7 @@ static void _shoals_init_tide()
         env.properties[PROPS_SHOALS_TIDE_KEY].get_short() = 0;
 }
 
-static monster* _shoals_find_tide_caller()
+static Monster* _shoals_find_tide_caller()
 {
     for (monster_iterator mi; mi; ++mi)
         if (mi->has_ench(ENCH_TIDE))
@@ -1032,7 +1032,7 @@ void shoals_apply_tides(int turns_elapsed, bool force)
     if (turns_elapsed > TIDE_UNIT * 2)
         turns_elapsed = turns_elapsed % TIDE_UNIT + TIDE_UNIT;
 
-    unwind_var<monster* > tide_caller_unwind(tide_caller,
+    unwind_var<Monster* > tide_caller_unwind(tide_caller,
                                              _shoals_find_tide_caller());
     if (tide_caller)
     {
@@ -1065,7 +1065,7 @@ void shoals_apply_tides(int turns_elapsed, bool force)
     }
 }
 
-void shoals_release_tide(monster* mons)
+void shoals_release_tide(Monster* mons)
 {
     if (player_in_branch(BRANCH_SHOALS))
     {

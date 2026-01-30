@@ -45,7 +45,7 @@ COMPILE_CHECK((NUM_UNRANDARTS < MAX_UNRANDARTS));
 // item.special, so make sure they don't overlap.
 COMPILE_CHECK(((int) NUM_SPECIAL_WEAPONS < (int) UNRAND_START));
 
-static bool _god_fits_artefact(const god_type which_god, const item_def &item,
+static bool _god_fits_artefact(const EGodType which_god, const item_def &item,
                                bool name_check_only = false)
 {
     if (which_god == GOD_NO_GOD)
@@ -171,7 +171,7 @@ string replace_name_parts(const string &name_in, const item_def& item)
 {
     string name = name_in;
 
-    const god_type god_gift = origin_as_god_gift(item);
+    const EGodType god_gift = origin_as_god_gift(item);
 
     // Don't allow "player's Death" type names for god gifts (except
     // for those from Xom).
@@ -215,7 +215,7 @@ string replace_name_parts(const string &name_in, const item_def& item)
     if (name.find("@god_name@", 0) != string::npos
         || name.find("@god_name_possessive@", 0) != string::npos)
     {
-        god_type which_god;
+        EGodType which_god;
 
         // God gifts will always get the gifting god's name.
         if (god_gift != GOD_NO_GOD)
@@ -1623,7 +1623,7 @@ string make_artefact_name(const item_def &item, bool appearance)
 
         if (item_orig > GOD_NO_GOD && item_orig < NUM_GODS)
         {
-            lookup += god_name(static_cast<god_type>(item_orig), false) + " ";
+            lookup += god_name(static_cast<EGodType>(item_orig), false) + " ";
             god_gift = true;
         }
     }
@@ -1662,7 +1662,7 @@ string make_artefact_name(const item_def &item, bool appearance)
              || (god_gift
                  && _artefact_name_lookup(name, item,
                                           god_name(
-                                             static_cast<god_type>(item_orig),
+                                             static_cast<EGodType>(item_orig),
                                              false)))
 
              // If still nothing found, try base type alone.
@@ -2016,7 +2016,7 @@ bool make_item_randart(item_def &item, bool ignore_mundane)
     _artefact_setup_prop_vectors(item);
     item.flags |= ISFLAG_RANDART;
 
-    const god_type god_gift = origin_as_god_gift(item);
+    const EGodType god_gift = origin_as_god_gift(item);
 
     int randart_tries = 500;
     do
@@ -2375,7 +2375,7 @@ void unrand_reacts()
     }
 }
 
-void unrand_death_effects(monster* mons, killer_type killer)
+void unrand_death_effects(Monster* mons, killer_type killer)
 {
     if (you.equipment.do_unrand_death_effects == 0)
         return;

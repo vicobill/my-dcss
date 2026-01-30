@@ -12,15 +12,16 @@
 #include "enum.h"
 #include "player.h"
 
-struct talent
+
+struct Talent
 {
-    ability_type which;
+    EAbilityType which;
     int hotkey;
     int fail;
     bool is_invocation;
 };
 
-enum class abflag
+enum class EAbilityFlags
 {
     none                = 0x00000000,
     breath              = 0x00000001, // ability uses DUR_BREATH_WEAPON
@@ -44,53 +45,53 @@ enum class abflag
     // targeting flags
     dir_or_target       = 0x10000000, // uses DIR_NONE targeting
     target              = 0x20000000, // uses DIR_TARGET targeting
-    targeting_mask      = abflag::dir_or_target | abflag::target,
+    targeting_mask      = EAbilityFlags::dir_or_target | EAbilityFlags::target,
     not_self            = 0x40000000, // can't be self-targeted
 };
-DEF_BITFIELD(ability_flags, abflag);
+DEF_BITFIELD(ability_flags, EAbilityFlags);
 
 class dist;
 
-vector<ability_type> get_defined_abilities();
-skill_type invo_skill(god_type god = you.religion);
-int get_gold_cost(ability_type ability);
-string nemelex_card_text(ability_type ability);
-mutation_type makhleb_ability_to_mutation(ability_type abil);
-const string make_cost_description(ability_type ability);
-unsigned int ability_mp_cost(ability_type abil);
-int ability_range(ability_type abil);
-ability_flags get_ability_flags(ability_type ability);
-talent get_talent(ability_type ability);
-string ability_name(ability_type ability, bool dbname = false);
+vector<EAbilityType> get_defined_abilities();
+ESkillType invo_skill(EGodType god = you.religion);
+int get_gold_cost(EAbilityType ability);
+string nemelex_card_text(EAbilityType ability);
+EMutationType makhleb_ability_to_mutation(EAbilityType abil);
+const string make_cost_description(EAbilityType ability);
+unsigned int ability_mp_cost(EAbilityType abil);
+int ability_range(EAbilityType abil);
+ability_flags get_ability_flags(EAbilityType ability);
+Talent get_talent(EAbilityType ability);
+string ability_name(EAbilityType ability, bool dbname = false);
 vector<string> get_ability_names();
-string get_ability_desc(const ability_type ability, bool need_title = true);
-int choose_ability_menu(const vector<talent>& talents);
-string describe_talent(const talent& tal);
-skill_type abil_skill(ability_type abil);
-int abil_skill_weight(ability_type abil);
+string get_ability_desc(const EAbilityType ability, bool need_title = true);
+int choose_ability_menu(const vector<Talent>& talents);
+string describe_talent(const Talent& tal);
+ESkillType abil_skill(EAbilityType abil);
+int abil_skill_weight(EAbilityType abil);
 
 void no_ability_msg();
 bool activate_ability();
-bool check_ability_possible(const ability_type ability, bool quiet = false);
-bool ability_has_targeter(ability_type abil);
-unique_ptr<targeter> find_ability_targeter(ability_type ability);
-bool activate_talent(const talent& tal, dist *target = nullptr);
-bool is_religious_ability(ability_type abil);
-bool is_card_ability(ability_type abil);
-bool player_has_ability(ability_type abil, bool include_unusable = false);
-vector<talent> your_talents(bool include_unusable = false,
+bool check_ability_possible(const EAbilityType ability, bool quiet = false);
+bool ability_has_targeter(EAbilityType abil);
+unique_ptr<Targeter> find_ability_targeter(EAbilityType ability);
+bool activate_talent(const Talent& tal, dist *target = nullptr);
+bool is_religious_ability(EAbilityType abil);
+bool is_card_ability(EAbilityType abil);
+bool player_has_ability(EAbilityType abil, bool include_unusable = false);
+vector<Talent> your_talents(bool include_unusable = false,
                             bool ignore_piety = false);
 bool string_matches_ability_name(const string& key);
-ability_type ability_by_name(const string &name);
+EAbilityType ability_by_name(const string &name);
 string print_abilities();
-ability_type fixup_ability(ability_type ability);
+EAbilityType fixup_ability(EAbilityType ability);
 
-int find_ability_slot(ability_type abil, char firstletter = 'f');
+int find_ability_slot(EAbilityType abil, char firstletter = 'f');
 int auto_assign_ability_slot(int slot);
-vector<ability_type> get_god_abilities(bool ignore_silence = true,
+vector<EAbilityType> get_god_abilities(bool ignore_silence = true,
                                        bool ignore_piety = true,
                                        bool ignore_penance = true);
 void swap_ability_slots(int index1, int index2, bool silent = false);
 
-spell_type draconian_breath_to_spell(ability_type abil);
+ESpellType draconian_breath_to_spell(EAbilityType abil);
 int draconian_breath_power(int shapeshifting_skill = -1);

@@ -27,7 +27,7 @@
 #include "tag-version.h"
 #include "view.h"
 
-static void _daction_hog_to_human(monster *mon, bool in_transit);
+static void _daction_hog_to_human(Monster *mon, bool in_transit);
 
 #ifdef DEBUG_DIAGNOSTICS
 static const char *daction_names[] =
@@ -82,7 +82,7 @@ static const char *daction_names[] =
 };
 #endif
 
-bool mons_matches_daction(const monster* mon, daction_type act)
+bool mons_matches_daction(const Monster* mon, daction_type act)
 {
     if (!mon || !mon->alive())
         return false;
@@ -178,7 +178,7 @@ void add_daction(daction_type act)
     apply_daction_to_transit(act);
 }
 
-void apply_daction_to_mons(monster* mon, daction_type act, bool local,
+void apply_daction_to_mons(Monster* mon, daction_type act, bool local,
         bool in_transit)
 {
     // Transiting monsters exist outside the normal monster list (env.mons or
@@ -412,11 +412,11 @@ unsigned int query_daction_counter(daction_type c)
     return travel_cache.query_daction_counter(c) + count_daction_in_transit(c);
 }
 
-static void _daction_hog_to_human(monster *mon, bool in_transit)
+static void _daction_hog_to_human(Monster *mon, bool in_transit)
 {
     ASSERT(mon); // XXX: change to monster &mon
     // Hogs to humans
-    monster orig;
+    Monster orig;
     const bool could_see = you.can_see(*mon);
 
     // Was it a converted monster or original band member?

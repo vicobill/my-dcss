@@ -2,7 +2,7 @@
 
 #include "tag-version.h"
 
-enum spell_type : int
+enum ESpellType : int
 {
     SPELL_NO_SPELL,
 #if TAG_MAJOR_VERSION == 34

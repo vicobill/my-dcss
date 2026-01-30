@@ -36,7 +36,7 @@
  #include "tilepick.h"
 #endif
 
-static string _effect_string(spell_type spell, const monster_info *mon_owner,
+static string _effect_string(ESpellType spell, const monster_info *mon_owner,
                              bool is_wand = false);
 
 /**
@@ -175,7 +175,7 @@ static void _monster_spellbooks(const monster_info &mi,
 
     for (const auto& slot : book_slots)
     {
-        const spell_type spell = slot.spell;
+        const ESpellType spell = slot.spell;
         if (!spell_is_soh_breath(spell))
         {
             output_book.spells.emplace_back(spell);
@@ -184,7 +184,7 @@ static void _monster_spellbooks(const monster_info &mi,
             continue;
         }
 
-        const vector<spell_type> *breaths = soh_breath_spells(spell);
+        const vector<ESpellType> *breaths = soh_breath_spells(spell);
         ASSERT(breaths);
         for (auto breath : *breaths)
             output_book.spells.emplace_back(breath);
@@ -199,7 +199,7 @@ static void _monster_spellbooks(const monster_info &mi,
 static void _monster_wand_spellbook(const monster_info &mi,
                                 spellset &all_books)
 {
-    const spell_type wand_spell = mi.get_wand_spell();
+    const ESpellType wand_spell = mi.get_wand_spell();
     if (wand_spell == SPELL_NO_SPELL)
         return;
 
@@ -255,16 +255,16 @@ spellset monster_spellset(const monster_info &mi)
  * @return              An ordered set of unique spells in the given set.
  *                      Guaranteed to be in the same order as in the spellset.
  */
-static vector<spell_type> _spellset_contents(const spellset &spells)
+static vector<ESpellType> _spellset_contents(const spellset &spells)
 {
     // find unique spells (O(nlogn))
-    set<spell_type> unique_spells;
+    set<ESpellType> unique_spells;
     for (auto &book : spells)
         for (auto spell : book.spells)
             unique_spells.insert(spell);
 
     // list spells in original order (O(nlogn)?)
-    vector<spell_type> spell_list;
+    vector<ESpellType> spell_list;
     for (auto &book : spells)
     {
         for (auto spell : book.spells)
@@ -283,7 +283,7 @@ static vector<spell_type> _spellset_contents(const spellset &spells)
  * @param spell         The spell in question.
  * @param source_item   The physical item holding the spells. May be null.
  */
-static int _spell_colour(spell_type spell, const item_def* const source_item)
+static int _spell_colour(ESpellType spell, const item_def* const source_item)
 {
     if (!crawl_state.need_save)
         return COL_UNKNOWN;
@@ -320,7 +320,7 @@ static int _spell_colour(spell_type spell, const item_def* const source_item)
  * @param spell     The spell in question.
  * @return          A '/'-separated list of spellschool names.
  */
-static string _spell_schools(spell_type spell)
+static string _spell_schools(ESpellType spell)
 {
     string schools;
 
@@ -348,17 +348,17 @@ static string _spell_schools(spell_type spell)
  *                      either in original order or column-major order, the
  *                      latter in the case of a double-column layout.
  */
-vector<pair<spell_type,char>> map_chars_to_spells(const spellset &spells)
+vector<pair<ESpellType,char>> map_chars_to_spells(const spellset &spells)
 {
     char next_ch = 'a';
-    const vector<spell_type> flat_spells = _spellset_contents(spells);
-    vector<pair<spell_type,char>> ret;
+    const vector<ESpellType> flat_spells = _spellset_contents(spells);
+    vector<pair<ESpellType,char>> ret;
     for (auto spell : flat_spells)
-        ret.emplace_back(pair<spell_type,char>(spell, next_ch++));
+        ret.emplace_back(pair<ESpellType,char>(spell, next_ch++));
     return ret;
 }
 
-static string _range_string(const spell_type &spell, const monster_info *mon_owner, int hd)
+static string _range_string(const ESpellType &spell, const monster_info *mon_owner, int hd)
 {
     auto flags = get_spell_flags(spell);
     int pow = mons_power_for_hd(spell, hd);
@@ -389,7 +389,7 @@ static string _range_string(const spell_type &spell, const monster_info *mon_own
 // XXX: Passing both HD and power is a little redundant, but some functions
 //      were designed to just take HD and so long as we don't make wands that
 //      replicate them, this will still work fine.
-static dice_def _spell_damage(spell_type spell, int hd, int pow)
+static dice_def _spell_damage(ESpellType spell, int hd, int pow)
 {
     switch (spell)
     {
@@ -451,7 +451,7 @@ static dice_def _spell_damage(spell_type spell, int hd, int pow)
     return zap_damage(zap, pow, true, false);
 }
 
-static int _spell_hd(spell_type spell, const monster_info &mon_owner)
+static int _spell_hd(ESpellType spell, const monster_info &mon_owner)
 {
     if (spell == SPELL_SEARING_BREATH && mon_owner.type == MONS_XTAHUA)
         return mon_owner.hd * 3 / 2;
@@ -462,7 +462,7 @@ static int _spell_hd(spell_type spell, const monster_info &mon_owner)
     return mon_owner.hd;
 }
 
-static colour_t _spell_colour(spell_type spell)
+static colour_t _spell_colour(ESpellType spell)
 {
     switch (spell)
     {
@@ -494,7 +494,7 @@ static colour_t _spell_colour(spell_type spell)
 
 static string _describe_living_spells(const monster_info &mon_owner)
 {
-    const spell_type spell = living_spell_type_for(mon_owner.type);
+    const ESpellType spell = living_spell_type_for(mon_owner.type);
     const int n = living_spell_count(spell, false);
     const string base_desc = _effect_string(spell, &mon_owner);
     const string desc = base_desc[0] == '(' ? base_desc : make_stringf("(%s)",
@@ -503,7 +503,7 @@ static string _describe_living_spells(const monster_info &mon_owner)
 }
 
 
-static string _effect_string(spell_type spell, const monster_info *mon_owner,
+static string _effect_string(ESpellType spell, const monster_info *mon_owner,
                              bool is_wand)
 {
     if (!mon_owner)
@@ -614,7 +614,7 @@ static string _effect_string(spell_type spell, const monster_info *mon_owner,
  *                          it's null.
  */
 static void _describe_book(const spellbook_contents &book,
-                           vector<pair<spell_type,char>> &spell_map,
+                           vector<pair<ESpellType,char>> &spell_map,
                            const item_def* const source_item,
                            formatted_string &description,
                            const monster_info *mon_owner)
@@ -647,7 +647,7 @@ static void _describe_book(const spellbook_contents &book,
 
         // don't crash if we have more spells than letters.
         auto entry = find_if(spell_map.begin(), spell_map.end(),
-                [&spell](const pair<spell_type,char>& e)
+                [&spell](const pair<ESpellType,char>& e)
                 {
                     return e.first == spell;
                 });
@@ -747,7 +747,7 @@ void describe_spellset(const spellset &spells,
 
 #ifdef USE_TILE_WEB
 static void _write_book(const spellbook_contents &book,
-                           vector<pair<spell_type,char>> &spell_map,
+                           vector<pair<ESpellType,char>> &spell_map,
                            const item_def* const source_item,
                            const monster_info *mon_owner)
 {
@@ -775,7 +775,7 @@ static void _write_book(const spellbook_contents &book,
 
         // don't crash if we have more spells than letters.
         auto entry = find_if(spell_map.begin(), spell_map.end(),
-                [&spell](const pair<spell_type,char>& e) { return e.first == spell; });
+                [&spell](const pair<ESpellType,char>& e) { return e.first == spell; });
         const char spell_letter = entry != spell_map.end() ? entry->second : ' ';
         tiles.json_write_string("letter", string(1, spell_letter));
 

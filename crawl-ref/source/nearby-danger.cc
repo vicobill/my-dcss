@@ -41,7 +41,7 @@
 // or tension purposes. This errs on the side of false positives, since there
 // are many situations where a monster is *realistically* harmless, but cannot
 // be categorically ruled out.
-bool mons_is_irrelevant(const monster* mon)
+bool mons_is_irrelevant(const Monster* mon)
 {
     // If we can see a monster with no walls in the way, there's always a chance
     // they could be relevant. (Even melee-only monsters on the other side of
@@ -90,7 +90,7 @@ bool mons_is_irrelevant(const monster* mon)
 
 // Returns true if a monster can be considered safe regardless
 // of distance.
-bool mons_is_always_safe(const monster *mon)
+bool mons_is_always_safe(const Monster *mon)
 {
     return (mon->wont_attack() && (!mons_blows_up(*mon) || mon->type == MONS_SHADOW_PRISM))
           || mon->type == MONS_BUTTERFLY
@@ -103,7 +103,7 @@ bool mons_is_always_safe(const monster *mon)
 // player is travelling. If that is the case, things must be considered one
 // square closer to the player, since we don't yet know where the player will
 // be next turn.
-bool mons_is_safe(const monster* mon, const bool want_move,
+bool mons_is_safe(const Monster* mon, const bool want_move,
                   const bool consider_user_options, bool check_dist)
 {
     // Short-circuit plants, some vaults have tons of those.
@@ -143,13 +143,13 @@ bool mons_is_safe(const monster* mon, const bool want_move,
     return is_safe;
 }
 
-static string _seen_monsters_announcement(const vector<monster*> &visible,
+static string _seen_monsters_announcement(const vector<Monster*> &visible,
                                           bool sensed_monster)
 {
     // Announce the presence of monsters (Eidolos).
     if (visible.size() == 1)
     {
-        const monster& m = *visible[0];
+        const Monster& m = *visible[0];
         return make_stringf("%s is nearby!", m.name(DESC_A).c_str());
     }
     if (visible.size() > 1)
@@ -159,7 +159,7 @@ static string _seen_monsters_announcement(const vector<monster*> &visible,
     return "";
 }
 
-static void _announce_monsters(string announcement, vector<monster*> &visible)
+static void _announce_monsters(string announcement, vector<Monster*> &visible)
 {
     mprf(MSGCH_WARN, "%s", announcement.c_str());
 
@@ -188,7 +188,7 @@ static void _announce_monsters(string announcement, vector<monster*> &visible)
 // require_visible Require that monsters be visible to the player
 // range           search radius (defaults: LOS)
 //
-vector<monster* > get_nearby_monsters(bool want_move,
+vector<Monster* > get_nearby_monsters(bool want_move,
                                       bool just_check,
                                       bool dangerous_only,
                                       bool consider_user_options,
@@ -201,7 +201,7 @@ vector<monster* > get_nearby_monsters(bool want_move,
     if (range == -1)
         range = you.current_vision;
 
-    vector<monster* > mons;
+    vector<Monster* > mons;
 
     // Sweep every visible square within range.
     for (vision_iterator ri(you); ri; ++ri)
@@ -209,7 +209,7 @@ vector<monster* > get_nearby_monsters(bool want_move,
         if (ri->distance_from(you.pos()) > range)
             continue;
 
-        if (monster* mon = monster_at(*ri))
+        if (Monster* mon = monster_at(*ri))
         {
             if (mon->alive()
                 && (!require_visible || mon->visible_to(&you))
@@ -293,15 +293,15 @@ bool i_feel_safe(bool announce, bool want_move, bool just_monsters,
     }
 
     // Monster check.
-    vector<monster* > monsters =
+    vector<Monster* > monsters =
         get_nearby_monsters(want_move, !announce, true, true, false,
                             check_dist, range);
 
-    vector<monster* > visible;
+    vector<Monster* > visible;
     copy_if(monsters.begin(), monsters.end(), back_inserter(visible),
-            [](const monster *mon){ return mon->visible_to(&you); });
+            [](const Monster *mon){ return mon->visible_to(&you); });
     const bool sensed = any_of(monsters.begin(), monsters.end(),
-                   [](const monster *mon){
+                   [](const Monster *mon){
                        return env.map_knowledge(mon->pos()).flags
                               & MAP_INVISIBLE_MONSTER;
                    });
@@ -317,7 +317,7 @@ bool can_rest_here(bool announce)
 {
     // XXX: consider doing a check for whether your regen is *ever* inhibited
     // before iterating over each monster.
-    vector<monster*> visible;
+    vector<Monster*> visible;
     bool sensed = false;
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
     {

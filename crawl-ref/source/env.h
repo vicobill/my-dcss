@@ -23,14 +23,13 @@ struct vault_placement;
 typedef vector<unique_ptr<vault_placement>> vault_placement_refv;
 
 typedef FixedArray< map_cell, GXM, GYM > MapKnowledge;
-
 struct crawl_environment
 {
     colour_t rock_colour;
     colour_t floor_colour;
 
     FixedVector< item_def, MAX_ITEMS >       item;  // item list
-    FixedVector< monster, MAX_MONSTERS+2 >   mons;  // monster list, plus anon
+    FixedVector< Monster, MAX_MONSTERS+2 >   mons;  // monster list, plus anon
 
     // Highest index into mons that might currently contain a real monster.
     // This is incremented by 1 whenever get_free_monster() is called and
@@ -68,7 +67,7 @@ struct crawl_environment
     MapKnowledge                             map_knowledge;
     // Forgotten map knowledge (X^F)
     unique_ptr<MapKnowledge>                 map_forgotten;
-    set<coord_def> visible;
+    set<coord_def>                           visible;
 
     vector<coord_def>                        travel_trail;
 
@@ -77,7 +76,7 @@ struct crawl_environment
     map<coord_def, shop_struct> shop; // shop list
     map<coord_def, trap_def> trap; // trap list
 
-    FixedVector< monster_type, MAX_MONS_ALLOC > mons_alloc;
+    FixedVector< EMonsterType, MAX_MONS_ALLOC > mons_alloc;
     map_markers                              markers;
 
     // Place to associate arbitrary data with a particular level.
@@ -116,7 +115,7 @@ struct crawl_environment
     // Copies of monsters cached so they can be looked up during a final_effect
     // that will be processed after their death. Used mainly to assign proper
     // blame for dead exploders. (Cleared every time final_effects is)
-    vector<monster> final_effect_monster_cache;
+    vector<Monster> final_effect_monster_cache;
 
     // A stack that accumulates subvaults being placed. A failure may pop a
     // part of the stack before retrying.
@@ -145,8 +144,8 @@ extern struct crawl_environment env;
 static const struct menv_range_proxy
 {
     menv_range_proxy() {}
-    monster *begin() const { return &env.mons[0]; }
-    monster *end()   const { return &env.mons[MAX_MONSTERS]; }
+    Monster *begin() const { return &env.mons[0]; }
+    Monster *end()   const { return &env.mons[MAX_MONSTERS]; }
 } menv_real;
 
 /**

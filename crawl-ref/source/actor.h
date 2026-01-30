@@ -22,26 +22,26 @@
 
 using std::vector;
 
-struct bolt;
+struct Bolt;
 
-class actor
+class Actor
 {
 public:
-    virtual ~actor();
+    virtual ~Actor();
 
-    monster_type type;
+    EMonsterType type;
     mid_t        mid;
     virtual int       mindex() const = 0;
 
     virtual bool is_player() const = 0;
     bool is_monster() const { return !is_player(); }
-    virtual monster* as_monster() = 0;
-    virtual player* as_player() = 0;
-    virtual const monster* as_monster() const = 0;
-    virtual const player* as_player() const = 0;
+    virtual Monster* as_monster() = 0;
+    virtual Player* as_player() = 0;
+    virtual const Monster* as_monster() const = 0;
+    virtual const Player* as_player() const = 0;
 
     virtual kill_category kill_alignment() const = 0;
-    virtual god_type  deity() const = 0;
+    virtual EGodType  deity() const = 0;
 
     virtual bool      alive() const = 0;
     virtual bool      alive_or_reviving() const = 0;
@@ -49,7 +49,7 @@ public:
     // Should return false for perma-summoned things.
     virtual bool is_summoned() const = 0;
     virtual bool was_created_by(int summon_type) const = 0;
-    virtual bool was_created_by(const actor& summoner,
+    virtual bool was_created_by(const Actor& summoner,
                                 int summon_type = SPELL_NO_SPELL) const = 0;
 
     virtual bool is_firewood() const = 0;
@@ -57,9 +57,9 @@ public:
 
     virtual bool move_to(const coord_def& newpos, movement_type flags = MV_DEFAULT,
                          bool defer_finalisation = false) = 0;
-    virtual void finalise_movement(const actor* to_blame = nullptr) = 0;
+    virtual void finalise_movement(const Actor* to_blame = nullptr) = 0;
     void trigger_movement_effects(movement_type mvflags = MV_DEFAULT,
-                                  const actor* to_blame = nullptr);
+                                  const Actor* to_blame = nullptr);
     void clear_deferred_move();
 
     virtual void set_position(const coord_def &c);
@@ -127,7 +127,7 @@ public:
 
     virtual bool fumbles_attack() = 0;
 
-    virtual void attacking(actor *other) = 0;
+    virtual void attacking(Actor *other) = 0;
     virtual bool can_go_berserk() const = 0;
     virtual bool go_berserk(bool intentional, bool potion = false) = 0;
     virtual bool berserk() const = 0;
@@ -137,14 +137,14 @@ public:
     virtual int reach_range(bool include_weapon = true) const = 0;
 
     // Would looker be able to see the actor when in LOS?
-    virtual bool visible_to(const actor *looker) const = 0;
+    virtual bool visible_to(const Actor *looker) const = 0;
 
     // Is the given cell within LOS of the actor?
     virtual bool see_cell(const coord_def &c) const;
     virtual bool see_cell_no_trans(const coord_def &c) const;
 
     // Can the actor actually see the target?
-    virtual bool can_see(const actor &target) const;
+    virtual bool can_see(const Actor &target) const;
 
     // Visibility as required by messaging. In usual play:
     //   Does the player know what's happening to the actor?
@@ -159,48 +159,48 @@ public:
     virtual bool has_blood(bool temp = true) const = 0;
     virtual bool has_bones(bool temp = true) const = 0;
     virtual bool is_stationary() const = 0;
-    virtual bool malmutate(const actor* source, const string &reason = "") = 0;
+    virtual bool malmutate(const Actor* source, const string &reason = "") = 0;
     virtual bool polymorph(int dur) = 0;
     virtual bool doom(int amount) = 0;
-    virtual bool drain(const actor *agent, bool quiet = false,
+    virtual bool drain(const Actor *agent, bool quiet = false,
                        int pow = 3) = 0;
-    virtual int  hurt(const actor *attacker, int amount,
-                      beam_type flavour = BEAM_MISSILE,
+    virtual int  hurt(const Actor *attacker, int amount,
+                      EBeamType flavour = BEAM_MISSILE,
                       kill_method_type kill_type = KILLED_BY_MONSTER,
                       string source = "",
                       string aux = "",
                       bool cleanup_dead = true,
                       bool attacker_effects = true) = 0;
     virtual bool heal(int amount) = 0;
-    virtual void banish(const actor *agent, const string &who = "",
+    virtual void banish(const Actor *agent, const string &who = "",
                         bool force = false) = 0;
     virtual void blink(bool ignore_stasis = false) = 0;
     virtual void teleport(bool right_now = false,
                           bool wizard_tele = false) = 0;
-    virtual bool poison(actor *attacker, int amount = 1, bool force = false) = 0;
+    virtual bool poison(Actor *attacker, int amount = 1, bool force = false) = 0;
     virtual bool sicken(int amount) = 0;
-    virtual void paralyse(const actor *attacker, int strength,
+    virtual void paralyse(const Actor *attacker, int strength,
                           string source = "") = 0;
-    virtual void petrify(const actor *attacker, bool force = false) = 0;
+    virtual void petrify(const Actor *attacker, bool force = false) = 0;
     virtual bool fully_petrify(bool quiet = false) = 0;
-    virtual bool vex(const actor* who, int dur, string source = "", string special_msg = "") = 0;
-    virtual void slow_down(actor *attacker, int strength) = 0;
-    virtual void confuse(actor *attacker, int strength) = 0;
-    virtual void put_to_sleep(actor *attacker, int duration,
+    virtual bool vex(const Actor* who, int dur, string source = "", string special_msg = "") = 0;
+    virtual void slow_down(Actor *attacker, int strength) = 0;
+    virtual void confuse(Actor *attacker, int strength) = 0;
+    virtual void put_to_sleep(Actor *attacker, int duration,
                               bool hibernate = false) = 0;
-    virtual void weaken(const actor *attacker, int pow) = 0;
-    virtual void diminish(const actor *attacker, int pow) = 0;
-    virtual bool strip_willpower(actor *attacker, int dur,
+    virtual void weaken(const Actor *attacker, int pow) = 0;
+    virtual void diminish(const Actor *attacker, int pow) = 0;
+    virtual bool strip_willpower(Actor *attacker, int dur,
                                  bool quiet = false) = 0;
-    virtual bool drain_magic(actor *attacker, int pow) = 0;
+    virtual bool drain_magic(Actor *attacker, int pow) = 0;
     virtual void daze(int duration) = 0;
-    virtual void vitrify(const actor *attacker, int duration, bool quiet = false) = 0;
-    virtual bool floodify(const actor *attacker, int duration, const char* substance = "water") = 0;
-    virtual void expose_to_element(beam_type element, int strength = 0,
-                                   const actor* source = nullptr,
+    virtual void vitrify(const Actor *attacker, int duration, bool quiet = false) = 0;
+    virtual bool floodify(const Actor *attacker, int duration, const char* substance = "water") = 0;
+    virtual void expose_to_element(EBeamType element, int strength = 0,
+                                   const Actor* source = nullptr,
                                    bool slow_cold_blood = true) = 0;
-    virtual void splash_with_acid(actor *evildoer) = 0;
-    virtual bool corrode(const actor* source = nullptr,
+    virtual void splash_with_acid(Actor *evildoer) = 0;
+    virtual bool corrode(const Actor* source = nullptr,
                          const char* corrosion_msg = "the acid",
                          int amount = 4) = 0;
     virtual bool resists_dislodge(string /*event*/ = "") const { return false; };
@@ -208,13 +208,13 @@ public:
     virtual bool can_hibernate(bool holi_only = false,
                                bool intrinsic_only = false) const;
     virtual bool can_sleep(bool holi_only = false) const;
-    virtual int beam_resists(bolt &beam, int hurted, bool doEffects,
+    virtual int beam_resists(Bolt &beam, int hurted, bool doEffects,
                              string source = "") = 0;
     virtual bool can_feel_fear(bool include_unknown) const = 0;
 
-    virtual int  skill(skill_type sk, int scale = 1, bool real = false,
+    virtual int  skill(ESkillType sk, int scale = 1, bool real = false,
                        bool temp = true) const = 0;
-    int  skill_rdiv(skill_type sk, int mult = 1, int div = 1) const;
+    int  skill_rdiv(ESkillType sk, int mult = 1, int div = 1) const;
 
     virtual int heads() const = 0;
 
@@ -231,16 +231,16 @@ public:
                  ac_type ac_rule = ac_type::normal,
                  bool for_real = true) const;
     virtual int evasion(bool ignore_temporary = false,
-                        const actor *attacker = nullptr) const = 0;
+                        const Actor *attacker = nullptr) const = 0;
     virtual bool shielded() const = 0;
     virtual int shield_block_limit() const;
     bool shield_exhausted() const;
     virtual int shield_bonus() const = 0;
     virtual int shield_bypass_ability(int tohit) const = 0;
-    virtual void shield_block_succeeded(actor *attacker);
+    virtual void shield_block_succeeded(Actor *attacker);
     virtual int missile_repulsion() const = 0;
 
-    virtual monster_type mons_species(bool zombie_base = false) const = 0;
+    virtual EMonsterType mons_species(bool zombie_base = false) const = 0;
 
     virtual mon_holy_type holiness(bool temp = true, bool incl_form = true) const = 0;
     virtual bool undead_or_demonic(bool temp = true) const = 0;
@@ -272,7 +272,7 @@ public:
     virtual int res_blind() const = 0;
     int get_res(int res) const;
     virtual int willpower() const = 0;
-    virtual int check_willpower(const actor* source, int power) const;
+    virtual int check_willpower(const Actor* source, int power) const;
     virtual bool no_tele(bool blink = false, bool temp = true) const = 0;
     virtual int inaccuracy() const;
     int inaccuracy_penalty() const;
@@ -363,7 +363,7 @@ public:
     virtual mon_attitude_type temp_attitude() const = 0;
     virtual mon_attitude_type real_attitude() const = 0;
 
-    virtual bool has_spell(spell_type spell) const = 0;
+    virtual bool has_spell(ESpellType spell) const = 0;
 
     virtual bool     will_trigger_shaft() const;
     virtual level_id shaft_dest() const;
@@ -391,7 +391,7 @@ public:
     coord_def last_move_pos;
     movement_type last_move_flags;
 
-    void start_constricting(actor &whom, constrict_type type, int duration = 0);
+    void start_constricting(Actor &whom, constrict_type type, int duration = 0);
 
     void stop_constricting(mid_t whom, bool intentional = false,
                            bool quiet = false, const string& escape_verb = "");
@@ -401,13 +401,13 @@ public:
 
     virtual bool attempt_escape() = 0;
 
-    bool can_constrict(const actor &defender, constrict_type typ) const;
+    bool can_constrict(const Actor &defender, constrict_type typ) const;
     bool has_invalid_constrictor(bool move = false) const;
     void clear_invalid_constrictions(bool move = false);
     void handle_constriction();
     bool is_constricted() const;
     bool is_constricting() const;
-    bool is_constricting(const actor &victim) const;
+    bool is_constricting(const Actor &victim) const;
     int num_constricting(constrict_type type = CONSTRICT_MELEE) const;
     virtual bool has_usable_tentacle() const = 0;
     virtual int constriction_damage(constrict_type typ) const = 0;
@@ -419,18 +419,18 @@ public:
 
     string resist_margin_phrase(int margin) const;
 
-    void collide(coord_def newpos, const actor *agent, int damage);
-    bool knockback(const actor &cause, int dist, int pow, string source_name);
+    void collide(coord_def newpos, const Actor *agent, int damage);
+    bool knockback(const Actor &cause, int dist, int pow, string source_name);
     coord_def stumble_pos(coord_def targ) const;
     bool stumble_away_from(coord_def targ, string src = "");
 
-    static const actor *ensure_valid_actor(const actor *act);
-    static actor *ensure_valid_actor(actor *act);
+    static const Actor *ensure_valid_actor(const Actor *act);
+    static Actor *ensure_valid_actor(Actor *act);
 
 private:
-    void constriction_damage_defender(actor &defender);
+    void constriction_damage_defender(Actor &defender);
     void end_constriction(mid_t whom, bool intentional, bool quiet,
                           const string& escape_verb = "");
 };
 
-bool actor_slime_wall_immune(const actor *actor);
+bool actor_slime_wall_immune(const Actor *actor);

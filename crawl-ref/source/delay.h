@@ -38,7 +38,7 @@ private:
     static int interrupts_blocked;
 };
 
-class monster;
+class Monster;
 struct ait_hp_loss;
 
 enum class ai_payload // activity interrupt payloads
@@ -58,7 +58,7 @@ struct activity_interrupt_data
         const char* string_data;
         const int*  int_data;
         const ait_hp_loss* ait_hp_loss_data;
-        monster* mons_data;
+        Monster* mons_data;
         nullptr_t no_data;
     };
 
@@ -81,7 +81,7 @@ struct activity_interrupt_data
           context(SC_NONE)
     {
     }
-    activity_interrupt_data(monster* m, seen_context_type ctx = SC_NONE)
+    activity_interrupt_data(Monster* m, seen_context_type ctx = SC_NONE)
         : apt(ai_payload::monster), mons_data(m), context(ctx)
     {
     }
@@ -313,9 +313,9 @@ class MemoriseDelay : public Delay
 
     void finish() override;
 public:
-    spell_type spell;
+    ESpellType spell;
 
-    MemoriseDelay(int dur, spell_type sp) :
+    MemoriseDelay(int dur, ESpellType sp) :
                   Delay(dur), spell{sp}
     { }
 
@@ -674,7 +674,7 @@ class ImbueDelay : public Delay
 
     void finish() override;
 public:
-    ImbueDelay(int dur, spell_type _spell) : Delay(dur), spell(_spell)
+    ImbueDelay(int dur, ESpellType _spell) : Delay(dur), spell(_spell)
     { }
 
     bool try_interrupt(bool force = false) override;
@@ -685,7 +685,7 @@ public:
     }
 
 private:
-    spell_type spell;
+    ESpellType spell;
 };
 
 class ImprintDelay : public Delay

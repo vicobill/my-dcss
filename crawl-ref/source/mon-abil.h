@@ -20,34 +20,34 @@
 #define SLYMDRA_FAKE_HEADS_KEY "slymdra_fake_heads"
 #define SLYMDRA_SLIMES_EATEN_KEY "slymdra_slimes_eaten"
 
-class actor;
-class monster;
-struct bolt;
+class Actor;
+class Monster;
+struct Bolt;
 
-bool mon_special_ability(monster* mons);
+bool mon_special_ability(Monster* mons);
 
-void draconian_change_colour(monster* drac);
+void draconian_change_colour(Monster* drac);
 
-void boris_covet_orb(monster* boris);
+void boris_covet_orb(Monster* boris);
 
-bool ugly_thing_mutate(monster& ugly, bool force = true);
-bool slime_creature_polymorph(monster& slime, poly_power_type power = PPT_SAME);
-void merge_ench_durations(monster& initial, monster& merge_to, bool usehd = false);
-bool slymdra_polymorph(monster& slimedra, poly_power_type power = PPT_SAME);
-void slymdra_scale_hp(monster& slymdra);
+bool ugly_thing_mutate(Monster& ugly, bool force = true);
+bool slime_creature_polymorph(Monster& slime, poly_power_type power = PPT_SAME);
+void merge_ench_durations(Monster& initial, Monster& merge_to, bool usehd = false);
+bool slymdra_polymorph(Monster& slimedra, poly_power_type power = PPT_SAME);
+void slymdra_scale_hp(Monster& slymdra);
 
-bool lost_soul_revive(monster& mons, killer_type killer);
+bool lost_soul_revive(Monster& mons, killer_type killer);
 
-void treant_release_fauna(monster& mons);
-void check_grasping_roots(actor& act, bool quiet = false);
+void treant_release_fauna(Monster& mons);
+void check_grasping_roots(Actor& act, bool quiet = false);
 
-void seismosaurus_egg_hatch(monster* mons);
-bool egg_is_incubating(const monster& egg);
+void seismosaurus_egg_hatch(Monster* mons);
+bool egg_is_incubating(const Monster& egg);
 
-void initialize_nobody_memories(monster& nobody);
-bool pyrrhic_recollection(monster& nobody);
+void initialize_nobody_memories(Monster& nobody);
+bool pyrrhic_recollection(Monster& nobody);
 
 void solar_ember_blast();
 
 void activate_tesseracts();
-void tesseract_action(monster& mon);
+void tesseract_action(Monster& mon);

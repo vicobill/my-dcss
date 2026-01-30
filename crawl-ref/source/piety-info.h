@@ -15,7 +15,7 @@ enum PietyGainEvent
 // Tracks piety info for a "visit" to a piety rank.
 struct RankPietyInfo
 {
-    god_type god;
+    EGodType god;
     unsigned int initial_piety;
     unsigned int start_time;
     unsigned int piety_lost;
@@ -57,7 +57,7 @@ public:
     int rank;
 
     void record_conduct_like(conduct_type thing, int gain, int denom);
-    map<god_type, map<int, ConductPietyInfo>> conduct_info_by_god;
+    map<EGodType, map<int, ConductPietyInfo>> conduct_info_by_god;
 
 private:
     void update_rank();

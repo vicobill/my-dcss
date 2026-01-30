@@ -17,7 +17,7 @@
 #include "state.h"
 
 // Add a monster to the list of fearmongers.
-bool player::add_fearmonger(const monster* mon)
+bool Player::add_fearmonger(const Monster* mon)
 {
     ASSERT(mon); // XXX: change to const monster &mon
 
@@ -39,14 +39,14 @@ bool player::add_fearmonger(const monster* mon)
 }
 
 // Whether player is afraid.
-bool player::afraid() const
+bool Player::afraid() const
 {
     ASSERT((duration[DUR_AFRAID] > 0) == !fearmongers.empty());
     return duration[DUR_AFRAID] > 0;
 }
 
 // Whether player is afraid of the given monster.
-bool player::afraid_of(const monster* mon) const
+bool Player::afraid_of(const Monster* mon) const
 {
     return find(begin(fearmongers), end(fearmongers), mon->mid)
                != end(fearmongers);
@@ -54,11 +54,11 @@ bool player::afraid_of(const monster* mon) const
 
 // Checks whether a fearmonger keeps you from moving to
 // target, and returns one if it exists.
-monster* player::get_fearmonger(const coord_def &target) const
+Monster* Player::get_fearmonger(const coord_def &target) const
 {
     for (mid_t monger : fearmongers)
     {
-        monster* mon = monster_by_mid(monger);
+        Monster* mon = monster_by_mid(monger);
         // The monster may have died.
         if (!mon)
             continue;
@@ -71,7 +71,7 @@ monster* player::get_fearmonger(const coord_def &target) const
     return nullptr;
 }
 
-monster* player::get_any_fearmonger() const
+Monster* Player::get_any_fearmonger() const
 {
     if (!fearmongers.empty())
         return monster_by_mid(fearmongers[0]);
@@ -80,7 +80,7 @@ monster* player::get_any_fearmonger() const
 }
 
 // Removes a monster from the list of fearmongers if present.
-void player::remove_fearmonger(const monster* mon)
+void Player::remove_fearmonger(const Monster* mon)
 {
     for (unsigned int i = 0; i < fearmongers.size(); i++)
         if (fearmongers[i] == mon->mid)
@@ -92,21 +92,21 @@ void player::remove_fearmonger(const monster* mon)
 }
 
 // Clear the list of fearmongers. Doesn't message.
-void player::clear_fearmongers()
+void Player::clear_fearmongers()
 {
     fearmongers.clear();
     duration[DUR_AFRAID] = 0;
 }
 
 // Update all fearmongers' status after changes.
-void player::update_fearmongers()
+void Player::update_fearmongers()
 {
     if (!afraid())
         return;
     bool removed = false;
     for (int i = fearmongers.size() - 1; i >= 0; i--)
     {
-        const monster* mon = monster_by_mid(fearmongers[i]);
+        const Monster* mon = monster_by_mid(fearmongers[i]);
         if (!_possible_fearmonger(mon))
         {
             fearmongers.erase(fearmongers.begin() + i);
@@ -123,7 +123,7 @@ void player::update_fearmongers()
 }
 
 // Update a single fearmonger.
-void player::update_fearmonger(const monster* mon)
+void Player::update_fearmonger(const Monster* mon)
 {
     if (_possible_fearmonger(mon))
         return;
@@ -141,7 +141,7 @@ void player::update_fearmonger(const monster* mon)
 
 // Helper function that resets the duration and messages if the player
 // is no longer afraid.
-void player::_removed_fearmonger(bool quiet)
+void Player::_removed_fearmonger(bool quiet)
 {
     if (fearmongers.empty())
     {
@@ -153,7 +153,7 @@ void player::_removed_fearmonger(bool quiet)
 
 // Helper function that checks whether the given monster is a possible
 // fearmonger.
-bool player::_possible_fearmonger(const monster* mon) const
+bool Player::_possible_fearmonger(const Monster* mon) const
 {
     if (crawl_state.game_is_arena())
         return false;

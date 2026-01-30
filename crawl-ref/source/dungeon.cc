@@ -177,7 +177,7 @@ static int                  _setup_temple_altars(CrawlHashTable &temple);
 static dungeon_feature_type _pick_temple_altar();
 static dungeon_feature_type _pick_an_altar();
 
-static vector<god_type> _temple_altar_list;
+static vector<EGodType> _temple_altar_list;
 static CrawlHashTable*       _current_temple_hash = nullptr; // XXX: hack!
 
 // MISC FUNCTIONS
@@ -2423,7 +2423,7 @@ static void _build_overflow_temples()
 
                 for (int j = 0; j < num_gods; j++)
                 {
-                    god_type god = (god_type) god_vec[j].get_byte();
+                    EGodType god = (EGodType) god_vec[j].get_byte();
 
                     name = god_name(god);
                     name = replace_all(name, " ", "_");
@@ -3117,7 +3117,7 @@ static int _setup_temple_altars(CrawlHashTable &temple)
     _temple_altar_list.clear();
 
     for (unsigned int i = 0; i < god_list.size(); i++)
-        _temple_altar_list.push_back((god_type) god_list[i].get_byte());
+        _temple_altar_list.push_back((EGodType) god_list[i].get_byte());
 
     return (int)god_list.size();
 }
@@ -4111,7 +4111,7 @@ static int _place_uniques()
     return num_placed;
 }
 
-static void _place_aquatic_in(vector<coord_def> &places, const vector<pop_entry>& pop,
+static void _place_aquatic_in(vector<coord_def> &places, const vector<PopEntry>& pop,
                               int level, bool allow_zombies)
 {
     if (places.size() < 35)
@@ -4121,7 +4121,7 @@ static void _place_aquatic_in(vector<coord_def> &places, const vector<pop_entry>
 
     for (int i = 0; i < num; i++)
     {
-        monster_type mon = pick_monster_from(pop, level);
+        EMonsterType mon = pick_monster_from(pop, level);
         if (mon == MONS_0)
             break;
 
@@ -4191,10 +4191,10 @@ static void _place_aquatic_monsters()
                       false);
 }
 
-static vector<monster_type> _zombifiables()
+static vector<EMonsterType> _zombifiables()
 {
-    vector<monster_type> z;
-    for (monster_type mcls = MONS_0; mcls < NUM_MONSTERS; ++mcls)
+    vector<EMonsterType> z;
+    for (EMonsterType mcls = MONS_0; mcls < NUM_MONSTERS; ++mcls)
     {
         if (mons_species(mcls) != mcls
             || !mons_zombie_size(mcls)
@@ -4215,12 +4215,12 @@ static vector<monster_type> _zombifiables()
 // would not otherwise spawn there).
 static void _place_assorted_zombies()
 {
-    static const vector<monster_type> zombifiable = _zombifiables();
+    static const vector<EMonsterType> zombifiable = _zombifiables();
     int num_zombies = random_range(6, 12, 3);
     for (int i = 0; i < num_zombies; ++i)
     {
         bool skel = x_chance_in_y(2, 5);
-        monster_type z_base;
+        EMonsterType z_base;
         do
         {
             z_base = zombifiable[random2(zombifiable.size())];
@@ -4312,7 +4312,7 @@ static void _randomly_place_item(int item)
     for (int i = 0; i < 500 && !found; ++i)
     {
         itempos = random_in_bounds();
-        const monster* mon = monster_at(itempos);
+        const Monster* mon = monster_at(itempos);
         found = env.grid(itempos) == DNGN_FLOOR
                 && !map_masked(itempos, MMT_NO_ITEM)
                 // oklobs or statues are ok
@@ -4823,7 +4823,7 @@ static int _dgn_item_corpse(const item_spec &ispec, const coord_def where)
     {
         if (tries > 200)
             return NON_ITEM;
-        monster *mon = dgn_place_monster(mspec, coord_def(), true);
+        Monster *mon = dgn_place_monster(mspec, coord_def(), true);
         if (!mon)
             continue;
         mon->position = where;
@@ -4863,10 +4863,10 @@ static bool _apply_item_props(item_def &item, const item_spec &spec,
             owner = you.your_name;
         const string title = props[RANDBK_TITLE_KEY].get_string();
 
-        vector<spell_type> spells;
+        vector<ESpellType> spells;
         CrawlVector spell_list = props[RANDBK_SPELLS_KEY].get_vector();
         for (unsigned int i = 0; i < spell_list.size(); ++i)
-            spells.push_back((spell_type) spell_list[i].get_int());
+            spells.push_back((ESpellType) spell_list[i].get_int());
 
         spschool disc1 = (spschool)props[RANDBK_DISC1_KEY].get_short();
         spschool disc2 = (spschool)props[RANDBK_DISC2_KEY].get_short();
@@ -4890,7 +4890,7 @@ static bool _apply_item_props(item_def &item, const item_spec &spec,
             num_spells = theme_book_size();
         const int max_levels = props[RANDBK_SLVLS_KEY].get_short();
 
-        vector<spell_type> chosen_spells;
+        vector<ESpellType> chosen_spells;
         int retries = 0;
         // TODO: retry if the spell list is smaller than requested?
         while (chosen_spells.size() == 0 && retries < 10)
@@ -5192,7 +5192,7 @@ static void _dgn_place_item_explicit(int index, const coord_def& where,
     dgn_place_item(spec, where);
 }
 
-static void _dgn_give_mon_spec_items(mons_spec &mspec, monster *mon)
+static void _dgn_give_mon_spec_items(mons_spec &mspec, Monster *mon)
 {
     ASSERT(mspec.place.is_valid());
 
@@ -5274,13 +5274,13 @@ static void _dgn_give_mon_spec_items(mons_spec &mspec, monster *mon)
     }
 }
 
-static bool _should_veto_unique(monster_type type)
+static bool _should_veto_unique(EMonsterType type)
 {
     // Already generated.
     return mons_is_unique(type) && you.unique_creatures[type];
 }
 
-monster* dgn_place_monster(mons_spec &mspec, coord_def where,
+Monster* dgn_place_monster(mons_spec &mspec, coord_def where,
                            bool force_pos, bool generate_awake, bool patrolling)
 {
 #if TAG_MAJOR_VERSION == 34
@@ -5290,7 +5290,7 @@ monster* dgn_place_monster(mons_spec &mspec, coord_def where,
     if (mspec.type == MONS_NO_MONSTER)
         return 0;
 
-    monster_type type = mspec.type;
+    EMonsterType type = mspec.type;
     const bool m_generate_awake = (generate_awake || mspec.generate_awake);
     const bool m_patrolling     = (patrolling || mspec.patrolling);
     const bool m_band           = mspec.band;
@@ -5345,7 +5345,7 @@ monster* dgn_place_monster(mons_spec &mspec, coord_def where,
             return 0;
         }
 
-        const monster_type montype = mons_class_is_zombified(type)
+        const EMonsterType montype = mons_class_is_zombified(type)
                                      ? fixup_zombie_type(type, mspec.monbase)
                                      : type;
 
@@ -5412,7 +5412,7 @@ monster* dgn_place_monster(mons_spec &mspec, coord_def where,
     if (!force_pos && actor_at(where)
         && (mg.cls < NUM_MONSTERS || needs_resolution(mg.cls)))
     {
-        const monster_type habitat_target =
+        const EMonsterType habitat_target =
             mg.cls == RANDOM_MONSTER ? MONS_BAT : mg.cls;
         where = find_newmons_square_contiguous(habitat_target, where, 0);
     }
@@ -5436,7 +5436,7 @@ monster* dgn_place_monster(mons_spec &mspec, coord_def where,
     // Store any extra flags here.
     mg.extra_flags |= mspec.extra_monster_flags;
 
-    monster *mons = place_monster(mg, true, force_pos && where.origin());
+    Monster *mons = place_monster(mg, true, force_pos && where.origin());
     if (!mons)
         return 0;
 
@@ -5739,7 +5739,7 @@ static void _vault_grid_glyph_mons(vault_placement &place,
         {
             int slot = map_def::monster_array_glyph_to_slot(vgrid);
             ms = place.map.mons.get_monster(slot);
-            monster_type mt = ms.type;
+            EMonsterType mt = ms.type;
             // Is a map for a specific place trying to place a unique which
             // somehow already got created?
             if (!place.map.place.empty()
@@ -6050,7 +6050,7 @@ static dungeon_feature_type _pick_temple_altar()
         shuffle_array(_temple_altar_list);
     }
 
-    const god_type god = _temple_altar_list.back();
+    const EGodType god = _temple_altar_list.back();
 
     _temple_altar_list.pop_back();
 
@@ -6060,7 +6060,7 @@ static dungeon_feature_type _pick_temple_altar()
 //jmf: Generate altar based on where you are, or possibly randomly.
 static dungeon_feature_type _pick_an_altar()
 {
-    god_type god;
+    EGodType god;
 
     // No extra altars in Temple.
     if (player_in_branch(BRANCH_TEMPLE))
@@ -6647,7 +6647,7 @@ static void _add_plant_clumps(int rarity,
         if (env.mgrid(*ri) != NON_MONSTER && !map_masked(*ri, MMT_VAULT))
         {
             // clump plants around things that already exist
-            monster_type type = env.mons[env.mgrid(*ri)].type;
+            EMonsterType type = env.mons[env.mgrid(*ri)].type;
             if ((type == MONS_PLANT
                      || type == MONS_FUNGUS
                      || type == MONS_BUSH)

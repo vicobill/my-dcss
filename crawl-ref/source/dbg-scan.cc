@@ -110,7 +110,7 @@ void debug_item_scan()
 
         strlcpy(name, env.item[i].name(DESC_PLAIN).c_str(), sizeof(name));
 
-        const monster* mon = env.item[i].holding_monster();
+        const Monster* mon = env.item[i].holding_monster();
 
         // Don't check (-1, -1) player items or (-2, -2) monster items
         // (except to make sure that the monster is alive).
@@ -136,7 +136,7 @@ void debug_item_scan()
             // Let's check to see if it's an errant monster object:
             for (int j = 0; j < MAX_MONSTERS; ++j)
             {
-                monster& mons(env.mons[j]);
+                Monster& mons(env.mons[j]);
                 for (mon_inv_iterator ii(mons); ii; ++ii)
                 {
                     if (ii->index() == i)
@@ -189,7 +189,7 @@ void debug_item_scan()
     // Quickly scan monsters for "program bug"s.
     for (i = 0; i < MAX_MONSTERS; ++i)
     {
-        const monster& mons = env.mons[i];
+        const Monster& mons = env.mons[i];
 
         if (mons.type == MONS_NO_MONSTER)
             continue;
@@ -286,7 +286,7 @@ void debug_mons_scan()
                 continue;
             }
 
-            const monster* m = &env.mons[mons];
+            const Monster* m = &env.mons[mons];
             const coord_def pos(x, y);
             if (m->pos() != pos)
             {
@@ -323,7 +323,7 @@ void debug_mons_scan()
     {
         is_floating[i] = false;
 
-        const monster* m = &env.mons[i];
+        const Monster* m = &env.mons[i];
         if (!m->alive())
             continue;
 
@@ -358,7 +358,7 @@ void debug_mons_scan()
                 if (i == j)
                     continue;
 
-                const monster* m2 = &env.mons[j];
+                const Monster* m2 = &env.mons[j];
 
                 if (m2->pos() != m->pos())
                     continue;
@@ -418,7 +418,7 @@ void debug_mons_scan()
                 continue;
             }
 
-            const monster* holder = item.holding_monster();
+            const Monster* holder = item.holding_monster();
 
             if (holder == nullptr)
             {
@@ -461,7 +461,7 @@ void debug_mons_scan()
             } // if (holder != m)
         } // for (int j = 0; j < NUM_MONSTER_SLOTS; j++)
 
-        monster* m1 = monster_by_mid(m->mid);
+        Monster* m1 = monster_by_mid(m->mid);
         if (m1 != m)
         {
             if (!m1)
@@ -485,7 +485,7 @@ void debug_mons_scan()
 
         if (m->constricted_by)
         {
-            const actor *h = actor_by_mid(m->constricted_by);
+            const Actor *h = actor_by_mid(m->constricted_by);
             if (!h)
             {
                 mprf(MSGCH_ERROR, "Error: constrictor missing for monster %s(%d)",
@@ -507,7 +507,7 @@ void debug_mons_scan()
         ASSERT(!invalid_monster_index(idx));
         if (env.mons[idx].mid != entry.first)
         {
-            monster &m(env.mons[idx]);
+            Monster &m(env.mons[idx]);
             die("mid cache bogosity: mid %d points to %s mindex=%d mid=%d",
                 entry.first, m.name(DESC_PLAIN, true).c_str(), m.mindex(),
                 m.mid);
@@ -515,7 +515,7 @@ void debug_mons_scan()
     }
 
     if (in_bounds(you.pos()))
-        if (const monster* m = monster_at(you.pos()))
+        if (const Monster* m = monster_at(you.pos()))
             if (!fedhas_passthrough(m))
             {
                 mprf(MSGCH_ERROR, "Error: player on same spot as monster: %s(%d)",
@@ -548,7 +548,7 @@ void debug_mons_scan()
 
     for (int idx : floating_mons)
     {
-        const monster* mon = &env.mons[idx];
+        const Monster* mon = &env.mons[idx];
         vector<string> vaults = _in_vaults(mon->pos());
 
         string str = make_stringf("Floating monster %s (%d, %d)",
@@ -570,7 +570,7 @@ void debug_mons_scan()
     {
         const coord_def pos = bogus_pos[i];
         const int       idx = bogus_idx[i];
-        const monster* mon = &env.mons[idx];
+        const Monster* mon = &env.mons[idx];
 
         string str = make_stringf("Bogus env.mgrid (%d, %d) pointing to %s", pos.x,
                                   pos.y, mon->name(DESC_PLAIN, true).c_str());

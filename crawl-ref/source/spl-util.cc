@@ -56,7 +56,7 @@
 
 struct spell_desc
 {
-    spell_type id;
+    ESpellType id;
     const char  *title;
     spschools_type disciplines;
     spell_flags flags;       // bitfield
@@ -83,7 +83,7 @@ struct spell_desc
 // to spelldata
 #include "spl-data.h"
 
-// spell_list is a static vector mapping spell_type enum values into positions
+// spell_list is a static vector mapping ESpellType enum values into positions
 // in spelldata. It is not initialized until game startup, so can't be relied
 // on in static constructors. (E.g., all spells register as invalid until
 // `init_spell_descs` has been run.)
@@ -96,7 +96,7 @@ static vector<int> &_get_spell_list()
 
 #define SPELLDATASIZE ARRAYSZ(spelldata)
 
-static const struct spell_desc *_seekspell(spell_type spellid);
+static const struct spell_desc *_seekspell(ESpellType spellid);
 
 //
 //             BEGIN PUBLIC FUNCTIONS
@@ -142,7 +142,7 @@ void init_spell_descs()
     }
 }
 
-typedef map<string, spell_type> spell_name_map;
+typedef map<string, ESpellType> spell_name_map;
 
 static spell_name_map &_get_spell_name_cache()
 {
@@ -155,7 +155,7 @@ void init_spell_name_cache()
     spell_name_map &cache = _get_spell_name_cache();
     for (int i = 0; i < NUM_SPELLS; i++)
     {
-        spell_type type = static_cast<spell_type>(i);
+        ESpellType type = static_cast<ESpellType>(i);
 
         if (!is_valid_spell(type))
             continue;
@@ -172,13 +172,13 @@ bool spell_data_initialized()
     return _get_spell_name_cache().size() > 0;
 }
 
-bool spell_is_monster_only(spell_type s)
+bool spell_is_monster_only(ESpellType s)
 {
     return testbits(get_spell_flags(s), spflag::monster);
 }
 
 
-spell_type spell_by_name(string name, bool partial_match)
+ESpellType spell_by_name(string name, bool partial_match)
 {
     if (name.empty())
         return SPELL_NO_SPELL;
@@ -189,9 +189,9 @@ spell_type spell_by_name(string name, bool partial_match)
         return lookup(_get_spell_name_cache(), name, SPELL_NO_SPELL);
 
     // First try castable spells.
-    spell_type sp = find_earliest_match(
+    ESpellType sp = find_earliest_match(
         name, SPELL_NO_SPELL, NUM_SPELLS,
-        [](spell_type s)
+        [](ESpellType s)
         {
             return is_valid_spell(s)
                    && !spell_removed(s)
@@ -272,7 +272,7 @@ int get_spell_slot_by_letter(char letter)
     return you.spell_letter_table[index];
 }
 
-static int _get_spell_slot(spell_type spell)
+static int _get_spell_slot(ESpellType spell)
 {
     // you.spells is a FixedVector of spells in some arbitrary order. It
     // doesn't correspond to letters.
@@ -288,13 +288,13 @@ static int _get_spell_letter_from_slot(int slot)
     return letter == end(you.spell_letter_table) ? -1 : letter - begin(you.spell_letter_table);
 }
 
-int get_spell_letter(spell_type spell)
+int get_spell_letter(ESpellType spell)
 {
     int i = _get_spell_letter_from_slot(_get_spell_slot(spell));
     return (i == -1) ? -1 : index_to_letter(i);
 }
 
-spell_type get_spell_by_letter(char letter)
+ESpellType get_spell_by_letter(char letter)
 {
     ASSERT(isaalpha(letter));
 
@@ -303,7 +303,7 @@ spell_type get_spell_by_letter(char letter)
     return (slot == -1) ? SPELL_NO_SPELL : you.spells[slot];
 }
 
-bool add_spell_to_memory(spell_type spell)
+bool add_spell_to_memory(ESpellType spell)
 {
     if (vehumet_is_offering(spell))
         library_add_spells({ spell });
@@ -449,7 +449,7 @@ bool del_spell_from_memory_by_slot(int slot)
     return true;
 }
 
-bool del_spell_from_memory(spell_type spell)
+bool del_spell_from_memory(ESpellType spell)
 {
     int i = _get_spell_slot(spell);
     if (i == -1)
@@ -460,14 +460,14 @@ bool del_spell_from_memory(spell_type spell)
 
 // Checks if the spell is an explosion that can be placed anywhere even without
 // an unobstructed beam path, such as fire storm.
-bool spell_is_direct_explosion(spell_type spell)
+bool spell_is_direct_explosion(ESpellType spell)
 {
     return spell == SPELL_FIRE_STORM || spell == SPELL_CALL_DOWN_DAMNATION
            || spell == SPELL_GHOSTLY_SACRIFICE || spell == SPELL_UPHEAVAL
            || spell == SPELL_ERUPTION;
 }
 
-bool spell_harms_target(spell_type spell)
+bool spell_harms_target(ESpellType spell)
 {
     const spell_flags flags = _seekspell(spell)->flags;
 
@@ -487,7 +487,7 @@ bool spell_harms_target(spell_type spell)
  * This is much narrower than "harm", and excludes e.g. hexes that harm in a
  * broader sense.
  */
-bool spell_is_direct_attack(spell_type spell)
+bool spell_is_direct_attack(ESpellType spell)
 {
     if (spell_harms_target(spell))
     {
@@ -545,7 +545,7 @@ bool spell_is_direct_attack(spell_type spell)
 //
 // @param real_spell  True iff the player is casting the spell normally,
 // not via an evocable or other odd source.
-int spell_mana(spell_type which_spell, bool real_spell)
+int spell_mana(ESpellType which_spell, bool real_spell)
 {
     const int level = _seekspell(which_spell)->level;
 
@@ -571,22 +571,22 @@ int spell_mana(spell_type which_spell, bool real_spell)
 
 // applied in naughties (more difficult = higher level knowledge = worse)
 // and triggers for Sif acting (same reasoning as above, just good) {dlb}
-int spell_difficulty(spell_type which_spell)
+int spell_difficulty(ESpellType which_spell)
 {
     return _seekspell(which_spell)->level;
 }
 
-int spell_levels_required(spell_type which_spell)
+int spell_levels_required(ESpellType which_spell)
 {
     return spell_difficulty(which_spell);
 }
 
-spell_flags get_spell_flags(spell_type which_spell)
+spell_flags get_spell_flags(ESpellType which_spell)
 {
     return _seekspell(which_spell)->flags;
 }
 
-const char *get_spell_target_prompt(spell_type which_spell)
+const char *get_spell_target_prompt(ESpellType which_spell)
 {
     switch (which_spell)
     {
@@ -602,18 +602,18 @@ const char *get_spell_target_prompt(spell_type which_spell)
 }
 
 /// What's the icon for the given spell?
-tileidx_t get_spell_tile(spell_type which_spell)
+tileidx_t get_spell_tile(ESpellType which_spell)
 {
     return _seekspell(which_spell)->tile;
 }
 
-bool spell_typematch(spell_type which_spell, spschool which_disc)
+bool spell_typematch(ESpellType which_spell, spschool which_disc)
 {
     return bool(get_spell_disciplines(which_spell) & which_disc);
 }
 
 //jmf: next two for simple bit handling
-spschools_type get_spell_disciplines(spell_type spell)
+spschools_type get_spell_disciplines(ESpellType spell)
 {
     return _seekspell(spell)->disciplines;
 }
@@ -630,7 +630,7 @@ int count_bits(uint64_t bits)
     return c;
 }
 
-const char *spell_title(spell_type spell)
+const char *spell_title(ESpellType spell)
 {
     return _seekspell(spell)->title;
 }
@@ -818,7 +818,7 @@ int apply_random_around_square(cell_func cf, const coord_def& where,
 */
 void apply_area_cloud(cloud_func func, const coord_def& where,
                        int pow, int number, cloud_type ctype,
-                       const actor *agent, int spread_rate, int excl_rad)
+                       const Actor *agent, int spread_rate, int excl_rad)
 {
     if (number <= 0)
         return;
@@ -856,7 +856,7 @@ void apply_area_cloud(cloud_func func, const coord_def& where,
  *                       which case a default is used.
  * @return false if the user cancelled, true otherwise.
  */
-bool spell_direction(dist &spelld, bolt &pbolt, direction_chooser_args *args)
+bool spell_direction(dist &spelld, Bolt &pbolt, direction_chooser_args *args)
 {
     direction_chooser_args newargs;
     // This should be before the overwrite, so callers can specify a different
@@ -949,7 +949,7 @@ const char* spelltype_long_name(spschool which_spelltype)
     }
 }
 
-skill_type spell_type2skill(spschool spelltype)
+ESkillType spell_type2skill(spschool spelltype)
 {
     switch (spelltype)
     {
@@ -973,7 +973,7 @@ skill_type spell_type2skill(spschool spelltype)
     }
 }
 
-spschool skill2spell_type(skill_type spell_skill)
+spschool skill2spell_type(ESkillType spell_skill)
 {
     switch (spell_skill)
     {
@@ -1003,7 +1003,7 @@ spschool skill2spell_type(skill_type spell_skill)
  */
 
 //jmf: Simplified; moved init code to top function, init_spell_descs().
-static const spell_desc *_seekspell(spell_type spell)
+static const spell_desc *_seekspell(ESpellType spell)
 {
     ASSERT_RANGE(spell, 0, NUM_SPELLS);
     const int index = _get_spell_list()[spell];
@@ -1012,13 +1012,13 @@ static const spell_desc *_seekspell(spell_type spell)
     return &spelldata[index];
 }
 
-bool is_valid_spell(spell_type spell)
+bool is_valid_spell(ESpellType spell)
 {
     return spell > SPELL_NO_SPELL && spell < NUM_SPELLS
            && _get_spell_list()[spell] != -1;
 }
 
-int spell_power_cap(spell_type spell)
+int spell_power_cap(ESpellType spell)
 {
     return _seekspell(spell)->power_cap;
 }
@@ -1037,7 +1037,7 @@ int spell_power_cap(spell_type spell)
  *                                  active temporary reductions to their LoS (ie: from
  *                                  scarf of shadows or Primordial Nightfall).
  */
-int spell_range(spell_type spell, const actor* caster, int pow,
+int spell_range(ESpellType spell, const Actor* caster, int pow,
                 bool ignore_los_reductions)
 {
     // Only bother to calculate unspecified power if the spell has variable
@@ -1062,7 +1062,7 @@ int spell_range(spell_type spell, const actor* caster, int pow,
 // 'Raw' internal spellpower calculation. In most cases, it should be more
 // convenient to use spell_range() so that the caller doesn't need to determine
 // Vehumet range bonus applicability themselves.
-int calc_spell_range(spell_type spell, int pow,
+int calc_spell_range(ESpellType spell, int pow,
                      bool allow_veh_bonus, bool ignore_los_reductions)
 {
     int minrange = _seekspell(spell)->min_range;
@@ -1106,7 +1106,7 @@ int calc_spell_range(spell_type spell, int pow,
  * @param spell  The spell being casted.
  * @return       The amount of noise generated on cast.
  */
-int spell_noise(spell_type spell)
+int spell_noise(ESpellType spell)
 {
     const spell_flags flags = get_spell_flags(spell);
 
@@ -1125,7 +1125,7 @@ int spell_noise(spell_type spell)
  * @param spell  The spell being casted.
  * @return       The amount of noise generated by the effects of the spell.
  */
-int spell_effect_noise(spell_type spell)
+int spell_effect_noise(ESpellType spell)
 {
     const int noise = _seekspell(spell)->effect_noise;
 
@@ -1171,7 +1171,7 @@ int spell_effect_noise(spell_type spell)
  *                   (status effects, mana)
  * @return           Whether casting is useless
  */
-bool casting_is_useless(spell_type spell, bool temp)
+bool casting_is_useless(ESpellType spell, bool temp)
 {
     return !casting_uselessness_reason(spell, temp).empty();
 }
@@ -1186,7 +1186,7 @@ bool casting_is_useless(spell_type spell, bool temp)
  *                   (status effects, mana)
  # @return           A reason why casting is useless, or "" if it isn't.
  */
-string casting_uselessness_reason(spell_type spell, bool temp)
+string casting_uselessness_reason(ESpellType spell, bool temp)
 {
     if (temp)
     {
@@ -1275,7 +1275,7 @@ string casting_uselessness_reason(spell_type spell, bool temp)
  *                   false if it is a spell being cast normally.
  * @return           Whether the given spell has no chance of being useful.
  */
-bool spell_is_useless(spell_type spell, bool temp, bool prevent,
+bool spell_is_useless(ESpellType spell, bool temp, bool prevent,
                       bool skip_casting_checks)
 {
     return !spell_uselessness_reason(spell, temp, prevent, skip_casting_checks).empty();
@@ -1299,7 +1299,7 @@ bool spell_is_useless(spell_type spell, bool temp, bool prevent,
  *                   begin with a lowercase letter so callers can put it in
  *                   the middle of a sentence.
  */
-string spell_uselessness_reason(spell_type spell, bool temp, bool prevent,
+string spell_uselessness_reason(ESpellType spell, bool temp, bool prevent,
                                 bool skip_casting_checks)
 {
     // prevent all of this logic during excursions / levelgen. This function
@@ -1401,7 +1401,7 @@ string spell_uselessness_reason(spell_type spell, bool temp, bool prevent,
                     " at a time.";
         }
         if (temp && cast_malign_gateway(&you, 0, false, true)
-                    == spret::abort)
+                    == ESpret::abort)
         {
             return "you need more open space to create a gateway.";
         }
@@ -1410,7 +1410,7 @@ string spell_uselessness_reason(spell_type spell, bool temp, bool prevent,
     case SPELL_SUMMON_FOREST:
         if (temp && you.duration[DUR_FORESTED])
             return "you can only summon one forest at a time.";
-        if (temp && cast_summon_forest(&you, 0, false, true) == spret::abort)
+        if (temp && cast_summon_forest(&you, 0, false, true) == ESpret::abort)
             return "you need more open space to fit a forest.";
         break;
 
@@ -1518,7 +1518,7 @@ string spell_uselessness_reason(spell_type spell, bool temp, bool prevent,
         break;
 
     case SPELL_SIGIL_OF_BINDING:
-        if (temp && cast_sigil_of_binding(0, false, true) == spret::abort)
+        if (temp && cast_sigil_of_binding(0, false, true) == ESpret::abort)
             return "there is no room nearby to place a sigil.";
         break;
 
@@ -1590,7 +1590,7 @@ string spell_uselessness_reason(spell_type spell, bool temp, bool prevent,
                        "(Use the Imprint Weapon ability)";
             }
 
-            monster* paragon = find_player_paragon();
+            Monster* paragon = find_player_paragon();
             if (paragon && paragon_charge_level(*paragon) == 0)
                 return "your paragon is already deployed, but not yet charged.";
         }
@@ -1617,7 +1617,7 @@ string spell_uselessness_reason(spell_type spell, bool temp, bool prevent,
  * @param memcheck        If true, check if spell can be memorised
  * @return                The colour to highlight the spell.
  */
-int spell_highlight_by_utility(spell_type spell, int default_colour,
+int spell_highlight_by_utility(ESpellType spell, int default_colour,
                                bool transient, bool memcheck)
 {
     // If your god hates the spell, that overrides all other concerns.
@@ -1639,7 +1639,7 @@ int spell_highlight_by_utility(spell_type spell, int default_colour,
     return default_colour;
 }
 
-bool spell_no_hostile_in_range(spell_type spell)
+bool spell_no_hostile_in_range(ESpellType spell)
 {
     // sanity check: various things below will be prone to crash in these cases.
     if (!in_bounds(you.pos()) || !you.on_current_level)
@@ -1680,7 +1680,7 @@ bool spell_no_hostile_in_range(spell_type spell)
         for (radius_iterator ri(you.pos(), range, C_SQUARE, LOS_NO_TRANS);
              ri; ++ri)
         {
-            const monster* mons = monster_at(*ri);
+            const Monster* mons = monster_at(*ri);
             if (mons
                 && you.can_see(*mons)
                 && !mons->wont_attack()
@@ -1709,7 +1709,7 @@ bool spell_no_hostile_in_range(spell_type spell)
                     continue;
 
                 // Checks here are from get_dist_to_nearest_monster().
-                const monster* mons = monster_at(entry.first);
+                const Monster* mons = monster_at(entry.first);
                 if (mons && !mons->wont_attack() && mons_is_threatening(*mons))
                     return false;
             }
@@ -1719,37 +1719,37 @@ bool spell_no_hostile_in_range(spell_type spell)
     }
 
     case SPELL_OLGREBS_TOXIC_RADIANCE:
-        return cast_toxic_radiance(&you, pow, false, true) == spret::abort;
+        return cast_toxic_radiance(&you, pow, false, true) == ESpret::abort;
 
     case SPELL_IGNITE_POISON:
-        return cast_ignite_poison(&you, -1, false, true) == spret::abort;
+        return cast_ignite_poison(&you, -1, false, true) == ESpret::abort;
 
     case SPELL_STARBURST:
-        return cast_starburst(-1, false, true) == spret::abort;
+        return cast_starburst(-1, false, true) == ESpret::abort;
 
     case SPELL_HAILSTORM:
-        return cast_hailstorm(-1, false, true) == spret::abort;
+        return cast_hailstorm(-1, false, true) == ESpret::abort;
 
     case SPELL_GLOOM:
-        return cast_gloom(&you, pow, false, true) == spret::abort;
+        return cast_gloom(&you, pow, false, true) == ESpret::abort;
 
      case SPELL_MAXWELLS_COUPLING:
-         return cast_maxwells_coupling(pow, false, true) == spret::abort;
+         return cast_maxwells_coupling(pow, false, true) == ESpret::abort;
 
      case SPELL_INTOXICATE:
-         return cast_intoxicate(-1, false, true) == spret::abort;
+         return cast_intoxicate(-1, false, true) == ESpret::abort;
 
     case SPELL_MANIFOLD_ASSAULT:
-         return cast_manifold_assault(you, -1, false, false) == spret::abort;
+         return cast_manifold_assault(you, -1, false, false) == ESpret::abort;
 
     case SPELL_OZOCUBUS_REFRIGERATION:
          return trace_los_attack_spell(SPELL_OZOCUBUS_REFRIGERATION, pow, &you)
-             == spret::abort;
+             == ESpret::abort;
 
     case SPELL_ARCJOLT:
         for (coord_def t : arcjolt_targets(you, false))
         {
-            const monster *mon = monster_at(t);
+            const Monster *mon = monster_at(t);
             if (mon != nullptr && !mon->wont_attack())
                 return false;
         }
@@ -1758,7 +1758,7 @@ bool spell_no_hostile_in_range(spell_type spell)
     case SPELL_CHAIN_LIGHTNING:
         for (coord_def t : chain_lightning_targets())
         {
-            const monster *mon = monster_at(t);
+            const Monster *mon = monster_at(t);
             if (mon != nullptr && !mon->wont_attack())
                 return false;
         }
@@ -1773,7 +1773,7 @@ bool spell_no_hostile_in_range(spell_type spell)
     case SPELL_ANGUISH:
         for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
         {
-            const monster &mon = **mi;
+            const Monster &mon = **mi;
             if (you.can_see(mon)
                 && mons_intel(mon) > I_BRAINLESS
                 && mon.willpower() != WILL_INVULN
@@ -1810,7 +1810,7 @@ bool spell_no_hostile_in_range(spell_type spell)
     // before it explodes.
     const bool allow_friends = spell == SPELL_INNER_FLAME;
 
-    bolt beam;
+    Bolt beam;
     beam.flavour = BEAM_VISUAL;
     beam.origin_spell = spell;
 
@@ -1826,7 +1826,7 @@ bool spell_no_hostile_in_range(spell_type spell)
 
     if (beam.flavour != BEAM_VISUAL)
     {
-        bolt tempbeam;
+        Bolt tempbeam;
         bool found = false;
         beam.source_id = MID_PLAYER;
         beam.range = range;
@@ -1859,7 +1859,7 @@ bool spell_no_hostile_in_range(spell_type spell)
                 // XXX Currently Vile Clutch is the only smite-targeted area
                 // spell that isn't LOS-range. Spell explosion radii are not
                 // stored anywhere, defaulting to 1 for non-smite-targeting
-                // spells through bolt::refine_for_explosions() or being set in
+                // spells through Bolt::refine_for_explosions() or being set in
                 // setup functions for the smite targeted explosions. It would
                 // be good to move basic explosion radius info into spell_desc
                 // or possibly zap_data. -gammafunk
@@ -1892,7 +1892,7 @@ bool spell_no_hostile_in_range(spell_type spell)
 }
 
 // a map of schools to the corresponding sacrifice 'mutations'.
-static const mutation_type arcana_sacrifice_map[] = {
+static const EMutationType arcana_sacrifice_map[] = {
     MUT_NO_CONJURATION_MAGIC,
     MUT_NO_HEXES_MAGIC,
     MUT_NO_FIRE_MAGIC,
@@ -1926,7 +1926,7 @@ bool cannot_use_schools(spschools_type schools)
             continue;
 
         // check if the player has this school locked out
-        const mutation_type lockout_mut = arcana_sacrifice_map[i];
+        const EMutationType lockout_mut = arcana_sacrifice_map[i];
         if (you.has_mutation(lockout_mut))
             return true;
     }
@@ -1942,7 +1942,7 @@ bool cannot_use_schools(spschools_type schools)
  * @return          The skill of the appropriate school (SK_AIR_MAGIC, etc).
  *                  If no school corresponds, returns SK_NONE.
  */
-skill_type arcane_mutation_to_skill(mutation_type mutation)
+ESkillType arcane_mutation_to_skill(EMutationType mutation)
 {
     for (int exp = 0; exp <= SPSCHOOL_LAST_EXPONENT; exp++)
         if (arcana_sacrifice_map[exp] == mutation)
@@ -1950,7 +1950,7 @@ skill_type arcane_mutation_to_skill(mutation_type mutation)
     return SK_NONE;
 }
 
-bool spell_is_soh_breath(spell_type spell)
+bool spell_is_soh_breath(ESpellType spell)
 {
     return spell == SPELL_SERPENT_OF_HELL_GEH_BREATH
         || spell == SPELL_SERPENT_OF_HELL_COC_BREATH
@@ -1958,9 +1958,9 @@ bool spell_is_soh_breath(spell_type spell)
         || spell == SPELL_SERPENT_OF_HELL_TAR_BREATH;
 }
 
-const vector<spell_type> *soh_breath_spells(spell_type spell)
+const vector<ESpellType> *soh_breath_spells(ESpellType spell)
 {
-    static const map<spell_type, vector<spell_type>> soh_breaths = {
+    static const map<ESpellType, vector<ESpellType>> soh_breaths = {
         { SPELL_SERPENT_OF_HELL_GEH_BREATH,
             { SPELL_FIRE_BREATH,
               SPELL_BOLT_OF_MAGMA,
@@ -1982,12 +1982,12 @@ const vector<spell_type> *soh_breath_spells(spell_type spell)
     return map_find(soh_breaths, spell);
 }
 
-bool spell_has_variable_range(spell_type spell)
+bool spell_has_variable_range(ESpellType spell)
 {
     return _seekspell(spell)->min_range != _seekspell(spell)->max_range;
 }
 
-bool spell_can_be_enkindled(spell_type spell)
+bool spell_can_be_enkindled(ESpellType spell)
 {
     switch (spell)
     {
@@ -2013,7 +2013,7 @@ bool spell_can_be_enkindled(spell_type spell)
 }
 
 // Spells to escape from a net more swiftly.
-bool is_monster_net_escape_spell(spell_type spell)
+bool is_monster_net_escape_spell(ESpellType spell)
 {
     return spell == SPELL_BLINK
             || spell == SPELL_BLINK_AWAY
@@ -2027,7 +2027,7 @@ bool is_monster_net_escape_spell(spell_type spell)
     <(clang -P -E -nostdinc -nobuiltininc spell-type.h -DTAG_MAJOR_VERSION=35 | sort) \
     | grep SPELL
 */
-const set<spell_type> removed_spells =
+const set<ESpellType> removed_spells =
 {
 #if TAG_MAJOR_VERSION == 34
     SPELL_ANIMATE_SKELETON,
@@ -2132,13 +2132,13 @@ const set<spell_type> removed_spells =
 #endif
 };
 
-bool spell_removed(spell_type spell)
+bool spell_removed(ESpellType spell)
 {
     return removed_spells.count(spell) != 0;
 }
 
 #if TAG_MAJOR_VERSION == 34
-set<spell_type> form_spells = {
+set<ESpellType> form_spells = {
     SPELL_BEASTLY_APPENDAGE,
     SPELL_SPIDER_FORM,
     SPELL_ICE_FORM,
@@ -2149,7 +2149,7 @@ set<spell_type> form_spells = {
     SPELL_NECROMUTATION,
 };
 
-bool spell_was_form(spell_type spell)
+bool spell_was_form(ESpellType spell)
 {
     return form_spells.count(spell);
 }

@@ -26,14 +26,14 @@
 #include "transform.h"
 #include "view.h"
 
-static string _monster_clone_id_for(monster* mons)
+static string _monster_clone_id_for(Monster* mons)
 {
     return make_stringf("%s%d",
                         mons->name(DESC_PLAIN, true).c_str(),
                         you.num_turns);
 }
 
-static bool _monster_clone_exists(monster* mons)
+static bool _monster_clone_exists(Monster* mons)
 {
     if (!mons->props.exists(CLONE_PRIMARY_KEY))
         return false;
@@ -41,7 +41,7 @@ static bool _monster_clone_exists(monster* mons)
     const string clone_id = mons->props[CLONE_PRIMARY_KEY].get_string();
     for (monster_iterator mi; mi; ++mi)
     {
-        monster* thing(*mi);
+        Monster* thing(*mi);
         if (thing->props.exists(CLONE_REPLICA_KEY)
             && thing->props[CLONE_REPLICA_KEY].get_string() == clone_id)
         {
@@ -51,7 +51,7 @@ static bool _monster_clone_exists(monster* mons)
     return false;
 }
 
-static bool _mons_is_illusion_cloneable(monster* mons)
+static bool _mons_is_illusion_cloneable(Monster* mons)
 {
     return !mons->is_peripheral()
            && mons->type != MONS_BOUNDLESS_TESSERACT
@@ -69,7 +69,7 @@ static bool _player_is_illusion_cloneable()
     return true;
 }
 
-bool actor_is_illusion_cloneable(actor *target)
+bool actor_is_illusion_cloneable(Actor *target)
 {
     if (target->is_player())
         return _player_is_illusion_cloneable();
@@ -77,8 +77,8 @@ bool actor_is_illusion_cloneable(actor *target)
         return _mons_is_illusion_cloneable(target->as_monster());
 }
 
-static void _mons_summon_monster_illusion(monster* caster,
-                                          monster* foe)
+static void _mons_summon_monster_illusion(Monster* caster,
+                                          Monster* foe)
 {
     // If the monster's clone is still kicking around, don't clone it again.
     if (!_mons_is_illusion_cloneable(foe))
@@ -88,7 +88,7 @@ static void _mons_summon_monster_illusion(monster* caster,
 
     // If a charmed caster creates a clone from a regular hostile,
     // the clone should still be friendly.
-    if (monster *clone = clone_mons(foe, true, &cloning_visible,
+    if (Monster *clone = clone_mons(foe, true, &cloning_visible,
                                     caster->friendly() ?
                                     ATT_FRIENDLY : caster->attitude))
     {
@@ -175,7 +175,7 @@ static enchant_type _player_duration_to_mons_enchantment(duration_type dur)
     }
 }
 
-static void _mons_load_player_enchantments(monster* creator, monster* target)
+static void _mons_load_player_enchantments(Monster* creator, Monster* target)
 {
     for (int i = 0; i < NUM_DURATIONS; ++i)
     {
@@ -193,8 +193,8 @@ static void _mons_load_player_enchantments(monster* creator, monster* target)
     }
 }
 
-int mons_summon_illusion_from(monster* mons, actor *foe,
-                              spell_type spell_cast, int card_power, bool xom)
+int mons_summon_illusion_from(Monster* mons, Actor *foe,
+                              ESpellType spell_cast, int card_power, bool xom)
 {
     if (foe->is_player())
     {
@@ -208,7 +208,7 @@ int mons_summon_illusion_from(monster* mons, actor *foe,
           dur = 2 + random2(card_power);
         }
 
-        if (monster *clone = create_monster(
+        if (Monster *clone = create_monster(
                 mgen_data(MONS_PLAYER_ILLUSION, SAME_ATTITUDE(mons),
                           mons->pos(), mons->foe)
                  .set_summoned(mons, spell_cast, summ_dur(dur))))
@@ -231,14 +231,14 @@ int mons_summon_illusion_from(monster* mons, actor *foe,
     }
     else
     {
-        monster* mfoe = foe->as_monster();
+        Monster* mfoe = foe->as_monster();
         _mons_summon_monster_illusion(mons, mfoe);
     }
 
     return 1;
 }
 
-bool mons_clonable(const monster* mon, bool needs_adjacent)
+bool mons_clonable(const Monster* mon, bool needs_adjacent)
 {
     // No uniques or inugami. Also, figuring out the name for the clone
     // of a named monster isn't worth it, and duplicate battlespheres
@@ -278,7 +278,7 @@ bool mons_clonable(const monster* mon, bool needs_adjacent)
  * @param obvious       If true, player can see the orig & cloned monster
  * @return              Returns the cloned monster
  */
-monster* clone_mons(const monster* orig, bool quiet, bool* obvious)
+Monster* clone_mons(const Monster* orig, bool quiet, bool* obvious)
 {
     // Pass temp_attitude to handle charmed monsters cloning monsters
     return clone_mons(orig, quiet, obvious, orig->temp_attitude());
@@ -292,11 +292,11 @@ monster* clone_mons(const monster* orig, bool quiet, bool* obvious)
  * @param place         If set, place it somewhere instead of near the source
  * @return              Returns the cloned monster
  */
-monster* clone_mons(const monster* orig, bool quiet, bool* obvious,
+Monster* clone_mons(const Monster* orig, bool quiet, bool* obvious,
                     mon_attitude_type mon_att, coord_def place)
 {
     // Is there an open slot in env.mons?
-    monster* mons = get_free_monster();
+    Monster* mons = get_free_monster();
     coord_def pos(0, 0);
 
     if (!mons)

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file
  * @brief Functions for making use of inventory items.
 **/
@@ -200,7 +200,9 @@ static string _oper_name(operation_types oper)
         return "buggy";
     }
 }
-
+/**
+* @brief 操作对应的物品类型
+*/
 int default_osel(operation_types oper)
 {
     switch (oper)
@@ -1847,7 +1849,7 @@ void prompt_inscribe_item()
 
 bool has_drunken_brawl_targets()
 {
-    list<actor*> targets;
+    list<Actor*> targets;
     get_cleave_targets(you, coord_def(), targets, -1, true);
     return !targets.empty();
 }
@@ -1857,12 +1859,12 @@ bool has_drunken_brawl_targets()
 bool oni_drunken_swing()
 {
     // Use the same logic for target-picking that cleaving does
-    list<actor*> targets;
+    list<Actor*> targets;
     get_cleave_targets(you, coord_def(), targets, -1, true);
 
     // Test that we have at least one valid non-prompting attack
     bool valid_swing = false;
-    for (actor* victim : targets)
+    for (Actor* victim : targets)
     {
         melee_attack attk(&you, victim);
         if (!attk.would_prompt_player())
@@ -1883,7 +1885,7 @@ bool oni_drunken_swing()
         else
             mpr("You take a swig of the potion and flex your muscles.");
 
-        for (actor* victim : targets)
+        for (Actor* victim : targets)
         {
             melee_attack attk(&you, victim);
             attk.never_cleave = true;
@@ -2062,7 +2064,7 @@ static void _rebrand_weapon(item_def& wpn)
     const brand_type old_brand = get_weapon_brand(wpn);
     if (old_brand == SPWPN_SPECTRAL)
     {
-        monster* spect = find_spectral_weapon(wpn);
+        Monster* spect = find_spectral_weapon(wpn);
         if (spect)
             end_spectral_weapon(spect, false);
     }
@@ -2535,7 +2537,7 @@ static void _vulnerability_scroll()
     // Go over all creatures in LOS.
     for (radius_iterator ri(you.pos(), LOS_NO_TRANS); ri; ++ri)
     {
-        if (monster* mon = monster_at(*ri))
+        if (Monster* mon = monster_at(*ri))
         {
             mon->strip_willpower(&you, dur, true);
 
@@ -2579,7 +2581,7 @@ bool uncancel_amnesia()
 bool uncancel_blinking()
 {
     dist target;
-    return controlled_blink(false, &target) != spret::abort;
+    return controlled_blink(false, &target) != ESpret::abort;
 }
 
 static bool _is_cancellable_scroll(scroll_type scroll)
@@ -2601,7 +2603,7 @@ static bool _is_cancellable_scroll(scroll_type scroll)
  * @param m             Actor as a potential victim to the scroll
  * @return  true if the provided scroll type is harmful to the actor.
  */
-static bool _scroll_will_harm(const scroll_type scr, const actor &m)
+static bool _scroll_will_harm(const scroll_type scr, const Actor &m)
 {
     return m.alive() && scr == SCR_TORMENT
         && !m.res_torment()
@@ -2653,7 +2655,7 @@ public:
     }
 };
 
-class targeter_poison_scroll : public targeter_radius
+class targeter_poison_scroll : public TargeterRadius
 {
 public:
     targeter_poison_scroll();
@@ -2661,17 +2663,17 @@ public:
 };
 
 targeter_poison_scroll::targeter_poison_scroll()
-    : targeter_radius(&you, LOS_NO_TRANS)
+    : TargeterRadius(&you, LOS_NO_TRANS)
 { }
 
 aff_type targeter_poison_scroll::is_affected(coord_def loc)
 {
-    const aff_type base_aff = targeter_radius::is_affected(loc);
+    const aff_type base_aff = TargeterRadius::is_affected(loc);
     if (base_aff == AFF_NO)
         return AFF_NO;
     if (cell_is_solid(loc) || cloud_type_at(loc) != CLOUD_NONE)
         return AFF_NO;
-    const actor* act = actor_at(loc);
+    const Actor* act = actor_at(loc);
     if (act != nullptr && you.can_see(*act))
         return AFF_NO;
     return AFF_YES;
@@ -2691,7 +2693,7 @@ public:
     }
 };
 
-static unique_ptr<targeter> _get_scroll_targeter(scroll_type which_scroll)
+static unique_ptr<Targeter> _get_scroll_targeter(scroll_type which_scroll)
 {
     // blinking handled elsewhere
     switch (which_scroll)
@@ -2700,9 +2702,9 @@ static unique_ptr<targeter> _get_scroll_targeter(scroll_type which_scroll)
         return find_spell_targeter(SPELL_CAUSE_FEAR, 1000, LOS_RADIUS);
     // Indicate the knockback radius differently than the butterfly radius.
     case SCR_BUTTERFLIES:
-        return make_unique<targeter_radius>(&you, LOS_NO_TRANS, 5, 0, 0, 2);
+        return make_unique<TargeterRadius>(&you, LOS_NO_TRANS, 5, 0, 0, 2);
     case SCR_SUMMONING:
-        // TODO: shadow creatures targeter doesn't handle band placement very
+        // TODO: shadow creatures Targeter doesn't handle band placement very
         //       well, so this is an overestimate.
         return make_unique<targeter_maybe_radius>(&you, LOS_NO_TRANS, 5, 0, 1);
     case SCR_VULNERABILITY:
@@ -2726,13 +2728,13 @@ static bool _scroll_targeting_check(scroll_type scroll, dist *target)
     if (target && target->needs_targeting())
     {
         direction_chooser_args args;
-        unique_ptr<targeter> hitfunc = _get_scroll_targeter(scroll);
+        unique_ptr<Targeter> hitfunc = _get_scroll_targeter(scroll);
         if (!hitfunc)
             return true; // sanity check
         if (scroll == SCR_FEAR)
         {
-            // TODO: can't these be rolled in with the targeter somehow? Will
-            // a fear (etc) targeter ever not have this?
+            // TODO: can't these be rolled in with the Targeter somehow? Will
+            // a fear (etc) Targeter ever not have this?
             args.get_desc_func = targeter_addl_desc(SPELL_CAUSE_FEAR, 1000,
                 get_spell_flags(SPELL_CAUSE_FEAR), hitfunc.get());
         }
@@ -2790,15 +2792,15 @@ bool scroll_hostile_check(scroll_type which_scroll)
         return true;
     }
 
-    unique_ptr<targeter> hitfunc = _get_scroll_targeter(which_scroll);
+    unique_ptr<Targeter> hitfunc = _get_scroll_targeter(which_scroll);
     if (!hitfunc)
         return true; // no checks for these
 
-    // all scrolls that have a targeter are los radius
+    // all scrolls that have a Targeter are los radius
     for (radius_iterator ri(you.pos(), LOS_NO_TRANS, true);
          ri; ++ri)
     {
-        const monster* mon = monster_at(*ri);
+        const Monster* mon = monster_at(*ri);
         if (!mon
             || !mon->visible_to(&you)
             // Plants/fungi don't count.
@@ -2861,7 +2863,7 @@ bool read(item_def* scroll, dist *target)
                                              hostile_check ? ""
                     : " and you can't even see any enemies this would affect");
 
-        targeter_radius hitfunc(&you, LOS_NO_TRANS);
+        TargeterRadius hitfunc(&you, LOS_NO_TRANS);
 
         const bool bad_item = (is_dangerous_item(*scroll, true)
                                     || is_bad_item(*scroll))
@@ -2870,7 +2872,7 @@ bool read(item_def* scroll, dist *target)
                             && !_scroll_has_forced_targeter(static_cast<scroll_type>(scroll->sub_type));
 
         if (stop_attack_prompt(hitfunc, verb_object.c_str(),
-                               [which_scroll] (const actor* m)
+                               [which_scroll] (const Actor* m)
                                {
                                    return _scroll_will_harm(which_scroll, *m);
                                },
@@ -2933,7 +2935,7 @@ bool read(item_def* scroll, dist *target)
 
     if (alreadyknown
         && scroll_has_targeter(which_scroll)
-        && which_scroll != SCR_BLINKING) // blinking calls its own targeter
+        && which_scroll != SCR_BLINKING) // blinking calls its own Targeter
     {
         dist force_target;
         if (alreadyknown && !target && _scroll_has_forced_targeter(which_scroll))
@@ -2941,7 +2943,7 @@ bool read(item_def* scroll, dist *target)
 
         if (!_scroll_targeting_check(which_scroll, target))
         {
-            // a targeter can't be used for unid'd or uncancellable scrolls, so
+            // a Targeter can't be used for unid'd or uncancellable scrolls, so
             // we can skip the rest of the function
             you.turn_is_over = false;
             return false;
@@ -2992,7 +2994,7 @@ bool read(item_def* scroll, dist *target)
         else
         {
             cancel_scroll = (controlled_blink(alreadyknown, target)
-                == spret::abort);
+                == ESpret::abort);
 
             if (!cancel_scroll)
                 mpr(pre_succ_msg); // ordering is iffy but w/e
@@ -3044,12 +3046,12 @@ bool read(item_def* scroll, dist *target)
         break;
 
     case SCR_SUMMONING:
-        cancel_scroll = summon_shadow_creatures() == spret::abort
+        cancel_scroll = summon_shadow_creatures() == ESpret::abort
                         && alreadyknown;
         break;
 
     case SCR_BUTTERFLIES:
-        cancel_scroll = summon_butterflies() == spret::abort && alreadyknown;
+        cancel_scroll = summon_butterflies() == ESpret::abort && alreadyknown;
         break;
 
     case SCR_FOG:
@@ -3099,12 +3101,12 @@ bool read(item_def* scroll, dist *target)
 
     case SCR_POISON:
     {
-        const spret result = scroll_of_poison(!alreadyknown);
-        cancel_scroll = result == spret::abort;
+        const ESpret result = scroll_of_poison(!alreadyknown);
+        cancel_scroll = result == ESpret::abort;
         if (!cancel_scroll)
             mpr(pre_succ_msg);
         // amusing to Xom, at least
-        bad_effect = result == spret::success && !player_res_poison();
+        bad_effect = result == ESpret::success && !player_res_poison();
         break;
     }
 
@@ -3308,7 +3310,7 @@ static vector<string> _desc_see_invis(const monster_info& mi)
     return r;
 }
 
-// Show a targeter indicating what monsters would lose sight of the player if
+// Show a Targeter indicating what monsters would lose sight of the player if
 // they went invisible right now, and return false if the player wishes to cancel.
 bool invisibility_target_check(const char* prompt)
 {
@@ -3336,7 +3338,7 @@ bool invisibility_target_check(const char* prompt)
         return yesno("You can't see any enemy this would conceal you from. Use anyway?", true, 'n');
 
     direction_chooser_args args;
-    unique_ptr<targeter> hitfunc = make_unique<targeter_invisibility>();
+    unique_ptr<Targeter> hitfunc = make_unique<targeter_invisibility>();
     args.get_desc_func = _desc_see_invis;
     args.mode = TARG_ANY;
     args.self = confirm_prompt_type::cancel;

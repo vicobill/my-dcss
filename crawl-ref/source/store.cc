@@ -150,7 +150,7 @@ CrawlStoreValue::CrawlStoreValue(const level_pos &_val)
     get_level_pos() = _val;
 }
 
-CrawlStoreValue::CrawlStoreValue(const monster& _val)
+CrawlStoreValue::CrawlStoreValue(const Monster& _val)
     : type(SV_MONST), flags(SFLAG_UNSET)
 {
     val.ptr = nullptr;
@@ -263,7 +263,7 @@ void CrawlStoreValue::unset(bool force)
 
     case SV_MONST:
     {
-        monster* mon = static_cast<monster* >(val.ptr);
+        Monster* mon = static_cast<Monster* >(val.ptr);
         delete mon;
         val.ptr = nullptr;
         break;
@@ -384,7 +384,7 @@ CrawlStoreValue &CrawlStoreValue::operator = (const CrawlStoreValue &other)
         break;
 
     case SV_MONST:
-        COPY_PTR(monster);
+        COPY_PTR(Monster);
         break;
 
     case SV_LUA:
@@ -525,7 +525,7 @@ void CrawlStoreValue::write(writer &th) const
 
     case SV_MONST:
     {
-        monster* mon = static_cast<monster* >(val.ptr);
+        Monster* mon = static_cast<Monster* >(val.ptr);
         marshallMonster(th, *mon);
         break;
     }
@@ -652,9 +652,9 @@ void CrawlStoreValue::read(reader &th)
 
     case SV_MONST:
     {
-        monster mon;
+        Monster mon;
         unmarshallMonster(th, mon);
-        val.ptr = (void*) new monster(mon);
+        val.ptr = (void*) new Monster(mon);
 
         break;
     }
@@ -846,9 +846,9 @@ level_pos &CrawlStoreValue::get_level_pos()
     GET_VAL_PTR(SV_LEV_POS, level_pos*, new level_pos());
 }
 
-monster &CrawlStoreValue::get_monster()
+Monster &CrawlStoreValue::get_monster()
 {
-    GET_VAL_PTR(SV_MONST, monster* , new monster());
+    GET_VAL_PTR(SV_MONST, Monster* , new Monster());
 }
 
 dlua_chunk &CrawlStoreValue::get_lua()
@@ -928,10 +928,10 @@ const CrawlVector& CrawlStoreValue::get_vector() const
     return *((CrawlVector*)val.ptr);
 }
 
-const monster& CrawlStoreValue::get_monster() const
+const Monster& CrawlStoreValue::get_monster() const
 {
     GET_CONST_SETUP(SV_MONST);
-    return *((monster*)val.ptr);
+    return *((Monster*)val.ptr);
 }
 
 level_id CrawlStoreValue::get_level_id() const
@@ -961,7 +961,7 @@ CrawlStoreValue::operator CrawlVector&()           { return get_vector();     }
 CrawlStoreValue::operator item_def&()              { return get_item();       }
 CrawlStoreValue::operator level_id&()              { return get_level_id();   }
 CrawlStoreValue::operator level_pos&()             { return get_level_pos();  }
-CrawlStoreValue::operator monster& ()              { return get_monster();    }
+CrawlStoreValue::operator Monster& ()              { return get_monster();    }
 CrawlStoreValue::operator dlua_chunk&()            { return get_lua(); }
 
 ///////////////////////////
@@ -1128,7 +1128,7 @@ CrawlStoreValue &CrawlStoreValue::operator = (const level_pos &_val)
     return *this;
 }
 
-CrawlStoreValue &CrawlStoreValue::operator = (const monster& _val)
+CrawlStoreValue &CrawlStoreValue::operator = (const Monster& _val)
 {
     get_monster() = _val;
     return *this;

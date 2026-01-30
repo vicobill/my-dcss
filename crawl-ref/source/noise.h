@@ -136,7 +136,7 @@ private:
                              int noise_intensity_millis,
                              const noise_t &noise);
 
-    coord_def noise_perceived_position(actor *act,
+    coord_def noise_perceived_position(Actor *act,
                                        const coord_def &affected_position,
                                        const noise_t &noise) const;
 

@@ -28,12 +28,12 @@ struct cloud_struct
     bool temporary() const { return excl_rad == -1; }
     int exclusion_radius() const { return excl_rad; }
 
-    actor *agent() const;
+    Actor *agent() const;
     void set_whose(kill_category _whose);
     void set_killer(killer_type _killer);
 
     string cloud_name(bool terse = false) const;
-    void announce_actor_engulfed(const actor *engulfee,
+    void announce_actor_engulfed(const Actor *engulfee,
                                  bool beneficial = false) const;
 
     static kill_category killer_to_whose(killer_type killer);
@@ -75,17 +75,17 @@ coord_def random_walk(coord_def start, int dist);
 
 bool cloud_is_stronger(cloud_type ct, const cloud_struct& cloud);
 bool place_cloud(cloud_type cl_type, const coord_def& ctarget,
-                 int cl_range, const actor *agent,
+                 int cl_range, const Actor *agent,
                  int spread_rate = -1, int excl_rad = -1,
                  bool do_conducts = true);
 
 void manage_clouds();
 void run_cloud_spreaders(int dur);
 string desc_cloud_damage(cloud_type cl_type, bool vs_player);
-void actor_apply_cloud(actor *act);
-bool actor_cloud_immune(const actor &act, const cloud_struct &cloud);
-bool actor_cloud_immune(const actor &act, cloud_type type);
-bool mons_avoids_cloud(const monster* mons, coord_def pos,
+void actor_apply_cloud(Actor *act);
+bool actor_cloud_immune(const Actor &act, const cloud_struct &cloud);
+bool actor_cloud_immune(const Actor &act, cloud_type type);
+bool mons_avoids_cloud(const Monster* mons, coord_def pos,
                        bool placement = false);
 
 colour_t get_cloud_colour(const cloud_struct &cloud);
@@ -103,8 +103,8 @@ bool cloud_is_removed(cloud_type type);
 
 void start_still_winds();
 void end_still_winds();
-void surround_actor_with_cloud(const actor* a, cloud_type cloud);
+void surround_actor_with_cloud(const Actor* a, cloud_type cloud);
 
-bool chaos_affects_actor(actor* victim, actor* source);
+bool chaos_affects_actor(Actor* victim, Actor* source);
 
 bool get_vortex_phase(const coord_def& loc);

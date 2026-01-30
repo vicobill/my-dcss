@@ -44,7 +44,7 @@ void MemoriseRegion::draw_tag()
     if (idx == -1)
         return;
 
-    const spell_type spell = (spell_type) idx;
+    const ESpellType spell = (ESpellType) idx;
     const string failure = failure_rate_to_string(raw_spell_fail(spell));
     string desc = make_stringf("%s    (%s)    %d/%d spell slot%s",
                                spell_title(spell),
@@ -64,7 +64,7 @@ int MemoriseRegion::handle_mouse(wm_mouse_event &event)
         return 0;
     }
 
-    const spell_type spell = (spell_type) m_items[item_idx].idx;
+    const ESpellType spell = (ESpellType) m_items[item_idx].idx;
     if (event.button == wm_mouse_event::LEFT)
     {
         m_last_clicked_item = item_idx;
@@ -135,11 +135,11 @@ void MemoriseRegion::update()
 
     const unsigned int max_spells = mx * my;
 
-    vector<spell_type> spells = get_sorted_spell_list(); // TODO: should this be silent?
+    vector<ESpellType> spells = get_sorted_spell_list(); // TODO: should this be silent?
     for (unsigned int i = 0; m_items.size() < max_spells && i < spells.size();
          ++i)
     {
-        const spell_type spell = spells[i];
+        const ESpellType spell = spells[i];
 
         if (you.hidden_spells.get(spell))
             continue;

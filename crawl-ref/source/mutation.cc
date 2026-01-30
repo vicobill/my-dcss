@@ -52,28 +52,28 @@
 
 using namespace ui;
 
-static string _future_mutation_description(mutation_type mut, int levels);
+static string _future_mutation_description(EMutationType mut, int levels);
 
 struct body_facet_def
 {
     equipment_slot slot;
-    mutation_type mut;
+    EMutationType mut;
 };
 
 struct facet_def
 {
     int tier;
-    mutation_type muts[3];
+    EMutationType muts[3];
     int when[3];
 };
 
 struct demon_mutation_info
 {
-    mutation_type mut;
+    EMutationType mut;
     int when;
     int facet;
 
-    demon_mutation_info(mutation_type m, int w, int f)
+    demon_mutation_info(EMutationType m, int w, int f)
         : mut(m), when(w), facet(f) { }
 };
 
@@ -122,9 +122,9 @@ static const body_facet_def _body_facets[] =
     { SLOT_CLOAK, MUT_WEAKNESS_STINGER }
 };
 
-vector<mutation_type> get_removed_mutations()
+vector<EMutationType> get_removed_mutations()
 {
-    static vector<mutation_type> removed_mutations =
+    static vector<EMutationType> removed_mutations =
     {
 #if TAG_MAJOR_VERSION == 34
         MUT_ROUGH_BLACK_SCALES,
@@ -171,13 +171,13 @@ vector<mutation_type> get_removed_mutations()
 
 struct mutation_conflict
 {
-    mutation_type   mut1;
-    mutation_type   mut2;
+    EMutationType   mut1;
+    EMutationType   mut2;
     bool            is_inverse;
 
     // Gets which of these two mutations conflicts with a given mutation (or
     // MUT_NON_MUTATION if neither do).
-    mutation_type get_conflict(mutation_type mut) const
+    EMutationType get_conflict(EMutationType mut) const
     {
         if (mut == mut1)
             return mut2;
@@ -266,7 +266,7 @@ static map<mutflag, int> total_weight;
 
 static int bane_index[NUM_BANES];
 
-static const mutation_def& _get_mutation_def(mutation_type mut)
+static const mutation_def& _get_mutation_def(EMutationType mut)
 {
     ASSERT_RANGE(mut, 0, NUM_MUTATIONS);
     ASSERT(mut_index[mut] != -1);
@@ -278,7 +278,7 @@ static bool _mut_has_flag(const mutation_def &mut, mutflag flag)
     return bool(mut.flags & flag);
 }
 
-static bool _mut_has_flag(mutation_type mut, mutflag flag)
+static bool _mut_has_flag(EMutationType mut, mutflag flag)
 {
     return bool(_get_mutation_def(mut).flags & flag);
 }
@@ -291,7 +291,7 @@ void init_mut_index()
 
     for (unsigned int i = 0; i < ARRAYSZ(mut_data); ++i)
     {
-        const mutation_type mut = mut_data[i].mutation;
+        const EMutationType mut = mut_data[i].mutation;
         ASSERT_RANGE(mut, 0, NUM_MUTATIONS);
         ASSERT(mut_index[mut] == -1);
         mut_index[mut] = i;
@@ -303,7 +303,7 @@ void init_mut_index()
     }
 
     // Add dummy data for removed mutations
-    vector<mutation_type> removed_muts = get_removed_mutations();
+    vector<EMutationType> removed_muts = get_removed_mutations();
     for (unsigned int i = 0; i < removed_muts.size(); ++i)
         mut_index[removed_muts[i]] = ARRAYSZ(mut_data) - 1;
 
@@ -313,7 +313,7 @@ void init_mut_index()
 
     for (unsigned int i = 0; i < ARRAYSZ(category_mut_data); ++i)
     {
-        const mutation_type mut = category_mut_data[i].mutation;
+        const EMutationType mut = category_mut_data[i].mutation;
         ASSERT_RANGE(mut, CATEGORY_MUTATIONS, MUT_NON_MUTATION);
         ASSERT(category_mut_index[mut-CATEGORY_MUTATIONS] == -1);
         category_mut_index[mut-CATEGORY_MUTATIONS] = i;
@@ -330,34 +330,34 @@ void init_mut_index()
  *
  * @return the mutation cap.
  */
-int get_mutation_cap(mutation_type mut)
+int get_mutation_cap(EMutationType mut)
 {
     return _get_mutation_def(mut).levels;
 }
 
-static const mutation_category_def& _get_category_mutation_def(mutation_type mut)
+static const mutation_category_def& _get_category_mutation_def(EMutationType mut)
 {
     ASSERT_RANGE(mut, CATEGORY_MUTATIONS, MUT_NON_MUTATION);
     ASSERT(category_mut_index[mut-CATEGORY_MUTATIONS] != -1);
     return category_mut_data[category_mut_index[mut-CATEGORY_MUTATIONS]];
 }
 
-static bool _is_valid_mutation(mutation_type mut)
+static bool _is_valid_mutation(EMutationType mut)
 {
     return mut >= 0 && mut < NUM_MUTATIONS && mut_index[mut] != -1;
 }
 
-bool is_bad_mutation(mutation_type mut)
+bool is_bad_mutation(EMutationType mut)
 {
     return _mut_has_flag(mut_data[mut_index[mut]], mutflag::bad);
 }
 
-bool is_good_mutation(mutation_type mut)
+bool is_good_mutation(EMutationType mut)
 {
     return _mut_has_flag(mut_data[mut_index[mut]], mutflag::good);
 }
 
-bool is_body_facet(mutation_type mut)
+bool is_body_facet(EMutationType mut)
 {
     return any_of(begin(_body_facets), end(_body_facets),
                   [=](const body_facet_def &facet)
@@ -391,7 +391,7 @@ static pair<string, string> _annotate_form_based(pair<string, string> desc, bool
     return {_innatemut(desc.first, true), _innatemut(desc.second, false)};
 }
 
-tileidx_t get_mutation_tile(mutation_type mut)
+tileidx_t get_mutation_tile(EMutationType mut)
 {
     return _get_mutation_def(mut).tile;
 }
@@ -401,7 +401,7 @@ tileidx_t get_mutation_tile(mutation_type mut)
  *
  * Reminder: temporary mutations can coexist with innate or normal mutations.
  */
-bool player::has_temporary_mutation(mutation_type mut) const
+bool Player::has_temporary_mutation(EMutationType mut) const
 {
     return you.temp_mutation[mut] > 0;
 }
@@ -411,7 +411,7 @@ bool player::has_temporary_mutation(mutation_type mut) const
  *
  * Reminder: innate mutations can coexist with temporary or normal mutations.
  */
-bool player::has_innate_mutation(mutation_type mut) const
+bool Player::has_innate_mutation(EMutationType mut) const
 {
     return you.innate_mutation[mut] > 0;
 }
@@ -426,7 +426,7 @@ bool player::has_innate_mutation(mutation_type mut) const
  *
  * @return the total levels of the mutation.
  */
-int player::get_base_mutation_level(mutation_type mut, bool innate, bool temp, bool normal) const
+int Player::get_base_mutation_level(EMutationType mut, bool innate, bool temp, bool normal) const
 {
     ASSERT_RANGE(mut, 0, NUM_MUTATIONS);
     // you.mutation stores the total levels of all mutations
@@ -445,7 +445,7 @@ int player::get_base_mutation_level(mutation_type mut, bool innate, bool temp, b
  * How much of mutation `mut` does the player have innately?
  *
  */
-int player::get_innate_mutation_level(mutation_type mut) const
+int Player::get_innate_mutation_level(EMutationType mut) const
 {
     ASSERT_RANGE(mut, 0, NUM_MUTATIONS);
     return you.innate_mutation[mut];
@@ -455,7 +455,7 @@ int player::get_innate_mutation_level(mutation_type mut) const
  * How much of mutation `mut` does the player have temporarily?
  *
  */
-int player::get_temp_mutation_level(mutation_type mut) const
+int Player::get_temp_mutation_level(EMutationType mut) const
 {
     ASSERT_RANGE(mut, 0, NUM_MUTATIONS);
     return you.temp_mutation[mut];
@@ -470,7 +470,7 @@ int player::get_temp_mutation_level(mutation_type mut) const
  *
  * @return A mutation level; 0 if the mutation doesn't exist or is suppressed.
  */
-int player::get_mutation_level(mutation_type mut, bool active_only) const
+int Player::get_mutation_level(EMutationType mut, bool active_only) const
 {
     ASSERT_RANGE(mut, 0, NUM_MUTATIONS);
     if (const int level = get_base_mutation_level(mut, true, true))
@@ -488,12 +488,12 @@ int player::get_mutation_level(mutation_type mut, bool active_only) const
 /*
  * Does the player have mutation `mut` at the moment?
  */
-bool player::has_mutation(mutation_type mut, bool active_only) const
+bool Player::has_mutation(EMutationType mut, bool active_only) const
 {
     return get_mutation_level(mut, active_only) > 0;
 }
 
-bool player::has_bane(bane_type bane) const
+bool Player::has_bane(bane_type bane) const
 {
     return you.banes[bane] > 0;
 }
@@ -512,7 +512,7 @@ void validate_mutations(bool debug_msg)
 
     for (int i = 0; i < NUM_MUTATIONS; i++)
     {
-        mutation_type mut = static_cast<mutation_type>(i);
+        EMutationType mut = static_cast<EMutationType>(i);
         if (debug_msg && you.mutation[mut] > 0)
         {
             dprf("mutation %s: total %d innate %d temp %d",
@@ -539,7 +539,7 @@ void validate_mutations(bool debug_msg)
                             && you.max_level <= you.get_experience_level() + 2)
                                 ? you.max_level
                                 : you.get_experience_level();
-            for (player::demon_trait trait : you.demonic_traits)
+            for (Player::demon_trait trait : you.demonic_traits)
             {
                 if (trait.mutation == mut)
                 {
@@ -565,12 +565,12 @@ void validate_mutations(bool debug_msg)
     if (debug_msg)
     {
         auto removed_v = get_removed_mutations();
-        unordered_set<mutation_type, hash<int>> removed(removed_v.begin(), removed_v.end());
+        unordered_set<EMutationType, hash<int>> removed(removed_v.begin(), removed_v.end());
         vector<string> no_desc;
 
         for (int i = 0; i < NUM_MUTATIONS; i++)
         {
-            mutation_type mut = static_cast<mutation_type>(i);
+            EMutationType mut = static_cast<EMutationType>(i);
             if (removed.count(mut))
                 continue;
             const string name = mutation_name(mut);
@@ -584,7 +584,7 @@ void validate_mutations(bool debug_msg)
 #endif
 }
 
-static string _terse_mut_name(mutation_type mut)
+static string _terse_mut_name(EMutationType mut)
 {
     const int current_level = you.get_mutation_level(mut);
     const int base_level = you.get_base_mutation_level(mut);
@@ -876,14 +876,14 @@ static vector<pair<string, string>> _get_fakemuts()
     return result;
 }
 
-static vector<mutation_type> _get_ordered_mutations()
+static vector<EMutationType> _get_ordered_mutations()
 {
-    vector<mutation_type> muts;
+    vector<EMutationType> muts;
 
     // First add (non-removable) inborn abilities and demon powers.
     for (int i = 0; i < NUM_MUTATIONS; i++)
     {
-        mutation_type mut = static_cast<mutation_type>(i);
+        EMutationType mut = static_cast<EMutationType>(i);
         if (you.has_innate_mutation(mut))
             muts.push_back(mut);
     }
@@ -891,7 +891,7 @@ static vector<mutation_type> _get_ordered_mutations()
     // Now add removable mutations.
     for (int i = 0; i < NUM_MUTATIONS; i++)
     {
-        mutation_type mut = static_cast<mutation_type>(i);
+        EMutationType mut = static_cast<EMutationType>(i);
         if (you.get_base_mutation_level(mut, false, false, true) > 0
             && !you.has_innate_mutation(mut)
             && !you.has_temporary_mutation(mut))
@@ -903,7 +903,7 @@ static vector<mutation_type> _get_ordered_mutations()
     //Finally, temporary mutations.
     for (int i = 0; i < NUM_MUTATIONS; i++)
     {
-        mutation_type mut = static_cast<mutation_type>(i);
+        EMutationType mut = static_cast<EMutationType>(i);
         if (you.has_temporary_mutation(mut))
             muts.push_back(mut);
     }
@@ -932,7 +932,7 @@ static vector<string> _get_mutations_descs(bool terse)
             result.push_back(mut);
     }
 
-    for (mutation_type mut : _get_ordered_mutations())
+    for (EMutationType mut : _get_ordered_mutations())
     {
         result.push_back(terse ? _terse_mut_name(mut)
                                : mutation_desc(mut, -1, true,
@@ -987,7 +987,7 @@ static bool _has_suppressed_muts()
 {
     for (int i = 0; i < NUM_MUTATIONS; ++i)
     {
-        mutation_type mut = static_cast<mutation_type>(i);
+        EMutationType mut = static_cast<EMutationType>(i);
         if (!you.get_base_mutation_level(mut))
             continue;
         if (!mut_is_compatible(mut))
@@ -999,7 +999,7 @@ static bool _has_suppressed_muts()
 static bool _has_transient_muts()
 {
     for (int i = 0; i < NUM_MUTATIONS; ++i)
-        if (you.has_temporary_mutation(static_cast<mutation_type>(i)))
+        if (you.has_temporary_mutation(static_cast<EMutationType>(i)))
             return true;
     return false;
 }
@@ -1024,7 +1024,7 @@ class MutationMenu : public Menu
 {
 private:
     vector<pair<string, string>> fakemuts;
-    vector<mutation_type> muts;
+    vector<EMutationType> muts;
     vector<bane_type> banes;
     bool has_future_muts;
 public:
@@ -1080,7 +1080,7 @@ private:
             add_entry(me);
         }
 
-        for (mutation_type &mut : muts)
+        for (EMutationType &mut : muts)
         {
             const string desc = mutation_desc(mut, -1, true,
                                               you.sacrifices[mut] != 0);
@@ -1099,7 +1099,7 @@ private:
         has_future_muts = false;
         if (!xl_muts.empty())
         {
-            vector<pair<mutation_type, int>> gained_muts;
+            vector<pair<EMutationType, int>> gained_muts;
             for (auto& mut : get_species_def(you.species).level_up_mutations)
             {
                 if (you.experience_level < mut.xp_level)
@@ -1174,7 +1174,7 @@ private:
             if (items[i]->quantity == MUT_ENTRY_MUTATION)
             {
                 // XX don't use C casts
-                const mutation_type mut = *((mutation_type*)(items[i]->data));
+                const EMutationType mut = *((EMutationType*)(items[i]->data));
                 describe_mutation(mut);
             }
             else if (items[i]->quantity == MUT_ENTRY_BANE)
@@ -1223,7 +1223,7 @@ void display_mutations()
     mut_menu.show();
 }
 
-static int _calc_mutation_amusement_value(mutation_type which_mutation)
+static int _calc_mutation_amusement_value(EMutationType which_mutation)
 {
     int amusement = 12 * (11 - _get_mutation_def(which_mutation).weight);
 
@@ -1236,7 +1236,7 @@ static int _calc_mutation_amusement_value(mutation_type which_mutation)
     return amusement;
 }
 
-static bool _accept_mutation(mutation_type mutat, bool temp)
+static bool _accept_mutation(EMutationType mutat, bool temp)
 {
     if (!_is_valid_mutation(mutat))
         return false;
@@ -1269,7 +1269,7 @@ static bool _accept_mutation(mutation_type mutat, bool temp)
     return true;
 }
 
-static mutation_type _get_mut_with_flag(mutflag flag)
+static EMutationType _get_mut_with_flag(mutflag flag)
 {
     const int tweight = lookup(total_weight, flag, 0);
     ASSERT(tweight);
@@ -1290,22 +1290,22 @@ static mutation_type _get_mut_with_flag(mutflag flag)
     die("Error while selecting mutations");
 }
 
-static mutation_type _get_random_slime_mutation()
+static EMutationType _get_random_slime_mutation()
 {
     return _get_mut_with_flag(mutflag::jiyva);
 }
 
-bool is_slime_mutation(mutation_type mut)
+bool is_slime_mutation(EMutationType mut)
 {
     return _mut_has_flag(mut_data[mut_index[mut]], mutflag::jiyva);
 }
 
-bool is_makhleb_mark(mutation_type mut)
+bool is_makhleb_mark(EMutationType mut)
 {
     return _mut_has_flag(mut_data[mut_index[mut]], mutflag::makhleb);
 }
 
-static mutation_type _get_random_mutation(mutation_type mutclass,
+static EMutationType _get_random_mutation(EMutationType mutclass,
                                           mutation_permanence_class perm)
 {
     mutflag mt;
@@ -1334,7 +1334,7 @@ static mutation_type _get_random_mutation(mutation_type mutclass,
 
     for (int attempt = 0; attempt < 100; ++attempt)
     {
-        mutation_type mut = _get_mut_with_flag(mt);
+        EMutationType mut = _get_mut_with_flag(mt);
         if (_accept_mutation(mut, perm == MUTCLASS_TEMPORARY))
             return mut;
     }
@@ -1355,11 +1355,11 @@ static mutation_type _get_random_mutation(mutation_type mutclass,
  *                      No guarantee is offered on ordering if there are
  *                      multiple conflicting mutations with different levels.
  */
-int mut_check_conflict(mutation_type mut, bool innate_only)
+int mut_check_conflict(EMutationType mut, bool innate_only)
 {
     for (const mutation_conflict& conflict : mut_conflicts)
     {
-        mutation_type confl_mut = conflict.get_conflict(mut);
+        EMutationType confl_mut = conflict.get_conflict(mut);
         if (confl_mut == MUT_NON_MUTATION)
             continue;
 
@@ -1371,7 +1371,7 @@ int mut_check_conflict(mutation_type mut, bool innate_only)
     return 0;
 }
 
-static void _maybe_remove_equipment(mutation_type mut)
+static void _maybe_remove_equipment(EMutationType mut)
 {
     vector<item_def*> to_remove = you.equipment.get_forced_removal_list();
 
@@ -1416,7 +1416,7 @@ static void _maybe_remove_equipment(mutation_type mut)
 //  1 if we should stop processing (success);
 //  0 if we should continue processing;
 // -1 if we should stop processing (failure).
-static int _handle_conflicting_mutations(mutation_type mutation,
+static int _handle_conflicting_mutations(EMutationType mutation,
                                          bool override,
                                          const string &reason,
                                          bool temp = false)
@@ -1425,7 +1425,7 @@ static int _handle_conflicting_mutations(mutation_type mutation,
     // and continue processing.
     for (const mutation_conflict& conflict : mut_conflicts)
     {
-        const mutation_type confl_mut = conflict.get_conflict(mutation);
+        const EMutationType confl_mut = conflict.get_conflict(mutation);
         if (confl_mut == MUT_NON_MUTATION || you.get_base_mutation_level(confl_mut) == 0)
             continue;
 
@@ -1477,7 +1477,7 @@ static int _handle_conflicting_mutations(mutation_type mutation,
     return 0;
 }
 
-static equipment_slot _eq_type_for_mut(mutation_type mutat)
+static equipment_slot _eq_type_for_mut(EMutationType mutat)
 {
     if (!is_body_facet(mutat))
         return SLOT_UNUSED;
@@ -1488,7 +1488,7 @@ static equipment_slot _eq_type_for_mut(mutation_type mutat)
 }
 
 // Make Ashenzari suppress mutations that would shatter your cursed item.
-static bool _ashenzari_blocks(mutation_type mutat)
+static bool _ashenzari_blocks(EMutationType mutat)
 {
     if (GOD_ASHENZARI != you.religion)
         return false;
@@ -1524,7 +1524,7 @@ static bool _ashenzari_blocks(mutation_type mutat)
 }
 
 /// Do you have an existing mutation in the same body slot? (E.g., gloves, helmet...)
-static bool _body_facet_blocks(mutation_type mutat)
+static bool _body_facet_blocks(EMutationType mutat)
 {
     const equipment_slot eq_type = _eq_type_for_mut(mutat);
     if (eq_type == SLOT_UNUSED)
@@ -1542,7 +1542,7 @@ static bool _body_facet_blocks(mutation_type mutat)
     return false;
 }
 
-static bool _exoskeleton_incompatible(mutation_type mutat)
+static bool _exoskeleton_incompatible(EMutationType mutat)
 {
     // Coglins attack with and wear aux armour on their exoskeleton-limbs,
     // not their fleshy, mutation-prone hands. Disable mutations that would
@@ -1559,14 +1559,14 @@ static bool _exoskeleton_incompatible(mutation_type mutat)
 }
 
 // Is this mutation allowed to bypass normal suppression rules in dragon form?
-static bool _draconian_dragon_form_exception(mutation_type mut)
+static bool _draconian_dragon_form_exception(EMutationType mut)
 {
     if (you.form == transformation::dragon)
     {
         if (mut == MUT_ARMOURED_TAIL)
             return true;
 
-        monster_type drag = species::dragon_form(you.species);
+        EMonsterType drag = species::dragon_form(you.species);
         if (mut == MUT_SHOCK_RESISTANCE && drag == MONS_STORM_DRAGON)
             return true;
         if ((mut == MUT_ACIDIC_BITE || mut == MUT_ACID_RESISTANCE) && drag == MONS_ACID_DRAGON)
@@ -1600,7 +1600,7 @@ static bool _draconian_dragon_form_exception(mutation_type mut)
  *           status should be suppressed.)
  */
 
-bool mut_is_compatible(mutation_type mut, bool base_only)
+bool mut_is_compatible(EMutationType mut, bool base_only)
 {
     const mutation_def& def = _get_mutation_def(mut);
 
@@ -1635,7 +1635,7 @@ bool mut_is_compatible(mutation_type mut, bool base_only)
         if (you.species == SP_DEMONSPAWN)
         {
             return any_of(begin(you.demonic_traits), end(you.demonic_traits),
-                          [=](const player::demon_trait &t) {
+                          [=](const Player::demon_trait &t) {
                               return _mut_has_flag(t.mutation, mutflag::scales);});
         }
 
@@ -1727,7 +1727,7 @@ bool mut_is_compatible(mutation_type mut, bool base_only)
     return true;
 }
 
-static const char* _stat_mut_desc(mutation_type mut, bool gain)
+static const char* _stat_mut_desc(EMutationType mut, bool gain)
 {
     stat_type stat = STAT_STR;
     bool positive = gain;
@@ -1811,7 +1811,7 @@ static bool _resist_mutation(mutation_permanence_class mutclass,
  *
  * @return whether the mutation succeeded.
  */
-bool mutate(mutation_type which_mutation, const string &reason, bool failMsg,
+bool mutate(EMutationType which_mutation, const string &reason, bool failMsg,
             bool force_mutation, bool god_gift, bool beneficial,
             mutation_permanence_class mutclass)
 {
@@ -1827,7 +1827,7 @@ bool mutate(mutation_type which_mutation, const string &reason, bool failMsg,
     if (mutclass == MUTCLASS_INNATE)
         force_mutation = true;
 
-    mutation_type mutat = which_mutation;
+    EMutationType mutat = which_mutation;
 
     if (!force_mutation)
     {
@@ -2113,7 +2113,7 @@ bool mutate(mutation_type which_mutation, const string &reason, bool failMsg,
  * turn it into a specific appropriate mut (e.g. MUT_HORNS). Otherwise, return
  * the given mut as-is.
  */
-mutation_type concretize_mut(mutation_type mut,
+EMutationType concretize_mut(EMutationType mut,
                              mutation_permanence_class mutclass)
 {
     switch (mut)
@@ -2143,7 +2143,7 @@ mutation_type concretize_mut(mutation_type mut,
  *
  * @return whether a mutation was deleted.
  */
-bool _delete_single_mutation_level(mutation_type mutat,
+bool _delete_single_mutation_level(EMutationType mutat,
                                    const string &reason,
                                    bool transient)
 {
@@ -2257,7 +2257,7 @@ bool _delete_single_mutation_level(mutation_type mutat,
 }
 
 /// Returns the mutflag corresponding to a given class of random mutations, or 0.
-static mutflag _mutflag_for_random_type(mutation_type mut_type)
+static mutflag _mutflag_for_random_type(EMutationType mut_type)
 {
     switch (mut_type)
     {
@@ -2279,7 +2279,7 @@ static mutflag _mutflag_for_random_type(mutation_type mut_type)
  * Given a type of 'random mutation' (eg RANDOM_XOM_MUTATION), return a mutation of that type that
  * we can delete from the player, or else NUM_MUTATIONS.
  */
-static mutation_type _concretize_mut_deletion(mutation_type mut_type)
+static EMutationType _concretize_mut_deletion(EMutationType mut_type)
 {
     switch (mut_type)
     {
@@ -2296,7 +2296,7 @@ static mutation_type _concretize_mut_deletion(mutation_type mut_type)
 
     const mutflag mf = _mutflag_for_random_type(mut_type);
     int seen = 0;
-    mutation_type chosen = NUM_MUTATIONS;
+    EMutationType chosen = NUM_MUTATIONS;
     for (const mutation_def &mutdef : mut_data)
     {
         if (mf != (mutflag)0 && !_mut_has_flag(mutdef, mf))
@@ -2323,7 +2323,7 @@ static mutation_type _concretize_mut_deletion(mutation_type mut_type)
  * @param god_gift          is the mutation a god gift & thus ignores mut resistance?
  * @return true iff a mutation was deleted.
  */
-bool delete_mutation(mutation_type which_mutation, const string &reason,
+bool delete_mutation(EMutationType which_mutation, const string &reason,
                      bool failMsg,
                      bool force_mutation, bool god_gift)
 {
@@ -2347,7 +2347,7 @@ bool delete_mutation(mutation_type which_mutation, const string &reason,
             return false;
     }
 
-    const mutation_type mutat = _concretize_mut_deletion(which_mutation);
+    const EMutationType mutat = _concretize_mut_deletion(which_mutation);
     if (mutat == NUM_MUTATIONS)
         return false;
     return _delete_single_mutation_level(mutat, reason, false); // won't delete temp mutations
@@ -2367,7 +2367,7 @@ bool delete_all_mutations(const string &reason)
     bool found = false;
     for (int i = 0; i < NUM_MUTATIONS; ++i)
     {
-        while (_delete_single_mutation_level(static_cast<mutation_type>(i), reason, true))
+        while (_delete_single_mutation_level(static_cast<EMutationType>(i), reason, true))
             found = true;
     }
     ASSERT(you.attribute[ATTR_TEMP_MUTATIONS] == 0);
@@ -2387,8 +2387,8 @@ bool delete_all_temp_mutations(const string &reason)
     bool found = false;
     for (int i = 0; i < NUM_MUTATIONS; ++i)
     {
-        while (you.has_temporary_mutation(static_cast<mutation_type>(i)))
-            if (_delete_single_mutation_level(static_cast<mutation_type>(i), reason, true))
+        while (you.has_temporary_mutation(static_cast<EMutationType>(i)))
+            if (_delete_single_mutation_level(static_cast<EMutationType>(i), reason, true))
                 found = true;
     }
     // the rest of the bookkeeping is handled in _delete_single_mutation_level
@@ -2406,12 +2406,12 @@ bool delete_temp_mutation()
 {
     if (you.attribute[ATTR_TEMP_MUTATIONS] > 0)
     {
-        mutation_type mutat = NUM_MUTATIONS;
+        EMutationType mutat = NUM_MUTATIONS;
 
         int count = 0;
         for (int i = 0; i < NUM_MUTATIONS; i++)
-            if (you.has_temporary_mutation(static_cast<mutation_type>(i)) && one_chance_in(++count))
-                mutat = static_cast<mutation_type>(i);
+            if (you.has_temporary_mutation(static_cast<EMutationType>(i)) && one_chance_in(++count))
+                mutat = static_cast<EMutationType>(i);
 
 #if TAG_MAJOR_VERSION == 34
         // We had a brief period (between 0.14-a0-1589-g48c4fed and
@@ -2437,7 +2437,7 @@ bool delete_temp_mutation()
 
 /// Attempt to look up a description of this mutation in the database.
 /// Not to be confused with mutation_desc().
-string get_mutation_desc(mutation_type mut)
+string get_mutation_desc(EMutationType mut)
 {
     const char* const name = mutation_name(mut);
     const string key = make_stringf("%s mutation", name);
@@ -2478,7 +2478,7 @@ static void _add_mut_tag(vector<string>& tags, string str, bool disabled)
     tags.push_back(make_stringf("<%s>%s</%s>", colour.c_str(), str.c_str(), colour.c_str()));
 }
 
-string get_mutation_tags(mutation_type mut)
+string get_mutation_tags(EMutationType mut)
 {
     vector<string> tags;
     const mutation_def& def = _get_mutation_def(mut);
@@ -2505,7 +2505,7 @@ string get_mutation_tags(mutation_type mut)
     return make_stringf("[%s]", comma_separated_line(tags.begin(), tags.end(), ", ").c_str());
 }
 
-const char* mutation_name(mutation_type mut, bool allow_category)
+const char* mutation_name(EMutationType mut, bool allow_category)
 {
     if (allow_category && mut >= CATEGORY_MUTATIONS && mut < MUT_NON_MUTATION)
         return _get_category_mutation_def(mut).short_desc;
@@ -2517,7 +2517,7 @@ const char* mutation_name(mutation_type mut, bool allow_category)
     return _get_mutation_def(mut).short_desc;
 }
 
-const char* category_mutation_name(mutation_type mut)
+const char* category_mutation_name(EMutationType mut)
 {
     if (mut < CATEGORY_MUTATIONS || mut >= MUT_NON_MUTATION)
         return nullptr;
@@ -2536,9 +2536,9 @@ const char* category_mutation_name(mutation_type mut)
  *
  * @return the mutation type if successful, otherwise NUM_MUTATIONS if it can't find a single match.
  */
-mutation_type mutation_from_name(string name, bool allow_category, vector<mutation_type> *partial_matches)
+EMutationType mutation_from_name(string name, bool allow_category, vector<EMutationType> *partial_matches)
 {
-    mutation_type mutat = NUM_MUTATIONS;
+    EMutationType mutat = NUM_MUTATIONS;
 
     string spec = lowercase_string(name);
 
@@ -2546,7 +2546,7 @@ mutation_type mutation_from_name(string name, bool allow_category, vector<mutati
     {
         for (int i = CATEGORY_MUTATIONS; i < MUT_NON_MUTATION; ++i)
         {
-            mutation_type mut = static_cast<mutation_type>(i);
+            EMutationType mut = static_cast<EMutationType>(i);
             const char* mut_name_c = category_mutation_name(mut);
             if (!mut_name_c)
                 continue;
@@ -2562,7 +2562,7 @@ mutation_type mutation_from_name(string name, bool allow_category, vector<mutati
 
     for (int i = 0; i < NUM_MUTATIONS; ++i)
     {
-        mutation_type mut = static_cast<mutation_type>(i);
+        EMutationType mut = static_cast<EMutationType>(i);
         const char *mut_name_c = mutation_name(mut);
         if (!mut_name_c)
             continue;
@@ -2587,11 +2587,11 @@ mutation_type mutation_from_name(string name, bool allow_category, vector<mutati
 /**
  * A summary of what the next level of a mutation does.
  *
- * @param mut   The mutation_type in question; e.g. MUT_FRAIL.
+ * @param mut   The EMutationType in question; e.g. MUT_FRAIL.
  * @return      The mutation's description, helpfully trimmed.
  *              e.g. "you are frail (-10% HP)".
  */
-string mut_upgrade_summary(mutation_type mut)
+string mut_upgrade_summary(EMutationType mut)
 {
     if (!_is_valid_mutation(mut))
         return "";
@@ -2602,7 +2602,7 @@ string mut_upgrade_summary(mutation_type mut)
     return mut_desc;
 }
 
-int mutation_max_levels(mutation_type mut)
+int mutation_max_levels(EMutationType mut)
 {
     if (!_is_valid_mutation(mut))
         return 0;
@@ -2613,7 +2613,7 @@ int mutation_max_levels(mutation_type mut)
 /// Return a string describing the mutation.
 /// If colour is true, also add the colour annotation.
 /// Not to be confused with get_mutation_desc().
-string mutation_desc(mutation_type mut, int level, bool colour,
+string mutation_desc(EMutationType mut, int level, bool colour,
         bool is_sacrifice)
 {
     // Ignore the player's forms, etc.
@@ -2720,7 +2720,7 @@ string mutation_desc(mutation_type mut, int level, bool colour,
 
 // Get a description for a mutation the player will gain at a future XL,
 // reworded slightly to sound like they do not currently have it.
-static string _future_mutation_description(mutation_type mut_type, int levels)
+static string _future_mutation_description(EMutationType mut_type, int levels)
 {
     levels += you.innate_mutation[mut_type];
     string mut_desc = mutation_desc(mut_type, levels);
@@ -2838,7 +2838,7 @@ static bool _slot_is_unique(const mut_array_t &mut,
     // find the equipment slot(s) used by mut
     for (const body_facet_def &facet : _body_facets)
     {
-        for (mutation_type slotmut : mut)
+        for (EMutationType slotmut : mut)
             if (facet.mut == slotmut)
                 slots.insert(facet.slot);
     }
@@ -2895,7 +2895,7 @@ try_again:
 
             for (int i = 0; i < 3; ++i)
             {
-                mutation_type m = next_facet->muts[i];
+                EMutationType m = next_facet->muts[i];
 
                 ret.emplace_back(m, next_facet->when[i], absfacet);
 
@@ -2932,10 +2932,10 @@ try_again:
     return ret;
 }
 
-static vector<mutation_type>
+static vector<EMutationType>
 _order_ds_mutations(vector<demon_mutation_info> muts)
 {
-    vector<mutation_type> out;
+    vector<EMutationType> out;
     vector<int> times;
     FixedVector<int, 1000> time_slots;
     time_slots.init(-1);
@@ -2976,14 +2976,14 @@ _order_ds_mutations(vector<demon_mutation_info> muts)
     return out;
 }
 
-static vector<player::demon_trait>
-_schedule_ds_mutations(vector<mutation_type> muts)
+static vector<Player::demon_trait>
+_schedule_ds_mutations(vector<EMutationType> muts)
 {
-    list<mutation_type> muts_left(muts.begin(), muts.end());
+    list<EMutationType> muts_left(muts.begin(), muts.end());
 
     list<int> slots_left;
 
-    vector<player::demon_trait> out;
+    vector<Player::demon_trait> out;
 
     for (int level = 2; level <= 27; ++level)
         slots_left.push_back(level);
@@ -2993,7 +2993,7 @@ _schedule_ds_mutations(vector<mutation_type> muts)
         if (out.empty() // always give a mutation at XL 2
             || x_chance_in_y(muts_left.size(), slots_left.size()))
         {
-            player::demon_trait dt;
+            Player::demon_trait dt;
 
             dt.level_gained = slots_left.front();
             dt.mutation     = muts_left.front();
@@ -3024,7 +3024,7 @@ void roll_demonspawn_mutations()
                          _select_ds_mutations()));
 }
 
-bool perma_mutate(mutation_type which_mut, int how_much, const string &reason)
+bool perma_mutate(EMutationType which_mut, int how_much, const string &reason)
 {
     ASSERT(_is_valid_mutation(which_mut));
     ASSERT(!mut_check_conflict(which_mut, true));
@@ -3062,7 +3062,7 @@ bool perma_mutate(mutation_type which_mut, int how_much, const string &reason)
     return levels > 0;
 }
 
-bool temp_mutate(mutation_type which_mut, const string &reason)
+bool temp_mutate(EMutationType which_mut, const string &reason)
 {
     return mutate(which_mut, reason, false, false, false, false, MUTCLASS_TEMPORARY);
 }
@@ -3111,7 +3111,7 @@ int temp_mutation_count()
  *
  * @return Either the number of matching mutations, or the sum of their levels, depending on \c levels.
  */
-int player::how_mutated(bool normal, bool silver, bool all_innate, bool temp, bool levels) const
+int Player::how_mutated(bool normal, bool silver, bool all_innate, bool temp, bool levels) const
 {
     int result = 0;
 
@@ -3123,9 +3123,9 @@ int player::how_mutated(bool normal, bool silver, bool all_innate, bool temp, bo
             // being permanent mutations.
             const bool innate = all_innate
                                  || silver
-                                     && (is_makhleb_mark(static_cast<mutation_type>(i))
+                                     && (is_makhleb_mark(static_cast<EMutationType>(i))
                                          || you.species == SP_DEMONSPAWN);
-            int mut_level = get_base_mutation_level(static_cast<mutation_type>(i),
+            int mut_level = get_base_mutation_level(static_cast<EMutationType>(i),
                                                     innate, temp, normal);
 
             // Ru sacrifices count as innate mutations, but should not make
@@ -3144,7 +3144,7 @@ int player::how_mutated(bool normal, bool silver, bool all_innate, bool temp, bo
     return result;
 }
 
-bool player::has_any_mutations() const
+bool Player::has_any_mutations() const
 {
     return how_mutated(true, true, true, true, true) > 0;
 }
@@ -3164,7 +3164,7 @@ void check_demonic_guardian()
 
     if (you.duration[DUR_DEMONIC_GUARDIAN] == 0)
     {
-        monster_type mt;
+        EMonsterType mt;
         int guardian_str = mutlevel + div_rand_round(you.experience_level - 9, 9);
 
         switch (guardian_str)
@@ -3193,7 +3193,7 @@ void check_demonic_guardian()
             die("Invalid demonic guardian level: %d", mutlevel);
         }
 
-        monster *guardian = create_monster(
+        Monster *guardian = create_monster(
             mgen_data(mt, BEH_FRIENDLY, you.pos(), MHITYOU,
                       MG_FORCE_BEH | MG_AUTOFOE).set_summoned(&you, 0, summ_dur(2)));
 
@@ -3222,7 +3222,7 @@ void check_monster_detect()
 
     for (radius_iterator ri(you.pos(), radius, C_SQUARE); ri; ++ri)
     {
-        monster* mon = monster_at(*ri);
+        Monster* mon = monster_at(*ri);
         map_cell& cell = env.map_knowledge(*ri);
         if (!mon)
         {
@@ -3242,11 +3242,11 @@ void check_monster_detect()
         // forth, since every time it leaves LOS of the mimic, the
         // mimic is forgotten (replaced by MONS_SENSED).
         // XXX: since mimics were changed, is this safe to remove now?
-        const monster_type remembered_monster = cell.monster();
+        const EMonsterType remembered_monster = cell.monster();
         if (remembered_monster == mon->type)
             continue;
 
-        const monster_type mc = mon->friendly() ? MONS_SENSED_FRIENDLY
+        const EMonsterType mc = mon->friendly() ? MONS_SENSED_FRIENDLY
             : have_passive(passive_t::detect_montier)
             ? ash_monster_tier(mon)
             : MONS_SENSED;
@@ -3345,9 +3345,9 @@ const string bane_desc(bane_type bane)
     {
         CrawlVector& vec = you.props[DILETTANTE_SKILL_KEY].get_vector();
         return make_stringf("Your skill with %s, %s, and %s is reduced.",
-                    skill_name(static_cast<skill_type>(vec[0].get_int())),
-                    skill_name(static_cast<skill_type>(vec[1].get_int())),
-                    skill_name(static_cast<skill_type>(vec[2].get_int())));
+                    skill_name(static_cast<ESkillType>(vec[0].get_int())),
+                    skill_name(static_cast<ESkillType>(vec[1].get_int())),
+                    skill_name(static_cast<ESkillType>(vec[2].get_int())));
     }
 
     return bane_data[bane_index[bane]].description;
@@ -3404,8 +3404,8 @@ static bool _bane_is_compatible(bane_type bane)
     return true;
 }
 
-static bool _skill_sorter(const pair<skill_type, int>& a,
-                          const pair<skill_type, int>& b)
+static bool _skill_sorter(const pair<ESkillType, int>& a,
+                          const pair<ESkillType, int>& b)
 {
     return a.second > b.second;
 }
@@ -3418,8 +3418,8 @@ static void _init_bane_dilettante()
     CrawlVector& sk = you.props[DILETTANTE_SKILL_KEY].get_vector();
     sk.clear();
 
-    vector<pair<skill_type, int>> wp_skills;
-    for (skill_type skill = SK_FIRST_WEAPON; skill <= SK_LAST_WEAPON; ++skill)
+    vector<pair<ESkillType, int>> wp_skills;
+    for (ESkillType skill = SK_FIRST_WEAPON; skill <= SK_LAST_WEAPON; ++skill)
     {
         if (is_removed_skill(skill))
             continue;
@@ -3428,8 +3428,8 @@ static void _init_bane_dilettante()
     }
     wp_skills.push_back({SK_UNARMED_COMBAT, you.skill(SK_UNARMED_COMBAT, 100, true, false)});
 
-    vector<pair<skill_type, int>> mag_skills;
-    for (skill_type skill = SK_FIRST_MAGIC_SCHOOL; skill <= SK_LAST_MAGIC; ++skill)
+    vector<pair<ESkillType, int>> mag_skills;
+    for (ESkillType skill = SK_FIRST_MAGIC_SCHOOL; skill <= SK_LAST_MAGIC; ++skill)
     {
         if (is_removed_skill(skill))
             continue;
@@ -3557,7 +3557,7 @@ int xl_to_remove_bane(bane_type bane, int mult)
     return level_diff;
 }
 
-bool skill_has_dilettante_penalty(skill_type skill)
+bool skill_has_dilettante_penalty(ESkillType skill)
 {
     if (!you.has_bane(BANE_DILETTANTE))
         return false;
@@ -3572,7 +3572,7 @@ bool skill_has_dilettante_penalty(skill_type skill)
 
 // Potentially apply one of several banes that have a chance to affect any new
 // monster the player encounters.
-void maybe_apply_bane_to_monster(monster& mons)
+void maybe_apply_bane_to_monster(Monster& mons)
 {
     if (mons.is_peripheral()
         || mons.is_summoned()
@@ -3604,7 +3604,7 @@ void maybe_apply_bane_to_monster(monster& mons)
             if (!mons.see_cell_no_trans(*di))
                 continue;
 
-            if (monster* mon2 = monster_at(*di))
+            if (Monster* mon2 = monster_at(*di))
             {
                 if (!testbits(mon2->flags, MF_SEEN) && !mon2->is_peripheral()
                     && mon2->attitude == ATT_HOSTILE)

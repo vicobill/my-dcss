@@ -63,10 +63,10 @@
 #include "viewchar.h"
 #include "viewmap.h"
 
-static bool _slime_split_merge(monster* thing);
+static bool _slime_split_merge(Monster* thing);
 
 // Currently only used for Tiamat.
-void draconian_change_colour(monster* drac)
+void draconian_change_colour(Monster* drac)
 {
     if (mons_genus(drac->type) != MONS_DRACONIAN)
         return;
@@ -89,7 +89,7 @@ void draconian_change_colour(monster* drac)
     drac->spells.push_back(drac_breath(draconian_subspecies(*drac)));
 }
 
-void boris_covet_orb(monster* boris)
+void boris_covet_orb(Monster* boris)
 {
     if (boris->type != MONS_BORIS || !player_has_orb())
         return;
@@ -101,7 +101,7 @@ void boris_covet_orb(monster* boris)
     boris->add_ench(mon_enchant(ENCH_EMPOWERED_SPELLS, boris, INFINITE_DURATION));
 }
 
-bool ugly_thing_mutate(monster& ugly, bool force)
+bool ugly_thing_mutate(Monster& ugly, bool force)
 {
     if (!(one_chance_in(9) || force))
         return false;
@@ -112,7 +112,7 @@ bool ugly_thing_mutate(monster& ugly, bool force)
 
     for (fair_adjacent_iterator ai(ugly.pos()); ai && !msg; ++ai)
     {
-        const actor* act = actor_at(*ai);
+        const Actor* act = actor_at(*ai);
 
         if (!act)
             continue;
@@ -155,7 +155,7 @@ static bool _should_share_ench(enchant_type type)
 
 // Inflict any enchantments the parent slime has on its offspring,
 // leaving durations unchanged, I guess. -cao
-static void _share_ench_durations(monster* initial_slime, monster* split_off)
+static void _share_ench_durations(Monster* initial_slime, Monster* split_off)
 {
     for (const auto &entry : initial_slime->enchantments)
     {
@@ -174,7 +174,7 @@ static void _share_ench_durations(monster* initial_slime, monster* split_off)
 // What to do about any enchantments these two creatures may have?
 // For now, we are averaging the durations, weighted by slime size
 // or by hit dice, depending on usehd.
-void merge_ench_durations(monster& initial, monster& merge_to, bool usehd)
+void merge_ench_durations(Monster& initial, Monster& merge_to, bool usehd)
 {
     int initial_count = usehd ? initial.get_hit_dice() : initial.blob_size;
     int merge_to_count = usehd ? merge_to.get_hit_dice() : merge_to.blob_size;
@@ -219,7 +219,7 @@ void merge_ench_durations(monster& initial, monster& merge_to, bool usehd)
 }
 
 // Scale current slymdra HP based on head count.
-void slymdra_scale_hp(monster& slymdra)
+void slymdra_scale_hp(Monster& slymdra)
 {
     const monsterentry *m_ent = get_monster_data(MONS_SLYMDRA);
     const int new_avg_hp = div_rand_round(m_ent->avg_hp_10x * slymdra.get_hit_dice(), m_ent->HD);
@@ -231,7 +231,7 @@ void slymdra_scale_hp(monster& slymdra)
 }
 
 // Calculate slime creature hp based on how many are merged.
-static void _stats_from_blob_count(monster* slime, float max_per_blob,
+static void _stats_from_blob_count(Monster* slime, float max_per_blob,
                                    float current_per_blob)
 {
     slime->max_hit_points = (int)(slime->blob_size * max_per_blob);
@@ -241,13 +241,13 @@ static void _stats_from_blob_count(monster* slime, float max_per_blob,
 // Create a new slime creature at 'target', and split 'thing''s hp and
 // merge count with the new monster.
 // Returns the new slime (nullptr if it fails).
-static monster* _do_split(monster* thing, const coord_def & target, bool quiet = false)
+static Monster* _do_split(Monster* thing, const coord_def & target, bool quiet = false)
 {
     ASSERT(thing); // XXX: change to monster &thing
     ASSERT(thing->alive());
 
     // Create a new slime.
-    monster_type type = thing->type == MONS_SLYMDRA ? MONS_SLIME_CREATURE
+    EMonsterType type = thing->type == MONS_SLYMDRA ? MONS_SLIME_CREATURE
                                                     : thing->type;
     mgen_data new_slime_data = mgen_data(type,
                                          SAME_ATTITUDE(thing),
@@ -260,7 +260,7 @@ static monster* _do_split(monster* thing, const coord_def & target, bool quiet =
     if (you.can_see(*thing))
         new_slime_data.extra_flags |= MF_WAS_IN_VIEW;
 
-    monster *new_slime = create_monster(new_slime_data);
+    Monster *new_slime = create_monster(new_slime_data);
 
     if (!new_slime)
         return 0;
@@ -330,7 +330,7 @@ static monster* _do_split(monster* thing, const coord_def & target, bool quiet =
 
 // Cause a monster to lose a turn. has_gone should be true if the
 // monster has already moved this turn.
-static void _lose_turn(monster* mons, bool has_gone)
+static void _lose_turn(Monster* mons, bool has_gone)
 {
     const monsterentry* entry = get_monster_data(mons->type);
 
@@ -353,7 +353,7 @@ static void _lose_turn(monster* mons, bool has_gone)
 
 // Actually merge two slime creatures, pooling their hp, etc.
 // initial_slime is the one that gets killed off by this process.
-static void _do_merge_slimes(monster* initial_slime, monster* merge_to)
+static void _do_merge_slimes(Monster* initial_slime, Monster* merge_to)
 {
     const string old_name = merge_to->name(DESC_A);
     const bool merge_to_was_visible = you.can_see(*merge_to);
@@ -429,14 +429,14 @@ static void _do_merge_slimes(monster* initial_slime, monster* merge_to)
 }
 
 // Slime creatures can split but not merge under these conditions.
-static bool _unoccupied_slime(monster* thing)
+static bool _unoccupied_slime(Monster* thing)
 {
     return thing->asleep() || mons_is_wandering(*thing)
            || thing->foe == MHITNOT;
 }
 
 // Slime creatures cannot split or merge under these conditions.
-static bool _disabled_merge(monster* thing)
+static bool _disabled_merge(Monster* thing)
 {
     return !thing
            || mons_is_fleeing(*thing)
@@ -452,7 +452,7 @@ static bool _disabled_merge(monster* thing)
 // onto that slime would reduce the distance to the original slime's
 // target, and there are no empty squares that would also reduce the
 // distance to the target.
-static bool _slime_merge(monster* thing)
+static bool _slime_merge(Monster* thing)
 {
     if (!thing || _disabled_merge(thing) || _unoccupied_slime(thing))
         return false;
@@ -461,7 +461,7 @@ static bool _slime_merge(monster* thing)
     int target_distance = grid_distance(thing->target, thing->pos());
 
     // Check for adjacent slime creatures.
-    monster* merge_target = nullptr;
+    Monster* merge_target = nullptr;
     for (fair_adjacent_iterator ai(thing->pos()); ai; ++ai)
     {
         // If this square won't reduce the distance to our target, don't
@@ -480,7 +480,7 @@ static bool _slime_merge(monster* thing)
 
         // Is there a slime creature on this square we can consider
         // merging with?
-        monster* other_thing = monster_at(*ai);
+        Monster* other_thing = monster_at(*ai);
         if (!merge_target
             && other_thing
             && other_thing->type == MONS_SLIME_CREATURE
@@ -521,7 +521,7 @@ static bool _slime_can_spawn(const coord_def target)
 
 // See if slime creature 'thing' can split, and carry out the split if
 // we can find a square to place the new slime creature on.
-static monster *_slime_split(monster* thing, bool force_split, bool quiet = false)
+static Monster *_slime_split(Monster* thing, bool force_split, bool quiet = false)
 {
     if (!thing || thing->blob_size <= 1 || thing->hit_points < 4
         || (coinflip() && !force_split) // Don't make splitting quite so reliable. (jpeg)
@@ -532,7 +532,7 @@ static monster *_slime_split(monster* thing, bool force_split, bool quiet = fals
 
     const coord_def origin  = thing->pos();
 
-    const actor* foe        = thing->get_foe();
+    const Actor* foe        = thing->get_foe();
     const bool has_foe      = (foe != nullptr && thing->can_see(*foe));
     const coord_def foe_pos = (has_foe ? foe->position : coord_def(0,0));
     const int old_dist      = (has_foe ? grid_distance(origin, foe_pos) : 0);
@@ -575,7 +575,7 @@ static monster *_slime_split(monster* thing, bool force_split, bool quiet = fals
 }
 
 // See if a given slime creature can split or merge.
-static bool _slime_split_merge(monster* thing)
+static bool _slime_split_merge(Monster* thing)
 {
     // No merging/splitting shapeshifters.
     if (!thing
@@ -592,7 +592,7 @@ static bool _slime_split_merge(monster* thing)
 }
 
 // Splits and polymorphs merged slime creatures.
-bool slime_creature_polymorph(monster& slime, poly_power_type power)
+bool slime_creature_polymorph(Monster& slime, poly_power_type power)
 {
     ASSERT(slime.type == MONS_SLIME_CREATURE);
 
@@ -601,7 +601,7 @@ bool slime_creature_polymorph(monster& slime, poly_power_type power)
         int count = 0;
         while (slime.blob_size > 1 && count <= 10)
         {
-            if (monster *splinter = _slime_split(&slime, true))
+            if (Monster *splinter = _slime_split(&slime, true))
                 slime_creature_polymorph(*splinter, power);
             else
                 break;
@@ -612,7 +612,7 @@ bool slime_creature_polymorph(monster& slime, poly_power_type power)
     return monster_polymorph(&slime, RANDOM_POLYMORPH_MONSTER, power);
 }
 
-static int _slymdra_split(monster& slymdra, int count = -1, bool quiet = false)
+static int _slymdra_split(Monster& slymdra, int count = -1, bool quiet = false)
 {
     int num_splits = 0;
     int& fake_heads = slymdra.props[SLYMDRA_FAKE_HEADS_KEY].get_int();
@@ -626,7 +626,7 @@ static int _slymdra_split(monster& slymdra, int count = -1, bool quiet = false)
     {
         if (cell_see_cell(slymdra.pos(), *di, LOS_NO_TRANS) && _slime_can_spawn(*di))
         {
-            if (monster* slime = _do_split(&slymdra, *di, quiet))
+            if (Monster* slime = _do_split(&slymdra, *di, quiet))
             {
                 if (real_slimes > 0)
                     --real_slimes;
@@ -646,7 +646,7 @@ static int _slymdra_split(monster& slymdra, int count = -1, bool quiet = false)
     return num_splits;
 }
 
-bool slymdra_polymorph(monster& slymdra, poly_power_type power)
+bool slymdra_polymorph(Monster& slymdra, poly_power_type power)
 {
     ASSERT(slymdra.type == MONS_SLYMDRA);
     int count = _slymdra_split(slymdra, -1, true);
@@ -668,7 +668,7 @@ bool slymdra_polymorph(monster& slymdra, poly_power_type power)
     return monster_polymorph(&slymdra, RANDOM_POLYMORPH_MONSTER, power);
 }
 
-static bool _starcursed_split(monster* mon)
+static bool _starcursed_split(Monster* mon)
 {
     if (!mon || mon->blob_size <= 1 || mon->type != MONS_STARCURSED_MASS)
         return false;
@@ -687,13 +687,13 @@ static bool _starcursed_split(monster* mon)
     return false;
 }
 
-static void _starcursed_scream(monster* mon, actor* target)
+static void _starcursed_scream(Monster* mon, Actor* target)
 {
     if (!target || !target->alive())
         return;
 
     //Gather the chorus
-    vector<monster*> chorus;
+    vector<Monster*> chorus;
 
     for (monster_near_iterator mi(target->pos(), LOS_NO_TRANS); mi; ++mi)
     {
@@ -745,12 +745,12 @@ static void _starcursed_scream(monster* mon, actor* target)
     if (stun && target->alive())
         target->paralyse(mon, stun, "accursed screaming");
 
-    for (monster *voice : chorus)
+    for (Monster *voice : chorus)
         if (voice->alive())
             voice->add_ench(mon_enchant(ENCH_SCREAMED, voice, 1));
 }
 
-static bool _will_starcursed_scream(monster* mon)
+static bool _will_starcursed_scream(Monster* mon)
 {
     int n = 0;
 
@@ -776,7 +776,7 @@ static bool _will_starcursed_scream(monster* mon)
  * @param mons      The monster potentially being revived.
  * @return          Whether it's a possible target for lost souls.
  */
-static bool _lost_soul_affectable(const monster &mons)
+static bool _lost_soul_affectable(const Monster &mons)
 {
     // zombies are boring
     if (mons_is_zombified(mons))
@@ -811,7 +811,7 @@ static bool _lost_soul_affectable(const monster &mons)
 // on monster HD, with a lower chance for weaker monsters so long as other
 // monsters are present, but always true if there are only as many valid
 // targets as nearby lost souls.
-static bool _worthy_sacrifice(monster* soul, const monster* target)
+static bool _worthy_sacrifice(Monster* soul, const Monster* target)
 {
     int count = 0;
     for (monster_near_iterator mi(soul, LOS_NO_TRANS); mi; ++mi)
@@ -836,7 +836,7 @@ static bool _worthy_sacrifice(monster* soul, const monster* target)
  * @return      Whether the monster was revived/reknitted, or whether it
  *              remains dead (dying?).
  */
-bool lost_soul_revive(monster& mons, killer_type killer)
+bool lost_soul_revive(Monster& mons, killer_type killer)
 {
     if (killer == KILL_RESET
         || killer == KILL_RESET_KEEP_ITEMS
@@ -868,7 +868,7 @@ bool lost_soul_revive(monster& mons, killer_type killer)
             remove_unique_annotation(&mons);
         }
 
-        targeter_radius hitfunc(*mi, LOS_SOLID);
+        TargeterRadius hitfunc(*mi, LOS_SOLID);
         flash_view_delay(UA_MONSTER, GREEN, 200, &hitfunc);
 
         mons.heal(mons.max_hit_points);
@@ -909,13 +909,13 @@ bool lost_soul_revive(monster& mons, killer_type killer)
     return false;
 }
 
-void treant_release_fauna(monster& mons)
+void treant_release_fauna(Monster& mons)
 {
     // FIXME: this should be a fineff, at least when called from monster_die.
     int count = mons.mangrove_pests;
     bool created = false;
 
-    monster_type fauna_t = one_chance_in(4) ? MONS_RAVEN : MONS_HORNET;
+    EMonsterType fauna_t = one_chance_in(4) ? MONS_RAVEN : MONS_HORNET;
 
     for (int i = 0; i < count; ++i)
     {
@@ -984,9 +984,9 @@ static coord_def _find_nearer_tree(coord_def cur_loc, coord_def target)
     return p;
 }
 
-static void _weeping_skull_cloud_aura(monster* mons)
+static void _weeping_skull_cloud_aura(Monster* mons)
 {
-    actor *foe = mons->get_foe();
+    Actor *foe = mons->get_foe();
     if (!foe || !mons->can_see(*foe))
         return;
 
@@ -1009,7 +1009,7 @@ static void _weeping_skull_cloud_aura(monster* mons)
         place_cloud(CLOUD_MISERY, pos[i], random2(3) + 2, mons);
 }
 
-void seismosaurus_egg_hatch(monster* mons)
+void seismosaurus_egg_hatch(Monster* mons)
 {
     mon_enchant hatch = mons->get_ench(ENCH_HATCHING);
     hatch.duration -= 1;
@@ -1056,14 +1056,14 @@ void seismosaurus_egg_hatch(monster* mons)
 }
 
 // Attempt to merge with any nearby aligned slime creatures
-static bool _slymdra_try_merge(monster* mons)
+static bool _slymdra_try_merge(Monster* mons)
 {
     int did_merge = 0;
     const int old_heads = mons->num_heads;
     int new_heads = old_heads;
     for (adjacent_iterator ai(mons->pos()); ai; ++ai)
     {
-        if (monster* mon_at = monster_at(*ai))
+        if (Monster* mon_at = monster_at(*ai))
         {
             if (mon_at->type == MONS_SLIME_CREATURE
                 && mons_aligned(mons, mon_at))
@@ -1115,11 +1115,11 @@ static bool _slymdra_try_merge(monster* mons)
     return false;
 }
 
-static bool _slymdra_split_or_merge(monster* mons)
+static bool _slymdra_split_or_merge(Monster* mons)
 {
     if (mons->behaviour == BEH_SEEK)
     {
-        const actor* foe = mons->get_foe();
+        const Actor* foe = mons->get_foe();
         if (foe && mons->see_cell_no_trans(foe->pos()) && coinflip())
             return _slymdra_try_merge(mons);
     }
@@ -1132,17 +1132,17 @@ static bool _slymdra_split_or_merge(monster* mons)
     return false;
 }
 
-static inline void _mons_cast_abil(monster* mons, bolt &pbolt,
-                                   spell_type spell_cast)
+static inline void _mons_cast_abil(Monster* mons, Bolt &pbolt,
+                                   ESpellType spell_cast)
 {
     mons_cast(mons, pbolt, spell_cast, MON_SPELL_NATURAL);
 }
 
-bool mon_special_ability(monster* mons)
+bool mon_special_ability(Monster* mons)
 {
     bool used = false;
 
-    const monster_type mclass = (mons_genus(mons->type) == MONS_DRACONIAN)
+    const EMonsterType mclass = (mons_genus(mons->type) == MONS_DRACONIAN)
                                   ? draconian_subspecies(*mons)
                                   : mons->type;
 
@@ -1249,10 +1249,10 @@ bool mon_special_ability(monster* mons)
             && actor_at(mons->pos() + mons->props[MMOV_KEY].get_coord())->type == MONS_BRIAR_PATCH
             && !one_chance_in(3))
         {
-            actor *foe = mons->get_foe();
+            Actor *foe = mons->get_foe();
             if (foe && mons->can_see(*foe))
             {
-                bolt beem = setup_targeting_beam(*mons);
+                Bolt beem = setup_targeting_beam(*mons);
                 beem.target = foe->pos();
                 setup_mons_cast(mons, beem, SPELL_THORN_VOLLEY);
 
@@ -1284,7 +1284,7 @@ bool mon_special_ability(monster* mons)
             }
             if (briar_count < 4) // Probably no solid wall here
             {
-                bolt beem; // unused
+                Bolt beem; // unused
                 _mons_cast_abil(mons, beem, SPELL_WALL_OF_BRAMBLES);
                 used = true;
             }
@@ -1298,7 +1298,7 @@ bool mon_special_ability(monster* mons)
         if (!one_chance_in(5))
             break;
 
-        actor *foe = mons->get_foe();
+        Actor *foe = mons->get_foe();
         if (!foe || !mons->can_see(*foe) || feat_is_water(env.grid(foe->pos())))
             break;
 
@@ -1324,7 +1324,7 @@ bool mon_special_ability(monster* mons)
         if (!one_chance_in(3))
             break;
 
-        actor *foe = mons->get_foe();
+        Actor *foe = mons->get_foe();
         if (!foe || !mons->can_see(*foe))
             break;
 
@@ -1361,7 +1361,7 @@ bool mon_special_ability(monster* mons)
     case MONS_CLOCKWORK_BEE_INACTIVE:
     {
         // Note: the player is not a monster, so this will never happen to them.
-        monster* summ = monster_by_mid(mons->summoner);
+        Monster* summ = monster_by_mid(mons->summoner);
         if (summ && adjacent(summ->pos(), mons->pos()) && !summ->incapacitated()
             && summ->has_action_energy() && !one_chance_in(4))
         {
@@ -1394,7 +1394,7 @@ bool mon_special_ability(monster* mons)
     return used;
 }
 
-bool egg_is_incubating(const monster& egg)
+bool egg_is_incubating(const Monster& egg)
 {
     if (!egg.has_ench(ENCH_HATCHING))
         return false;
@@ -1402,7 +1402,7 @@ bool egg_is_incubating(const monster& egg)
     mon_enchant hatch = egg.get_ench(ENCH_HATCHING);
 
     // Check if we're near our 'parent'
-    const actor* parent = hatch.agent();
+    const Actor* parent = hatch.agent();
     if (!parent || !adjacent(parent->pos(), egg.pos()))
         return false;
 
@@ -1424,7 +1424,7 @@ struct nobody_recollection
 {
     int weight;
     string key;
-    vector<pair<spell_type, uint8_t>> spells;
+    vector<pair<ESpellType, uint8_t>> spells;
 };
 
 const static vector<nobody_recollection> _recollections =
@@ -1453,7 +1453,7 @@ const static vector<nobody_recollection> _recollections =
 // Initialize a set of 3 random spellsets for Nobody, guaranteed to all be
 // different from each other. (Called upon Nobody spawning or so much time
 // passing that they regenerate their memories.)
-void initialize_nobody_memories(monster& nobody)
+void initialize_nobody_memories(Monster& nobody)
 {
     CrawlVector& memories = nobody.props[NOBODY_MEMORIES_KEY].get_vector();
     memories.clear();
@@ -1470,7 +1470,7 @@ void initialize_nobody_memories(monster& nobody)
     }
 }
 
-bool pyrrhic_recollection(monster& nobody)
+bool pyrrhic_recollection(Monster& nobody)
 {
     CrawlVector& memories = nobody.props[NOBODY_MEMORIES_KEY].get_vector();
     if (memories.size() <= 0)
@@ -1487,7 +1487,7 @@ bool pyrrhic_recollection(monster& nobody)
     const auto& recollection = _recollections[memories[memories.size() - 1].get_int()];
 
     vector<string> spell_names;
-    for (pair<spell_type, uint8_t> spell : recollection.spells)
+    for (pair<ESpellType, uint8_t> spell : recollection.spells)
     {
         nobody.spells.push_back({spell.first, spell.second, MON_SPELL_WIZARD});
         spell_names.push_back(spell_title(spell.first));
@@ -1562,7 +1562,7 @@ bool pyrrhic_recollection(monster& nobody)
 // AoE attack when the player attacks in scarab form
 void solar_ember_blast()
 {
-    monster* ember = get_solar_ember();
+    Monster* ember = get_solar_ember();
     if (!ember)
         return;
 
@@ -1574,9 +1574,9 @@ void solar_ember_blast()
         return;
     }
 
-    vector<monster*> targs;
+    vector<Monster*> targs;
     for (adjacent_iterator ai(ember->pos()); ai; ++ai)
-        if (monster* mon = monster_at(*ai))
+        if (Monster* mon = monster_at(*ai))
             if (could_harm_enemy(&you, mon) && !mon->is_firewood() && you.see_cell_no_trans(mon->pos()))
                 targs.push_back(mon);
 
@@ -1585,10 +1585,10 @@ void solar_ember_blast()
 
     simple_monster_message(*ember, " blazes with a fierce heat.", false, MSGCH_FRIEND_SPELL);
 
-    bolt beam;
+    Bolt beam;
     beam.flavour = BEAM_FIRE;
     dice_def dmg = get_form()->get_special_damage();
-    for (monster* mon : targs)
+    for (Monster* mon : targs)
     {
         if (!mon->alive())
             continue;
@@ -1689,7 +1689,7 @@ void activate_tesseracts()
     }
 }
 
-void tesseract_action(monster& mon)
+void tesseract_action(Monster& mon)
 {
     // Only operate logic on a single tesseract on the floor
     if (!mon.props.exists(TESSERACT_SPAWN_TIMER_KEY))

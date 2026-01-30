@@ -423,7 +423,7 @@ bool check_move_over(coord_def p, const string& move_verb)
 
 // Returns true if this is a valid swap for this monster. If true, then
 // the valid location is set in loc. (Otherwise loc becomes garbage.)
-bool swap_check(monster* mons, coord_def &loc, bool quiet)
+bool swap_check(Monster* mons, coord_def &loc, bool quiet)
 {
     loc = you.pos();
 
@@ -521,7 +521,7 @@ bool swap_check(monster* mons, coord_def &loc, bool quiet)
     return swap;
 }
 
-bool player::slow_in_water() const
+bool Player::slow_in_water() const
 {
     return !you.can_swim()
         && you.body_size(PSIZE_BODY) <= SIZE_MEDIUM;
@@ -568,7 +568,7 @@ static void _enter_water(dungeon_feature_type old_feat,
         mpr("Don't expect to remain undetected while in the water.");
 }
 
-static bool _valid_entanglement_target(const monster& mon, bool check_no_tele)
+static bool _valid_entanglement_target(const Monster& mon, bool check_no_tele)
 {
     return !mon.no_tele()
            && !mon.wont_attack()
@@ -582,7 +582,7 @@ static void _check_spatial_entanglement(const coord_def& oldpos)
     if (!one_chance_in(3))
         return;
 
-    monster* mon = nullptr;
+    Monster* mon = nullptr;
     int num_seen = 0;
     bool not_in_sight = false;
 
@@ -634,7 +634,7 @@ static void _check_spatial_entanglement(const coord_def& oldpos)
         behaviour_event(mon, ME_ALERT, &you, you.pos());
 }
 
-bool player::move_to(const coord_def& newpos, movement_type flags, bool defer_finalisation)
+bool Player::move_to(const coord_def& newpos, movement_type flags, bool defer_finalisation)
 {
     ASSERT(!crawl_state.game_is_arena());
 
@@ -679,7 +679,7 @@ bool player::move_to(const coord_def& newpos, movement_type flags, bool defer_fi
     return true;
 }
 
-void player::finalise_movement(const actor* /*to_blame*/)
+void Player::finalise_movement(const Actor* /*to_blame*/)
 {
     if (!move_needs_finalisation || pending_revival)
         return;
@@ -851,7 +851,7 @@ bool player_likes_water(bool permanently)
  * @param mon   The type of monster to be compared.
  * @return      Whether the player's species is related to the one given.
  */
-bool is_player_same_genus(const monster_type mon)
+bool is_player_same_genus(const EMonsterType mon)
 {
     return mons_genus(mon) == mons_genus(player_mons(false));
 }
@@ -861,9 +861,9 @@ void update_player_symbol()
     you.symbol = Options.show_player_species ? player_mons() : transform_mons();
 }
 
-monster_type player_mons(bool transform)
+EMonsterType player_mons(bool transform)
 {
-    monster_type mons;
+    EMonsterType mons;
 
     if (transform)
     {
@@ -1113,19 +1113,19 @@ bool berserk_check_wielded_weapon()
     return true;
 }
 
-int player::wearing(object_class_type obj_type, int sub_type, bool count_plus,
+int Player::wearing(object_class_type obj_type, int sub_type, bool count_plus,
                     bool check_attuned) const
 {
     return equipment.wearing(obj_type, sub_type, count_plus, check_attuned);
 }
 
-int player::wearing_ego(object_class_type obj_type, int ego) const
+int Player::wearing_ego(object_class_type obj_type, int ego) const
 {
     return equipment.wearing_ego(obj_type, ego);
 }
 
 // Returns true if the indicated unrandart is equipped
-bool player::unrand_equipped(int unrand_index, bool include_melded) const
+bool Player::unrand_equipped(int unrand_index, bool include_melded) const
 {
     if (include_melded)
         return you.equipment.unrand_equipped.get(unrand_index - UNRAND_START);
@@ -1133,9 +1133,9 @@ bool player::unrand_equipped(int unrand_index, bool include_melded) const
         return you.equipment.unrand_active.get(unrand_index - UNRAND_START);
 }
 
-bool player::weapon_is_good_stab(const item_def *weapon) const
+bool Player::weapon_is_good_stab(const item_def *weapon) const
 {
-    const skill_type wpn_skill = weapon ? item_attack_skill(*weapon)
+    const ESkillType wpn_skill = weapon ? item_attack_skill(*weapon)
                                         : SK_UNARMED_COMBAT;
 
     return wpn_skill == SK_SHORT_BLADES
@@ -1145,7 +1145,7 @@ bool player::weapon_is_good_stab(const item_def *weapon) const
               && (!weapon || is_melee_weapon(*weapon));
 }
 
-bool player::has_good_stab() const
+bool Player::has_good_stab() const
 {
     const item_def *weapon = you.weapon();
     const item_def *offhand = you.offhand_weapon();
@@ -1226,7 +1226,7 @@ static int _player_bonus_regen()
     return rr;
 }
 
-static bool _mons_inhibits_regen(const monster &m)
+static bool _mons_inhibits_regen(const Monster &m)
 {
     return mons_is_threatening(m)
                 && !m.wont_attack()
@@ -1237,7 +1237,7 @@ static bool _mons_inhibits_regen(const monster &m)
 /// Is the player's hp regeneration inhibited by nearby monsters?
 /// If the optional monster argument is provided, instead check whether that
 /// specific monster inhibits regeneration.
-bool regeneration_is_inhibited(const monster *m)
+bool regeneration_is_inhibited(const Monster *m)
 {
     // used mainly for resting: don't add anything here that can be waited off
     if (you.get_mutation_level(MUT_INHIBITED_REGENERATION) == 1
@@ -1345,7 +1345,7 @@ int player_spell_levels(bool floored)
 {
     int sl = min(player_total_spell_levels(), 99);
 
-    for (const spell_type spell : you.spells)
+    for (const ESpellType spell : you.spells)
     {
         if (spell != SPELL_NO_SPELL)
             sl -= spell_difficulty(spell);
@@ -1357,7 +1357,7 @@ int player_spell_levels(bool floored)
     return sl;
 }
 
-int player::piety() const
+int Player::piety() const
 {
     if (you.attribute[ATTR_OSTRACISM] == 0 || !god_cares_about_ostracism())
         return raw_piety;
@@ -2350,17 +2350,17 @@ bool player_omnireflects()
     return you.unrand_equipped(UNRAND_WARLOCK_MIRROR);
 }
 
-int player::temp_ac_mod() const
+int Player::temp_ac_mod() const
 {
     return armour_class_scaled(100) - base_ac(100);
 }
 
-int player::temp_ev_mod() const
+int Player::temp_ev_mod() const
 {
     return evasion_scaled(100) - evasion_scaled(100, true);
 }
 
-int player::temp_sh_mod() const
+int Player::temp_sh_mod() const
 {
     return player_shield_class(1, false, false) - player_shield_class(1, false, true);
 }
@@ -2491,7 +2491,7 @@ static void _reduce_abyss_xp_timer(int exp)
 /// update penance for XP based gods
 static void _handle_xp_penance(int exp)
 {
-    vector<god_type> xp_gods;
+    vector<EGodType> xp_gods;
     for (god_iterator it; it; ++it)
     {
         if (xp_penance(*it))
@@ -2500,7 +2500,7 @@ static void _handle_xp_penance(int exp)
 
     if (!xp_gods.empty())
     {
-        god_type god = xp_gods[random2(xp_gods.size())];
+        EGodType god = xp_gods[random2(xp_gods.size())];
         reduce_xp_penance(god, exp);
     }
 }
@@ -2873,7 +2873,7 @@ static void _gain_innate_spells()
     for (int i = 0; i < spell_vec.size() && i < (you.experience_level - 1) / 2;
          i++)
     {
-        const spell_type spell = (spell_type)spell_vec[i].get_int();
+        const ESpellType spell = (ESpellType)spell_vec[i].get_int();
         if (spell == SPELL_NO_SPELL)
             continue; // spell lost due to lack of slots
         auto spindex = find(begin(you.spells), end(you.spells), spell);
@@ -2886,7 +2886,7 @@ static void _gain_innate_spells()
         {
             for (int j = 0; j < i; j++)
             {
-                const spell_type oldspell = (spell_type)spell_vec[j].get_int();
+                const ESpellType oldspell = (ESpellType)spell_vec[j].get_int();
                 if (oldspell == SPELL_NO_SPELL)
                     continue;
                 auto oldindex = find(begin(you.spells), end(you.spells),
@@ -2924,7 +2924,7 @@ static void _revenant_spell_gift()
     // which I'd independetly like to fix, but this will do for now.)
     you.props[ENKINDLE_CHARGES_KEY].get_int() = 1;
 
-    const static vector<pair<spell_type, string>> enkindle_gifts =
+    const static vector<pair<ESpellType, string>> enkindle_gifts =
     {
         {SPELL_FOXFIRE, "wisps of flame dancing upon you"},
         {SPELL_FREEZE, "the chill of winter seizing you"},
@@ -2935,7 +2935,7 @@ static void _revenant_spell_gift()
         {SPELL_POISONOUS_VAPOURS, "the taste of poison filling your lungs"},
     };
 
-    vector<spell_type> gift_possibilities;
+    vector<ESpellType> gift_possibilities;
     for (const auto& spell : enkindle_gifts)
         if (!you.has_spell(spell.first))
             gift_possibilities.push_back(spell.first);
@@ -2948,7 +2948,7 @@ static void _revenant_spell_gift()
         return;
     }
 
-    const spell_type spell = gift_possibilities[random2(gift_possibilities.size())];
+    const ESpellType spell = gift_possibilities[random2(gift_possibilities.size())];
     string msg;
     for (const auto& gift : enkindle_gifts)
     {
@@ -3085,7 +3085,7 @@ void level_change(bool skip_attribute_increase)
                     // time passing do_level_up = true.
 
                     uint8_t saved_skills[NUM_SKILLS];
-                    for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+                    for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
                     {
                         saved_skills[sk] = you.skills[sk];
                         check_skill_level_change(sk, false);
@@ -3102,7 +3102,7 @@ void level_change(bool skip_attribute_increase)
                     // Produce messages about skill increases/decreases. We
                     // restore one skill level at a time so that at most the
                     // skill being checked is at the wrong level.
-                    for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+                    for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
                     {
                         const int oldapt = species_apt(sk, SP_BASE_DRACONIAN);
                         const int newapt = species_apt(sk, you.species);
@@ -3145,9 +3145,9 @@ void level_change(bool skip_attribute_increase)
             {
                 bool gave_message = false;
                 int level = 0;
-                mutation_type first_body_facet = NUM_MUTATIONS;
+                EMutationType first_body_facet = NUM_MUTATIONS;
 
-                for (const player::demon_trait trait : you.demonic_traits)
+                for (const Player::demon_trait trait : you.demonic_traits)
                 {
                     if (is_body_facet(trait.mutation))
                     {
@@ -3174,7 +3174,7 @@ void level_change(bool skip_attribute_increase)
                     }
                 }
 
-                for (const player::demon_trait trait : you.demonic_traits)
+                for (const Player::demon_trait trait : you.demonic_traits)
                 {
                     if (trait.level_gained == you.experience_level)
                     {
@@ -3604,7 +3604,7 @@ void display_char_status()
     }
 }
 
-bool player::clarity(bool items) const
+bool Player::clarity(bool items) const
 {
     if (you.get_mutation_level(MUT_CLARITY))
         return true;
@@ -3612,41 +3612,41 @@ bool player::clarity(bool items) const
     if (have_passive(passive_t::clarity))
         return true;
 
-    return actor::clarity(items);
+    return Actor::clarity(items);
 }
 
-bool player::faith(bool items) const
+bool Player::faith(bool items) const
 {
-    return you.has_mutation(MUT_FAITH) || actor::faith(items);
+    return you.has_mutation(MUT_FAITH) || Actor::faith(items);
 }
 
-bool player::reflection(bool items) const
+bool Player::reflection(bool items) const
 {
     if (you.duration[DUR_DIVINE_SHIELD])
         return true;
 
-    return actor::reflection(items);
+    return Actor::reflection(items);
 }
 
 /// Does the player have permastasis?
-bool player::stasis() const
+bool Player::stasis() const
 {
     return species == SP_FORMICID;
 }
 
-bool player::can_burrow() const
+bool Player::can_burrow() const
 {
     return species == SP_FORMICID;
 }
 
-bool player::cloud_immune(bool items) const
+bool Player::cloud_immune(bool items) const
 {
     return have_passive(passive_t::cloud_immunity)
            || you.duration[DUR_TEMP_CLOUD_IMMUNITY]
-           || actor::cloud_immune(items);
+           || Actor::cloud_immune(items);
 }
 
-bool player::sunder_is_ready() const
+bool Player::sunder_is_ready() const
 {
     if (you.attribute[ATTR_SUNDERING_CHARGE] >= 0
         && you.attribute[ATTR_SUNDERING_CHARGE] < SUNDERING_THRESHOLD)
@@ -3749,7 +3749,7 @@ unsigned int exp_needed(int lev, int exp_apt)
 }
 
 // returns bonuses from rings of slaying, etc.
-int player::slaying(bool throwing, bool random) const
+int Player::slaying(bool throwing, bool random) const
 {
     int ret = 0;
 
@@ -3794,7 +3794,7 @@ int player::slaying(bool throwing, bool random) const
 // a given property. Slow if any randarts are worn, so avoid where
 // possible. If `matches' is non-nullptr, items with nonzero property are
 // pushed onto *matches.
-int player::scan_artefacts(artefact_prop_type which_property,
+int Player::scan_artefacts(artefact_prop_type which_property,
                            vector<const item_def *> *matches) const
 {
     // First, fetch the property total from our cache.
@@ -3826,7 +3826,7 @@ int player::scan_artefacts(artefact_prop_type which_property,
  * how much MP they can spend per attack, depending on their available MP (or
  * HP if they're a Djinn).
  */
-int player::infusion_amount() const
+int Player::infusion_amount() const
 {
     int cost = 0;
     if (you.unrand_equipped(UNRAND_POWER_GLOVES))
@@ -4766,7 +4766,7 @@ int poison_survival()
     return min(prediction1, prediction2);
 }
 
-bool miasma_player(actor *who, string source_aux)
+bool miasma_player(Actor *who, string source_aux)
 {
     ASSERT(!crawl_state.game_is_arena());
 
@@ -5378,7 +5378,7 @@ bool land_player(bool quiet)
     return true;
 }
 
-player::player()
+Player::Player()
 {
     // warning: this constructor is called for `you` in an indeterminate order
     // with respect to other globals, and so anything that depends on a global
@@ -5659,7 +5659,7 @@ player::player()
     clear_place_info();
 }
 
-void player::init_skills()
+void Player::init_skills()
 {
     auto_training = !(Options.default_manual_training);
     skills.init(0);
@@ -5675,7 +5675,7 @@ void player::init_skills()
     exercises_all.clear();
 }
 
-player_save_info& player_save_info::operator=(const player& rhs)
+player_save_info& player_save_info::operator=(const Player& rhs)
 {
     // TODO: maybe seed, version?
     name             = rhs.your_name;
@@ -5700,7 +5700,7 @@ player_save_info& player_save_info::operator=(const player& rhs)
     return *this;
 }
 
-void player::init_from_save_info(const player_save_info &s)
+void Player::init_from_save_info(const player_save_info &s)
 {
     your_name         = s.name;
     prev_save_version = s.prev_save_version;
@@ -5761,7 +5761,7 @@ string player_save_info::short_desc(bool use_qualifier) const
     return desc.str();
 }
 
-player::~player()
+Player::~Player()
 {
     if (CrawlIsCrashing && save)
     {
@@ -5772,7 +5772,7 @@ player::~player()
     ASSERT(!save); // the save file should be closed or deleted
 }
 
-bool player::airborne() const
+bool Player::airborne() const
 {
     if (get_form()->forbids_flight())
         return false;
@@ -5784,10 +5784,10 @@ bool player::airborne() const
         || get_form()->enables_flight();
 }
 
-int player::rampaging() const
+int Player::rampaging() const
 {
     int rampage = 0;
-    rampage += actor::rampaging();
+    rampage += Actor::rampaging();
 
     if (you.has_mutation(MUT_ROLLPAGE))
         rampage++;
@@ -5806,12 +5806,12 @@ int player::rampaging() const
     return rampage;
 }
 
-bool player::is_banished() const
+bool Player::is_banished() const
 {
     return banished;
 }
 
-bool player::is_sufficiently_rested(bool starting) const
+bool Player::is_sufficiently_rested(bool starting) const
 {
     // Only return false if resting will actually help. Anything here should
     // explicitly trigger an appropriate activity interrupt to prevent infinite
@@ -5833,29 +5833,29 @@ bool player::is_sufficiently_rested(bool starting) const
         && (can_freely_move || !hp_interrupts);
 }
 
-bool player::in_water() const
+bool Player::in_water() const
 {
     return !airborne() && !you.can_water_walk() && feat_is_water(env.grid(pos()));
 }
 
-bool player::in_liquid() const
+bool Player::in_liquid() const
 {
     return in_water() || liquefied_ground();
 }
 
-bool player::can_swim(bool permanently) const
+bool Player::can_swim(bool permanently) const
 {
     return cur_form(!permanently)->player_can_swim();
 }
 
 /// Can the player do a passing imitation of a notorious Palestinian?
-bool player::can_water_walk() const
+bool Player::can_water_walk() const
 {
     return have_passive(passive_t::water_walk)
            || you.props.exists(TEMP_WATERWALK_KEY);
 }
 
-int player::visible_igrd(const coord_def &where) const
+int Player::visible_igrd(const coord_def &where) const
 {
     if (feat_eliminates_items(env.grid(where)))
         return NON_ITEM;
@@ -5863,12 +5863,12 @@ int player::visible_igrd(const coord_def &where) const
     return env.igrid(where);
 }
 
-bool player::has_spell(spell_type spell) const
+bool Player::has_spell(ESpellType spell) const
 {
     return find(begin(spells), end(spells), spell) != end(spells);
 }
 
-bool player::has_any_spells() const
+bool Player::has_any_spells() const
 {
     for (int i = 0; i < MAX_KNOWN_SPELLS; ++i)
         if (spells[i] != SPELL_NO_SPELL)
@@ -5877,7 +5877,7 @@ bool player::has_any_spells() const
     return false;
 }
 
-bool player::cannot_speak() const
+bool Player::cannot_speak() const
 {
     if (you.is_silenced())
         return true;
@@ -5895,7 +5895,7 @@ bool player::cannot_speak() const
  * @param directed      Whether you're shouting at anyone in particular.
  * @return              A shouty kind of verb.
  */
-string player::shout_verb(bool directed) const
+string Player::shout_verb(bool directed) const
 {
     if (!get_form()->shout_verb.empty())
         return get_form()->shout_verb;
@@ -5909,19 +5909,19 @@ string player::shout_verb(bool directed) const
  *
  * @return The noise produced by a single player shout.
  */
-int player::shout_volume() const
+int Player::shout_volume() const
 {
     const int base_noise = 12 + get_form()->shout_volume_modifier;
 
     return base_noise + 4 * (get_mutation_level(MUT_SCREAM));
 }
 
-void player::god_conduct(conduct_type thing_done, int level)
+void Player::god_conduct(conduct_type thing_done, int level)
 {
     ::did_god_conduct(thing_done, level);
 }
 
-void player::banish(const actor* /*agent*/, const string &who, bool force)
+void Player::banish(const Actor* /*agent*/, const string &who, bool force)
 {
     ASSERT(!crawl_state.game_is_arena());
     if (brdepth[BRANCH_ABYSS] == -1)
@@ -5973,7 +5973,7 @@ void player::banish(const actor* /*agent*/, const string &who, bool force)
  *
  * @return The (scaled or unscaled) noise level heard by the player.
  */
-int player::get_noise_perception(bool adjusted) const
+int Player::get_noise_perception(bool adjusted) const
 {
     // los_noise_last_turn is already normalized for the branch's ambient
     // noise.
@@ -6002,34 +6002,34 @@ int player::get_noise_perception(bool adjusted) const
     return BAR_MAX;
 }
 
-bool player::can_be_paralysed() const
+bool Player::can_be_paralysed() const
 {
     return !stasis() && !duration[DUR_STUN_IMMUNITY];
 }
 
-bool player::paralysed() const
+bool Player::paralysed() const
 {
     return duration[DUR_PARALYSIS];
 }
 
-bool player::cannot_act() const
+bool Player::cannot_act() const
 {
     return asleep() || paralysed() || petrified()
             || you.duration[DUR_VEXED]
             || you.duration[DUR_DAZED];
 }
 
-bool player::helpless() const
+bool Player::helpless() const
 {
     return asleep() || paralysed() || petrified();
 }
 
-bool player::confused() const
+bool Player::confused() const
 {
     return duration[DUR_CONF];
 }
 
-bool player::is_silenced() const
+bool Player::is_silenced() const
 {
     return silenced(you.pos())
             || you.duration[DUR_FLOODED];
@@ -6045,22 +6045,22 @@ const char* player_silenced_reason()
         return "";
 }
 
-bool player::caught() const
+bool Player::caught() const
 {
     return attribute[ATTR_HELD];
 }
 
-bool player::petrifying() const
+bool Player::petrifying() const
 {
     return duration[DUR_PETRIFYING];
 }
 
-bool player::petrified() const
+bool Player::petrified() const
 {
     return duration[DUR_PETRIFIED];
 }
 
-bool player::liquefied_ground() const
+bool Player::liquefied_ground() const
 {
     return liquefied(pos())
            && you.species != SP_GREY_DRACONIAN
@@ -6072,7 +6072,7 @@ bool player::liquefied_ground() const
  *
  * XXX: why does this function exist?
  */
-bool player::shielded() const
+bool Player::shielded() const
 {
     return shield()
            || duration[DUR_DIVINE_SHIELD]
@@ -6086,7 +6086,7 @@ bool player::shielded() const
                 && !you.duration[DUR_ICEMAIL_DEPLETED]);
 }
 
-int player::shield_bonus() const
+int Player::shield_bonus() const
 {
     const int shield_class = player_shield_class();
     if (shield_class <= 0)
@@ -6095,14 +6095,14 @@ int player::shield_bonus() const
     return random2avg(shield_class * 2, 2) / 3 - 1;
 }
 
-int player::shield_bypass_ability(int tohit) const
+int Player::shield_bypass_ability(int tohit) const
 {
     return 15 + tohit / 2;
 }
 
-void player::shield_block_succeeded(actor *attacker)
+void Player::shield_block_succeeded(Actor *attacker)
 {
-    actor::shield_block_succeeded(attacker);
+    Actor::shield_block_succeeded(attacker);
 
     if (!you.duration[DUR_DIVINE_SHIELD])
         shield_blocks++;
@@ -6115,7 +6115,7 @@ void player::shield_block_succeeded(actor *attacker)
         count_action(CACT_BLOCK, -1, BLOCK_OTHER); // non-shield block
 }
 
-int player::missile_repulsion() const
+int Player::missile_repulsion() const
 {
     if (get_mutation_level(MUT_DISTORTION_FIELD) == 3
         || you.wearing_ego(OBJ_ARMOUR, SPARM_REPULSION)
@@ -6138,7 +6138,7 @@ int player::missile_repulsion() const
  * @return  The player's body armour's PARM_EVASION, if any, taking into account
  *          the sturdy frame mutation that reduces encumbrance.
  */
-int player::unadjusted_body_armour_penalty(bool archery) const
+int Player::unadjusted_body_armour_penalty(bool archery) const
 {
     const item_def *body_armour = you.body_armour();
     if (!body_armour)
@@ -6158,7 +6158,7 @@ int player::unadjusted_body_armour_penalty(bool archery) const
  * @return          A penalty to EV based quadratically on body armour
  *                  encumbrance.
  */
-int player::adjusted_body_armour_penalty(int scale, bool archery) const
+int Player::adjusted_body_armour_penalty(int scale, bool archery) const
 {
     const int base_ev_penalty = unadjusted_body_armour_penalty(archery);
 
@@ -6173,7 +6173,7 @@ int player::adjusted_body_armour_penalty(int scale, bool archery) const
  * @param scale     A scale to multiply the result by, to avoid precision loss.
  * @return          A penalty to EV based on shield weight.
  */
-int player::adjusted_shield_penalty(int scale) const
+int Player::adjusted_shield_penalty(int scale) const
 {
     const item_def *shield_l = shield();
     if (!shield_l)
@@ -6192,7 +6192,7 @@ int player::adjusted_shield_penalty(int scale) const
  * @param real whether to return the real value, or modified value.
  * @param temp whether to include modification by other temporary factors (e.g. heroism)
  */
-int player::skill(skill_type sk, int scale, bool real, bool temp) const
+int Player::skill(ESkillType sk, int scale, bool real, bool temp) const
 {
     // If you add another enhancement/reduction, be sure to change
     // SkillMenuSwitch::get_help() to reflect that
@@ -6312,7 +6312,7 @@ int stone_body_armour_bonus()
  * @return          The AC from that armour, including armour skill, mutations
  *                  & divine blessings, but not enchantments or egos.
  */
-int player::base_ac_from(const item_def &armour, int scale, bool include_form) const
+int Player::base_ac_from(const item_def &armour, int scale, bool include_form) const
 {
     const int base = property(armour, PARM_AC) * scale;
 
@@ -6339,7 +6339,7 @@ int player::base_ac_from(const item_def &armour, int scale, bool include_form) c
  * @param temp Whether to account for transformations.
  * @returns how much AC you are getting from your species "fake mutations" * 100
  */
-int player::racial_ac(bool temp) const
+int Player::racial_ac(bool temp) const
 {
     const bool suppress = temp && (form_changes_anatomy() || form_changes_substance());
 
@@ -6384,13 +6384,13 @@ class mutation_ac_changes{
             return ac_change * 100;
         }
 
-        mutation_ac_changes(mutation_type mut_aug, vector<int> ac_changes_aug)
+        mutation_ac_changes(EMutationType mut_aug, vector<int> ac_changes_aug)
         : mut (mut_aug), ac_changes (ac_changes_aug)
         {
         }
 
     private:
-        mutation_type mut;
+        EMutationType mut;
         vector<int> ac_changes;
 };
 
@@ -6424,7 +6424,7 @@ vector<mutation_ac_changes> all_mutation_ac_changes = {
  * @return  The player's AC gain from mutation, with 100 scaling (i.e,
  *          the returned result 100 times the UI shows as of Jan 2020)
 */
-int player::ac_changes_from_mutations() const
+int Player::ac_changes_from_mutations() const
 {
 
     int AC = 0;
@@ -6451,7 +6451,7 @@ int player::ac_changes_from_mutations() const
  * @param   A scale by which the player's base AC is multiplied.
  * @return  The player's AC, multiplied by the given scale.
  */
-int player::base_ac(int scale) const
+int Player::base_ac(int scale) const
 {
     int AC = 0;
 
@@ -6488,7 +6488,7 @@ int player::base_ac(int scale) const
     return AC * scale / 100;
 }
 
-int player::corrosion_amount() const
+int Player::corrosion_amount() const
 {
     int corrosion = 0;
 
@@ -6513,12 +6513,12 @@ static int _meek_bonus()
     return min(max(0, (scale_top - you.hp) / hp_per_ac), max_ac);
 }
 
-int player::armour_class() const
+int Player::armour_class() const
 {
     return div_rand_round(armour_class_scaled(100), 100);
 }
 
-int player::armour_class_scaled(int scale) const
+int Player::armour_class_scaled(int scale) const
 {
     int AC = base_ac(100);
 
@@ -6566,7 +6566,7 @@ int player::armour_class_scaled(int scale) const
     return AC * scale / 100;
 }
 
-void player::refresh_rampage_hints()
+void Player::refresh_rampage_hints()
 {
     rampage_hints.clear();
     const int rampage = you.rampaging();
@@ -6578,7 +6578,7 @@ void player::refresh_rampage_hints()
         if (!(delta.x || delta.y))
             continue;
 
-        const monster* target = get_rampage_target(delta);
+        const Monster* target = get_rampage_target(delta);
         if (!target)
             continue;
 
@@ -6600,7 +6600,7 @@ void player::refresh_rampage_hints()
   *
   * \return GDR as a percentage.
   **/
-int player::gdr_perc(bool random) const
+int Player::gdr_perc(bool random) const
 {
     int ac = random ? armour_class() : armour_class_scaled(1);
     return (int)(16 * sqrt(sqrt(max(0, ac))));
@@ -6615,7 +6615,7 @@ int player::gdr_perc(bool random) const
                            if any. May be null.
  * @return                 The player's relevant EV.
  */
-int player::evasion(bool ignore_temporary, const actor* act) const
+int Player::evasion(bool ignore_temporary, const Actor* act) const
 {
     int base_evasion = div_rand_round(_player_evasion(100, ignore_temporary), 100);
 
@@ -6626,7 +6626,7 @@ int player::evasion(bool ignore_temporary, const actor* act) const
     return base_evasion - invis_penalty;
 }
 
-int player::evasion_scaled(int scale, bool ignore_temporary, const actor* act) const
+int Player::evasion_scaled(int scale, bool ignore_temporary, const Actor* act) const
 {
     int base_evasion = _player_evasion(scale, ignore_temporary);
 
@@ -6652,7 +6652,7 @@ int player::evasion_scaled(int scale, bool ignore_temporary, const actor* act) c
  * @param fail      The player's raw spell fail for all spells if this item
  *                  were equipped.
  */
-void player::preview_stats_with_specific_item(int scale, const item_def& new_item,
+void Player::preview_stats_with_specific_item(int scale, const item_def& new_item,
                                               int *ac, int *ev, int *sh,
                                               FixedVector<int, MAX_KNOWN_SPELLS> *fail)
 {
@@ -6736,7 +6736,7 @@ void player::preview_stats_with_specific_item(int scale, const item_def& new_ite
     you.inv[ENDOFPACK].clear();
 }
 
-void player::preview_stats_without_specific_item(int scale,
+void Player::preview_stats_without_specific_item(int scale,
                                                  const item_def& item_to_remove,
                                                  int *ac, int *ev, int *sh,
                                                  FixedVector<int, MAX_KNOWN_SPELLS> *fail)
@@ -6771,7 +6771,7 @@ void player::preview_stats_without_specific_item(int scale,
  * @param fail      The player's raw spell fail for all spells if this item
  *                  were equipped.
  */
-void player::preview_stats_in_specific_form(int scale, const item_def& talisman,
+void Player::preview_stats_in_specific_form(int scale, const item_def& talisman,
     int *ac, int *ev, int *sh,
     FixedVector<int, MAX_KNOWN_SPELLS> *fail)
 {
@@ -6823,7 +6823,7 @@ void player::preview_stats_in_specific_form(int scale, const item_def& talisman,
     you.inv[ENDOFPACK].clear();
 }
 
-bool player::heal(int amount)
+bool Player::heal(int amount)
 {
     int oldhp = hp;
     ::inc_hp(amount);
@@ -6839,7 +6839,7 @@ bool player::heal(int amount)
  * @param incl_forms Whether to take the player's current form into account.
  * @return          The player's holiness category.
  */
-mon_holy_type player::holiness(bool temp, bool incl_form) const
+mon_holy_type Player::holiness(bool temp, bool incl_form) const
 {
     mon_holy_type holi;
 
@@ -6873,25 +6873,25 @@ mon_holy_type player::holiness(bool temp, bool incl_form) const
 }
 
 // With temp (default true), report temporary effects such as lichform.
-bool player::undead_or_demonic(bool temp) const
+bool Player::undead_or_demonic(bool temp) const
 {
     // This is only for TSO-related stuff, so demonspawn are included.
     return undead_state(temp) || species == SP_DEMONSPAWN;
 }
 
-bool player::evil() const
+bool Player::evil() const
 {
     return is_evil_god(religion)
         || species == SP_DEMONSPAWN
-        || actor::evil();
+        || Actor::evil();
 }
 
-bool player::is_holy() const
+bool Player::is_holy() const
 {
     return bool(holiness() & MH_HOLY) || is_good_god(religion);
 }
 
-bool player::is_nonliving(bool temp, bool incl_form) const
+bool Player::is_nonliving(bool temp, bool incl_form) const
 {
     return bool(holiness(temp, incl_form) & MH_NONLIVING);
 }
@@ -6899,7 +6899,7 @@ bool player::is_nonliving(bool temp, bool incl_form) const
 // This is a stub. Check is used only for silver damage. Worship of chaotic
 // gods should probably be checked in the non-existing player::is_unclean,
 // which could be used for something Zin-related (such as a priestly monster).
-int player::how_chaotic(bool /*check_spells_god*/) const
+int Player::how_chaotic(bool /*check_spells_god*/) const
 {
     return 0;
 }
@@ -6911,50 +6911,50 @@ int player::how_chaotic(bool /*check_spells_god*/) const
  *
  * @return  Whether the player has no need to breathe.
  */
-bool player::is_unbreathing() const
+bool Player::is_unbreathing() const
 {
     return is_nonliving() || is_lifeless_undead()
            || bool(holiness() & MH_PLANT || form == transformation::jelly);
 }
 
-bool player::is_insubstantial() const
+bool Player::is_insubstantial() const
 {
     return form == transformation::wisp
         || form == transformation::storm
         || has_mutation(MUT_FORMLESS);
 }
 
-bool player::is_amorphous() const
+bool Player::is_amorphous() const
 {
     return form == transformation::aqua || form == transformation::jelly;
 }
 
-int player::res_corr() const
+int Player::res_corr() const
 {
     return player_res_corrosion();
 }
 
-int player::res_fire() const
+int Player::res_fire() const
 {
     return player_res_fire();
 }
 
-int player::res_steam() const
+int Player::res_steam() const
 {
     return player_res_steam();
 }
 
-int player::res_cold() const
+int Player::res_cold() const
 {
     return player_res_cold();
 }
 
-int player::res_elec() const
+int Player::res_elec() const
 {
     return player_res_electricity();
 }
 
-bool player::res_water_drowning() const
+bool Player::res_water_drowning() const
 {
     return is_unbreathing()
            || cur_form(true)->player_can_swim()
@@ -6962,12 +6962,12 @@ bool player::res_water_drowning() const
               && (!form_changes_anatomy() || you.form == transformation::dragon);
 }
 
-int player::res_poison(bool temp) const
+int Player::res_poison(bool temp) const
 {
     return player_res_poison(true, temp);
 }
 
-bool player::res_miasma(bool temp) const
+bool Player::res_miasma(bool temp) const
 {
     if (has_mutation(MUT_FOUL_STENCH)
         || is_nonliving(temp)
@@ -6983,12 +6983,12 @@ bool player::res_miasma(bool temp) const
 }
 
 
-bool player::res_sticky_flame() const
+bool Player::res_sticky_flame() const
 {
     return player_res_sticky_flame();
 }
 
-int player::res_holy_energy() const
+int Player::res_holy_energy() const
 {
     if (undead_or_demonic())
         return -1;
@@ -6999,7 +6999,7 @@ int player::res_holy_energy() const
     return 0;
 }
 
-int player::res_foul_flame() const
+int Player::res_foul_flame() const
 {
     if (undead_or_demonic())
         return 1;
@@ -7010,12 +7010,12 @@ int player::res_foul_flame() const
     return 0;
 }
 
-int player::res_negative_energy(bool intrinsic_only) const
+int Player::res_negative_energy(bool intrinsic_only) const
 {
     return player_prot_life(true, true, !intrinsic_only);
 }
 
-bool player::res_torment() const
+bool Player::res_torment() const
 {
     if (you.get_mutation_level(MUT_TORMENT_RESISTANCE) >= 2)
         return true;
@@ -7029,20 +7029,20 @@ bool player::res_torment() const
            ;
 }
 
-bool player::res_polar_vortex() const
+bool Player::res_polar_vortex() const
 {
     // Full control of the winds around you can negate a hostile polar vortex.
     return duration[DUR_VORTEX] ? 1 : 0;
 }
 
-bool player::res_petrify(bool temp) const
+bool Player::res_petrify(bool temp) const
 {
     return get_mutation_level(MUT_STONE_BODY)
            || cur_form(temp)->res_petrify()
            || is_insubstantial();
 }
 
-bool player::res_constrict() const
+bool Player::res_constrict() const
 {
     return is_insubstantial()
            || is_amorphous()
@@ -7052,7 +7052,7 @@ bool player::res_constrict() const
            || you.duration[DUR_CONSTRICTION_IMMUNITY];
 }
 
-int player::res_blind() const
+int Player::res_blind() const
 {
     if (bool(holiness() & MH_PLANT))
         return 2;
@@ -7062,7 +7062,7 @@ int player::res_blind() const
         return 0;
 }
 
-int player::willpower() const
+int Player::willpower() const
 {
     return player_willpower();
 }
@@ -7129,7 +7129,7 @@ int player_willpower(bool temp)
  * @return              Why the player is prevented from teleporting, if they
  *                      are; else, the empty string.
  */
-string player::no_tele_reason(bool blinking, bool temp) const
+string Player::no_tele_reason(bool blinking, bool temp) const
 {
     if (stasis())
         return "Your stasis prevents you from teleporting.";
@@ -7202,12 +7202,12 @@ string player::no_tele_reason(bool blinking, bool temp) const
  * @param temp          Are you being prevented by a temporary effect?
  * @return              Whether the player is prevented from teleportation.
  */
-bool player::no_tele(bool blinking, bool temp) const
+bool Player::no_tele(bool blinking, bool temp) const
 {
     return !no_tele_reason(blinking, temp).empty();
 }
 
-bool player::racial_permanent_flight() const
+bool Player::racial_permanent_flight() const
 {
     return has_mutation(MUT_TENGU_FLIGHT)
         || get_mutation_level(MUT_BIG_WINGS)
@@ -7217,7 +7217,7 @@ bool player::racial_permanent_flight() const
 /**
  * Check for sources of flight from species and (optionally) equipment.
  */
-bool player::permanent_flight(bool include_equip) const
+bool Player::permanent_flight(bool include_equip) const
 {
     if (get_form()->forbids_flight())
         return false;
@@ -7235,7 +7235,7 @@ bool player::permanent_flight(bool include_equip) const
  *
  * @return          Whether player spellcasting is an unholy act.
  */
-bool player::spellcasting_unholy() const
+bool Player::spellcasting_unholy() const
 {
     return you.unrand_equipped(UNRAND_MAJIN);
 }
@@ -7248,7 +7248,7 @@ bool player::spellcasting_unholy() const
  * @param temp  Whether to consider temporary effects (lichform)
  * @return      The player's undead state.
  */
-undead_state_type player::undead_state(bool temp) const
+undead_state_type Player::undead_state(bool temp) const
 {
     if (temp && form == transformation::death)
         return US_UNDEAD;
@@ -7257,7 +7257,7 @@ undead_state_type player::undead_state(bool temp) const
     return species::undead_type(species);
 }
 
-bool player::nightvision() const
+bool Player::nightvision() const
 {
     return have_passive(passive_t::nightvision)
            || (holiness() & MH_UNDEAD)
@@ -7266,7 +7266,7 @@ bool player::nightvision() const
            || you.unrand_equipped(UNRAND_SHADOWS);
 }
 
-int player::reach_range(bool include_weapon) const
+int Player::reach_range(bool include_weapon) const
 {
     const int bonus = you.form == transformation::aqua ? 2 : 0;
 
@@ -7281,29 +7281,29 @@ int player::reach_range(bool include_weapon) const
     return max(wpn_reach, off_reach) + bonus;
 }
 
-monster_type player::mons_species(bool /*zombie_base*/) const
+EMonsterType Player::mons_species(bool /*zombie_base*/) const
 {
     return species::to_mons_species(species);
 }
 
-bool player::poison(actor *agent, int amount, bool force)
+bool Player::poison(Actor *agent, int amount, bool force)
 {
     return ::poison_player(amount, agent? agent->name(DESC_A, true) : "", "",
                            force);
 }
 
-void player::expose_to_element(beam_type element, int _strength,
-                               const actor* /*source*/, bool slow_cold_blood)
+void Player::expose_to_element(EBeamType element, int _strength,
+                               const Actor* /*source*/, bool slow_cold_blood)
 {
     ::expose_player_to_element(element, _strength, slow_cold_blood);
 }
 
-void player::blink(bool ignore_stasis)
+void Player::blink(bool ignore_stasis)
 {
     uncontrolled_blink(ignore_stasis);
 }
 
-void player::teleport(bool now, bool wizard_tele)
+void Player::teleport(bool now, bool wizard_tele)
 {
     ASSERT(!crawl_state.game_is_arena());
     if (now)
@@ -7312,7 +7312,7 @@ void player::teleport(bool now, bool wizard_tele)
         you_teleport();
 }
 
-int player::hurt(const actor *agent, int amount, beam_type flavour,
+int Player::hurt(const Actor *agent, int amount, EBeamType flavour,
                  kill_method_type kill_type, string source, string aux,
                  bool /*cleanup_dead*/, bool /*attacker_effects*/)
 {
@@ -7350,7 +7350,7 @@ int player::hurt(const actor *agent, int amount, beam_type flavour,
  *               If empty, nothing will be printed.
  * @return Whether the player can be moved.
  */
-bool player::resists_dislodge(string event) const
+bool Player::resists_dislodge(string event) const
 {
     if (!you.unrand_equipped(UNRAND_MOUNTAIN_BOOTS))
         return false;
@@ -7359,7 +7359,7 @@ bool player::resists_dislodge(string event) const
     return true;
 }
 
-bool player::corrode(const actor* /*source*/, const char* corrosion_msg, int amount)
+bool Player::corrode(const Actor* /*source*/, const char* corrosion_msg, int amount)
 {
     // always increase duration, but...
     increase_duration(DUR_CORROSION, 10 + roll_dice(2, 4), 50,
@@ -7389,7 +7389,7 @@ bool player::corrode(const actor* /*source*/, const char* corrosion_msg, int amo
  *
  * @param evildoer the cause of this acid splash.
  */
-void player::splash_with_acid(actor* evildoer)
+void Player::splash_with_acid(Actor* evildoer)
 {
     const int dam = roll_dice(4, 3);
     const int post_res_dam = resist_adjust_damage(&you, BEAM_ACID, dam);
@@ -7410,12 +7410,12 @@ void player::splash_with_acid(actor* evildoer)
         corrode(evildoer);
 }
 
-bool player::drain(const actor */*who*/, bool quiet, int pow)
+bool Player::drain(const Actor */*who*/, bool quiet, int pow)
 {
     return drain_player(pow, !quiet);
 }
 
-void player::confuse(actor */*who*/, int str)
+void Player::confuse(Actor */*who*/, int str)
 {
     confuse_player(str);
 }
@@ -7428,7 +7428,7 @@ void player::confuse(actor */*who*/, int str)
  * @param str The number of turns the paralysis will last (plus 5 aut).
  * @param source Description of the source of the paralysis.
  */
-void player::paralyse(const actor *who, int str, string source)
+void Player::paralyse(const Actor *who, int str, string source)
 {
     ASSERT(!crawl_state.game_is_arena());
 
@@ -7474,7 +7474,7 @@ void player::paralyse(const actor *who, int str, string source)
         props.erase(DISABLED_BY_KEY);
 }
 
-void player::petrify(const actor *who, bool force)
+void Player::petrify(const Actor *who, bool force)
 {
     ASSERT(!crawl_state.game_is_arena());
 
@@ -7506,7 +7506,7 @@ void player::petrify(const actor *who, bool force)
     mprf(MSGCH_WARN, "You are slowing down.");
 }
 
-bool player::fully_petrify(bool /*quiet*/)
+bool Player::fully_petrify(bool /*quiet*/)
 {
     duration[DUR_PETRIFIED] = 6 * BASELINE_DELAY
                         + random2(4 * BASELINE_DELAY);
@@ -7521,7 +7521,7 @@ bool player::fully_petrify(bool /*quiet*/)
     return true;
 }
 
-bool player::vex(const actor* who, int dur, string source, string special_msg)
+bool Player::vex(const Actor* who, int dur, string source, string special_msg)
 {
     if (you.clarity())
     {
@@ -7561,7 +7561,7 @@ bool player::vex(const actor* who, int dur, string source, string special_msg)
     return true;
 }
 
-void player::give_stun_immunity(int dur)
+void Player::give_stun_immunity(int dur)
 {
     const int immunity = dur * BASELINE_DELAY;
     duration[DUR_STUN_IMMUNITY] = immunity;
@@ -7573,13 +7573,13 @@ void player::give_stun_immunity(int dur)
     }
 }
 
-void player::slow_down(actor */*foe*/, int str)
+void Player::slow_down(Actor */*foe*/, int str)
 {
     ::slow_player(str);
 }
 
 
-int player::has_claws(bool allow_tran) const
+int Player::has_claws(bool allow_tran) const
 {
     if (allow_tran)
     {
@@ -7593,13 +7593,13 @@ int player::has_claws(bool allow_tran) const
     return get_mutation_level(MUT_CLAWS, allow_tran);
 }
 
-bool player::has_usable_claws(bool allow_tran) const
+bool Player::has_usable_claws(bool allow_tran) const
 {
     return has_claws(allow_tran)
            && !you.equipment.innate_slot_is_covered(SLOT_GLOVES);
 }
 
-int player::has_talons(bool allow_tran) const
+int Player::has_talons(bool allow_tran) const
 {
     // XXX: Do merfolk in water belong under allow_tran?
     if (fishtail)
@@ -7608,13 +7608,13 @@ int player::has_talons(bool allow_tran) const
     return get_mutation_level(MUT_TALONS, allow_tran);
 }
 
-bool player::has_usable_talons(bool allow_tran) const
+bool Player::has_usable_talons(bool allow_tran) const
 {
     return has_talons(allow_tran)
            && !you.equipment.innate_slot_is_covered(SLOT_BOOTS);
 }
 
-int player::has_hooves(bool allow_tran) const
+int Player::has_hooves(bool allow_tran) const
 {
     // XXX: Do merfolk in water belong under allow_tran?
     if (fishtail)
@@ -7623,13 +7623,13 @@ int player::has_hooves(bool allow_tran) const
     return get_mutation_level(MUT_HOOVES, allow_tran);
 }
 
-bool player::has_usable_hooves(bool allow_tran) const
+bool Player::has_usable_hooves(bool allow_tran) const
 {
     return has_hooves(allow_tran)
            && !you.equipment.innate_slot_is_covered(SLOT_BOOTS);
 }
 
-int player::has_fangs(bool allow_tran) const
+int Player::has_fangs(bool allow_tran) const
 {
     if (allow_tran && form == transformation::dragon)
         return DRAGON_FANGS;
@@ -7637,12 +7637,12 @@ int player::has_fangs(bool allow_tran) const
     return get_mutation_level(MUT_FANGS, allow_tran);
 }
 
-int player::has_usable_fangs(bool allow_tran) const
+int Player::has_usable_fangs(bool allow_tran) const
 {
     return has_fangs(allow_tran);
 }
 
-bool player::has_tail(bool allow_tran) const
+bool Player::has_tail(bool allow_tran) const
 {
     if (allow_tran)
     {
@@ -7675,18 +7675,18 @@ bool player::has_tail(bool allow_tran) const
 
 // Whether the player has a usable offhand for the
 // purpose of punching.
-bool player::has_usable_offhand() const
+bool Player::has_usable_offhand() const
 {
     return !you.equipment.innate_slot_is_covered(SLOT_OFFHAND)
             && !you.equipment.innate_slot_is_covered(SLOT_WEAPON_OR_OFFHAND);
 }
 
-bool player::has_usable_tentacle() const
+bool Player::has_usable_tentacle() const
 {
     return usable_tentacles();
 }
 
-int player::usable_tentacles() const
+int Player::usable_tentacles() const
 {
     int numtentacle = has_usable_tentacles();
 
@@ -7708,17 +7708,17 @@ int player::usable_tentacles() const
     return free_tentacles;
 }
 
-int player::has_pseudopods(bool allow_tran) const
+int Player::has_pseudopods(bool allow_tran) const
 {
     return get_mutation_level(MUT_PSEUDOPODS, allow_tran);
 }
 
-int player::has_usable_pseudopods(bool allow_tran) const
+int Player::has_usable_pseudopods(bool allow_tran) const
 {
     return has_pseudopods(allow_tran);
 }
 
-int player::arm_count() const
+int Player::arm_count() const
 {
     // XX transformations? arm count per se isn't used by much though.
 
@@ -7726,7 +7726,7 @@ int player::arm_count() const
                     - get_mutation_level(MUT_MISSING_HAND);
 }
 
-int player::has_tentacles(bool allow_tran) const
+int Player::has_tentacles(bool allow_tran) const
 {
     // tentacles count as a mutation for these purposes. (TODO: realmut?)
     if (you.has_mutation(MUT_TENTACLE_ARMS, allow_tran))
@@ -7735,12 +7735,12 @@ int player::has_tentacles(bool allow_tran) const
     return 0;
 }
 
-int player::has_usable_tentacles(bool allow_tran) const
+int Player::has_usable_tentacles(bool allow_tran) const
 {
     return has_tentacles(allow_tran);
 }
 
-bool player::sicken(int amount)
+bool Player::sicken(int amount)
 {
     ASSERT(!crawl_state.game_is_arena());
 
@@ -7760,7 +7760,7 @@ bool player::sicken(int amount)
 }
 
 /// Can the player see invisible things?
-bool player::can_see_invisible() const
+bool Player::can_see_invisible() const
 {
     if (crawl_state.game_is_arena())
         return true;
@@ -7778,7 +7778,7 @@ bool player::can_see_invisible() const
 }
 
 /// Can the player see invisible things without needing items' help?
-bool player::innate_sinv() const
+bool Player::innate_sinv() const
 {
     if (has_mutation(MUT_ACUTE_VISION))
         return true;
@@ -7803,12 +7803,12 @@ bool player::innate_sinv() const
     return false;
 }
 
-bool player::invisible() const
+bool Player::invisible() const
 {
     return duration[DUR_INVIS] && !backlit();
 }
 
-bool player::visible_to(const actor *looker) const
+bool Player::visible_to(const Actor *looker) const
 {
     if (crawl_state.game_is_arena())
         return false;
@@ -7818,7 +7818,7 @@ bool player::visible_to(const actor *looker) const
     if (this == looker)
         return !invis_to;
 
-    const monster* mon = looker->as_monster();
+    const Monster* mon = looker->as_monster();
     return mon->friendly()
         || (!mon->has_ench(ENCH_BLIND) && !invis_to);
 }
@@ -7830,7 +7830,7 @@ bool player::visible_to(const actor *looker) const
  * @param temp If true, include temporary sources of being backlit.
  * @returns True if the player is backlit.
 */
-bool player::backlit(bool self_halo, bool temp) const
+bool Player::backlit(bool self_halo, bool temp) const
 {
     return temp && (player_harmful_contamination()
                     || duration[DUR_CORONA]
@@ -7844,13 +7844,13 @@ bool player::backlit(bool self_halo, bool temp) const
     // marking it perma-useless for meteors)
 }
 
-bool player::umbra() const
+bool Player::umbra() const
 {
     return !backlit() && umbraed() && !haloed();
 }
 
 // This is the imperative version.
-void player::backlight()
+void Player::backlight()
 {
     if (!duration[DUR_INVIS])
     {
@@ -7865,7 +7865,7 @@ void player::backlight()
     increase_duration(DUR_CORONA, random_range(15, 35), 250);
 }
 
-bool player::can_mutate() const
+bool Player::can_mutate() const
 {
     return true;
 }
@@ -7877,7 +7877,7 @@ bool player::can_mutate() const
  * @return Whether the player will mutate when mutated, instead of draining
  *         max HP.
  */
-bool player::can_safely_mutate(bool temp) const
+bool Player::can_safely_mutate(bool temp) const
 {
     if (!can_mutate())
         return false;
@@ -7887,17 +7887,17 @@ bool player::can_safely_mutate(bool temp) const
 }
 
 // Is the player too undead to bleed, rage, or polymorph?
-bool player::is_lifeless_undead(bool temp) const
+bool Player::is_lifeless_undead(bool temp) const
 {
     return undead_state(temp) == US_UNDEAD;
 }
 
-bool player::can_polymorph() const
+bool Player::can_polymorph() const
 {
     return !(transform_uncancellable || is_lifeless_undead());
 }
 
-bool player::has_blood(bool temp) const
+bool Player::has_blood(bool temp) const
 {
     if (is_lifeless_undead(temp))
         return false;
@@ -7913,7 +7913,7 @@ bool player::has_blood(bool temp) const
     return species::has_blood(you.species);
 }
 
-bool player::has_bones(bool temp) const
+bool Player::has_bones(bool temp) const
 {
     if (temp)
         return form_has_bones(you.form);
@@ -7921,7 +7921,7 @@ bool player::has_bones(bool temp) const
     return species::has_bones(you.species);
 }
 
-bool player::can_drink(bool temp) const
+bool Player::can_drink(bool temp) const
 {
     if (temp && (you.form == transformation::death
                     || you.duration[DUR_NO_POTIONS]))
@@ -7932,25 +7932,25 @@ bool player::can_drink(bool temp) const
 
 }
 
-bool player::is_stationary() const
+bool Player::is_stationary() const
 {
     return form == transformation::tree;
 }
 
-bool player::cannot_move() const
+bool Player::cannot_move() const
 {
     return is_stationary() || you.duration[DUR_NO_MOMENTUM]
                            || you.duration[DUR_FORTRESS_BLAST_TIMER];
 }
 
-bool player::malmutate(const actor* /*source*/, const string &reason)
+bool Player::malmutate(const Actor* /*source*/, const string &reason)
 {
     ASSERT(!crawl_state.game_is_arena());
 
     if (!can_mutate())
         return false;
 
-    const mutation_type mut_quality = one_chance_in(5) ? RANDOM_MUTATION
+    const EMutationType mut_quality = one_chance_in(5) ? RANDOM_MUTATION
                                                        : RANDOM_BAD_MUTATION;
     if (mutate(mut_quality, reason))
     {
@@ -7960,7 +7960,7 @@ bool player::malmutate(const actor* /*source*/, const string &reason)
     return false;
 }
 
-bool player::polymorph(int dur)
+bool Player::polymorph(int dur)
 {
     ASSERT(!crawl_state.game_is_arena());
 
@@ -8005,7 +8005,7 @@ bool player::polymorph(int dur)
 
 // Inflict some amount of Doom on the player. Returns true if this was enough
 // to cause a Bane to be inflicted.
-bool player::doom(int amount)
+bool Player::doom(int amount)
 {
     // Downscale amount of doom inflicted based on how many banes we currently have.
     int bane_count = 0;
@@ -8027,53 +8027,53 @@ bool player::doom(int amount)
     return false;
 }
 
-bool player::is_icy() const
+bool Player::is_icy() const
 {
     return false;
 }
 
-bool player::is_fiery() const
+bool Player::is_fiery() const
 {
     return false;
 }
 
-bool player::is_skeletal() const
+bool Player::is_skeletal() const
 {
     return false;
 }
 
-void player::shiftto(const coord_def &c)
+void Player::shiftto(const coord_def &c)
 {
     crawl_view.shift_player_to(c);
     set_position(c);
     clear_invalid_constrictions();
 }
 
-bool player::asleep() const
+bool Player::asleep() const
 {
     return duration[DUR_SLEEP];
 }
 
-bool player::can_feel_fear(bool include_unknown) const
+bool Player::can_feel_fear(bool include_unknown) const
 {
     return (you.holiness() & (MH_NATURAL | MH_DEMONIC | MH_HOLY))
            && (!include_unknown || (!you.clarity() && !you.berserk()));
 }
 
-bool player::can_throw_large_rocks() const
+bool Player::can_throw_large_rocks() const
 {
     return species::can_throw_large_rocks(species);
 }
 
-bool player::can_smell() const
+bool Player::can_smell() const
 {
     return !you.is_lifeless_undead(true);
 }
 
-bool player::can_sleep(bool holi_only) const
+bool Player::can_sleep(bool holi_only) const
 {
     return !you.duration[DUR_STUN_IMMUNITY]
-           && actor::can_sleep(holi_only);
+           && Actor::can_sleep(holi_only);
 }
 
 /**
@@ -8085,7 +8085,7 @@ bool player::can_sleep(bool holi_only) const
  *                  hibernation' (doesn't affect characters with rC, ignores
  *                  power), or by a normal sleep effect.
  */
-void player::put_to_sleep(actor* source, int dur, bool hibernate)
+void Player::put_to_sleep(Actor* source, int dur, bool hibernate)
 {
     ASSERT(!crawl_state.game_is_arena());
 
@@ -8129,7 +8129,7 @@ void player::put_to_sleep(actor* source, int dur, bool hibernate)
     redraw_evasion = true;
 }
 
-void player::wake_up(bool break_sleep, bool break_daze)
+void Player::wake_up(bool break_sleep, bool break_daze)
 {
     if (break_sleep && asleep())
     {
@@ -8149,17 +8149,17 @@ void player::wake_up(bool break_sleep, bool break_daze)
     }
 }
 
-bool player::may_pruneify() const {
+bool Player::may_pruneify() const {
     return you.unrand_equipped(UNRAND_PRUNE)
         && you.undead_state() == US_ALIVE;
 }
 
-int player::beam_resists(bolt &beam, int hurted, bool doEffects, string source)
+int Player::beam_resists(Bolt &beam, int hurted, bool doEffects, string source)
 {
     return check_your_resists(hurted, beam.flavour, source, &beam, doEffects);
 }
 
-bool player::shaftable() const
+bool Player::shaftable() const
 {
     return is_valid_shaft_level()
         && feat_is_shaftable(env.grid(pos()))
@@ -8169,7 +8169,7 @@ bool player::shaftable() const
 
 // Used for falling into traps and other bad effects, but is a slightly
 // different effect from the player invokable ability.
-bool player::do_shaft()
+bool Player::do_shaft()
 {
     // disabled in descent mode
     if (crawl_state.game_is_descent())
@@ -8197,7 +8197,7 @@ bool player::do_shaft()
     return true;
 }
 
-bool player::can_do_shaft_ability(bool quiet) const
+bool Player::can_do_shaft_ability(bool quiet) const
 {
     if (form_changes_anatomy())
     {
@@ -8241,7 +8241,7 @@ bool player::can_do_shaft_ability(bool quiet) const
 
 // Like do_shaft, but forced by the player.
 // It has a slightly different set of rules.
-bool player::do_shaft_ability()
+bool Player::do_shaft_ability()
 {
     if (can_do_shaft_ability(true))
     {
@@ -8258,28 +8258,28 @@ bool player::do_shaft_ability()
     }
 }
 
-bool player::did_escape_death() const
+bool Player::did_escape_death() const
 {
     return escaped_death_cause != NUM_KILLBY;
 }
 
-void player::reset_escaped_death()
+void Player::reset_escaped_death()
 {
     escaped_death_cause = NUM_KILLBY;
     escaped_death_aux   = "";
 }
 
-void player::add_gold(int delta)
+void Player::add_gold(int delta)
 {
     set_gold(gold + delta);
 }
 
-void player::del_gold(int delta)
+void Player::del_gold(int delta)
 {
     set_gold(gold - delta);
 }
 
-void player::set_gold(int amount)
+void Player::set_gold(int amount)
 {
     ASSERT(amount >= 0);
 
@@ -8305,7 +8305,7 @@ void player::set_gold(int amount)
     }
 }
 
-void player::increase_duration(duration_type dur, int turns, int cap,
+void Player::increase_duration(duration_type dur, int turns, int cap,
                                const char* msg)
 {
     if (msg)
@@ -8321,14 +8321,14 @@ void player::increase_duration(duration_type dur, int turns, int cap,
         duration[dur] = cap;
 }
 
-void player::set_duration(duration_type dur, int turns,
+void Player::set_duration(duration_type dur, int turns,
                           int cap, const char * msg)
 {
     duration[dur] = 0;
     increase_duration(dur, turns, cap, msg);
 }
 
-void player::goto_place(const level_id &lid)
+void Player::goto_place(const level_id &lid)
 {
     where_are_you = static_cast<branch_type>(lid.branch);
     depth = lid.depth;
@@ -8341,9 +8341,9 @@ static int _constriction_escape_chance(int attempts)
     return escape_chance[min(3, attempts) - 1];
 }
 
-bool player::attempt_escape()
+bool Player::attempt_escape()
 {
-    monster *themonst;
+    Monster *themonst;
 
     if (!is_constricted())
         return true;
@@ -8384,7 +8384,7 @@ bool player::attempt_escape()
     }
 }
 
-void player::sentinel_mark(bool trap)
+void Player::sentinel_mark(bool trap)
 {
     flash_tile(you.pos(), YELLOW, 120, TILE_BOLT_SENTINEL_MARK);
     if (duration[DUR_SENTINEL_MARK])
@@ -8406,7 +8406,7 @@ void player::sentinel_mark(bool trap)
  *
  * @return true iff there is an alarming monster anywhere near a fungusform player.
  */
-bool player::is_nervous()
+bool Player::is_nervous()
 {
     if (form != transformation::fungus)
         return false;
@@ -8424,7 +8424,7 @@ bool player::is_nervous()
  * @param mons  the monster to check
  * @return      true iff mons is non-null, player is fungal, and `mons` is a threatening monster.
  */
-bool player::made_nervous_by(const monster *mons)
+bool Player::made_nervous_by(const Monster *mons)
 {
     if (form != transformation::fungus)
         return false;
@@ -8443,7 +8443,7 @@ bool player::made_nervous_by(const monster *mons)
     return false;
 }
 
-void player::weaken(const actor */*attacker*/, int pow)
+void Player::weaken(const Actor */*attacker*/, int pow)
 {
     if (!duration[DUR_WEAK])
         mprf(MSGCH_WARN, "You feel your attacks grow feeble.");
@@ -8453,7 +8453,7 @@ void player::weaken(const actor */*attacker*/, int pow)
     increase_duration(DUR_WEAK, pow + random2(pow + 3), 50);
 }
 
-void player::diminish(const actor */*attacker*/, int pow)
+void Player::diminish(const Actor */*attacker*/, int pow)
 {
     if (!duration[DUR_DIMINISHED_SPELLS])
         mprf(MSGCH_WARN, "You feel your spells grow feeble.");
@@ -8463,7 +8463,7 @@ void player::diminish(const actor */*attacker*/, int pow)
     increase_duration(DUR_DIMINISHED_SPELLS, pow + random2(pow + 3), 50);
 }
 
-bool player::strip_willpower(actor */*attacker*/, int dur, bool quiet)
+bool Player::strip_willpower(Actor */*attacker*/, int dur, bool quiet)
 {
     // Only prints a message when you gain this status for the first time,
     // replicating old behavior. Should this change?
@@ -8475,7 +8475,7 @@ bool player::strip_willpower(actor */*attacker*/, int dur, bool quiet)
     return true;
 }
 
-bool player::drain_magic(actor */*attacker*/, int pow)
+bool Player::drain_magic(Actor */*attacker*/, int pow)
 {
     int amount = min(you.magic_points, random2avg(pow / 8, 3));
     if (!amount)
@@ -8486,7 +8486,7 @@ bool player::drain_magic(actor */*attacker*/, int pow)
     return true;
 }
 
-void player::daze(int dur)
+void Player::daze(int dur)
 {
     stop_delay(true, true);
     stop_directly_constricting_all();
@@ -8495,7 +8495,7 @@ void player::daze(int dur)
     you.duration[DUR_DAZED] += dur * BASELINE_DELAY;
 }
 
-void player::vitrify(const actor* /*attacker*/, int dur, bool quiet)
+void Player::vitrify(const Actor* /*attacker*/, int dur, bool quiet)
 {
     if (!quiet)
     {
@@ -8508,7 +8508,7 @@ void player::vitrify(const actor* /*attacker*/, int dur, bool quiet)
     you.increase_duration(DUR_VITRIFIED, dur, 50);
 }
 
-bool player::floodify(const actor* attacker, int dur, const char* substance)
+bool Player::floodify(const Actor* attacker, int dur, const char* substance)
 {
     if (res_water_drowning() || dur <= 0
         || duration[DUR_FLOODED] || duration[DUR_FLOODED_IMMUNITY])
@@ -8584,7 +8584,7 @@ static string _constriction_description()
 
     if (you.constricted_type == CONSTRICT_MELEE)
     {
-        const monster * const constrictor = monster_by_mid(you.constricted_by);
+        const Monster * const constrictor = monster_by_mid(you.constricted_by);
         ASSERT(constrictor);
 
         if (!cinfo.empty())
@@ -8598,7 +8598,7 @@ static string _constriction_description()
     {
         for (const auto &entry : *you.constricting)
         {
-            monster *whom = monster_by_mid(entry);
+            Monster *whom = monster_by_mid(entry);
             ASSERT(whom);
 
             if (whom->constricted_type != CONSTRICT_MELEE)
@@ -8655,7 +8655,7 @@ bool player_has_orb()
     return you.chapter == CHAPTER_ESCAPING;
 }
 
-bool player::form_uses_xl() const
+bool Player::form_uses_xl() const
 {
     // No body parts that translate in any way to something fisticuffs could
     // matter to, the attack mode is different. Plus, it's weird to have
@@ -8665,7 +8665,7 @@ bool player::form_uses_xl() const
     return !get_form()->get_unarmed_uses_skill();
 }
 
-bool player::can_wear_barding(bool temp) const
+bool Player::can_wear_barding(bool temp) const
 {
     if (temp && get_form()->slot_is_blocked(SLOT_BARDING))
         return false;
@@ -8717,17 +8717,17 @@ void print_potion_heal_message()
         mpr("Your system partially rejects the healing.");
 }
 
-bool player::can_potion_heal(bool temp)
+bool Player::can_potion_heal(bool temp)
 {
     return _get_potion_heal_factor(temp) > 0;
 }
 
-int player::scale_potion_healing(int healing_amount)
+int Player::scale_potion_healing(int healing_amount)
 {
     return div_rand_round(healing_amount * _get_potion_heal_factor(), 2);
 }
 
-int player::scale_potion_mp_healing(int healing_amount)
+int Player::scale_potion_mp_healing(int healing_amount)
 {
     // Slightly ugly to partially duplicate the logic of _get_potion_heal_factor()
     // but vine stalkers shouldn't be unable to get value out of !magic, and so
@@ -8743,14 +8743,14 @@ int player::scale_potion_mp_healing(int healing_amount)
 
 #define REV_PERCENT_KEY "rev_percent"
 
-int player::rev_percent() const
+int Player::rev_percent() const
 {
     if (!you.props.exists(REV_PERCENT_KEY))
         return 0;
     return you.props[REV_PERCENT_KEY].get_int();
 }
 
-int player::rev_tier() const
+int Player::rev_tier() const
 {
     const int rev = rev_percent();
     if (rev >= FULL_REV_PERCENT)
@@ -8763,7 +8763,7 @@ int player::rev_tier() const
     return 0;
 }
 
-void player::rev_down(int dur)
+void Player::rev_down(int dur)
 {
     // Drop from 100% to 0 in about 12 normal turns (120 aut).
     const int perc_lost = div_rand_round(dur * 5, 6);
@@ -8773,7 +8773,7 @@ void player::rev_down(int dur)
         you.redraw_armour_class = true;
 }
 
-void player::rev_up(int dur)
+void Player::rev_up(int dur)
 {
     // We want to hit 66% rev, where penalties vanish, in 40 aut on average.
     // Over that time, we'll lose 40*5/6 = ~34% to rev_down().
@@ -8987,7 +8987,7 @@ void player_close_door(coord_def doorpos)
 
     for (const coord_def& dc : all_door)
     {
-        if (monster* mon = monster_at(dc))
+        if (Monster* mon = monster_at(dc))
         {
             const bool mons_unseen = !you.can_see(*mon);
             if (mons_unseen || (mon->holiness() & MH_NONLIVING))
@@ -9131,7 +9131,7 @@ void player_close_door(coord_def doorpos)
  * @return               A string describing the action.
  *                       E.g. "tentacles smoulder", "paw is", etc.
  */
-string player::hands_verb(const string &plural_verb) const
+string Player::hands_verb(const string &plural_verb) const
 {
     bool plural;
     const string hand = hand_name(true, &plural);
@@ -9163,16 +9163,16 @@ static bool _is_end_punct(char c)
  * @return              A string describing the player's hands taking the
  *                      given action. E.g. "Your tentacle gains new energy."
  */
-string player::hands_act(const string &plural_verb,
+string Player::hands_act(const string &plural_verb,
                          const string &object) const
 {
     const bool space = !object.empty() && !_is_end_punct(object[0]);
     return "Your " + hands_verb(plural_verb) + (space ? " " : "") + object;
 }
 
-int player::inaccuracy() const
+int Player::inaccuracy() const
 {
-    int degree = actor::inaccuracy();
+    int degree = Actor::inaccuracy();
     if (get_mutation_level(MUT_MISSING_EYE))
         degree++;
     return degree;
@@ -9331,7 +9331,7 @@ static int _trickster_max_boost()
 }
 
 // Increment AC boost when applying a negative status effect to a monster.
-void trickster_trigger(const monster& victim, enchant_type ench)
+void trickster_trigger(const Monster& victim, enchant_type ench)
 {
     if (!_ench_triggers_trickster(ench))
         return;
@@ -9385,7 +9385,7 @@ int enkindle_max_charges()
     return 3 + you.experience_level * 3 / 20;
 }
 
-void maybe_harvest_memory(const monster& victim)
+void maybe_harvest_memory(const Monster& victim)
 {
     // No progress while status is active (or charges are full)
     if (you.duration[DUR_ENKINDLED]
@@ -9413,7 +9413,7 @@ void maybe_harvest_memory(const monster& victim)
 
 // Is the player immune to a particular hex because of their
 // intrinsic properties?
-bool player::immune_to_hex(const spell_type hex) const
+bool Player::immune_to_hex(const ESpellType hex) const
 {
     switch (hex)
     {
@@ -9450,7 +9450,7 @@ bool player::immune_to_hex(const spell_type hex) const
     // don't include the hidden "sleep immunity" duration
     case SPELL_SLEEP:
     case SPELL_DREAM_DUST:
-        return !actor::can_sleep();
+        return !Actor::can_sleep();
     case SPELL_HIBERNATION:
         return !can_hibernate();
     case SPELL_AGONY:
@@ -9461,7 +9461,7 @@ bool player::immune_to_hex(const spell_type hex) const
 }
 
 // Activate DUR_AGILE.
-void player::be_agile(int pow)
+void Player::be_agile(int pow)
 {
     const bool were_agile = you.duration[DUR_AGILITY] > 0;
     mprf(MSGCH_DURATION, "You feel %sagile all of a sudden.",
@@ -9472,13 +9472,13 @@ void player::be_agile(int pow)
         you.redraw_evasion = true;
 }
 
-bool player::allies_forbidden()
+bool Player::allies_forbidden()
 {
     return get_mutation_level(MUT_NO_LOVE)
            || have_passive(passive_t::no_allies);
 }
 
-item_def* player::active_talisman() const
+item_def* Player::active_talisman() const
 {
     if (cur_talisman >= 0)
         return &you.inv[cur_talisman];
@@ -9486,12 +9486,12 @@ item_def* player::active_talisman() const
         return nullptr;
 }
 
-void player::track_reprisal(reprisal_type rtype, mid_t target_mid)
+void Player::track_reprisal(reprisal_type rtype, mid_t target_mid)
 {
     reprisals.push_back({target_mid, rtype});
 }
 
-bool player::did_reprisal(reprisal_type rtype, mid_t target_mid)
+bool Player::did_reprisal(reprisal_type rtype, mid_t target_mid)
 {
     for (const auto& entry : reprisals)
         if (entry.first == target_mid && entry.second == rtype)
@@ -9500,7 +9500,7 @@ bool player::did_reprisal(reprisal_type rtype, mid_t target_mid)
     return false;
 }
 
-void player::did_trigger(player_trigger_type trigger)
+void Player::did_trigger(EPlayerTriggerType trigger)
 {
     triggers_done[trigger]++;
 }

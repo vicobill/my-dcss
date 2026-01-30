@@ -74,7 +74,7 @@ static int _invocations_level()
                         : 1;
 }
 
-int god_favour_rank(god_type which_god)
+int god_favour_rank(EGodType which_god)
 {
     if (which_god == GOD_GOZAG)
         return _gold_level();
@@ -84,7 +84,7 @@ int god_favour_rank(god_type which_god)
         return _piety_level(you.raw_piety);
 }
 
-static string _describe_favour(god_type which_god)
+static string _describe_favour(EGodType which_god)
 {
     if (player_under_penance())
     {
@@ -245,7 +245,7 @@ static const char *divine_title[][8] =
 };
 COMPILE_CHECK(ARRAYSZ(divine_title) == NUM_GODS);
 
-string god_title(god_type which_god, species_type which_species, int piety)
+string god_title(EGodType which_god, species_type which_species, int piety)
 {
     string title;
     if (player_under_penance(which_god))
@@ -312,7 +312,7 @@ static string _describe_ash_skill_boost()
 
 typedef pair<int, string> ancestor_upgrade;
 
-static const map<monster_type, vector<ancestor_upgrade> > ancestor_data =
+static const map<EMonsterType, vector<ancestor_upgrade> > ancestor_data =
 {
     { MONS_ANCESTOR_KNIGHT,
       { { 1,  "Flail" },
@@ -354,8 +354,8 @@ static string _describe_ancestor_upgrades()
         return "";
 
     string desc;
-    const monster_type ancestor =
-        static_cast<monster_type>(you.props[HEPLIAKLQANA_ALLY_TYPE_KEY].get_int());
+    const EMonsterType ancestor =
+        static_cast<EMonsterType>(you.props[HEPLIAKLQANA_ALLY_TYPE_KEY].get_int());
     const vector<ancestor_upgrade> *upgrades = map_find(ancestor_data,
                                                         ancestor);
 
@@ -453,15 +453,15 @@ static inline void _add_par(formatted_string &desc, const string &str)
  * @return              A description of the actions that cause this god's
  *                      wrath.
  */
-static string _describe_god_wrath_causes(god_type which_god)
+static string _describe_god_wrath_causes(EGodType which_god)
 {
     if (which_god == GOD_RU)
         return ""; // no wrath
-    vector<god_type> evil_gods;
-    vector<god_type> chaotic_gods;
+    vector<EGodType> evil_gods;
+    vector<EGodType> chaotic_gods;
     for (god_iterator it; it; ++it)
     {
-        const god_type god = *it;
+        const EGodType god = *it;
         if (is_evil_god(god))
             evil_gods.push_back(god);
         else if (is_chaotic_god(god)) // intentionally not including evil!
@@ -504,7 +504,7 @@ static string _describe_god_wrath_causes(god_type which_god)
  *
  * @param which_god     The god in question.
  */
-static formatted_string _god_wrath_description(god_type which_god)
+static formatted_string _god_wrath_description(EGodType which_god)
 {
     formatted_string desc;
 
@@ -553,7 +553,7 @@ static string _describe_deck_summary()
     return desc.str();
 }
 
-static formatted_string _god_extra_description(god_type which_god)
+static formatted_string _god_extra_description(EGodType which_god)
 {
     formatted_string desc;
 
@@ -604,10 +604,10 @@ static formatted_string _god_extra_description(god_type which_god)
  * @return              Info about gods which isn't covered by their powers,
  *                      likes, or dislikes.
  */
-static string _get_god_misc_info(god_type which_god)
+static string _get_god_misc_info(EGodType which_god)
 {
     string info = "";
-    skill_type skill = invo_skill(which_god);
+    ESkillType skill = invo_skill(which_god);
 
     switch (skill)
     {
@@ -635,7 +635,7 @@ static string _get_god_misc_info(god_type which_god)
  *
  * @param god       The god in question.
  */
-static formatted_string _detailed_god_description(god_type which_god)
+static formatted_string _detailed_god_description(EGodType which_god)
 {
     formatted_string desc;
     _add_par(desc, getLongDescription(god_name(which_god) + " powers"));
@@ -652,7 +652,7 @@ static formatted_string _detailed_god_description(god_type which_god)
  * @param which_god     The god in question.
  * @return              A format string, describing the god's ire (or lack of).
  */
-static string _raw_penance_message(god_type which_god)
+static string _raw_penance_message(EGodType which_god)
 {
     const int penance = you.penance[which_god];
 
@@ -693,7 +693,7 @@ static string _raw_penance_message(god_type which_god)
  * @param which_god     The god in question.
  * @return              A description of the god's ire (or lack thereof).
  */
-static string _god_penance_message(god_type which_god)
+static string _god_penance_message(EGodType which_god)
 {
     const string message = _raw_penance_message(which_god);
     return make_stringf(message.c_str(),
@@ -707,7 +707,7 @@ static string _god_penance_message(god_type which_god)
  *
  * @param which_god     The god in question.
  */
-static formatted_string _describe_god_powers(god_type which_god)
+static formatted_string _describe_god_powers(EGodType which_god)
 {
     formatted_string desc;
 
@@ -994,7 +994,7 @@ static formatted_string _describe_god_powers(god_type which_god)
     return desc;
 }
 
-static formatted_string _god_overview_description(god_type which_god)
+static formatted_string _god_overview_description(EGodType which_god)
 {
     formatted_string desc;
 
@@ -1031,7 +1031,7 @@ static formatted_string _god_overview_description(god_type which_god)
     return desc;
 }
 
-static void build_partial_god_ui(god_type which_god, shared_ptr<ui::Popup>& popup, shared_ptr<Switcher>& desc_sw, shared_ptr<Switcher>& more_sw)
+static void build_partial_god_ui(EGodType which_god, shared_ptr<ui::Popup>& popup, shared_ptr<Switcher>& desc_sw, shared_ptr<Switcher>& more_sw)
 {
     formatted_string topline;
     topline.textcolour(god_colour(which_god));
@@ -1114,7 +1114,7 @@ static void build_partial_god_ui(god_type which_god, shared_ptr<ui::Popup>& popu
     popup = make_shared<ui::Popup>(vbox);
 }
 
-static const string _god_service_fee_description(god_type which_god)
+static const string _god_service_fee_description(EGodType which_god)
 {
     const int fee = (which_god == GOD_GOZAG) ? gozag_service_fee() : 0;
 
@@ -1133,7 +1133,7 @@ static const string _god_service_fee_description(god_type which_god)
 }
 
 #ifdef USE_TILE_WEB
-static void _send_god_ui(god_type god, bool is_altar)
+static void _send_god_ui(EGodType god, bool is_altar)
 {
     tiles.json_open_object();
 
@@ -1168,7 +1168,7 @@ static void _send_god_ui(god_type god, bool is_altar)
 }
 #endif
 
-void describe_god(god_type which_god)
+void describe_god(EGodType which_god)
 {
     if (which_god == GOD_NO_GOD) //mv: No god -> say it and go away.
     {
@@ -1208,7 +1208,7 @@ void describe_god(god_type which_god)
     ui::run_layout(popup, done);
 }
 
-bool describe_god_with_join(god_type which_god)
+bool describe_god_with_join(EGodType which_god)
 {
     const string service_fee = _god_service_fee_description(which_god);
 

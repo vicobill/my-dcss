@@ -13,7 +13,7 @@
 #include "enum.h"
 #include "kill-dump-options-type.h"
 
-class monster;
+class Monster;
 struct monster_info;
 class reader;
 class writer;
@@ -21,7 +21,7 @@ class writer;
 // Not intended for external use!
 struct kill_monster_desc
 {
-    kill_monster_desc(const monster*);
+    kill_monster_desc(const Monster*);
     kill_monster_desc(const monster_info&);
     kill_monster_desc() { }
 
@@ -34,7 +34,7 @@ struct kill_monster_desc
         M_SHAPESHIFTER, // A shapeshifter pretending to be 'monnum'
     };
 
-    monster_type monnum;        // Number of the beast
+    EMonsterType monnum;        // Number of the beast
     name_modifier modifier;     // Nature of the beast
 
     struct less_than
@@ -52,7 +52,7 @@ struct kill_monster_desc
 class kill_def
 {
 public:
-    kill_def(const monster* mon);
+    kill_def(const Monster* mon);
     kill_def() : kills(0), exp(0)
     {
         // This object just says to the world that it's uninitialised
@@ -61,7 +61,7 @@ public:
     void save(writer&) const;
     void load(reader&);
 
-    void add_kill(const monster* mon, level_id place);
+    void add_kill(const Monster* mon, level_id place);
     void add_place(level_id place, bool force = false);
 
     void merge(const kill_def &k, bool unique_monster);
@@ -82,7 +82,7 @@ private:
 class kill_ghost
 {
 public:
-    kill_ghost(const monster* mon);
+    kill_ghost(const Monster* mon);
     kill_ghost() { }
 
     void save(writer&) const;
@@ -103,7 +103,7 @@ struct kill_exp
     string base_name;
     string desc;
 
-    monster_type monnum; // Number of the beast
+    EMonsterType monnum; // Number of the beast
     int modifier;        // Nature of the beast
 
     vector<level_id> places;
@@ -132,7 +132,7 @@ struct kill_exp
 class Kills
 {
 public:
-    void record_kill(const monster* mon);
+    void record_kill(const Monster* mon);
     void merge(const Kills &k);
 
     bool empty() const;
@@ -140,7 +140,7 @@ public:
     void load(reader&);
 
     int get_kills(vector<kill_exp> &v) const;
-    int num_kills(const monster* mon) const;
+    int num_kills(const Monster* mon) const;
     int num_kills(const monster_info& mon) const;
 private:
     int num_kills(kill_monster_desc desc) const;
@@ -152,23 +152,23 @@ private:
     kill_map    kills;
     ghost_vec   ghosts;
 
-    void record_ghost_kill(const monster* mon);
+    void record_ghost_kill(const Monster* mon);
 };
 
 class KillMaster
 {
 public:
-    void record_kill(const monster* mon, int killer, bool ispet);
+    void record_kill(const Monster* mon, int killer, bool ispet);
 
     bool empty() const;
     void save(writer&) const;
     void load(reader&);
 
     // Number of kills, by category.
-    int num_kills(const monster* mon, kill_category cat) const;
+    int num_kills(const Monster* mon, kill_category cat) const;
     int num_kills(const monster_info& mon, kill_category cat) const;
     // Number of kills, any category.
-    int num_kills(const monster* mon) const;
+    int num_kills(const Monster* mon) const;
     int num_kills(const monster_info& mon) const;
 
     int total_kills() const;

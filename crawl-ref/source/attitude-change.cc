@@ -29,10 +29,10 @@
 
 // Called whenever an already existing monster changes its attitude, possibly
 // temporarily.
-void mons_att_changed(monster* mon)
+void mons_att_changed(Monster* mon)
 {
     const mon_attitude_type att = mon->temp_attitude();
-    const monster_type mc = mons_base_type(*mon);
+    const EMonsterType mc = mons_base_type(*mon);
 
     if (mons_is_tentacle_head(mc)
         || mons_is_solo_tentacle(mc))
@@ -69,11 +69,11 @@ void mons_att_changed(monster* mon)
     mon->remove_summons(true);
 }
 
-static void _jiyva_convert_slime(monster* slime);
-static void _fedhas_neutralise_plant(monster* plant);
+static void _jiyva_convert_slime(Monster* slime);
+static void _fedhas_neutralise_plant(Monster* plant);
 
 /// For followers of Beogh, decide whether orcs will join you.
-void beogh_follower_convert(monster* mons, bool orc_hit)
+void beogh_follower_convert(Monster* mons, bool orc_hit)
 {
     if (you.religion != GOD_BEOGH || crawl_state.game_is_arena())
         return;
@@ -114,7 +114,7 @@ void beogh_follower_convert(monster* mons, bool orc_hit)
     }
 }
 
-void slime_convert(monster* mons)
+void slime_convert(Monster* mons)
 {
     if (have_passive(passive_t::neutral_slimes) && mons_is_slime(*mons)
         && !mons->neutral()
@@ -128,7 +128,7 @@ void slime_convert(monster* mons)
     }
 }
 
-void fedhas_neutralise(monster* mons)
+void fedhas_neutralise(Monster* mons)
 {
     if (have_passive(passive_t::friendly_plants)
         && mons->attitude == ATT_HOSTILE
@@ -142,7 +142,7 @@ void fedhas_neutralise(monster* mons)
 }
 
 // Make divine summons disappear on penance or excommunication from the god in question
-void dismiss_god_summons(god_type god)
+void dismiss_god_summons(EGodType god)
 {
     for (monster_iterator mi; mi; ++mi)
     {
@@ -157,7 +157,7 @@ void dismiss_god_summons(god_type god)
 }
 
 static void _print_converted_orc_speech(const string& key,
-                                        monster* mon,
+                                        Monster* mon,
                                         msg_channel_type channel)
 {
     string msg = getSpeakString("beogh_converted_orc_" + key);
@@ -171,7 +171,7 @@ static void _print_converted_orc_speech(const string& key,
 }
 
 // Orcs may turn good neutral when encountering followers of Beogh and leave you alone
-void beogh_convert_orc(monster* orc, conv_t conv)
+void beogh_convert_orc(Monster* orc, conv_t conv)
 {
     ASSERT(orc); // XXX: change to monster &orc
     ASSERT(mons_genus(orc->type) == MONS_ORC);
@@ -243,7 +243,7 @@ void beogh_convert_orc(monster* orc, conv_t conv)
     }
 }
 
-static void _fedhas_neutralise_plant(monster* plant)
+static void _fedhas_neutralise_plant(Monster* plant)
 {
     if (!plant
         || !fedhas_neutralises(*plant)
@@ -258,7 +258,7 @@ static void _fedhas_neutralise_plant(monster* plant)
     mons_att_changed(plant);
 }
 
-static void _jiyva_convert_slime(monster* slime)
+static void _jiyva_convert_slime(Monster* slime)
 {
     ASSERT(slime); // XXX: change to monster &slime
     ASSERT(mons_is_slime(*slime));
@@ -289,7 +289,7 @@ static void _jiyva_convert_slime(monster* slime)
     mons_att_changed(slime);
 }
 
-void gozag_set_bribe(monster* traitor)
+void gozag_set_bribe(Monster* traitor)
 {
     // Try to bribe the monster.
     const int bribability = gozag_type_bribable(traitor->type);
@@ -297,7 +297,7 @@ void gozag_set_bribe(monster* traitor)
     if (bribability <= 0 || traitor->friendly() || traitor->is_summoned())
         return;
 
-    const monster* leader = traitor->get_band_leader();
+    const Monster* leader = traitor->get_band_leader();
     if (leader)
     {
         if (leader->has_ench(ENCH_FRIENDLY_BRIBED)
@@ -321,7 +321,7 @@ void gozag_set_bribe(monster* traitor)
     }
 }
 
-void gozag_check_bribe(monster* traitor)
+void gozag_check_bribe(Monster* traitor)
 {
     branch_type branch = gozag_fixup_branch(you.where_are_you);
 
@@ -370,7 +370,7 @@ void gozag_check_bribe(monster* traitor)
     }
 }
 
-void gozag_break_bribe(monster* victim)
+void gozag_break_bribe(Monster* victim)
 {
     ASSERT(victim); // XXX: change to monster &victim
 
@@ -391,7 +391,7 @@ void gozag_break_bribe(monster* victim)
 }
 
 // Conversions and bribes.
-void do_conversions(monster* target)
+void do_conversions(Monster* target)
 {
         beogh_follower_convert(target);
         gozag_check_bribe(target);

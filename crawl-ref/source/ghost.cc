@@ -35,7 +35,7 @@
 #define MAX_GHOST_HP        400
 
 // Pan lord AOE conjuration spell list.
-static spell_type search_order_aoe_conj[] =
+static ESpellType search_order_aoe_conj[] =
 {
     SPELL_SYMBOL_OF_TORMENT,
     SPELL_FIRE_STORM,
@@ -48,7 +48,7 @@ static spell_type search_order_aoe_conj[] =
 };
 
 // Pan lord conjuration spell list.
-static spell_type search_order_conj[] =
+static ESpellType search_order_conj[] =
 {
     SPELL_CALL_DOWN_DAMNATION,
     SPELL_QUICKSILVER_BOLT,
@@ -68,7 +68,7 @@ static spell_type search_order_conj[] =
 };
 
 // Pan lord self-enchantment spell list.
-static spell_type search_order_selfench[] =
+static ESpellType search_order_selfench[] =
 {
     SPELL_HASTE,
     SPELL_SILENCE,
@@ -78,7 +78,7 @@ static spell_type search_order_selfench[] =
 };
 
 // Pan lord summoning spell list.
-static spell_type search_order_summon[] =
+static ESpellType search_order_summon[] =
 {
     SPELL_HAUNT,
     SPELL_MALIGN_GATEWAY,
@@ -89,7 +89,7 @@ static spell_type search_order_summon[] =
 };
 
 // Pan lord misc spell list.
-static spell_type search_order_misc[] =
+static ESpellType search_order_misc[] =
 {
     SPELL_DISPEL_UNDEAD_RANGE,
     SPELL_PARALYSE,
@@ -109,7 +109,7 @@ static spell_type search_order_misc[] =
  * All related to closing the gap with the player, or messing with their
  * movement.
  */
-static spell_type search_order_non_spellcaster[] =
+static ESpellType search_order_non_spellcaster[] =
 {
     SPELL_BLINKBOLT,
     SPELL_BLINK_CLOSE,
@@ -467,7 +467,7 @@ void ghost_demon::init_player_ghost()
             damage = property(weapon, PWPN_DAMAGE);
 
             // Bows skill doesn't make bow-bashing better.
-            skill_type sk = is_range_weapon(weapon) ? SK_FIGHTING
+            ESkillType sk = is_range_weapon(weapon) ? SK_FIGHTING
                                                     : item_attack_skill(weapon);
             damage *= 25 + you.skills[sk];
             damage /= 25;
@@ -540,7 +540,7 @@ int apostle_type_by_name(const string name)
     return APOSTLE_WARRIOR;
 }
 
-static const vector<random_pick_entry<spell_type>> wizard_primary_spells =
+static const vector<random_pick_entry<ESpellType>> wizard_primary_spells =
 {
   { -10,   5, 175, PEAK, SPELL_THROW_FLAME },
   { -10,   5, 175, PEAK, SPELL_THROW_FROST },
@@ -574,7 +574,7 @@ static const vector<random_pick_entry<spell_type>> wizard_primary_spells =
   { 70, 100,  90, RISE, SPELL_LEHUDIBS_CRYSTAL_SPEAR },
 };
 
-static const vector<random_pick_entry<spell_type>> wizard_secondary_spells =
+static const vector<random_pick_entry<ESpellType>> wizard_secondary_spells =
 {
   { 0,  100, 200, FLAT, SPELL_HASTE },
   { 0,  120, 250, FALL, SPELL_CONFUSE },
@@ -587,7 +587,7 @@ static const vector<random_pick_entry<spell_type>> wizard_secondary_spells =
   { 35, 100, 100,  FLAT, SPELL_BATTLESPHERE },
 };
 
-static const vector<random_pick_entry<spell_type>> priest_summon_spells =
+static const vector<random_pick_entry<ESpellType>> priest_summon_spells =
 {
   { -20,  30,  150, SEMI, SPELL_CALL_IMP },
   { -20,  35,  110, SEMI, SPELL_SUMMON_SCORPIONS },
@@ -599,7 +599,7 @@ static const vector<random_pick_entry<spell_type>> priest_summon_spells =
   { 85, 100, 35, RISE, SPELL_SUMMON_GREATER_DEMON },
 };
 
-static const vector<random_pick_entry<spell_type>> priest_spells =
+static const vector<random_pick_entry<ESpellType>> priest_spells =
 {
   { 0,  40,  150, FALL, SPELL_MINOR_HEALING },
   { 35, 100, 50,  FLAT, SPELL_INJURY_BOND },
@@ -615,7 +615,7 @@ static const vector<random_pick_entry<spell_type>> priest_spells =
   { 70, 100, 40, RISE, SPELL_CONJURE_LIVING_SPELLS },
 };
 
-static const vector<random_pick_entry<spell_type>> warrior_spells =
+static const vector<random_pick_entry<ESpellType>> warrior_spells =
 {
   { 0,  50,  175, FALL, SPELL_NO_SPELL },
   { 45, 175,  50, SEMI, SPELL_HASTE },
@@ -627,7 +627,7 @@ static const vector<random_pick_entry<spell_type>> warrior_spells =
 };
 
 // Map to modify base frequency, for spells that should be used much more/less than others
-static const map<spell_type, int> freq_map =
+static const map<ESpellType, int> freq_map =
 {
     {SPELL_BLINK, 15},
     {SPELL_BLINK_RANGE, 30},
@@ -645,7 +645,7 @@ static const map<spell_type, int> freq_map =
     {SPELL_MANIFOLD_ASSAULT, 40},
 };
 
-static bool _has_matching_elemental_school(spell_type spell1, spell_type spell2)
+static bool _has_matching_elemental_school(ESpellType spell1, ESpellType spell2)
 {
     const spschools_type disciplines1 = get_spell_disciplines(spell1);
     const spschools_type disciplines2 = get_spell_disciplines(spell2);
@@ -664,7 +664,7 @@ static bool _has_matching_elemental_school(spell_type spell1, spell_type spell2)
     return false;
 }
 
-static void _add_apostle_spell(monster_spells& spells, spell_type type,
+static void _add_apostle_spell(monster_spells& spells, ESpellType type,
                                int default_pow, mon_spell_slot_flag flag)
 {
     if (type == SPELL_NO_SPELL)
@@ -679,7 +679,7 @@ static void _add_apostle_spell(monster_spells& spells, spell_type type,
 
 void ghost_demon::pick_apostle_spells(apostle_type type, int pow)
 {
-    random_picker<spell_type, NUM_SPELLS> picker;
+    random_picker<ESpellType, NUM_SPELLS> picker;
 
     switch (type)
     {
@@ -710,10 +710,10 @@ void ghost_demon::pick_apostle_spells(apostle_type type, int pow)
             // that is not conjurations. Just to make the spellsets seem slightly
             // more themed than they would by chance.
 
-            const spell_type primary =
+            const ESpellType primary =
                 picker.pick(wizard_primary_spells, pow, SPELL_NO_SPELL);
 
-            spell_type primary2 = SPELL_NO_SPELL;
+            ESpellType primary2 = SPELL_NO_SPELL;
             int pow2 = max(-10, pow - random_range(0, 20));
             for (int tries = 0; tries < 3; ++tries)
             {
@@ -725,7 +725,7 @@ void ghost_demon::pick_apostle_spells(apostle_type type, int pow)
                 if (_has_matching_elemental_school(primary, primary2))
                     break;
             }
-            const spell_type secondary =
+            const ESpellType secondary =
                 picker.pick(wizard_secondary_spells, pow, SPELL_NO_SPELL);
 
             _add_apostle_spell(spells, primary, 45, MON_SPELL_WIZARD);
@@ -738,7 +738,7 @@ void ghost_demon::pick_apostle_spells(apostle_type type, int pow)
 
             if (spells.size() == 3 && one_chance_in(4))
             {
-                spell_type secondary2 = SPELL_NO_SPELL;
+                ESpellType secondary2 = SPELL_NO_SPELL;
                 while (secondary2 == secondary || secondary2 == SPELL_NO_SPELL)
                     secondary2 = picker.pick(wizard_secondary_spells, pow, SPELL_NO_SPELL);
                 _add_apostle_spell(spells, secondary2, 30, MON_SPELL_WIZARD);
@@ -755,7 +755,7 @@ void ghost_demon::pick_apostle_spells(apostle_type type, int pow)
             // more than one summon.
             bool summon_learned = false;
             int num_spells = 1 + x_chance_in_y(pow + 15, 100);
-            spell_type spell = SPELL_NO_SPELL;
+            ESpellType spell = SPELL_NO_SPELL;
             for (int i = 0; i < num_spells; ++i)
             {
                 if (!summon_learned && one_chance_in(3))
@@ -909,7 +909,7 @@ static attack_flavour _ugly_thing_colour_to_flavour(colour_t u_colour)
 void ghost_demon::init_ugly_thing(bool very_ugly, bool only_mutate,
                                   colour_t force_colour)
 {
-    const monster_type type = very_ugly ? MONS_VERY_UGLY_THING
+    const EMonsterType type = very_ugly ? MONS_VERY_UGLY_THING
                                         : MONS_UGLY_THING;
     const monsterentry* stats = get_monster_data(type);
 
@@ -1053,7 +1053,7 @@ void ghost_demon::init_spectral_weapon(const item_def& weapon)
 
 void ghost_demon::init_inugami_from_player(int power)
 {
-    const monster_type type = MONS_INUGAMI;
+    const EMonsterType type = MONS_INUGAMI;
     const monsterentry* stats = get_monster_data(type);
 
     speed = stats->speed;
@@ -1068,7 +1068,7 @@ void ghost_demon::init_inugami_from_player(int power)
 
 void ghost_demon::init_platinum_paragon(int power)
 {
-    const monster_type type = MONS_PLATINUM_PARAGON;
+    const EMonsterType type = MONS_PLATINUM_PARAGON;
     const monsterentry* stats = get_monster_data(type);
 
     speed = stats->speed;
@@ -1091,7 +1091,7 @@ void ghost_demon::add_spells()
     for (int i = 0; i < MAX_KNOWN_SPELLS; i++)
     {
         const int chance = max(0, 50 - failure_rate_to_int(raw_spell_fail(you.spells[i])));
-        const spell_type spell = translate_spell(you.spells[i]);
+        const ESpellType spell = translate_spell(you.spells[i]);
         if (spell != SPELL_NO_SPELL
             && !(get_spell_flags(spell) & spflag::no_ghost)
             && is_valid_mon_spell(spell)
@@ -1111,7 +1111,7 @@ bool ghost_demon::has_spells() const
 
 // When passed the number for player spells, returns approximate and
 // equivalent monster spells. Returns SPELL_NO_SPELL with no equivalent.
-spell_type ghost_demon::translate_spell(spell_type spell) const
+ESpellType ghost_demon::translate_spell(ESpellType spell) const
 {
     switch (spell)
     {
@@ -1176,7 +1176,7 @@ void ghost_demon::find_transiting_ghosts(
         {
             if (i->mons.type == MONS_PLAYER_GHOST)
             {
-                const monster& m = i->mons;
+                const Monster& m = i->mons;
                 if (m.ghost && !m.props.exists(MIRRORED_GHOST_KEY))
                 {
                     announce_ghost(*m.ghost);

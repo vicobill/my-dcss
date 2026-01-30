@@ -571,7 +571,7 @@ namespace quiver
             // This is redundant with a later check in fight_melee; but, the
             // way this check works, if the player overrides it once it won't
             // give a warning until they switch weapons. UI-wise, if there is
-            // going to be a targeter it makes sense to show it first.
+            // going to be a Targeter it makes sense to show it first.
             if (target.needs_targeting() && !wielded_weapon_check())
                 return;
 
@@ -585,7 +585,7 @@ namespace quiver
             args.top_prompt = quiver_description().tostring();
             args.self = confirm_prompt_type::cancel;
 
-            unique_ptr<targeter> hitfunc;
+            unique_ptr<Targeter> hitfunc;
             if (attack_cleaves(you))
             {
                 const int range = reach_range;
@@ -615,7 +615,7 @@ namespace quiver
             const coord_def delta = target.target - you.pos();
             const int x_distance  = abs(delta.x);
             const int y_distance  = abs(delta.y);
-            monster* mons = monster_at(target.target);
+            Monster* mons = monster_at(target.target);
 
             if (x_distance > reach_range || y_distance > reach_range)
             {
@@ -675,7 +675,7 @@ namespace quiver
                 random_choose(first_middle, second_middle);
 
                 bool success = true;
-                monster *midmons;
+                Monster *midmons;
                 if ((midmons = monster_at(middle))
                     && could_harm(&you, midmons)
                     && (midmons->type != MONS_SPECTRAL_WEAPON
@@ -990,7 +990,7 @@ namespace quiver
 
     };
 
-    static bool _spell_needs_manual_targeting(spell_type s)
+    static bool _spell_needs_manual_targeting(ESpellType s)
     {
         switch (s)
         {
@@ -1003,7 +1003,7 @@ namespace quiver
         }
     }
 
-    bool is_autofight_combat_spell(spell_type spell)
+    bool is_autofight_combat_spell(ESpellType spell)
     {
         return spell_is_direct_attack(spell)
             || spell == SPELL_FOXFIRE; // not a direct attack, but has sensible autofight behavior
@@ -1011,7 +1011,7 @@ namespace quiver
 
     struct spell_action : public action
     {
-        spell_action(spell_type s = SPELL_NO_SPELL)
+        spell_action(ESpellType s = SPELL_NO_SPELL)
             : spell(s), enabled_cache(false), col_cache(COL_USELESS)
         {
             invalidate();
@@ -1127,7 +1127,7 @@ namespace quiver
                 // this is a somewhat hacky way to allow non-interactive mode;
                 // the value of `target` doesn't matter for static targeters.
                 // Like the no-autofight case, if `interactive` is set
-                // before the call, will still pop up an interactive targeter.
+                // before the call, will still pop up an interactive Targeter.
                 target.target = you.pos();
             }
             // Use direction_chooser smart targeting by default.
@@ -1222,7 +1222,7 @@ namespace quiver
         }
 
     private:
-        spell_type spell;
+        ESpellType spell;
         bool enabled_cache;
         int col_cache;
     };
@@ -1235,7 +1235,7 @@ namespace quiver
     // * capstone abilities + stuff with a significant cost (revivify etc)
     // * abilities that vanish when triggered. E.g. fly *might* make more sense
     //   if it was a toggle, but that's not how it's implemented
-    static bool _pseudoability(ability_type a)
+    static bool _pseudoability(EAbilityType a)
     {
         if (   static_cast<int>(a) >= ABIL_FIRST_SACRIFICE
                     && static_cast<int>(a) <= ABIL_FINAL_SACRIFICE
@@ -1269,7 +1269,7 @@ namespace quiver
         }
     }
 
-    static bool _ability_quiver_range_check(ability_type abil,
+    static bool _ability_quiver_range_check(EAbilityType abil,
                                             bool quiet = true)
     {
         // Hacky: do some quiver-specific range checks for the sake of
@@ -1281,7 +1281,7 @@ namespace quiver
         // (What abilities are missing here?)
 
         if (get_dist_to_nearest_monster() > ability_range(abil)
-            && (get_ability_flags(abil) & abflag::targeting_mask))
+            && (get_ability_flags(abil) & EAbilityFlags::targeting_mask))
 
         {
             if (!quiet)
@@ -1291,7 +1291,7 @@ namespace quiver
         return true;
     }
 
-    bool is_autofight_combat_ability(ability_type ability)
+    bool is_autofight_combat_ability(EAbilityType ability)
     {
         switch (ability)
         {
@@ -1320,7 +1320,7 @@ namespace quiver
 
     struct ability_action : public action
     {
-        ability_action(ability_type a = ABIL_NON_ABILITY) : ability(a) { };
+        ability_action(EAbilityType a = ABIL_NON_ABILITY) : ability(a) { };
         void save(CrawlHashTable &save_target) const override; // defined below
 
         bool equals(const action &other) const override
@@ -1356,12 +1356,12 @@ namespace quiver
 
         bool is_dynamic_targeted() const
         {
-            return !!(get_ability_flags(ability) & abflag::targeting_mask);
+            return !!(get_ability_flags(ability) & EAbilityFlags::targeting_mask);
         }
 
         bool is_targeted() const override
         {
-            // hard-coded list of abilities that have a targeter
+            // hard-coded list of abilities that have a Targeter
             // there is no general way of getting this?
             // TODO: convert these to use the shared ability targeting code.
             switch (ability)
@@ -1438,7 +1438,7 @@ namespace quiver
             if (autofight_check())
                 return;
 
-            talent tal = get_talent(ability);
+            Talent tal = get_talent(ability);
             activate_talent(tal, &target);
 
             // TODO: does non-targeted case come up?
@@ -1486,7 +1486,7 @@ namespace quiver
         vector<shared_ptr<action>> get_fire_order(
             bool allow_disabled=true, bool menu=false) const override
         {
-            vector<talent> talents = your_talents(true, true);
+            vector<Talent> talents = your_talents(true, true);
             // goes by letter order
             vector<shared_ptr<action>> result;
 
@@ -1513,7 +1513,7 @@ namespace quiver
         }
 
     private:
-        ability_type ability;
+        EAbilityType ability;
     };
 
     struct consumable_action : public item_action
@@ -1556,7 +1556,7 @@ namespace quiver
 
         bool is_targeted() const override
         {
-            // only pot that might conceivably need a targeter is attraction?
+            // only pot that might conceivably need a Targeter is attraction?
             if (!is_valid() || you.inv[item_slot].base_type == OBJ_POTIONS
                 || !item_type_known(you.inv[item_slot]))
             {
@@ -1878,9 +1878,9 @@ namespace quiver
             return make_shared<ammo_action>(-1);
 #endif
         else if (type == "spell_action")
-            return make_shared<spell_action>(static_cast<spell_type>(param));
+            return make_shared<spell_action>(static_cast<ESpellType>(param));
         else if (type == "ability_action")
-            return make_shared<ability_action>(static_cast<ability_type>(param));
+            return make_shared<ability_action>(static_cast<EAbilityType>(param));
         else if (type == "consumable_action")
             return make_shared<consumable_action>(param);
         else if (type == "wand_action")
@@ -2059,7 +2059,7 @@ namespace quiver
         return current;
     }
 
-    bool action_cycler::spell_is_quivered(spell_type s) const
+    bool action_cycler::spell_is_quivered(ESpellType s) const
     {
         // validity check??
         return *get() == spell_action(s);
@@ -2314,7 +2314,7 @@ namespace quiver
      * @param spell the spell to use
      * @return the resulting action. May be invalid.
      */
-    shared_ptr<action> spell_to_action(spell_type spell)
+    shared_ptr<action> spell_to_action(ESpellType spell)
     {
         // could just expose spell_action outside this file?
         return make_shared<spell_action>(spell);
@@ -2326,7 +2326,7 @@ namespace quiver
      * @abil the ability to use
      * @return the resulting action. May be invalid.
      */
-    shared_ptr<action> ability_to_action(ability_type abil)
+    shared_ptr<action> ability_to_action(EAbilityType abil)
     {
         // could just expose spell_action outside this file?
         return make_shared<ability_action>(abil);
@@ -2682,7 +2682,7 @@ namespace quiver
         {
             // currently doesn't show usk disabled abilities even though they
             // are shown for Q, is this confusing?
-            vector<talent> talents = your_talents(true);
+            vector<Talent> talents = your_talents(true);
             // TODO: better handling for no abilities?
             int selected = choose_ability_menu(talents);
 
@@ -2766,7 +2766,7 @@ namespace quiver
                 if (isalpha(skey))
                 {
                     auto s = make_shared<spell_action>(
-                            static_cast<spell_type>(get_spell_by_letter(skey)));
+                            static_cast<ESpellType>(get_spell_by_letter(skey)));
                     return !set_to_quiver(s);
                 }
                 return false;

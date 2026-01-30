@@ -84,7 +84,7 @@ private:
     int         job;                // job_type + legacy values
     string      race_class_name;    // overrides race & cls if non-empty.
     uint8_t     lvl;                // player level.
-    skill_type  best_skill;         // best skill #
+    ESkillType  best_skill;         // best skill #
     uint8_t     best_skill_lvl;     // best skill level
     string      title;              // title
     int         death_type;
@@ -117,7 +117,7 @@ private:
     int         ac;                 // AC
     int         ev;                 // EV
     int         sh;                 // SH
-    god_type    god;                // god
+    EGodType    god;                // god
     int         piety;              // piety
     int         penance;            // penance
     uint8_t     wiz_mode;           // character used wiz mode
@@ -190,7 +190,7 @@ public:
     int    get_score() const      { return points; }
     int    get_death_type() const { return death_type; }
     time_t get_death_time() const { return death_time; }
-    actor* killer() const; // Obviously does not work across games.
+    Actor* killer() const; // Obviously does not work across games.
     xlog_fields get_fields() const;
 
     void set_base_xlog_fields() const;

@@ -14,7 +14,7 @@
 #include "stringutil.h"
 #include "view.h"
 
-static bool _blessing_balms(monster* mon)
+static bool _blessing_balms(Monster* mon)
 {
     // Remove poisoning, sickness and confusion, like a potion of
     // curing, but without the healing. Also, remove slowing and
@@ -42,7 +42,7 @@ static bool _blessing_balms(monster* mon)
     return success;
 }
 
-static bool _blessing_healing(monster* mon)
+static bool _blessing_healing(Monster* mon)
 {
     const int healing = mon->max_hit_points / 4 + 1;
 
@@ -53,7 +53,7 @@ static bool _blessing_healing(monster* mon)
     return false;
 }
 
-static bool _increase_ench_duration(monster* mon,
+static bool _increase_ench_duration(Monster* mon,
                                     mon_enchant ench,
                                     const int increase)
 {
@@ -70,7 +70,7 @@ static bool _increase_ench_duration(monster* mon,
     return true;
 }
 
-static bool _tso_blessing_extend_stay(monster* mon)
+static bool _tso_blessing_extend_stay(Monster* mon)
 {
     if (!mon->has_ench(ENCH_SUMMON_TIMER))
         return false;
@@ -87,7 +87,7 @@ static bool _tso_blessing_extend_stay(monster* mon)
                                                        500 + random2(500)));
 }
 
-static bool _tso_blessing_friendliness(monster* mon)
+static bool _tso_blessing_friendliness(Monster* mon)
 {
     if (!mon->has_ench(ENCH_CHARM))
         return false;
@@ -104,7 +104,7 @@ static bool _tso_blessing_friendliness(monster* mon)
  * @param[in] follower      The follower to heal.
  * @return                  The type of healing that occurred; may be empty.
  */
-static string _bless_with_healing(monster* follower)
+static string _bless_with_healing(Monster* follower)
 {
     string blessing = "";
 
@@ -148,7 +148,7 @@ static string _bless_with_healing(monster* follower)
  * @param god           The god doing the blessing.
  * @param blessing      The blessing being delivered.
  */
-static void _display_god_blessing(monster* follower, god_type god,
+static void _display_god_blessing(Monster* follower, EGodType god,
                                   string blessing)
 {
     ASSERT(follower); // XXX: change to monster &follower
@@ -169,7 +169,7 @@ static void _display_god_blessing(monster* follower, god_type god,
  * @param[in] follower    The follower to bless.
  * @return                The type of blessing that was given; may be empty.
  */
-static string _tso_bless_duration(monster* follower)
+static string _tso_bless_duration(Monster* follower)
 {
     // Extend a monster's stay if it's abjurable, or extend charm
     // duration. If neither is possible, deliberately fall through.
@@ -205,7 +205,7 @@ static string _tso_bless_duration(monster* follower)
  * @param[in] force         Whether to check follower validity.
  * @return Whether a blessing occurred.
  */
-static bool _tso_bless_follower(monster* follower, bool force)
+static bool _tso_bless_follower(Monster* follower, bool force)
 {
 
     if (!follower || (!force && !is_follower(*follower)))
@@ -224,7 +224,7 @@ static bool _tso_bless_follower(monster* follower, bool force)
     return true;
 }
 
-static bool _is_friendly_follower(const monster& mon)
+static bool _is_friendly_follower(const Monster& mon)
 {
     return mon.friendly() && is_follower(mon);
 }
@@ -233,8 +233,8 @@ static bool _is_friendly_follower(const monster& mon)
 // one, bless a random follower within sight of the player, if any, or
 // any follower on the level.
 // Blessing can be enforced with a wizard mode command.
-bool bless_follower(monster* follower,
-                    god_type god,
+bool bless_follower(Monster* follower,
+                    EGodType god,
                     bool force)
 {
     // most blessings fail, tragically...

@@ -35,14 +35,14 @@ namespace species
     bool is_undead(species_type species);
     bool is_draconian(species_type species);
     undead_state_type undead_type(species_type species) PURE;
-    monster_type to_mons_species(species_type species);
+    EMonsterType to_mons_species(species_type species);
 
-    monster_type dragon_form(species_type s);
+    EMonsterType dragon_form(species_type s);
     const char* scale_type(species_type species);
-    ability_type draconian_breath(species_type species);
+    EAbilityType draconian_breath(species_type species);
     species_type random_draconian_colour();
 
-    int mutation_level(species_type species, mutation_type mut, int mut_level=1);
+    int mutation_level(species_type species, EMutationType mut, int mut_level=1);
     const vector<string>& fake_mutations(species_type species, bool terse);
 
     bool has_blood(species_type species);

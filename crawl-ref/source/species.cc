@@ -171,7 +171,7 @@ namespace species
         return get_species_def(species).undeadness;
     }
 
-    monster_type to_mons_species(species_type species)
+    EMonsterType to_mons_species(species_type species)
     {
         return get_species_def(species).monster_species;
     }
@@ -204,7 +204,7 @@ namespace species
         }
     }
 
-    monster_type dragon_form(species_type s)
+    EMonsterType dragon_form(species_type s)
     {
         switch (s)
         {
@@ -229,7 +229,7 @@ namespace species
         }
     }
 
-    ability_type draconian_breath(species_type species)
+    EAbilityType draconian_breath(species_type species)
     {
         switch (species)
         {
@@ -249,7 +249,7 @@ namespace species
     /// Does the species have (real) mutation `mut`? Not for demonspawn.
     /// @return the first xl at which the species gains the mutation, or 0 if it
     ///         does not ever gain it.
-    int mutation_level(species_type species, mutation_type mut, int mut_level)
+    int mutation_level(species_type species, EMutationType mut, int mut_level)
     {
         int total = 0;
         // relies on levels being in order -- I think this is safe?
@@ -559,7 +559,7 @@ namespace species
 
     bool recommends_weapon(species_type species, weapon_type wpn)
     {
-        const skill_type sk =
+        const ESkillType sk =
               wpn == WPN_UNARMED ? SK_UNARMED_COMBAT :
                                    item_attack_skill(OBJ_WEAPONS, wpn);
 
@@ -696,7 +696,7 @@ void change_species_to(species_type sp)
     ASSERT(sp != SP_UNKNOWN);
 
     // Re-scale skill-points.
-    for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+    for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
     {
         you.skill_points[sk] *= species_apt_factor(sk, sp)
                                 / species_apt_factor(sk);
@@ -713,7 +713,7 @@ void change_species_to(species_type sp)
     // remove all innate mutations
     for (int i = 0; i < NUM_MUTATIONS; ++i)
     {
-        if (you.has_innate_mutation(static_cast<mutation_type>(i)))
+        if (you.has_innate_mutation(static_cast<EMutationType>(i)))
         {
             you.mutation[i] -= you.innate_mutation[i] - you.sacrifices[i];
             you.innate_mutation[i] = you.sacrifices[i];
@@ -739,7 +739,7 @@ void change_species_to(species_type sp)
         roll_demonspawn_mutations();
         for (int i = 0; i < int(you.demonic_traits.size()); ++i)
         {
-            mutation_type m = you.demonic_traits[i].mutation;
+            EMutationType m = you.demonic_traits[i].mutation;
 
             if (you.demonic_traits[i].level_gained > you.experience_level)
                 continue;

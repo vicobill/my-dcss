@@ -216,7 +216,7 @@ struct map_cell
         flags &= ~(MAP_DETECTED_ITEM | MAP_MORE_ITEMS);
     }
 
-    monster_type monster() const
+    EMonsterType monster() const
     {
         return _mons ? _mons->type : MONS_NO_MONSTER;
     }
@@ -242,7 +242,7 @@ struct map_cell
         return !!(flags & MAP_INVISIBLE_MONSTER);
     }
 
-    void set_detected_monster(monster_type mons)
+    void set_detected_monster(EMonsterType mons)
     {
         clear_monster();
         _mons = make_unique<monster_info>(MONS_SENSED);

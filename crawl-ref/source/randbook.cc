@@ -22,9 +22,9 @@
 
 static string _gen_randbook_name(string subject, string owner,
                                  spschool disc1, spschool disc2);
-static string _gen_randbook_owner(god_type god, spschool disc1,
+static string _gen_randbook_owner(EGodType god, spschool disc1,
                                   spschool disc2,
-                                  const vector<spell_type> &spells);
+                                  const vector<ESpellType> &spells);
 
 /// How many spells should be in a random theme book?
 int theme_book_size() { return random2avg(4, 3) + 2; }
@@ -55,7 +55,7 @@ spschool random_book_theme()
  * @return                  A discipline which will match as many of those
  *                          spells as possible.
  */
-spschool matching_book_theme(const vector<spell_type> &forced_spells)
+spschool matching_book_theme(const vector<ESpellType> &forced_spells)
 {
     map<spschool, int> seen_disciplines;
     for (auto spell : forced_spells)
@@ -100,7 +100,7 @@ spschool matching_book_theme(const vector<spell_type> &forced_spells)
  * @param spell             The spell to be filtered.
  * @return                  Whether the spell can be included.
  */
-static bool _agent_spell_filter(int agent, spell_type spell)
+static bool _agent_spell_filter(int agent, ESpellType spell)
 {
     // Only use actual player spells.
     if (!is_player_book_spell(spell))
@@ -108,7 +108,7 @@ static bool _agent_spell_filter(int agent, spell_type spell)
 
     // Don't include spells a god dislikes, if this is an acquirement
     // or a god gift.
-    const god_type god = agent >= AQ_SCROLL ? you.religion : (god_type)agent;
+    const EGodType god = agent >= AQ_SCROLL ? you.religion : (EGodType)agent;
     if (god_hates_spell(spell, god))
         return false;
 
@@ -128,8 +128,8 @@ static bool _agent_spell_filter(int agent, spell_type spell)
 bool basic_themed_spell_filter(spschool discipline_1,
                                spschool discipline_2,
                                int agent,
-                               const vector<spell_type> &prev,
-                               spell_type spell)
+                               const vector<ESpellType> &prev,
+                               ESpellType spell)
 {
     if (!is_valid_spell(spell))
         return false;
@@ -165,8 +165,8 @@ themed_spell_filter capped_spell_filter(int max_levels,
     return [max_levels, subfilter](spschool discipline_1,
                                    spschool discipline_2,
                                    int agent,
-                                   const vector<spell_type> &prev,
-                                   spell_type spell)
+                                   const vector<ESpellType> &prev,
+                                   ESpellType spell)
     {
         if (!subfilter(discipline_1, discipline_2, agent, prev, spell))
             return false;
@@ -188,14 +188,14 @@ themed_spell_filter capped_spell_filter(int max_levels,
  * @param forced_spells     Spells to force.
  * @param subfilter         A filter to check after all forced spells are in.
  */
-themed_spell_filter forced_spell_filter(const vector<spell_type> &forced_spells,
+themed_spell_filter forced_spell_filter(const vector<ESpellType> &forced_spells,
                                         themed_spell_filter subfilter)
 {
     return [&forced_spells, subfilter](spschool discipline_1,
                                        spschool discipline_2,
                                        int agent,
-                                       const vector<spell_type> &prev,
-                                       spell_type spell)
+                                       const vector<ESpellType> &prev,
+                                       ESpellType spell)
     {
         if (prev.size() < forced_spells.size())
             return spell == forced_spells[prev.size()];
@@ -218,15 +218,15 @@ void theme_book_spells(spschool discipline_1,
                        themed_spell_filter filter,
                        int agent,
                        int num_spells,
-                       vector<spell_type> &spells)
+                       vector<ESpellType> &spells)
 {
     ASSERT(num_spells >= 1);
     for (int i = 0; i < num_spells; ++i)
     {
-        vector<spell_type> possible_spells;
+        vector<ESpellType> possible_spells;
         for (int s = 0; s < NUM_SPELLS; ++s)
         {
-            const spell_type spell = static_cast<spell_type>(s);
+            const ESpellType spell = static_cast<ESpellType>(s);
             if (filter(discipline_1, discipline_2, agent, spells, spell))
                 possible_spells.push_back(spell);
         }
@@ -256,7 +256,7 @@ void theme_book_spells(spschool discipline_1,
  */
 void fixup_randbook_disciplines(spschool &discipline_1,
                                 spschool &discipline_2,
-                                const vector<spell_type> &spells)
+                                const vector<ESpellType> &spells)
 {
     bool has_d1 = false, has_d2 = false;
     for (auto spell : spells)
@@ -302,7 +302,7 @@ void build_themed_book(item_def &book, themed_spell_filter filter,
     if (!origin_is_acquirement(book, &agent))
         agent = (item_source_type)origin_as_god_gift(book);
 
-    vector<spell_type> spells;
+    vector<ESpellType> spells;
     theme_book_spells(discipline_1, discipline_2, filter, agent, num_spells,
                       spells);
     fixup_randbook_disciplines(discipline_1, discipline_2, spells);
@@ -310,7 +310,7 @@ void build_themed_book(item_def &book, themed_spell_filter filter,
     name_book_theme_randart(book, discipline_1, discipline_2, owner, subject);
 }
 
-static bool _compare_spells(spell_type a, spell_type b)
+static bool _compare_spells(ESpellType a, ESpellType b)
 {
     if (a == SPELL_NO_SPELL && b == SPELL_NO_SPELL)
         return false;
@@ -350,14 +350,14 @@ static bool _compare_spells(spell_type a, spell_type b)
     return strcmp(spell_title(a), spell_title(b)) < 0;
 }
 
-static void _get_spell_list(vector<spell_type> &spells, int level,
-                            god_type god, bool avoid_uncastable,
+static void _get_spell_list(vector<ESpellType> &spells, int level,
+                            EGodType god, bool avoid_uncastable,
                             int &god_discard, int &uncastable_discard,
                             bool avoid_known = false)
 {
     for (int i = 0; i < NUM_SPELLS; ++i)
     {
-        const spell_type spell = (spell_type) i;
+        const ESpellType spell = (ESpellType) i;
 
         if (!is_valid_spell(spell))
             continue;
@@ -411,7 +411,7 @@ static void _make_book_randart(item_def &book)
  *                  If set, will be the book's owner.
  * @return          An owner for the book; may be the empty string.
  */
-static string _gen_randlevel_owner(god_type god)
+static string _gen_randlevel_owner(EGodType god)
 {
     if (god != GOD_NO_GOD)
         return god_name(god, false);
@@ -441,7 +441,7 @@ static string _randlevel_difficulty_name(int level)
  * @param god       The god responsible for the book, if any.
  * @return          A spellbook name. May contain placeholders (@foo@).
  */
-static string _gen_randlevel_name(int level, god_type god)
+static string _gen_randlevel_name(int level, EGodType god)
 {
     const string owner_name = _gen_randlevel_owner(god);
     const bool has_owner = !owner_name.empty();
@@ -489,7 +489,7 @@ static string _gen_randlevel_name(int level, god_type god)
     return apostrophised_owner + bookname;
 }
 
-void _set_book_spell_list(item_def &book, vector<spell_type> spells)
+void _set_book_spell_list(item_def &book, vector<ESpellType> spells)
 {
     ASSERT(!spells.empty());
     sort(begin(spells), end(spells), _compare_spells);
@@ -519,7 +519,7 @@ bool make_book_level_randart(item_def &book, int level, bool sif)
 {
     ASSERT(book.base_type == OBJ_BOOKS);
 
-    const god_type god = origin_as_god_gift(book);
+    const EGodType god = origin_as_god_gift(book);
 
     const bool completely_random =
         god == GOD_XOM || (god == GOD_NO_GOD && !origin_is_acquirement(book));
@@ -549,7 +549,7 @@ bool make_book_level_randart(item_def &book, int level, bool sif)
     int god_discard        = 0;
     int uncastable_discard = 0;
 
-    vector<spell_type> spells;
+    vector<ESpellType> spells;
     // Which spells are valid choices?
     _get_spell_list(spells, level, god, !completely_random,
                     god_discard, uncastable_discard);
@@ -601,7 +601,7 @@ bool make_book_level_randart(item_def &book, int level, bool sif)
     vector<bool> avoid_memorised(spells.size(), !completely_random);
     vector<bool> avoid_seen(spells.size(), !completely_random);
 
-    vector<spell_type> chosen_spells(RANDBOOK_SIZE, SPELL_NO_SPELL);
+    vector<ESpellType> chosen_spells(RANDBOOK_SIZE, SPELL_NO_SPELL);
 
     int book_pos = 0;
     while (book_pos < num_spells)
@@ -611,7 +611,7 @@ bool make_book_level_randart(item_def &book, int level, bool sif)
         if (spell_used[spell_pos])
             continue;
 
-        spell_type spell = spells[spell_pos];
+        ESpellType spell = spells[spell_pos];
         ASSERT(spell != SPELL_NO_SPELL);
 
         if (avoid_memorised[spell_pos] && you.has_spell(spell))
@@ -650,7 +650,7 @@ bool make_book_level_randart(item_def &book, int level, bool sif)
  * @param spells            The spells to fill the book with.
  *                          Not passed by reference since we want to sort it.
  */
-void init_book_theme_randart(item_def &book, vector<spell_type> spells)
+void init_book_theme_randart(item_def &book, vector<ESpellType> spells)
 {
     book.sub_type = BOOK_RANDART_THEME;
     _make_book_randart(book);
@@ -672,7 +672,7 @@ void name_book_theme_randart(item_def &book, spschool discipline_1,
 {
     if (owner.empty())
     {
-        const vector<spell_type> spells = spells_in_book(book);
+        const vector<ESpellType> spells = spells_in_book(book);
         owner = _gen_randbook_owner(origin_as_god_gift(book), discipline_1,
                                     discipline_2, spells);
     }
@@ -801,9 +801,9 @@ static string _gen_randbook_name(string subject, string owner,
  * @param spells        The spells in the book.
  * @return              The name of the book's 'owner', or the empty string.
  */
-static string _gen_randbook_owner(god_type god, spschool disc1,
+static string _gen_randbook_owner(EGodType god, spschool disc1,
                                   spschool disc2,
-                                  const vector<spell_type> &spells)
+                                  const vector<ESpellType> &spells)
 {
     // If the owner hasn't been set already use
     // a) the god's name for god gifts (only applies to Sif Muna and Xom),
@@ -899,7 +899,7 @@ static bool _completely_random_books(int agent)
 }
 
 /// How desirable is the given spell for inclusion in an acquired randbook?
-static int _randbook_spell_weight(spell_type spell, int agent)
+static int _randbook_spell_weight(ESpellType spell, int agent)
 {
     if (_completely_random_books(agent))
         return 1;
@@ -920,7 +920,7 @@ static int _randbook_spell_weight(spell_type spell, int agent)
     {
         if (disciplines & disc)
         {
-            const skill_type sk = spell_type2skill(disc);
+            const ESkillType sk = spell_type2skill(disc);
             total_skill += div_rand_round(you.skill(sk, 256, true), 256);
             num_skills++;
         }
@@ -936,7 +936,7 @@ static int _randbook_spell_weight(spell_type spell, int agent)
     /// XXX: I'm not sure how much impact all this actually has.
 }
 
-typedef map<spell_type, int> weighted_spells;
+typedef map<ESpellType, int> weighted_spells;
 
 /**
  * Populate a list of possible spells to be included in acquired books,
@@ -950,7 +950,7 @@ static void _get_weighted_randbook_spells(weighted_spells &possible_spells,
 {
     for (int i = 0; i < NUM_SPELLS; ++i)
     {
-        const spell_type spell = (spell_type) i;
+        const ESpellType spell = (ESpellType) i;
 
         if (!is_valid_spell(spell)
             || !_agent_spell_filter(agent, spell)
@@ -981,7 +981,7 @@ static spschool _choose_randbook_discipline(weighted_spells
     map<spschool, int> discipline_weights;
     for (auto weighted_spell : possible_spells)
     {
-        const spell_type spell = weighted_spell.first;
+        const ESpellType spell = weighted_spell.first;
         const int weight = weighted_spell.second;
         const spschools_type disciplines = get_spell_disciplines(spell);
         for (const auto disc : spschools_type::range())
@@ -1016,11 +1016,11 @@ static spschool _choose_randbook_discipline(weighted_spells
 static void _choose_themed_randbook_spells(weighted_spells &possible_spells,
                                            spschool discipline_1,
                                            spschool discipline_2,
-                                           int size, vector<spell_type> &spells)
+                                           int size, vector<ESpellType> &spells)
 {
     for (auto &weighted_spell : possible_spells)
     {
-        const spell_type spell = weighted_spell.first;
+        const ESpellType spell = weighted_spell.first;
         const spschools_type disciplines = get_spell_disciplines(spell);
         if (!(disciplines & discipline_1) && !(disciplines & discipline_2))
             weighted_spell.second = 0; // filter it out
@@ -1028,7 +1028,7 @@ static void _choose_themed_randbook_spells(weighted_spells &possible_spells,
 
     for (int i = 0; i < size; ++i)
     {
-        const spell_type *spell = random_choose_weighted(possible_spells);
+        const ESpellType *spell = random_choose_weighted(possible_spells);
         if (!spell)
             break;
         spells.push_back(*spell);
@@ -1060,7 +1060,7 @@ void acquire_themed_randbook(item_def &book, int agent)
     spschool discipline_2
         = _choose_randbook_discipline(possible_spells, agent);
 
-    vector<spell_type> spells;
+    vector<ESpellType> spells;
     _choose_themed_randbook_spells(possible_spells, discipline_1, discipline_2,
                                    size, spells);
 

@@ -411,7 +411,7 @@ static int _handle_cell_click(const coord_def &gc, int button, bool force)
     {
         if (targeting_mouse_select(gc))
             return CK_MOUSE_CMD;
-        // if the targeter is still live, the player did something like click
+        // if the Targeter is still live, the player did something like click
         // out of range, and we want to redraw immediately
         return CK_REDRAW;
     }
@@ -1661,7 +1661,7 @@ void TilesFramework::_send_cell(const coord_def &gc,
                 const item_def* item = next_pc.map_knowledge.item();
                 if (item)
                 {
-                    spell_type spell = static_cast<spell_type>(item->plus);
+                    ESpellType spell = static_cast<ESpellType>(item->plus);
                     const tileidx_t school1 = tileidx_parchment_overlay(spell, 0);
                     const tileidx_t school2 = tileidx_parchment_overlay(spell, 1);
 

@@ -48,7 +48,7 @@ bool SkillTextTileItem::handle_mouse(const wm_mouse_event& me)
     if (me.event == wm_mouse_event::PRESS
         && (me.button == wm_mouse_event::LEFT && me.mod & TILES_MOD_SHIFT))
     {
-        skill_type sk = skill_type(get_id());
+        ESkillType sk = ESkillType(get_id());
         if (is_invalid_skill(sk))
             return false;
 
@@ -58,7 +58,7 @@ bool SkillTextTileItem::handle_mouse(const wm_mouse_event& me)
     else if (me.event == wm_mouse_event::PRESS
         && me.button == wm_mouse_event::RIGHT)
     {
-        skill_type sk = skill_type(get_id());
+        ESkillType sk = ESkillType(get_id());
         if (is_invalid_skill(sk))
             return false;
         describe_skill(sk);
@@ -116,12 +116,12 @@ TextItem* SkillMenuEntry::get_name_item() const
     return m_name;
 }
 
-skill_type SkillMenuEntry::get_skill() const
+ESkillType SkillMenuEntry::get_skill() const
 {
     return m_sk;
 }
 
-static bool _show_skill(skill_type sk, skill_menu_state state)
+static bool _show_skill(ESkillType sk, skill_menu_state state)
 {
     switch (state)
     {
@@ -240,7 +240,7 @@ void SkillMenuEntry::set_name(bool keep_hotkey)
     set_level();
 }
 
-void SkillMenuEntry::set_skill(skill_type sk)
+void SkillMenuEntry::set_skill(ESkillType sk)
 {
     m_sk = sk;
     refresh(false);
@@ -491,7 +491,7 @@ skill_menu_state SkillMenuSwitch::get_state()
 
 static bool _any_crosstrained()
 {
-    for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+    for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
     {
         // Assumes crosstraining is symmetric; otherwise we should
         // iterate over the result of get_crosstrain_skills and
@@ -757,7 +757,7 @@ void SkillMenu::init_experience()
             for (int i = 0; i < NUM_SKILLS; ++i)
             {
                 // only enable currently autotraining skills, not all skills
-                const skill_type sk = skill_type(i);
+                const ESkillType sk = ESkillType(i);
                 if (!you.training[sk])
                     you.train[sk] = TRAINING_DISABLED;
             }
@@ -767,7 +767,7 @@ void SkillMenu::init_experience()
 
         for (int i = 0; i < NUM_SKILLS; ++i)
         {
-            const skill_type sk = skill_type(i);
+            const ESkillType sk = ESkillType(i);
             if (!is_useless_skill(sk) && !you.can_currently_train[sk])
             {
                 you.can_currently_train.set(sk);
@@ -919,7 +919,7 @@ static keyfun_action _keyfun_target_input(int &ch)
     return KEYFUN_IGNORE;
 }
 
-int SkillMenu::read_skill_target(skill_type sk)
+int SkillMenu::read_skill_target(ESkillType sk)
 {
     SkillMenuEntry *entry = find_entry(sk);
     ASSERT(entry);
@@ -1046,7 +1046,7 @@ bool SkillMenu::do_skill_enabled_check()
         if (get_state(SKM_SHOW) == SKM_SHOW_DEFAULT)
         {
             bool showing_trainable = false;
-            for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+            for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
                 if (_show_skill(sk, SKM_SHOW_DEFAULT) && can_enable_skill(sk))
                 {
                     showing_trainable = true;
@@ -1091,12 +1091,12 @@ int SkillMenu::get_line_height()
 }
 #endif
 
-int SkillMenu::get_raw_skill_level(skill_type sk)
+int SkillMenu::get_raw_skill_level(ESkillType sk)
 {
     return m_skill_backup.skills[sk];
 }
 
-int SkillMenu::get_saved_skill_level(skill_type sk, bool real)
+int SkillMenu::get_saved_skill_level(ESkillType sk, bool real)
 {
     if (real)
         return m_skill_backup.real_skills[sk];
@@ -1185,7 +1185,7 @@ void SkillMenu::help()
     refresh_names();
 }
 
-void SkillMenu::select(skill_type sk, int keyn)
+void SkillMenu::select(ESkillType sk, int keyn)
 {
     if (is_set(SKMF_HELP))
         show_description(sk);
@@ -1212,7 +1212,7 @@ void SkillMenu::toggle(skill_menu_switch sw)
         return;
 
     // XXX: should use a pointer instead.
-    FixedVector<training_status, NUM_SKILLS> tmp;
+    FixedVector<ETrainingStatus, NUM_SKILLS> tmp;
 
     switch (sw)
     {
@@ -1251,7 +1251,7 @@ void SkillMenu::toggle(skill_menu_switch sw)
 }
 
 // Private methods
-SkillMenuEntry* SkillMenu::find_entry(skill_type sk)
+SkillMenuEntry* SkillMenu::find_entry(ESkillType sk)
 {
     for (int col = 0; col < SK_ARR_COL; ++col)
         for (int ln = 0; ln < SK_ARR_LN; ++ln)
@@ -1270,7 +1270,7 @@ void SkillMenu::init_flags()
 
     for (unsigned int i = 0; i < NUM_SKILLS; ++i)
     {
-        skill_type type = skill_type(i);
+        ESkillType type = ESkillType(i);
         if (you.skill(type, 10) > you.skill(type, 10, true))
             set_flag(SKMF_ENHANCED);
         else if (you.skill(type, 10) < you.skill(type, 10, true))
@@ -1552,7 +1552,7 @@ void SkillMenu::set_skills()
 
     for (int i = 0; i < ndisplayed_skills; ++i)
     {
-        skill_type sk = skill_display_order[i];
+        ESkillType sk = skill_display_order[i];
         SkillMenuEntry& skme = m_skills[ln][col];
 
         if (sk == SK_COLUMN_BREAK)
@@ -1585,7 +1585,7 @@ void SkillMenu::set_skills()
     set_links();
 }
 
-void SkillMenu::toggle_practise(skill_type sk, int keyn)
+void SkillMenu::toggle_practise(ESkillType sk, int keyn)
 {
     ASSERT(you.can_currently_train[sk]);
     if (keyn >= 'A' && keyn <= 'Z')
@@ -1593,7 +1593,7 @@ void SkillMenu::toggle_practise(skill_type sk, int keyn)
     if (get_state(SKM_DO) == SKM_DO_PRACTISE)
         set_training_status(sk, you.train[sk] ? TRAINING_DISABLED : TRAINING_ENABLED);
     else if (get_state(SKM_DO) == SKM_DO_FOCUS)
-        set_training_status(sk, (training_status)((you.train[sk] + 1) % NUM_TRAINING_STATUSES));
+        set_training_status(sk, (ETrainingStatus)((you.train[sk] + 1) % NUM_TRAINING_STATUSES));
     else
         die("Invalid state.");
     reset_training();
@@ -1657,7 +1657,7 @@ void SkillMenu::shift_bottom_down()
     }
 }
 
-void SkillMenu::show_description(skill_type sk)
+void SkillMenu::show_description(ESkillType sk)
 {
     describe_skill(sk);
 }
@@ -1896,7 +1896,7 @@ void skill_menu(int flag, int exp)
             }
             else
             {
-                skill_type sk = static_cast<skill_type>(sel_id);
+                ESkillType sk = static_cast<ESkillType>(sel_id);
                 ASSERT(!is_invalid_skill(sk));
                 skm.select(sk, keyn);
                 skill_menu_ui->_expose();

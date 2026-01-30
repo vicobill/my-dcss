@@ -801,7 +801,7 @@ void PasswallDelay::finish()
     }
 
     // Try to move any monsters out of the way.
-    if (monster* m = monster_at(dest))
+    if (Monster* m = monster_at(dest))
     {
         // One square only, this isn't a tloc spell!
         for (fair_adjacent_iterator ai(dest); ai; ++ai)
@@ -1072,7 +1072,7 @@ void monster_interrupt_message(activity_interrupt ai, const activity_interrupt_d
         return;
     }
 
-    monster* mon = at.mons_data;
+    Monster* mon = at.mons_data;
     ASSERT(mon);
 
     if (at.context == SC_ALREADY_IN_VIEW)
@@ -1091,7 +1091,7 @@ bool interrupt_activity(activity_interrupt ai, const activity_interrupt_data &at
     if (ai == activity_interrupt::hit_monster
         || ai == activity_interrupt::monster_attacks)
     {
-        const monster* mon = at.mons_data;
+        const Monster* mon = at.mons_data;
         if (mon && !mon->visible_to(&you))
             autotoggle_autopickup(true);
     }

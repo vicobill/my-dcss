@@ -1220,7 +1220,7 @@ static int dgn_apply_area_cloud(lua_State *ls)
     apply_area_cloud(
         [pow_min, pow_max, pow_rolls](coord_def where, int /*pow*/,
                                       int spreadrate, cloud_type type,
-                                      const actor* agent, int exclrad)
+                                      const Actor* agent, int exclrad)
         {
             const int pow = random_range(pow_min, pow_max, pow_rolls);
             place_cloud(type, where, pow, agent, spreadrate, exclrad);

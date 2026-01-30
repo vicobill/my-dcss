@@ -30,22 +30,22 @@ enum fire_type
     FIRE_ABILITY   = 0x8000
 };
 
-struct bolt;
+struct Bolt;
 class dist;
 
 // A simple wrapper around the beams used to fire ranged attacks.
 struct ranged_attack_beam
 {
-    bolt beam;
+    Bolt beam;
     ranged_attack atk;
 
-    ranged_attack_beam(actor& agent, item_def& item);
-    ranged_attack_beam(actor& agent, item_def& item, bolt& beam);
+    ranged_attack_beam(Actor& agent, item_def& item);
+    ranged_attack_beam(Actor& agent, item_def& item, Bolt& beam);
 
     void fire();
 
 private:
-    void initialise_beam(actor &agent, item_def &item);
+    void initialise_beam(Actor &agent, item_def &item);
 };
 
 bool is_penetrating_attack(const item_def& weapon);
@@ -58,5 +58,5 @@ void aim_player_ranged_attack(quiver::action &a);
 bool do_player_ranged_attack(const coord_def& targ, item_def* thrown_projectile = nullptr,
                              bool auto_abort = false);
 
-bool mons_throw(monster* mons, ranged_attack_beam& beam, bool teleport = false,
+bool mons_throw(Monster* mons, ranged_attack_beam& beam, bool teleport = false,
                 bool was_redirected = false);

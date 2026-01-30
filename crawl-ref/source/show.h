@@ -53,14 +53,14 @@ struct show_type
     show_class cls;
     dungeon_feature_type feat;
     show_item_type item;
-    monster_type mons;
+    EMonsterType mons;
     colour_t colour;
 
     show_type();
     show_type(dungeon_feature_type f);
     show_type(const item_def &item);
     show_type(show_item_type itemtype);
-    show_type(monster_type montype);
+    show_type(EMonsterType montype);
 
     operator bool() const { return cls != SH_NOTHING; }
 
@@ -72,10 +72,10 @@ struct show_info
 {
     dungeon_feature_type feat;
     show_item_type item;
-    monster_type mons;
+    EMonsterType mons;
 };
 
-class monster;
+class Monster;
 
 enum class Layer
 {

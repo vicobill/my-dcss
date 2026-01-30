@@ -527,7 +527,7 @@ static void _forget_map(bool wizard_forget = false)
 #ifdef USE_TILE
             tile_forget_map(*ri);
 #endif
-            if (monster *m = monster_at(*ri))
+            if (Monster *m = monster_at(*ri))
                 m->flags &= ~(MF_WAS_IN_VIEW | MF_SEEN | MF_SENSED);
         }
         else if (flags & MAP_SEEN_FLAG)

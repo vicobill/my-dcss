@@ -104,14 +104,14 @@ namespace quiver
         const action_cycler *default_fire_context;
     };
 
-    bool is_autofight_combat_ability(ability_type ability);
-    bool is_autofight_combat_spell(spell_type spell);
+    bool is_autofight_combat_ability(EAbilityType ability);
+    bool is_autofight_combat_spell(ESpellType spell);
 
     bool toss_validate_item(int selected, string *err=nullptr);
     shared_ptr<action> find_ammo_action();
     shared_ptr<action> slot_to_action(int slot);
-    shared_ptr<action> spell_to_action(spell_type spell);
-    shared_ptr<action> ability_to_action(ability_type abil);
+    shared_ptr<action> spell_to_action(ESpellType spell);
+    shared_ptr<action> ability_to_action(EAbilityType abil);
     shared_ptr<action> get_primary_action();
     shared_ptr<action> get_secondary_action();
     void set_needs_redraw();
@@ -128,7 +128,7 @@ namespace quiver
 
         shared_ptr<action> get() const;
         virtual bool is_empty() const { return *current == action(); }
-        bool spell_is_quivered(spell_type s) const;
+        bool spell_is_quivered(ESpellType s) const;
         bool item_is_quivered(const item_def &item);
         bool item_is_quivered(int item_slot) const;
 

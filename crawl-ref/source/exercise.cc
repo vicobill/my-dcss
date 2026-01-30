@@ -18,7 +18,7 @@
 #include "transform.h" // get_form
 
 /// Skill training for when the player casts or miscasts a spell.
-void practise_casting(spell_type spell, bool success)
+void practise_casting(ESpellType spell, bool success)
 {
     // (!success) reduces skill increase for miscast spells
     int workout = 0;
@@ -38,13 +38,13 @@ void practise_casting(spell_type spell, bool success)
     // exercise skills in that random order. That way, first skill don't
     // stay in the queue for a shorter time.
     bool conj = false;
-    vector<skill_type> disc;
+    vector<ESkillType> disc;
     for (const auto bit : spschools_type::range())
     {
         if (!spell_typematch(spell, bit))
             continue;
 
-        skill_type skill = spell_type2skill(bit);
+        ESkillType skill = spell_type2skill(bit);
         if (skill == SK_CONJURATIONS)
             conj = true;
 
@@ -57,7 +57,7 @@ void practise_casting(spell_type spell, bool success)
 
     shuffle_array(disc);
 
-    for (const skill_type skill : disc)
+    for (const ESkillType skill : disc)
     {
         workout = (random2(1 + diff) / skillcount);
 
@@ -144,7 +144,7 @@ void practise_waiting()
 /// Skill training when the player uses the given weapon.
 static void _practise_weapon_use(const item_def &weapon)
 {
-    const skill_type weapon_skill = item_attack_skill(weapon);
+    const ESkillType weapon_skill = item_attack_skill(weapon);
     const int mindelay_skill = weapon_min_delay_skill(weapon);
     const int your_skill = you.skills[weapon_skill];
     if (your_skill >= mindelay_skill)
@@ -229,9 +229,9 @@ void practise_being_hit()
 }
 
 /// Skill training when the player uses a special ability.
-void practise_using_ability(ability_type abil)
+void practise_using_ability(EAbilityType abil)
 {
-    const skill_type sk = abil_skill(abil);
+    const ESkillType sk = abil_skill(abil);
     if (sk != SK_NONE)
         exercise(sk, abil_skill_weight(abil));
 }

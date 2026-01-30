@@ -92,19 +92,19 @@ const char * const GOZAG_SHOP_COST_KEY       = "gozag_shop_cost_%d";
 #define MAKHLEB_CRUCIBLE_VICTIM_KEY "makhleb_crucible_victim"
 #define MAKHLEB_CRUCIBLE_DEBT_KEY "makhleb_crucible_debt"
 
-struct bolt;
+struct Bolt;
 class stack_iterator;
 
 typedef FixedVector<int, NUM_RECITE_TYPES> recite_counts;
 
-int capstone_piety_rank(god_type god);
-bool can_do_capstone_ability(god_type god);
-bool bless_weapon(god_type god, brand_type brand, colour_t colour);
+int capstone_piety_rank(EGodType god);
+bool can_do_capstone_ability(EGodType god);
+bool bless_weapon(EGodType god, brand_type brand, colour_t colour);
 bool zin_donate_gold();
 string zin_recite_text(const int seed, const int prayertype, int step);
 bool zin_check_able_to_recite(bool quiet = false);
 vector<coord_def> find_recite_targets();
-recite_eligibility zin_check_recite_to_single_monster(const monster *mon,
+recite_eligibility zin_check_recite_to_single_monster(const Monster *mon,
                                                   recite_counts &eligibility,
                                                   bool quiet = false);
 int zin_check_recite_to_monsters(bool quiet = false);
@@ -112,7 +112,7 @@ bool zin_recite_to_single_monster(const coord_def& where);
 int zin_recite_power();
 bool zin_vitalisation();
 void zin_remove_divine_stamina();
-spret zin_imprison(const coord_def& target, bool fail);
+ESpret zin_imprison(const coord_def& target, bool fail);
 void zin_sanctuary();
 
 void tso_divine_shield();
@@ -122,7 +122,7 @@ void elyvilon_purification();
 void elyvilon_divine_vigour();
 void elyvilon_remove_divine_vigour();
 
-bool vehumet_supports_spell(spell_type spell);
+bool vehumet_supports_spell(ESpellType spell);
 
 void trog_do_trogs_hand(int power);
 void trog_remove_trogs_hand();
@@ -132,18 +132,18 @@ bool yred_light_the_torch();
 void yred_end_conquest();
 int yred_get_torch_power();
 bool yred_torch_is_raised();
-void yred_feed_torch(const monster* mons);
+void yred_feed_torch(const Monster* mons);
 void yred_fathomless_shackles_effect(int delay);
-int yred_get_bound_soul_hp(monster_type mt, bool estimate_only = false);
-bool yred_can_bind_soul(monster* mon);
-void yred_make_bound_soul(monster* mon, bool force_hostile = false);
+int yred_get_bound_soul_hp(EMonsterType mt, bool estimate_only = false);
+bool yred_can_bind_soul(Monster* mon);
+void yred_make_bound_soul(Monster* mon, bool force_hostile = false);
 void yred_make_blasphemy();
 void yred_end_blasphemy();
 
 bool kiku_gift_capstone_spells();
 
-bool fedhas_passthrough_class(const monster_type mc);
-bool fedhas_passthrough(const monster* target);
+bool fedhas_passthrough_class(const EMonsterType mc);
+bool fedhas_passthrough(const Monster* target);
 bool fedhas_passthrough(const monster_info* target);
 
 void lugonu_bend_space();
@@ -152,9 +152,9 @@ void cheibriados_time_bend(int pow);
 void cheibriados_temporal_distortion();
 int slouch_damage_for_speed(int mon_speed = 10, int mon_energy_usage = 10,
                             int jerk_num = 1, int jerk_denom = 1);
-int slouch_damage(monster *victim);
+int slouch_damage(Monster *victim);
 bool is_slouchable(coord_def where);
-spret cheibriados_slouch(bool fail);
+ESpret cheibriados_slouch(bool fail);
 void cheibriados_time_step(int pow);
 
 void ashenzari_offer_new_curse();
@@ -163,12 +163,12 @@ bool ashenzari_uncurse_item();
 string desc_curse_skills(const CrawlStoreValue& curse);
 string curse_abbr(const CrawlStoreValue& curse);
 string curse_name(const CrawlStoreValue& curse);
-const vector<skill_type>& curse_skills(const CrawlStoreValue& curse);
+const vector<ESkillType>& curse_skills(const CrawlStoreValue& curse);
 
 bool can_convert_to_beogh();
 void announce_beogh_conversion_offer();
 void spare_beogh_convert();
-bool mons_is_blood_for_blood_orc(const monster& mon);
+bool mons_is_blood_for_blood_orc(const Monster& mon);
 void beogh_blood_for_blood();
 void beogh_blood_for_blood_tick(int delay);
 void beogh_end_blood_for_blood();
@@ -177,14 +177,14 @@ bool beogh_cancel_leaving_floor();
 
 void beogh_increase_orcification();
 
-void dithmenos_change_shadow_appearance(monster& shadow, int dur);
+void dithmenos_change_shadow_appearance(Monster& shadow, int dur);
 string dithmenos_cannot_shadowslip_reason();
-spret dithmenos_shadowslip(bool fail);
-spret dithmenos_nightfall(bool fail);
-bool valid_marionette_spell(spell_type spell);
+ESpret dithmenos_shadowslip(bool fail);
+ESpret dithmenos_nightfall(bool fail);
+bool valid_marionette_spell(ESpellType spell);
 void dithmenos_cache_marionette_viability();
 string dithmenos_cannot_marionette_reason();
-spret dithmenos_marionette(monster& target, bool fail);
+ESpret dithmenos_marionette(Monster& target, bool fail);
 
 bool gozag_setup_potion_petition(bool quiet = false);
 bool gozag_potion_petition();
@@ -192,77 +192,77 @@ int gozag_price_for_shop(bool max = false);
 bool gozag_setup_call_merchant(bool quiet = false);
 bool gozag_call_merchant();
 branch_type gozag_fixup_branch(branch_type branch);
-int gozag_type_bribable(monster_type type);
+int gozag_type_bribable(EMonsterType type);
 bool gozag_branch_bribable(branch_type branch);
 void gozag_deduct_bribe(branch_type br, int amount);
 bool gozag_check_bribe_branch(bool quiet = false);
 bool gozag_bribe_branch();
 
 dice_def qazlal_upheaval_damage(bool allow_random = true);
-spret qazlal_upheaval(coord_def target, bool quiet = false,
+ESpret qazlal_upheaval(coord_def target, bool quiet = false,
                            bool fail = false, dist *player_target=nullptr);
 vector<coord_def> find_elemental_targets();
-spret qazlal_elemental_force(bool fail);
-spret qazlal_disaster_area(bool fail);
+ESpret qazlal_elemental_force(bool fail);
+ESpret qazlal_disaster_area(bool fail);
 
 void init_sac_index();
-int get_sacrifice_piety(ability_type sac, bool include_skill = true);
+int get_sacrifice_piety(EAbilityType sac, bool include_skill = true);
 void ru_offer_new_sacrifices();
-string ru_sac_text(ability_type sac);
-string ru_sacrifice_description(ability_type sac);
-bool ru_do_sacrifice(ability_type sac);
+string ru_sac_text(EAbilityType sac);
+string ru_sacrifice_description(EAbilityType sac);
+bool ru_do_sacrifice(EAbilityType sac);
 bool ru_reject_sacrifices(bool forced_rejection = false);
 void ru_reset_sacrifice_timer(bool clear_timer = false,
                               bool faith_penalty = false);
 bool will_ru_retaliate();
-void ru_do_retribution(monster* mons, int damage);
+void ru_do_retribution(Monster* mons, int damage);
 void ru_draw_out_power();
 dice_def ru_power_leap_damage(bool allow_random = true);
 bool ru_power_leap();
 int cell_has_valid_target(coord_def where);
 int apocalypse_die_size(bool allow_random = true);
 bool ru_apocalypse();
-string ru_sacrifice_vector(ability_type sac);
+string ru_sacrifice_vector(EAbilityType sac);
 
 dice_def uskayaw_stomp_extra_damage(bool allow_random = true);
 bool uskayaw_stomp();
 bool uskayaw_line_pass();
-spret uskayaw_grand_finale(bool fail);
+ESpret uskayaw_grand_finale(bool fail);
 
 bool hepliaklqana_choose_ancestor_type(int ancestor_type);
-spret hepliaklqana_idealise(bool fail);
-spret hepliaklqana_transference(bool fail);
+ESpret hepliaklqana_idealise(bool fail);
+ESpret hepliaklqana_transference(bool fail);
 void hepliaklqana_choose_identity();
 
 bool wu_jian_can_wall_jump_in_principle(const coord_def& target);
 bool wu_jian_can_wall_jump(const coord_def& target, string &error_ret);
 bool wu_jian_do_wall_jump(coord_def targ);
-spret wu_jian_wall_jump_ability();
+ESpret wu_jian_wall_jump_ability();
 void wu_jian_heavenly_storm();
 
 bool okawaru_duel_active();
-spret okawaru_duel(const coord_def& target, bool fail);
+ESpret okawaru_duel(const coord_def& target, bool fail);
 void okawaru_duel_healing();
 void okawaru_end_duel(bool kicked_out = false);
 void okawaru_remove_heroism();
 void okawaru_remove_finesse();
 
 vector<coord_def> find_slimeable_walls();
-spret jiyva_oozemancy(bool fail);
+ESpret jiyva_oozemancy(bool fail);
 void jiyva_end_oozemancy();
 
 int makhleb_get_atrocity_stacks();
-void makhleb_setup_destruction_beam(bolt& beam, int power, bool signature_only);
-spret makhleb_unleash_destruction(int power, bolt& beam, bool fail);
-spret makhleb_scouring_destruction(int power, bolt& beam, bool fail);
+void makhleb_setup_destruction_beam(Bolt& beam, int power, bool signature_only);
+ESpret makhleb_unleash_destruction(int power, Bolt& beam, bool fail);
+ESpret makhleb_scouring_destruction(int power, Bolt& beam, bool fail);
 void makhleb_infernal_servant();
-void makhleb_inscribe_mark(mutation_type mark);
-spret makhleb_infernal_legion(bool fail);
+void makhleb_inscribe_mark(EMutationType mark);
+ESpret makhleb_infernal_legion(bool fail);
 void makhleb_infernal_legion_tick(int delay);
 void makhleb_vessel_of_slaughter();
 
 void makhleb_enter_crucible_of_flesh(int debt);
 void makhleb_handle_crucible_of_flesh();
-void makhleb_crucible_kill(monster& victim);
+void makhleb_crucible_kill(Monster& victim);
 
 void simulate_time_passing(int turns);

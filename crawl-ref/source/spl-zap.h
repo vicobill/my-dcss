@@ -4,6 +4,6 @@
 #include "spell-type.h"
 #include "zap-type.h"
 
-zap_type spell_to_zap(spell_type spell);
-zap_type ability_to_zap(ability_type abil);
-spell_type zap_to_spell(zap_type zap);
+zap_type spell_to_zap(ESpellType spell);
+zap_type ability_to_zap(EAbilityType abil);
+ESpellType zap_to_spell(zap_type zap);

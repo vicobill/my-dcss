@@ -30,7 +30,7 @@
 #include "spl-util.h"
 
 static bool _is_book_type(const item_def& item,
-                          bool (*matches)(spell_type spell))
+                          bool (*matches)(ESpellType spell))
 {
     if (!item.defined())
         return false;
@@ -47,7 +47,7 @@ static bool _is_book_type(const item_def& item,
         return false;
 
     // Book matches only if all the spells match
-    for (spell_type spell : spells_in_book(item))
+    for (ESpellType spell : spells_in_book(item))
     {
         if (!matches(spell))
             return false;
@@ -337,7 +337,7 @@ bool is_wizardly_item(const item_def& item, bool calc_unid)
  * @param spell     The spell in question; e.g. SPELL_PUTREFACTION.
  * @return          Whether the Good Gods hate this spell.
  */
-bool is_evil_spell(spell_type spell)
+bool is_evil_spell(ESpellType spell)
 {
     const spschools_type disciplines = get_spell_disciplines(spell);
     spell_flags flags = get_spell_flags(spell);
@@ -347,21 +347,21 @@ bool is_evil_spell(spell_type spell)
     return bool(disciplines & spschool::necromancy);
 }
 
-bool is_unclean_spell(spell_type spell)
+bool is_unclean_spell(ESpellType spell)
 {
     spell_flags flags = get_spell_flags(spell);
 
     return bool(flags & spflag::unclean);
 }
 
-bool is_chaotic_spell(spell_type spell)
+bool is_chaotic_spell(ESpellType spell)
 {
     spell_flags flags = get_spell_flags(spell);
 
     return bool(flags & spflag::chaotic);
 }
 
-bool is_hasty_spell(spell_type spell)
+bool is_hasty_spell(ESpellType spell)
 {
     spell_flags flags = get_spell_flags(spell);
 
@@ -394,7 +394,7 @@ vector<conduct_type> item_conducts(const item_def &item)
     if (item_is_spellbook(item))
         conducts.push_back(DID_SPELL_MEMORISE);
 
-    if ((item.sub_type == BOOK_MANUAL && is_magic_skill((skill_type)item.plus)))
+    if ((item.sub_type == BOOK_MANUAL && is_magic_skill((ESkillType)item.plus)))
         conducts.push_back(DID_SPELL_PRACTISE);
 
     if (is_wizardly_item(item, false))
@@ -414,7 +414,7 @@ bool god_hates_item(const item_def &item)
     return god_hates_item_handling(item) != DID_NOTHING;
 }
 
-bool god_despises_item(const item_def &item, god_type which_god)
+bool god_despises_item(const item_def &item, EGodType which_god)
 {
     if (item.base_type != OBJ_TALISMANS)
         return false;
@@ -433,7 +433,7 @@ bool god_despises_item(const item_def &item, god_type which_god)
  *                      artefact out of the given item. Thematically.
  *                      (E.g., Ely shouldn't be forging swords.)
  */
-bool god_likes_item_type(const item_def &item, god_type which_god)
+bool god_likes_item_type(const item_def &item, EGodType which_god)
 {
     if (god_despises_item(item, which_god))
         return false;

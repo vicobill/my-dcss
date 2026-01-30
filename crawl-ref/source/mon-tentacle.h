@@ -7,26 +7,26 @@
 
 #include "monster-type.h"
 
-class monster;
+class Monster;
 
-bool mons_is_tentacle_head(monster_type mc);
-bool mons_is_child_tentacle(monster_type mc);
-bool mons_is_child_tentacle_segment(monster_type mc);
-bool mons_is_solo_tentacle(monster_type mc);
-bool mons_is_tentacle(monster_type mc);
-bool mons_is_tentacle_segment(monster_type mc);
-bool mons_is_tentacle_or_tentacle_segment(monster_type mc);
+bool mons_is_tentacle_head(EMonsterType mc);
+bool mons_is_child_tentacle(EMonsterType mc);
+bool mons_is_child_tentacle_segment(EMonsterType mc);
+bool mons_is_solo_tentacle(EMonsterType mc);
+bool mons_is_tentacle(EMonsterType mc);
+bool mons_is_tentacle_segment(EMonsterType mc);
+bool mons_is_tentacle_or_tentacle_segment(EMonsterType mc);
 
-monster_type mons_tentacle_parent_type(const monster* mons);
-monster_type mons_tentacle_child_type(const monster* mons);
+EMonsterType mons_tentacle_parent_type(const Monster* mons);
+EMonsterType mons_tentacle_child_type(const Monster* mons);
 
-bool mons_tentacle_adjacent(const monster* parent, const monster* child);
-monster& get_tentacle_head(const monster& mon);
+bool mons_tentacle_adjacent(const Monster* parent, const Monster* child);
+Monster& get_tentacle_head(const Monster& mon);
 
-void move_solo_tentacle(monster* tentacle);
-void move_child_tentacles(monster * kraken);
-bool destroy_tentacles(monster* head);
-bool destroy_tentacle(monster* head);
+void move_solo_tentacle(Monster* tentacle);
+void move_child_tentacles(Monster * kraken);
+bool destroy_tentacles(Monster* head);
+bool destroy_tentacle(Monster* head);
 
-int mons_available_tentacles(monster* head);
-void mons_create_tentacles(monster* head);
+int mons_available_tentacles(Monster* head);
+void mons_create_tentacles(Monster* head);

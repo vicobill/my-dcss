@@ -161,15 +161,15 @@ void clua_push_map(lua_State *ls, map_def *map);
 class dgn_event;
 void clua_push_dgn_event(lua_State *ls, const dgn_event *devent);
 
-class monster;
+class Monster;
 struct MonsterWrap
 {
-    monster* mons;
+    Monster* mons;
     int      turn;
 };
 
 // XXX: These are currently defined outside cluautil.cc.
-void push_monster(lua_State *ls, monster* mons);
+void push_monster(lua_State *ls, Monster* mons);
 void clua_push_item(lua_State *ls, item_def *item);
 item_def *clua_get_item(lua_State *ls, int ndx);
 void lua_push_floor_items(lua_State *ls, int link);

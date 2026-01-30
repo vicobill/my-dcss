@@ -161,7 +161,7 @@ void wizard_cast_spec_spell()
         }
     }
 
-    if (your_spells(static_cast<spell_type>(spell), 0, false) == spret::abort)
+    if (your_spells(static_cast<ESpellType>(spell), 0, false) == ESpret::abort)
         crawl_state.cancel_cmd_repeat();
 }
 
@@ -191,9 +191,9 @@ void wizard_memorise_spec_spell()
         }
     }
 
-    if (spell_is_monster_only(static_cast<spell_type>(spell)))
+    if (spell_is_monster_only(static_cast<ESpellType>(spell)))
         mpr("Spell is monster-only - unpredictable behaviour may result.");
-    if (!learn_spell(static_cast<spell_type>(spell), true))
+    if (!learn_spell(static_cast<ESpellType>(spell), true))
         crawl_state.cancel_cmd_repeat();
 }
 
@@ -399,7 +399,7 @@ void wizard_set_piety()
 
 void wizard_exercise_skill()
 {
-    skill_type skill = debug_prompt_for_skill("Which skill (by name)? ");
+    ESkillType skill = debug_prompt_for_skill("Which skill (by name)? ");
 
     if (skill == SK_NONE)
         mpr("That skill doesn't seem to exist.");
@@ -412,7 +412,7 @@ void wizard_exercise_skill()
     }
 }
 
-void wizard_set_skill_level(skill_type skill)
+void wizard_set_skill_level(ESkillType skill)
 {
     if (skill == SK_NONE)
         skill = debug_prompt_for_skill("Which skill (by name)? ");
@@ -475,7 +475,7 @@ void wizard_set_all_skills()
         if (amount > 27)
             amount = 27;
 
-        for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+        for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
         {
             if (is_invalid_skill(sk) || is_useless_skill(sk))
                 continue;
@@ -519,8 +519,8 @@ bool wizard_add_mutation()
         return true;
     }
 
-    vector<mutation_type> partial_matches;
-    mutation_type mutat = mutation_from_name(specs, true, &partial_matches);
+    vector<EMutationType> partial_matches;
+    EMutationType mutat = mutation_from_name(specs, true, &partial_matches);
 
     if (mutat >= CATEGORY_MUTATIONS)
          return mutate(mutat, "wizard power", true, true);
@@ -535,7 +535,7 @@ bool wizard_add_mutation()
         {
             vector<string> matches;
 
-            for (mutation_type mut : partial_matches)
+            for (EMutationType mut : partial_matches)
             {
                 const char *mutname = mutation_name(mut, true);
                 ASSERT(mutname); // `mutation_name` returns nullptr if something went wrong getting the desc for `mut`.
@@ -785,10 +785,10 @@ static void reset_ds_muts_from_schedule(int xl)
 
     for (int i = 0; i < NUM_MUTATIONS; i++)
     {
-        mutation_type mut = static_cast<mutation_type>(i);
+        EMutationType mut = static_cast<EMutationType>(i);
         int innate_levels = 0;
         bool is_trait = false;
-        for (player::demon_trait trait : you.demonic_traits)
+        for (Player::demon_trait trait : you.demonic_traits)
         {
             if (trait.mutation == mut)
             {
@@ -948,7 +948,7 @@ void wizard_freeze_time()
 
 void wizard_god_wrath()
 {
-    const god_type god = choose_god(you.religion);
+    const EGodType god = choose_god(you.religion);
     if (god == NUM_GODS)
         mpr("That god doesn't seem to exist!");
     else if (god == GOD_NO_GOD)
@@ -1023,7 +1023,7 @@ void wizard_join_religion()
         mpr("Not even in wizmode may divine creatures worship a god!");
         return;
     }
-    god_type god = choose_god();
+    EGodType god = choose_god();
     if (god == NUM_GODS)
         mpr("That god doesn't seem to exist!");
     else if (god == GOD_NO_GOD)
@@ -1046,7 +1046,7 @@ void wizard_join_religion()
 void wizard_get_god_tension()
 {
     mpr("(Tension uses a given god's perspective to check on their summons; use 'No God' to ignore this.)");
-    god_type god = choose_god(you.religion);
+    EGodType god = choose_god(you.religion);
     int tension = get_tension(god);
     mprf("%s tension value: %d", !(god == GOD_NO_GOD) ? god_name(god).c_str()
                                                       : "General", tension);

@@ -92,12 +92,12 @@
  *                    are checked.
  * @returns whether a corpse could be created.
  */
-static bool _fill_out_corpse(const monster& mons, item_def& corpse)
+static bool _fill_out_corpse(const Monster& mons, item_def& corpse)
 {
     corpse.clear();
 
-    monster_type mtype = mons.type;
-    monster_type corpse_class = mons_species(mtype);
+    EMonsterType mtype = mons.type;
+    EMonsterType corpse_class = mons_species(mtype);
 
     ASSERT(!invalid_monster_type(mtype));
     ASSERT(!invalid_monster_type(corpse_class));
@@ -113,7 +113,7 @@ static bool _fill_out_corpse(const monster& mons, item_def& corpse)
     if (mons.props.exists(ORIGINAL_TYPE_KEY))
     {
         // Shapeshifters too.
-        mtype = static_cast<monster_type>(mons.props[ORIGINAL_TYPE_KEY].get_int());
+        mtype = static_cast<EMonsterType>(mons.props[ORIGINAL_TYPE_KEY].get_int());
         corpse_class = mons_species(mtype);
     }
 
@@ -238,7 +238,7 @@ static bool _explode_corpse(item_def& corpse, const coord_def& where)
     return true;
 }
 
-static int _calc_player_experience(const monster* mons)
+static int _calc_player_experience(const Monster* mons)
 {
     int experience = exp_value(*mons);
     if (!experience)
@@ -320,7 +320,7 @@ static void _give_player_experience(int experience, killer_type killer,
  *
  * @param corpse[out] The item to be Midasified.
  */
-static void _gold_pile(item_def &corpse, monster_type corpse_class)
+static void _gold_pile(item_def &corpse, EMonsterType corpse_class)
 {
     corpse.clear();
 
@@ -351,7 +351,7 @@ static void _gold_pile(item_def &corpse, monster_type corpse_class)
     you.redraw_title = true;
 }
 
-static void _create_monster_hide(monster_type mtyp, monster_type montype,
+static void _create_monster_hide(EMonsterType mtyp, EMonsterType montype,
                                  coord_def pos, bool silent)
 {
     const armour_type type = hide_for_monster(mons_species(mtyp));
@@ -368,7 +368,7 @@ static void _create_monster_hide(monster_type mtyp, monster_type montype,
         item.inscription = mons_type_name(montype, DESC_PLAIN);
 
     /// Slightly randomized bonus enchantment for certain uniques' hides
-    static const map<monster_type, int> hide_avg_plusses = {
+    static const map<EMonsterType, int> hide_avg_plusses = {
         { MONS_SNORG, 2 },
         { MONS_XTAHUA, 3 },
         { MONS_BAI_SUZHEN, 3 },
@@ -416,7 +416,7 @@ static void _create_monster_hide(monster_type mtyp, monster_type montype,
     item.flags |= ISFLAG_SEEN;
 }
 
-static void _create_monster_wand(monster_type mtyp, coord_def pos, bool silent)
+static void _create_monster_wand(EMonsterType mtyp, coord_def pos, bool silent)
 {
     if (pos.origin())
         return;
@@ -442,7 +442,7 @@ static void _create_monster_wand(monster_type mtyp, coord_def pos, bool silent)
     item.flags |= ISFLAG_IDENTIFIED;
 }
 
-void maybe_drop_monster_organ(monster_type mon, monster_type orig,
+void maybe_drop_monster_organ(EMonsterType mon, EMonsterType orig,
                               coord_def pos, bool silent)
 {
     if (mons_class_leaves_hide(mon) && !one_chance_in(3))
@@ -465,7 +465,7 @@ void maybe_drop_monster_organ(monster_type mon, monster_type orig,
  *          corpse or if the 50% chance is rolled; it may be gold, if the player
  *          worships Gozag, or it may be the corpse.
  */
-item_def* place_monster_corpse(const monster& mons, bool force)
+item_def* place_monster_corpse(const Monster& mons, bool force)
 {
     if (mons.is_abjurable()
         || mons.flags & MF_BANISHED
@@ -584,7 +584,7 @@ static string _milestone_kill_verb(killer_type killer)
            killer == KILL_SLIMIFIED ? "slimified" : "killed";
 }
 
-void record_monster_defeat(const monster* mons, killer_type killer)
+void record_monster_defeat(const Monster* mons, killer_type killer)
 {
     if (crawl_state.game_is_arena())
         return;
@@ -632,7 +632,7 @@ static bool _is_pet_kill(killer_type killer, int i)
     if (invalid_monster_index(i))
         return false;
 
-    const monster* m = &env.mons[i];
+    const Monster* m = &env.mons[i];
     // This includes charmed monsters.
     if (m->friendly() || m->attitude == ATT_MARIONETTE)
         return true;
@@ -649,7 +649,7 @@ static bool _is_pet_kill(killer_type killer, int i)
 
 // Returns whether damage from a given agent counts as a 'player source' for
 // purposes of the player gaining XP from damage/kills they cause.
-bool damage_contributes_xp(const actor& agent)
+bool damage_contributes_xp(const Actor& agent)
 {
     const int killer = agent.mindex();
 
@@ -664,7 +664,7 @@ bool damage_contributes_xp(const actor& agent)
 
 // Elyvilon will occasionally (5% chance) protect the life of one of
 // your holy or living allies.
-static bool _ely_protect_ally(monster* mons, killer_type killer)
+static bool _ely_protect_ally(Monster* mons, killer_type killer)
 {
     ASSERT(mons); // XXX: change to monster &mons
     if (!have_passive(passive_t::protect_ally))
@@ -691,9 +691,9 @@ static bool _ely_protect_ally(monster* mons, killer_type killer)
 
 // Elyvilon retribution effect: Heal hostile monsters that were about to
 // be killed by you or one of your friends.
-static bool _ely_heal_monster(monster* mons, killer_type killer, int i)
+static bool _ely_heal_monster(Monster* mons, killer_type killer, int i)
 {
-    god_type god = GOD_ELYVILON;
+    EGodType god = GOD_ELYVILON;
 
     if (!player_under_penance(god) || !god_hates_your_god(god))
         return false;
@@ -707,11 +707,11 @@ static bool _ely_heal_monster(monster* mons, killer_type killer, int i)
         return false;
     }
 
-    actor *act = &you;
+    Actor *act = &you;
 
     if (MON_KILL(killer) && !invalid_monster_index(i))
     {
-        monster* mon = &env.mons[i];
+        Monster* mon = &env.mons[i];
         if (!mon->friendly())
             return false;
 
@@ -744,7 +744,7 @@ static bool _ely_heal_monster(monster* mons, killer_type killer, int i)
     return true;
 }
 
-static bool _yred_bind_soul(monster* mons, killer_type killer)
+static bool _yred_bind_soul(Monster* mons, killer_type killer)
 {
     if (you_worship(GOD_YREDELEMNUL) && mons->has_ench(ENCH_SOUL_RIPE)
         && you.see_cell(mons->pos()) && !RESET_KILL(killer)
@@ -760,7 +760,7 @@ static bool _yred_bind_soul(monster* mons, killer_type killer)
     return false;
 }
 
-static bool _vampire_make_thrall(monster* mons, killer_type killer)
+static bool _vampire_make_thrall(Monster* mons, killer_type killer)
 {
     if (!mons->props.exists(VAMPIRIC_THRALL_KEY) || you.allies_forbidden())
         return false;
@@ -827,7 +827,7 @@ static bool _vampire_make_thrall(monster* mons, killer_type killer)
     return true;
 }
 
-static void _blorkula_bat_merge_message(monster* blork, int bat_count);
+static void _blorkula_bat_merge_message(Monster* blork, int bat_count);
 
 /**
  * Attempt to get a deathbed conversion for the given orc.
@@ -836,7 +836,7 @@ static void _blorkula_bat_merge_message(monster* blork, int bat_count);
  * @param killer        The way in which the monster was killed (or 'killed').
  * @return              Whether the monster's life was saved (praise Beogh)
  */
-static bool _beogh_forcibly_convert_orc(monster &mons, killer_type killer)
+static bool _beogh_forcibly_convert_orc(Monster &mons, killer_type killer)
 {
     // Orcs may convert to Beogh under threat of death, either from
     // you or, less often, your followers. In both cases, the
@@ -887,7 +887,7 @@ static bool _beogh_forcibly_convert_orc(monster &mons, killer_type killer)
  * @param killer_index  The mindex of the killer, if known.
  * @return              Whether the monster's life was saved (praise Beogh)
  */
-static bool _beogh_maybe_convert_orc(monster &mons, killer_type killer,
+static bool _beogh_maybe_convert_orc(Monster &mons, killer_type killer,
                                     int killer_index)
 {
     if (!have_passive(passive_t::convert_orcs)
@@ -907,7 +907,7 @@ static bool _beogh_maybe_convert_orc(monster &mons, killer_type killer,
 
     if (MON_KILL(killer) && !invalid_monster_index(killer_index))
     {
-        const monster* responsible_monster = &env.mons[killer_index];
+        const Monster* responsible_monster = &env.mons[killer_index];
         if (is_follower(*responsible_monster) && !one_chance_in(3))
             return _beogh_forcibly_convert_orc(mons, killer);
     }
@@ -915,7 +915,7 @@ static bool _beogh_maybe_convert_orc(monster &mons, killer_type killer,
     return false;
 }
 
-static bool _blorkula_bat_split(monster& blorkula, killer_type ktype)
+static bool _blorkula_bat_split(Monster& blorkula, killer_type ktype)
 {
     // Can't recover from these
     if (RESET_KILL(ktype) || ktype == KILL_BANISHED)
@@ -974,7 +974,7 @@ static bool _blorkula_bat_split(monster& blorkula, killer_type ktype)
     bool placed_bat = false;
     for (int i = 0; i < num_bats; ++i)
     {
-        monster *bat =
+        Monster *bat =
         create_monster(
             mgen_data(MONS_VAMPIRE_BAT, SAME_ATTITUDE(&blorkula),
                       blorkula.pos(), blorkula.foe));
@@ -1015,7 +1015,7 @@ static bool _blorkula_bat_split(monster& blorkula, killer_type ktype)
     return true;
 }
 
-static monster* _retrieve_saved_blorkula(monster& bat)
+static Monster* _retrieve_saved_blorkula(Monster& bat)
 {
     follower saved_blork;
     saved_blork.read_from_prop(bat.props[SAVED_BLORKULA_KEY].get_vector());
@@ -1025,13 +1025,13 @@ static monster* _retrieve_saved_blorkula(monster& bat)
         saved_blork.mons.add_ench(bat.get_ench(ENCH_VENGEANCE_TARGET));
         you.duration[DUR_BEOGH_SEEKING_VENGEANCE] += 1;
     }
-    monster* blork = saved_blork.place();
+    Monster* blork = saved_blork.place();
     if (!blork && is_vengeance_target)
         beogh_progress_vengeance();
     return blork;
 }
 
-static void _blorkula_bat_death(monster& bat, killer_type killer, int killer_index)
+static void _blorkula_bat_death(Monster& bat, killer_type killer, int killer_index)
 {
     // Check if any other bats are still alive. If they are not, formally kill Blorkula.
     for (monster_iterator mi; mi; ++mi)
@@ -1041,7 +1041,7 @@ static void _blorkula_bat_death(monster& bat, killer_type killer, int killer_ind
     }
 
     // No other bats left, so pass this death onto Blorkula as 'real'
-    monster* blork = _retrieve_saved_blorkula(bat);
+    Monster* blork = _retrieve_saved_blorkula(bat);
     blork->swap_with(&bat, MV_INTERNAL);
     blork->props[BLORKULA_DIE_FOR_REAL_KEY] = true;
 
@@ -1057,7 +1057,7 @@ static void _blorkula_bat_death(monster& bat, killer_type killer, int killer_ind
     monster_die(*blork, killer, killer_index);
 }
 
-void blorkula_bat_merge(monster& bat)
+void blorkula_bat_merge(Monster& bat)
 {
     if (!bat.props.exists(BLORKULA_REVIVAL_TIMER_KEY)
         || bat.props[BLORKULA_REVIVAL_TIMER_KEY].get_int() > you.elapsed_time)
@@ -1065,7 +1065,7 @@ void blorkula_bat_merge(monster& bat)
         return;
     }
 
-    monster* blork = _retrieve_saved_blorkula(bat);
+    Monster* blork = _retrieve_saved_blorkula(bat);
     const coord_def pos = bat.pos();
 
     int bat_count = 0;
@@ -1089,7 +1089,7 @@ void blorkula_bat_merge(monster& bat)
     _blorkula_bat_merge_message(blork, bat_count);
 }
 
-static void _blorkula_bat_merge_message(monster* blork, int bat_count)
+static void _blorkula_bat_merge_message(Monster* blork, int bat_count)
 {
     if (you.can_see(*blork))
     {
@@ -1112,7 +1112,7 @@ static void _blorkula_bat_merge_message(monster* blork, int bat_count)
  * @param killer        The way in which the monster was killed (or 'killed').
  * @param killer_index  The mindex of the killer, if known.
  */
-static bool _monster_avoided_death(monster* mons, killer_type killer,
+static bool _monster_avoided_death(Monster* mons, killer_type killer,
                                    int killer_index)
 {
     if (mons->max_hit_points <= 0 || mons->get_hit_dice() < 1)
@@ -1199,7 +1199,7 @@ static void _jiyva_died()
     }
 }
 
-void fire_monster_death_event(monster* mons,
+void fire_monster_death_event(Monster* mons,
                               killer_type killer,
                               bool polymorph)
 {
@@ -1257,7 +1257,7 @@ void fire_monster_death_event(monster* mons,
     }
 }
 
-int mummy_curse_power(monster_type type)
+int mummy_curse_power(EMonsterType type)
 {
     // Plain mummies (and Menkaure) are too weak to curse you!
     switch (type)
@@ -1332,13 +1332,13 @@ static void _search_dungeon(const coord_def & start,
     }
 }
 
-static void _infestation_create_scarab(monster* mons)
+static void _infestation_create_scarab(Monster* mons)
 {
     mons->flags |= MF_EXPLODE_KILL;
     schedule_infestation_death_fineff(mons->pos(), mons->name(DESC_THE));
 }
 
-static void _pharaoh_ant_bind_souls(monster *mons)
+static void _pharaoh_ant_bind_souls(Monster *mons)
 {
     bool bound = false;
     for (monster_near_iterator mi(mons->pos(), LOS_NO_TRANS); mi; ++mi)
@@ -1353,7 +1353,7 @@ static void _pharaoh_ant_bind_souls(monster *mons)
     }
 }
 
-static void _print_summon_poof_message(const monster& mons, bool corpse = false)
+static void _print_summon_poof_message(const Monster& mons, bool corpse = false)
 {
     // XXX: Chaos spawn leave a chaos cloud in this manner, whether they're
     //      summoned or not.
@@ -1374,7 +1374,7 @@ static void _print_summon_poof_message(const monster& mons, bool corpse = false)
     simple_monster_message(mons, (prefix + msg).c_str(), need_possessive, MSGCH_MONSTER_TIMEOUT);
 }
 
-static void _monster_die_cloud(const monster& mons, bool real_death)
+static void _monster_die_cloud(const Monster& mons, bool real_death)
 {
     if (real_death)
     {
@@ -1467,7 +1467,7 @@ static string _killer_type_name(killer_type killer)
     die("invalid killer type");
 }
 
-static string _derived_undead_message(const monster &mons, monster_type which_z,
+static string _derived_undead_message(const Monster &mons, EMonsterType which_z,
                                       string msg)
 {
     switch (which_z)
@@ -1497,7 +1497,7 @@ static string _derived_undead_message(const monster &mons, monster_type which_z,
     if (shape == MON_SHAPE_ARACHNID || shape == MON_SHAPE_CENTIPEDE)
         return "The dead are crawling!"; // to say nothing of creeping
 
-    const monster_type genus = mons_genus(mons.type);
+    const EMonsterType genus = mons_genus(mons.type);
     // XXX: Prince Ribbit is in his human shape after he dies.
     if ((genus == MONS_FROG && mons.type != MONS_PRINCE_RIBBIT)
          || genus == MONS_QUOKKA)
@@ -1518,9 +1518,9 @@ static string _derived_undead_message(const monster &mons, monster_type which_z,
  * @param spell      the spell or summon type used (if any)
  * @param god        the god involved (if any)
  */
-static void _make_derived_undead(monster* mons, bool quiet,
-                                 monster_type which_z, beh_type beh,
-                                 int spell, god_type god,
+static void _make_derived_undead(Monster* mons, bool quiet,
+                                 EMonsterType which_z, beh_type beh,
+                                 int spell, EGodType god,
                                  string msg = "", string fail_msg = "")
 {
     bool requires_corpse = which_z == MONS_ZOMBIE || which_z == MONS_DRAUGR;
@@ -1566,7 +1566,7 @@ static void _make_derived_undead(monster* mons, bool quiet,
     // Properly get the name and name flags of the original monster. Since the
     // function requires a monster to save them to, make a fake one for that
     // purpose, and then copy the saved name and name flags to mg.
-    monster fake_mons;
+    Monster fake_mons;
     name_zombie_from_mon(fake_mons, *mons);
     mg.mname = fake_mons.mname;
     mg.extra_flags = fake_mons.flags;
@@ -1613,9 +1613,9 @@ static void _make_derived_undead(monster* mons, bool quiet,
             mons->get_experience_level(), agent_name, message);
 }
 
-static void _druid_final_boon(const monster* mons)
+static void _druid_final_boon(const Monster* mons)
 {
-    vector<monster*> beasts;
+    vector<Monster*> beasts;
     for (monster_near_iterator mi(mons->pos()); mi; ++mi)
     {
         if (mons_is_beast(mons_base_type(**mi)) && mons_aligned(mons, *mi))
@@ -1655,9 +1655,9 @@ static void _druid_final_boon(const monster* mons)
     }
 }
 
-static void _orb_of_mayhem(actor& maniac, const monster& victim)
+static void _orb_of_mayhem(Actor& maniac, const Monster& victim)
 {
-    vector<monster *> witnesses;
+    vector<Monster *> witnesses;
     for (monster_near_iterator mi(&victim, LOS_NO_TRANS); mi; ++mi)
         if (*mi != &victim && mi->can_see(maniac) && mi->can_go_frenzy() && could_harm(&maniac, *mi))
             witnesses.push_back(*mi);
@@ -1669,24 +1669,24 @@ static void _orb_of_mayhem(actor& maniac, const monster& victim)
     }
 }
 
-static void _protean_explosion(monster* mons)
+static void _protean_explosion(Monster* mons)
 {
     // This is slightly hacky, but we determine which thing to turn into by
     // creating a dummy monster of the right hd, then making a poly set for it
     // and picking the first one.
-    monster dummy;
+    Monster dummy;
     dummy.type = MONS_SHAPESHIFTER;
     define_monster(dummy);
     dummy.set_hit_dice(12);
     init_poly_set(&dummy);
     const CrawlVector &set = dummy.props[POLY_SET_KEY];
-    monster_type target = (monster_type)set[0].get_int();
+    EMonsterType target = (EMonsterType)set[0].get_int();
 
     // It may be thematic to become a shapeshifter, but this also tosses off the
     // might and haste immediately. (We can just pick the second polyset target
     // since they should be guaranteed to be different.)
     if (target == MONS_GLOWING_SHAPESHIFTER)
-        target = (monster_type)set[1].get_int();
+        target = (EMonsterType)set[1].get_int();
 
     if (you.can_see(*mons))
     {
@@ -1733,7 +1733,7 @@ static void _protean_explosion(monster* mons)
                                  mons->god);
         mg.copy_from_parent(mons);
 
-        monster *child = create_monster(std::move(mg));
+        Monster *child = create_monster(std::move(mg));
 
         if (child)
         {
@@ -1753,7 +1753,7 @@ static void _protean_explosion(monster* mons)
     }
 }
 
-static void _martyr_death_wail(monster &mons)
+static void _martyr_death_wail(Monster &mons)
 {
     if (you.can_see(mons))
     {
@@ -1784,7 +1784,7 @@ static void _martyr_death_wail(monster &mons)
     mons.heal(50000);
 
     // Show brief animation
-    bolt visual;
+    Bolt visual;
     visual.target = mons.pos();
     visual.source = mons.pos();
     visual.aimed_at_spot = true;
@@ -1795,7 +1795,7 @@ static void _martyr_death_wail(monster &mons)
     visual.fire();
 
     // Have it instantly flay a few nearby things
-    vector <actor*> targets;
+    vector <Actor*> targets;
     for (actor_near_iterator ai(mons.pos(), LOS_NO_TRANS); ai; ++ai)
     {
         if (!!(ai->holiness() & MH_NATURAL) && could_harm_enemy(&mons, *ai))
@@ -1807,7 +1807,7 @@ static void _martyr_death_wail(monster &mons)
 
     // Dummy arguments
     mon_spell_slot slot = { SPELL_FLAY, 0, MON_SPELL_MAGICAL };
-    bolt _bolt;
+    Bolt _bolt;
 
     for (int i = 0; i < num_victims; ++i)
     {
@@ -1874,7 +1874,7 @@ static void _cassandra_death_ambush()
     int placed = 0;
     for (int tries = 0; tries < 10 && placed < num; ++tries)
     {
-        if (monster* mon = create_monster(mg))
+        if (Monster* mon = create_monster(mg))
         {
             monster_pathfind mp;
             mp.fill_traversability(mon, 12);
@@ -1927,7 +1927,7 @@ static void _cassandra_death_ambush()
     }
 }
 
-static bool _mons_reaped(actor &killer, monster& victim)
+static bool _mons_reaped(Actor &killer, Monster& victim)
 {
     beh_type beh;
 
@@ -1935,7 +1935,7 @@ static bool _mons_reaped(actor &killer, monster& victim)
         beh     = BEH_FRIENDLY;
     else
     {
-        monster* mon = killer.as_monster();
+        Monster* mon = killer.as_monster();
         beh = SAME_ATTITUDE(mon);
     }
 
@@ -1949,16 +1949,16 @@ static bool _mons_reaped(actor &killer, monster& victim)
     return true;
 }
 
-static void _yred_reap(monster &mons, bool uncorpsed)
+static void _yred_reap(Monster &mons, bool uncorpsed)
 {
-    monster_type which_z = !uncorpsed && mons_can_be_zombified(mons) ? MONS_ZOMBIE :
+    EMonsterType which_z = !uncorpsed && mons_can_be_zombified(mons) ? MONS_ZOMBIE :
                            MONS_SPECTRAL_THING;
 
     _make_derived_undead(&mons, false, which_z, BEH_FRIENDLY,
                          MON_SUMM_YRED_REAP, you.religion);
 }
 
-static bool _animate_dead_reap(monster &mons)
+static bool _animate_dead_reap(Monster &mons)
 {
     if (!you.duration[DUR_ANIMATE_DEAD])
         return false;
@@ -1971,7 +1971,7 @@ static bool _animate_dead_reap(monster &mons)
     return true;
 }
 
-static bool _reaping_brand(monster &mons)
+static bool _reaping_brand(Monster &mons)
 {
     if (!mons.props.exists(REAPING_DAMAGE_KEY))
         return false;
@@ -1982,7 +1982,7 @@ static bool _reaping_brand(monster &mons)
     if (!x_chance_in_y(rd, denom))
         return false;
 
-    actor *killer = actor_by_mid(mons.props[REAPER_KEY].get_int());
+    Actor *killer = actor_by_mid(mons.props[REAPER_KEY].get_int());
     if (!killer)
         return false;
     if (killer->is_player() && you.allies_forbidden())
@@ -1990,16 +1990,16 @@ static bool _reaping_brand(monster &mons)
     return _mons_reaped(*killer, mons);
 }
 
-static void _kiku_wrath_raise(monster &mons, bool quiet, bool corpse_gone)
+static void _kiku_wrath_raise(Monster &mons, bool quiet, bool corpse_gone)
 {
-    monster_type which_z = MONS_SPECTRAL_THING;
+    EMonsterType which_z = MONS_SPECTRAL_THING;
     if (!corpse_gone && mons_can_be_zombified(mons) && !one_chance_in(3))
         which_z = coinflip() ? MONS_ZOMBIE : MONS_SIMULACRUM;
     _make_derived_undead(&mons, quiet, which_z, BEH_HOSTILE,
                          SPELL_NO_SPELL, GOD_KIKUBAAQUDGHA);
 }
 
-static bool _apply_necromancy(monster &mons, bool quiet, bool corpse_gone,
+static bool _apply_necromancy(Monster &mons, bool quiet, bool corpse_gone,
                               bool in_los, bool corpseworthy)
 {
     // This is a hostile effect, and monsters are dirty cheaters. Sorry!
@@ -2046,7 +2046,7 @@ static bool _apply_necromancy(monster &mons, bool quiet, bool corpse_gone,
     return false;
 }
 
-static bool _god_will_bless_follower(monster* victim)
+static bool _god_will_bless_follower(Monster* victim)
 {
     return have_passive(passive_t::bless_followers_vs_evil)
            && victim->evil()
@@ -2060,7 +2060,7 @@ static bool should_blame_you_for_kill(int killer_index, bool pet_kill) noexcept
 
     if (pet_kill && !invalid_monster_index(killer_index))
     {
-        const monster& m = env.mons[killer_index];
+        const Monster& m = env.mons[killer_index];
 
         // always blame the player for marionette kills
         if (m.attitude == ATT_MARIONETTE)
@@ -2086,7 +2086,7 @@ static bool should_blame_you_for_kill(int killer_index, bool pet_kill) noexcept
  * @param maybe_good_kill   Whether the kill can be rewarding in piety.
  *                          (Not summoned, etc)
  */
-static void _fire_kill_conducts(const monster &mons, killer_type killer,
+static void _fire_kill_conducts(const Monster &mons, killer_type killer,
                                 int killer_index, bool maybe_good_kill)
 {
     const bool your_kill = killer == KILL_YOU ||
@@ -2150,7 +2150,7 @@ static void _fire_kill_conducts(const monster &mons, killer_type killer,
         did_kill_conduct(DID_KILL_FAST, mons);
 }
 
-item_def* monster_die(monster& mons, const actor *killer, bool silent, bool mount_death)
+item_def* monster_die(Monster& mons, const Actor *killer, bool silent, bool mount_death)
 {
     killer_type ktype = KILL_YOU;
     int kindex = NON_MONSTER;
@@ -2159,7 +2159,7 @@ item_def* monster_die(monster& mons, const actor *killer, bool silent, bool moun
         ktype = KILL_NONE;
     else if (killer->is_monster())
     {
-        const monster *kmons = killer->as_monster();
+        const Monster *kmons = killer->as_monster();
         ktype = kmons->confused_by_you() ? KILL_YOU_CONF : KILL_MON;
         kindex = kmons->mindex();
     }
@@ -2172,14 +2172,14 @@ item_def* monster_die(monster& mons, const actor *killer, bool silent, bool moun
  *
  * @param mons      The monster currently dying.
  */
-static void _special_corpse_messaging(monster &mons)
+static void _special_corpse_messaging(Monster &mons)
 {
     if (!mons.props.exists(ORIGINAL_TYPE_KEY) && mons.type != MONS_BAI_SUZHEN)
         return;
 
-    const monster_type orig
+    const EMonsterType orig
         = mons.type == MONS_BAI_SUZHEN ? mons.type :
-                (monster_type) mons.props[ORIGINAL_TYPE_KEY].get_int();
+                (EMonsterType) mons.props[ORIGINAL_TYPE_KEY].get_int();
 
     if (orig == MONS_SHAPESHIFTER || orig == MONS_GLOWING_SHAPESHIFTER)
     {
@@ -2197,7 +2197,7 @@ static void _special_corpse_messaging(monster &mons)
     }
 
     // Avoid "Sigmund returns to its original shape as it dies.".
-    unwind_var<monster_type> mt(mons.type, orig);
+    unwind_var<EMonsterType> mt(mons.type, orig);
     const int num = mons.mons_species() == MONS_HYDRA
                     ? mons.props[OLD_HEADS_KEY].get_int()
                     : mons.number;
@@ -2211,7 +2211,7 @@ static void _special_corpse_messaging(monster &mons)
     simple_monster_message(mons, message.c_str());
 }
 
-bool mons_will_goldify(const monster &mons)
+bool mons_will_goldify(const Monster &mons)
 {
     // Under Gozag, monsters turn into gold on death.
     // Temporary Tukima's Dance weapons stay as weapons (no free gold),
@@ -2219,7 +2219,7 @@ bool mons_will_goldify(const monster &mons)
     return have_passive(passive_t::goldify_corpses) && mons_gives_xp(mons, you);
 }
 
-void handle_monster_dies_lua(monster& mons, killer_type killer)
+void handle_monster_dies_lua(Monster& mons, killer_type killer)
 {
     if (mons.props.exists(MONSTER_DIES_LUA_KEY))
     {
@@ -2243,7 +2243,7 @@ void handle_monster_dies_lua(monster& mons, killer_type killer)
     }
 }
 
-static void _maybe_set_monster_foe(monster& mons, int killer_index)
+static void _maybe_set_monster_foe(Monster& mons, int killer_index)
 {
     if (mons.foe == MHITNOT)
     {
@@ -2263,7 +2263,7 @@ static void _maybe_set_monster_foe(monster& mons, int killer_index)
  * @param gives_player_xp  Whether this death will give the player XP.
  * @param pet_kill         Whether this kill was made by a player ally.
  */
-static void _player_on_kill_effects(monster& mons, killer_type killer,
+static void _player_on_kill_effects(Monster& mons, killer_type killer,
                                     bool gives_player_xp, bool pet_kill)
 {
     // Various sources of heal-on-kill
@@ -2501,7 +2501,7 @@ static void _player_on_kill_effects(monster& mons, killer_type killer,
  * @param mount_death The death of the mount of a mounted monster (riders).
  * @returns a pointer to the created corpse, possibly null
  */
-item_def* monster_die(monster& mons, killer_type killer,
+item_def* monster_die(Monster& mons, killer_type killer,
                       int killer_index, bool silent, bool mount_death)
 {
     ASSERT(!invalid_monster(&mons));
@@ -2656,7 +2656,7 @@ item_def* monster_die(monster& mons, killer_type killer,
     }
     else if (mons.type == MONS_SOUL_WISP)
     {
-        actor* source = mons.get_ench(ENCH_HAUNTING).agent();
+        Actor* source = mons.get_ench(ENCH_HAUNTING).agent();
         if (source && source->alive())
         {
             if (!silent)
@@ -2685,7 +2685,7 @@ item_def* monster_die(monster& mons, killer_type killer,
         mgen_data simu = mgen_data(MONS_SIMULACRUM, BEH_COPY, mons.pos(),
                             BEH_FRIENDLY, MG_AUTOFOE | MG_FORCE_PLACE)
                          .set_summoned(&you, SPELL_SIMULACRUM, summ_dur(3), false);
-        simu.base_type = (monster_type)mons.props[SIMULACRUM_TYPE_KEY].get_int();
+        simu.base_type = (EMonsterType)mons.props[SIMULACRUM_TYPE_KEY].get_int();
 
         // If the monster we want to create cannot occupy the tile the block of
         // ice is on, try to find some nearby spot where it can.
@@ -2905,7 +2905,7 @@ item_def* monster_die(monster& mons, killer_type killer,
 
         if (mons.was_created_by(SPELL_FLASHING_BALESTRA) && !silent && !was_banished)
         {
-            if (monster* armoury = monster_by_mid(mons.summoner))
+            if (Monster* armoury = monster_by_mid(mons.summoner))
             {
                 simple_monster_message(mons, " returns to the armoury!",
                                         false, MSGCH_MONSTER_DAMAGE, MDAM_DEAD);
@@ -2914,7 +2914,7 @@ item_def* monster_die(monster& mons, killer_type killer,
 
                 if (armoury->alive() && armoury->see_cell_no_trans(mons.pos()))
                 {
-                    bolt visual;
+                    Bolt visual;
                     visual.source = mons.pos();
                     visual.target = armoury->pos();
                     visual.flavour = BEAM_VISUAL;
@@ -3093,7 +3093,7 @@ item_def* monster_die(monster& mons, killer_type killer,
                 break;
             }
 
-            monster* killer_mon = &env.mons[killer_index];
+            Monster* killer_mon = &env.mons[killer_index];
 
             if (killer_mon->wearing_ego(OBJ_ARMOUR, SPARM_MAYHEM))
                 _orb_of_mayhem(*killer_mon, mons);
@@ -3292,10 +3292,10 @@ item_def* monster_die(monster& mons, killer_type killer,
         if (!mons_is_tentacle_or_tentacle_segment(mons.type))
         {
             // Make sure Natasha gets her say even if she got polymorphed.
-            const monster_type orig =
+            const EMonsterType orig =
                 mons_is_mons_class(&mons, MONS_NATASHA) ? MONS_NATASHA
                                                        : mons.type;
-            unwind_var<monster_type> mt(mons.type, orig);
+            unwind_var<EMonsterType> mt(mons.type, orig);
             mons_speaks(&mons);
         }
     }
@@ -3383,7 +3383,7 @@ item_def* monster_die(monster& mons, killer_type killer,
         }
 
         for (distance_iterator di(mons.pos(), false, true, LOS_RADIUS); di; ++di)
-            if (monster* mon = monster_at(*di))
+            if (Monster* mon = monster_at(*di))
                 if (!mon->wont_attack())
                     mon->daze(random_range(7, 12));
     }
@@ -3450,7 +3450,7 @@ item_def* monster_die(monster& mons, killer_type killer,
         // (100% chance at range 1, 50% chance at range 2)
         for (radius_iterator ri(mons.pos(), 2, C_SQUARE, LOS_NO_TRANS); ri; ++ri)
         {
-            monster* victim = monster_at(*ri);
+            Monster* victim = monster_at(*ri);
             if (victim && !victim->friendly())
             {
                 if (grid_distance(*ri, mons.pos()) == 1 || coinflip())
@@ -3481,7 +3481,7 @@ item_def* monster_die(monster& mons, killer_type killer,
             _make_derived_undead(&mons, !death_message, MONS_SPECTRAL_THING,
                                  BEH_FRIENDLY,
                                  SPELL_DEATH_CHANNEL,
-                                 static_cast<god_type>(you.attribute[ATTR_DIVINE_DEATH_CHANNEL]));
+                                 static_cast<EGodType>(you.attribute[ATTR_DIVINE_DEATH_CHANNEL]));
         }
         else if (!you_worship(GOD_YREDELEMNUL))
             (_reaping_brand(mons));
@@ -3591,7 +3591,7 @@ item_def* monster_die(monster& mons, killer_type killer,
         if (corpse->base_type == OBJ_CORPSES // not gold
             && !mons.props.exists(KIKU_WRETCH_KEY))
         {
-            const monster_type orig = static_cast<monster_type>(corpse->orig_monnum);
+            const EMonsterType orig = static_cast<EMonsterType>(corpse->orig_monnum);
             // Avoid a possible crash with level excursions
             // (See previous code block comment ^)
             unwind_var<int> fakehp(mons.hit_points, 1);
@@ -3658,7 +3658,7 @@ item_def* monster_die(monster& mons, killer_type killer,
     return corpse;
 }
 
-void heal_flayed_effect(actor* act, bool quiet, bool blood_only)
+void heal_flayed_effect(Actor* act, bool quiet, bool blood_only)
 {
     ASSERT(act); // XXX: change to actor &act
     if (!blood_only)
@@ -3683,7 +3683,7 @@ void heal_flayed_effect(actor* act, bool quiet, bool blood_only)
     act->props.erase(FLAY_BLOOD_KEY);
 }
 
-void end_flayed_effect(monster* ghost)
+void end_flayed_effect(Monster* ghost)
 {
     if (you.duration[DUR_FLAYED] && !ghost->wont_attack())
         heal_flayed_effect(&you);
@@ -3697,7 +3697,7 @@ void end_flayed_effect(monster* ghost)
 
 // Clean up a monster that's stopped existing on the current floor (whether
 // because they died or because they're transiting to a new floor).
-void monster_cleanup(monster* mons)
+void monster_cleanup(Monster* mons)
 {
     crawl_state.mon_gone(mons);
 
@@ -3750,10 +3750,10 @@ void monster_cleanup(monster* mons)
     mons->reset();
 }
 
-item_def* mounted_kill(monster* daddy, monster_type mc, killer_type killer,
+item_def* mounted_kill(Monster* daddy, EMonsterType mc, killer_type killer,
                        int killer_index)
 {
-    monster mon;
+    Monster mon;
     mon.type = mc;
     mon.set_position(daddy->pos());
     define_monster(mon); // assumes mc is not a zombie
@@ -3787,7 +3787,7 @@ item_def* mounted_kill(monster* daddy, monster_type mc, killer_type killer,
  * @param killer    Who's responsible for killing them, if they die here.
  * @param killnum   The mindex of the killer, if any.
  */
-void mons_check_pool(monster* mons, const coord_def &oldpos,
+void mons_check_pool(Monster* mons, const coord_def &oldpos,
                      killer_type killer, int killnum)
 {
     // Flying monsters don't make contact with the terrain.
@@ -3847,7 +3847,7 @@ void mons_check_pool(monster* mons, const coord_def &oldpos,
 
 // Make all of the monster's original equipment disappear, unless it's a fixed
 // artefact or unrand artefact.
-static void _vanish_orig_eq(monster* mons)
+static void _vanish_orig_eq(Monster* mons)
 {
     for (mon_inv_iterator ii(*mons); ii; ++ii)
     {
@@ -3899,7 +3899,7 @@ int dismiss_monsters(string pattern)
 //
 // For special death messages for non-abjurable summons (printed *only* on
 // timeout), see the block under KILL_TIMEOUT in monster_die().
-string summoned_poof_msg(const monster& mons)
+string summoned_poof_msg(const Monster& mons)
 {
     if (invalid_monster(&mons))
         return "";
@@ -3991,7 +3991,7 @@ string summoned_poof_msg(const monster& mons)
  * @param type    The type it might be.
  * @return        True if the monster was or is the type, otherwise false.
 **/
-bool mons_is_mons_class(const monster* mons, monster_type type)
+bool mons_is_mons_class(const Monster* mons, EMonsterType type)
 {
     return mons->type == type
            || mons->props.exists(ORIGINAL_TYPE_KEY)
@@ -4008,11 +4008,11 @@ bool mons_is_mons_class(const monster* mons, monster_type type)
  * @param spec    The species it might be.
  * @return        True if the monster was or is the species, otherwise false.
 **/
-bool mons_is_mons_species(const monster* mons, monster_type spec)
+bool mons_is_mons_species(const Monster* mons, EMonsterType spec)
 {
     return mons_species(mons->type) == spec
            || mons->props.exists(ORIGINAL_TYPE_KEY)
-              && mons_species(static_cast<monster_type>(mons->props[ORIGINAL_TYPE_KEY].get_int())) == spec;
+              && mons_species(static_cast<EMonsterType>(mons->props[ORIGINAL_TYPE_KEY].get_int())) == spec;
 }
 
 /**
@@ -4087,7 +4087,7 @@ void hogs_to_humans()
  * @param mons    The monster to check.
  * @return        True if either Dowan or Duvessa, otherwise false.
 **/
-bool mons_is_elven_twin(const monster* mons)
+bool mons_is_elven_twin(const Monster* mons)
 {
     return mons_is_mons_class(mons, MONS_DOWAN)
            || mons_is_mons_class(mons, MONS_DUVESSA);
@@ -4100,7 +4100,7 @@ bool mons_is_elven_twin(const monster* mons)
  * @return        A pointer to the other elven twin, or nullptr if the twin
  *                no longer exists, or if given a mons that is not an elven twin.
 **/
-monster* mons_find_elven_twin_of(const monster* mons)
+Monster* mons_find_elven_twin_of(const Monster* mons)
 {
     if (!mons_is_elven_twin(mons))
         return nullptr;
@@ -4129,7 +4129,7 @@ monster* mons_find_elven_twin_of(const monster* mons)
  * @param killer        The kill-type related to twin.
  * @param killer_index  The index of the actor who killed twin.
 **/
-void elven_twin_died(monster* twin, bool in_transit, killer_type killer, int killer_index)
+void elven_twin_died(Monster* twin, bool in_transit, killer_type killer, int killer_index)
 {
     if (RESET_KILL(killer))
         return;
@@ -4146,7 +4146,7 @@ void elven_twin_died(monster* twin, bool in_transit, killer_type killer, int kil
         return;
     }
 
-    monster* mons = mons_find_elven_twin_of(twin);
+    Monster* mons = mons_find_elven_twin_of(twin);
 
     if (!mons)
         return;
@@ -4235,7 +4235,7 @@ void elven_twin_died(monster* twin, bool in_transit, killer_type killer, int kil
         mons->props[ELVEN_ENERGIZE_KEY] = true;
 }
 
-void elven_twin_energize(monster* mons)
+void elven_twin_energize(Monster* mons)
 {
     if (mons_is_mons_class(mons, MONS_DUVESSA))
     {
@@ -4268,9 +4268,9 @@ void elven_twin_energize(monster* mons)
  *
  * @param twin    The original monster pacified.
 **/
-void elven_twins_pacify(monster* twin)
+void elven_twins_pacify(Monster* twin)
 {
-    monster* mons = mons_find_elven_twin_of(twin);
+    Monster* mons = mons_find_elven_twin_of(twin);
 
     if (!mons)
         return;
@@ -4294,9 +4294,9 @@ void elven_twins_pacify(monster* twin)
  *
  * @param twin    The monster attacked.
 **/
-void elven_twins_unpacify(monster* twin)
+void elven_twins_unpacify(Monster* twin)
 {
-    monster* mons = mons_find_elven_twin_of(twin);
+    Monster* mons = mons_find_elven_twin_of(twin);
 
     if (!mons)
         return;
@@ -4313,13 +4313,13 @@ void elven_twins_unpacify(monster* twin)
     behaviour_event(mons, ME_WHACK, &you, you.pos(), false);
 }
 
-bool mons_felid_can_revive(const monster* mons)
+bool mons_felid_can_revive(const Monster* mons)
 {
     return !mons->props.exists(FELID_REVIVES_KEY)
            || mons->props[FELID_REVIVES_KEY].get_byte() < 2;
 }
 
-void mons_felid_revive(monster* mons)
+void mons_felid_revive(Monster* mons)
 {
     // FIXME: this should be a fineff like bennu_revive_fineff. But that
     // is tricky because the original actor will be dead (and not carrying
@@ -4348,13 +4348,13 @@ void mons_felid_revive(monster* mons)
     if (tries == 0)
         return;
 
-    monster_type type = mons_is_mons_class(mons, MONS_NATASHA) ? MONS_NATASHA
+    EMonsterType type = mons_is_mons_class(mons, MONS_NATASHA) ? MONS_NATASHA
                                                                : mons->type;
     const int revives = (mons->props.exists(FELID_REVIVES_KEY))
                         ? mons->props[FELID_REVIVES_KEY].get_byte() + 1
                         : 1;
 
-    monster *newmons =
+    Monster *newmons =
         create_monster(
             mgen_data(type, (mons->has_ench(ENCH_CHARM)
                              || mons->has_ench(ENCH_FRENZIED) ? BEH_HOSTILE
@@ -4372,7 +4372,7 @@ void mons_felid_revive(monster* mons)
     }
 }
 
-bool mons_bennu_can_revive(const monster* mons)
+bool mons_bennu_can_revive(const Monster* mons)
 {
     return !mons->props.exists(BENNU_REVIVES_KEY)
            || mons->props[BENNU_REVIVES_KEY].get_byte() < 1;

@@ -90,8 +90,8 @@ static void _equip_mpr(bool* show_msgs, const char* msg,
  *******************/
 
 ////////////////////////////////////////////////////
-static void _CEREBOV_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                   actor* defender, bool mondied, int dam)
+static void _CEREBOV_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                   Actor* defender, bool mondied, int dam)
 {
     if (dam)
     {
@@ -132,12 +132,12 @@ static void _CONDEMNATION_unequip(item_def */*item*/, bool *show_msgs)
         _equip_mpr(show_msgs, "You feel oddly sad, like being parted from an old friend.");
 }
 
-static void _CONDEMNATION_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                        actor* defender, bool mondied, int dam)
+static void _CONDEMNATION_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                        Actor* defender, bool mondied, int dam)
 {
     if (!dam || mondied || defender->is_player())
         return;
-    monster *mons = defender->as_monster();
+    Monster *mons = defender->as_monster();
     if (mons_intel(*mons) <= I_BRAINLESS)
         return;
     const int dur = random_range(40, 80);
@@ -155,8 +155,8 @@ static void _CURSES_equip(item_def */*item*/, bool *show_msgs, bool unmeld)
         death_curse(you, nullptr, "the scythe of Curses", 0);
 }
 
-static void _CURSES_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                  actor* defender, bool mondied, int dam)
+static void _CURSES_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                  Actor* defender, bool mondied, int dam)
 {
     if (attacker->is_player())
         did_god_conduct(DID_EVIL, 3);
@@ -166,8 +166,8 @@ static void _CURSES_melee_effects(item_def* /*weapon*/, actor* attacker,
 
 ////////////////////////////////////////////////////
 
-static void _FINISHER_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                  actor* defender, bool mondied, int dam)
+static void _FINISHER_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                  Actor* defender, bool mondied, int dam)
 {
     // Can't kill a monster that's already dead.
     // Can't kill a monster if we don't do damage.
@@ -180,7 +180,7 @@ static void _FINISHER_melee_effects(item_def* /*weapon*/, actor* attacker,
     // instant teleport on distortion).
     if (x_chance_in_y(50 - defender->get_hit_dice(), 200))
     {
-        monster* mons = defender->as_monster();
+        Monster* mons = defender->as_monster();
         mons->flags |= MF_EXPLODE_KILL;
         mons->hurt(attacker, INSTANT_DEATH);
     }
@@ -188,8 +188,8 @@ static void _FINISHER_melee_effects(item_def* /*weapon*/, actor* attacker,
 
 ////////////////////////////////////////////////////
 
-static void _THROATCUTTER_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                        actor* defender, bool mondied, int /*dam*/)
+static void _THROATCUTTER_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                        Actor* defender, bool mondied, int /*dam*/)
 {
     // Can't kill a monster that's already dead.
     // Don't insta-kill the player
@@ -200,7 +200,7 @@ static void _THROATCUTTER_melee_effects(item_def* /*weapon*/, actor* attacker,
     // (Effectively extra AC-ignoring damage, sort of.)
     if (defender->stat_hp() <= 20 && one_chance_in(3))
     {
-        monster* mons = defender->as_monster();
+        Monster* mons = defender->as_monster();
         if (you.can_see(*attacker))
         {
             const bool plural = attacker->is_monster();
@@ -249,7 +249,7 @@ static void _OLGREB_unequip(item_def */*item*/, bool *show_msgs)
 }
 
 // Based on melee_attack::staff_damage(), but using only evocations skill.
-static int _calc_olgreb_damage(actor* attacker, actor* defender)
+static int _calc_olgreb_damage(Actor* attacker, Actor* defender)
 {
     if (!x_chance_in_y(attacker->skill(SK_EVOCATIONS, 100), 1000))
         return 0;
@@ -259,8 +259,8 @@ static int _calc_olgreb_damage(actor* attacker, actor* defender)
 }
 
 
-static void _OLGREB_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                  actor* defender, bool mondied,
+static void _OLGREB_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                  Actor* defender, bool mondied,
                                   int /*dam*/)
 {
     const int bonus_dam = _calc_olgreb_damage(attacker, defender);
@@ -343,8 +343,8 @@ static void _SINGING_SWORD_world_reacts(item_def *item)
     }
 }
 
-static void _SINGING_SWORD_melee_effects(item_def* weapon, actor* attacker,
-                                         actor* /* defender */,
+static void _SINGING_SWORD_melee_effects(item_def* weapon, Actor* attacker,
+                                         Actor* /* defender */,
                                          bool /*mondied*/, int /*dam*/)
 {
     int tier;
@@ -417,8 +417,8 @@ static void _TORMENT_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/)
     _equip_mpr(show_msgs, "A terrible, searing pain shoots up your arm!");
 }
 
-static void _TORMENT_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                   actor* /*defender*/, bool /*mondied*/,
+static void _TORMENT_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                   Actor* /*defender*/, bool /*mondied*/,
                                    int /*dam*/)
 {
     if (one_chance_in(5))
@@ -440,8 +440,8 @@ static void _TROG_unequip(item_def */*item*/, bool *show_msgs)
 
 ///////////////////////////////////////////////////
 
-static void _VARIABILITY_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                       actor* /*defender*/, bool /*mondied*/,
+static void _VARIABILITY_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                       Actor* /*defender*/, bool /*mondied*/,
                                        int /*dam*/)
 {
     if (one_chance_in(5))
@@ -461,8 +461,8 @@ static void _ZONGULDROK_equip(item_def */*item*/, bool *show_msgs,
     _equip_mpr(show_msgs, "You sense an extremely unholy aura.");
 }
 
-static void _ZONGULDROK_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                      actor* /*defender*/, bool /*mondied*/,
+static void _ZONGULDROK_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                      Actor* /*defender*/, bool /*mondied*/,
                                       int /*dam*/)
 {
     if (attacker->is_player())
@@ -471,8 +471,8 @@ static void _ZONGULDROK_melee_effects(item_def* /*weapon*/, actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _GONG_melee_effects(item_def* /*item*/, actor* wearer,
-                                actor* /*attacker*/, bool /*dummy*/,
+static void _GONG_melee_effects(item_def* /*item*/, Actor* wearer,
+                                Actor* /*attacker*/, bool /*dummy*/,
                                 int /*dam*/)
 {
     if (silenced(wearer->pos()))
@@ -488,8 +488,8 @@ static void _GONG_melee_effects(item_def* /*item*/, actor* wearer,
 
 ///////////////////////////////////////////////////
 
-static void _STORM_QUEEN_melee_effects(item_def* /*item*/, actor* wearer,
-                                       actor* attacker, bool /*dummy*/,
+static void _STORM_QUEEN_melee_effects(item_def* /*item*/, Actor* wearer,
+                                       Actor* attacker, bool /*dummy*/,
                                        int /*dam*/)
 {
     // Discharge does 3d(4 + pow*3/2) damage, so each point of power does
@@ -506,8 +506,8 @@ static void _STORM_QUEEN_melee_effects(item_def* /*item*/, actor* wearer,
 
 ///////////////////////////////////////////////////
 
-static void _DEMON_AXE_melee_effects(item_def* /*item*/, actor* attacker,
-                                     actor* defender, bool /*mondied*/,
+static void _DEMON_AXE_melee_effects(item_def* /*item*/, Actor* attacker,
+                                     Actor* defender, bool /*mondied*/,
                                      int /*dam*/)
 {
     if (defender->is_peripheral())
@@ -515,7 +515,7 @@ static void _DEMON_AXE_melee_effects(item_def* /*item*/, actor* attacker,
 
     if (one_chance_in(10))
     {
-        if (monster* mons = attacker->as_monster())
+        if (Monster* mons = attacker->as_monster())
         {
             create_monster(
                 mgen_data(summon_any_demon(RANDOM_DEMON_COMMON),
@@ -524,7 +524,7 @@ static void _DEMON_AXE_melee_effects(item_def* /*item*/, actor* attacker,
         }
         else if (!you.allies_forbidden())
         {
-            monster_type type = (one_chance_in(3) ? random_demon_by_tier(3)
+            EMonsterType type = (one_chance_in(3) ? random_demon_by_tier(3)
                                                   : random_demon_by_tier(4));
             if (create_monster(
                     mgen_data(type, BEH_COPY, you.pos(), MHITYOU, MG_FORCE_BEH | MG_AUTOFOE)
@@ -537,11 +537,11 @@ static void _DEMON_AXE_melee_effects(item_def* /*item*/, actor* attacker,
     }
 }
 
-static monster* _find_nearest_possible_beholder()
+static Monster* _find_nearest_possible_beholder()
 {
     for (distance_iterator di(you.pos(), true, true, LOS_RADIUS); di; ++di)
     {
-        monster *mon = monster_at(*di);
+        Monster *mon = monster_at(*di);
         if (mon && you.can_see(*mon)
             && you.possible_beholder(mon)
             && mons_is_threatening(*mon))
@@ -556,12 +556,12 @@ static monster* _find_nearest_possible_beholder()
 static void _DEMON_AXE_world_reacts(item_def */*item*/)
 {
 
-    monster* mon = _find_nearest_possible_beholder();
+    Monster* mon = _find_nearest_possible_beholder();
 
     if (!mon)
         return;
 
-    monster& closest = *mon;
+    Monster& closest = *mon;
 
     if (!you.beheld_by(closest))
     {
@@ -608,8 +608,8 @@ static void _WYRMBANE_equip(item_def */*item*/, bool *show_msgs, bool /*unmeld*/
                    : "You feel an overwhelming desire to slay dragons!");
 }
 
-static void _WYRMBANE_melee_effects(item_def* weapon, actor* attacker,
-                                    actor* defender, bool mondied, int dam)
+static void _WYRMBANE_melee_effects(item_def* weapon, Actor* attacker,
+                                    Actor* defender, bool mondied, int dam)
 {
     if (!defender || !defender->is_dragonkind())
         return;
@@ -666,8 +666,8 @@ static void _WYRMBANE_melee_effects(item_def* weapon, actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _UNDEADHUNTER_melee_effects(item_def* /*item*/, actor* attacker,
-                                        actor* defender, bool mondied, int dam)
+static void _UNDEADHUNTER_melee_effects(item_def* /*item*/, Actor* attacker,
+                                        Actor* defender, bool mondied, int dam)
 {
     if (defender->holiness() & MH_UNDEAD && !one_chance_in(3)
         && !mondied && dam)
@@ -721,8 +721,8 @@ static void _DEVASTATOR_equip(item_def */*item*/, bool *show_msgs,
     _equip_mpr(show_msgs, "Time to lay down the shillelagh law.");
 }
 
-static void _DEVASTATOR_melee_effects(item_def* /*item*/, actor* attacker,
-                                      actor* defender, bool /*mondied*/,
+static void _DEVASTATOR_melee_effects(item_def* /*item*/, Actor* attacker,
+                                      Actor* defender, bool /*mondied*/,
                                       int dam)
 {
     if (dam)
@@ -766,7 +766,7 @@ static const vector<string> plutonium_player_msg = {
 };
 
 static void _PLUTONIUM_SWORD_melee_effects(item_def* weapon,
-                                           actor* attacker, actor* defender,
+                                           Actor* attacker, Actor* defender,
                                            bool mondied, int /*dam*/)
 {
     if (!mondied && one_chance_in(5) && defender->can_mutate())
@@ -801,8 +801,8 @@ static void _PLUTONIUM_SWORD_melee_effects(item_def* weapon,
 
 ///////////////////////////////////////////////////
 
-static void _SNAKEBITE_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                     actor* defender, bool mondied, int /*dam*/)
+static void _SNAKEBITE_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                     Actor* defender, bool mondied, int /*dam*/)
 {
     if (!mondied && x_chance_in_y(2, 5))
         curare_actor(attacker, defender, "curare", attacker->name(DESC_PLAIN));
@@ -810,8 +810,8 @@ static void _SNAKEBITE_melee_effects(item_def* /*weapon*/, actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _WOE_melee_effects(item_def* /*weapon*/, actor* attacker,
-                               actor* defender, bool mondied, int /*dam*/)
+static void _WOE_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                               Actor* defender, bool mondied, int /*dam*/)
 {
     const char *verb = "bugger", *adv = "";
     switch (random2(8))
@@ -847,14 +847,14 @@ static void _WOE_melee_effects(item_def* /*weapon*/, actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _DAMNATION_launch(bolt* beam)
+static void _DAMNATION_launch(Bolt* beam)
 {
 
-    beam->name    = "damnation bolt";
+    beam->name    = "damnation Bolt";
     beam->colour  = LIGHTRED;
     beam->glyph   = DCHAR_FIRED_ZAP;
 
-    bolt *expl   = new bolt(*beam);
+    Bolt *expl   = new Bolt(*beam);
     expl->flavour = BEAM_DAMNATION;
     expl->is_explosion = true;
     expl->damage = dice_def(2, 14);
@@ -877,8 +877,8 @@ static void _DAMNATION_launch(bolt* beam)
  *                  may end up IDing items on monsters... )
  * @return          The amount of damage that the defender will receive.
  */
-static int _calc_elemental_staff_damage(beam_type flavour,
-                                        actor* defender)
+static int _calc_elemental_staff_damage(EBeamType flavour,
+                                        Actor* defender)
 {
     int preac = 10 + random2(15);
 
@@ -892,8 +892,8 @@ static int _calc_elemental_staff_damage(beam_type flavour,
     return resist_adjust_damage(defender, flavour, postac);
 }
 
-static void _ELEMENTAL_STAFF_melee_effects(item_def*, actor* attacker,
-                                           actor* defender, bool mondied,
+static void _ELEMENTAL_STAFF_melee_effects(item_def*, Actor* attacker,
+                                           Actor* defender, bool mondied,
                                            int)
 {
     const int evoc = attacker->skill(SK_EVOCATIONS, 27);
@@ -901,7 +901,7 @@ static void _ELEMENTAL_STAFF_melee_effects(item_def*, actor* attacker,
         return;
 
     const char *verb = nullptr;
-    beam_type flavour = BEAM_NONE;
+    EBeamType flavour = BEAM_NONE;
 
     switch (random2(4))
     {
@@ -957,8 +957,8 @@ static void _ARC_BLADE_unequip(item_def */*item*/, bool *show_msgs)
     _equip_mpr(show_msgs, "The arc blade stops crackling.");
 }
 
-static void _ARC_BLADE_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                     actor* defender, bool /*mondied*/,
+static void _ARC_BLADE_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                     Actor* defender, bool /*mondied*/,
                                      int /*dam*/)
 {
     if (one_chance_in(3))
@@ -979,8 +979,8 @@ static void _ARC_BLADE_melee_effects(item_def* /*weapon*/, actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _SPELLBINDER_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                       actor* defender, bool mondied,
+static void _SPELLBINDER_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                       Actor* defender, bool mondied,
                                        int dam)
 {
     // Only cause miscasts if the target has magic to disrupt.
@@ -995,8 +995,8 @@ static void _SPELLBINDER_melee_effects(item_def* /*weapon*/, actor* attacker,
 
 ///////////////////////////////////////////////////
 
-static void _ORDER_melee_effects(item_def* /*item*/, actor* attacker,
-                                         actor* defender, bool mondied, int dam)
+static void _ORDER_melee_effects(item_def* /*item*/, Actor* attacker,
+                                         Actor* defender, bool mondied, int dam)
 {
     if (!mondied)
     {
@@ -1026,8 +1026,8 @@ static void _FIRESTARTER_unequip(item_def */*item*/, bool *show_msgs)
     _equip_mpr(show_msgs, "Your inner flame fades away.");
 }
 
-static void _FIRESTARTER_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                   actor* defender, bool mondied, int dam)
+static void _FIRESTARTER_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                   Actor* defender, bool mondied, int dam)
 {
     if (dam)
     {
@@ -1045,8 +1045,8 @@ static void _FIRESTARTER_melee_effects(item_def* /*weapon*/, actor* attacker,
 }
 
 ////////////////////////////////////////////////////
-static void _FORCE_LANCE_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                       actor* defender, bool mondied, int dam)
+static void _FORCE_LANCE_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                       Actor* defender, bool mondied, int dam)
 {
     if (mondied || !dam || !one_chance_in(3)) return;
     // max power on a !!! hit (ie 36+ damage), but try to make some damage
@@ -1069,8 +1069,8 @@ static void _CHILLY_DEATH_unequip(item_def */*item*/, bool *show_msgs)
     _equip_mpr(show_msgs, "The dagger stops glowing.");
 }
 
-static void _CHILLY_DEATH_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                   actor* defender, bool mondied, int dam)
+static void _CHILLY_DEATH_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                   Actor* defender, bool mondied, int dam)
 {
     if (dam)
     {
@@ -1108,8 +1108,8 @@ static void _FLAMING_DEATH_unequip(item_def */*item*/, bool *show_msgs)
     _equip_mpr(show_msgs, "The scimitar stops flaming.");
 }
 
-static void _FLAMING_DEATH_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                   actor* defender, bool mondied, int dam)
+static void _FLAMING_DEATH_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                   Actor* defender, bool mondied, int dam)
 {
     if (!mondied && (dam > 2 && one_chance_in(3)))
     {
@@ -1187,8 +1187,8 @@ static void _OCTOPUS_KING_world_reacts(item_def *item)
 
 ///////////////////////////////////////////////////
 
-static void _CAPTAIN_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                actor* defender, bool mondied, int dam)
+static void _CAPTAIN_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                Actor* defender, bool mondied, int dam)
 {
     // Player disarming sounds like a bad idea; monster-on-monster might
     // work but would be complicated.
@@ -1286,8 +1286,8 @@ static void _KRYIAS_unequip(item_def */*item*/, bool *show_msgs)
 
 ///////////////////////////////////////////////////
 
-static void _FROSTBITE_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                     actor* defender, bool /*mondied*/,
+static void _FROSTBITE_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                     Actor* defender, bool /*mondied*/,
                                      int /*dam*/)
 {
     coord_def spot = defender->pos();
@@ -1300,8 +1300,8 @@ static void _FROSTBITE_melee_effects(item_def* /*weapon*/, actor* attacker,
 // Vampiric effect triggers on every hit, see attack::apply_damage_brand()
 
 // Big killing blows give a bloodsplosion effect sometimes
-static void _LEECH_melee_effects(item_def* /*item*/, actor* attacker,
-                                 actor* defender, bool mondied, int dam)
+static void _LEECH_melee_effects(item_def* /*item*/, Actor* attacker,
+                                 Actor* defender, bool mondied, int dam)
 {
     if (attacker->is_player() && defender->has_blood()
         && mondied && x_chance_in_y(dam, 729))
@@ -1327,8 +1327,8 @@ static void _THERMIC_ENGINE_unequip(item_def *item, bool *show_msgs)
     item->plus = 2;
 }
 
-static void _THERMIC_ENGINE_melee_effects(item_def* weapon, actor* attacker,
-                                   actor* defender, bool mondied, int dam)
+static void _THERMIC_ENGINE_melee_effects(item_def* weapon, Actor* attacker,
+                                   Actor* defender, bool mondied, int dam)
 {
     if (weapon->plus < 14)
     {
@@ -1438,8 +1438,8 @@ static int _harvest_corpses()
                 continue;
 
             // forbid harvesting orcs under Beogh
-            const monster_type monnum
-                = static_cast<monster_type>(item.orig_monnum);
+            const EMonsterType monnum
+                = static_cast<EMonsterType>(item.orig_monnum);
             if (you.religion == GOD_BEOGH && mons_genus(monnum) == MONS_ORC)
                 continue;
 
@@ -1450,7 +1450,7 @@ static int _harvest_corpses()
             // don't spam animations
             if (harvested <= 5)
             {
-                bolt beam;
+                Bolt beam;
                 beam.source = *ri;
                 beam.target = you.pos();
                 beam.tile_beam = tileidx_item(item);
@@ -1538,7 +1538,7 @@ static void _SALAMANDER_world_reacts(item_def * /* item */)
 
 static void _GUARD_unequip(item_def *item, bool * show_msgs)
 {
-    monster *spectral_weapon = find_spectral_weapon(*item);
+    Monster *spectral_weapon = find_spectral_weapon(*item);
     if (spectral_weapon)
     {
         _equip_mpr(show_msgs, "Your spectral weapon disappears.");
@@ -1578,7 +1578,7 @@ static void _RCLOUDS_world_reacts(item_def */*item*/)
 {
     for (radius_iterator ri(you.pos(), 2, C_SQUARE, LOS_SOLID); ri; ++ri)
     {
-        monster* m = monster_at(*ri);
+        Monster* m = monster_at(*ri);
         if (m && !m->wont_attack() && mons_is_threatening(*m)
             && x_chance_in_y(you.time_taken, 7 * BASELINE_DELAY))
         {
@@ -1623,8 +1623,8 @@ static void _DREAMSHARD_NECKLACE_unequip(item_def * /* item */, bool * show_msgs
 
 ////////////////////////////////////////////////////
 
-static void _AUTUMN_KATANA_melee_effects(item_def* /*weapon*/, actor* attacker,
-    actor* defender, bool /*mondied*/, int /*dam*/)
+static void _AUTUMN_KATANA_melee_effects(item_def* /*weapon*/, Actor* attacker,
+    Actor* defender, bool /*mondied*/, int /*dam*/)
 {
     // HACK: yes this is in a header but it's only included once
     static bool _slicing = false;
@@ -1636,7 +1636,7 @@ static void _AUTUMN_KATANA_melee_effects(item_def* /*weapon*/, actor* attacker,
 
     // If attempting to cast manifold assault would abort (likely because of no
     // valid targets in range), do nothing
-    if (cast_manifold_assault(*attacker, 0, false, false, defender) == spret::abort)
+    if (cast_manifold_assault(*attacker, 0, false, false, defender) == ESpret::abort)
         return;
 
     mprf("%s slice%s through the folds of space itself!",
@@ -1681,7 +1681,7 @@ static void _VICTORY_unequip(item_def *item, bool */*show_msgs*/)
 
 #define VICTORY_STAT_CAP 7
 
-static void _VICTORY_death_effects(item_def *item, monster* mons,
+static void _VICTORY_death_effects(item_def *item, Monster* mons,
                                    killer_type killer)
 {
     // No bonus for killing friendlies, neutrals, summons, etc.
@@ -1731,8 +1731,8 @@ static void _VICTORY_equip(item_def *item, bool */*show_msgs*/, bool /*unmeld*/)
 
 ////////////////////////////////////////////////////
 
-static void _ASMODEUS_melee_effects(item_def* /*weapon*/, actor* attacker,
-                                    actor* defender, bool /*mondied*/,
+static void _ASMODEUS_melee_effects(item_def* /*weapon*/, Actor* attacker,
+                                    Actor* defender, bool /*mondied*/,
                                     int /*dam*/)
 {
     if (!attacker->is_player() || you.allies_forbidden())
@@ -1743,7 +1743,7 @@ static void _ASMODEUS_melee_effects(item_def* /*weapon*/, actor* attacker,
 
     if (one_chance_in(10))
     {
-        const monster_type demon = random_choose_weighted(
+        const EMonsterType demon = random_choose_weighted(
                                        3, MONS_BALRUG,
                                        2, MONS_HELLION,
                                        1, MONS_BRIMSTONE_FIEND);
@@ -1762,8 +1762,8 @@ static void _ASMODEUS_melee_effects(item_def* /*weapon*/, actor* attacker,
 
 ////////////////////////////////////////////////////
 
-static void _DREAD_KNIGHT_melee_effects(item_def* /*item*/, actor* attacker,
-                                        actor* defender, bool mondied, int /*dam*/)
+static void _DREAD_KNIGHT_melee_effects(item_def* /*item*/, Actor* attacker,
+                                        Actor* defender, bool mondied, int /*dam*/)
 {
     if (!mondied)
     {
@@ -1847,16 +1847,16 @@ static void _FISTICLOAK_world_reacts(item_def */*item*/)
     if (!one_chance_in(4))
         return;
 
-    vector<monster*> targs;
+    vector<Monster*> targs;
     for (adjacent_iterator ai(you.pos()); ai; ++ai)
-        if (monster* mon = monster_at(*ai))
+        if (Monster* mon = monster_at(*ai))
             if (you.can_see(*mon) && mon->temp_attitude() == ATT_HOSTILE && !mon->is_firewood())
                 targs.push_back(mon);
 
     if (targs.empty())
         return;
 
-    monster* targ = targs[random2(targs.size())];
+    Monster* targ = targs[random2(targs.size())];
 
     melee_attack shred(&you, targ);
     shred.player_do_aux_attack(UNAT_FUNGAL_FISTICLOAK);

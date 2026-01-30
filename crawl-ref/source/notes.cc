@@ -240,29 +240,29 @@ string Note::describe(bool when, bool where, bool what) const
             break;
         case NOTE_LEARN_SPELL:
             result << "Learned a level "
-                   << spell_difficulty(static_cast<spell_type>(first))
+                   << spell_difficulty(static_cast<ESpellType>(first))
                    << " spell: "
-                   << spell_title(static_cast<spell_type>(first));
+                   << spell_title(static_cast<ESpellType>(first));
             break;
         case NOTE_GET_GOD:
             result << "Became a worshipper of "
-                   << god_name(static_cast<god_type>(first), true);
+                   << god_name(static_cast<EGodType>(first), true);
             break;
         case NOTE_LOSE_GOD:
             result << "Fell from the grace of "
-                   << god_name(static_cast<god_type>(first));
+                   << god_name(static_cast<EGodType>(first));
             break;
         case NOTE_PENANCE:
             result << "Was placed under penance by "
-                   << god_name(static_cast<god_type>(first));
+                   << god_name(static_cast<EGodType>(first));
             break;
         case NOTE_MOLLIFY_GOD:
             result << "Was forgiven by "
-                   << god_name(static_cast<god_type>(first));
+                   << god_name(static_cast<EGodType>(first));
             break;
         case NOTE_GOD_GIFT:
             result << "Received a gift from "
-                   << god_name(static_cast<god_type>(first));
+                   << god_name(static_cast<EGodType>(first));
             if (!name.empty())
                 result << " (" << name << ")";
             break;
@@ -293,11 +293,11 @@ string Note::describe(bool when, bool where, bool what) const
             break;
         case NOTE_GAIN_SKILL:
             result << "Reached skill level " << second
-                   << " in " << skill_name(static_cast<skill_type>(first));
+                   << " in " << skill_name(static_cast<ESkillType>(first));
             break;
         case NOTE_LOSE_SKILL:
             result << "Reduced skill "
-                   << skill_name(static_cast<skill_type>(first))
+                   << skill_name(static_cast<ESkillType>(first))
                    << " to level " << second;
             break;
         case NOTE_SEEN_MONSTER:
@@ -316,25 +316,25 @@ string Note::describe(bool when, bool where, bool what) const
             result << "Reached "
                    << string(second, '*')
                    << " piety under "
-                   << god_name(static_cast<god_type>(first));
+                   << god_name(static_cast<EGodType>(first));
             break;
         case NOTE_GET_MUTATION:
             result << "Gained mutation: "
-                   << mutation_desc(static_cast<mutation_type>(first),
+                   << mutation_desc(static_cast<EMutationType>(first),
                                     second == 0 ? 1 : second);
             if (!name.empty())
                 result << " [" << name << "]";
             break;
         case NOTE_LOSE_MUTATION:
             result << "Lost mutation: "
-                   << mutation_desc(static_cast<mutation_type>(first),
+                   << mutation_desc(static_cast<EMutationType>(first),
                                     second == 3 ? 3 : second+1);
             if (!name.empty())
                 result << " [" << name << "]";
             break;
         case NOTE_PERM_MUTATION:
             result << "Mutation became permanent: "
-                   << mutation_desc(static_cast<mutation_type>(first),
+                   << mutation_desc(static_cast<EMutationType>(first),
                                     second == 0 ? 1 : second);
             if (!name.empty())
                 result << " [" << name << "]";
@@ -391,7 +391,7 @@ string Note::describe(bool when, bool where, bool what) const
             break;
         case NOTE_OFFERED_SPELL:
             result << "Offered knowledge of "
-                   << spell_title(static_cast<spell_type>(first))
+                   << spell_title(static_cast<ESpellType>(first))
                    << " by Vehumet.";
             break;
         case NOTE_ANCESTOR_TYPE:

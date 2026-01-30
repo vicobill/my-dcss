@@ -27,9 +27,9 @@ void explored_tracked_feature(dungeon_feature_type feat);
 void set_level_exclusion_annotation(string str,
                                     level_id li = level_id::current());
 void clear_level_exclusion_annotation(level_id li = level_id::current());
-void set_unique_annotation(monster* mons,
+void set_unique_annotation(Monster* mons,
                            const level_id level = level_id::current());
-void remove_unique_annotation(monster* mons);
+void remove_unique_annotation(Monster* mons);
 
 string get_level_annotation(level_id li = level_id::current(),
                             bool skip_excl = false, bool skip_uniq = false,

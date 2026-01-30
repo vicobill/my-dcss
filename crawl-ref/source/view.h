@@ -21,7 +21,7 @@ colour_t viewmap_flash_colour();
 bool view_update();
 void view_update_at(const coord_def &pos);
 void redraw_view_at(coord_def pos);
-class targeter;
+class Targeter;
 
 static inline void scaled_delay(unsigned int ms)
 {
@@ -31,9 +31,9 @@ static inline void scaled_delay(unsigned int ms)
 void animation_delay(unsigned int ms, bool do_refresh);
 
 void flash_view(use_animation_type a, colour_t colour,
-                targeter *where = nullptr);
+                Targeter *where = nullptr);
 void flash_view_delay(use_animation_type a, colour_t colour, int delay,
-                      targeter *where = nullptr);
+                      Targeter *where = nullptr);
 
 enum animation_type
 {

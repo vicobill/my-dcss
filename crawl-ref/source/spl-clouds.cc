@@ -30,7 +30,7 @@
 #include "target.h"
 #include "terrain.h"
 
-spret cast_putrefaction(monster* target, int pow, bool fail)
+ESpret cast_putrefaction(Monster* target, int pow, bool fail)
 {
     fail_check();
 
@@ -52,15 +52,15 @@ spret cast_putrefaction(monster* target, int pow, bool fail)
 
     drain_player(75 - div_rand_round(pow * 4, 10), true, true);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret kindle_blastmotes(int pow, bool fail)
+ESpret kindle_blastmotes(int pow, bool fail)
 {
     if (cloud_at(you.pos()))
     {
         mpr("There's already a cloud here!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -73,7 +73,7 @@ spret kindle_blastmotes(int pow, bool fail)
     place_cloud(CLOUD_BLASTMOTES, you.pos(), random_range(20, 30), &you);
     mpr("A cloud of volatile blastmotes flares up around you! Run!");
 
-    return spret::success;
+    return ESpret::success;
 }
 
 void explode_blastmotes_at(coord_def p)
@@ -83,7 +83,7 @@ void explode_blastmotes_at(coord_def p)
     // associated with the cloud being deleted.
     delete_cloud(p);
 
-    bolt beam;
+    Bolt beam;
     zappy(ZAP_BLASTMOTE, you.props[BLASTMOTE_POWER_KEY], false, beam);
 
     beam.target        = p;
@@ -100,26 +100,26 @@ void explode_blastmotes_at(coord_def p)
                               nullptr, "");
 }
 
-spret cast_freezing_cloud(int pow, bolt &beam, bool fail)
+ESpret cast_freezing_cloud(int pow, Bolt &beam, bool fail)
 {
     if (grid_distance(beam.target, you.pos()) > beam.range
         || !in_bounds(beam.target))
     {
         mpr("That is beyond the maximum range.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (cell_is_solid(beam.target))
     {
         const char *feat = feat_type_name(env.grid(beam.target));
         mprf("You can't place clouds on %s.", article_a(feat).c_str());
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (is_sanctuary(beam.target))
     {
         mpr("You can't place harmful clouds in a sanctuary.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     beam.thrower           = KILL_YOU;
@@ -132,13 +132,13 @@ spret cast_freezing_cloud(int pow, bolt &beam, bool fail)
     player_beam_tracer tracer;
     beam.affect_endpoint(tracer);
     if (cancel_beam_prompt(beam, tracer))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
     big_cloud(CLOUD_COLD, &you, beam.target, pow, 8 + random2(3), -1);
     noisy(spell_effect_noise(SPELL_FREEZING_CLOUD), beam.target);
-    return spret::success;
+    return ESpret::success;
 }
 
 /*
@@ -158,7 +158,7 @@ spret cast_freezing_cloud(int pow, bolt &beam, bool fail)
  *
 */
 static int _make_a_normal_cloud(coord_def where, int pow, int spread_rate,
-                                cloud_type ctype, const actor *agent,
+                                cloud_type ctype, const Actor *agent,
                                 int excl_rad)
 {
     place_cloud(ctype, where,
@@ -182,7 +182,7 @@ static int _make_a_normal_cloud(coord_def where, int pow, int spread_rate,
  *                    argument.
  * @param spread_rate How quickly the cloud spreads.
 */
-void big_cloud(cloud_type cl_type, const actor *agent,
+void big_cloud(cloud_type cl_type, const Actor *agent,
                const coord_def& where, int pow, int size, int spread_rate)
 {
     // The starting point _may_ be a place no cloud can be placed on.
@@ -190,7 +190,7 @@ void big_cloud(cloud_type cl_type, const actor *agent,
                      cl_type, agent, spread_rate, -1);
 }
 
-void holy_flames(monster* caster, actor* defender)
+void holy_flames(Monster* caster, Actor* defender)
 {
     const coord_def pos = defender->pos();
     int cloud_count = 0;
@@ -215,13 +215,13 @@ void holy_flames(monster* caster, actor* defender)
     }
 }
 
-spret scroll_of_poison(bool scroll_unknown)
+ESpret scroll_of_poison(bool scroll_unknown)
 {
     int created = 0;
     bool unknown_unseen = false;
     for (radius_iterator ri(you.pos(), LOS_NO_TRANS); ri; ++ri)
     {
-        if (const actor* act = actor_at(*ri))
+        if (const Actor* act = actor_at(*ri))
         {
             unknown_unseen = unknown_unseen || !you.can_see(*act);
             continue;
@@ -234,13 +234,13 @@ spret scroll_of_poison(bool scroll_unknown)
     if (created > 0)
     {
         mpr("The air fills with toxic fumes!");
-        return spret::success;
+        return ESpret::success;
     }
     if (!scroll_unknown && !unknown_unseen)
     {
         mpr("There's no open space to fill with poison.");
-        return spret::abort;
+        return ESpret::abort;
     }
     canned_msg(MSG_NOTHING_HAPPENS);
-    return spret::fail;
+    return ESpret::fail;
 }

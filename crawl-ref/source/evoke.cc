@@ -98,7 +98,7 @@ static bool _evoke_horn_of_geryon()
         ++num;
     for (int n = 0; n < num; ++n)
     {
-        monster* mon;
+        Monster* mon;
         beh_type beh = BEH_HOSTILE;
 
         if (random2(adjusted_power) > 7)
@@ -128,10 +128,10 @@ static int _lightning_rod_power()
  */
 static bool _lightning_rod(dist *preselect)
 {
-    const spret ret = your_spells(SPELL_THUNDERBOLT, _lightning_rod_power(),
+    const ESpret ret = your_spells(SPELL_THUNDERBOLT, _lightning_rod_power(),
             false, nullptr, preselect);
 
-    if (ret == spret::abort)
+    if (ret == ESpret::abort)
         return false;
 
     return true;
@@ -150,7 +150,7 @@ int wand_mp_cost()
     return min(you.magic_points, cost);
 }
 
-int wand_power(spell_type wand_spell)
+int wand_power(ESpellType wand_spell)
 {
     const int cap = spell_power_cap(wand_spell);
     if (cap == 0)
@@ -194,7 +194,7 @@ void zap_wand(int slot, dist *_target)
         return;
 
     const int mp_cost = wand_mp_cost();
-    const spell_type spell =
+    const ESpellType spell =
         spell_in_wand(static_cast<wand_type>(wand.sub_type));
     const int power = wand_power(spell);
     pay_mp(mp_cost);
@@ -202,14 +202,14 @@ void zap_wand(int slot, dist *_target)
     if (spell == SPELL_FASTROOT)
         you.props[FASTROOT_POWER_KEY] = power; // we may cancel, but that's fine
 
-    spret ret = your_spells(spell, power, false, &wand, _target);
+    ESpret ret = your_spells(spell, power, false, &wand, _target);
 
-    if (ret == spret::abort)
+    if (ret == ESpret::abort)
     {
         refund_mp(mp_cost);
         return;
     }
-    else if (ret == spret::fail)
+    else if (ret == ESpret::fail)
     {
         refund_mp(mp_cost);
         canned_msg(MSG_NOTHING_HAPPENS);
@@ -251,7 +251,7 @@ void zap_wand(int slot, dist *_target)
 string manual_skill_names(bool short_text)
 {
     skill_set skills;
-    for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; sk++)
+    for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; sk++)
         if (you.skill_manual_points[sk])
             skills.insert(sk);
 
@@ -283,7 +283,7 @@ static bool _box_of_beasts()
 
     mg.hd = beast_tiers[tier];
     dprf("hd %d (min %d, tier %d)", mg.hd, hd_min, tier);
-    const monster* mons = create_monster(mg);
+    const Monster* mons = create_monster(mg);
 
     if (!mons)
     {
@@ -338,7 +338,7 @@ static bool _place_webs()
     return webbed;
 }
 
-static const vector<pop_entry> pop_spiders =
+static const vector<PopEntry> pop_spiders =
 { // Sack of Spiders
   // tier zero :(
   {  0,  13,  200, FALL, MONS_SCORPION },
@@ -360,7 +360,7 @@ static const vector<pop_entry> pop_spiders =
   { 21,  27,  100, RISE, MONS_BROODMOTHER },
 };
 
-static bool _sack_of_spiders_veto_mon(monster_type mon)
+static bool _sack_of_spiders_veto_mon(EMonsterType mon)
 {
    // Don't summon any beast that would anger your god.
     return god_hates_monster(mon);
@@ -377,7 +377,7 @@ static bool _spill_out_spiders()
     for (int n = 0; n < n_mons; n++)
     {
         // Invoke mon-pick with our custom list
-        monster_type mon = pick_monster_from(pop_spiders, evo_skill,
+        EMonsterType mon = pick_monster_from(pop_spiders, evo_skill,
                                              _sack_of_spiders_veto_mon);
         mgen_data mg(mon, BEH_FRIENDLY, you.pos(), MHITYOU, MG_AUTOFOE);
         mg.set_summoned(&you, 0, summ_dur(3 + random2(4)));
@@ -437,7 +437,7 @@ static bool _make_zig(item_def &zig)
     return true;
 }
 
-static int _gale_push_dist(const actor* agent, const actor* victim, int pow)
+static int _gale_push_dist(const Actor* agent, const Actor* victim, int pow)
 {
     int dist = 1 + random2(pow / 20);
 
@@ -467,9 +467,9 @@ static double _angle_between(coord_def origin, coord_def p1, coord_def p2)
     return min(fabs(ang - ang0), fabs(ang - ang0 + 2 * PI));
 }
 
-void wind_blast(actor* agent, int pow, coord_def target)
+void wind_blast(Actor* agent, int pow, coord_def target)
 {
-    vector<actor *> act_list;
+    vector<Actor *> act_list;
 
     int radius = min(5, 4 + div_rand_round(pow, 60));
 
@@ -489,7 +489,7 @@ void wind_blast(actor* agent, int pow, coord_def target)
     far_to_near_sorter sorter = {agent->pos()};
     sort(act_list.begin(), act_list.end(), sorter);
 
-    bolt wind_beam;
+    Bolt wind_beam;
     wind_beam.hit             = AUTOMATIC_HIT;
     wind_beam.pierce          = true;
     wind_beam.affects_nothing = true;
@@ -508,7 +508,7 @@ void wind_blast(actor* agent, int pow, coord_def target)
 
     noisy(8, agent->pos());
 
-    for (actor *act : act_list)
+    for (Actor *act : act_list)
     {
         // May have died to a previous collision.
         if (act->alive())
@@ -594,21 +594,21 @@ static bool _phial_of_floods(dist *target)
     dist target_local;
     if (!target)
         target = &target_local;
-    bolt beam;
+    Bolt beam;
 
     const int power = _phial_power();
     zappy(ZAP_PRIMAL_WAVE, power, false, beam);
     beam.range = PHIAL_RANGE;
     beam.aimed_at_spot = true;
 
-    // TODO: this needs a custom targeter
+    // TODO: this needs a custom Targeter
     direction_chooser_args args;
     args.mode = TARG_HOSTILE;
     args.top_prompt = "Aim the phial where?";
 
-    unique_ptr<targeter> hitfunc = find_spell_targeter(SPELL_PRIMAL_WAVE,
+    unique_ptr<Targeter> hitfunc = find_spell_targeter(SPELL_PRIMAL_WAVE,
             power, beam.range);
-    targeter_beam* beamfunc = dynamic_cast<targeter_beam*>(hitfunc.get());
+    TargeterBeam* beamfunc = dynamic_cast<TargeterBeam*>(hitfunc.get());
     if (beamfunc && beamfunc->beam.hit > 0)
     {
         args.get_desc_func = bind(desc_beam_hit_chance, placeholders::_1,
@@ -626,15 +626,15 @@ static bool _phial_of_floods(dist *target)
     return false;
 }
 
-static spret _phantom_mirror(dist *target)
+static ESpret _phantom_mirror(dist *target)
 {
-    bolt beam;
-    monster* victim = nullptr;
+    Bolt beam;
+    Monster* victim = nullptr;
     dist target_local;
     if (!target)
         target = &target_local;
 
-    targeter_smite tgt(&you, LOS_RADIUS);
+    TargeterSmite tgt(&you, LOS_RADIUS);
 
     direction_chooser_args args;
     args.restricts = DIR_TARGET;
@@ -643,7 +643,7 @@ static spret _phantom_mirror(dist *target)
     args.top_prompt = "Aiming: <white>Phantom Mirror</white>";
     args.hitfunc = &tgt;
     if (!spell_direction(*target, beam, &args))
-        return spret::abort;
+        return ESpret::abort;
     victim = monster_at(beam.target);
     if (!victim || !you.can_see(*victim))
     {
@@ -651,7 +651,7 @@ static spret _phantom_mirror(dist *target)
             mpr("You can't use the mirror on yourself.");
         else
             mpr("You can't see anything there to clone.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     // Mirrored monsters (including by Mara, rakshasas) can still be
@@ -660,7 +660,7 @@ static spret _phantom_mirror(dist *target)
         && !victim->has_ench(ENCH_PHANTOM_MIRROR))
     {
         mpr("The mirror can't reflect that.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     monster_info mi(victim);
@@ -675,16 +675,16 @@ static spret _phantom_mirror(dist *target)
     if (!you_can_see_habitable_spot_near(victim->pos(), habitat, 1))
     {
         canned_msg(MSG_NO_AVAILABLE_SPACE);
-        return spret::abort;
+        return ESpret::abort;
     }
     if (stop_summoning_prompt(mi.mresists, mf))
-        return spret::abort;
+        return ESpret::abort;
 
-    monster* mon = clone_mons(victim, true, nullptr, ATT_FRIENDLY);
+    Monster* mon = clone_mons(victim, true, nullptr, ATT_FRIENDLY);
     if (!mon)
     {
         canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::fail;
+        return ESpret::fail;
     }
     const int power = 5 + you.skill(SK_EVOCATIONS, 3);
     int dur = min(6, max(1, (you.skill(SK_EVOCATIONS, 1) / 4 + 1)
@@ -708,10 +708,10 @@ static spret _phantom_mirror(dist *target)
     mprf("You reflect %s with the mirror!",
          victim->name(DESC_THE).c_str());
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static bool _valid_tremorstone_target(const monster &m)
+static bool _valid_tremorstone_target(const Monster &m)
 {
     return !m.is_firewood();
 }
@@ -829,16 +829,16 @@ int tremorstone_count(int pow)
  * Evokes a tremorstone, blasting something in the general area of a
  * chosen target.
  *
- * @return          spret::abort if the player cancels, spret::fail if they
- *                  try to evoke but fail, and spret::success otherwise.
+ * @return          ESpret::abort if the player cancels, ESpret::fail if they
+ *                  try to evoke but fail, and ESpret::success otherwise.
  */
-static spret _tremorstone()
+static ESpret _tremorstone()
 {
     bool see_target;
     const coord_def center = _find_tremorstone_target(see_target);
 
-    targeter_radius hitfunc(&you, LOS_NO_TRANS);
-    auto vulnerable = [](const actor *act) -> bool
+    TargeterRadius hitfunc(&you, LOS_NO_TRANS);
+    auto vulnerable = [](const Actor *act) -> bool
     {
         return act && _valid_tremorstone_target(*act->as_monster());
     };
@@ -847,12 +847,12 @@ static spret _tremorstone()
                  true, 'n'))
         || stop_attack_prompt(hitfunc, "release a tremorstone", vulnerable))
     {
-        return spret::abort;
+        return ESpret::abort;
     }
 
     const int power = _tremorstone_power();
 
-    bolt beam;
+    Bolt beam;
     beam.source_id  = MID_PLAYER;
     beam.thrower    = KILL_YOU;
     zappy(ZAP_TREMORSTONE, power, false, beam);
@@ -865,12 +865,12 @@ static spret _tremorstone()
     const int num_explosions = tremorstone_count(power);
     for (int i = 0; i < num_explosions; i++)
     {
-        bolt explosion = beam;
+        Bolt explosion = beam;
         explosion.target = _fuzz_tremorstone_target(center);
         explosion.explode(i == num_explosions - 1);
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static const vector<random_pick_entry<cloud_type>> condenser_clouds =
@@ -884,7 +884,7 @@ static const vector<random_pick_entry<cloud_type>> condenser_clouds =
   { 0,  110, 50, RISE, CLOUD_ACID },
 };
 
-static spret _condenser()
+static ESpret _condenser()
 {
     const int pow = 15 + you.skill(SK_EVOCATIONS, 7) / 2;
 
@@ -895,7 +895,7 @@ static spret _condenser()
 
     for (radius_iterator di(you.pos(), LOS_NO_TRANS); di; ++di)
     {
-        monster *mons = monster_at(*di);
+        Monster *mons = monster_at(*di);
 
         if (!mons || mons->wont_attack() || !mons_is_threatening(*mons))
             continue;
@@ -907,7 +907,7 @@ static spret _condenser()
         {
             if (cell_is_solid(*ai) || !you.see_cell(*ai) || cloud_at(*ai))
                 continue;
-            const actor *act = actor_at(*ai);
+            const Actor *act = actor_at(*ai);
             if (!act || !act->wont_attack())
                 target_cells.insert(*ai);
         }
@@ -918,13 +918,13 @@ static spret _condenser()
                   true, 'n'))
     {
         canned_msg(MSG_OK);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (target_cells.empty())
     {
         canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::fail;
+        return ESpret::fail;
     }
 
     vector<coord_def> target_list;
@@ -954,7 +954,7 @@ static spret _condenser()
     if (did_something)
         mpr("Clouds condense from the air!");
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static int _gravitambourine_power()
@@ -964,10 +964,10 @@ static int _gravitambourine_power()
 
 static bool _gravitambourine(dist *target)
 {
-    const spret ret = your_spells(SPELL_GRAVITAS, _gravitambourine_power(),
+    const ESpret ret = your_spells(SPELL_GRAVITAS, _gravitambourine_power(),
             false, nullptr, target);
 
-    if (ret == spret::abort)
+    if (ret == ESpret::abort)
         return false;
 
     return true;
@@ -1192,15 +1192,15 @@ bool evoke_item(item_def& item, dist *preselect)
             switch (_phantom_mirror(preselect))
             {
                 default:
-                case spret::abort:
+                case ESpret::abort:
                     return false;
 
-                case spret::success:
+                case ESpret::success:
                     expend_xp_evoker(item.sub_type);
                     if (!evoker_charges(item.sub_type))
                         mpr("The mirror clouds!");
                     // deliberate fall-through
-                case spret::fail:
+                case ESpret::fail:
                     practise_evoking(1);
                     break;
             }
@@ -1215,14 +1215,14 @@ bool evoke_item(item_def& item, dist *preselect)
             switch (_tremorstone())
             {
                 default:
-                case spret::abort:
+                case ESpret::abort:
                     return false;
 
-                case spret::success:
+                case ESpret::success:
                     expend_xp_evoker(item.sub_type);
                     if (!evoker_charges(item.sub_type))
                         mpr("The tin is emptied!");
-                case spret::fail:
+                case ESpret::fail:
                     practise_evoking(1);
                     break;
             }
@@ -1232,14 +1232,14 @@ bool evoke_item(item_def& item, dist *preselect)
             switch (_condenser())
             {
                 default:
-                case spret::abort:
+                case ESpret::abort:
                     return false;
 
-                case spret::success:
+                case ESpret::success:
                     expend_xp_evoker(item.sub_type);
                     if (!evoker_charges(item.sub_type))
                         mpr("The condenser dries out!");
-                case spret::fail:
+                case ESpret::fail:
                     practise_evoking(1);
                     break;
             }
@@ -1280,7 +1280,7 @@ bool evoke_item(item_def& item, dist *preselect)
  **/
 string target_evoke_desc(const monster_info& mi, const item_def& item)
 {
-    spell_type spell;
+    ESpellType spell;
     int power;
     int range;
     if (item.base_type == OBJ_WANDS)
@@ -1299,7 +1299,7 @@ string target_evoke_desc(const monster_info& mi, const item_def& item)
     else
         return "";
 
-    unique_ptr<targeter> hitfunc = find_spell_targeter(spell, power, range);
+    unique_ptr<Targeter> hitfunc = find_spell_targeter(spell, power, range);
     if (!hitfunc)
         return "";
 

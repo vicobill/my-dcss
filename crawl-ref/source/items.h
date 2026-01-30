@@ -137,11 +137,11 @@ bool pickup_single_item(int link, int qty);
 bool drop_item(int item_dropped, int quant_drop);
 void drop_last();
 
-mon_inv_type get_mon_equip_slot(const monster* mon, const item_def &item);
+mon_inv_type get_mon_equip_slot(const Monster* mon, const item_def &item);
 
 void origin_reset(item_def &item);
 void origin_set(const coord_def& where);
-void origin_set_monster(item_def &item, const monster* mons);
+void origin_set_monster(item_def &item, const Monster* mons);
 bool origin_known(const item_def &item);
 bool origin_describable(const item_def &item);
 string origin_desc(const item_def &item);
@@ -150,7 +150,7 @@ void origin_acquired(item_def &item, int agent);
 void milestone_check(const item_def &item);
 void origin_set_startequip(item_def &item);
 void origin_set_unknown(item_def &item);
-god_type origin_as_god_gift(const item_def& item);
+EGodType origin_as_god_gift(const item_def& item);
 bool origin_is_acquirement(const item_def& item,
                            item_source_type *type = nullptr);
 
@@ -226,7 +226,7 @@ private:
 class mon_inv_iterator : public iterator<forward_iterator_tag, item_def>
 {
 public:
-    explicit mon_inv_iterator(monster& _mon);
+    explicit mon_inv_iterator(Monster& _mon);
 
     mon_inv_type slot() const
     {
@@ -240,7 +240,7 @@ public:
     mon_inv_iterator& operator ++ ();
     mon_inv_iterator operator ++ (int);
 private:
-    monster& mon;
+    Monster& mon;
     mon_inv_type type;
 };
 

@@ -36,23 +36,23 @@ static int _stat_modifier(stat_type stat, bool innate_only);
  *                    innate mutations.
  * @return       The player's value for a given stat; capped at MAX_STAT_VALUE.
  */
-int player::stat(stat_type s, bool nonneg, bool innate_only) const
+int Player::stat(stat_type s, bool nonneg, bool innate_only) const
 {
     const int val = min(base_stats[s] + _stat_modifier(s, innate_only), MAX_STAT_VALUE);
     return nonneg ? max(val, 0) : val;
 }
 
-int player::strength(bool nonneg) const
+int Player::strength(bool nonneg) const
 {
     return stat(STAT_STR, nonneg, false);
 }
 
-int player::intel(bool nonneg) const
+int Player::intel(bool nonneg) const
 {
     return stat(STAT_INT, nonneg, false);
 }
 
-int player::dex(bool nonneg) const
+int Player::dex(bool nonneg) const
 {
     return stat(STAT_DEX, nonneg, false);
 }
@@ -220,7 +220,7 @@ void notify_stat_change()
         _handle_stat_change(static_cast<stat_type>(i));
 }
 
-static int _mut_level(mutation_type mut, bool innate_only)
+static int _mut_level(EMutationType mut, bool innate_only)
 {
     if (mut == MUT_NON_MUTATION)
         return 0;
@@ -229,7 +229,7 @@ static int _mut_level(mutation_type mut, bool innate_only)
 
 struct mut_stat_effect
 {
-    mutation_type mut;
+    EMutationType mut;
     int s;
     int i;
     int d;
@@ -366,7 +366,7 @@ static int _base_stat_with_muts(stat_type s)
     return min(you.base_stats[s] + _get_mut_effects(s, false), MAX_STAT_VALUE);
 }
 
-static int _base_stat_with_new_mut(stat_type which_stat, mutation_type mut)
+static int _base_stat_with_new_mut(stat_type which_stat, EMutationType mut)
 {
     int base = _base_stat_with_muts(which_stat);
     for (const auto &e : mut_stat_effects)
@@ -376,7 +376,7 @@ static int _base_stat_with_new_mut(stat_type which_stat, mutation_type mut)
 }
 
 /// whether a mutation innately causes stat zero. Does not look at equpment etc.
-bool mutation_causes_stat_zero(mutation_type mut)
+bool mutation_causes_stat_zero(EMutationType mut)
 {
     // not very elegant...
     return _base_stat_with_new_mut(STAT_STR, mut) <= 0

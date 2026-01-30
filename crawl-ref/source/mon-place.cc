@@ -77,20 +77,20 @@ static vector<bool> vault_mon_bands;
 
 #define BIG_BAND        20
 
-static monster_type _band_member(band_type band, int which,
+static EMonsterType _band_member(band_type band, int which,
                                  level_id parent_place, bool allow_ood);
-static band_type _choose_band(monster_type mon_type, int *band_size_p = nullptr,
+static band_type _choose_band(EMonsterType mon_type, int *band_size_p = nullptr,
                               bool *natural_leader_p = nullptr);
 
-static monster* _place_monster_aux(const mgen_data &mg, const monster *leader,
+static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
                                    level_id place,
                                    bool force_pos = false,
                                    bool dont_place = false);
-static monster* _place_pghost_aux(const mgen_data &mg, const monster *leader,
+static Monster* _place_pghost_aux(const mgen_data &mg, const Monster *leader,
                                    level_id place,
                                    bool force_pos, bool dont_place);
 
-static int _fill_apostle_band(monster& mons, monster_type* band);
+static int _fill_apostle_band(Monster& mons, EMonsterType* band);
 
 bool habitat_is_compatible(habitat_type ht, dungeon_feature_type feat)
 {
@@ -137,7 +137,7 @@ bool habitat_is_compatible(habitat_type ht, dungeon_feature_type feat)
 * @return the set of dungeon features that can hold at least one of the
 *         moster types.
 */
-habitat_type habitat_for_any(const vector<monster_type>& mon_types)
+habitat_type habitat_for_any(const vector<EMonsterType>& mon_types)
 {
     habitat_type features = HT_NONE;
     for (std::size_t i = 0; i < mon_types.size(); ++i)
@@ -156,7 +156,7 @@ habitat_type habitat_for_any(const vector<monster_type>& mon_types)
  * @returns whether the monster can survive being in/over the feature,
  *          regardless of whether it may be dangerous or harmful.
  */
-bool monster_habitable_feat(const monster* mon, dungeon_feature_type feat)
+bool monster_habitable_feat(const Monster* mon, dungeon_feature_type feat)
 {
     return habitat_is_compatible(mons_habitat(*mon), feat);
 }
@@ -167,17 +167,17 @@ bool monster_habitable_feat(const monster* mon, dungeon_feature_type feat)
  * @param mt the monster class to check against
  * @param feat the terrain feature being checked
  */
-bool monster_habitable_feat(monster_type mt, dungeon_feature_type feat)
+bool monster_habitable_feat(EMonsterType mt, dungeon_feature_type feat)
 {
     return habitat_is_compatible(mons_class_habitat(mt), feat);
 }
 
-bool monster_habitable_grid(const monster* mon, const coord_def& pos)
+bool monster_habitable_grid(const Monster* mon, const coord_def& pos)
 {
     return monster_habitable_feat(mon, env.grid(pos));
 }
 
-bool monster_habitable_grid(monster_type mt, const coord_def& pos)
+bool monster_habitable_grid(EMonsterType mt, const coord_def& pos)
 {
     return monster_habitable_feat(mt, env.grid(pos));
 }
@@ -328,7 +328,7 @@ void spawn_random_monsters()
     update_screen();
 }
 
-static bool _is_random_monster(monster_type mt)
+static bool _is_random_monster(EMonsterType mt)
 {
     return mt == RANDOM_MONSTER || mt == RANDOM_MOBILE_MONSTER
            || mt == RANDOM_COMPATIBLE_MONSTER
@@ -336,32 +336,32 @@ static bool _is_random_monster(monster_type mt)
            || mt == WANDERING_MONSTER;
 }
 
-static bool _has_big_aura(monster_type mt)
+static bool _has_big_aura(EMonsterType mt)
 {
     return mt == MONS_SILENT_SPECTRE;
 }
 
-static bool _is_incompatible_monster(monster_type mt)
+static bool _is_incompatible_monster(EMonsterType mt)
 {
     return mons_class_is_stationary(mt)
            || god_hates_monster(mt);
 }
 
-static bool _is_banded_monster(monster_type mt)
+static bool _is_banded_monster(EMonsterType mt)
 {
     return _choose_band(mt) != BAND_NO_BAND;
 }
 
 // Caller must use !invalid_monster_type to check if the return value
 // is a real monster.
-monster_type pick_random_monster(level_id place,
-                                 monster_type kind,
+EMonsterType pick_random_monster(level_id place,
+                                 EMonsterType kind,
                                  level_id *final_place,
                                  bool allow_ood)
 {
     if (crawl_state.game_is_arena())
     {
-        monster_type type = arena_pick_random_monster(place);
+        EMonsterType type = arena_pick_random_monster(place);
         if (!_is_random_monster(type))
             return type;
     }
@@ -391,7 +391,7 @@ monster_type pick_random_monster(level_id place,
         return pick_monster(place);
 }
 
-bool needs_resolution(monster_type mon_type)
+bool needs_resolution(EMonsterType mon_type)
 {
     return mon_type == RANDOM_DRACONIAN || mon_type == RANDOM_BASE_DRACONIAN
            || mon_type == RANDOM_NONBASE_DRACONIAN
@@ -400,8 +400,8 @@ bool needs_resolution(monster_type mon_type)
            || _is_random_monster(mon_type);
 }
 
-monster_type resolve_monster_type(monster_type mon_type,
-                                  monster_type &base_type,
+EMonsterType resolve_monster_type(EMonsterType mon_type,
+                                  EMonsterType &base_type,
                                   proximity_type proximity,
                                   coord_def *pos,
                                   unsigned mmask,
@@ -464,17 +464,17 @@ monster_type resolve_monster_type(monster_type mon_type,
                 // If it's random, we'll be recursively calling ourselves
                 // later on for the new monster type.
                 if (type == MONS_NO_MONSTER || type == -1
-                    || needs_resolution((monster_type)type))
+                    || needs_resolution((EMonsterType)type))
                 {
                     break;
                 }
             }
             while (mon_type == RANDOM_MOBILE_MONSTER
-                      && mons_class_is_stationary((monster_type)type)
+                      && mons_class_is_stationary((EMonsterType)type)
                    || mon_type == RANDOM_COMPATIBLE_MONSTER
-                      && _is_incompatible_monster((monster_type)type)
+                      && _is_incompatible_monster((EMonsterType)type)
                    || mon_type == RANDOM_BANDLESS_MONSTER
-                      && _is_banded_monster((monster_type)type));
+                      && _is_banded_monster((EMonsterType)type));
 
             int base = vault_mon_bases[i];
             bool banded = vault_mon_bands[i];
@@ -483,8 +483,8 @@ monster_type resolve_monster_type(monster_type mon_type,
                 *place = vault_mon_places[i];
             else
             {
-                base_type = (monster_type) base;
-                mon_type  = (monster_type) type;
+                base_type = (EMonsterType) base;
+                mon_type  = (EMonsterType) type;
                 if (want_band)
                     *want_band = banded;
                 if (needs_resolution(mon_type))
@@ -511,8 +511,8 @@ monster_type resolve_monster_type(monster_type mon_type,
     return mon_type;
 }
 
-monster_type fixup_zombie_type(const monster_type cls,
-                               const monster_type base_type)
+EMonsterType fixup_zombie_type(const EMonsterType cls,
+                               const EMonsterType base_type)
 {
     // Don't let spectral kraken leave the water. (But flying ones are allowed
     // to fly free.)
@@ -551,7 +551,7 @@ static bool _valid_monster_generation_location(const mgen_data &mg,
         return false;
     }
 
-    const monster_type montype = fixup_zombie_type(mg.cls, mg.base_type);
+    const EMonsterType montype = fixup_zombie_type(mg.cls, mg.base_type);
     if (!monster_habitable_grid(montype, mg_pos)
         || !has_non_solid_adjacent(mg_pos))
     {
@@ -615,17 +615,17 @@ static bool _valid_monster_generation_location(mgen_data &mg)
     return _valid_monster_generation_location(mg, mg.pos);
 }
 
-static void _inherit_kmap(monster &mon, const actor *summoner)
+static void _inherit_kmap(Monster &mon, const Actor *summoner)
 {
     if (!summoner)
         return;
-    const monster* monsum = summoner->as_monster();
+    const Monster* monsum = summoner->as_monster();
     if (!monsum || !monsum->has_originating_map())
         return;
     mon.props[MAP_KEY] = monsum->originating_map();
 }
 
-monster* place_monster(mgen_data mg, bool force_pos, bool dont_place)
+Monster* place_monster(mgen_data mg, bool force_pos, bool dont_place)
 {
     rng::subgenerator monster_rng;
 
@@ -634,7 +634,7 @@ monster* place_monster(mgen_data mg, bool force_pos, bool dont_place)
 #endif
 
     const int mon_count = count_if(begin(env.mons), end(env.mons),
-                                   [] (const monster &mons) -> bool
+                                   [] (const Monster &mons) -> bool
                                    { return mons.type != MONS_NO_MONSTER; });
     // All monsters have been assigned? {dlb}
     if (mon_count >= MAX_MONSTERS - 1)
@@ -683,7 +683,7 @@ monster* place_monster(mgen_data mg, bool force_pos, bool dont_place)
     // (3) Decide on banding (good lord!)
     int band_size = 1;
     bool leader = false;
-    monster_type band_monsters[BIG_BAND];        // band monster types
+    EMonsterType band_monsters[BIG_BAND];        // band monster types
     band_type band = BAND_NO_BAND;
     band_monsters[0] = mg.cls;
 
@@ -736,7 +736,7 @@ monster* place_monster(mgen_data mg, bool force_pos, bool dont_place)
     else if (!_valid_monster_generation_location(mg) && !dont_place)
         return nullptr;
 
-    monster* mon;
+    Monster* mon;
     if (mg.cls == MONS_PLAYER_GHOST)
         mon = _place_pghost_aux(mg, nullptr, place, force_pos, dont_place);
     else
@@ -793,7 +793,7 @@ monster* place_monster(mgen_data mg, bool force_pos, bool dont_place)
             continue;
         }
 
-        if (monster *member = _place_monster_aux(band_template, mon, place))
+        if (Monster *member = _place_monster_aux(band_template, mon, place))
         {
             member->flags |= MF_BAND_FOLLOWER;
             member->set_band_leader(*mon);
@@ -829,7 +829,7 @@ monster* place_monster(mgen_data mg, bool force_pos, bool dont_place)
     return mon;
 }
 
-monster* get_free_monster()
+Monster* get_free_monster()
 {
     for (auto &mons : menv_real)
         if (mons.type == MONS_NO_MONSTER)
@@ -845,7 +845,7 @@ monster* get_free_monster()
 }
 
 // TODO: make mon a reference
-void mons_add_blame(monster* mon, const string &blame_string, bool at_front)
+void mons_add_blame(Monster* mon, const string &blame_string, bool at_front)
 {
     const bool exists = mon->props.exists(BLAME_KEY);
     CrawlStoreValue& blame = mon->props[BLAME_KEY];
@@ -857,7 +857,7 @@ void mons_add_blame(monster* mon, const string &blame_string, bool at_front)
         blame.get_vector().push_back(blame_string);
 }
 
-static void _place_twister_clouds(monster *mon)
+static void _place_twister_clouds(Monster *mon)
 {
     // Yay for the abj_degree having a huge granularity.
     if (mon->has_ench(ENCH_SUMMON_TIMER))
@@ -869,7 +869,7 @@ static void _place_twister_clouds(monster *mon)
     polar_vortex_damage(mon, -10);
 }
 
-static void _place_monster_maybe_override_god(monster *mon, monster_type cls,
+static void _place_monster_maybe_override_god(Monster *mon, EMonsterType cls,
                                               level_id place)
 {
     // [ds] Vault defs can request priest monsters of unusual types.
@@ -896,7 +896,7 @@ static void _place_monster_maybe_override_god(monster *mon, monster_type cls,
     }
 }
 
-static monster* _place_monster_aux(const mgen_data &mg, const monster *leader,
+static Monster* _place_monster_aux(const mgen_data &mg, const Monster *leader,
                                    level_id place,
                                    bool force_pos, bool dont_place)
 {
@@ -912,11 +912,11 @@ static monster* _place_monster_aux(const mgen_data &mg, const monster *leader,
 
     const monsterentry *m_ent = get_monster_data(mg.cls);
 
-    monster* mon = get_free_monster();
+    Monster* mon = get_free_monster();
     if (!mon)
         return 0;
 
-    const monster_type montype = fixup_zombie_type(mg.cls, mg.base_type);
+    const EMonsterType montype = fixup_zombie_type(mg.cls, mg.base_type);
 
     // Setup habitat and placement.
     // If the space is occupied, try some neighbouring square instead.
@@ -1002,7 +1002,7 @@ static monster* _place_monster_aux(const mgen_data &mg, const monster *leader,
     // Generate a brand shiny new monster, or zombie.
     if (mons_class_is_zombified(mg.cls))
     {
-        monster_type ztype = mg.base_type;
+        EMonsterType ztype = mg.base_type;
 
         if (ztype == MONS_NO_MONSTER || ztype == RANDOM_MONSTER)
             ztype = pick_local_zombifiable_monster(place, mg.cls, fpos);
@@ -1179,7 +1179,7 @@ static monster* _place_monster_aux(const mgen_data &mg, const monster *leader,
     {
         for (int spell : mg.props[CUSTOM_SPELL_LIST_KEY].get_vector())
         {
-            mon_spell_slot slot((spell_type)spell, 200, MON_SPELL_MAGICAL);
+            mon_spell_slot slot((ESpellType)spell, 200, MON_SPELL_MAGICAL);
             mon->spells.push_back(slot);
         }
         mon->props[CUSTOM_SPELLS_KEY] = true;
@@ -1361,7 +1361,7 @@ static monster* _place_monster_aux(const mgen_data &mg, const monster *leader,
             else
             {
                 summoned_monster(mon, mg.summoner,
-                                static_cast<spell_type>(mg.summon_type));
+                                static_cast<ESpellType>(mg.summon_type));
             }
         }
 
@@ -1371,7 +1371,7 @@ static monster* _place_monster_aux(const mgen_data &mg, const monster *leader,
 
     if ((mg.flags & MG_COPY_PARENT) && mg.summoner && mg.summoner->is_monster())
     {
-        const monster* parent = mg.summoner->as_monster();
+        const Monster* parent = mg.summoner->as_monster();
 
         // Copy the underlying attitude of the parent, along with any temporary
         // changes to it.
@@ -1451,7 +1451,7 @@ static monster* _place_monster_aux(const mgen_data &mg, const monster *leader,
             mons_add_blame(mon, blame_prefix + "the player character");
         else
         {
-            const monster* sum = mg.summoner->as_monster();
+            const Monster* sum = mg.summoner->as_monster();
             mons_add_blame(mon, (blame_prefix
                                  + sum->full_name(DESC_A)));
             if (sum->props.exists(BLAME_KEY))
@@ -1557,7 +1557,7 @@ static monster* _place_monster_aux(const mgen_data &mg, const monster *leader,
                                   || mg.behaviour == BEH_CHARMED))
     {
         set_nearest_monster_foe(mon, true);
-        const actor* foe = mon->get_foe();
+        const Actor* foe = mon->get_foe();
         if (foe)
         {
             mon->behaviour = BEH_SEEK;
@@ -1575,7 +1575,7 @@ static monster* _place_monster_aux(const mgen_data &mg, const monster *leader,
     return mon;
 }
 
-static monster* _place_pghost_aux(const mgen_data &mg, const monster *leader,
+static Monster* _place_pghost_aux(const mgen_data &mg, const Monster *leader,
                                    level_id place,
                                    bool force_pos, bool dont_place)
 {
@@ -1588,7 +1588,7 @@ static monster* _place_pghost_aux(const mgen_data &mg, const monster *leader,
 }
 
 // Check base monster class against zombie type and position if set.
-static bool _good_zombie(monster_type base, monster_type cs,
+static bool _good_zombie(EMonsterType base, EMonsterType cs,
                          const coord_def& pos)
 {
     // If draugr, monster must have a skeleton.
@@ -1610,9 +1610,9 @@ static bool _good_zombie(monster_type base, monster_type cs,
 }
 
 // Veto for the zombie picker class
-bool zombie_picker::veto(monster_type mt)
+bool zombie_picker::veto(EMonsterType mt)
 {
-    monster_type corpse_type = mons_species(mt);
+    EMonsterType corpse_type = mons_species(mt);
 
     // XXX: nonbase draconian leave base draconian corpses.
     if (mt != MONS_DRACONIAN && corpse_type == MONS_DRACONIAN)
@@ -1637,20 +1637,20 @@ bool zombie_picker::veto(monster_type mt)
 }
 
 // Use this one for zombies and simulacra, who get a speed penalty.
-static bool _mc_too_slow_for_slow_zombies(monster_type mon)
+static bool _mc_too_slow_for_slow_zombies(EMonsterType mon)
 {
     // zombies slower than the player are boring!
     return mons_class_zombie_base_speed(mons_species(mon), true) < BASELINE_DELAY;
 }
 
 // Use this one for spectrals and draugr, who don't get a speed penalty.
-static bool _mc_too_slow_for_normal_undead(monster_type mon)
+static bool _mc_too_slow_for_normal_undead(EMonsterType mon)
 {
     // zombies slower than the player are boring!
     return mons_class_zombie_base_speed(mons_species(mon), false) < BASELINE_DELAY;
 }
 
-static bool _mc_bad_wretch(monster_type mon)
+static bool _mc_bad_wretch(EMonsterType mon)
 {
     // goofy on-death effect - probably other things could go here too
     return mon == MONS_SPRIGGAN_DRUID;
@@ -1664,14 +1664,14 @@ static bool _mc_bad_wretch(monster_type mon)
  *                  corpses.)
  * @return          A monster type that can be used to fill out the wretch.
  */
-monster_type pick_local_wretch(level_id place)
+EMonsterType pick_local_wretch(level_id place)
 {
     return pick_local_zombifiable_monster(place, MONS_NO_MONSTER, coord_def(),
                                           true);
 }
 
-monster_type pick_local_zombifiable_monster(level_id place,
-                                            monster_type cs,
+EMonsterType pick_local_zombifiable_monster(level_id place,
+                                            EMonsterType cs,
                                             const coord_def& pos,
                                             bool for_wretch)
 {
@@ -1709,7 +1709,7 @@ monster_type pick_local_zombifiable_monster(level_id place,
                                         : nullptr;
 
     // try to grab a proper zombifiable monster
-    monster_type mt = picker.pick_with_veto(zombie_population(place.branch),
+    EMonsterType mt = picker.pick_with_veto(zombie_population(place.branch),
                                             place.depth, MONS_0, veto);
     // there might not be one in this branch - if we can't find one, try
     // elsewhere
@@ -1720,7 +1720,7 @@ monster_type pick_local_zombifiable_monster(level_id place,
     return mt;
 }
 
-void roll_zombie_hp(monster* mon)
+void roll_zombie_hp(Monster* mon)
 {
     ASSERT(mon); // TODO: change to monster &mon
     ASSERT(mons_class_is_zombified(mon->type));
@@ -1732,7 +1732,7 @@ void roll_zombie_hp(monster* mon)
     mon->hit_points     = mon->max_hit_points;
 }
 
-void define_zombie(monster* mon, monster_type ztype, monster_type cs)
+void define_zombie(Monster* mon, EMonsterType ztype, EMonsterType cs)
 {
     ASSERT(ztype != MONS_NO_MONSTER);
     ASSERT(!invalid_monster_type(ztype));
@@ -1845,7 +1845,7 @@ static const band_conditions mf_band_condition = { 0, 0, []() {
 }};
 
 /// For each monster, what band or bands may follow them?
-static const map<monster_type, band_set> bands_by_leader = {
+static const map<EMonsterType, band_set> bands_by_leader = {
     { MONS_ORC,             { {2}, {{ BAND_ORCS, {2, 5} }}}},
     { MONS_ORC_WIZARD,      { {}, {{ BAND_ORCS, {2, 5} }}}},
     { MONS_ORC_PRIEST,      { {}, {{ BAND_ORC_WARRIOR, {2, 5} }}}},
@@ -2089,7 +2089,7 @@ static const map<monster_type, band_set> bands_by_leader = {
     { MONS_UNDERTAKER, { {}, {{ BAND_UNDERTAKERS, {0, 1} }}}},
 };
 
-static band_type _choose_band(monster_type mon_type, int *band_size_p,
+static band_type _choose_band(EMonsterType mon_type, int *band_size_p,
                               bool *natural_leader_p)
 {
 #ifdef DEBUG_MON_CREATION
@@ -2313,7 +2313,7 @@ static band_type _choose_band(monster_type mon_type, int *band_size_p,
 }
 
 /// a weighted list of possible monsters for a given band slot.
-typedef vector<pair<monster_type, int>> member_possibilities;
+typedef vector<pair<EMonsterType, int>> member_possibilities;
 
 /**
  * For each band type, a list of weighted lists of monsters that can appear
@@ -2758,7 +2758,7 @@ static const map<band_type, vector<member_possibilities>> band_membership = {
  * @param which     The index of the monster (starting from 1)
  * @return          The type of monster to create
  */
-static monster_type _band_member(band_type band, int which,
+static EMonsterType _band_member(band_type band, int which,
                                  level_id parent_place, bool allow_ood)
 {
     if (band == BAND_NO_BAND)
@@ -2829,7 +2829,7 @@ static monster_type _band_member(band_type band, int which,
 
     case BAND_RANDOM_SINGLE:
     {
-        monster_type tmptype = MONS_PROGRAM_BUG;
+        EMonsterType tmptype = MONS_PROGRAM_BUG;
         coord_def tmppos;
         return resolve_monster_type(RANDOM_BANDLESS_MONSTER, tmptype,
                                     PROX_ANYWHERE, &tmppos, 0,
@@ -2861,7 +2861,7 @@ void debug_bands()
 
 // PUBLIC FUNCTION -- mons_place().
 
-static monster_type _pick_zot_exit_defender()
+static EMonsterType _pick_zot_exit_defender()
 {
     // 10% Pan lord or Boris
     //  - ~1% named pan lord / seraph / Boris
@@ -2880,7 +2880,7 @@ static monster_type _pick_zot_exit_defender()
                 && !you.unique_creatures[MONS_MNOLEG + i]
                 && one_chance_in(10))
             {
-                return static_cast<monster_type>(MONS_MNOLEG + i);
+                return static_cast<EMonsterType>(MONS_MNOLEG + i);
             }
         }
 
@@ -2906,7 +2906,7 @@ static monster_type _pick_zot_exit_defender()
         40, pick_monster_no_rarity(BRANCH_PANDEMONIUM));
 }
 
-monster* mons_place(mgen_data mg)
+Monster* mons_place(mgen_data mg)
 {
 #ifdef DEBUG_MON_CREATION
     mprf(MSGCH_DIAGNOSTICS, "in mons_place()");
@@ -2941,7 +2941,7 @@ monster* mons_place(mgen_data mg)
                         : SAME_ATTITUDE(mg.summoner->as_monster());
     }
 
-    monster* creation = place_monster(mg);
+    Monster* creation = place_monster(mg);
     if (!creation)
         return 0;
 
@@ -3027,7 +3027,7 @@ static habitat_type _preferred_habitat(habitat_type ht)
     return ht;
 }
 
-static habitat_type _spawning_monster_habitat(monster_type mons_class)
+static habitat_type _spawning_monster_habitat(EMonsterType mons_class)
 {
     if (_is_random_monster(mons_class))
         return HT_LAND;
@@ -3036,7 +3036,7 @@ static habitat_type _spawning_monster_habitat(monster_type mons_class)
 
 // Finds a square for a monster of the given class, pathfinding
 // through only contiguous squares of habitable terrain.
-coord_def find_newmons_square_contiguous(monster_type mons_class,
+coord_def find_newmons_square_contiguous(EMonsterType mons_class,
                                          const coord_def &start,
                                          int distance,
                                          bool levelgen)
@@ -3060,10 +3060,10 @@ coord_def find_newmons_square_contiguous(monster_type mons_class,
     return in_bounds(p) ? p : coord_def(-1, -1);
 }
 
-coord_def find_newmons_square(monster_type mons_class, const coord_def &p,
+coord_def find_newmons_square(EMonsterType mons_class, const coord_def &p,
                               int preferred_radius, int max_radius,
                               int exclude_radius,
-                              const actor* in_sight_of,
+                              const Actor* in_sight_of,
                               bool no_sanctuary)
 {
     coord_def pos(0, 0);
@@ -3086,9 +3086,9 @@ coord_def find_newmons_square(monster_type mons_class, const coord_def &p,
     return pos;
 }
 
-conduct_type god_hates_monster(monster_type type)
+conduct_type god_hates_monster(EMonsterType type)
 {
-    monster dummy;
+    Monster dummy;
     dummy.type = type;
 
     // no spellcasting/etc zombies currently; pick something that always works
@@ -3103,7 +3103,7 @@ conduct_type god_hates_monster(monster_type type)
 /**
  * Is the player hated by all? If so, does this monster care?
  */
-bool mons_can_hate(monster_type type)
+bool mons_can_hate(EMonsterType type)
 {
     return you.allies_forbidden()
         // don't turn foxfire, blocks of ice, etc hostile
@@ -3112,7 +3112,7 @@ bool mons_can_hate(monster_type type)
         && type != MONS_HAUNTED_ARMOUR;
 }
 
-void check_lovelessness(monster &mons)
+void check_lovelessness(Monster &mons)
 {
     if (!mons_can_hate(mons.type) || !mons.wont_attack())
         return;
@@ -3134,7 +3134,7 @@ void check_lovelessness(monster &mons)
  * @return      The reason the player's religion conflicts with the monster
  *              (e.g. DID_EVIL for evil monsters), or DID_NOTHING.
  */
-conduct_type god_hates_monster(const monster &mon)
+conduct_type god_hates_monster(const Monster &mon)
 {
     // Player angers all real monsters
     if (mons_can_hate(mon.type))
@@ -3160,7 +3160,7 @@ conduct_type god_hates_monster(const monster &mon)
     return DID_NOTHING;
 }
 
-monster* create_monster(mgen_data mg, bool fail_msg)
+Monster* create_monster(mgen_data mg, bool fail_msg)
 {
     ASSERT(in_bounds(mg.pos)); // otherwise it's a guaranteed fail
 
@@ -3174,9 +3174,9 @@ monster* create_monster(mgen_data mg, bool fail_msg)
                                       nullptr, false);
     }
 
-    const monster_type montype = fixup_zombie_type(mg.cls, mg.base_type);
+    const EMonsterType montype = fixup_zombie_type(mg.cls, mg.base_type);
 
-    monster *summd = 0;
+    Monster *summd = 0;
 
     if (!mg.force_place()
         || monster_at(mg.pos)
@@ -3226,9 +3226,9 @@ monster* create_monster(mgen_data mg, bool fail_msg)
  *
  * @return Whether a valid spot was found. (If true, empty will be set to this spot)
  */
-bool find_habitable_spot_near(const coord_def& where, monster_type mon_type,
+bool find_habitable_spot_near(const coord_def& where, EMonsterType mon_type,
                               int radius, coord_def& result, int exclude_radius,
-                              const actor* in_sight_of, bool no_sanctuary)
+                              const Actor* in_sight_of, bool no_sanctuary)
 {
     int good_count = 0;
 
@@ -3276,7 +3276,7 @@ bool you_can_see_habitable_spot_near(coord_def pos, habitat_type habitat,
         if (exclude_radius > 0 && grid_distance(pos, *ri) <= exclude_radius)
             continue;
 
-        actor* blocking_actor = actor_at(*ri);
+        Actor* blocking_actor = actor_at(*ri);
         if (blocking_actor && blocking_actor->visible_to(&you))
             continue;
 
@@ -3294,7 +3294,7 @@ bool you_can_see_habitable_spot_near(coord_def pos, habitat_type habitat,
 
 static void _get_vault_mon_list(vector<mons_spec> &list);
 
-monster_type random_demon_by_tier(int tier)
+EMonsterType random_demon_by_tier(int tier)
 {
     switch (tier)
     {
@@ -3341,14 +3341,14 @@ monster_type random_demon_by_tier(int tier)
     }
 }
 
-monster_type summon_any_demon(monster_type dct, bool use_local_demons)
+EMonsterType summon_any_demon(EMonsterType dct, bool use_local_demons)
 {
     // Draw random demon types in Pan from the local pools first.
     if (use_local_demons
         && player_in_branch(BRANCH_PANDEMONIUM)
         && !one_chance_in(40))
     {
-        monster_type typ = MONS_0;
+        EMonsterType typ = MONS_0;
         int count = 0;
         vector<mons_spec> list;
         _get_vault_mon_list(list);
@@ -3356,7 +3356,7 @@ monster_type summon_any_demon(monster_type dct, bool use_local_demons)
         const int max = list_set ? list.size() : PAN_MONS_ALLOC;
         for (int i = 0; i < max; i++)
         {
-            const monster_type cur = list_set ? list[i].monbase
+            const EMonsterType cur = list_set ? list[i].monbase
                                               : env.mons_alloc[i];
             if (invalid_monster_type(cur))
                 continue;
@@ -3525,8 +3525,8 @@ static void _get_vault_mon_list(vector<mons_spec> &list)
 
     for (size_t i = 0; i < size; i++)
     {
-        monster_type type = static_cast<monster_type>(type_vec[i].get_int());
-        monster_type base = static_cast<monster_type>(base_vec[i].get_int());
+        EMonsterType type = static_cast<EMonsterType>(type_vec[i].get_int());
+        EMonsterType base = static_cast<EMonsterType>(base_vec[i].get_int());
         level_id    place = place_vec[i];
 
         mons_spec spec;
@@ -3601,7 +3601,7 @@ enum apostle_band_type
     NUM_APOSTLE_BANDS,
 };
 
-static const vector<pop_entry> band_weights[] =
+static const vector<PopEntry> band_weights[] =
 {
 
 // APOSTLE_BAND_ORCS,
@@ -3670,12 +3670,12 @@ static const vector<pop_entry> band_weights[] =
 
 };
 
-static void _fill_types_by_weight(vector<monster_type>& vec, apostle_band_type type, int pow,
+static void _fill_types_by_weight(vector<EMonsterType>& vec, apostle_band_type type, int pow,
                                   int num, bool all_same = false)
 {
     monster_picker picker = monster_picker();
 
-    monster_type mtype = picker.pick(band_weights[int(type)], pow, MONS_NO_MONSTER);
+    EMonsterType mtype = picker.pick(band_weights[int(type)], pow, MONS_NO_MONSTER);
 
     for (int i = 0; i < num; ++i)
     {
@@ -3687,7 +3687,7 @@ static void _fill_types_by_weight(vector<monster_type>& vec, apostle_band_type t
     }
 }
 
-static int _fill_apostle_band(monster& mons, monster_type* band)
+static int _fill_apostle_band(Monster& mons, EMonsterType* band)
 {
     // Pull type and power from props, if they have been set
     const apostle_type type = mons.props.exists(APOSTLE_TYPE_KEY)
@@ -3698,7 +3698,7 @@ static int _fill_apostle_band(monster& mons, monster_type* band)
                         ? mons.props[APOSTLE_BAND_POWER_KEY].get_int()
                         : 50;
 
-    vector<monster_type> vec;
+    vector<EMonsterType> vec;
 
     switch (type)
     {

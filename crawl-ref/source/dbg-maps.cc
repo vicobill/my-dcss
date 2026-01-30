@@ -122,7 +122,7 @@ static bool _do_build_level()
 
                 objstat_record_feature(env.grid[x][y], map_masked(pos, MMT_VAULT));
 
-                monster *mons = monster_at(pos);
+                Monster *mons = monster_at(pos);
                 if (mons)
                     objstat_record_monster(mons);
 

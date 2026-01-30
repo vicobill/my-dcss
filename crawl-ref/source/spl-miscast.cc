@@ -26,12 +26,12 @@
 
 struct miscast_datum
 {
-    beam_type flavour;
-    function<void (actor& target, actor* source, miscast_source_info mc_info,
+    EBeamType flavour;
+    function<void (Actor& target, Actor* source, miscast_source_info mc_info,
                    int dam, string cause)> special;
 };
 
-static void _do_msg(actor& target, spschool which, int dam)
+static void _do_msg(Actor& target, spschool which, int dam)
 {
     if (!you.see_cell(target.pos()))
         return;
@@ -72,9 +72,9 @@ static void _do_msg(actor& target, spschool which, int dam)
     mpr(msg + attack_strength_punctuation(dam));
 }
 
-static void _ouch(actor& target, actor * source, miscast_source_info mc_info, int dam, beam_type flavour, string cause)
+static void _ouch(Actor& target, Actor * source, miscast_source_info mc_info, int dam, EBeamType flavour, string cause)
 {
-    bolt beem;
+    Bolt beem;
 
     beem.flavour = flavour;
     beem.source_name = cause;
@@ -102,7 +102,7 @@ static void _ouch(actor& target, actor * source, miscast_source_info mc_info, in
             kt = KILL_NON_ACTOR;
         }
 
-        monster* mon_target = target.as_monster();
+        Monster* mon_target = target.as_monster();
 
         dam = mons_adjust_flavoured(mon_target, beem, dam, true);
         // TODO: is attribution correct if the monster is killed in
@@ -154,7 +154,7 @@ static const map<spschool, miscast_datum> miscast_effects = {
         spschool::hexes,
         {
             BEAM_NONE,
-            [] (actor& target, actor* source, miscast_source_info /*mc_info*/,
+            [] (Actor& target, Actor* source, miscast_source_info /*mc_info*/,
                 int dam, string /*cause*/) {
                 target.slow_down(source, dam);
             }
@@ -164,7 +164,7 @@ static const map<spschool, miscast_datum> miscast_effects = {
         spschool::summoning,
         {
             BEAM_NONE,
-            [] (actor& target, actor* source,
+            [] (Actor& target, Actor* source,
                 miscast_source_info mc_info,
                 int dam, string cause) {
 
@@ -185,7 +185,7 @@ static const map<spschool, miscast_datum> miscast_effects = {
 
                 if (target.is_monster())
                 {
-                    monster* mon_target = target.as_monster();
+                    Monster* mon_target = target.as_monster();
 
                     switch (mon_target->temp_attitude())
                     {
@@ -206,7 +206,7 @@ static const map<spschool, miscast_datum> miscast_effects = {
                     }
                 }
 
-                const monster* mons = create_monster(data, false);
+                const Monster* mons = create_monster(data, false);
 
                 if (!mons)
                     canned_msg(MSG_NOTHING_HAPPENS);
@@ -226,7 +226,7 @@ static const map<spschool, miscast_datum> miscast_effects = {
         spschool::translocation,
         {
             BEAM_NONE,
-            [] (actor& target, actor* source, miscast_source_info /*mc_info*/,
+            [] (Actor& target, Actor* source, miscast_source_info /*mc_info*/,
                 int dam, string /*cause*/) {
 
                 if (target.is_player())
@@ -273,7 +273,7 @@ static const map<spschool, miscast_datum> miscast_effects = {
         spschool::earth,
         {
             BEAM_NONE, // use special effect to check AC
-            [] (actor& target, actor* source, miscast_source_info mc_info,
+            [] (Actor& target, Actor* source, miscast_source_info mc_info,
                 int dam, string cause) {
                 dam = target.apply_ac(dam, 0, ac_type::triple);
                 _ouch(target, source, mc_info, dam, BEAM_FRAG, cause);
@@ -284,7 +284,7 @@ static const map<spschool, miscast_datum> miscast_effects = {
         spschool::alchemy,
         {
             BEAM_NONE,
-            [] (actor& target, actor* source, miscast_source_info /*mc_info*/,
+            [] (Actor& target, Actor* source, miscast_source_info /*mc_info*/,
                 int dam, string /*cause*/)
             {
                 target.poison(source, dam * 5 / 2);
@@ -295,7 +295,7 @@ static const map<spschool, miscast_datum> miscast_effects = {
         spschool::forgecraft,
         {
             BEAM_NONE,
-            [] (actor& target, actor* source, miscast_source_info /*mc_info*/,
+            [] (Actor& target, Actor* source, miscast_source_info /*mc_info*/,
                 int dam, string /*cause*/) {
                 target.corrode(source, "wild magic", 4 + div_rand_round(dam, 4));
             }
@@ -305,7 +305,7 @@ static const map<spschool, miscast_datum> miscast_effects = {
 
 // Spell miscasts, contamination pluss the miscast effect
 // This is only used for the player
-void miscast_effect(spell_type spell, int fail)
+void miscast_effect(ESpellType spell, int fail)
 {
 
     // All spell failures give a bit of magical radiation.
@@ -360,7 +360,7 @@ void miscast_effect(spell_type spell, int fail)
 
 // Miscasts from other sources (god wrath, spellbinder melee, wild magic card,
 // wizmode, hell effects)
-void miscast_effect(actor& target, actor* source, miscast_source_info mc_info,
+void miscast_effect(Actor& target, Actor* source, miscast_source_info mc_info,
                     spschool school, int level, int fail, string cause)
 {
     if (!target.alive())

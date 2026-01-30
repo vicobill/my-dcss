@@ -15,7 +15,7 @@
 
 using std::vector;
 
-class  actor;
+class  Actor;
 struct coord_def;
 
 typedef FixedArray<bool, GXM, GYM> map_mask_boolean;
@@ -31,7 +31,7 @@ private:
     bool did_compute_mask;
 };
 
-actor* actor_at(const coord_def& c);
+Actor* actor_at(const coord_def& c);
 
 bool cell_is_solid(const coord_def &c);
 bool cell_is_invalid_target(const coord_def &c);
@@ -71,15 +71,15 @@ bool feat_is_travelable_stair(dungeon_feature_type feat);
 bool feat_is_gate(dungeon_feature_type feat);
 
 string feat_preposition(dungeon_feature_type feat, bool active = false,
-                        const actor* who = nullptr);
+                        const Actor* who = nullptr);
 string stair_climb_verb(dungeon_feature_type feat);
 
 bool feat_is_deep_water(dungeon_feature_type feat);
 bool feat_is_shallow_water(dungeon_feature_type feat);
 bool feat_is_water(dungeon_feature_type feat);
 bool feat_is_lava(dungeon_feature_type feat);
-god_type feat_altar_god(dungeon_feature_type feat);
-dungeon_feature_type altar_for_god(god_type god);
+EGodType feat_altar_god(dungeon_feature_type feat);
+dungeon_feature_type altar_for_god(EGodType god);
 
 bool feat_is_altar(dungeon_feature_type feat);
 bool feat_is_player_altar(dungeon_feature_type grid);
@@ -108,8 +108,8 @@ void find_connected_identical(const coord_def& d, set<coord_def>& out, bool know
 
 bool slime_wall_neighbour(const coord_def& c);
 int count_adjacent_slime_walls(const coord_def &pos);
-int slime_wall_corrosion(actor* act);
-void slime_wall_damage(actor* act, int delay);
+int slime_wall_corrosion(Actor* act);
+void slime_wall_damage(Actor* act, int delay);
 
 int count_adjacent_icy_walls(const coord_def &pos);
 
@@ -183,7 +183,7 @@ void dgn_close_door(const coord_def &dest);
 void dgn_open_door(const coord_def &dest);
 void dgn_break_door(const coord_def &dest);
 
-void ice_wall_damage(monster &victim, int delay);
+void ice_wall_damage(Monster &victim, int delay);
 void frigid_walls_damage(int delay);
 
 void descent_crumble_stairs();

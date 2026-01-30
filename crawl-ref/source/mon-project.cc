@@ -33,19 +33,19 @@
 #endif
 #include "viewchar.h"
 
-static void _fuzz_direction(const actor *caster, monster& mon, int pow);
+static void _fuzz_direction(const Actor *caster, Monster& mon, int pow);
 
 #define IOOD_REACQUIRE_TARGET "iood_reacquire_target"
 
-spret cast_iood(actor *caster, int pow, bolt *beam, float vx, float vy,
-                     int foe, bool fail, bool needs_tracer, monster_type orb_type,
+ESpret cast_iood(Actor *caster, int pow, Bolt *beam, float vx, float vy,
+                     int foe, bool fail, bool needs_tracer, EMonsterType orb_type,
                      bool reacquire_target)
 {
     const bool is_player = caster->is_player();
     if (beam && is_player && needs_tracer
              && !player_tracer(ZAP_IOOD, pow, *beam))
     {
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -53,15 +53,15 @@ spret cast_iood(actor *caster, int pow, bolt *beam, float vx, float vy,
     int mtarg = !beam ? MHITNOT :
                 beam->target == you.pos() ? int{MHITYOU} : env.mgrid(beam->target);
 
-    monster *mon = place_monster(mgen_data(orb_type,
+    Monster *mon = place_monster(mgen_data(orb_type,
                 (is_player) ? BEH_FRIENDLY :
-                    ((monster*)caster)->friendly() ? BEH_FRIENDLY : BEH_HOSTILE,
+                    ((Monster*)caster)->friendly() ? BEH_FRIENDLY : BEH_HOSTILE,
                 coord_def(),
                 mtarg).set_summoned(caster, SPELL_IOOD, 0, false, false), true, true);
     if (!mon)
     {
         mprf(MSGCH_ERROR, "Failed to spawn projectile.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     // Set up appearance based on our destruction's element
@@ -106,7 +106,7 @@ spret cast_iood(actor *caster, int pow, bolt *beam, float vx, float vy,
     }
 
     mon->props[IOOD_KC].get_byte() = (is_player) ? KC_YOU :
-        ((monster*)caster)->friendly() ? KC_FRIENDLY : KC_OTHER;
+        ((Monster*)caster)->friendly() ? KC_FRIENDLY : KC_OTHER;
     mon->props[IOOD_POW].get_short() = pow;
     mon->flags &= ~MF_JUST_SUMMONED;
     mon->props[IOOD_CASTER].get_string() = caster->as_monster()
@@ -140,7 +140,7 @@ spret cast_iood(actor *caster, int pow, bolt *beam, float vx, float vy,
             mon->foe = foe;
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
 /**
@@ -161,7 +161,7 @@ static int _burst_iood_target(const coord_def& pos, double iood_angle)
 
     for (monster_near_iterator mi(you.pos(), LOS_SOLID); mi; ++mi)
     {
-        const monster* m = *mi;
+        const Monster* m = *mi;
         ASSERT(m);
 
         if (m->is_firewood() || !you.can_see(*m) || mons_is_projectile(*m)
@@ -201,7 +201,7 @@ static int _burst_iood_target(const coord_def& pos, double iood_angle)
 
 void cast_iood_burst(int pow, int power_level, coord_def target)
 {
-    const monster* mons = monster_at(target);
+    const Monster* mons = monster_at(target);
     const int preferred_foe = mons && you.can_see(*mons) ?
                               mons->mindex() :
                               MHITNOT;
@@ -242,7 +242,7 @@ static bool _in_front(float vx, float vy, float dx, float dy, float angle)
     return (dx-vx)*(dx-vx) + (dy-vy)*(dy-vy) <= (angle*angle);
 }
 
-static void _iood_stop(monster& mon, bool msg = true)
+static void _iood_stop(Monster& mon, bool msg = true)
 {
     if (!mon.alive())
         return;
@@ -253,7 +253,7 @@ static void _iood_stop(monster& mon, bool msg = true)
     monster_die(mon, KILL_RESET, NON_MONSTER);
 }
 
-static void _fuzz_direction(const actor *caster, monster& mon, int pow)
+static void _fuzz_direction(const Actor *caster, Monster& mon, int pow)
 {
     const float x = mon.props[IOOD_X];
     const float y = mon.props[IOOD_Y];
@@ -280,7 +280,7 @@ static void _fuzz_direction(const actor *caster, monster& mon, int pow)
 }
 
 // Alas, too much differs to reuse beam shield blocks :(
-static bool _iood_shielded(monster& mon, actor &victim)
+static bool _iood_shielded(Monster& mon, Actor &victim)
 {
     if (mon.type == MONS_GLOBE_OF_ANNIHILATION)
         return false;
@@ -313,11 +313,11 @@ dice_def iood_damage(int pow, int dist, bool random)
                               : (flat + pow) / 12 );
 }
 
-static void _iood_common_beam_setup(monster& orb, const coord_def& pos, bolt& beam)
+static void _iood_common_beam_setup(Monster& orb, const coord_def& pos, Bolt& beam)
 {
     beam.attitude = orb.attitude;
 
-    actor *caster = actor_by_mid(orb.summoner);
+    Actor *caster = actor_by_mid(orb.summoner);
     if (!caster)        // caster is dead/gone, blame the orb itself (as its
         caster = &orb;  // friendliness is correct)
     beam.set_agent(caster);
@@ -332,7 +332,7 @@ static void _iood_common_beam_setup(monster& orb, const coord_def& pos, bolt& be
         else
         {
             // If the reflecting monster has died, credit the original caster.
-            const monster * const rmon = monster_by_mid(refl_mid);
+            const Monster * const rmon = monster_by_mid(refl_mid);
             beam.reflector = rmon ? refl_mid : caster->mid;
         }
     }
@@ -344,7 +344,7 @@ static void _iood_common_beam_setup(monster& orb, const coord_def& pos, bolt& be
     beam.source_name = orb.props[IOOD_CASTER].get_string();
 }
 
-static void _iood_hit_setup(monster& orb, bolt& beam)
+static void _iood_hit_setup(Monster& orb, Bolt& beam)
 {
     beam.name = "orb of destruction";
     beam.flavour = BEAM_DESTRUCTION;
@@ -365,7 +365,7 @@ static void _iood_hit_setup(monster& orb, bolt& beam)
     beam.loudness = 7;
 }
 
-static void _annihilation_explode_setup(monster& globe, bolt& beam)
+static void _annihilation_explode_setup(Monster& globe, Bolt& beam)
 {
     const int pow = globe.props[IOOD_POW].get_short();
     const int dist = globe.props[IOOD_DIST].get_int();
@@ -402,9 +402,9 @@ static void _annihilation_explode_setup(monster& globe, bolt& beam)
     beam.name = "annihilating " + beam.get_short_name();
 }
 
-static bool _iood_hit(monster& mon, const coord_def &pos, bool big_boom = false)
+static bool _iood_hit(Monster& mon, const coord_def &pos, bool big_boom = false)
 {
-    bolt beam;
+    Bolt beam;
     _iood_common_beam_setup(mon, pos, beam);
 
     if (mon.type == MONS_GLOBE_OF_ANNIHILATION)
@@ -436,7 +436,7 @@ static bool _iood_hit(monster& mon, const coord_def &pos, bool big_boom = false)
 }
 
 // returns true if the orb is gone
-bool iood_act(monster& mon, bool no_trail)
+bool iood_act(Monster& mon, bool no_trail)
 {
     ASSERT(mons_is_projectile(mon.type));
 
@@ -457,7 +457,7 @@ bool iood_act(monster& mon, bool no_trail)
 
     _normalize(vx, vy);
 
-    const actor *foe = mon.get_foe();
+    const Actor *foe = mon.get_foe();
 
     // If burst ioods have lost their target lock (possibly due to it dying from
     // another orb), attempt to find a new one.
@@ -539,7 +539,7 @@ move_again:
 
     if (mon.props.exists(IOOD_FLAWED))
     {
-        const actor *caster = actor_by_mid(mon.summoner);
+        const Actor *caster = actor_by_mid(mon.summoner);
         if (!caster || caster->pos().origin() ||
             (caster->pos() - pos).rdist() > LOS_RADIUS)
         {   // not actual vision, because of the smoke trail
@@ -570,7 +570,7 @@ move_again:
         }
     }
 
-    actor *victim = actor_at(pos);
+    Actor *victim = actor_at(pos);
     if (cell_is_solid(pos) || victim)
     {
         if (cell_is_solid(pos)
@@ -581,8 +581,8 @@ move_again:
                  feature_description_at(pos, false, DESC_A).c_str());
         }
 
-        monster* mons = (victim && victim->is_monster()) ?
-            (monster*) victim : 0;
+        Monster* mons = (victim && victim->is_monster()) ?
+            (Monster*) victim : 0;
 
         // Handle collisions between orbs of destruction specifically.
         if (mons && mons->type == MONS_ORB_OF_DESTRUCTION

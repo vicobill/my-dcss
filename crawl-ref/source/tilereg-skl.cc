@@ -39,7 +39,7 @@ void SkillRegion::draw_tag()
     if (idx == -1)
         return;
 
-    const skill_type skill = (skill_type) idx;
+    const ESkillType skill = (ESkillType) idx;
     const int apt          = species_apt(skill, you.species);
 
     string progress = "";
@@ -59,7 +59,7 @@ int SkillRegion::handle_mouse(wm_mouse_event &event)
     if (!place_cursor(event, item_idx))
         return 0;
 
-    const skill_type skill = (skill_type) m_items[item_idx].idx;
+    const ESkillType skill = (ESkillType) m_items[item_idx].idx;
     if (event.button == wm_mouse_event::LEFT)
     {
         // TODO: Handle skill transferral using TILES_MOD_SHIFT.
@@ -81,10 +81,10 @@ int SkillRegion::handle_mouse(wm_mouse_event &event)
         {
             tiles.set_need_redraw();
             if (Options.skill_focus == SKM_FOCUS_OFF)
-                set_training_status(skill, (training_status)!you.train[skill]);
+                set_training_status(skill, (ETrainingStatus)!you.train[skill]);
             else
             {
-                set_training_status(skill, (training_status)
+                set_training_status(skill, (ETrainingStatus)
                     ((you.train[skill] + 1) % NUM_TRAINING_STATUSES));
             }
             reset_training();
@@ -124,7 +124,7 @@ bool SkillRegion::update_tip_text(string& tip)
         tip = "You cannot train this skill now.";
     else if (!you.has_mutation(MUT_DISTRIBUTED_TRAINING))
     {
-        const skill_type skill = (skill_type) m_items[item_idx].idx;
+        const ESkillType skill = (ESkillType) m_items[item_idx].idx;
 
         tip = "[L-Click] ";
         if (you.train[skill])
@@ -159,7 +159,7 @@ bool SkillRegion::update_alt_text(string &alt)
 
     int idx = m_items[item_idx].idx;
 
-    const skill_type skill = (skill_type) idx;
+    const ESkillType skill = (ESkillType) idx;
 
     describe_info inf;
     // TODO: Nicer display for level, aptitude and crosstraining.
@@ -208,7 +208,7 @@ void SkillRegion::pack_buffers()
                 break;
 
             InventoryTile &item = m_items[i++];
-            const skill_type skill = (skill_type) item.idx;
+            const ESkillType skill = (ESkillType) item.idx;
 
             if (item.flag & TILEI_FLAG_INVALID)
                 m_buf.add_icons_tile(TILEI_MESH, x, y);
@@ -238,7 +238,7 @@ void SkillRegion::update()
 
     for (int idx = 0; idx < NUM_SKILLS; ++idx)
     {
-        const skill_type skill = (skill_type) idx;
+        const ESkillType skill = (ESkillType) idx;
 
         if (is_useless_skill(skill))
             continue;

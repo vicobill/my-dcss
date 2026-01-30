@@ -91,7 +91,7 @@ extern const opacity_immob opc_immob;
 class opacity_mons_immob : public opacity_func
 {
 public:
-    opacity_mons_immob(const monster* mons) : mon(mons) {}
+    opacity_mons_immob(const Monster* mons) : mon(mons) {}
     opacity_func* clone() const override
     {
         return new opacity_mons_immob(mon);
@@ -99,7 +99,7 @@ public:
 
     opacity_type operator()(const coord_def& p) const override;
 private:
-    const monster* mon;
+    const Monster* mon;
 };
 
 // Line of effect.
@@ -126,7 +126,7 @@ extern const opacity_solid_see opc_solid_see;
 class opacity_monmove : public opacity_func
 {
 public:
-    opacity_monmove(const monster& m)
+    opacity_monmove(const Monster& m)
         : mon(m)
     {
     }
@@ -135,7 +135,7 @@ public:
 
     opacity_type operator()(const coord_def& p) const override;
 private:
-    const monster& mon;
+    const Monster& mon;
 };
 
 // Make any actor (as well as solid features) block.

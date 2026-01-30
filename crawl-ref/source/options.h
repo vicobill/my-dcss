@@ -434,7 +434,7 @@ public:
     // View options
     map<dungeon_feature_type, feature_def> feature_colour_overrides;
     map<dungeon_feature_type, FixedVector<char32_t, 2> > feature_symbol_overrides;
-    map<monster_type, cglyph_t> mon_glyph_overrides;
+    map<EMonsterType, cglyph_t> mon_glyph_overrides;
     char32_t cset_override[NUM_DCHAR_TYPES];
     typedef pair<string, cglyph_t> item_glyph_override_type;
     vector<item_glyph_override_type > item_glyph_overrides;
@@ -597,18 +597,18 @@ public:
 
     int         fire_items_start; // index of first item for fire command
     vector<unsigned> fire_order;  // missile search order for 'f' command
-    unordered_set<spell_type, hash<int>> fire_order_spell;
-    unordered_set<ability_type, hash<int>> fire_order_ability;
+    unordered_set<ESpellType, hash<int>> fire_order_spell;
+    unordered_set<EAbilityType, hash<int>> fire_order_ability;
     bool        quiver_menu_focus;
     bool        launcher_autoquiver;
 
     unordered_set<int> force_spell_targeter; // spell types to always use a
-                                             // targeter for
+                                             // Targeter for
     unordered_set<int> force_ability_targeter; // ability types to always use a
-                                               // targeter for
+                                               // Targeter for
     unordered_set<int> force_scroll_targeter; // scroll types to always use a
-                                              // targeter for
-    bool        show_invis_targeter;  // Whether to show a targeter for going invisible
+                                              // Targeter for
+    bool        show_invis_targeter;  // Whether to show a Targeter for going invisible
 
     bool        flush_input[NUM_FLUSH_REASONS]; // when to flush input buff
 
@@ -961,7 +961,7 @@ public:
     bool        tile_water_anim;
     bool        tile_misc_anim;
     vector<string> tile_layout_priority;
-    monster_type tile_use_monster;
+    EMonsterType tile_use_monster;
     bool        tile_grinch;
     vector<string> tile_player_status_icons;
 #ifdef USE_TILE_WEB

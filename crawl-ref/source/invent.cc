@@ -696,7 +696,7 @@ bool get_tiles_for_item(const item_def &item, vector<tile_def>& tileset, bool sh
         // Add overlays for parchments, based on the schools of their spell.
         if (item.base_type == OBJ_BOOKS && item.sub_type == BOOK_PARCHMENT)
         {
-            spell_type spell = static_cast<spell_type>(item.plus);
+            ESpellType spell = static_cast<ESpellType>(item.plus);
             const tileidx_t school1 = tileidx_parchment_overlay(spell, 0);
             const tileidx_t school2 = tileidx_parchment_overlay(spell, 1);
 
@@ -1318,7 +1318,7 @@ bool item_is_selected(const item_def &i, int selector)
         {
             auto a = quiver::slot_to_action(i.link);
             // lots of things can be activated via the quiver, but don't have
-            // a targeter -- ignore these.
+            // a Targeter -- ignore these.
             // However, we do want to allow selecting ammo/launchers under
             // confusion...
             // XX should the primary weapon be allowed here?

@@ -30,9 +30,9 @@
 
 // Magically swap the player's position with a given monster, even entangling
 // each one in the other's nets.
-void transpose_with_monster(monster* mon_to_swap)
+void transpose_with_monster(Monster* mon_to_swap)
 {
-    monster& mon(*mon_to_swap);
+    Monster& mon(*mon_to_swap);
     ASSERT(mon.alive());
     const coord_def newpos = mon.pos();
 
@@ -101,13 +101,13 @@ unsigned int breakpoint_rank(int val, const int breakpoints[],
     return result;
 }
 
-counted_monster_list::counted_monster_list(vector<monster *> ms)
+counted_monster_list::counted_monster_list(vector<Monster *> ms)
 {
     for (auto mon : ms)
         add(mon);
 }
 
-void counted_monster_list::add(const monster* mons)
+void counted_monster_list::add(const Monster* mons)
 {
     const string name = mons->name(DESC_PLAIN);
     for (auto &entry : list)
@@ -151,7 +151,7 @@ string counted_monster_list::describe(description_level_type desc) const
     return out;
 }
 
-void attacked_monster_list::add(const monster& mons, string adj, string suffix,
+void attacked_monster_list::add(const Monster& mons, string adj, string suffix,
                                 bool penance)
 {
     // record the adjectives for the first listed, or

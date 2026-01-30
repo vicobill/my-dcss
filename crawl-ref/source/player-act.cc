@@ -40,29 +40,29 @@
 #include "traps.h"
 #include "viewgeom.h"
 
-int player::mindex() const
+int Player::mindex() const
 {
     return MHITYOU;
 }
 
-kill_category player::kill_alignment() const
+kill_category Player::kill_alignment() const
 {
     return KC_YOU;
 }
 
-god_type player::deity() const
+EGodType Player::deity() const
 {
     return religion;
 }
 
-bool player::alive() const
+bool Player::alive() const
 {
     // Simplistic, but if the player dies the game is over anyway, so
     // nobody can ask further questions.
     return !crawl_state.game_is_arena() && !pending_revival;
 }
 
-bool player::alive_or_reviving() const
+bool Player::alive_or_reviving() const
 {
     return !crawl_state.game_is_arena();
 }
@@ -76,25 +76,25 @@ player_vanishes::player_vanishes()
 
 player_vanishes::~player_vanishes()
 {
-    if (monster *mon = monster_at(source))
+    if (Monster *mon = monster_at(source))
     {
         mon->props[FAKE_BLINK_KEY].get_bool() = true;
         mon->blink(true);
         mon->props.erase(FAKE_BLINK_KEY);
-        if (monster *stubborn = monster_at(source))
+        if (Monster *stubborn = monster_at(source))
             monster_teleport(stubborn, true, true);
     }
 
     you.move_to(source, MV_INTERNAL);
 }
 
-void player::set_position(const coord_def &c)
+void Player::set_position(const coord_def &c)
 {
     ASSERT(!crawl_state.game_is_arena());
 
     const coord_def old_pos = pos();
     const bool real_move = (c != old_pos);
-    actor::set_position(c);
+    Actor::set_position(c);
 
     if (real_move)
     {
@@ -119,12 +119,12 @@ void player::set_position(const coord_def &c)
 #endif
 }
 
-bool player::swimming() const
+bool Player::swimming() const
 {
     return in_water() && can_swim();
 }
 
-bool player::floundering() const
+bool Player::floundering() const
 {
     return in_water() && !can_swim() && !extra_balanced();
 }
@@ -133,7 +133,7 @@ bool player::floundering() const
  * Does the player get a balance bonus in their current terrain? If so, they
  * will not count as floundering, even if they can't swim.
  */
-bool player::extra_balanced() const
+bool Player::extra_balanced() const
 {
     // trees are balanced everywhere they can inhabit.
     return form == transformation::tree
@@ -144,33 +144,33 @@ bool player::extra_balanced() const
         || body_size(PSIZE_BODY) >= SIZE_LARGE;
 }
 
-int player::get_hit_dice() const
+int Player::get_hit_dice() const
 {
     return experience_level;
 }
 
-int player::get_experience_level() const
+int Player::get_experience_level() const
 {
     return experience_level;
 }
 
-int player::get_max_xl() const
+int Player::get_max_xl() const
 {
     return 27 - get_mutation_level(MUT_INEXPERIENCED) * RU_SAC_XP_LEVELS;
 }
 
-bool player::can_pass_through_feat(dungeon_feature_type grid) const
+bool Player::can_pass_through_feat(dungeon_feature_type grid) const
 {
     return !feat_is_solid(grid) && grid != DNGN_MALIGN_GATEWAY;
 }
 
-bool player::is_habitable_feat(dungeon_feature_type actual_grid) const
+bool Player::is_habitable_feat(dungeon_feature_type actual_grid) const
 {
     return can_pass_through_feat(actual_grid)
            && !is_feat_dangerous(actual_grid);
 }
 
-size_type player::body_size(size_part_type psize, bool base) const
+size_type Player::body_size(size_part_type psize, bool base) const
 {
     const auto charsize = species::size(species, psize);
     if (base)
@@ -182,7 +182,7 @@ size_type player::body_size(size_part_type psize, bool base) const
     }
 }
 
-vorpal_damage_type player::damage_type(const item_def* wp) const
+vorpal_damage_type Player::damage_type(const item_def* wp) const
 {
     if (wp)
         return get_vorpal_type(*wp);
@@ -196,7 +196,7 @@ vorpal_damage_type player::damage_type(const item_def* wp) const
 /**
  * What weapon brand does the player attack with in melee?
  */
-brand_type player::damage_brand(const item_def* wpn) const
+brand_type Player::damage_brand(const item_def* wpn) const
 {
     // confusing touch always overrides
     if (duration[DUR_CONFUSING_TOUCH])
@@ -234,7 +234,7 @@ static random_var _player_attack_delay(bool melee_only)
  *                   attack delay. It can be casted to an int, in which case
  *                   its value is determined by the appropriate rolls.
  */
-random_var player::attack_delay(const item_def *projectile) const
+random_var Player::attack_delay(const item_def *projectile) const
 {
     if (projectile && projectile->base_type == OBJ_MISSILES)
         return attack_delay_with(projectile);
@@ -244,12 +244,12 @@ random_var player::attack_delay(const item_def *projectile) const
 
 // Return the delay caused by using the player's equipped weapon in melee, even
 // if they are ranged weapons!
-random_var player::melee_attack_delay() const
+random_var Player::melee_attack_delay() const
 {
     return _player_attack_delay(true);
 }
 
-random_var player::attack_delay_with(const item_def *weap, bool melee_only) const
+random_var Player::attack_delay_with(const item_def *weap, bool melee_only) const
 {
     random_var attk_delay(15);
     // a semi-arbitrary multiplier, to minimize loss of precision from integer
@@ -262,7 +262,7 @@ random_var player::attack_delay_with(const item_def *weap, bool melee_only) cons
     if (weap && is_throwable(this, *weap))
     {
         // Thrown weapons use 10 + projectile damage to determine base delay.
-        const skill_type wpn_skill = SK_THROWING;
+        const ESkillType wpn_skill = SK_THROWING;
         const int projectile_delay = 10 + property(*weap, PWPN_DAMAGE) / 2;
         attk_delay = random_var(projectile_delay);
         attk_delay -= div_rand_round(random_var(you.skill(wpn_skill, 10)),
@@ -280,7 +280,7 @@ random_var player::attack_delay_with(const item_def *weap, bool melee_only) cons
     }
     else if (is_melee_weapon(*weap) || ranged_weapon_attack)
     {
-        const skill_type wpn_skill = item_attack_skill(*weap);
+        const ESkillType wpn_skill = item_attack_skill(*weap);
         // Cap skill contribution to mindelay skill, so that rounding
         // doesn't make speed brand benefit from higher skill.
         const int wpn_sklev = min(you.skill(wpn_skill, 10),
@@ -329,24 +329,24 @@ random_var player::attack_delay_with(const item_def *weap, bool melee_only) cons
 }
 
 // Returns the first item in the player's weapon slot.
-item_def *player::weapon(int /* which_attack */) const
+item_def *Player::weapon(int /* which_attack */) const
 {
     return equipment.get_first_slot_item(SLOT_WEAPON);
 }
 
 // Give hands required to wield weapon.
-hands_reqd_type player::hands_reqd(const item_def &item, bool base) const
+hands_reqd_type Player::hands_reqd(const item_def &item, bool base) const
 {
     if (you.has_mutation(MUT_QUADRUMANOUS)
         && !is_weapon_too_large(item, SIZE_MEDIUM))
     {
         return HANDS_ONE;
     }
-    return actor::hands_reqd(item, base);
+    return Actor::hands_reqd(item, base);
 }
 
 // Returns the shield the player is wearing, or nullptr if none.
-item_def *player::shield() const
+item_def *Player::shield() const
 {
     item_def *offhand_item = you.equipment.get_first_slot_item(SLOT_OFFHAND, false);
     if (!offhand_item || !is_shield(*offhand_item))
@@ -355,18 +355,18 @@ item_def *player::shield() const
 }
 
 // Returns any non-weapon item the player has in their offhand (ie: a shield or an orb)
-item_def *player::offhand_item() const
+item_def *Player::offhand_item() const
 {
     return you.equipment.get_first_slot_item(SLOT_OFFHAND, false);
 }
 
-item_def* player::body_armour() const
+item_def* Player::body_armour() const
 {
     return you.equipment.get_first_slot_item(SLOT_BODY_ARMOUR);
 }
 
 // Returns the second weapon in the player's weapon slot (if one exists).
-item_def *player::offhand_weapon() const
+item_def *Player::offhand_weapon() const
 {
     if (!you.has_mutation(MUT_WIELD_OFFHAND))
         return nullptr;
@@ -378,7 +378,7 @@ item_def *player::offhand_weapon() const
         return wpn[1];
 }
 
-string player::name(description_level_type dt, bool, bool) const
+string Player::name(description_level_type dt, bool, bool) const
 {
     switch (dt)
     {
@@ -393,12 +393,12 @@ string player::name(description_level_type dt, bool, bool) const
     }
 }
 
-string player::pronoun(pronoun_type pro, bool /*force_visible*/) const
+string Player::pronoun(pronoun_type pro, bool /*force_visible*/) const
 {
     return decline_pronoun(GENDER_YOU, pro);
 }
 
-string player::conj_verb(const string &verb) const
+string Player::conj_verb(const string &verb) const
 {
     return conjugate_verb(verb, true);
 }
@@ -453,7 +453,7 @@ static string _hand_name_singular(bool temp)
 }
 
 // XX: this is distinct from hand_name because of the actor api
-string player::base_hand_name(bool plural, bool temp, bool *can_plural) const
+string Player::base_hand_name(bool plural, bool temp, bool *can_plural) const
 {
     bool _can_plural;
     if (can_plural == nullptr)
@@ -483,7 +483,7 @@ string player::base_hand_name(bool plural, bool temp, bool *can_plural) const
  * @param can_plural[in,out]    Whether this name can be pluralized.
  * @return A string describing the player's current hand or hand-equivalents.
  */
-string player::hand_name(bool plural, bool *can_plural) const
+string Player::hand_name(bool plural, bool *can_plural) const
 {
     return base_hand_name(plural, true, can_plural);
 }
@@ -537,7 +537,7 @@ static string _foot_name_singular(bool *can_plural)
  * @param can_plural[in,out]    Whether this name can be pluralized.
  * @return A string describing the player's current feet or feet-equivalents.
  */
-string player::foot_name(bool plural, bool *can_plural) const
+string Player::foot_name(bool plural, bool *can_plural) const
 {
     bool _can_plural;
     if (can_plural == nullptr)
@@ -551,7 +551,7 @@ string player::foot_name(bool plural, bool *can_plural) const
     return singular;
 }
 
-string player::arm_name(bool plural, bool *can_plural) const
+string Player::arm_name(bool plural, bool *can_plural) const
 {
     if (form_changes_anatomy())
         return hand_name(plural, can_plural);
@@ -583,7 +583,7 @@ string player::arm_name(bool plural, bool *can_plural) const
  *
  * @return  A string describing the player's UC attack 'weapon'.
  */
-string player::unarmed_attack_name(string default_name) const
+string Player::unarmed_attack_name(string default_name) const
 {
     if (has_usable_claws(true))
     {
@@ -598,7 +598,7 @@ string player::unarmed_attack_name(string default_name) const
     return get_form()->get_uc_attack_name(default_name);
 }
 
-bool player::fumbles_attack()
+bool Player::fumbles_attack()
 {
     bool did_fumble = false;
 
@@ -617,7 +617,7 @@ bool player::fumbles_attack()
     return did_fumble;
 }
 
-void player::attacking(actor *other)
+void Player::attacking(Actor *other)
 {
     ASSERT(!crawl_state.game_is_arena());
 
@@ -626,7 +626,7 @@ void player::attacking(actor *other)
 
     if (other->is_monster())
     {
-        const monster* mon = other->as_monster();
+        const Monster* mon = other->as_monster();
         if (!mon->friendly() && !mon->neutral())
             pet_target = mon->mindex();
     }
@@ -660,7 +660,7 @@ static bool _god_prevents_berserk_haste(bool intentional)
  *                    possible.
  * @return            True if we went berserk, false otherwise.
  */
-bool player::go_berserk(bool intentional, bool potion)
+bool Player::go_berserk(bool intentional, bool potion)
 {
     ASSERT(!crawl_state.game_is_arena());
 
@@ -711,12 +711,12 @@ bool player::go_berserk(bool intentional, bool potion)
     return true;
 }
 
-bool player::can_go_berserk() const
+bool Player::can_go_berserk() const
 {
     return can_go_berserk(false);
 }
 
-bool player::can_go_berserk(bool intentional, bool potion, bool quiet,
+bool Player::can_go_berserk(bool intentional, bool potion, bool quiet,
                             string *reason, bool temp) const
 {
     const bool verbose = (intentional || potion) && !quiet;
@@ -750,18 +750,18 @@ bool player::can_go_berserk(bool intentional, bool potion, bool quiet,
     return success;
 }
 
-bool player::berserk() const
+bool Player::berserk() const
 {
     return duration[DUR_BERSERK];
 }
 
-bool player::antimagic_susceptible() const
+bool Player::antimagic_susceptible() const
 {
     // Maybe check for having non-zero (max) MP?
     return true;
 }
 
-bool player::is_web_immune() const
+bool Player::is_web_immune() const
 {
     return is_insubstantial()
         || is_amorphous()
@@ -769,16 +769,16 @@ bool player::is_web_immune() const
         || you.unrand_equipped(UNRAND_SLICK_SLIPPERS);
 }
 
-bool player::is_binding_sigil_immune() const
+bool Player::is_binding_sigil_immune() const
 {
     return you.unrand_equipped(UNRAND_SLICK_SLIPPERS);
 }
 
-void player::clear_constricted()
+void Player::clear_constricted()
 {
     duration[DUR_CONSTRICTED] = 0;
     redraw_evasion = true;
-    actor::clear_constricted();
+    Actor::clear_constricted();
 }
 
 /*
@@ -788,7 +788,7 @@ void player::clear_constricted()
  *              direct (ala Naga/Octopode), BVC, etc.
  * @returns The base damage.
  */
-int player::constriction_damage(constrict_type typ) const
+int Player::constriction_damage(constrict_type typ) const
 {
     switch (typ)
     {
@@ -808,9 +808,9 @@ int player::constriction_damage(constrict_type typ) const
 
 }
 
-bool player::is_dragonkind() const
+bool Player::is_dragonkind() const
 {
-    if (actor::is_dragonkind())
+    if (Actor::is_dragonkind())
         return true;
     return you.form == transformation::dragon;
 }

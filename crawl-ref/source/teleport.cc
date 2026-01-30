@@ -24,7 +24,7 @@
 #include "terrain.h"
 #include "view.h"
 
-bool player::blink_to(const coord_def& dest, bool quiet)
+bool Player::blink_to(const coord_def& dest, bool quiet)
 {
     if (dest == pos())
         return false;
@@ -45,7 +45,7 @@ bool player::blink_to(const coord_def& dest, bool quiet)
     return true;
 }
 
-bool monster::blink_to(const coord_def& dest, bool quiet)
+bool Monster::blink_to(const coord_def& dest, bool quiet)
 {
     // For this call, let the monster choose whether it's blinking
     // or jumping. When blinked by another source, use the other
@@ -53,7 +53,7 @@ bool monster::blink_to(const coord_def& dest, bool quiet)
     return blink_to(dest, quiet, is_jumpy());
 }
 
-bool monster::blink_to(const coord_def& dest, bool quiet, bool jump)
+bool Monster::blink_to(const coord_def& dest, bool quiet, bool jump)
 {
     if (dest == pos())
         return false;
@@ -92,7 +92,7 @@ bool monster::blink_to(const coord_def& dest, bool quiet, bool jump)
 }
 
 // If the returned value is mon.pos(), then nothing was found.
-static coord_def _random_monster_nearby_habitable_space(const monster& mon)
+static coord_def _random_monster_nearby_habitable_space(const Monster& mon)
 {
     const bool respect_sanctuary = mon.wont_attack();
 
@@ -143,7 +143,7 @@ static coord_def _random_monster_nearby_habitable_space(const monster& mon)
     return target;
 }
 
-bool monster_blink(monster* mons, bool ignore_stasis, bool quiet)
+bool monster_blink(Monster* mons, bool ignore_stasis, bool quiet)
 {
     if (!ignore_stasis && mons->no_tele())
         return false;
@@ -152,7 +152,7 @@ bool monster_blink(monster* mons, bool ignore_stasis, bool quiet)
     return mons->blink_to(near, quiet);
 }
 
-bool monster_space_valid(const monster* mons, coord_def target,
+bool monster_space_valid(const Monster* mons, coord_def target,
                          bool forbid_sanctuary)
 {
     if (!in_bounds(target))
@@ -171,7 +171,7 @@ bool monster_space_valid(const monster* mons, coord_def target,
     return monster_habitable_grid(mons, target);
 }
 
-static bool _monster_random_space(const monster* mons, coord_def& target,
+static bool _monster_random_space(const Monster* mons, coord_def& target,
                                   bool forbid_sanctuary, bool away_from_player)
 {
     int tries = 0;
@@ -188,7 +188,7 @@ static bool _monster_random_space(const monster* mons, coord_def& target,
     return false;
 }
 
-void mons_relocated(monster* mons)
+void mons_relocated(Monster* mons)
 {
     if (mons_is_tentacle_head(mons_base_type(*mons)))
         destroy_tentacles(mons); // If the main body teleports get rid of the tentacles
@@ -198,7 +198,7 @@ void mons_relocated(monster* mons)
              || mons->type == MONS_ELDRITCH_TENTACLE_SEGMENT)
     {
         // Kill an eldritch tentacle and all its segments.
-        monster* tentacle = mons->type == MONS_ELDRITCH_TENTACLE
+        Monster* tentacle = mons->type == MONS_ELDRITCH_TENTACLE
                             ? mons : monster_by_mid(mons->tentacle_connect);
 
         // this should take care of any tentacles
@@ -206,8 +206,8 @@ void mons_relocated(monster* mons)
     }
 }
 
-void monster_teleport(monster* mons, bool instan, bool silent, bool away_from_player,
-                      const actor* agent)
+void monster_teleport(Monster* mons, bool instan, bool silent, bool away_from_player,
+                      const Actor* agent)
 {
     ASSERT(mons); // XXX: change to monster &mons
     bool was_seen = !silent && you.can_see(*mons);
@@ -277,7 +277,7 @@ void monster_teleport(monster* mons, bool instan, bool silent, bool away_from_pl
 //
 // XXX: Check the result against in_bounds(), not coord_def::origin(),
 // because of a memory problem described below. (isn't this fixed now? -rob)
-static coord_def random_space_weighted(actor* moved, actor* target,
+static coord_def random_space_weighted(Actor* moved, Actor* target,
                                        bool close, bool keep_los = true,
                                        bool allow_sanct = true,
                                        int dist_max = LOS_RADIUS)
@@ -338,9 +338,9 @@ static coord_def random_space_weighted(actor* moved, actor* target,
 }
 
 // Blink the victim closer to the monster at target.
-void blink_other_close(actor* victim, const coord_def &target)
+void blink_other_close(Actor* victim, const coord_def &target)
 {
-    actor* caster = actor_at(target);
+    Actor* caster = actor_at(target);
     if (!caster)
         return;
     coord_def dest = random_space_weighted(victim, caster, true);
@@ -354,7 +354,7 @@ void blink_other_close(actor* victim, const coord_def &target)
 }
 
 // Blink the player away from a given monster
-bool blink_player_away(monster* caster)
+bool blink_player_away(Monster* caster)
 {
     coord_def dest = random_space_weighted(&you, caster, false, false, true);
     if (dest.origin())
@@ -365,7 +365,7 @@ bool blink_player_away(monster* caster)
 }
 
 // Blink a monster away from the caster.
-bool blink_away(monster* mon, actor* caster, bool from_seen, bool self_cast,
+bool blink_away(Monster* mon, Actor* caster, bool from_seen, bool self_cast,
                 int max_dist)
 {
     ASSERT(mon); // XXX: change to monster &mon
@@ -383,18 +383,18 @@ bool blink_away(monster* mon, actor* caster, bool from_seen, bool self_cast,
 }
 
 // Blink the monster away from its foe.
-bool blink_away(monster* mon, bool self_cast)
+bool blink_away(Monster* mon, bool self_cast)
 {
-    actor* foe = mon->get_foe();
+    Actor* foe = mon->get_foe();
     if (!foe)
         return false;
     return blink_away(mon, foe, true, self_cast);
 }
 
 // Blink the monster within range but at distance to its foe.
-void blink_range(monster &mon)
+void blink_range(Monster &mon)
 {
-    actor* foe = mon.get_foe();
+    Actor* foe = mon.get_foe();
     if (!foe || !mon.can_see(*foe))
         return;
     coord_def dest = random_space_weighted(&mon, foe, false, true);
@@ -408,9 +408,9 @@ void blink_range(monster &mon)
 }
 
 // Blink the monster close to its foe.
-void blink_close(monster &mon)
+void blink_close(Monster &mon)
 {
-    actor* foe = mon.get_foe();
+    Actor* foe = mon.get_foe();
     if (!foe || !mon.can_see(*foe))
         return;
     coord_def dest = random_space_weighted(&mon, foe, true, true, true);
@@ -426,14 +426,14 @@ void blink_close(monster &mon)
 // This only checks the contents of the tile - nothing in between.
 // Could compact most of this into a big boolean if you wanted to trade
 // readability for dubious speed improvements.
-bool valid_blink_destination(const actor &moved, const coord_def& target,
+bool valid_blink_destination(const Actor &moved, const coord_def& target,
                              bool forbid_sanctuary,
                              bool forbid_unhabitable,
                              bool incl_unseen)
 {
     if (!in_bounds(target))
         return false;
-    actor *targ_act = actor_at(target);
+    Actor *targ_act = actor_at(target);
     if (targ_act
         && (incl_unseen || moved.can_see(*targ_act)
             || env.map_knowledge(targ_act->pos()).invisible_monster()))
@@ -455,7 +455,7 @@ bool valid_blink_destination(const actor &moved, const coord_def& target,
     return true;
 }
 
-// This is for purposes of the targeter UI only, and will include destinations
+// This is for purposes of the Targeter UI only, and will include destinations
 // that contain invisible monsters which the player cannot see (even though
 // a real blink will never move them there).
 vector<coord_def> find_blink_targets()
@@ -468,7 +468,7 @@ vector<coord_def> find_blink_targets()
     return result;
 }
 
-bool random_near_space(const actor* victim,
+bool random_near_space(const Actor* victim,
                        const coord_def& origin, coord_def& target,
                        bool allow_adjacent, int max_distance,
                        bool forbid_sanctuary,

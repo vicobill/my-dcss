@@ -79,29 +79,29 @@ int describe_monster(const monster_info &mi, const string& footer = "");
 
 void get_monster_db_desc(const monster_info &mi, describe_info &inf,
                          bool &has_stat_desc, bool mark_spells=false);
-branch_type serpent_of_hell_branch(monster_type m);
-string serpent_of_hell_flavour(monster_type m);
+branch_type serpent_of_hell_branch(EMonsterType m);
+string serpent_of_hell_flavour(EMonsterType m);
 
-string player_spell_desc(spell_type spell);
-void get_spell_desc(const spell_type spell, describe_info &inf);
-void describe_spell(spell_type spelled,
+string player_spell_desc(ESpellType spell);
+void get_spell_desc(const ESpellType spell, describe_info &inf);
+void describe_spell(ESpellType spelled,
                     const monster_info *mon_owner = nullptr,
                     const item_def* item = nullptr);
 
-void describe_ability(ability_type ability);
+void describe_ability(EAbilityType ability);
 void describe_deck(deck_type deck);
-void describe_mutation(mutation_type mut);
+void describe_mutation(EMutationType mut);
 void describe_bane(bane_type bane);
 string bane_long_description(bane_type bane, bool ignore_player = false);
 
-string short_ghost_description(const monster *mon, bool abbrev = false);
+string short_ghost_description(const Monster *mon, bool abbrev = false);
 string get_ghost_description(const monster_info &mi, bool concise = false);
 
-string get_skill_description(skill_type skill, bool need_title = false);
+string get_skill_description(ESkillType skill, bool need_title = false);
 
-void describe_skill(skill_type skill);
+void describe_skill(ESkillType skill);
 
-int hex_chance(const spell_type spell, const monster_info* mon_owner,
+int hex_chance(const ESpellType spell, const monster_info* mon_owner,
                bool is_wand = false);
 void describe_to_hit(const monster_info& mi, ostringstream &result,
                      const item_def* weapon = nullptr, bool verbose = false,

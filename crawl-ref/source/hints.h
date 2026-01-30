@@ -159,8 +159,8 @@ void hints_healing_check();
 void hint_replace_cmds(string &s);
 
 void taken_new_item(object_class_type item_type);
-void hints_gained_new_skill(skill_type skill);
-void hints_monster_seen(const monster& mon);
+void hints_gained_new_skill(ESkillType skill);
+void hints_monster_seen(const Monster& mon);
 void hints_first_item(const item_def& item);
 void learned_something_new(hints_event_type seen_what,
                            coord_def gc = coord_def());
@@ -177,7 +177,7 @@ void check_item_hint(const item_def &item, unsigned int num_old_talents);
 string hints_describe_item(const item_def &item);
 bool hints_pos_interesting(int x, int y);
 string hints_describe_pos(int x, int y);
-bool hints_monster_interesting(const monster* mons);
+bool hints_monster_interesting(const Monster* mons);
 string hints_describe_monster(const monster_info& mi, bool has_stat_desc);
 
 void hints_observe_cell(const coord_def& gc);

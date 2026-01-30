@@ -923,7 +923,7 @@ static const char *trap_names[] =
     "permanent teleport",
     "alarm",
 #if TAG_MAJOR_VERSION == 34
-    "tyrant's", "bolt",
+    "tyrant's", "Bolt",
 #endif
     "net",
     "Zot",
@@ -1255,7 +1255,7 @@ static int _item_training_target(const item_def &item)
  *
  * @return the skill, or SK_NONE if there is none. Note: SK_NONE is *not* 0.
  */
-static skill_type _item_training_skill(const item_def &item)
+static ESkillType _item_training_skill(const item_def &item)
 {
     if (item.base_type == OBJ_WEAPONS || item.base_type == OBJ_STAVES)
         return item_attack_skill(item);
@@ -1285,7 +1285,7 @@ static bool _is_below_training_target(const item_def &item, bool ignore_current)
     if (!crawl_state.need_save || is_useless_item(item))
         return false;
 
-    const skill_type skill = _item_training_skill(item);
+    const ESkillType skill = _item_training_skill(item);
     if (skill == SK_NONE)
         return false;
 
@@ -1305,7 +1305,7 @@ static bool _is_below_training_target(const item_def &item, bool ignore_current)
  * @param show_target_button whether to show the button for setting a skill target.
  * @param scaled_target a target, scaled by 10, to use when describing the button.
  */
-static string _your_skill_desc(skill_type skill, bool show_target_button,
+static string _your_skill_desc(ESkillType skill, bool show_target_button,
                                int scaled_target, string padding = "")
 {
     if (!crawl_state.need_save || skill == SK_NONE)
@@ -1338,7 +1338,7 @@ static string _your_skill_desc(skill_type skill, bool show_target_button,
  * @param training a training value, from 0 to 100. Need not be the actual training
  * value.
  */
-static string _skill_target_desc(skill_type skill, int scaled_target,
+static string _skill_target_desc(ESkillType skill, int scaled_target,
                                         unsigned int training)
 {
     string description = "";
@@ -1381,7 +1381,7 @@ static string _skill_target_desc(skill_type skill, int scaled_target,
  * Append two skill target descriptions: one for 100%, and one for the
  * current training rate.
  */
-static void _append_skill_target_desc(string &description, skill_type skill,
+static void _append_skill_target_desc(string &description, ESkillType skill,
                                         int scaled_target)
 {
     if (!you.has_mutation(MUT_DISTRIBUTED_TRAINING))
@@ -1458,7 +1458,7 @@ string damage_rating(const item_def *item, int *rating_value)
     const int extra_base_dam = thrown ? throwing_base_damage_bonus(*item, false) :
                                !item ? unarmed_base_damage_bonus(false) :
                                     heavy_dam; // 0 for non-heavy weapons
-    const skill_type skill = item ? _item_training_skill(*item) : SK_UNARMED_COMBAT;
+    const ESkillType skill = item ? _item_training_skill(*item) : SK_UNARMED_COMBAT;
     const int stat_mult = stat_modify_damage(100, skill);
     const bool use_str = weapon_uses_strength(skill);
     // Throwing weapons and UC only get a damage mult from Fighting skill,
@@ -1528,7 +1528,7 @@ static string _weapon_ego_key(brand_type ego)
 static void _append_skill_needed(string &description, const item_def &item,
                                  bool indent = true, string skill_padding = "")
 {
-    const skill_type skill = _item_training_skill(item);
+    const ESkillType skill = _item_training_skill(item);
     const int target_skill = _item_training_target(item);
     const bool below_target = _is_below_training_target(item, true);
     const bool can_set_target = below_target && in_inventory(item)
@@ -1714,7 +1714,7 @@ static string _category_string(const item_def &item, bool monster)
         description += "weapon";
     description += " falls into the";
 
-    const skill_type skill = item_attack_skill(item);
+    const ESkillType skill = item_attack_skill(item);
 
     description +=
         make_stringf(" '%s' category. ",
@@ -3938,7 +3938,7 @@ static bool _do_action(item_def &item, const command_type action)
 
 void target_item(item_def &item)
 {
-    const skill_type skill = _item_training_skill(item);
+    const ESkillType skill = _item_training_skill(item);
     if (skill == SK_NONE)
         return;
 
@@ -4111,9 +4111,9 @@ command_type describe_item_popup(const item_def &item,
 #endif
         }
 
-        const vector<pair<spell_type,char>> spell_map = map_chars_to_spells(spells);
+        const vector<pair<ESpellType,char>> spell_map = map_chars_to_spells(spells);
         auto entry = find_if(spell_map.begin(), spell_map.end(),
-                [key](const pair<spell_type,char>& e) { return e.second == key; });
+                [key](const pair<ESpellType,char>& e) { return e.second == key; });
         if (entry == spell_map.end())
             return false;
         describe_spell(entry->first, nullptr, &item);
@@ -4208,7 +4208,7 @@ void inscribe_item(item_def &item)
  *
  * @param spell     The spell in question.
  */
-static string _player_spell_stats(const spell_type spell)
+static string _player_spell_stats(const ESpellType spell)
 {
     string description;
     description += make_stringf("\nLevel: %d", spell_difficulty(spell));
@@ -4274,7 +4274,7 @@ static string _player_spell_stats(const spell_type spell)
     return description;
 }
 
-static string _get_skill_defense_change(skill_type skill)
+static string _get_skill_defense_change(ESkillType skill)
 {
     unwind_var<uint8_t> unwind_skill(you.skills[skill]);
     unwind_var<unsigned int> unwind_sp(you.skill_points[skill]);
@@ -4321,7 +4321,7 @@ static string _get_skill_defense_change(skill_type skill)
     return "";
 }
 
-string get_skill_description(skill_type skill, bool need_title)
+string get_skill_description(ESkillType skill, bool need_title)
 {
     string lookup = skill_name(skill);
     string result = "";
@@ -4373,7 +4373,7 @@ string get_skill_description(skill_type skill, bool need_title)
 
 /// How much ench_power do we think a monster casts this spell with, given a
 /// certain spellpower?
-static int _mon_hex_pow(const spell_type spell, const monster_info* mi, bool is_wand)
+static int _mon_hex_pow(const ESpellType spell, const monster_info* mi, bool is_wand)
 {
     int pow = is_wand ? mons_wand_power(mi->hd, spell)
                       : mons_power_for_hd(spell, mi->spell_hd());
@@ -4390,7 +4390,7 @@ static int _mon_hex_pow(const spell_type spell, const monster_info* mi, bool is_
  * What are the odds of the given spell, cast by a monster with the given
  * spell_hd, affecting the player?
  */
-int hex_chance(const spell_type spell, const monster_info* mi, bool is_wand)
+int hex_chance(const ESpellType spell, const monster_info* mi, bool is_wand)
 {
     const int pow = _mon_hex_pow(spell, mi, is_wand);
     const int will = apply_willpower_bypass(*mi, you.willpower());
@@ -4405,7 +4405,7 @@ int hex_chance(const spell_type spell, const monster_info* mi, bool is_wand)
  *
  * @param spell
  */
-static string _miscast_damage_string(spell_type spell)
+static string _miscast_damage_string(ESpellType spell)
 {
     const map <spschool, string> damage_flavor = {
         { spschool::conjuration, "irresistible" },
@@ -4458,7 +4458,7 @@ static string _miscast_damage_string(spell_type spell)
  *
  * @param spell     The spell in question.
  */
-static string _player_spell_desc(spell_type spell)
+static string _player_spell_desc(ESpellType spell)
 {
     if (!crawl_state.need_save || (get_spell_flags(spell) & spflag::monster)
         || !is_player_book_spell(spell))
@@ -4475,7 +4475,7 @@ static string _player_spell_desc(spell_type spell)
 
     if (spell == SPELL_BATTLESPHERE)
     {
-        vector<spell_type> battlesphere_spells = player_battlesphere_spells();
+        vector<ESpellType> battlesphere_spells = player_battlesphere_spells();
         description << "Your battlesphere";
         if (battlesphere_spells.empty())
             description << " is not activated by any of your spells";
@@ -4492,7 +4492,7 @@ static string _player_spell_desc(spell_type spell)
 
     if (spell == SPELL_SPELLSPARK_SERVITOR)
     {
-        spell_type servitor_spell = player_servitor_spell();
+        ESpellType servitor_spell = player_servitor_spell();
         description << "Your servitor";
         if (servitor_spell == SPELL_NO_SPELL)
             description << " is unable to mimic any of your spells";
@@ -4591,7 +4591,7 @@ static string _player_spell_desc(spell_type spell)
  * @return          Information about the spell; does not include the title or
  *                  db description, but does include level, range, etc.
  */
-string player_spell_desc(spell_type spell)
+string player_spell_desc(ESpellType spell)
 {
     return _player_spell_stats(spell) + _player_spell_desc(spell);
 }
@@ -4606,7 +4606,7 @@ string player_spell_desc(spell_type spell)
  *                      description, 'spell' is that monster. Else, null.
  * @param description   Set to the description & details of the spell.
  */
-static void _get_spell_description(const spell_type spell,
+static void _get_spell_description(const ESpellType spell,
                                   const monster_info *mon_owner,
                                   string &description)
 {
@@ -4632,7 +4632,7 @@ static void _get_spell_description(const spell_type spell,
     {
         if (spell == SPELL_CONJURE_LIVING_SPELLS)
         {
-            const spell_type living_spell = living_spell_type_for(mon_owner->type);
+            const ESpellType living_spell = living_spell_type_for(mon_owner->type);
             description += make_stringf("\n%s creates living %s spells.\n",
                                         uppercase_first(mon_owner->full_name(DESC_A)).c_str(),
                                         spell_title(living_spell));
@@ -4729,7 +4729,7 @@ static void _get_spell_description(const spell_type spell,
  *                  inf.body.
  */
 #ifdef USE_TILE_LOCAL
-void get_spell_desc(const spell_type spell, describe_info &inf)
+void get_spell_desc(const ESpellType spell, describe_info &inf)
 {
     string desc;
     _get_spell_description(spell, nullptr, desc);
@@ -4745,7 +4745,7 @@ void get_spell_desc(const spell_type spell, describe_info &inf)
  * @param mon_owner If this spell is being examined from a monster's
  *                  description, 'mon_owner' is that monster. Else, null.
  */
-void describe_spell(spell_type spell, const monster_info *mon_owner,
+void describe_spell(ESpellType spell, const monster_info *mon_owner,
                     const item_def* item)
 {
     UNUSED(item);
@@ -4820,7 +4820,7 @@ void describe_spell(spell_type spell, const monster_info *mon_owner,
  *
  * @param ability   The ability in question.
  */
-void describe_ability(ability_type ability)
+void describe_ability(EAbilityType ability)
 {
     describe_info inf;
     inf.title = ability_name(ability);
@@ -4849,7 +4849,7 @@ void describe_deck(deck_type deck)
 /**
  * Describe a given mutation. List its description and details.
  */
-void describe_mutation(mutation_type mut)
+void describe_mutation(EMutationType mut)
 {
     describe_info inf;
     // TODO: mutation_name was not designed for use as a title, sometimes has
@@ -4898,9 +4898,9 @@ string bane_long_description(bane_type bane, bool ignore_player)
     if (bane == BANE_DILETTANTE && player_has)
     {
         CrawlVector& vec = you.props[DILETTANTE_SKILL_KEY].get_vector();
-        output   << "\nYour " << skill_name(static_cast<skill_type>(vec[0].get_int()))
-                 << ", " << skill_name(static_cast<skill_type>(vec[1].get_int()))
-                 << ", and " << skill_name(static_cast<skill_type>(vec[2].get_int()))
+        output   << "\nYour " << skill_name(static_cast<ESkillType>(vec[0].get_int()))
+                 << ", " << skill_name(static_cast<ESkillType>(vec[1].get_int()))
+                 << ", and " << skill_name(static_cast<ESkillType>(vec[2].get_int()))
                  << " are currently affected.\n";
     }
 
@@ -6008,7 +6008,7 @@ static string _describe_monster_wl(const monster_info& mi)
  */
 string _monster_habitat_description(const monster_info& mi)
 {
-    const monster_type type = mons_is_draconian_job(mi.type)
+    const EMonsterType type = mons_is_draconian_job(mi.type)
                               ? mi.draconian_subspecies()
                               : mi.type;
     if (mons_class_is_stationary(type))
@@ -6055,7 +6055,7 @@ static string _monster_current_target_description(const monster_info &mi)
     // is it morally wrong to use pos to get the actual monster? Possibly...
     if (!in_bounds(mi.pos) || !monster_at(mi.pos))
         return "";
-    const monster *m = monster_at(mi.pos);
+    const Monster *m = monster_at(mi.pos);
 
     const char* pronoun = mi.pronoun(PRONOUN_SUBJECTIVE);
     const bool plural = mi.pronoun_plurality();
@@ -6515,7 +6515,7 @@ static string _monster_stat_description(const monster_info& mi, bool mark_spells
     if (in_good_standing(GOD_ZIN, 0) && !mi.pos.origin() && monster_at(mi.pos))
     {
         recite_counts retval;
-        monster *m = monster_at(mi.pos);
+        Monster *m = monster_at(mi.pos);
         auto eligibility = zin_check_recite_to_single_monster(m, retval);
         if (eligibility == RE_INELIGIBLE)
         {
@@ -6577,7 +6577,7 @@ static string _monster_stat_description(const monster_info& mi, bool mark_spells
     return result.str();
 }
 
-branch_type serpent_of_hell_branch(monster_type m)
+branch_type serpent_of_hell_branch(EMonsterType m)
 {
     switch (m)
     {
@@ -6590,25 +6590,25 @@ branch_type serpent_of_hell_branch(monster_type m)
     case MONS_SERPENT_OF_HELL:
         return BRANCH_GEHENNA;
     default:
-        die("bad serpent of hell monster_type");
+        die("bad serpent of hell EMonsterType");
     }
 }
 
-string serpent_of_hell_flavour(monster_type m)
+string serpent_of_hell_flavour(EMonsterType m)
 {
     return lowercase_string(branches[serpent_of_hell_branch(m)].shortname);
 }
 
 static string _desc_foxfire_dam(const monster_info &mi)
 {
-    bolt beam;
+    Bolt beam;
     zappy(ZAP_FOXFIRE, mi.hd, mi.attitude != ATT_FRIENDLY, beam);
     return make_stringf("%dd%d", beam.damage.num, beam.damage.size);
 }
 
 static string _desc_shooting_star_dam(const monster_info &mi)
 {
-    bolt beam;
+    Bolt beam;
     zappy(ZAP_SHOOTING_STAR, mi.hd, mi.attitude != ATT_FRIENDLY, beam);
     return make_stringf("%dd%d", beam.damage.num, beam.damage.size);
 }
@@ -6852,7 +6852,7 @@ void get_monster_db_desc(const monster_info& mi, describe_info &inf,
     inf.body << "\nMonster health: "
              << mons.hit_points << "/" << mons.max_hit_points << "\n";
 
-    const actor *mfoe = mons.get_foe();
+    const Actor *mfoe = mons.get_foe();
     inf.body << "Monster foe: "
              << (mfoe? mfoe->name(DESC_PLAIN, true)
                  : "(none)");
@@ -7099,9 +7099,9 @@ int describe_monster(const monster_info &mi, const string& /*footer*/)
         }
         if (desc_sw->current_widget()->on_event(ev))
             return true;
-        const vector<pair<spell_type,char>> spell_map = map_chars_to_spells(spells);
+        const vector<pair<ESpellType,char>> spell_map = map_chars_to_spells(spells);
         auto entry = find_if(spell_map.begin(), spell_map.end(),
-                [key](const pair<spell_type,char>& e) { return e.second == key; });
+                [key](const pair<ESpellType,char>& e) { return e.second == key; });
         if (entry == spell_map.end())
             return false;
         describe_spell(entry->first, &mi, nullptr);
@@ -7197,7 +7197,7 @@ static string _xl_rank_name(const int xl_rank)
     return article_a(rank);
 }
 
-string short_ghost_description(const monster *mon, bool abbrev)
+string short_ghost_description(const Monster *mon, bool abbrev)
 {
     ASSERT(mons_is_pghost(mon->type));
 
@@ -7269,7 +7269,7 @@ string get_ghost_description(const monster_info &mi, bool concise)
     return gstr.str();
 }
 
-void describe_skill(skill_type skill)
+void describe_skill(ESkillType skill)
 {
     describe_info inf;
     inf.title = skill_name(skill);

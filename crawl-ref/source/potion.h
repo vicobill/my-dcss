@@ -48,5 +48,5 @@ const PotionEffect* get_potion_effect(potion_type pot);
 bool quaff_potion(item_def &potion, bool force);
 void potionlike_effect(potion_type effect, int pow, bool was_known = true);
 
-bool mons_benefits_from_potion(const monster& mon, potion_type potion);
-void mons_potion_effect(monster& mon, potion_type potion, const actor& source);
+bool mons_benefits_from_potion(const Monster& mon, potion_type potion);
+void mons_potion_effect(Monster& mon, potion_type potion, const Actor& source);

@@ -8,7 +8,7 @@
 #include "item-def.h"
 #include "libutil.h" // always_true
 
-class monster;
+class Monster;
 
 bool base_feature_is_mimic_at(coord_def c);
 bool current_feature_is_mimic_at(coord_def c);
@@ -27,14 +27,14 @@ enum poly_power_type
 };
 
 void monster_drop_things(
-    monster* mons,
+    Monster* mons,
     bool mark_item_origins = false,
     bool (*suitable)(const item_def& item) = always_true<const item_def &>);
 
-void change_monster_type(monster* mons, monster_type targetc, bool do_seen=true);
-void init_poly_set(monster *mons);
-bool monster_polymorph(monster* mons, monster_type targetc,
+void change_monster_type(Monster* mons, EMonsterType targetc, bool do_seen=true);
+void init_poly_set(Monster *mons);
+bool monster_polymorph(Monster* mons, EMonsterType targetc,
                        poly_power_type power = PPT_SAME);
 
-void slimify_monster(monster* mons);
-bool mon_can_be_slimified(const monster* mons);
+void slimify_monster(Monster* mons);
+bool mon_can_be_slimified(const Monster* mons);

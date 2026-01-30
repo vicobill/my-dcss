@@ -873,8 +873,8 @@ void fill_doll_for_newgame(dolls_data &result, const newgame_def& ng)
     for (int j = 0; j < TILEP_PART_MAX; j++)
         result.parts[j] = TILEP_SHOW_EQUIP;
 
-    unwind_var<player> unwind_you(you);
-    you = player();
+    unwind_var<Player> unwind_you(you);
+    you = Player();
 
     // The following is part of the new game setup code from _setup_generic()
     you.your_name  = ng.name;

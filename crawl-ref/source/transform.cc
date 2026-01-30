@@ -51,7 +51,7 @@
 #include "xom.h"
 
 // List of valid monsters newly seen this turn for a sphinx to tell a riddle to.
-vector<monster*> riddle_targs;
+vector<Monster*> riddle_targs;
 
 #define HAS_USED_DRAGON_TALISMAN_KEY "used_dragon_talisman"
 
@@ -743,7 +743,7 @@ public:
      *
      * @return  A monster type corresponding to the player in this form.
      */
-    monster_type get_equivalent_mons() const override
+    EMonsterType get_equivalent_mons() const override
     {
         return species::dragon_form(you.species);
     }
@@ -802,8 +802,8 @@ public:
     // calculate their damage from draconian_breath_power() directly.
     dice_def get_special_damage(bool random = true, int skill = -1) const override
     {
-        ability_type abil = species::draconian_breath(you.species);
-        spell_type spell = abil == ABIL_NON_ABILITY ? SPELL_GOLDEN_BREATH
+        EAbilityType abil = species::draconian_breath(you.species);
+        ESpellType spell = abil == ABIL_NON_ABILITY ? SPELL_GOLDEN_BREATH
                                                     : draconian_breath_to_spell(abil);
 
         const zap_type zap = spell_to_zap(spell);
@@ -1618,7 +1618,7 @@ bool form_has_ears(transformation form)
  *
  * @return  A monster type corresponding to the player in the form.
  */
-monster_type transform_mons()
+EMonsterType transform_mons()
 {
     return get_form()->get_equivalent_mons();
 }
@@ -2015,7 +2015,7 @@ static void _enter_form(int dur, transformation which_trans, bool using_talisman
     // Stop being constricted if we are now too large, or are now immune.
     if (you.constricted_type == CONSTRICT_MELEE)
     {
-        actor* const constrictor = actor_by_mid(you.constricted_by);
+        Actor* const constrictor = actor_by_mid(you.constricted_by);
         ASSERT(constrictor);
 
         if (you.body_size(PSIZE_BODY) > constrictor->body_size(PSIZE_BODY)
@@ -2207,7 +2207,7 @@ void untransform(bool skip_move, bool scale_hp, bool preserve_equipment,
     }
     else if (old_form == transformation::sun_scarab)
     {
-        if (monster* ember = get_solar_ember())
+        if (Monster* ember = get_solar_ember())
         {
             monster_die(*ember, KILL_RESET, NON_MONSTER);
             mprf(MSGCH_DURATION, "Your tiny sun winks out.");
@@ -2286,7 +2286,7 @@ void untransform(bool skip_move, bool scale_hp, bool preserve_equipment,
     // Stop being constricted if we are now too large.
     if (you.constricted_type == CONSTRICT_MELEE)
     {
-        actor* const constrictor = actor_by_mid(you.constricted_by);
+        Actor* const constrictor = actor_by_mid(you.constricted_by);
         if (you.body_size(PSIZE_BODY) > constrictor->body_size(PSIZE_BODY))
             you.stop_being_constricted();
     }
@@ -2442,13 +2442,13 @@ void clear_form_info_on_exit()
         delete entry.special_dice;
 }
 
-void sphinx_notice_riddle_target(monster* mon)
+void sphinx_notice_riddle_target(Monster* mon)
 {
     if (!mon->is_peripheral() && !mons_aligned(&you, mon))
         riddle_targs.push_back(mon);
 }
 
-static int _riddle_score(const monster& mon)
+static int _riddle_score(const Monster& mon)
 {
     return mons_intel(mon) + (mons_is_unique(mon.type) ? 3 : 0);
 }
@@ -2459,8 +2459,8 @@ void sphinx_check_riddle()
         return;
 
     bool unique_found = false;
-    vector<monster*> valid_targs;
-    for (monster* mon : riddle_targs)
+    vector<Monster*> valid_targs;
+    for (Monster* mon : riddle_targs)
     {
         if (mon->alive() && you.see_cell_no_trans(mon->pos()))
         {
@@ -2480,8 +2480,8 @@ void sphinx_check_riddle()
     // Pick the best candidate to pose a riddle to, favoring uniques and then
     // monsters with human intelligence. (But don't ignore the pseudo-shoutitits
     // against animals altogether.)
-    monster* best_mon = valid_targs[0];
-    for (monster* mon : valid_targs)
+    Monster* best_mon = valid_targs[0];
+    for (Monster* mon : valid_targs)
         if (_riddle_score(*mon) > _riddle_score(*best_mon))
             best_mon = mon;
 
@@ -2526,7 +2526,7 @@ void sun_scarab_spawn_ember(bool first_time)
               mg.set_summoned(&you, MON_SUMM_SUN_SCARAB, 0, false)
                 .set_range(1);
 
-    if (monster* mon = create_monster(mg))
+    if (Monster* mon = create_monster(mg))
     {
         you.props[SOLAR_EMBER_MID_KEY].get_int() = mon->mid;
         mprf(MSGCH_DURATION, first_time ? "A tiny sun coalesces beside you."
@@ -2535,7 +2535,7 @@ void sun_scarab_spawn_ember(bool first_time)
     }
 }
 
-monster* get_solar_ember()
+Monster* get_solar_ember()
 {
     if (!you.props.exists(SOLAR_EMBER_MID_KEY))
         return nullptr;
@@ -2543,14 +2543,14 @@ monster* get_solar_ember()
     return monster_by_mid(you.props[SOLAR_EMBER_MID_KEY].get_int());
 }
 
-bool maw_considers_appetising(const monster& mon)
+bool maw_considers_appetising(const Monster& mon)
 {
     return mons_class_can_leave_corpse(mons_species(mon.type))
            && !mon.is_summoned()
            && !(mon.flags & MF_HARD_RESET);
 }
 
-bool maw_hunger_check(monster* mon)
+bool maw_hunger_check(Monster* mon)
 {
     if (you.beheld())
         return false;
@@ -2578,7 +2578,7 @@ bool maw_hunger_check(monster* mon)
     return false;
 }
 
-bool vampire_mesmerism_check(monster& mon)
+bool vampire_mesmerism_check(Monster& mon)
 {
     if (you.form == transformation::vampire && you.can_see(mon) && mon.can_see(you)
         && (mon.holiness() & (MH_NATURAL | MH_DEMONIC | MH_HOLY))

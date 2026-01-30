@@ -3,20 +3,20 @@
 #include "cloud-type.h"
 #include "spl-cast.h"
 
-struct bolt;
+struct Bolt;
 class dist;
-class actor;
+class Actor;
 
-spret cast_putrefaction(monster* target, int pow, bool fail);
+ESpret cast_putrefaction(Monster* target, int pow, bool fail);
 
-spret kindle_blastmotes(int pow, bool fail);
+ESpret kindle_blastmotes(int pow, bool fail);
 void explode_blastmotes_at(coord_def p);
 
-void big_cloud(cloud_type cl_type, const actor *agent, const coord_def& where,
+void big_cloud(cloud_type cl_type, const Actor *agent, const coord_def& where,
                int pow, int size, int spread_rate = -1);
 
-spret cast_freezing_cloud(int pow, bolt &beam, bool fail);
+ESpret cast_freezing_cloud(int pow, Bolt &beam, bool fail);
 
-void holy_flames(monster* caster, actor* defender);
+void holy_flames(Monster* caster, Actor* defender);
 
-spret scroll_of_poison(bool unknown);
+ESpret scroll_of_poison(bool unknown);

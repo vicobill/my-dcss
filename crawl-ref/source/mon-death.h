@@ -30,8 +30,8 @@
 // Was this monster killed by an attack (as opposed to some other damage source)?
 #define ATTACK_KILL_KEY "was_attack_kill"
 
-class actor;
-class monster;
+class Actor;
+class Monster;
 
 #define MONSTER_DIES_LUA_KEY "monster_dies_lua_key"
 
@@ -50,58 +50,58 @@ class monster;
                           (x)->neutral()        ? BEH_NEUTRAL           \
                                                 : BEH_HOSTILE)
 
-struct bolt;
+struct Bolt;
 
-item_def* monster_die(monster& mons, const actor *killer, bool silent = false,
+item_def* monster_die(Monster& mons, const Actor *killer, bool silent = false,
                       bool mount_death = false);
 
-item_def* monster_die(monster& mons, killer_type killer,
+item_def* monster_die(Monster& mons, killer_type killer,
                       int killer_index, bool silent = false, bool mount_death = false);
 
-item_def* mounted_kill(monster* daddy, monster_type mc, killer_type killer,
+item_def* mounted_kill(Monster* daddy, EMonsterType mc, killer_type killer,
                        int killer_index);
 
-bool mons_will_goldify(const monster &mons);
+bool mons_will_goldify(const Monster &mons);
 
-void handle_monster_dies_lua(monster& mons, killer_type killer);
+void handle_monster_dies_lua(Monster& mons, killer_type killer);
 
-item_def* place_monster_corpse(const monster& mons, bool force = false);
-void maybe_drop_monster_organ(monster_type mon, monster_type orig,
+item_def* place_monster_corpse(const Monster& mons, bool force = false);
+void maybe_drop_monster_organ(EMonsterType mon, EMonsterType orig,
                               coord_def pos, bool silent = false);
 
-void monster_cleanup(monster* mons);
-void record_monster_defeat(const monster* mons, killer_type killer);
-int mummy_curse_power(monster_type type);
-void fire_monster_death_event(monster* mons, killer_type killer, bool polymorph);
-void heal_flayed_effect(actor* act, bool quiet = false, bool blood_only = false);
-void end_flayed_effect(monster* ghost);
+void monster_cleanup(Monster* mons);
+void record_monster_defeat(const Monster* mons, killer_type killer);
+int mummy_curse_power(EMonsterType type);
+void fire_monster_death_event(Monster* mons, killer_type killer, bool polymorph);
+void heal_flayed_effect(Actor* act, bool quiet = false, bool blood_only = false);
+void end_flayed_effect(Monster* ghost);
 
-bool damage_contributes_xp(const actor& agent);
+bool damage_contributes_xp(const Actor& agent);
 
-void mons_check_pool(monster* mons, const coord_def &oldpos,
+void mons_check_pool(Monster* mons, const coord_def &oldpos,
                      killer_type killer = KILL_NONE, int killnum = -1);
 
 int dismiss_monsters(string pattern);
 
-string summoned_poof_msg(const monster& mons);
+string summoned_poof_msg(const Monster& mons);
 
-bool mons_is_mons_class(const monster* mons, monster_type type);
-bool mons_is_mons_species(const monster* mons, monster_type spec);
+bool mons_is_mons_class(const Monster* mons, EMonsterType type);
+bool mons_is_mons_species(const Monster* mons, EMonsterType spec);
 
 void pikel_band_neutralise();
 
-bool mons_is_elven_twin(const monster* mons);
-monster* mons_find_elven_twin_of(const monster* mons);
-void elven_twin_died(monster* twin, bool in_transit, killer_type killer, int killer_index);
-void elven_twin_energize(monster* mons);
-void elven_twins_pacify(monster* twin);
-void elven_twins_unpacify(monster* twin);
+bool mons_is_elven_twin(const Monster* mons);
+Monster* mons_find_elven_twin_of(const Monster* mons);
+void elven_twin_died(Monster* twin, bool in_transit, killer_type killer, int killer_index);
+void elven_twin_energize(Monster* mons);
+void elven_twins_pacify(Monster* twin);
+void elven_twins_unpacify(Monster* twin);
 
 void hogs_to_humans();
 
-bool mons_felid_can_revive(const monster* mons);
-void mons_felid_revive(monster* mons);
+bool mons_felid_can_revive(const Monster* mons);
+void mons_felid_revive(Monster* mons);
 
-bool mons_bennu_can_revive(const monster* mons);
+bool mons_bennu_can_revive(const Monster* mons);
 
-void blorkula_bat_merge(monster& bat);
+void blorkula_bat_merge(Monster& bat);

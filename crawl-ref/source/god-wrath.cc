@@ -63,7 +63,7 @@
 #include "view.h"
 #include "xom.h"
 
-static void _god_smites_you(god_type god, const char *message = nullptr,
+static void _god_smites_you(EGodType god, const char *message = nullptr,
                             kill_method_type death_type = NUM_KILLBY);
 static void _tso_blasts_cleansing_flame(const char *message = nullptr);
 
@@ -112,7 +112,7 @@ COMPILE_CHECK(ARRAYSZ(_god_wrath_adjectives) == NUM_GODS);
  * @param god   The god in question.
  * @return      A string name for the god's wrath.
  */
-static string _god_wrath_name(god_type god)
+static string _god_wrath_name(EGodType god)
 {
     const bool use_full_name = god == GOD_FEDHAS      // fedhas is very formal.
                                || god == GOD_WU_JIAN; // apparently.
@@ -122,7 +122,7 @@ static string _god_wrath_name(god_type god)
                         god_name(god, use_full_name).c_str());
 }
 
-static mgen_data _wrath_mon_data(monster_type mtyp, god_type god)
+static mgen_data _wrath_mon_data(EMonsterType mtyp, EGodType god)
 {
     mgen_data mg = mgen_data::hostile_at(mtyp, true, you.pos())
                     .set_summoned(nullptr, MON_SUMM_WRATH)
@@ -150,7 +150,7 @@ static bool wrath_tension_check(bool check_hp)
         return safe_tense;
 }
 
-static const vector<pop_entry> _okawaru_servants =
+static const vector<PopEntry> _okawaru_servants =
 { // warriors
   {  1,  4,  30, FALL, MONS_ORC },
   {  1,  4,  30, FALL, MONS_GNOLL },
@@ -185,7 +185,7 @@ static const vector<pop_entry> _okawaru_servants =
 
 static bool _okawaru_random_servant()
 {
-    monster_type mon_type = pick_monster_from(_okawaru_servants,
+    EMonsterType mon_type = pick_monster_from(_okawaru_servants,
                                               you.experience_level);
 
     mgen_data temp = _wrath_mon_data(mon_type, GOD_OKAWARU);
@@ -284,7 +284,7 @@ static bool _zin_remove_good_mutations()
     if (!you.how_mutated())
         return true; // This was checked in _zin_retribution().
 
-    const god_type god = GOD_ZIN;
+    const EGodType god = GOD_ZIN;
     bool success = false;
 
     simple_god_message(" draws some chaos from your body!", false, god);
@@ -312,7 +312,7 @@ static bool _zin_remove_good_mutations()
 static bool _zin_retribution()
 {
     // preaching/creeping doom theme
-    const god_type god = GOD_ZIN;
+    const EGodType god = GOD_ZIN;
 
     // If not mutated, do something else instead.
     const int punishment = you.how_mutated() ? random2(6) : random2(4) + 2;
@@ -369,7 +369,7 @@ static bool _xom_retribution()
 static bool _cheibriados_retribution()
 {
     // time god theme
-    const god_type god = GOD_CHEIBRIADOS;
+    const EGodType god = GOD_CHEIBRIADOS;
 
     // Several of the main effects should care only about present enemies.
     int tension = get_tension(GOD_CHEIBRIADOS);
@@ -405,10 +405,10 @@ void lucy_check_meddling()
     if (!have_passive(passive_t::wrath_banishment))
         return;
 
-    vector<monster*> potential_banishees;
+    vector<Monster*> potential_banishees;
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
     {
-        monster *mon = *mi;
+        Monster *mon = *mi;
         if (!mon || mon->attitude != ATT_HOSTILE || mon->is_peripheral())
             continue;
         potential_banishees.push_back(mon);
@@ -418,7 +418,7 @@ void lucy_check_meddling()
 
     bool banished = false;
     shuffle_array(begin(potential_banishees), end(potential_banishees));
-    for (monster *mon : potential_banishees)
+    for (Monster *mon : potential_banishees)
     {
         // We might have banished a summoner and poofed its summons, etc.
         if (invalid_monster(mon) || !mon->alive())
@@ -437,12 +437,12 @@ void lucy_check_meddling()
     }
 }
 
-static void _spell_retribution(monster* avatar, spell_type spell, god_type god,
+static void _spell_retribution(Monster* avatar, ESpellType spell, EGodType god,
                                const char* message = nullptr)
 {
     simple_god_message(message ? message : " rains destruction down upon you!",
                        false, god);
-    bolt beam;
+    Bolt beam;
     beam.source = you.pos();
     beam.target = you.pos();
     beam.aimed_at_feet = true;
@@ -455,7 +455,7 @@ static void _spell_retribution(monster* avatar, spell_type spell, god_type god,
  *
  * @return A spell type to hurl at the player.
  */
-static spell_type _makhleb_destruction_type()
+static ESpellType _makhleb_destruction_type()
 {
     const int severity = min(random_range(you.experience_level / 14,
                                           you.experience_level / 9),
@@ -497,12 +497,12 @@ static spell_type _makhleb_destruction_type()
  * @param god           The god doing the wrath-hurling.
  * @return              An avatar monster, or nullptr if none could be set up.
  */
-static monster* _get_wrath_avatar(god_type god)
+static Monster* _get_wrath_avatar(EGodType god)
 {
     if (monster_at(you.pos()))
         return nullptr;
 
-    monster* avatar = get_free_monster();
+    Monster* avatar = get_free_monster();
     if (!avatar)
         return nullptr;
 
@@ -522,7 +522,7 @@ static monster* _get_wrath_avatar(god_type god)
 }
 
 /// Cleanup a temporary 'avatar' monster.
-static void _reset_avatar(monster &avatar)
+static void _reset_avatar(Monster &avatar)
 {
     env.mid_cache.erase(avatar.mid);
     avatar.reset();
@@ -535,9 +535,9 @@ static void _reset_avatar(monster &avatar)
  */
 static bool _makhleb_call_down_destruction()
 {
-    const god_type god = GOD_MAKHLEB;
+    const EGodType god = GOD_MAKHLEB;
 
-    monster* avatar = _get_wrath_avatar(god);
+    Monster* avatar = _get_wrath_avatar(god);
     // can't be const because mons_cast() doesn't accept const monster*
 
     if (avatar == nullptr)
@@ -576,7 +576,7 @@ static int _makhleb_num_greater_servants()
  * @param servant   The type of servant to be summoned.
  * @return          Whether the summoning was successful.
  */
-static bool _makhleb_summon_servant(monster_type servant)
+static bool _makhleb_summon_servant(EMonsterType servant)
 {
     return create_monster(_wrath_mon_data(servant, GOD_MAKHLEB), false);
 }
@@ -600,7 +600,7 @@ static bool _makhleb_summon_servants()
 
     for (int i = 0; i < greater_servants; i++)
     {
-        const monster_type servant = random_choose(MONS_EXECUTIONER,
+        const EMonsterType servant = random_choose(MONS_EXECUTIONER,
                                                    MONS_GREEN_DEATH,
                                                    MONS_BLIZZARD_DEMON,
                                                    MONS_BALRUG,
@@ -611,7 +611,7 @@ static bool _makhleb_summon_servants()
 
     for (int i = 0; i < lesser_servants; i++)
     {
-        const monster_type servant = random_choose(MONS_HELLWING,
+        const EMonsterType servant = random_choose(MONS_HELLWING,
                                                    MONS_NEQOXEC,
                                                    MONS_ORANGE_DEMON,
                                                    MONS_SMOKE_DEMON,
@@ -651,7 +651,7 @@ static bool _makhleb_retribution()
 static bool _kikubaaqudgha_retribution()
 {
     // death/necromancy theme
-    const god_type god = GOD_KIKUBAAQUDGHA;
+    const EGodType god = GOD_KIKUBAAQUDGHA;
     god_speaks(god, coinflip() ? "You hear Kikubaaqudgha cackling."
                                : "Kikubaaqudgha's malice focuses upon you.");
 
@@ -659,7 +659,7 @@ static bool _kikubaaqudgha_retribution()
     {
         int xl = you.experience_level;
         int length = min(5, random_range(xl * 3, xl * 5));
-        monster* avatar = _get_wrath_avatar(god);
+        Monster* avatar = _get_wrath_avatar(god);
         cast_sign_of_ruin(*avatar, you.pos(), length * BASELINE_DELAY);
         _reset_avatar(*avatar);
     }
@@ -683,7 +683,7 @@ static bool _kikubaaqudgha_retribution()
 
 static bool _yredelemnul_retribution()
 {
-    const god_type god = GOD_YREDELEMNUL;
+    const EGodType god = GOD_YREDELEMNUL;
 
     int how_many = random_range(2, 4);
     int count = 0;
@@ -714,7 +714,7 @@ static bool _yredelemnul_retribution()
 static bool _trog_retribution()
 {
     // berserk theme
-    const god_type god = GOD_TROG;
+    const EGodType god = GOD_TROG;
     if (wrath_tension_check(true))
     {
         // If the player is healthy and in a reasonable tension range,
@@ -768,7 +768,7 @@ static bool _trog_retribution()
 static bool _beogh_retribution()
 {
     // orcish theme
-    const god_type god = GOD_BEOGH;
+    const EGodType god = GOD_BEOGH;
 
     switch (random2(8))
     {
@@ -792,7 +792,7 @@ static bool _beogh_retribution()
                               WPN_HALBERD);
 
             // Now create monster.
-            if (monster *mon =
+            if (Monster *mon =
                 create_monster(_wrath_mon_data(MONS_DANCING_WEAPON, god)))
             {
                 ASSERT(mon->weapon() != nullptr);
@@ -833,7 +833,7 @@ static bool _beogh_retribution()
         const int points = you.experience_level + 3
                            + random2(you.experience_level * 3);
 
-        monster_type punisher;
+        EMonsterType punisher;
         // "natural" bands
         if (points >= 30) // min: lvl 7, always: lvl 27
             punisher = MONS_ORC_WARLORD;
@@ -849,7 +849,7 @@ static bool _beogh_retribution()
         mgen_data temp = _wrath_mon_data(punisher, god);
         temp.flags |=  MG_PERMIT_BANDS;
 
-        monster *mons = create_monster(temp, false);
+        Monster *mons = create_monster(temp, false);
 
         // sometimes name band leader
         if (mons && one_chance_in(3))
@@ -867,7 +867,7 @@ static bool _beogh_retribution()
 static bool _okawaru_retribution()
 {
     // warrior theme
-    const god_type god = GOD_OKAWARU;
+    const EGodType god = GOD_OKAWARU;
 
     int how_many = 1 + (you.experience_level / 5);
     int count = 0;
@@ -886,7 +886,7 @@ static bool _okawaru_retribution()
 static bool _sif_muna_retribution()
 {
     // magic/intelligence theme
-    const god_type god = GOD_SIF_MUNA;
+    const EGodType god = GOD_SIF_MUNA;
 
     simple_god_message(" wrath finds you.", true, god);
 
@@ -929,7 +929,7 @@ static bool _sif_muna_retribution()
  */
 static void _lugonu_transloc_retribution()
 {
-    const god_type god = GOD_LUGONU;
+    const EGodType god = GOD_LUGONU;
 
     if (coinflip())
     {
@@ -954,7 +954,7 @@ static void _lugonu_transloc_retribution()
 static void _lugonu_minion_retribution()
 {
     // abyssal servant theme
-    const god_type god = GOD_LUGONU;
+    const EGodType god = GOD_LUGONU;
 
     // should we summon more & higher-tier lugonu minions?
     // linear chance, from 0% at xl 4 to 80% at xl 16
@@ -976,7 +976,7 @@ static void _lugonu_minion_retribution()
         // try to summon a few minor minions...
         // weight toward large abominations, and away from small ones, at
         // higher levels
-        const monster_type to_summon =
+        const EMonsterType to_summon =
             random_choose_weighted(
                 15 - (you.experience_level/2),  MONS_ABOMINATION_SMALL,
                 you.experience_level/2,         MONS_ABOMINATION_LARGE,
@@ -991,7 +991,7 @@ static void _lugonu_minion_retribution()
     if (major)
     {
         // try to summon one nasty monster.
-        const monster_type to_summon = random_choose(MONS_TENTACLED_STARSPAWN,
+        const EMonsterType to_summon = random_choose(MONS_TENTACLED_STARSPAWN,
                                                      MONS_WRETCHED_STAR,
                                                      MONS_STARCURSED_MASS);
 
@@ -1025,7 +1025,7 @@ static bool _lugonu_retribution()
  *
  * @return A spell type to hurl at the player.
  */
-static spell_type _vehumet_wrath_type()
+static ESpellType _vehumet_wrath_type()
 {
     const int severity = min(random_range(1 + you.experience_level / 5,
                                           1 + you.experience_level / 3),
@@ -1084,9 +1084,9 @@ static spell_type _vehumet_wrath_type()
  */
 static bool _vehumet_retribution()
 {
-    const god_type god = GOD_VEHUMET;
+    const EGodType god = GOD_VEHUMET;
 
-    monster* avatar = _get_wrath_avatar(god);
+    Monster* avatar = _get_wrath_avatar(god);
     if (!avatar)
     {
         simple_god_message(" has no time to deal with you just now.", false,
@@ -1094,7 +1094,7 @@ static bool _vehumet_retribution()
         return false;
     }
 
-    const spell_type spell = _vehumet_wrath_type();
+    const ESpellType spell = _vehumet_wrath_type();
     if (spell == SPELL_NO_SPELL)
     {
         simple_god_message(" has no time to deal with you just now.", false,
@@ -1111,7 +1111,7 @@ static bool _vehumet_retribution()
 static bool _nemelex_retribution()
 {
     // card theme
-    const god_type god = GOD_NEMELEX_XOBEH;
+    const EGodType god = GOD_NEMELEX_XOBEH;
 
     simple_god_message(" makes you draw from the deck of Punishment.", false,
                        god);
@@ -1124,7 +1124,7 @@ static bool _nemelex_retribution()
  */
 static void _jiyva_mutate_player()
 {
-    const god_type god = GOD_JIYVA;
+    const EGodType god = GOD_JIYVA;
     god_speaks(god, "You feel Jiyva alter your body.");
 
     const int mutations = 1 + random2(3);
@@ -1137,16 +1137,16 @@ static void _jiyva_mutate_player()
  */
 static void _jiyva_contaminate()
 {
-    const god_type god = GOD_JIYVA;
+    const EGodType god = GOD_JIYVA;
     god_speaks(god, "Mutagenic energy floods into your body!");
     contaminate_player(random2(you.penance[god] * 100));
 }
 
 static void _jiyva_summon_slimes()
 {
-    const god_type god = GOD_JIYVA;
+    const EGodType god = GOD_JIYVA;
 
-    const monster_type slimes[] =
+    const EMonsterType slimes[] =
     {
         MONS_GLASS_EYE,
         MONS_EYE_OF_DEVASTATION,
@@ -1167,7 +1167,7 @@ static void _jiyva_summon_slimes()
 
     for (int i = 0; i < how_many; i++)
     {
-        const monster_type slime = RANDOM_ELEMENT(slimes);
+        const EMonsterType slime = RANDOM_ELEMENT(slimes);
 
         if (create_monster(_wrath_mon_data(slime, god), false))
             success = true;
@@ -1186,7 +1186,7 @@ static void _jiyva_summon_slimes()
  */
 static bool _jiyva_retribution()
 {
-    const god_type god = GOD_JIYVA;
+    const EGodType god = GOD_JIYVA;
 
     if (you.can_safely_mutate() && one_chance_in(7))
         _jiyva_mutate_player();
@@ -1218,7 +1218,7 @@ static void _fedhas_transform()
  */
 static bool _fedhas_summon_plants()
 {
-    const god_type god = GOD_FEDHAS;
+    const EGodType god = GOD_FEDHAS;
     int xl = you.experience_level;
     int oklob_count = 0;
     int oklob_cap = random_range(1 + div_rand_round(xl, 9),
@@ -1299,11 +1299,11 @@ static bool _fedhas_retribution()
         return _fedhas_summon_plants();
 }
 
-static spell_type _get_hostile_shadow_spell()
+static ESpellType _get_hostile_shadow_spell()
 {
-    vector<spell_type> spells;
+    vector<ESpellType> spells;
 
-    for (spell_type player_spell : you.spells)
+    for (ESpellType player_spell : you.spells)
     {
         const spschools_type schools = get_spell_disciplines(player_spell);
 
@@ -1332,7 +1332,7 @@ static spell_type _get_hostile_shadow_spell()
 static bool _dithmenos_retribution()
 {
     // shadow theme
-    const god_type god = GOD_DITHMENOS;
+    const EGodType god = GOD_DITHMENOS;
 
     switch (random2(4))
     {
@@ -1361,11 +1361,11 @@ static bool _dithmenos_retribution()
     }
     case 1:
     {
-        spell_type spell = _get_hostile_shadow_spell();
+        ESpellType spell = _get_hostile_shadow_spell();
         coord_def pos = find_newmons_square(MONS_PLAYER_SHADOW, you.pos());
         if (!pos.origin())
         {
-            monster* shadow = create_player_shadow(pos, false, spell);
+            Monster* shadow = create_player_shadow(pos, false, spell);
             simple_god_message(shadow ? " turns your shadow against you."
                                       : " fails to turn your shadows against you.",
                                false, god);
@@ -1388,7 +1388,7 @@ static bool _dithmenos_retribution()
     return true;
 }
 
-static const vector<pop_entry> pop_qazlal_wrath =
+static const vector<PopEntry> pop_qazlal_wrath =
 {
   {  0, 12, 25, SEMI, MONS_AIR_ELEMENTAL },
   {  4, 12, 50, FLAT, MONS_WIND_DRAKE },
@@ -1416,14 +1416,14 @@ static const vector<pop_entry> pop_qazlal_wrath =
  */
 static void _qazlal_summon_elementals()
 {
-    const god_type god = GOD_QAZLAL;
+    const EGodType god = GOD_QAZLAL;
 
     const int how_many = 1 + div_rand_round(you.experience_level, 7);
     bool success = false;
 
     for (int i = 0; i < how_many; i++)
     {
-        monster_type mon = pick_monster_from(pop_qazlal_wrath,
+        EMonsterType mon = pick_monster_from(pop_qazlal_wrath,
                                              you.experience_level);
 
         if (create_monster(_wrath_mon_data(mon, god), false))
@@ -1494,14 +1494,14 @@ static bool _qazlal_retribution()
     return true;
 }
 
-static bool _choose_hostile_monster(const monster& mon)
+static bool _choose_hostile_monster(const Monster& mon)
 {
     return mon.attitude == ATT_HOSTILE;
 }
 
 static int _wu_jian_summon_weapons()
 {
-    god_type god = GOD_WU_JIAN;
+    EGodType god = GOD_WU_JIAN;
     const int num = 3 + random2(3);
     int created = 0;
 
@@ -1514,7 +1514,7 @@ static int _wu_jian_summon_weapons()
                                       SPWPN_FREEZING, SPWPN_ELECTROCUTION,
                                       SPWPN_SPEED);
 
-        if (monster *mon =
+        if (Monster *mon =
             create_monster(_wrath_mon_data(MONS_DANCING_WEAPON, god)))
         {
             ASSERT(mon->weapon() != nullptr);
@@ -1544,7 +1544,7 @@ static int _wu_jian_summon_weapons()
 
 static bool _wu_jian_retribution()
 {
-    god_type god = GOD_WU_JIAN;
+    EGodType god = GOD_WU_JIAN;
 
     if (_wu_jian_summon_weapons())
     {
@@ -1577,7 +1577,7 @@ static bool _wu_jian_retribution()
 
 static void _summon_ignis_elementals()
 {
-    const god_type god = GOD_IGNIS;
+    const EGodType god = GOD_IGNIS;
     const int how_many = random_range(2, 3);
     bool success = false;
     for (int i = 0; i < how_many; i++)
@@ -1614,15 +1614,15 @@ static bool _ignis_shaft()
  *  Finds the highest HD monster in sight that would make a suitable vessel
  *  for Ignis's vengeance.
 */
-static vector<monster*> _ignis_champion_targets()
+static vector<Monster*> _ignis_champion_targets()
 {
-    vector<monster*> eligible;
+    vector<Monster*> eligible;
 
     // Never pick monsters that are incredibly weak. That's just sad.
     int min_xl = you.get_experience_level() / 2;
     for (radius_iterator ri(you.pos(), LOS_NO_TRANS, true); ri; ++ri)
     {
-        monster* mon = monster_at(*ri);
+        Monster* mon = monster_at(*ri);
         // Some of these cases are redundant. TODO: cleanup
         if (!mon
             || mon->is_peripheral()
@@ -1655,16 +1655,16 @@ static vector<monster*> _ignis_champion_targets()
 
     // Otherwise sort by XP and return the best X.
     sort(eligible.begin(), eligible.end(),
-        [](const monster* a, const monster* b)
+        [](const Monster* a, const Monster* b)
                 {return exp_value(*a) > exp_value(*b);});
 
-    vector<monster*> chosen(eligible.begin(), eligible.begin() + num);
+    vector<Monster*> chosen(eligible.begin(), eligible.begin() + num);
     return chosen;
 }
 
 static bool _ignis_champion()
 {
-    vector<monster*> mons = _ignis_champion_targets();
+    vector<Monster*> mons = _ignis_champion_targets();
     if (mons.empty())
         return false;
 
@@ -1680,7 +1680,7 @@ static bool _ignis_champion()
          mons.size() == 1 ? mons[0]->name(DESC_THE).c_str() : "The monsters",
          mons.size() == 1 ? "is" : "are");
 
-    for (monster* mon : mons)
+    for (Monster* mon : mons)
     {
         // Then, we add the ench. This makes it visible if it wasn't, since it's
         // both confusing and unfun for players otherwise.
@@ -1706,10 +1706,10 @@ static bool _ignis_retribution()
 
 static bool _uskayaw_retribution()
 {
-    const god_type god = GOD_USKAYAW;
+    const EGodType god = GOD_USKAYAW;
 
     // check if we have monsters around
-    monster* mon = nullptr;
+    Monster* mon = nullptr;
     mon = choose_random_nearby_monster(_choose_hostile_monster);
 
     switch (random2(5))
@@ -1747,7 +1747,7 @@ static bool _uskayaw_retribution()
     return true;
 }
 
-bool divine_retribution(god_type god, bool no_bonus, bool force)
+bool divine_retribution(EGodType god, bool no_bonus, bool force)
 {
     ASSERT(god != GOD_NO_GOD);
 
@@ -1855,7 +1855,7 @@ static void _tso_blasts_cleansing_flame(const char *message)
                     cleansing_flame_source::tso, you.pos());
 }
 
-static void _god_smites_you(god_type god, const char *message,
+static void _god_smites_you(EGodType god, const char *message,
                             kill_method_type death_type)
 {
     ASSERT(god != GOD_NO_GOD);
@@ -1891,7 +1891,7 @@ static void _god_smites_you(god_type god, const char *message,
     ouch(divine_hurt, death_type, MID_NOBODY, aux.c_str());
 }
 
-void reduce_xp_penance(god_type god, int amount)
+void reduce_xp_penance(EGodType god, int amount)
 {
     if (!you.penance[god] || !you.exp_docked_total[god])
         return;
@@ -1930,7 +1930,7 @@ void gozag_abandon_shops_on_level()
     }
 }
 
-void gozag_incite(monster *mon)
+void gozag_incite(Monster *mon)
 {
     ASSERT(!mon->wont_attack());
 

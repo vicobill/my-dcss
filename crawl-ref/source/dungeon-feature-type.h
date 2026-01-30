@@ -14,21 +14,21 @@
 enum dungeon_feature_type
 {
     DNGN_UNSEEN = 0,                   // must be zero
-    DNGN_CLOSED_DOOR,
+    DNGN_CLOSED_DOOR,   /**< 关闭的门 */
 #if TAG_MAJOR_VERSION > 34
-    DNGN_BROKEN_DOOR,
-    DNGN_CLOSED_CLEAR_DOOR,
-    DNGN_BROKEN_CLEAR_DOOR,
+    DNGN_BROKEN_DOOR,       /**< 坏掉的门 */
+    DNGN_CLOSED_CLEAR_DOOR, /**< 透明的关闭的门 */
+    DNGN_BROKEN_CLEAR_DOOR, /**< 透明的坏掉的门 */
 #endif
-    DNGN_RUNED_DOOR,
+    DNGN_RUNED_DOOR,         /**< 有符文的门 */
 #if TAG_MAJOR_VERSION > 34
-    DNGN_RUNED_CLEAR_DOOR,
+    DNGN_RUNED_CLEAR_DOOR,   /**< 透明的有符文的门 */
 #endif
-    DNGN_SEALED_DOOR,
+    DNGN_SEALED_DOOR,       /**< 封印的门 */
 #if TAG_MAJOR_VERSION > 34
-    DNGN_SEALED_CLEAR_DOOR,
+    DNGN_SEALED_CLEAR_DOOR,  /**< 透明的封印的门 */
 #endif
-    DNGN_TREE,
+    DNGN_TREE, /**< 树 */
 #if TAG_MAJOR_VERSION > 34
     DNGN_MANGROVE,                    // Swamp's tree type
     DNGN_DEMONIC_TREE,                // tree used in Abyss and Pan
@@ -36,11 +36,11 @@ enum dungeon_feature_type
 #endif
 
     // Walls
-    DNGN_METAL_WALL,
-    DNGN_CRYSTAL_WALL,
-    DNGN_ROCK_WALL,
-    DNGN_SLIMY_WALL,
-    DNGN_STONE_WALL,
+    DNGN_METAL_WALL,    /**< 金属墙 */
+    DNGN_CRYSTAL_WALL, /**< 水晶墙 */
+    DNGN_ROCK_WALL,  /**< 岩石墙 */
+    DNGN_SLIMY_WALL, /**< 黏液墙 */
+    DNGN_STONE_WALL, /**< 石墙 */
     DNGN_PERMAROCK_WALL,               // for undiggable walls
     DNGN_CLEAR_ROCK_WALL,              // transparent walls
     DNGN_CLEAR_STONE_WALL,

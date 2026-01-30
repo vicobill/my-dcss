@@ -78,7 +78,7 @@
 #include "viewchar.h"
 #include "xom.h"
 
-static void _monster_greeting(monster *mons, const string &key)
+static void _monster_greeting(Monster *mons, const string &key)
 {
     string msg = getSpeakString(key);
     if (msg == "__NONE")
@@ -87,15 +87,15 @@ static void _monster_greeting(monster *mons, const string &key)
 }
 
 // combine with MG_AUTOFOE
-static int _auto_autofoe(const actor *caster)
+static int _auto_autofoe(const Actor *caster)
 {
     return (!caster || caster->is_player())
         ? int{MHITYOU}
         : caster->as_monster()->foe;
 }
 
-static mgen_data _summon_data(const actor &caster, monster_type mtyp,
-                              int dur, spell_type spell,
+static mgen_data _summon_data(const Actor &caster, EMonsterType mtyp,
+                              int dur, ESpellType spell,
                               bool abjurable = true)
 {
     return mgen_data(mtyp, BEH_COPY, caster.pos(),
@@ -104,13 +104,13 @@ static mgen_data _summon_data(const actor &caster, monster_type mtyp,
                      .set_summoned(&caster, spell, dur, abjurable);
 }
 
-static mgen_data _pal_data(monster_type pal, int dur, spell_type spell,
+static mgen_data _pal_data(EMonsterType pal, int dur, ESpellType spell,
                            bool abjurable = true)
 {
     return _summon_data(you, pal, dur, spell, abjurable);
 }
 
-static bool _can_summon_any_of(const vector<monster_type>& mon_types,
+static bool _can_summon_any_of(const vector<EMonsterType>& mon_types,
                                int max_radius = 2,
                                int exclude_radius = 0,
                                coord_def pos = you.pos())
@@ -120,7 +120,7 @@ static bool _can_summon_any_of(const vector<monster_type>& mon_types,
                                            exclude_radius);
 }
 
-static bool _maybe_stop_summoning_prompt(const vector<monster_type>& types)
+static bool _maybe_stop_summoning_prompt(const vector<EMonsterType>& types)
 {
     // To save time, first check if there is any reason *any* monster might not
     // want to be summoned right now.
@@ -133,7 +133,7 @@ static bool _maybe_stop_summoning_prompt(const vector<monster_type>& types)
     bool mon_cares = false;
     resists_t resists = MR_RES_POISON;
     monclass_flags_t flags = M_FLIES;
-    for (monster_type type : types)
+    for (EMonsterType type : types)
     {
         if (mons_class_angered_by_attacks(type))
         {
@@ -160,7 +160,7 @@ static bool _maybe_stop_summoning_prompt(const vector<monster_type>& types)
 // created.
 //
 // Returns true if the action should be aborted.
-bool player_summon_check(const vector<monster_type>& types, int max_range,
+bool player_summon_check(const vector<EMonsterType>& types, int max_range,
                          int exclude_range, coord_def pos)
 {
     // First, make sure there's enough room to place at least one of the types of
@@ -179,26 +179,26 @@ bool player_summon_check(const vector<monster_type>& types, int max_range,
     return true;
 }
 
-bool player_summon_check(monster_type type, int max_range, int exclude_range, coord_def pos)
+bool player_summon_check(EMonsterType type, int max_range, int exclude_range, coord_def pos)
 {
-    return player_summon_check(vector<monster_type>{type}, max_range, exclude_range, pos);
+    return player_summon_check(vector<EMonsterType>{type}, max_range, exclude_range, pos);
 }
 
-spret cast_summon_small_mammal(int pow, bool fail)
+ESpret cast_summon_small_mammal(int pow, bool fail)
 {
     if (!player_summon_check({MONS_BAT, MONS_RAT, MONS_QUOKKA}))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
-    monster_type mon = MONS_PROGRAM_BUG;
+    EMonsterType mon = MONS_PROGRAM_BUG;
 
     if (x_chance_in_y(10, pow + 1))
         mon = random_choose(MONS_BAT, MONS_RAT);
     else
         mon = MONS_QUOKKA;
 
-    if (monster* mons = create_monster(_pal_data(mon, summ_dur(3), SPELL_SUMMON_SMALL_MAMMAL)))
+    if (Monster* mons = create_monster(_pal_data(mon, summ_dur(3), SPELL_SUMMON_SMALL_MAMMAL)))
     {
         if (you.can_see(*mons))
             mprf("%s appears in a puff of smoke.", mons->name(DESC_A).c_str());
@@ -206,14 +206,14 @@ spret cast_summon_small_mammal(int pow, bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 // Mid of an active canine familiar. Should exist only so long as the player
 // has a living one.
 #define CANINE_FAMILIAR_MID "canine_familiar_mid"
 
-monster *find_canine_familiar()
+Monster *find_canine_familiar()
 {
     if (!you.props.exists(CANINE_FAMILIAR_MID))
         return nullptr;
@@ -226,19 +226,19 @@ bool canine_familiar_is_alive()
     return find_canine_familiar() != nullptr;
 }
 
-spret cast_call_canine_familiar(int pow, bool fail)
+ESpret cast_call_canine_familiar(int pow, bool fail)
 {
     // Many parts of this spell behave differently if our familiar has already
     // been summoned.
-    monster *old_dog = find_canine_familiar();
+    Monster *old_dog = find_canine_familiar();
 
     if (!old_dog && !player_summon_check(MONS_INUGAMI))
-        return spret::abort;
+        return ESpret::abort;
 
     if (old_dog && !you.can_see(*old_dog))
     {
         mprf(MSGCH_PROMPT, "Your familiar is too far away to imbue with magic.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -248,11 +248,11 @@ spret cast_call_canine_familiar(int pow, bool fail)
     {
         mgen_data mg = _pal_data(MONS_INUGAMI, summ_dur(5), SPELL_CALL_CANINE_FAMILIAR);
 
-        monster* dog = create_monster(mg);
+        Monster* dog = create_monster(mg);
         if (!dog)
         {
             canned_msg(MSG_NOTHING_HAPPENS);
-            return spret::success;
+            return ESpret::success;
         }
 
         // Use a ghost_demon to handle the familiar's scaling damage and stats.
@@ -286,19 +286,19 @@ spret cast_call_canine_familiar(int pow, bool fail)
         old_dog->update_ench(timer);
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_summon_cactus(int pow, bool fail)
+ESpret cast_summon_cactus(int pow, bool fail)
 {
     if (!player_summon_check(MONS_CACTUS_GIANT))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
     mgen_data mg = _pal_data(MONS_CACTUS_GIANT, summ_dur(3), SPELL_SUMMON_CACTUS);
     mg.hp = hit_points(pow + 27, 1);
-    if (monster* mons = create_monster(mg))
+    if (Monster* mons = create_monster(mg))
     {
         if (you.can_see(*mons))
             mpr("A prickly colossus appears in a rush of desert wind.");
@@ -307,27 +307,27 @@ spret cast_summon_cactus(int pow, bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_awaken_armour(int pow, bool fail)
+ESpret cast_awaken_armour(int pow, bool fail)
 {
     const item_def *armour = you.body_armour();
     if (armour == nullptr)
     {
         // I don't think we can ever reach this line, but let's be safe.
         mpr("You aren't wearing any armour!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (!player_summon_check(MONS_ARMOUR_ECHO))
-        return spret::abort;
+        return ESpret::abort;
 
     int mitm_slot = get_mitm_slot(10);
     if (mitm_slot == NON_ITEM)
     {
         canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -336,11 +336,11 @@ spret cast_awaken_armour(int pow, bool fail)
                              SPELL_AWAKEN_ARMOUR, false);
     mg.hd = 15 + div_rand_round(pow, 10);
     mg.set_range(1, 2);
-    monster* spirit = create_monster(mg);
+    Monster* spirit = create_monster(mg);
     if (!spirit)
     {
         canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::success;
+        return ESpret::success;
     }
 
     mprf("You draw out an echo of %s.", armour->name(DESC_YOUR).c_str());
@@ -352,13 +352,13 @@ spret cast_awaken_armour(int pow, bool fail)
 
     spirit->pickup_item(fake_armour, false, true);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_summon_ice_beast(int pow, bool fail)
+ESpret cast_summon_ice_beast(int pow, bool fail)
 {
     if (!player_summon_check(MONS_ICE_BEAST))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -370,12 +370,12 @@ spret cast_summon_ice_beast(int pow, bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_monstrous_menagerie(monster* caster, int pow)
+ESpret cast_monstrous_menagerie(Monster* caster, int pow)
 {
-    monster_type type = MONS_PROGRAM_BUG;
+    EMonsterType type = MONS_PROGRAM_BUG;
 
     if (random2(pow) > 60 && coinflip())
         type = MONS_SPHINX_MARAUDER;
@@ -386,11 +386,11 @@ spret cast_monstrous_menagerie(monster* caster, int pow)
     if (caster->is_player())
         mdata.hd = get_monster_data(type)->HD + div_rand_round(pow - 50, 25);
 
-    monster* beast = create_monster(mdata);
+    Monster* beast = create_monster(mdata);
     if (!beast)
     {
         canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::success;
+        return ESpret::success;
     }
 
     if (you.can_see(*beast))
@@ -402,15 +402,15 @@ spret cast_monstrous_menagerie(monster* caster, int pow)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_sphinx_sisters(const actor& caster, int pow, bool fail)
+ESpret cast_sphinx_sisters(const Actor& caster, int pow, bool fail)
 {
     if (caster.is_player()
         && !player_summon_check({MONS_GUARDIAN_SPHINX, MONS_SPHINX_MARAUDER}))
     {
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -427,12 +427,12 @@ spret cast_sphinx_sisters(const actor& caster, int pow, bool fail)
     if (caster.is_player())
         mdata.hd = 9 + div_rand_round(pow, 25);
 
-    monster* marauder = create_monster(mdata);
+    Monster* marauder = create_monster(mdata);
 
     mdata.cls = MONS_GUARDIAN_SPHINX;
     if (caster.is_player())
         mdata.hd += 5;
-    monster* guardian = create_monster(mdata);
+    Monster* guardian = create_monster(mdata);
 
     if (marauder && guardian && you.can_see(*marauder) && you.can_see(*guardian))
     {
@@ -441,20 +441,20 @@ spret cast_sphinx_sisters(const actor& caster, int pow, bool fail)
     }
     else if (marauder && you.can_see(*marauder) || guardian && you.can_see(*guardian))
     {
-        const monster* sphinx = marauder ? marauder : guardian;
+        const Monster* sphinx = marauder ? marauder : guardian;
         mprf("%s answers %s call!", sphinx->name(DESC_A).c_str(),
                                     caster.name(DESC_ITS).c_str());
     }
     else if (you.can_see(caster))
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_summon_hydra(actor *caster, int pow, bool fail)
+ESpret cast_summon_hydra(Actor *caster, int pow, bool fail)
 {
     if (caster->is_player() && !player_summon_check(MONS_HYDRA))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
     // Power determines number of heads. Minimum 4 heads, maximum 12.
@@ -465,7 +465,7 @@ spret cast_summon_hydra(actor *caster, int pow, bool fail)
     // Duration is always very short - just 1.
     mgen_data mg = _summon_data(*caster, MONS_HYDRA, summ_dur(1), SPELL_SUMMON_HYDRA);
     mg.props[MGEN_NUM_HEADS] = heads;
-    if (monster *hydra = create_monster(mg))
+    if (Monster *hydra = create_monster(mg))
     {
         if (you.see_cell(hydra->pos()))
             mprf("%s appears.", hydra->name(DESC_A).c_str());
@@ -473,12 +473,12 @@ spret cast_summon_hydra(actor *caster, int pow, bool fail)
     else if (caster->is_player())
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static monster_type _choose_dragon_type(int pow, bool player)
+static EMonsterType _choose_dragon_type(int pow, bool player)
 {
-    monster_type mon = MONS_PROGRAM_BUG;
+    EMonsterType mon = MONS_PROGRAM_BUG;
 
     const int chance = random2(pow);
 
@@ -496,10 +496,10 @@ static monster_type _choose_dragon_type(int pow, bool player)
     return mon;
 }
 
-spret cast_dragon_call(int pow, bool fail)
+ESpret cast_dragon_call(int pow, bool fail)
 {
     if (stop_summoning_prompt(MR_NO_FLAGS, M_FLIES))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -510,16 +510,16 @@ spret cast_dragon_call(int pow, bool fail)
                                     * BASELINE_DELAY;
     you.props[DRAGON_CALL_POWER_KEY].get_int() = pow;
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static void _place_dragon()
 {
     const int pow = you.props[DRAGON_CALL_POWER_KEY].get_int();
-    monster_type mon = _choose_dragon_type(pow, true);
+    EMonsterType mon = _choose_dragon_type(pow, true);
     int mp_cost = random_range(2, 3);
 
-    vector<monster*> targets;
+    vector<Monster*> targets;
 
     // Pick a random hostile in sight
     for (monster_near_iterator mi(&you, LOS_NO_TRANS); mi; ++mi)
@@ -530,7 +530,7 @@ static void _place_dragon()
 
     // Attempt to place adjacent to the first chosen hostile. If there is no
     // valid spot, move on to the next one.
-    for (monster *target : targets)
+    for (Monster *target : targets)
     {
         // Chose a random valid spot adjacent to the selected target which is
         // also in the player's LoS.
@@ -550,7 +550,7 @@ static void _place_dragon()
             return;
         }
 
-        monster *dragon = create_monster(
+        Monster *dragon = create_monster(
             mgen_data(mon, BEH_COPY, pos, MHITYOU, MG_FORCE_PLACE | MG_AUTOFOE)
             .set_summoned(&you, SPELL_DRAGON_CALL, summ_dur(2)));
         if (!dragon)
@@ -614,16 +614,16 @@ void oblivion_howl(int time)
     if (!howlcalled_count)
         return;
 
-    const actor *target = &you;
+    const Actor *target = &you;
 
     for (int i = 0; i < howlcalled_count; ++i)
     {
-        const monster_type howlcalled = random_choose(
+        const EMonsterType howlcalled = random_choose(
                 MONS_UNDERTAKER, MONS_REAPER, MONS_TORMENTOR, MONS_TZITZIMITL,
                 MONS_PUTRID_MOUTH
         );
 
-        monster *mons = create_monster(mgen_data(howlcalled, BEH_HOSTILE,
+        Monster *mons = create_monster(mgen_data(howlcalled, BEH_HOSTILE,
                                                  target->pos(), target->mindex(),
                                                  MG_FORCE_BEH).set_range(1, you.current_vision));
         if (mons)
@@ -636,7 +636,7 @@ void oblivion_howl(int time)
     }
 }
 
-spret cast_summon_dragon(actor *caster, int pow, bool fail)
+ESpret cast_summon_dragon(Actor *caster, int pow, bool fail)
 {
     // Dragons are always friendly. Dragon type depends on power and
     // random chance, with two low-tier dragons possible at high power.
@@ -646,14 +646,14 @@ spret cast_summon_dragon(actor *caster, int pow, bool fail)
     bool success = false;
 
     int how_many = 1;
-    monster_type mon = _choose_dragon_type(pow, caster->is_player());
+    EMonsterType mon = _choose_dragon_type(pow, caster->is_player());
 
     if (pow >= 100 && (mon == MONS_FIRE_DRAGON || mon == MONS_ICE_DRAGON))
         how_many = 2;
 
     for (int i = 0; i < how_many; ++i)
     {
-        if (monster *dragon = create_monster(
+        if (Monster *dragon = create_monster(
                 _summon_data(*caster, mon, summ_dur(6), SPELL_SUMMON_DRAGON)))
         {
             if (you.see_cell(dragon->pos()))
@@ -665,13 +665,13 @@ spret cast_summon_dragon(actor *caster, int pow, bool fail)
     if (!success && caster->is_player())
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_summon_mana_viper(int pow, bool fail)
+ESpret cast_summon_mana_viper(int pow, bool fail)
 {
     if (!player_summon_check(MONS_MANA_VIPER))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -683,11 +683,11 @@ spret cast_summon_mana_viper(int pow, bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 // This assumes that the specified monster can go berserk.
-static void _make_mons_berserk_summon(monster* mon)
+static void _make_mons_berserk_summon(Monster* mon)
 {
     mon->go_berserk(false);
     mon_enchant berserk = mon->get_ench(ENCH_BERSERK);
@@ -702,9 +702,9 @@ static void _make_mons_berserk_summon(monster* mon)
 }
 
 // This is actually one of Trog's wrath effects.
-bool summon_berserker(int pow, actor *caster, monster_type override_mons)
+bool summon_berserker(int pow, Actor *caster, EMonsterType override_mons)
 {
-    monster_type mon = MONS_PROGRAM_BUG;
+    EMonsterType mon = MONS_PROGRAM_BUG;
 
     const int dur = min(2 + (random2(pow) / 4), 6);
 
@@ -750,7 +750,7 @@ bool summon_berserker(int pow, actor *caster, monster_type override_mons)
     else
         mg.set_summoned(caster, MON_SUMM_AID, summ_dur(dur));
 
-    monster *mons = create_monster(mg);
+    Monster *mons = create_monster(mg);
 
     if (!mons)
         return false;
@@ -759,9 +759,9 @@ bool summon_berserker(int pow, actor *caster, monster_type override_mons)
     return true;
 }
 
-spret cast_summon_berserker(int pow, bool fail)
+ESpret cast_summon_berserker(int pow, bool fail)
 {
-    static const vector<monster_type> types = { MONS_BLACK_BEAR,
+    static const vector<EMonsterType> types = { MONS_BLACK_BEAR,
                                                 MONS_POLAR_BEAR,
                                                 MONS_TWO_HEADED_OGRE,
                                                 MONS_OGRE,
@@ -771,12 +771,12 @@ spret cast_summon_berserker(int pow, bool fail)
                                                 MONS_CYCLOPS,
                                                 MONS_STONE_GIANT };
     if (!player_summon_check(types))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
     summon_berserker(pow, &you);
-    return spret::success;
+    return ESpret::success;
 }
 
 // Not a spell. Rather, this is TSO's doing.
@@ -794,7 +794,7 @@ bool summon_holy_warrior(int pow, bool punish)
         mg.non_actor_summoner = god_name(GOD_SHINING_ONE, false);
     }
 
-    monster *summon = create_monster(mg);
+    Monster *summon = create_monster(mg);
 
     if (!summon)
         return false;
@@ -807,15 +807,15 @@ bool summon_holy_warrior(int pow, bool punish)
     return true;
 }
 
-spret cast_summon_holy_warrior(int pow, bool fail)
+ESpret cast_summon_holy_warrior(int pow, bool fail)
 {
     if (!player_summon_check({MONS_ANGEL, MONS_DAEVA}))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
     summon_holy_warrior(pow, false);
-    return spret::success;
+    return ESpret::success;
 }
 
 /**
@@ -823,7 +823,7 @@ spret cast_summon_holy_warrior(int pow, bool fail)
  * information about invisible enemies. (Not implemented as a macro because I
  * find they create unreadable code.)
  *
- * @return spret::success
+ * @return ESpret::success
  **/
 static bool _fail_tukimas()
 {
@@ -837,7 +837,7 @@ static bool _fail_tukimas()
  * @param target  The targeted monster (or player).
  * @return        Whether the target can be affected by Tukima's Dance.
  **/
-bool tukima_affects(const actor &target)
+bool tukima_affects(const Actor &target)
 {
     const item_def* wpn = target.weapon();
     return wpn
@@ -855,7 +855,7 @@ bool tukima_affects(const actor &target)
  * @param target     The spell's target.
  * @return           Whether the target is valid.
  **/
-static bool _check_tukima_validity(const actor *target)
+static bool _check_tukima_validity(const Actor *target)
 {
     const item_def* wpn = target->weapon();
     bool can_see_target = target->visible_to(&you);
@@ -884,7 +884,7 @@ static bool _check_tukima_validity(const actor *target)
 
         if (mons_class_is_animated_weapon(target->type))
         {
-            simple_monster_message(*(monster*)target,
+            simple_monster_message(*(Monster*)target,
                                    " is already dancing.");
         }
         else
@@ -906,7 +906,7 @@ static bool _check_tukima_validity(const actor *target)
  * @param pow               Spellpower.
  * @param target            The spell's target.
  **/
-static void _animate_weapon(int pow, actor* target)
+static void _animate_weapon(int pow, Actor* target)
 {
     item_def * const wpn = target->weapon();
     ASSERT(wpn);
@@ -921,7 +921,7 @@ static void _animate_weapon(int pow, actor* target)
     mg.props[TUKIMA_WEAPON] = *wpn;
     mg.props[TUKIMA_POWER] = pow;
 
-    monster * const mons = create_monster(mg);
+    Monster * const mons = create_monster(mg);
 
     if (!mons)
     {
@@ -935,7 +935,7 @@ static void _animate_weapon(int pow, actor* target)
     // We are successful. Unwield the weapon, removing any wield effects.
     mprf("%s dances into the air!", wpn->name(DESC_THE).c_str());
 
-    monster * const montarget = target->as_monster();
+    Monster * const montarget = target->as_monster();
     const int primary_weap = montarget->inv[MSLOT_WEAPON];
     const mon_inv_type wp_slot = (primary_weap != NON_ITEM
                                   && &env.item[primary_weap] == wpn) ?
@@ -963,7 +963,7 @@ static void _animate_weapon(int pow, actor* target)
  * @param pow               Spellpower.
  * @param where             The target grid.
  **/
-void cast_tukimas_dance(int pow, actor* target)
+void cast_tukimas_dance(int pow, Actor* target)
 {
     ASSERT(target);
 
@@ -988,10 +988,10 @@ int mons_ball_lightning_hd(int pow, bool random)
     return ball_lightning_hd(pow, random) / 2;
 }
 
-spret cast_conjure_ball_lightning(int pow, bool fail)
+ESpret cast_conjure_ball_lightning(int pow, bool fail)
 {
     if (!player_summon_check(MONS_BALL_LIGHTNING))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
     bool success = false;
@@ -1004,7 +1004,7 @@ spret cast_conjure_ball_lightning(int pow, bool fail)
 
     for (int i = 0; i < 3; ++i)
     {
-        if (monster *ball = create_monster(cbl))
+        if (Monster *ball = create_monster(cbl))
         {
             success = true;
 
@@ -1019,7 +1019,7 @@ spret cast_conjure_ball_lightning(int pow, bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static int _lightning_spire_hd(int pow, bool random = true)
@@ -1035,10 +1035,10 @@ dice_def lightning_spire_damage(int pow)
     return zap_damage(ZAP_ELECTRICAL_BOLT, _lightning_spire_hd(pow, false) * 12, true, false);
 }
 
-spret cast_forge_lightning_spire(int pow, bool fail)
+ESpret cast_forge_lightning_spire(int pow, bool fail)
 {
     if (!player_summon_check(MONS_LIGHTNING_SPIRE))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -1046,20 +1046,20 @@ spret cast_forge_lightning_spire(int pow, bool fail)
                                 SPELL_FORGE_LIGHTNING_SPIRE, false);
     spire.hd = _lightning_spire_hd(pow);
 
-    monster* mons = create_monster(spire);
+    Monster* mons = create_monster(spire);
 
     if (mons && !silenced(mons->pos()))
         mpr("An electric hum fills the air.");
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_forge_blazeheart_golem(int pow, bool fail)
+ESpret cast_forge_blazeheart_golem(int pow, bool fail)
 {
     if (!player_summon_check(MONS_BLAZEHEART_GOLEM))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -1067,7 +1067,7 @@ spret cast_forge_blazeheart_golem(int pow, bool fail)
                                 SPELL_FORGE_BLAZEHEART_GOLEM, false);
     golem.hd = 6 + div_rand_round(pow, 10);
 
-    monster* mons = (create_monster(golem));
+    Monster* mons = (create_monster(golem));
 
     if (mons)
     {
@@ -1079,7 +1079,7 @@ spret cast_forge_blazeheart_golem(int pow, bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 /**
@@ -1087,17 +1087,17 @@ spret cast_forge_blazeheart_golem(int pow, bool fail)
  *
  * @param pow   The spellpower at which the spell is being cast.
  * @param fail  Whether the caster (you) failed to cast the spell.
- * @return      spret::fail if fail is true; spret::success otherwise.
+ * @return      ESpret::fail if fail is true; ESpret::success otherwise.
  */
-spret cast_call_imp(int pow, bool fail)
+ESpret cast_call_imp(int pow, bool fail)
 {
     if (!player_summon_check(MONS_CERULEAN_IMP))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
     mgen_data imp_data = _pal_data(MONS_CERULEAN_IMP, summ_dur(3), SPELL_CALL_IMP);
-    if (monster *imp = create_monster(imp_data))
+    if (Monster *imp = create_monster(imp_data))
     {
         mpr("A tiny devil pulls itself out of the air.");
         imp->weapon()->plus = pow/10 - 4;
@@ -1106,12 +1106,12 @@ spret cast_call_imp(int pow, bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static bool _butterfly_knockback(coord_def p)
 {
-    monster* mon = monster_at(p);
+    Monster* mon = monster_at(p);
     if (!mon)
         return false;
 
@@ -1123,17 +1123,17 @@ static bool _butterfly_knockback(coord_def p)
     return true;
 }
 
-spret summon_butterflies()
+ESpret summon_butterflies()
 {
     // Just fizzle instead of creating hostile butterflies.
     if (you.allies_forbidden())
     {
         canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::success;
+        return ESpret::success;
     }
 
     if (stop_summoning_prompt(MR_NO_FLAGS, M_FLIES))
-        return spret::abort;
+        return ESpret::abort;
 
     if (silenced(you.pos()))
         mpr("Somewhere, a butterfly flaps its wings.");
@@ -1179,22 +1179,22 @@ spret summon_butterflies()
 
     if (!success)
         canned_msg(MSG_NOTHING_HAPPENS);
-    return spret::success;
+    return ESpret::success;
 }
 
-spret summon_shadow_creatures()
+ESpret summon_shadow_creatures()
 {
     // A small number of the monsters summoned by shadow creatures can fly,
     // so it is technically still usable above water or lava
     if (!you_can_see_habitable_spot_near(HT_FLYER, 2))
     {
         canned_msg(MSG_NO_AVAILABLE_SPACE);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     // Hard to predict what resistances might come from this.
     if (stop_summoning_prompt())
-        return spret::abort;
+        return ESpret::abort;
 
     mpr("Wisps of shadow whirl around you...");
 
@@ -1203,7 +1203,7 @@ spret summon_shadow_creatures()
 
     for (int i = 0; i < num; ++i)
     {
-        if (monster *mons = create_monster(
+        if (Monster *mons = create_monster(
             mgen_data(RANDOM_COMPATIBLE_MONSTER, BEH_FRIENDLY, you.pos(),
                       MHITYOU, MG_FORCE_BEH | MG_AUTOFOE | MG_NO_OOD)
                       // This duration is only used for band members.
@@ -1241,7 +1241,7 @@ spret summon_shadow_creatures()
     if (!num_created)
         mpr("The shadows disperse without effect.");
 
-    return spret::success;
+    return ESpret::success;
 }
 
 bool can_cast_malign_gateway()
@@ -1251,7 +1251,7 @@ bool can_cast_malign_gateway()
     return count_malign_gateways() < 1;
 }
 
-static bool _is_malign_gateway_summoning_spot(const actor& caster,
+static bool _is_malign_gateway_summoning_spot(const Actor& caster,
     const coord_def location,
     bool targeting)
 {
@@ -1261,7 +1261,7 @@ static bool _is_malign_gateway_summoning_spot(const actor& caster,
         return false;
     }
 
-    const actor* const creature = actor_at(location);
+    const Actor* const creature = actor_at(location);
     if (creature)
     {
         if (!targeting)
@@ -1289,7 +1289,7 @@ static bool _is_malign_gateway_summoning_spot(const actor& caster,
     return true;
 }
 
-bool is_gateway_target(const actor& caster, coord_def location)
+bool is_gateway_target(const Actor& caster, coord_def location)
 {
     const coord_def delta = location - caster.pos();
 
@@ -1311,7 +1311,7 @@ bool is_gateway_target(const actor& caster, coord_def location)
     return _is_malign_gateway_summoning_spot(caster, location, true);
 }
 
-coord_def find_gateway_location(actor* caster)
+coord_def find_gateway_location(Actor* caster)
 {
     vector<coord_def> points;
 
@@ -1360,18 +1360,18 @@ void create_malign_gateway(coord_def point, beh_type beh, string cause,
                      "and a portal to some otherworldly place is opened!");
 }
 
-spret cast_malign_gateway(actor * caster, int pow, bool fail, bool test)
+ESpret cast_malign_gateway(Actor * caster, int pow, bool fail, bool test)
 {
     if (!test && caster->is_player()
         && stop_summoning_prompt(MR_RES_POISON, M_FLIES))
     {
-        return spret::abort;
+        return ESpret::abort;
     }
 
     coord_def point = find_gateway_location(caster);
     bool success = point != coord_def(0, 0);
     if (test)
-        return success ? spret::success : spret::abort;
+        return success ? ESpret::success : ESpret::abort;
 
     bool is_player = caster->is_player();
 
@@ -1389,16 +1389,16 @@ spret cast_malign_gateway(actor * caster, int pow, bool fail, bool test)
             pow,
             is_player);
 
-        return spret::success;
+        return ESpret::success;
     }
 
-    return spret::abort;
+    return ESpret::abort;
 }
 
-spret cast_summon_horrible_things(int pow, bool fail)
+ESpret cast_summon_horrible_things(int pow, bool fail)
 {
     if (!player_summon_check({MONS_ABOMINATION_LARGE, MONS_TENTACLED_MONSTROSITY}))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -1441,7 +1441,7 @@ spret cast_summon_horrible_things(int pow, bool fail)
     else
         mpr("You open a gateway and unleash terrible monstrosities upon the world.");
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static bool _water_adjacent(coord_def p)
@@ -1457,7 +1457,7 @@ static bool _water_adjacent(coord_def p)
 
 
 // Is this area open enough to summon a forest?
-static bool _can_summon_forest(actor &caster)
+static bool _can_summon_forest(Actor &caster)
 {
     for (adjacent_iterator ai(caster.pos(), false); ai; ++ai)
         if (count_neighbours_with_func(*ai, &feat_is_solid) == 0)
@@ -1471,24 +1471,24 @@ static bool _can_summon_forest(actor &caster)
  * @param caster The caster.
  * @param pow    The spell power.
  * @param fail   Did this spell miscast? If true, abort the cast.
- * @return       spret::abort if a summoning area couldn't be found,
- *               spret::fail if one could be found but we miscast, and
- *               spret::success if the spell was successfully cast.
+ * @return       ESpret::abort if a summoning area couldn't be found,
+ *               ESpret::fail if one could be found but we miscast, and
+ *               ESpret::success if the spell was successfully cast.
 */
-spret cast_summon_forest(actor* caster, int pow, bool fail, bool test)
+ESpret cast_summon_forest(Actor* caster, int pow, bool fail, bool test)
 {
     if (!_can_summon_forest(*caster))
-        return spret::abort;
+        return ESpret::abort;
 
     if (test)
-        return spret::success;
+        return ESpret::success;
 
     const int duration = random_range(120 + pow,
                                       200 + div_rand_round(pow * 3, 2));
 
     // Hm, should dryads have rPois?
     if (stop_summoning_prompt(MR_NO_FLAGS, M_NO_FLAGS))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
     // Replace some rock walls with trees, then scatter a smaller number
@@ -1526,7 +1526,7 @@ spret cast_summon_forest(actor* caster, int pow, bool fail, bool test)
                 dungeon_feature_type feat = DNGN_SHALLOW_WATER;
                 if (deep > 0 && *di != you.pos())
                 {
-                    monster* mon = monster_at(*di);
+                    Monster* mon = monster_at(*di);
                     if (!mon || mon->is_habitable_feat(DNGN_DEEP_WATER))
                         feat = DNGN_DEEP_WATER;
                 }
@@ -1542,24 +1542,24 @@ spret cast_summon_forest(actor* caster, int pow, bool fail, bool test)
     mgen_data dryad_data = _pal_data(MONS_DRYAD, 1, SPELL_SUMMON_FOREST);
     dryad_data.hd = 6 + div_rand_round(pow, 16);
 
-    if (monster *dryad = create_monster(dryad_data))
+    if (Monster *dryad = create_monster(dryad_data))
     {
         mon_enchant timer = dryad->get_ench(ENCH_SUMMON_TIMER);
         timer.duration = duration - 10;
         dryad->update_ench(timer);
 
         // Pre-awaken the forest just summoned.
-        bolt dummy;
+        Bolt dummy;
         mons_cast(dryad, dummy, SPELL_AWAKEN_FOREST,
                   dryad->spell_slot_flags(SPELL_AWAKEN_FOREST));
     }
 
     you.duration[DUR_FORESTED] = duration;
 
-    return spret::success;
+    return ESpret::success;
 }
 
-monster_type pick_random_wraith()
+EMonsterType pick_random_wraith()
 {
     return random_choose_weighted(1, MONS_SHADOW_WRAITH,
                                   5, MONS_WRAITH,
@@ -1567,34 +1567,34 @@ monster_type pick_random_wraith()
                                   2, MONS_PHANTASMAL_WARRIOR);
 }
 
-spret cast_haunt(int pow, const coord_def& where, bool fail)
+ESpret cast_haunt(int pow, const coord_def& where, bool fail)
 {
-    static const vector<monster_type> types = { MONS_SHADOW_WRAITH,
+    static const vector<EMonsterType> types = { MONS_SHADOW_WRAITH,
                                                 MONS_WRAITH,
                                                 MONS_FREEZING_WRAITH,
                                                 MONS_PHANTASMAL_WARRIOR };
     if (!player_summon_check(types, 2, 0, where))
-        return spret::abort;
+        return ESpret::abort;
 
-    monster* m = monster_at(where);
+    Monster* m = monster_at(where);
 
     if (m == nullptr)
     {
         fail_check();
         mpr("An evil force gathers, but it quickly dissipates.");
-        return spret::success; // still losing a turn
+        return ESpret::success; // still losing a turn
     }
     else if (m->wont_attack())
     {
         mpr("You cannot haunt those who bear you no hostility.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     int mi = m->mindex();
     ASSERT(!invalid_monster_index(mi));
 
     if (stop_attack_prompt(m, false, you.pos()))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -1604,9 +1604,9 @@ spret cast_haunt(int pow, const coord_def& where, bool fail)
 
     while (to_summon--)
     {
-        const monster_type mon = pick_random_wraith();
+        const EMonsterType mon = pick_random_wraith();
 
-        if (monster *mons = create_monster(
+        if (Monster *mons = create_monster(
                 mgen_data(mon, BEH_FRIENDLY, where, mi, MG_FORCE_BEH | MG_SEE_SUMMONER)
                 .set_summoned(&you, SPELL_HAUNT, summ_dur(3))))
         {
@@ -1629,16 +1629,16 @@ spret cast_haunt(int pow, const coord_def& where, bool fail)
     else
     {
         canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::success;
+        return ESpret::success;
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_martyrs_knell(const actor* caster, int pow, bool fail)
+ESpret cast_martyrs_knell(const Actor* caster, int pow, bool fail)
 {
     if (caster->is_player() && !player_summon_check(MONS_MARTYRED_SHADE))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -1646,7 +1646,7 @@ spret cast_martyrs_knell(const actor* caster, int pow, bool fail)
                                 SPELL_MARTYRS_KNELL);
     mg.hd = (6 + div_rand_round(pow, 11));
 
-    monster* shade = create_monster(mg);
+    Monster* shade = create_monster(mg);
     if (shade)
     {
         if (caster->is_player())
@@ -1662,10 +1662,10 @@ spret cast_martyrs_knell(const actor* caster, int pow, bool fail)
     else if (caster->is_player())
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static spell_type servitor_spells[] =
+static ESpellType servitor_spells[] =
 {
     // primary spells
     SPELL_LEHUDIBS_CRYSTAL_SPEAR,
@@ -1689,13 +1689,13 @@ static spell_type servitor_spells[] =
  * Return the spell a player spellspark servitor would use, for the spell
  * description.
  *
- * @return spell_type  The spell a player servitor would use if cast now
+ * @return ESpellType  The spell a player servitor would use if cast now
  */
-spell_type player_servitor_spell()
+ESpellType player_servitor_spell()
 {
     if (you.props.exists(SERVITOR_SPELL_KEY))
     {
-        spell_type spell = (spell_type)you.props[SERVITOR_SPELL_KEY].get_int();
+        ESpellType spell = (ESpellType)you.props[SERVITOR_SPELL_KEY].get_int();
         // Double-check that we know the spell and can cast it well enough, since
         // both things may have changed since it was saved.
         if (you.has_spell(spell) && failure_rate_to_int(raw_spell_fail(spell)) <= 20)
@@ -1703,16 +1703,16 @@ spell_type player_servitor_spell()
     }
 
     // Fallback using default list if none was specified.
-    for (const spell_type spell : servitor_spells)
+    for (const ESpellType spell : servitor_spells)
         if (you.has_spell(spell) && failure_rate_to_int(raw_spell_fail(spell)) <= 20)
             return spell;
 
     return SPELL_NO_SPELL;
 }
 
-bool spell_servitorable(spell_type to_serve)
+bool spell_servitorable(ESpellType to_serve)
 {
-    for (const spell_type spell : servitor_spells)
+    for (const ESpellType spell : servitor_spells)
         if (spell == to_serve)
             return true;
     return false;
@@ -1726,9 +1726,9 @@ bool spell_servitorable(spell_type to_serve)
  * @param caster    The entity summoning the servitor; may be the player.
  * @param pow       The caster's spellpower.
  */
-static void _init_servitor_monster(monster &mon, const actor& caster, int pow)
+static void _init_servitor_monster(Monster &mon, const Actor& caster, int pow)
 {
-    const monster* caster_mon = caster.as_monster();
+    const Monster* caster_mon = caster.as_monster();
 
     mon.set_hit_dice(7 + div_rand_round(pow, 14));
     mon.max_hit_points = mon.hit_points = 60 + roll_dice(7, 5); // 67-95
@@ -1737,13 +1737,13 @@ static void _init_servitor_monster(monster &mon, const actor& caster, int pow)
 
     if (caster.is_player())
     {
-        const spell_type spell = player_servitor_spell();
+        const ESpellType spell = player_servitor_spell();
         mon.spells.emplace_back(spell, 0, MON_SPELL_WIZARD);
         spell_levels += spell_difficulty(spell);
     }
     else
     {
-        for (const spell_type spell : servitor_spells)
+        for (const ESpellType spell : servitor_spells)
         {
             if (caster.has_spell(spell))
             {
@@ -1764,7 +1764,7 @@ static void _init_servitor_monster(monster &mon, const actor& caster, int pow)
     mon.props[CUSTOM_SPELLS_KEY].get_bool() = true;
 }
 
-void init_servitor(monster* servitor, actor* caster, int pow)
+void init_servitor(Monster* servitor, Actor* caster, int pow)
 {
     ASSERT(servitor); // XXX: change to monster &servitor
     ASSERT(caster); // XXX: change to actor &caster
@@ -1793,22 +1793,22 @@ void init_servitor(monster* servitor, actor* caster, int pow)
     servitor->props[IDEAL_RANGE_KEY].get_int() = shortest_range;
 }
 
-spret cast_spellspark_servitor(int pow, bool fail)
+ESpret cast_spellspark_servitor(int pow, bool fail)
 {
     if (!player_summon_check(MONS_SPELLSPARK_SERVITOR))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
     mgen_data mdata = _pal_data(MONS_SPELLSPARK_SERVITOR, summ_dur(3),
                                 SPELL_SPELLSPARK_SERVITOR, false);
 
-    if (monster* mon = create_monster(mdata))
+    if (Monster* mon = create_monster(mdata))
         init_servitor(mon, &you, pow);
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 void remove_player_servitor()
@@ -1823,7 +1823,7 @@ void remove_player_servitor()
     }
 }
 
-monster* find_battlesphere(const actor* agent)
+Monster* find_battlesphere(const Actor* agent)
 {
     if (agent->props.exists(BATTLESPHERE_KEY))
         return monster_by_mid(agent->props[BATTLESPHERE_KEY].get_int());
@@ -1853,9 +1853,9 @@ dice_def battlesphere_damage_from_hd(int hd)
     return _battlesphere_damage(hd);
 }
 
-spret cast_battlesphere(actor* agent, int pow, bool fail)
+ESpret cast_battlesphere(Actor* agent, int pow, bool fail)
 {
-    monster* battlesphere = nullptr;
+    Monster* battlesphere = nullptr;
     if (agent->is_player())
     {
         battlesphere = find_battlesphere(&you);
@@ -1863,7 +1863,7 @@ spret cast_battlesphere(actor* agent, int pow, bool fail)
         // You do get a message when your battle sphere ends, even if its out
         // of sight, so this shouldn't leak any information.
         if (!battlesphere && !player_summon_check(MONS_BATTLESPHERE))
-            return spret::abort;
+            return ESpret::abort;
     }
 
     fail_check();
@@ -1937,16 +1937,16 @@ spret cast_battlesphere(actor* agent, int pow, bool fail)
             canned_msg(MSG_NOTHING_HAPPENS);
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
-void end_battlesphere(monster* mons, bool killed)
+void end_battlesphere(Monster* mons, bool killed)
 {
     // Should only happen if you dismiss it in wizard mode, I think
     if (!mons)
         return;
 
-    actor* agent = actor_by_mid(mons->summoner);
+    Actor* agent = actor_by_mid(mons->summoner);
     if (agent)
         agent->props.erase(BATTLESPHERE_KEY);
 
@@ -1976,7 +1976,7 @@ void end_battlesphere(monster* mons, bool killed)
     }
 }
 
-bool battlesphere_can_mirror(spell_type spell)
+bool battlesphere_can_mirror(ESpellType spell)
 {
     return (spell_typematch(spell, spschool::conjuration)
             || (get_spell_flags(spell) & spflag::destructive))
@@ -1984,18 +1984,18 @@ bool battlesphere_can_mirror(spell_type spell)
            && spell != SPELL_SPELLSPARK_SERVITOR;
 }
 
-vector<spell_type> player_battlesphere_spells()
+vector<ESpellType> player_battlesphere_spells()
 {
-    vector<spell_type> results;
+    vector<ESpellType> results;
 
-    for (const spell_type spell : you.spells)
+    for (const ESpellType spell : you.spells)
         if (battlesphere_can_mirror(spell))
             results.push_back(spell);
 
     return results;
 }
 
-static bool _is_valid_battlesphere_target(actor* caster, actor* targ)
+static bool _is_valid_battlesphere_target(Actor* caster, Actor* targ)
 {
     return targ && targ->alive() && !targ->is_firewood()
            && !mons_aligned(caster, targ)
@@ -2008,9 +2008,9 @@ static bool _is_valid_battlesphere_target(actor* caster, actor* targ)
 //
 // fallback is set to our current firing position if this aim hits *some* actor
 // (even if it was not our primary target) and fallback is currently (0, 0)
-static bool _battlesphere_should_fire(actor* target,
+static bool _battlesphere_should_fire(Actor* target,
                                       const coord_def& firing_pos,
-                                      bolt& beam, coord_def& fallback)
+                                      Bolt& beam, coord_def& fallback)
 {
     beam.source = firing_pos;
     beam.target = target->pos();
@@ -2032,7 +2032,7 @@ static bool _battlesphere_should_fire(actor* target,
     return false;
 }
 
-static void _fire_battlesphere(monster* battlesphere, bolt& beam)
+static void _fire_battlesphere(Monster* battlesphere, Bolt& beam)
 {
     beam.thrower = battlesphere->summoner == MID_PLAYER ? KILL_YOU : KILL_MON;
     beam.set_is_tracer(false);
@@ -2052,9 +2052,9 @@ static void _fire_battlesphere(monster* battlesphere, bolt& beam)
         end_battlesphere(battlesphere, false);
 }
 
-bool trigger_battlesphere(actor* agent)
+bool trigger_battlesphere(Actor* agent)
 {
-    monster* battlesphere = find_battlesphere(agent);
+    Monster* battlesphere = find_battlesphere(agent);
 
     // If we've somehow gotten separated from the battlesphere (ie:
     // abyss level teleport), bail out and cancel the battlesphere bond
@@ -2066,7 +2066,7 @@ bool trigger_battlesphere(actor* agent)
 
     // Scan visible enemies and pick the most injured one.
     // (Not the one with the lowest hp - the one with the most hp *missing*.)
-    vector<actor*> targets;
+    vector<Actor*> targets;
     for (actor_near_iterator ai(agent, LOS_NO_TRANS); ai; ++ai)
         if (_is_valid_battlesphere_target(agent, *ai))
             targets.push_back(*ai);
@@ -2075,13 +2075,13 @@ bool trigger_battlesphere(actor* agent)
         return false;
 
     shuffle_array(targets);
-    sort(targets.begin( ), targets.end( ), [](actor* a, actor* b)
+    sort(targets.begin( ), targets.end( ), [](Actor* a, Actor* b)
     {
         return a->stat_maxhp() - a->stat_hp()
                > b->stat_maxhp() - b->stat_hp();
     });
 
-    actor* target = targets[0];
+    Actor* target = targets[0];
 
     dprf("Battlesphere targeting %s at (%d, %d).",
          target->name(DESC_THE).c_str(),
@@ -2089,7 +2089,7 @@ bool trigger_battlesphere(actor* agent)
          target->pos().y);
 
     // Set up the battlesphere beam
-    bolt beam;
+    Bolt beam;
     beam.source_name = battlesphere->name(DESC_YOUR).c_str();
     beam.name        = "barrage of energy";
     beam.range       = LOS_RADIUS;
@@ -2169,7 +2169,7 @@ int prism_hd(int pow, bool random)
     return pow / 10;
 }
 
-spret cast_fulminating_prism(actor* caster, int pow, const coord_def& where,
+ESpret cast_fulminating_prism(Actor* caster, int pow, const coord_def& where,
                              bool fail, bool is_shadow)
 {
     if (grid_distance(where, caster->pos())
@@ -2177,24 +2177,24 @@ spret cast_fulminating_prism(actor* caster, int pow, const coord_def& where,
     {
         if (caster->is_player())
             mpr("That's too far away.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (cell_is_solid(where))
     {
         if (caster->is_player())
             mpr("You can't conjure that within a solid object!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    actor* victim = monster_at(where);
+    Actor* victim = monster_at(where);
     if (victim)
     {
         if (caster->can_see(*victim))
         {
             if (caster->is_player())
                 mpr("You can't place the prism on a creature.");
-            return spret::abort;
+            return ESpret::abort;
         }
 
         fail_check();
@@ -2211,7 +2211,7 @@ spret cast_fulminating_prism(actor* caster, int pow, const coord_def& where,
             else
                 canned_msg(MSG_GHOSTLY_OUTLINE);
         }
-        return spret::success;      // Don't give free detection!
+        return ESpret::success;      // Don't give free detection!
     }
 
     fail_check();
@@ -2228,7 +2228,7 @@ spret cast_fulminating_prism(actor* caster, int pow, const coord_def& where,
     prism_data.set_summoned(caster, is_shadow ? SPELL_SHADOW_PRISM
                                               : SPELL_FULMINANT_PRISM, 0, false, false);
     prism_data.hd = hd;
-    monster *prism = create_monster(prism_data);
+    Monster *prism = create_monster(prism_data);
 
     if (prism)
     {
@@ -2257,10 +2257,10 @@ spret cast_fulminating_prism(actor* caster, int pow, const coord_def& where,
     else if (you.can_see(*caster))
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-monster* find_spectral_weapon(const item_def& weapon)
+Monster* find_spectral_weapon(const item_def& weapon)
 {
     if (weapon.props.exists(SPECTRAL_WEAPON_KEY))
         return monster_by_mid(weapon.props[SPECTRAL_WEAPON_KEY].get_int());
@@ -2275,9 +2275,9 @@ static bool _is_item_for_spectral_weapon(item_def* weapon, mid_t mid)
            && (mid_t)weapon->props[SPECTRAL_WEAPON_KEY].get_int() == mid;
 }
 
-static item_def* _find_spectral_weapon_item(const monster& mons)
+static item_def* _find_spectral_weapon_item(const Monster& mons)
 {
-    actor *owner = actor_by_mid(mons.summoner);
+    Actor *owner = actor_by_mid(mons.summoner);
     if (!owner)
         return nullptr;
 
@@ -2292,7 +2292,7 @@ static item_def* _find_spectral_weapon_item(const monster& mons)
     }
     else
     {
-        monster* owning_mons = owner->as_monster();
+        Monster* owning_mons = owner->as_monster();
 
         item_def* primary_weapon = owning_mons->mslot_item(MSLOT_WEAPON);
         if (_is_item_for_spectral_weapon(primary_weapon, mons.mid))
@@ -2308,7 +2308,7 @@ static item_def* _find_spectral_weapon_item(const monster& mons)
     return nullptr;
 }
 
-void end_spectral_weapon(monster* mons, bool killed, bool quiet)
+void end_spectral_weapon(Monster* mons, bool killed, bool quiet)
 {
     // Should only happen if you dismiss it in wizard mode, I think
     if (!mons)
@@ -2325,7 +2325,7 @@ void end_spectral_weapon(monster* mons, bool killed, bool quiet)
         monster_die(*mons, KILL_RESET, NON_MONSTER);
 }
 
-void check_spectral_weapon(actor &agent)
+void check_spectral_weapon(Actor &agent)
 {
     if (agent.triggered_spectral)
     {
@@ -2338,19 +2338,19 @@ void check_spectral_weapon(actor &agent)
         vector<item_def*> weapons = you.equipment.get_slot_items(SLOT_WEAPON);
         for (item_def* weapon : weapons)
         {
-            monster* sw = find_spectral_weapon(*weapon);
+            Monster* sw = find_spectral_weapon(*weapon);
             if (sw)
                 end_spectral_weapon(sw, false, false);
         }
     }
     else
     {
-        monster* owning_mons = agent.as_monster();
+        Monster* owning_mons = agent.as_monster();
 
         item_def* primary_weapon = owning_mons->mslot_item(MSLOT_WEAPON);
         if (primary_weapon)
         {
-            monster* sw = find_spectral_weapon(*primary_weapon);
+            Monster* sw = find_spectral_weapon(*primary_weapon);
             if (sw)
                 end_spectral_weapon(sw, false, false);
         }
@@ -2358,14 +2358,14 @@ void check_spectral_weapon(actor &agent)
         item_def* secondary_weapon = owning_mons->mslot_item(MSLOT_ALT_WEAPON);
         if (secondary_weapon && mons_wields_two_weapons(*owning_mons))
         {
-            monster* sw = find_spectral_weapon(*secondary_weapon);
+            Monster* sw = find_spectral_weapon(*secondary_weapon);
             if (sw)
                 end_spectral_weapon(sw, false, false);
         }
     }
 }
 
-monster* create_spectral_weapon(const actor &agent, coord_def pos,
+Monster* create_spectral_weapon(const Actor &agent, coord_def pos,
                                 item_def& weapon)
 {
     mgen_data mg(MONS_SPECTRAL_WEAPON,
@@ -2381,13 +2381,13 @@ monster* create_spectral_weapon(const actor &agent, coord_def pos,
 
     dprf("spawning at %d,%d", pos.x, pos.y);
 
-    monster *mons = create_monster(mg);
+    Monster *mons = create_monster(mg);
     if (!mons)
         return nullptr;
 
     // We successfully made a new one! Kill off the old one,
     // and don't spam the player with a spawn message.
-    monster* old_weapon = find_spectral_weapon(weapon);
+    Monster* old_weapon = find_spectral_weapon(weapon);
     if (old_weapon)
     {
         mons->flags |= MF_WAS_IN_VIEW | MF_SEEN;
@@ -2402,7 +2402,7 @@ monster* create_spectral_weapon(const actor &agent, coord_def pos,
     return mons;
 }
 
-static void _setup_infestation(bolt &beam, int pow)
+static void _setup_infestation(Bolt &beam, int pow)
 {
     beam.name         = "infestation";
     beam.aux_source   = "infestation";
@@ -2417,12 +2417,12 @@ static void _setup_infestation(bolt &beam, int pow)
     beam.origin_spell = SPELL_INFESTATION;
 }
 
-spret cast_infestation(int pow, bolt &beam, bool fail)
+ESpret cast_infestation(int pow, Bolt &beam, bool fail)
 {
     if (cell_is_invalid_target(beam.target))
     {
         canned_msg(MSG_SOMETHING_IN_WAY);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -2431,7 +2431,7 @@ spret cast_infestation(int pow, bolt &beam, bool fail)
     mpr("You call forth a plague of scarabs!");
     beam.explode();
 
-    return spret::success;
+    return ESpret::success;
 }
 
 struct summon_cap
@@ -2441,7 +2441,7 @@ struct summon_cap
 };
 
 // spell type, player cap, monster cap
-static const map<spell_type, summon_cap> summonsdata =
+static const map<ESpellType, summon_cap> summonsdata =
 {
     // Player- and monster-castable spells
     { SPELL_SUMMON_SMALL_MAMMAL,      { 2, 4 } },
@@ -2513,13 +2513,13 @@ static const map<spell_type, summon_cap> summonsdata =
     { SPELL_SHADOW_TURRET,            { 2, 2 } },
 };
 
-bool summons_are_capped(spell_type spell)
+bool summons_are_capped(ESpellType spell)
 {
     ASSERT_RANGE(spell, 0, NUM_SPELLS);
     return summonsdata.count(spell);
 }
 
-int summons_limit(spell_type spell, bool player)
+int summons_limit(ESpellType spell, bool player)
 {
     const summon_cap *cap = map_find(summonsdata, spell);
     if (!cap)
@@ -2528,12 +2528,12 @@ int summons_limit(spell_type spell, bool player)
         return player ? cap->player_cap : cap->monster_cap;
 }
 
-static bool _spell_has_variable_cap(spell_type spell)
+static bool _spell_has_variable_cap(ESpellType spell)
 {
     return spell == SPELL_SHADOW_CREATURES;
 }
 
-static void _expire_capped_summon(monster* mon, bool recurse)
+static void _expire_capped_summon(Monster* mon, bool recurse)
 {
     // Timeout the summon
     monster_die(*mon, KILL_TIMEOUT, NON_MONSTER);
@@ -2556,8 +2556,8 @@ static void _expire_capped_summon(monster* mon, bool recurse)
 }
 
 // Call when a monster has been summoned, to manage this summoner's caps.
-void summoned_monster(const monster *mons, const actor *caster,
-                      spell_type spell)
+void summoned_monster(const Monster *mons, const Actor *caster,
+                      ESpellType spell)
 {
     int cap = summons_limit(spell, caster->is_player());
     if (!cap) // summons aren't capped
@@ -2574,7 +2574,7 @@ void summoned_monster(const monster *mons, const actor *caster,
     else if (spell == SPELL_SIMULACRUM && mons->type != MONS_SIMULACRUM)
         return;
 
-    monster* oldest_summon = 0;
+    Monster* oldest_summon = 0;
     int oldest_duration = 0;
 
     // Linked summons that have already been counted once
@@ -2632,7 +2632,7 @@ void summoned_monster(const monster *mons, const actor *caster,
         _expire_capped_summon(oldest_summon, true);
 }
 
-int count_summons(const actor *summoner, spell_type spell)
+int count_summons(const Actor *summoner, ESpellType spell)
 {
     int count = 0;
     for (monster_iterator mi; mi; ++mi)
@@ -2719,7 +2719,7 @@ static void _overgrow_wall(const coord_def &pos)
 
     destroy_wall(pos);
 
-    const monster_type mon = random_choose_weighted(4, MONS_OKLOB_SAPLING,
+    const EMonsterType mon = random_choose_weighted(4, MONS_OKLOB_SAPLING,
                                                     4, MONS_SCRUB_NETTLE,
                                                     4, MONS_WANDERING_MUSHROOM,
                                                     1, MONS_BALLISTOMYCETE,
@@ -2728,7 +2728,7 @@ static void _overgrow_wall(const coord_def &pos)
     mgen.hd = mons_class_hit_dice(mon) + you.skill_rdiv(SK_INVOCATIONS);
     mgen.set_summoned(&you, SPELL_NO_SPELL,
                         summ_dur(min(3 + you.skill_rdiv(SK_INVOCATIONS, 1, 5), 6)));
-    if (const monster* const plant = create_monster(mgen))
+    if (const Monster* const plant = create_monster(mgen))
     {
         mprf("%s is torn apart as %s grows in its place.", what.c_str(),
                 plant->name(DESC_A).c_str());
@@ -2738,7 +2738,7 @@ static void _overgrow_wall(const coord_def &pos)
         mprf("%s falls apart, but nothing grows.", what.c_str());
 }
 
-spret fedhas_overgrow(bool fail)
+ESpret fedhas_overgrow(bool fail)
 {
     targeter_overgrow tgt;
     direction_chooser_args args;
@@ -2752,44 +2752,44 @@ spret fedhas_overgrow(bool fail)
     dist sdirect;
     direction(sdirect, args);
     if (!sdirect.isValid)
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
     for (auto site : tgt.affected_positions)
         _overgrow_wall(site);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret fedhas_grow_ballistomycete(const coord_def& target, bool fail)
+ESpret fedhas_grow_ballistomycete(const coord_def& target, bool fail)
 {
     if (grid_distance(target, you.pos()) > 2 || !in_bounds(target))
     {
         mpr("That's too far away.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (!monster_habitable_grid(MONS_BALLISTOMYCETE, target))
     {
         mpr("You can't grow a ballistomycete there.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    monster* mons = monster_at(target);
+    Monster* mons = monster_at(target);
     if (mons)
     {
         if (you.can_see(*mons))
         {
             mpr("That space is already occupied.");
-            return spret::abort;
+            return ESpret::abort;
         }
 
         fail_check();
 
         // invisible monster
         mpr("Something you can't see occupies that space!");
-        return spret::success;
+        return ESpret::success;
     }
 
     fail_check();
@@ -2806,37 +2806,37 @@ spret fedhas_grow_ballistomycete(const coord_def& target, bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret fedhas_grow_oklob(const coord_def& target, bool fail)
+ESpret fedhas_grow_oklob(const coord_def& target, bool fail)
 {
     if (grid_distance(target, you.pos()) > 2 || !in_bounds(target))
     {
         mpr("That's too far away.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (!monster_habitable_grid(MONS_OKLOB_PLANT, target))
     {
         mpr("You can't grow an oklob plant there.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    monster* mons = monster_at(target);
+    Monster* mons = monster_at(target);
     if (mons)
     {
         if (you.can_see(*mons))
         {
             mpr("That space is already occupied.");
-            return spret::abort;
+            return ESpret::abort;
         }
 
         fail_check();
 
         // invisible monster
         mpr("Something you can't see is occupying that space!");
-        return spret::success;
+        return ESpret::success;
     }
 
     fail_check();
@@ -2853,17 +2853,17 @@ spret fedhas_grow_oklob(const coord_def& target, bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret kiku_unearth_wretches(bool fail)
+ESpret kiku_unearth_wretches(bool fail)
 {
     // A small number of the monsters kiku gives can fly, so the ability is
     // technically still usable above water or lava
     if (!you_can_see_habitable_spot_near(HT_FLYER, 4))
     {
         canned_msg(MSG_NO_AVAILABLE_SPACE);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -2880,7 +2880,7 @@ spret kiku_unearth_wretches(bool fail)
         const int adjusted_power = min(typ_pow / 4, random2(random2(typ_pow)));
         const level_id lev(you.where_are_you, adjusted_power
                            - absdungeon_depth(you.where_are_you, 0));
-        const monster_type mon_type = pick_local_wretch(lev);
+        const EMonsterType mon_type = pick_local_wretch(lev);
         ASSERT(mons_class_can_be_zombified(mons_species(mon_type)));
         // place a monster
         mgen_data mg(mon_type,
@@ -2892,7 +2892,7 @@ spret kiku_unearth_wretches(bool fail)
         mg.set_range(2, 4);
         mg.props[KIKU_WRETCH_KEY] = true;
 
-        monster *mon = create_monster(mg);
+        Monster *mon = create_monster(mg);
         if (!mon)
             continue;
 
@@ -2911,10 +2911,10 @@ spret kiku_unearth_wretches(bool fail)
     else
         simple_god_message(" calls piteous wretches from the earth!");
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static bool _create_foxfire(const actor &agent, coord_def pos, int pow,
+static bool _create_foxfire(const Actor &agent, coord_def pos, int pow,
                             bool marshlight = false)
 {
     const auto att = agent.is_player() ? BEH_FRIENDLY
@@ -2926,7 +2926,7 @@ static bool _create_foxfire(const actor &agent, coord_def pos, int pow,
     fox.set_summoned(&agent, SPELL_FOXFIRE, random_range(40, 70), false, false);
     fox.hd = pow;
     fox.hp = min(20, pow);
-    monster *foxfire;
+    Monster *foxfire;
 
     if (cell_is_solid(pos) || actor_at(pos))
         return false;
@@ -2948,7 +2948,7 @@ static bool _create_foxfire(const actor &agent, coord_def pos, int pow,
     return true;
 }
 
-spret cast_foxfire(actor &agent, int pow, bool fail, bool marshlight)
+ESpret cast_foxfire(Actor &agent, int pow, bool fail, bool marshlight)
 {
     bool see_space = false;
     for (adjacent_iterator ai(agent.pos()); ai; ++ai)
@@ -2964,7 +2964,7 @@ spret cast_foxfire(actor &agent, int pow, bool fail, bool marshlight)
     if (agent.is_player() && !see_space)
     {
         mpr("There is not enough space to conjure foxfire!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -2990,10 +2990,10 @@ spret cast_foxfire(actor &agent, int pow, bool fail, bool marshlight)
     else if (agent.is_player())
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret foxfire_swarm()
+ESpret foxfire_swarm()
 {
     bool created = false;
     bool unknown_unseen = false;
@@ -3004,25 +3004,25 @@ spret foxfire_swarm()
             created = true;
             continue;
         }
-        const actor* agent = actor_at(*ri);
+        const Actor* agent = actor_at(*ri);
         if (agent && !you.can_see(*agent))
             unknown_unseen = true;
     }
     if (created)
     {
         mpr("Flames leap up around you!");
-        return spret::success;
+        return ESpret::success;
     }
     if (!unknown_unseen)
     {
         mpr("There's no space to create foxfire here.");
-        return spret::abort;
+        return ESpret::abort;
     }
     canned_msg(MSG_NOTHING_HAPPENS);
-    return spret::fail; // don't spend piety, do spend a turn
+    return ESpret::fail; // don't spend piety, do spend a turn
 }
 
-bool summon_hell_out_of_bat(const actor &agent, coord_def pos)
+bool summon_hell_out_of_bat(const Actor &agent, coord_def pos)
 {
     // Since this isn't really used as for a spell: count how many creatures
     // this has already summoned, and abort at our max defined here (four).
@@ -3036,9 +3036,9 @@ bool summon_hell_out_of_bat(const actor &agent, coord_def pos)
            return false;
     }
 
-    monster_type mon = coinflip() ? MONS_HELL_HOUND : MONS_HELL_RAT;
+    EMonsterType mon = coinflip() ? MONS_HELL_HOUND : MONS_HELL_RAT;
 
-    monster *mons = create_monster(
+    Monster *mons = create_monster(
             mgen_data(mon, BEH_COPY, pos, _auto_autofoe(&agent), MG_AUTOFOE)
                       .set_summoned(&agent, SPELL_NO_SPELL, summ_dur(1)));
     if (mons)
@@ -3047,10 +3047,10 @@ bool summon_hell_out_of_bat(const actor &agent, coord_def pos)
     return false;
 }
 
-bool summon_swarm_clone(const monster& agent, coord_def target_pos)
+bool summon_swarm_clone(const Monster& agent, coord_def target_pos)
 {
     // Go up the summon chain to find the highest-level version of ourselves
-    const monster* parent = &agent;
+    const Monster* parent = &agent;
     while (parent->summoner && monster_by_mid(parent->summoner)
            && monster_by_mid(parent->summoner)->type == agent.type)
     {
@@ -3071,7 +3071,7 @@ bool summon_swarm_clone(const monster& agent, coord_def target_pos)
     mgen_data mg(agent.type, BEH_COPY, target_pos, _auto_autofoe(parent), MG_AUTOFOE);
     mg.set_summoned(parent, SPELL_NO_SPELL, summ_dur(2));
 
-    if (monster* spawn = create_monster(mg))
+    if (Monster* spawn = create_monster(mg))
     {
         if (you.can_see(*spawn))
             mprf("Another %s is drawn to the feast!", spawn->name(DESC_PLAIN).c_str());
@@ -3081,17 +3081,17 @@ bool summon_swarm_clone(const monster& agent, coord_def target_pos)
     return false;
 }
 
-bool summon_spider(const actor &agent, coord_def pos,
-                        spell_type spell, int pow)
+bool summon_spider(const Actor &agent, coord_def pos,
+                        ESpellType spell, int pow)
 {
-    monster_type mon = random_choose_weighted(100, MONS_REDBACK,
+    EMonsterType mon = random_choose_weighted(100, MONS_REDBACK,
                                               100, MONS_JUMPING_SPIDER,
                                                75, MONS_TARANTELLA,
                                                50, MONS_CULICIVORA,
                                                50, MONS_ORB_SPIDER,
                                                pow / 2, MONS_WOLF_SPIDER);
 
-    monster *mons = create_monster(
+    Monster *mons = create_monster(
             mgen_data(mon, BEH_COPY, pos, _auto_autofoe(&agent), MG_AUTOFOE)
                       .set_summoned(&agent, spell, summ_dur(3)));
     if (mons)
@@ -3100,7 +3100,7 @@ bool summon_spider(const actor &agent, coord_def pos,
     return false;
 }
 
-spret summon_spiders(monster &agent, int pow)
+ESpret summon_spiders(Monster &agent, int pow)
 {
     int created = 0;
 
@@ -3118,7 +3118,7 @@ spret summon_spiders(monster &agent, int pow)
              created > 1 ? "spiders" : "a spider");
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
 int barrelling_boulder_hp(int pow)
@@ -3126,7 +3126,7 @@ int barrelling_boulder_hp(int pow)
     return 15 + pow / 3;
 }
 
-spret cast_broms_barrelling_boulder(actor& agent, coord_def targ, int pow, bool fail)
+ESpret cast_broms_barrelling_boulder(Actor& agent, coord_def targ, int pow, bool fail)
 {
     fail_check();
 
@@ -3134,7 +3134,7 @@ spret cast_broms_barrelling_boulder(actor& agent, coord_def targ, int pow, bool 
     if (!find_ray(agent.pos(), targ, ray, opc_solid) || !ray.advance())
     {
         canned_msg(MSG_SOMETHING_IN_WAY);
-        return spret::abort;
+        return ESpret::abort;
     }
     const coord_def pos = ray.pos();
 
@@ -3142,7 +3142,7 @@ spret cast_broms_barrelling_boulder(actor& agent, coord_def targ, int pow, bool 
     if (actor_at(pos))
     {
         mpr("Something unseen is already there!");
-        return spret::success;
+        return ESpret::success;
     }
 
     mgen_data mg = mgen_data(MONS_BOULDER,
@@ -3158,14 +3158,14 @@ spret cast_broms_barrelling_boulder(actor& agent, coord_def targ, int pow, bool 
     if (agent.is_monster())
         mg.hp = mg.hp * 3 / 2;
 
-    monster *boulder = create_monster(mg);
+    Monster *boulder = create_monster(mg);
 
     // If some other reason prevents this from working (I'm not sure what?)
     if (!boulder)
     {
         if (agent.is_player())
             canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::success;
+        return ESpret::success;
     }
 
     boulder->props[BOULDER_POWER_KEY] = pow;
@@ -3183,10 +3183,10 @@ spret cast_broms_barrelling_boulder(actor& agent, coord_def targ, int pow, bool 
     boulder->speed_increment = 80;
     queue_monster_for_action(boulder);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-string mons_simulacrum_immune_reason(const monster *mons)
+string mons_simulacrum_immune_reason(const Monster *mons)
 {
     if (!mons || !you.can_see(*mons))
         return "You can't see anything there.";
@@ -3200,28 +3200,28 @@ string mons_simulacrum_immune_reason(const monster *mons)
     return "";
 }
 
-spret cast_simulacrum(coord_def target, int pow, bool fail)
+ESpret cast_simulacrum(coord_def target, int pow, bool fail)
 {
     if (cell_is_invalid_target(target))
     {
         canned_msg(MSG_UNTHINKING_ACT);
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    monster* mons = monster_at(target);
+    Monster* mons = monster_at(target);
     if (!mons || !you.can_see(*mons))
     {
         fail_check();
         canned_msg(MSG_NOTHING_CLOSE_ENOUGH);
         // If there's no monster there, you still pay the costs in
         // order to prevent locating invisible monsters.
-        return spret::success;
+        return ESpret::success;
     }
 
     if (!mons_can_be_spectralised(*mons))
     {
         mpr("You can't make simulacra of that!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -3241,7 +3241,7 @@ spret cast_simulacrum(coord_def target, int pow, bool fail)
         mg.set_summoned(&you, SPELL_SIMULACRUM, delay, false, false);
         mg.base_type = mons->type;
         mg.hd = 8; // make them more durable
-        monster *ice = create_monster(mg);
+        Monster *ice = create_monster(mg);
 
         if (ice)
         {
@@ -3254,7 +3254,7 @@ spret cast_simulacrum(coord_def target, int pow, bool fail)
         }
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static int _hoarfrost_cannon_hd(int pow, bool random = true)
@@ -3272,7 +3272,7 @@ dice_def hoarfrost_cannonade_damage(int pow, bool finale)
         return zap_damage(ZAP_HOARFROST_BULLET, _hoarfrost_cannon_hd(pow, false) * 12, true, false);
 }
 
-spret cast_hoarfrost_cannonade(const actor& agent, int pow, bool fail)
+ESpret cast_hoarfrost_cannonade(const Actor& agent, int pow, bool fail)
 {
     // XXX: it would be nice to abort if there isn't space for the cannons,
     // however recasting will remove old cannons *first*, and so may create
@@ -3306,7 +3306,7 @@ spret cast_hoarfrost_cannonade(const actor& agent, int pow, bool fail)
 
     for (int i = 0; i < 2; ++i)
     {
-        monster* mons = create_monster(cannon);
+        Monster* mons = create_monster(cannon);
         if (mons)
         {
             // Give a bit of instant energy so the slow cannons don't take
@@ -3333,7 +3333,7 @@ spret cast_hoarfrost_cannonade(const actor& agent, int pow, bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static int _hellfire_mortar_hd(int pow, bool random = true)
@@ -3348,7 +3348,7 @@ dice_def hellfire_mortar_damage(int pow)
     return zap_damage(ZAP_MAGMA_BARRAGE, _hellfire_mortar_hd(pow, false) * 12, true, false);
 }
 
-static bool _hellfire_stops_here(bolt& beam, coord_def pos)
+static bool _hellfire_stops_here(Bolt& beam, coord_def pos)
 {
     return actor_at(pos) && !beam.ignores_monster(monster_at(pos))
            || cell_is_solid(pos)
@@ -3356,7 +3356,7 @@ static bool _hellfire_stops_here(bolt& beam, coord_def pos)
                   || !beam.can_affect_wall(pos));
 }
 
-spret cast_hellfire_mortar(const actor& agent, bolt& beam, int pow, bool fail)
+ESpret cast_hellfire_mortar(const Actor& agent, Bolt& beam, int pow, bool fail)
 {
     // Determine path by firing digging tracer
     zappy(ZAP_HELLFIRE_MORTAR_DIG, pow, agent.is_monster(), beam);
@@ -3376,16 +3376,16 @@ spret cast_hellfire_mortar(const actor& agent, bolt& beam, int pow, bool fail)
     // close range need to be handled later, alas)
     if (agent.is_player())
     {
-        monster* mon = monster_at(beam.path_taken[0]);
+        Monster* mon = monster_at(beam.path_taken[0]);
         if (mon && you.can_see(*mon))
         {
             mprf("%s is in the way!", mon->name(DESC_THE).c_str());
-            return spret::abort;
+            return ESpret::abort;
         }
         else if (len == 0 && !mon)
         {
             mpr("There's no room!");
-            return spret::abort;
+            return ESpret::abort;
         }
     }
 
@@ -3396,7 +3396,7 @@ spret cast_hellfire_mortar(const actor& agent, bolt& beam, int pow, bool fail)
     {
         if (agent.is_player())
             mpr("Something prevents your mortar from forming!");
-        return spret::success;
+        return ESpret::success;
     }
 
     // Make the lava
@@ -3437,7 +3437,7 @@ spret cast_hellfire_mortar(const actor& agent, bolt& beam, int pow, bool fail)
     mg.pos = beam.path_taken[0];
     mg.hd = _hellfire_mortar_hd(pow);
     mg.hp = 100;
-    monster* cannon = create_monster(mg);
+    Monster* cannon = create_monster(mg);
 
     // Unclear why this could happen (we've already checked that the spot is
     // empty), but let's guard against it anyway.
@@ -3445,7 +3445,7 @@ spret cast_hellfire_mortar(const actor& agent, bolt& beam, int pow, bool fail)
     {
         if (agent.is_player())
             mpr("Something prevents your mortar from forming!");
-        return spret::success;
+        return ESpret::success;
     }
 
     // Store the cannon's movement path
@@ -3462,10 +3462,10 @@ spret cast_hellfire_mortar(const actor& agent, bolt& beam, int pow, bool fail)
     if (agent.is_player())
         you.duration[DUR_HELLFIRE_MORTAR_COOLDOWN] = dur;
 
-    return spret::success;
+    return ESpret::success;
 }
 
-bool make_soul_wisp(const actor& agent, actor& victim)
+bool make_soul_wisp(const Actor& agent, Actor& victim)
 {
     if (victim.is_monster() && !mons_can_be_spectralised(*victim.as_monster(), true))
         return false;
@@ -3491,7 +3491,7 @@ bool make_soul_wisp(const actor& agent, actor& victim)
     mg.hd = 2 + div_rand_round(victim.get_experience_level(), 2);
     mg.hp = random_range(5, 8);
 
-    if (monster* wisp = create_monster(mg))
+    if (Monster* wisp = create_monster(mg))
     {
         if (you.see_cell(victim.pos()))
         {
@@ -3524,14 +3524,14 @@ bool make_soul_wisp(const actor& agent, actor& victim)
     return false;
 }
 
-static actor* _get_clockwork_bee_target(const actor* agent = nullptr,
-                                        const monster* bee = nullptr)
+static Actor* _get_clockwork_bee_target(const Actor* agent = nullptr,
+                                        const Monster* bee = nullptr)
 {
     // Try to resume targeting the last thing we were targeting before going
     // dormant (if it's still around and valid).
     if (bee && bee->props.exists(CLOCKWORK_BEE_TARGET))
     {
-        actor* targ = actor_by_mid(bee->props[CLOCKWORK_BEE_TARGET].get_int());
+        Actor* targ = actor_by_mid(bee->props[CLOCKWORK_BEE_TARGET].get_int());
         if (targ && targ->alive() && !mons_aligned(bee, targ)
             && (!agent || !agent->is_player() || you.can_see(*targ)))
         {
@@ -3539,7 +3539,7 @@ static actor* _get_clockwork_bee_target(const actor* agent = nullptr,
         }
     }
 
-    monster* targ = nullptr;
+    Monster* targ = nullptr;
     int num_seen = 0;
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
     {
@@ -3566,10 +3566,10 @@ void handle_clockwork_bee_spell(int turn)
     launch_clockwork_bee(you);
 }
 
-void launch_clockwork_bee(const actor& agent)
+void launch_clockwork_bee(const Actor& agent)
 {
     // Try to find what was targeted when this was first cast.
-    actor* targ = actor_by_mid(agent.props[CLOCKWORK_BEE_TARGET].get_int());
+    Actor* targ = actor_by_mid(agent.props[CLOCKWORK_BEE_TARGET].get_int());
 
     // If the original target is not available, pick another suitable one at random.
     // Players need to maintain line of sight on the target, but monsters are
@@ -3577,7 +3577,7 @@ void launch_clockwork_bee(const actor& agent)
     if (!targ || !targ->alive()
         || agent.is_player() && (!targ->visible_to(&you) || !you.see_cell(targ->pos())))
     {
-        actor* new_targ = _get_clockwork_bee_target(&agent);
+        Actor* new_targ = _get_clockwork_bee_target(&agent);
 
         // Couldn't find anything, so just deposit an inert bee near the player.
         // (Don't bother for monsters.)
@@ -3587,7 +3587,7 @@ void launch_clockwork_bee(const actor& agent)
                                         random_range(80, 120),
                                      SPELL_CLOCKWORK_BEE, false).set_range(1, 2);
             mg.hd = 5 + div_rand_round(calc_spell_power(SPELL_CLOCKWORK_BEE), 20);
-            if (monster* bee = create_monster(mg))
+            if (Monster* bee = create_monster(mg))
             {
                 mprf("Without a target, your clockwork bee falls to the ground.");
 
@@ -3628,7 +3628,7 @@ void launch_clockwork_bee(const actor& agent)
                                 SPELL_CLOCKWORK_BEE, false).set_range(1, 2);
     mg.hd = 5 + div_rand_round(calc_spell_power(SPELL_CLOCKWORK_BEE), 20);
 
-    monster* bee = create_monster(mg);
+    Monster* bee = create_monster(mg);
     if (bee)
     {
         const int pow = agent.is_player() ? calc_spell_power(SPELL_CLOCKWORK_BEE)
@@ -3650,21 +3650,21 @@ void launch_clockwork_bee(const actor& agent)
         mpr("Your bee fails to deploy!");
 }
 
-spret cast_clockwork_bee(coord_def target, bool fail)
+ESpret cast_clockwork_bee(coord_def target, bool fail)
 {
     fail_check();
 
-    monster* targ = monster_at(target);
+    Monster* targ = monster_at(target);
 
     if (!targ || !you.can_see(*targ))
     {
         mpr("You see nothing there to target.");
-        return spret::abort;
+        return ESpret::abort;
     }
     else if (targ->wont_attack())
     {
         mpr("Your bee can only target hostiles.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     you.props[CLOCKWORK_BEE_TARGET].get_int() = targ->mid;
@@ -3683,10 +3683,10 @@ spret cast_clockwork_bee(coord_def target, bool fail)
         }
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
-void clockwork_bee_go_dormant(monster& bee)
+void clockwork_bee_go_dormant(Monster& bee)
 {
     if (you.can_see(bee))
     {
@@ -3715,7 +3715,7 @@ void clockwork_bee_go_dormant(monster& bee)
 
 // Attempts to repair and rewind a clockwork bee.
 // Returns false if we lacked the MP to do so or there was no valid target for it.
-bool clockwork_bee_recharge(actor& agent, monster& bee)
+bool clockwork_bee_recharge(Actor& agent, Monster& bee)
 {
     if (agent.berserk())
     {
@@ -3724,7 +3724,7 @@ bool clockwork_bee_recharge(actor& agent, monster& bee)
         return false;
     }
 
-    actor* targ = _get_clockwork_bee_target(&agent, &bee);
+    Actor* targ = _get_clockwork_bee_target(&agent, &bee);
 
     // Nothing around for it to attack.
     if (!targ)
@@ -3771,10 +3771,10 @@ bool clockwork_bee_recharge(actor& agent, monster& bee)
     return true;
 }
 
-void clockwork_bee_pick_new_target(monster& bee)
+void clockwork_bee_pick_new_target(Monster& bee)
 {
-    const actor* agent = actor_by_mid(bee.summoner);
-    actor* targ = _get_clockwork_bee_target(agent, &bee);
+    const Actor* agent = actor_by_mid(bee.summoner);
+    Actor* targ = _get_clockwork_bee_target(agent, &bee);
 
     // Nothing around for it to attack
     if (!targ)
@@ -3818,7 +3818,7 @@ vector<coord_def> diamond_sawblade_spots(bool actual)
 
         // Cannot place on top of another actor (but can always replace
         // existing sawblades made by this spell).
-        if (const actor* act = actor_at(spot))
+        if (const Actor* act = actor_at(spot))
         {
             if (!(act->type == MONS_DIAMOND_SAWBLADE
                   && act->was_created_by(SPELL_DIAMOND_SAWBLADES))
@@ -3834,7 +3834,7 @@ vector<coord_def> diamond_sawblade_spots(bool actual)
     return spots;
 }
 
-spret cast_diamond_sawblades(int power, bool fail)
+ESpret cast_diamond_sawblades(int power, bool fail)
 {
     fail_check();
 
@@ -3845,7 +3845,7 @@ spret cast_diamond_sawblades(int power, bool fail)
     if (spots.empty())
     {
         mpr("You try to forge sawblades, but something it already there!");
-        return spret::success;
+        return ESpret::success;
     }
 
     // Remove all our old sawblades first.
@@ -3872,16 +3872,16 @@ spret cast_diamond_sawblades(int power, bool fail)
     else
         mpr("You forge whirling saws of razor-sharp crystal.");
 
-    return spret::success;
+    return ESpret::success;
 }
 
-string surprising_crocodile_unusable_reason(const actor& agent, const coord_def& target,
+string surprising_crocodile_unusable_reason(const Actor& agent, const coord_def& target,
                                             bool actual)
 {
     if (!monster_habitable_grid(MONS_CROCODILE, agent.pos()))
         return "A crocodile could not survive beneath you.";
 
-    actor* targ = actor_at(target);
+    Actor* targ = actor_at(target);
     if (!targ || !agent.can_see(*targ) || mons_aligned(&agent, targ))
         return "You can't see a valid target there.";
 
@@ -3907,13 +3907,13 @@ string surprising_crocodile_unusable_reason(const actor& agent, const coord_def&
 // Assuming the spell is castable at all (see surprising_crocodile_unusable_reason()
 // above), is there room and suitable terrain for the crocodile to drag the
 // target back a tile at the same time?
-bool surprising_crocodile_can_drag(const actor& agent, const coord_def& target,
+bool surprising_crocodile_can_drag(const Actor& agent, const coord_def& target,
                                    bool actual)
 {
     // First, check if it is possible to pull the target at all.
     // (We specifically *don't* check constriction here, since this spell will
     // pull constricted monsters, unlike normal dragging.)
-    actor* targ = actor_at(target);
+    Actor* targ = actor_at(target);
     if (targ->is_stationary()
         || !targ->is_habitable(agent.pos())
         || targ->is_player() && need_expiration_warning(agent.pos())
@@ -3941,18 +3941,18 @@ bool surprising_crocodile_can_drag(const actor& agent, const coord_def& target,
     return true;
 }
 
-spret cast_surprising_crocodile(actor& agent, const coord_def& targ, int pow, bool fail)
+ESpret cast_surprising_crocodile(Actor& agent, const coord_def& targ, int pow, bool fail)
 {
     fail_check();
 
-    // The targeter will prevent casting this at times where the player *knows*
+    // The Targeter will prevent casting this at times where the player *knows*
     // it won't work, but it's possible there's still an invisible creature in
     // the way that will cause this to fail.
     string msg = surprising_crocodile_unusable_reason(agent, targ, true);
     if (!msg.empty())
     {
         mpr("Something unseen prevents your spell from working!");
-        return spret::success;
+        return ESpret::success;
     }
 
     // At this point, we know we can place the crocodile and move the caster,
@@ -3970,14 +3970,14 @@ spret cast_surprising_crocodile(actor& agent, const coord_def& targ, int pow, bo
     // other things (but don't trigger location effects yet)
     agent.move_to(agent_pos, MV_DEFAULT, true);
 
-    actor* victim = actor_at(targ);
+    Actor* victim = actor_at(targ);
 
     mgen_data mg = _pal_data(MONS_CROCODILE, summ_dur(2), SPELL_SURPRISING_CROCODILE);
     mg.pos = start_pos;
     mg.set_range(0);
     mg.foe = victim->mindex();
     mg.hd = 3 + div_rand_round(pow, 15);
-    monster* croc = create_monster(mg);
+    Monster* croc = create_monster(mg);
 
     // Probably only possible if the monster array is filled?
     if (!croc)
@@ -3985,7 +3985,7 @@ spret cast_surprising_crocodile(actor& agent, const coord_def& targ, int pow, bo
         agent.move_to(start_pos, MV_INTERNAL);
         agent.clear_deferred_move();
         canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::success;
+        return ESpret::success;
     }
 
     if (you.can_see(agent))
@@ -4033,12 +4033,12 @@ spret cast_surprising_crocodile(actor& agent, const coord_def& targ, int pow, bo
 
     agent.finalise_movement();
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static void _paragon_tempest(const coord_def& target)
 {
-    monster* paragon = find_player_paragon();
+    Monster* paragon = find_player_paragon();
     const int level = paragon_charge_level(*paragon);
 
     const int radius = level == 2 ? 3 : 2;
@@ -4049,7 +4049,7 @@ static void _paragon_tempest(const coord_def& target)
     {
         const coord_def old_pos = paragon->pos();
 
-        bolt visual;
+        Bolt visual;
         visual.flavour = BEAM_VISUAL;
         visual.colour = WHITE;
         visual.source = old_pos;
@@ -4062,13 +4062,13 @@ static void _paragon_tempest(const coord_def& target)
         paragon->check_redraw(old_pos);
     }
 
-    vector<monster*> targs;
+    vector<Monster*> targs;
     for (radius_iterator ri(paragon->pos(), radius, C_SQUARE, LOS_NO_TRANS, true); ri; ++ri)
     {
         if (!you.see_cell_no_trans(*ri))
             continue;
 
-        if (monster* mon = monster_at(*ri))
+        if (Monster* mon = monster_at(*ri))
         {
             if (!mon->wont_attack())
                 targs.push_back(mon);
@@ -4076,14 +4076,14 @@ static void _paragon_tempest(const coord_def& target)
     }
 
     shuffle_array(targs);
-    for (monster* mon : targs)
+    for (Monster* mon : targs)
     {
         flash_tile(mon->pos(), WHITE, 20, TILE_BOLT_PARAGON_TEMPEST);
         view_clear_overlays();
     }
 
     mprf("Your paragon expends all of its energy in an overwhelming flurry of blows!");
-    for (monster* mon : targs)
+    for (Monster* mon : targs)
     {
         melee_attack atk(paragon, mon);
         atk.dmg_mult = mult;
@@ -4097,15 +4097,15 @@ static void _paragon_tempest(const coord_def& target)
 }
 
 
-spret cast_platinum_paragon(const coord_def& target, int pow, bool fail)
+ESpret cast_platinum_paragon(const coord_def& target, int pow, bool fail)
 {
     fail_check();
 
-    monster* old_paragon = find_player_paragon();
+    Monster* old_paragon = find_player_paragon();
     if (old_paragon)
     {
         _paragon_tempest(target);
-        return spret::success;
+        return ESpret::success;
     }
 
     const int dur = summ_dur(4);
@@ -4115,7 +4115,7 @@ spret cast_platinum_paragon(const coord_def& target, int pow, bool fail)
 
     // If there's an invisible monster at the target, kindly toss it out of the
     // way. This is too high-level a spell to fail for such reasons.
-    if (monster* blocker = monster_at(target))
+    if (Monster* blocker = monster_at(target))
     {
         coord_def spot;
         if (random_near_space(blocker, blocker->pos(), spot, true)
@@ -4132,12 +4132,12 @@ spret cast_platinum_paragon(const coord_def& target, int pow, bool fail)
             monster_die(*blocker, KILL_NON_ACTOR, NON_MONSTER);
     }
 
-    monster* paragon = create_monster(mg);
+    Monster* paragon = create_monster(mg);
 
     if (!paragon)
     {
         canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::success;
+        return ESpret::success;
     }
 
     mpr("You craft a gleaming metal champion and it leaps into the fray!");
@@ -4156,7 +4156,7 @@ spret cast_platinum_paragon(const coord_def& target, int pow, bool fail)
     paragon->ghost_demon_init();
 
     // Do the landing shockwave.
-    bolt shockwave;
+    Bolt shockwave;
     shockwave.source_id = paragon->mid;
     shockwave.source = target;
     shockwave.target = target;
@@ -4165,10 +4165,10 @@ spret cast_platinum_paragon(const coord_def& target, int pow, bool fail)
     zappy(ZAP_PARAGON_IMPACT, pow, true, shockwave);
     shockwave.explode(true, true);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-monster* find_player_paragon()
+Monster* find_player_paragon()
 {
     if (!you.duration[DUR_PARAGON_ACTIVE])
         return nullptr;
@@ -4184,17 +4184,17 @@ monster* find_player_paragon()
 
 void paragon_attack_trigger()
 {
-    monster* paragon = find_player_paragon();
+    Monster* paragon = find_player_paragon();
     if (!paragon || !you.can_see(*paragon))
         return;
 
     int reach = paragon->reach_range();
 
     int num_found = 0;
-    monster* targ = nullptr;
+    Monster* targ = nullptr;
     for (radius_iterator ri(paragon->pos(), reach, C_SQUARE, LOS_NO_TRANS, true); ri; ++ri)
     {
-        monster* mon = monster_at(*ri);
+        Monster* mon = monster_at(*ri);
 
         if (!mon || mon->wont_attack() || mon->is_firewood() || !you.see_cell_no_trans(*ri))
             continue;
@@ -4212,7 +4212,7 @@ void paragon_attack_trigger()
     you.did_trigger(DID_PARAGON);
 }
 
-int paragon_charge_level(const monster& paragon)
+int paragon_charge_level(const Monster& paragon)
 {
     if (paragon.type != MONS_PLATINUM_PARAGON)
         return 0;
@@ -4225,7 +4225,7 @@ int paragon_charge_level(const monster& paragon)
     return 0;
 }
 
-void paragon_charge_up(monster& paragon)
+void paragon_charge_up(Monster& paragon)
 {
     const int old_charge = paragon_charge_level(paragon);
     ++paragon.number;
@@ -4247,16 +4247,16 @@ void paragon_charge_up(monster& paragon)
 
 bool paragon_defense_bonus_active()
 {
-    const monster* paragon = find_player_paragon();
+    const Monster* paragon = find_player_paragon();
 
     return paragon && grid_distance(you.pos(), paragon->pos()) <=2
            && you.can_see(*paragon);
 }
 
-spret cast_walking_alembic(const actor& agent, int pow, bool fail)
+ESpret cast_walking_alembic(const Actor& agent, int pow, bool fail)
 {
     if (agent.is_player() && !player_summon_check(MONS_WALKING_ALEMBIC))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -4264,7 +4264,7 @@ spret cast_walking_alembic(const actor& agent, int pow, bool fail)
                                 SPELL_WALKING_ALEMBIC, false);
     mg.hd = (7 + div_rand_round(pow, 16));
 
-    if (monster* mon = create_monster(mg))
+    if (Monster* mon = create_monster(mg))
     {
         if (you.can_see(*mon))
             mpr("A lumbering aparatus takes shape within a cloud of fumes.");
@@ -4274,7 +4274,7 @@ spret cast_walking_alembic(const actor& agent, int pow, bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static void _do_player_potion()
@@ -4335,7 +4335,7 @@ static void _do_player_potion()
 }
 
 // Pick a potion effect that would *do* something to the monster
-static bool _do_monster_potion(monster& mons, monster& alembic)
+static bool _do_monster_potion(Monster& mons, Monster& alembic)
 {
     vector<pair<potion_type, int>> weights;
 
@@ -4360,7 +4360,7 @@ static bool _do_monster_potion(monster& mons, monster& alembic)
     return true;
 }
 
-void alembic_brew_potion(monster& mons)
+void alembic_brew_potion(Monster& mons)
 {
     simple_monster_message(mons, " finishes brewing potions and dispenses them!",
                             false, MSGCH_MONSTER_SPELL);
@@ -4376,7 +4376,7 @@ void alembic_brew_potion(monster& mons)
     int num_potions = 5;
     for (distance_iterator di(mons.pos(), true, true, 3); di && num_potions > 0; ++di)
     {
-        if (monster* targ = monster_at(*di))
+        if (Monster* targ = monster_at(*di))
         {
             if (mons_aligned(targ, &mons) && !targ->is_peripheral()
                 && mons.see_cell_no_trans(*di))
@@ -4392,13 +4392,13 @@ void alembic_brew_potion(monster& mons)
     monster_die(mons, KILL_RESET, NON_MONSTER);
 }
 
-spret cast_monarch_bomb(const actor& agent, int pow, bool fail)
+ESpret cast_monarch_bomb(const Actor& agent, int pow, bool fail)
 {
     if (count_summons(&agent, SPELL_MONARCH_BOMB))
         return monarch_detonation(agent, pow, fail);
 
     if (agent.is_player() && !player_summon_check(MONS_MONARCH_BOMB))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -4406,7 +4406,7 @@ spret cast_monarch_bomb(const actor& agent, int pow, bool fail)
                                 SPELL_MONARCH_BOMB, false);
     mg.hd = (7 + div_rand_round(pow, 12));
 
-    if (monster* mon = create_monster(mg))
+    if (Monster* mon = create_monster(mg))
     {
         if (you.can_see(*mon))
         {
@@ -4420,10 +4420,10 @@ spret cast_monarch_bomb(const actor& agent, int pow, bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-bool monarch_deploy_bomblet(monster& original, const coord_def& target,
+bool monarch_deploy_bomblet(Monster& original, const coord_def& target,
                             bool quiet)
 {
     mgen_data mg = mgen_data(MONS_BOMBLET, original.friendly()
@@ -4444,7 +4444,7 @@ bool monarch_deploy_bomblet(monster& original, const coord_def& target,
     return false;
 }
 
-vector<coord_def> get_monarch_detonation_spots(const actor& agent)
+vector<coord_def> get_monarch_detonation_spots(const Actor& agent)
 {
     vector<coord_def> spots;
 
@@ -4466,15 +4466,15 @@ vector<coord_def> get_monarch_detonation_spots(const actor& agent)
     return spots;
 }
 
-spret monarch_detonation(const actor& agent, int pow, bool fail)
+ESpret monarch_detonation(const Actor& agent, int pow, bool fail)
 {
     vector<coord_def> spots = get_monarch_detonation_spots(agent);
     if (agent.is_player()
         && warn_about_bad_targets("Detonate Monarch Bomb", spots,
-                                  [](const monster& m) { return m.type == MONS_MONARCH_BOMB
+                                  [](const Monster& m) { return m.type == MONS_MONARCH_BOMB
                                                                 || m.type == MONS_BOMBLET; }))
     {
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -4503,7 +4503,7 @@ spret monarch_detonation(const actor& agent, int pow, bool fail)
         }
     }
 
-    bolt detonation;
+    Bolt detonation;
     zappy(ZAP_MONARCH_DETONATION, pow, false, detonation);
     detonation.set_agent(&agent);
     detonation.ex_size       = 0;
@@ -4514,19 +4514,19 @@ spret monarch_detonation(const actor& agent, int pow, bool fail)
     {
         if (!actor_at(spot) || actor_at(spot) != &agent)
         {
-            bolt det = detonation;
+            Bolt det = detonation;
             det.explosion_affect_cell(spot);
         }
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static bool _push_line_back(const coord_def& center, const coord_def& dir)
 {
     // We want to trace a line of all connected monsters in a row, in the
     // direction we're moving, and then push them away in reverse order.
-    vector<actor*> push_targs;
+    vector<Actor*> push_targs;
     coord_def pos = center + dir;
     while (actor_at(pos) && !actor_at(pos)->is_stationary())
     {
@@ -4582,7 +4582,7 @@ vector<coord_def> get_wall_ring_spots(const coord_def& center,
     return spots;
 }
 
-spret cast_splinterfrost_shell(const actor& agent, const coord_def& aim,
+ESpret cast_splinterfrost_shell(const Actor& agent, const coord_def& aim,
                              int pow, bool fail)
 {
     fail_check();
@@ -4608,7 +4608,7 @@ spret cast_splinterfrost_shell(const actor& agent, const coord_def& aim,
         }
 
         mg.pos = spots[i];
-        if (monster* block = create_monster(mg))
+        if (Monster* block = create_monster(mg))
         {
             block->props[SPLINTERFROST_POWER_KEY] = pow;
             ++num_created;
@@ -4620,15 +4620,15 @@ spret cast_splinterfrost_shell(const actor& agent, const coord_def& aim,
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-bool splinterfrost_block_fragment(monster& block, const coord_def& aim)
+bool splinterfrost_block_fragment(Monster& block, const coord_def& aim)
 {
     const int pow = block.props[SPLINTERFROST_POWER_KEY].get_int();
-    actor* agent = actor_by_mid(block.summoner);
+    Actor* agent = actor_by_mid(block.summoner);
 
-    bolt beam;
+    Bolt beam;
     zappy(ZAP_SPLINTERFROST_FRAGMENT, pow, false, beam);
     beam.source = block.pos();
     beam.attitude = block.attitude;
@@ -4648,10 +4648,10 @@ bool splinterfrost_block_fragment(monster& block, const coord_def& aim)
     return true;
 }
 
-spret cast_summon_seismosaurus_egg(const actor& agent, int pow, bool fail)
+ESpret cast_summon_seismosaurus_egg(const Actor& agent, int pow, bool fail)
 {
     if (agent.is_player() && !player_summon_check(MONS_SEISMOSAURUS_EGG, 3, 1))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -4660,7 +4660,7 @@ spret cast_summon_seismosaurus_egg(const actor& agent, int pow, bool fail)
     egg.hd = (7 + div_rand_round(pow, 20));
     egg.set_range(3, 3, 1);
 
-    if (monster* mons = create_monster(egg))
+    if (Monster* mons = create_monster(egg))
     {
         mpr("A rock-encrusted egg appears nearby and begins to stir.");
         mons->add_ench(mon_enchant(ENCH_HATCHING, &agent, random_range(6, 9)));
@@ -4672,13 +4672,13 @@ spret cast_summon_seismosaurus_egg(const actor& agent, int pow, bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_phalanx_beetle(const actor& agent, int pow, bool fail)
+ESpret cast_phalanx_beetle(const Actor& agent, int pow, bool fail)
 {
     if (agent.is_player() && !player_summon_check(MONS_PHALANX_BEETLE))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -4687,7 +4687,7 @@ spret cast_phalanx_beetle(const actor& agent, int pow, bool fail)
     beetle.hd = 9 + div_rand_round(pow, 25);
     beetle.set_range(1, 2);
 
-    if (monster* mons = create_monster(beetle))
+    if (Monster* mons = create_monster(beetle))
     {
         if (agent.is_player())
         {
@@ -4704,7 +4704,7 @@ spret cast_phalanx_beetle(const actor& agent, int pow, bool fail)
     else if (agent.is_player())
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static int _rending_blade_power(int base_power)
@@ -4720,17 +4720,17 @@ dice_def rending_blade_damage(int power, bool include_mp)
     return zap_damage(ZAP_RENDING_SLASH, pow, true, false);
 }
 
-spret cast_rending_blade(int pow, bool fail)
+ESpret cast_rending_blade(int pow, bool fail)
 {
     if (!player_summon_check(MONS_RENDING_BLADE))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
     mgen_data blade = _pal_data(MONS_RENDING_BLADE, random_range(7, 10) * BASELINE_DELAY,
                                 SPELL_RENDING_BLADE, false).set_range(1, 2);
 
-    if (monster* mon = create_monster(blade))
+    if (Monster* mon = create_monster(blade))
     {
         mpr("You condense your magic into a crackling blade!");
         you.props[RENDING_BLADE_MP_KEY].get_int() = you.magic_points;
@@ -4740,7 +4740,7 @@ spret cast_rending_blade(int pow, bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 // Find our rending blade and increase its stored trigger count by one, so that

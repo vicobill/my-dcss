@@ -39,7 +39,7 @@ static void _strip_item_ego(item_def &item)
     item_set_appearance(item);
 }
 
-void give_specific_item(monster* mon, int thing)
+void give_specific_item(Monster* mon, int thing)
 {
     if (thing == NON_ITEM || thing == -1)
         return;
@@ -91,7 +91,7 @@ void give_specific_item(monster* mon, int thing)
         item_colour(mthing);
 }
 
-void give_specific_item(monster* mon, const item_def& tpl)
+void give_specific_item(Monster* mon, const item_def& tpl)
 {
     int thing = get_mitm_slot();
     if (thing == NON_ITEM)
@@ -101,13 +101,13 @@ void give_specific_item(monster* mon, const item_def& tpl)
     give_specific_item(mon, thing);
 }
 
-static bool _should_give_unique_item(monster* mon)
+static bool _should_give_unique_item(Monster* mon)
 {
     // Don't give Natasha an item for dying.
     return mon->type != MONS_NATASHA || !mon->props.exists(FELID_REVIVES_KEY);
 }
 
-static talisman_type _talisman_for(monster_type mtyp)
+static talisman_type _talisman_for(EMonsterType mtyp)
 {
     switch (mtyp)
     {
@@ -140,7 +140,7 @@ static talisman_type _talisman_for(monster_type mtyp)
     return NUM_TALISMANS;
 }
 
-static void _give_talisman(monster* mon, int level)
+static void _give_talisman(Monster* mon, int level)
 {
     const talisman_type talisman = _talisman_for(mon->type);
     if (mon->type == MONS_AIZUL)
@@ -149,7 +149,7 @@ static void _give_talisman(monster* mon, int level)
         give_specific_item(mon, items(false, OBJ_TALISMANS, talisman, level));
 }
 
-static void _give_wand(monster* mon, int level)
+static void _give_wand(Monster* mon, int level)
 {
     const bool always_wand = mons_class_flag(mon->type, M_ALWAYS_WAND);
     if (!always_wand)
@@ -204,7 +204,7 @@ static void _give_wand(monster* mon, int level)
 }
 
 static item_def* make_item_for_monster(
-    monster* mons,
+    Monster* mons,
     object_class_type base,
     int subtype,
     int level,
@@ -301,7 +301,7 @@ static bool _apply_weapon_spec(const mon_weapon_spec &spec, item_def &item,
  * @return              The index of the newly-created weapon, or NON_ITEM if
  *                      none was made.
  */
-int make_mons_weapon(monster_type type, int level, bool melee_only)
+int make_mons_weapon(EMonsterType type, int level, bool melee_only)
 {
     rng::subgenerator item_rng;
 
@@ -443,7 +443,7 @@ int make_mons_weapon(monster_type type, int level, bool melee_only)
         { WPN_MORNINGSTAR,      5 },
         { WPN_DIRE_FLAIL,       2 }, };
 
-    static const map<monster_type, mon_weapon_spec> primary_weapon_specs = {
+    static const map<EMonsterType, mon_weapon_spec> primary_weapon_specs = {
         { MONS_ROBIN,
             { { { WPN_CLUB,             35 },
                 { WPN_DAGGER,           30 },
@@ -1044,7 +1044,7 @@ int make_mons_weapon(monster_type type, int level, bool melee_only)
         { NUM_WEAPONS,                  8 }, }; // 1/9 chance of ranged weapon
 
 
-    static const map<monster_type, mon_weapon_spec> secondary_weapon_specs = {
+    static const map<EMonsterType, mon_weapon_spec> secondary_weapon_specs = {
         { MONS_JOSEPH, { { { WPN_SLING, 1 } } } },
         { MONS_DEEP_ELF_ARCHER,
             { { { WPN_SHORTBOW,         3 },
@@ -1449,7 +1449,7 @@ int make_mons_weapon(monster_type type, int level, bool melee_only)
  *                          to give the monster a melee weapon, after we've
  *                          already given them something else.
  */
-static void _give_weapon(monster *mon, int level, bool second_weapon = false)
+static void _give_weapon(Monster *mon, int level, bool second_weapon = false)
 {
     ASSERT(mon); // TODO: change to monster &mon
 
@@ -1514,7 +1514,7 @@ static void _give_weapon(monster *mon, int level, bool second_weapon = false)
 
 // Hands out ammunition fitting the monster's launcher (if any), or else any
 // throwable missiles depending on the monster type.
-static void _give_ammo(monster* mon, int level, bool mons_summoned)
+static void _give_ammo(Monster* mon, int level, bool mons_summoned)
 {
     if (mon->launcher())
         return;
@@ -1674,7 +1674,7 @@ static void _give_ammo(monster* mon, int level, bool mons_summoned)
 }
 
 static item_def* make_item_for_monster(
-    monster* mons,
+    Monster* mons,
     object_class_type base,
     int subtype,
     int level,
@@ -1695,7 +1695,7 @@ static item_def* make_item_for_monster(
     return &env.item[thing_created];
 }
 
-static void _give_shield(monster* mon, int level)
+static void _give_shield(Monster* mon, int level)
 {
     const item_def *main_weap = mon->mslot_item(MSLOT_WEAPON);
     const item_def *alt_weap  = mon->mslot_item(MSLOT_ALT_WEAPON);
@@ -1905,7 +1905,7 @@ static void _give_shield(monster* mon, int level)
     }
 }
 
-int make_mons_armour(monster_type type, int level)
+int make_mons_armour(EMonsterType type, int level)
 {
     item_def               item;
 
@@ -2353,13 +2353,13 @@ int make_mons_armour(monster_type type, int level)
     return thing_created;
 }
 
-static void _give_armour(monster* mon, int level)
+static void _give_armour(Monster* mon, int level)
 {
     ASSERT(mon); // TODO: make monster &mon
     give_specific_item(mon, make_mons_armour(mon->type, level));
 }
 
-static void _give_gold(monster* mon, int level)
+static void _give_gold(Monster* mon, int level)
 {
     switch (mon->type)
     {
@@ -2374,22 +2374,22 @@ static void _give_gold(monster* mon, int level)
     }
 }
 
-void give_weapon(monster *mons, int level_number)
+void give_weapon(Monster *mons, int level_number)
 {
     _give_weapon(mons, level_number);
 }
 
-void give_armour(monster *mons, int level_number)
+void give_armour(Monster *mons, int level_number)
 {
     _give_armour(mons, 1 + level_number/2);
 }
 
-void give_shield(monster *mons)
+void give_shield(Monster *mons)
 {
     _give_shield(mons, -1);
 }
 
-static void _give_book(monster* mon)
+static void _give_book(Monster* mon)
 {
     // 50% chance of a randbook containing Clockwork Bee and maybe other
     // Forgecraft spells.
@@ -2400,7 +2400,7 @@ static void _give_book(monster* mon)
             return;
 
         const int num_spells = random_range(2, 3);
-        vector<spell_type> forced_spell = {SPELL_CLOCKWORK_BEE};
+        vector<ESpellType> forced_spell = {SPELL_CLOCKWORK_BEE};
         build_themed_book(env.item[book],
             forced_spell_filter(forced_spell, capped_spell_filter(11)),
             forced_book_theme(spschool::forgecraft), num_spells, "Sprozz");
@@ -2409,7 +2409,7 @@ static void _give_book(monster* mon)
     }
 }
 
-void give_item(monster *mons, int level_number, bool mons_summoned)
+void give_item(Monster *mons, int level_number, bool mons_summoned)
 {
     ASSERT(level_number > -1); // debugging absdepth0 changes
 
@@ -2426,7 +2426,7 @@ void give_item(monster *mons, int level_number, bool mons_summoned)
         give_apostle_equipment(mons);
 }
 
-void view_monster_equipment(monster* mon)
+void view_monster_equipment(Monster* mon)
 {
     // Don't fully identify player shadow equipment, since it makes messaging worse.
     if (mon->type == MONS_PLAYER_SHADOW)
@@ -2499,7 +2499,7 @@ static const armour_list APOSTLE_ELITE_HEAVY_ARMOUR =
         { ARM_GOLDEN_DRAGON_ARMOUR,  8 },
         { ARM_CRYSTAL_PLATE_ARMOUR,  12 }, };
 
-void give_apostle_equipment(monster* apostle)
+void give_apostle_equipment(Monster* apostle)
 {
     ASSERT(apostle->type == MONS_ORC_APOSTLE);
 

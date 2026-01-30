@@ -1241,7 +1241,7 @@ string sub_type_string(const item_def &item, bool known)
             if (!known)
                 return "manual";
             string bookname = "manual of ";
-            bookname += skill_name(static_cast<skill_type>(item.plus));
+            bookname += skill_name(static_cast<ESkillType>(item.plus));
             return bookname;
             }
         case BOOK_PARCHMENT:
@@ -1249,7 +1249,7 @@ string sub_type_string(const item_def &item, bool known)
             if (item.plus == 0 || !known)
                 return "parchment";
             string parchmentname = "parchment of ";
-            parchmentname += spell_title(static_cast<spell_type>(item.plus));
+            parchmentname += spell_title(static_cast<ESpellType>(item.plus));
             return parchmentname;
             }
         case BOOK_NECRONOMICON:
@@ -1331,7 +1331,7 @@ string sub_type_string(const item_def &item, bool known)
  * @return          The name of the ghost's weapon (e.g. "weapon of flaming",
  *                  "antimagic weapon"). SPWPN_NORMAL returns "".
  */
-string ghost_brand_name(brand_type brand, monster_type mtype)
+string ghost_brand_name(brand_type brand, EMonsterType mtype)
 {
     if (brand == SPWPN_NORMAL)
         return "";
@@ -1907,7 +1907,7 @@ string item_def::name_aux(description_level_type desc, bool terse, bool ident,
             buff << _name << " ";
         else if (!dbname && !starts_with(_name, "the "))
         {
-            const monster_type mc = mon_type;
+            const EMonsterType mc = mon_type;
             if (!(mons_is_unique(mc) && mons_species(mc) == mc))
                 buff << mons_type_name(mc, DESC_PLAIN) << ' ';
         }
@@ -3509,7 +3509,7 @@ bool is_useless_item(const item_def &item, bool temp, bool ident)
             // Spellbooks are useless if all spells are either in the library
             // already or are uncastable.
             bool useless = true;
-            for (spell_type st : spells_in_book(item))
+            for (ESpellType st : spells_in_book(item))
                 if (!you.spell_library[st] && you_can_memorise(st))
                     useless = false;
             return useless;
@@ -3517,7 +3517,7 @@ bool is_useless_item(const item_def &item, bool temp, bool ident)
         // If we're here, it's a manual.
         if (you.skills[item.plus] >= 27)
             return true;
-        return is_useless_skill((skill_type)item.plus);
+        return is_useless_skill((ESkillType)item.plus);
 
     case OBJ_TALISMANS:
         return !cannot_put_on_talisman_reason(item, temp).empty();
@@ -3697,7 +3697,7 @@ void init_item_name_cache()
                 }
                 const bool removed = item_type_removed(base_type, sub_type)
                     || base_type == OBJ_BOOKS && sub_type == BOOK_MANUAL
-                        && is_removed_skill(static_cast<skill_type>(item.plus));
+                        && is_removed_skill(static_cast<ESkillType>(item.plus));
 
                 if (!item_names_cache.count(name))
                 {

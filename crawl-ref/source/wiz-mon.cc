@@ -74,7 +74,7 @@ void wizard_create_spec_monster_name()
         string newerr = "yes";
         // Try for a partial match, but not if the user accidentally entered
         // only a few letters.
-        monster_type partial = get_monster_by_name(specs, true);
+        EMonsterType partial = get_monster_by_name(specs, true);
         if (strlen(specs) >= 3 && partial != MONS_PROGRAM_BUG)
         {
             mlist.clear();
@@ -95,8 +95,8 @@ void wizard_create_spec_monster_name()
         return;
     }
 
-    monster_type type =
-        fixup_zombie_type(static_cast<monster_type>(mspec.type),
+    EMonsterType type =
+        fixup_zombie_type(static_cast<EMonsterType>(mspec.type),
                           mspec.monbase);
 
     coord_def place = find_newmons_square(type, you.pos(), 2, you.current_vision);
@@ -127,8 +127,8 @@ void wizard_create_spec_monster_name()
 
 static bool _sort_monster_list(int a, int b)
 {
-    const monster* m1 = &env.mons[a];
-    const monster* m2 = &env.mons[b];
+    const Monster* m1 = &env.mons[a];
+    const Monster* m2 = &env.mons[b];
 
     if (m1->alive() != m2->alive())
         return m1->alive();
@@ -174,7 +174,7 @@ void debug_list_monsters()
         if (invalid_monster_index(idx))
             continue;
 
-        const monster* mi(&env.mons[idx]);
+        const Monster* mi(&env.mons[idx]);
         if (!mi->alive())
             continue;
 
@@ -298,7 +298,7 @@ void debug_stethoscope(int mon)
         i = env.mgrid(stethpos);
     }
 
-    monster& mons(env.mons[i]);
+    Monster& mons(env.mons[i]);
 
     // Print type of monster.
     mprf(MSGCH_DIAGNOSTICS, "%s (id #%d; type=%d loc=(%d,%d) align=%s)",
@@ -336,7 +336,7 @@ void debug_stethoscope(int mon)
     }
 
     // Print habitat and behaviour information.
-    const actor * const summoner = actor_by_mid(mons.summoner);
+    const Actor * const summoner = actor_by_mid(mons.summoner);
     mprf(MSGCH_DIAGNOSTICS,
          "hab=%s beh=%s(%d) foe=%s(%d) mem=%d target=(%d,%d) "
          "firing_pos=(%d,%d) patrol_point=(%d,%d) god=%s%s",
@@ -498,7 +498,7 @@ void wizard_dismiss_all_monsters(bool force_all)
         autotoggle_autopickup(false);
 }
 
-void debug_make_monster_shout(monster* mon)
+void debug_make_monster_shout(Monster* mon)
 {
     mprf(MSGCH_PROMPT, "Make the monster (S)hout or (T)alk? ");
 
@@ -547,7 +547,7 @@ void debug_make_monster_shout(monster* mon)
     mpr("== Done ==");
 }
 
-void wizard_apply_monster_blessing(monster* mon)
+void wizard_apply_monster_blessing(Monster* mon)
 {
     mprf(MSGCH_PROMPT, "Apply blessing of the (S)hining One? ");
 
@@ -559,13 +559,13 @@ void wizard_apply_monster_blessing(monster* mon)
         canned_msg(MSG_OK);
         return;
     }
-    god_type god = GOD_SHINING_ONE;
+    EGodType god = GOD_SHINING_ONE;
 
     if (!bless_follower(mon, god, true))
         mprf("%s won't bless this monster for you!", god_name(god).c_str());
 }
 
-void wizard_give_monster_item(monster* mon)
+void wizard_give_monster_item(Monster* mon)
 {
     mon_itemuse_type item_use = mons_itemuse(*mon);
     if (item_use < MONUSE_STARTING_EQUIPMENT)
@@ -631,10 +631,10 @@ static void _move_monster(const coord_def& where, int idx1)
     if (!moves.isValid || !in_bounds(moves.target))
         return;
 
-    monster* mon1 = &env.mons[idx1];
+    Monster* mon1 = &env.mons[idx1];
 
     const int idx2 = env.mgrid(moves.target);
-    monster* mon2 = monster_at(moves.target);
+    Monster* mon2 = monster_at(moves.target);
 
     mon1->move_to(moves.target, MV_INTERNAL | MV_NO_MGRID_UPDATE);
     env.mgrid(moves.target) = idx1;
@@ -690,7 +690,7 @@ void wizard_move_player_or_monster(const coord_def& where)
     already_moving = false;
 }
 
-void wizard_make_monster_summoned(monster* mon)
+void wizard_make_monster_summoned(Monster* mon)
 {
     if (mon->is_summoned())
     {
@@ -733,7 +733,7 @@ void wizard_make_monster_summoned(monster* mon)
             return;
         }
 
-        spell_type spell = spell_by_name(specs, true);
+        ESpellType spell = spell_by_name(specs, true);
         if (spell == SPELL_NO_SPELL)
         {
             mprf(MSGCH_PROMPT, "No such spell.");
@@ -745,10 +745,10 @@ void wizard_make_monster_summoned(monster* mon)
     mpr("Monster is now summoned.");
 }
 
-void wizard_polymorph_monster(monster* mon)
+void wizard_polymorph_monster(Monster* mon)
 {
-    monster_type old_type =  mon->type;
-    monster_type type     = debug_prompt_for_monster();
+    EMonsterType old_type =  mon->type;
+    EMonsterType type     = debug_prompt_for_monster();
 
     if (type == NUM_MONSTERS)
     {
@@ -824,7 +824,7 @@ void debug_pathfind(int idx)
         return;
     }
 
-    monster& mon = env.mons[idx];
+    Monster& mon = env.mons[idx];
     mprf("Attempting to calculate a path from (%d, %d) to (%d, %d)...",
          mon.pos().x, mon.pos().y, dest.x, dest.y);
     monster_pathfind mp;
@@ -873,7 +873,7 @@ void debug_miscast(int target_index)
 {
     crawl_state.cancel_cmd_repeat();
 
-    actor* target;
+    Actor* target;
     if (target_index == NON_MONSTER)
         target = &you;
     else
@@ -893,7 +893,7 @@ void debug_miscast(int target_index)
         return;
     }
 
-    spell_type spell  = spell_by_name(specs, true);
+    ESpellType spell  = spell_by_name(specs, true);
     spschool school   = school_by_name(specs);
 
     // Prefer exact matches for school name over partial matches for

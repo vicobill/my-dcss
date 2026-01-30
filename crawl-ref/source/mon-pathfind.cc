@@ -32,7 +32,7 @@
 // (These requirements are usually preference of habitat of a specific monster
 // or a limit of the distance between start and any grid on the path.)
 
-int mons_tracking_range(const monster* mon)
+int mons_tracking_range(const Monster* mon)
 {
     int range = 0;
     switch (mons_intel(*mon))
@@ -85,7 +85,7 @@ coord_def monster_pathfind::next_pos(const coord_def &c) const
 
 // The main method in the monster_pathfind class.
 // Returns true if a path was found, else false.
-bool monster_pathfind::init_pathfind(const monster* mon, coord_def dest,
+bool monster_pathfind::init_pathfind(const Monster* mon, coord_def dest,
                                      bool diag, bool msg, bool pass_unmapped)
 {
     mons   = mon;
@@ -132,7 +132,7 @@ bool monster_pathfind::init_pathfind(coord_def src, coord_def dest, bool doors,
     return start_pathfind(msg);
 }
 
-void monster_pathfind::fill_traversability(const monster* mon, int _range,
+void monster_pathfind::fill_traversability(const Monster* mon, int _range,
                                            bool no_actors)
 {
     mons   = mon;
@@ -446,7 +446,7 @@ bool monster_pathfind::traversable(const coord_def& p)
     if (traverse_no_actors && actor_at(p))
         return false;
 
-    if (monster* mon_at = monster_at(p))
+    if (Monster* mon_at = monster_at(p))
     {
         // XXX: Ugly hack to make thorn hunters use their briars for defensive
         //      cover instead of just pathing around them.

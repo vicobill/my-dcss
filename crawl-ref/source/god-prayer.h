@@ -8,6 +8,6 @@
 #include "god-type.h"
 
 string god_prayer_reaction();
-void try_god_conversion(god_type god);
+void try_god_conversion(EGodType god);
 
 int zin_tithe(const item_def& item, int quant, bool converting = false);

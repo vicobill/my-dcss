@@ -1682,12 +1682,12 @@ static void _construct_weapon_menu(const newgame_def& ng,
                                    shared_ptr<OuterMenu>& sub_items)
 {
     struct weapon_menu_item {
-        skill_type skill;
+        ESkillType skill;
         string label;
         tileidx_t tile;
-        weapon_menu_item(skill_type _skill, string _label, tileidx_t _tile)
+        weapon_menu_item(ESkillType _skill, string _label, tileidx_t _tile)
             : skill(std::move(_skill)), label(std::move(_label)), tile(std::move(_tile)) {};
-        weapon_menu_item(skill_type _skill, string _label)
+        weapon_menu_item(ESkillType _skill, string _label)
             : skill(std::move(_skill)), label(std::move(_label)), tile(0) {};
     };
     vector<weapon_menu_item> choices;

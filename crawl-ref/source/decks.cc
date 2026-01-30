@@ -137,7 +137,7 @@ static map<deck_type, deck_type_data> all_decks =
     } },
 };
 
-vector<ability_type> deck_ability = {
+vector<EAbilityType> deck_ability = {
     ABIL_NEMELEX_DRAW_ESCAPE,
     ABIL_NEMELEX_DRAW_DESTRUCTION,
     ABIL_NEMELEX_DRAW_SUMMONING,
@@ -514,7 +514,7 @@ string deck_description(deck_type deck)
  *
  * @return the deck
  */
-deck_type ability_deck(ability_type abil)
+deck_type ability_deck(EAbilityType abil)
 {
     auto deck = find(deck_ability.begin(), deck_ability.end(), abil);
 
@@ -645,12 +645,12 @@ bool deck_draw(deck_type deck)
     return true;
 }
 
-spret deck_stack(bool fail)
+ESpret deck_stack(bool fail)
 {
     if (crawl_state.is_replaying_keys())
     {
         crawl_state.cancel_cmd_all("You can't repeat Stack Five.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     int total_cards = 0;
@@ -662,27 +662,27 @@ spret deck_stack(bool fail)
                                           false, 0))
     {
         canned_msg(MSG_OK);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (!total_cards)
     {
         mpr("You are out of cards!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (total_cards < 5 && !yesno("You have fewer than five cards, "
                                   "stack them anyway?", false, 0))
     {
         canned_msg(MSG_OK);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
 
     you.props[NEMELEX_STACK_KEY].get_vector().clear();
     run_uncancel(UNC_STACK_FIVE, min(total_cards, 5));
-    return spret::success;
+    return ESpret::success;
 }
 
 class StackFiveMenu : public Menu
@@ -867,20 +867,20 @@ bool stack_five(int to_stack)
 }
 
 // Draw the top four cards of an deck and play them all.
-// Return spret::abort if the operation was failed/aborted along the way.
-spret deck_deal(bool fail)
+// Return ESpret::abort if the operation was failed/aborted along the way.
+ESpret deck_deal(bool fail)
 {
     deck_type choice = _choose_deck("Deal");
 
     if (choice == NUM_DECKS)
-        return spret::abort;
+        return ESpret::abort;
 
     int num_cards = deck_cards(choice);
 
     if (!num_cards)
     {
         mpr("That deck is empty!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -890,36 +890,36 @@ spret deck_deal(bool fail)
     for (int i = 0; i < num_to_deal; ++i)
         _evoke_deck(choice, true);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 // Draw the next three cards, discard two and pick one.
-spret deck_triple_draw(bool fail)
+ESpret deck_triple_draw(bool fail)
 {
     if (crawl_state.is_replaying_keys())
     {
         crawl_state.cancel_cmd_all("You can't repeat Triple Draw.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     deck_type choice = _choose_deck();
 
     if (choice == NUM_DECKS)
-        return spret::abort;
+        return ESpret::abort;
 
     int num_cards = deck_cards(choice);
 
     if (!num_cards)
     {
         mpr("That deck is empty!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (num_cards < 3 && !yesno("There's fewer than three cards, "
                                 "still triple draw?", false, 0))
     {
         canned_msg(MSG_OK);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -929,7 +929,7 @@ spret deck_triple_draw(bool fail)
         // Only one card to draw, so just draw it.
         mpr("There's only one card left!");
         _evoke_deck(choice);
-        return spret::success;
+        return ESpret::success;
     }
 
     const int num_to_draw = min(num_cards, 3);
@@ -943,7 +943,7 @@ spret deck_triple_draw(bool fail)
         draw.push_back(_random_card(choice));
 
     run_uncancel(UNC_DRAW_THREE, 0);
-    return spret::success;
+    return ESpret::success;
 }
 
 bool draw_three()
@@ -1025,7 +1025,7 @@ static void _velocity_card(int power)
         did_something = true;
     }
 
-    if (!apply_visible_monsters([=](monster& mon)
+    if (!apply_visible_monsters([=](Monster& mon)
           {
               bool affected = false;
               if (!mons_invuln_will(mon))
@@ -1080,7 +1080,7 @@ static void _exile_card(int power)
     for (int i = 0; i < 1 + extra_targets; ++i)
     {
         // Pick a random monster nearby to banish.
-        monster* mon_to_banish = choose_random_nearby_monster();
+        Monster* mon_to_banish = choose_random_nearby_monster();
 
         // Bonus banishments only banish monsters.
         if (i != 0 && !mon_to_banish)
@@ -1093,7 +1093,7 @@ static void _exile_card(int power)
     }
 }
 
-static monster* _friendly(monster_type mt, int dur)
+static Monster* _friendly(EMonsterType mt, int dur)
 {
     return create_monster(mgen_data(mt, BEH_FRIENDLY, you.pos(), MHITYOU,
                                     MG_AUTOFOE)
@@ -1124,7 +1124,7 @@ static void _damaging_card(card_type card, int power,
             done_prompt = true;
             mpr(prompt);
             mpr("You radiate a wave of entropy!");
-            apply_visible_monsters([](monster& mons)
+            apply_visible_monsters([](Monster& mons)
             {
                 return !mons.wont_attack()
                        && mons_is_threatening(mons)
@@ -1153,7 +1153,7 @@ static void _damaging_card(card_type card, int power,
         break;
     }
 
-    bolt beam;
+    Bolt beam;
     beam.range = LOS_RADIUS;
 
     direction_chooser_args args;
@@ -1202,7 +1202,7 @@ static void _godly_wrath()
 {
     for (int tries = 0; tries < 100; tries++)
     {
-        god_type god = random_god();
+        EGodType god = random_god();
 
         // Don't recursively make player draw from the Deck of Punishment.
         if (god != GOD_NEMELEX_XOBEH && divine_retribution(god))
@@ -1217,7 +1217,7 @@ static void _summon_demon_card(int power)
     const int power_level = _get_power_level(power);
     // one demon (potentially hostile), and one other demonic creature (always
     // friendly)
-    monster_type dct, dct2;
+    EMonsterType dct, dct2;
     switch (power_level)
     {
     case 0:
@@ -1262,7 +1262,7 @@ static void _elements_card(int power)
 {
 
     const int power_level = _get_power_level(power);
-    const monster_type element_list[][3] =
+    const EMonsterType element_list[][3] =
     {
         {MONS_RAIJU, MONS_WIND_DRAKE, MONS_SHOCK_SERPENT},
         {MONS_BASILISK, MONS_CATOBLEPAS, MONS_WAR_GARGOYLE},
@@ -1284,7 +1284,7 @@ static void _summon_dancing_weapon(int power)
 {
     const int power_level = _get_power_level(power);
 
-    monster *mon =
+    Monster *mon =
         create_monster(
             mgen_data(MONS_DANCING_WEAPON, BEH_FRIENDLY, you.pos(), MHITYOU,
                       MG_AUTOFOE).set_summoned(&you, 0, summ_dur(power_level + 2)),
@@ -1372,13 +1372,13 @@ static void _summon_bee(int power)
 static void _summon_rangers(int power)
 {
     const int power_level = _get_power_level(power);
-    const monster_type dctr = MONS_CENTAUR_WARRIOR,
+    const EMonsterType dctr = MONS_CENTAUR_WARRIOR,
                        dctr2 = MONS_NAGA_SHARPSHOOTER,
                        dctr3 = MONS_DEEP_ELF_MASTER_ARCHER;
 
-    const monster_type base_choice = power_level == 2 ? dctr2 :
+    const EMonsterType base_choice = power_level == 2 ? dctr2 :
                                                         dctr;
-    monster_type placed_choice  = power_level == 2 ? dctr3 :
+    EMonsterType placed_choice  = power_level == 2 ? dctr3 :
                                   power_level == 1 ? dctr2 :
                                                      dctr;
     const bool extra_monster = coinflip();
@@ -1413,7 +1413,7 @@ static void _cloud_card(int power)
     vector<coord_def> cloud_pos;
     for (radius_iterator di(you.pos(), LOS_NO_TRANS); di; ++di)
     {
-        monster *mons = monster_at(*di);
+        Monster *mons = monster_at(*di);
 
         if (!mons || mons->wont_attack() || !mons_is_threatening(*mons))
             continue;
@@ -1491,7 +1491,7 @@ static void _storm_card(int power)
     bool heard = false;
     for (auto p : targets)
     {
-        bolt beam;
+        Bolt beam;
         beam.flavour           = BEAM_ELECTRICITY;
         beam.is_explosion      = true;
         beam.glyph             = dchar_glyph(DCHAR_FIRED_BURST);
@@ -1528,7 +1528,7 @@ static void _storm_card(int power)
 static void _illusion_card(int power)
 {
     const int power_level = _get_power_level(power);
-    monster* mon = get_free_monster();
+    Monster* mon = get_free_monster();
 
     if (!mon || monster_at(you.pos()))
         return;
@@ -1540,7 +1540,7 @@ static void _illusion_card(int power)
     mon->mid = MID_PLAYER;
     env.mgrid(you.pos()) = mon->mindex();
 
-    mons_summon_illusion_from(mon, (actor *)&you, SPELL_NO_SPELL, power_level);
+    mons_summon_illusion_from(mon, (Actor *)&you, SPELL_NO_SPELL, power_level);
     mon->reset();
 }
 
@@ -1548,7 +1548,7 @@ static void _degeneration_card(int power)
 {
     const int power_level = _get_power_level(power);
 
-    if (!apply_visible_monsters([power_level](monster& mons)
+    if (!apply_visible_monsters([power_level](Monster& mons)
            {
                if (mons.wont_attack() || !mons_is_threatening(mons))
                    return false;
@@ -1584,7 +1584,7 @@ static void _wild_magic_card(int power)
 
     for (radius_iterator di(you.pos(), LOS_NO_TRANS); di; ++di)
     {
-        monster *mons = monster_at(*di);
+        Monster *mons = monster_at(*di);
 
         if (!mons || mons->wont_attack() || !mons_is_threatening(*mons))
             continue;

@@ -272,7 +272,7 @@ static const vector<god_passive> god_passives[] =
 };
 COMPILE_CHECK(ARRAYSZ(god_passives) == NUM_GODS);
 
-static bool _god_gives_passive_if(god_type god, passive_t passive,
+static bool _god_gives_passive_if(EGodType god, passive_t passive,
                                   function<bool(const god_passive&)> condition)
 {
     const auto &pasvec = god_passives[god];
@@ -281,7 +281,7 @@ static bool _god_gives_passive_if(god_type god, passive_t passive,
                   { return p.pasv == passive && condition(p); });
 }
 
-bool god_gives_passive(god_type god, passive_t passive)
+bool god_gives_passive(EGodType god, passive_t passive)
 {
   return _god_gives_passive_if(god, passive,
                                [] (god_passive /*p*/) { return true; });
@@ -395,7 +395,7 @@ static void _curse_boost_skills(const item_def &item)
 
     for (auto& curse : item.props[CURSE_KNOWLEDGE_KEY].get_vector())
     {
-        for (skill_type sk : curse_skills(curse))
+        for (ESkillType sk : curse_skills(curse))
         {
             if (you.skill_boost.count(sk))
                 you.skill_boost[sk]++;
@@ -575,15 +575,15 @@ int ash_detect_portals(bool all)
     return portals_found;
 }
 
-monster_type ash_monster_tier(const monster *mon)
+EMonsterType ash_monster_tier(const Monster *mon)
 {
-    return monster_type(MONS_SENSED_TRIVIAL + monster_info(mon).threat);
+    return EMonsterType(MONS_SENSED_TRIVIAL + monster_info(mon).threat);
 }
 
 /**
  * Does the player have an ash skill boost for a particular skill?
  */
-bool ash_has_skill_boost(skill_type sk)
+bool ash_has_skill_boost(ESkillType sk)
 {
     return have_passive(passive_t::bondage_skill_boost)
            && you.skill_boost.count(sk) && you.skill_boost.find(sk)->second;
@@ -596,7 +596,7 @@ bool ash_has_skill_boost(skill_type sk)
  *
  * @return the skill point bonus to use.
  */
-unsigned int ash_skill_point_boost(skill_type sk, int scaled_skill)
+unsigned int ash_skill_point_boost(ESkillType sk, int scaled_skill)
 {
     unsigned int skill_points = 0;
     const int scale = 10;
@@ -607,7 +607,7 @@ unsigned int ash_skill_point_boost(skill_type sk, int scaled_skill)
     return skill_points;
 }
 
-int ash_skill_boost(skill_type sk, int scale)
+int ash_skill_boost(ESkillType sk, int scale)
 {
     // It gives a bonus to skill points. The formula is:
     // ( curses * 4 / 3 + 1 ) * (piety_rank + 1) * skill_level
@@ -709,7 +709,7 @@ void qazlal_storm_clouds()
             continue;
 
         // Don't create clouds over firewood (to avoid message spam)
-        const monster * mon = monster_at(*ri);
+        const Monster * mon = monster_at(*ri);
         if (mon && mon->is_firewood())
             continue;
 
@@ -759,7 +759,7 @@ void qazlal_storm_clouds()
  * @param flavour the beam type.
  * @param strength The adaptations will trigger strength in (11 - piety_rank()) times. In practice, this is mostly called with a value of 2.
  */
-void qazlal_element_adapt(beam_type flavour, int strength)
+void qazlal_element_adapt(EBeamType flavour, int strength)
 {
     if (strength <= 0
         || !have_passive(passive_t::elemental_adaptation)
@@ -768,7 +768,7 @@ void qazlal_element_adapt(beam_type flavour, int strength)
         return;
     }
 
-    beam_type what = BEAM_NONE;
+    EBeamType what = BEAM_NONE;
     duration_type dur = NUM_DURATIONS;
     string descript = "";
     switch (get_beam_resist_type(flavour))
@@ -841,7 +841,7 @@ void qazlal_element_adapt(beam_type flavour, int strength)
  *
  * @return bool Whether or not whether the worshipper will attempt to interfere.
  */
-bool does_ru_wanna_redirect(const monster &mon)
+bool does_ru_wanna_redirect(const Monster &mon)
 {
     return have_passive(passive_t::aura_of_power)
             && !mon.friendly()
@@ -883,9 +883,9 @@ static bool _shadow_target_exists()
 }
 
 // Gets all eligible enemy targets in view of the player, in random order
-static vector<monster*> _get_shadow_targets()
+static vector<Monster*> _get_shadow_targets()
 {
-    vector<monster*> valid_targs;
+    vector<Monster*> valid_targs;
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
         if (you.can_see(**mi) && !mi->wont_attack() && !mi->is_firewood())
             valid_targs.push_back(*mi);
@@ -927,13 +927,13 @@ static bool _shadow_will_act(bool spell, bool melee)
     return true;
 }
 
-void dithmenos_cleanup_player_shadow(monster* shadow)
+void dithmenos_cleanup_player_shadow(Monster* shadow)
 {
     if (shadow && dithmenos_get_player_shadow() == shadow)
         you.props.erase(DITH_SHADOW_MID_KEY);
 }
 
-monster* dithmenos_get_player_shadow()
+Monster* dithmenos_get_player_shadow()
 {
     if (!you.props.exists(DITH_SHADOW_MID_KEY))
         return nullptr;
@@ -966,7 +966,7 @@ static int _clone_player_weapon(const item_def* wpn)
     return index;
 }
 
-monster* create_player_shadow(coord_def pos, bool friendly, spell_type spell_known)
+Monster* create_player_shadow(coord_def pos, bool friendly, ESpellType spell_known)
 {
     // If a player shadow already exists, remove it first.
     // But save some state, in case it was currently in decoy mode.
@@ -1023,7 +1023,7 @@ monster* create_player_shadow(coord_def pos, bool friendly, spell_type spell_kno
     else
         mg.set_summoned(&you, SPELL_NO_SPELL, random_range(4, 6) * BASELINE_DELAY, false);
 
-    monster* mon = create_monster(mg);
+    Monster* mon = create_monster(mg);
     if (!mon)
     {
         if (wpn_index)
@@ -1099,7 +1099,7 @@ monster* create_player_shadow(coord_def pos, bool friendly, spell_type spell_kno
  * @return          Whether the player is melee range of the target, using
  *                  their current weapon.
  */
-static bool _in_melee_range(actor* target)
+static bool _in_melee_range(Actor* target)
 {
     const int dist = (you.pos() - target->pos()).rdist();
     return dist <= you.reach_range();
@@ -1157,7 +1157,7 @@ static coord_def _find_shadow_melee_position(coord_def target_pos, int reach)
     return coord_def(0, 0);
 }
 
-void dithmenos_shadow_melee(actor* initial_target)
+void dithmenos_shadow_melee(Actor* initial_target)
 {
     if (!_shadow_will_act(false, true))
         return;
@@ -1169,7 +1169,7 @@ void dithmenos_shadow_melee(actor* initial_target)
     // If we pick a target and there is no room to place a shadow in reach of
     // that target, try another target instead.
     const int reach = you.reach_range();
-    monster* target = nullptr;
+    Monster* target = nullptr;
     coord_def pos;
     if (initial_target && initial_target->alive() && _in_melee_range(initial_target))
         pos = _find_shadow_melee_position(initial_target->pos(), reach);
@@ -1178,7 +1178,7 @@ void dithmenos_shadow_melee(actor* initial_target)
     {
         for (distance_iterator di(you.pos(), true, true, reach); di; ++di)
         {
-            monster* mons = monster_at(*di);
+            Monster* mons = monster_at(*di);
             if (!mons || mons->is_firewood() || mons_aligned(&you, mons))
                 continue;
 
@@ -1198,7 +1198,7 @@ void dithmenos_shadow_melee(actor* initial_target)
         return;
 
     // Now create the shadow monster (or grab an existing one) and make it attack
-    monster* mon = create_player_shadow(pos);
+    Monster* mon = create_player_shadow(pos);
     if (!mon)
         return;
 
@@ -1221,9 +1221,9 @@ void dithmenos_shadow_melee(actor* initial_target)
 
 // Determine the first monster that could be hit by an arrow fired from one spot
 // to another spot (ignoring the player, since our shadow can shoot through us).
-static monster* _find_shot_target(coord_def origin, coord_def aim)
+static Monster* _find_shot_target(coord_def origin, coord_def aim)
 {
-    monster* targ = nullptr;
+    Monster* targ = nullptr;
     ray_def ray;
     if (!find_ray(origin, aim, ray, opc_solid))
         return targ;
@@ -1233,14 +1233,14 @@ static monster* _find_shot_target(coord_def origin, coord_def aim)
         const coord_def pos = ray.pos();
         if (grid_distance(pos, origin) > LOS_RADIUS || !you.see_cell_no_trans(pos))
             break;
-        else if (monster* mon = monster_at(pos))
+        else if (Monster* mon = monster_at(pos))
             return mon;
     }
 
     return nullptr;
 }
 
-static coord_def _find_preferred_shadow_shoot_position(monster* target)
+static coord_def _find_preferred_shadow_shoot_position(Monster* target)
 {
     // First, test spots at range 2-3 from the player
     vector<coord_def> spots;
@@ -1276,7 +1276,7 @@ static coord_def _find_preferred_shadow_shoot_position(monster* target)
 static bool _simple_shot_tracer(coord_def source, coord_def target,
                                     mid_t source_mid = MID_PLAYER_SHADOW_DUMMY)
 {
-    bolt tracer;
+    Bolt tracer;
     tracer.attitude = ATT_FRIENDLY;
     tracer.range = LOS_RADIUS;
     tracer.source = source;
@@ -1332,7 +1332,7 @@ static coord_def _find_any_shadow_shoot_position(coord_def& aim)
 {
     // Find all valid targets immediately, so we can properly iterate through
     // then in random order for each possible shadow position.
-    vector<monster*> valid_targs = _get_shadow_targets();
+    vector<Monster*> valid_targs = _get_shadow_targets();
 
     // Nothing to shoot at.
     if (valid_targs.empty())
@@ -1374,7 +1374,7 @@ static coord_def _find_any_shadow_shoot_position(coord_def& aim)
 // Returns the target it's comfortable aiming at (or (0,0) if there isn't one)
 static coord_def _shadow_already_okay_for_ranged(coord_def preferred_target)
 {
-    monster* shadow = dithmenos_get_player_shadow();
+    Monster* shadow = dithmenos_get_player_shadow();
     if (!shadow)
         return coord_def();
 
@@ -1386,7 +1386,7 @@ static coord_def _shadow_already_okay_for_ranged(coord_def preferred_target)
         return preferred_target;
     else if (shadow->props.exists(DITH_SHADOW_LAST_TARGET_KEY))
     {
-        monster* targ = monster_by_mid(shadow->props[DITH_SHADOW_LAST_TARGET_KEY].get_int());
+        Monster* targ = monster_by_mid(shadow->props[DITH_SHADOW_LAST_TARGET_KEY].get_int());
         if (!targ || !targ->alive())
             return coord_def();
 
@@ -1407,7 +1407,7 @@ void dithmenos_shadow_shoot(const coord_def& targ, missile_type thrown_projectil
     // target used by the player to fire their own shot and stopping at the first
     // hostile thing we see in that path.
     coord_def aim = targ;
-    monster* target = _find_shot_target(you.pos(), targ);
+    Monster* target = _find_shot_target(you.pos(), targ);
     if (target && mons_aligned(&you, target))
         target = nullptr;
 
@@ -1437,7 +1437,7 @@ void dithmenos_shadow_shoot(const coord_def& targ, missile_type thrown_projectil
     if (existing_target.origin() && pos.origin())
         return;
 
-    monster* mon = (existing_target.origin() ? create_player_shadow(pos)
+    Monster* mon = (existing_target.origin() ? create_player_shadow(pos)
                                              : dithmenos_get_player_shadow());
 
     if (!mon)
@@ -1515,7 +1515,7 @@ void dithmenos_shadow_shoot(const coord_def& targ, missile_type thrown_projectil
 
 static int _shadow_zap_tracer(zap_type ztype, coord_def source, coord_def target)
 {
-    bolt tracer;
+    Bolt tracer;
 
     zappy(ztype, 100, true, tracer);
 
@@ -1539,7 +1539,7 @@ static coord_def _find_shadow_zap_position(zap_type ztype, coord_def& aim)
 {
     // Find all valid targets immediately, so we can properly iterate through
     // then in random order for each possible shadow position.
-    vector<monster*> valid_targs = _get_shadow_targets();
+    vector<Monster*> valid_targs = _get_shadow_targets();
 
     // Nothing to shoot at.
     if (valid_targs.empty())
@@ -1594,7 +1594,7 @@ static coord_def _find_shadow_zap_position(zap_type ztype, coord_def& aim)
 static coord_def _find_shadow_aoe_position(int radius, bool test_bind = false,
                                            bool near_walls = false)
 {
-    vector<monster*> valid_targs = _get_shadow_targets();
+    vector<Monster*> valid_targs = _get_shadow_targets();
 
     // Nothing to shoot at.
     if (valid_targs.empty())
@@ -1652,7 +1652,7 @@ static coord_def _find_shadow_prism_position(coord_def& aim)
     // we don't need to be too smart about this. It's expected that some prisms
     // won't detonate usefully, but in exchange others will be very good)
 
-    vector<monster*> valid_targs = _get_shadow_targets();
+    vector<Monster*> valid_targs = _get_shadow_targets();
 
     // Nothing to shoot at.
     if (valid_targs.empty())
@@ -1723,9 +1723,9 @@ static coord_def _find_shadow_prism_position(coord_def& aim)
     return coord_def();
 }
 
-static spell_type _get_shadow_spell(spell_type player_spell)
+static ESpellType _get_shadow_spell(ESpellType player_spell)
 {
-    vector<spell_type> spells;
+    vector<ESpellType> spells;
 
     const spschools_type schools = get_spell_disciplines(player_spell);
 
@@ -1755,12 +1755,12 @@ static spell_type _get_shadow_spell(spell_type player_spell)
     return spells[random2(spells.size())];
 }
 
-void dithmenos_shadow_spell(spell_type spell)
+void dithmenos_shadow_spell(ESpellType spell)
 {
     if (!_shadow_will_act(true, false))
         return;
 
-    spell_type shadow_spell = _get_shadow_spell(spell);
+    ESpellType shadow_spell = _get_shadow_spell(spell);
 
     coord_def pos, aim;
 
@@ -1813,7 +1813,7 @@ void dithmenos_shadow_spell(spell_type spell)
     if (pos.origin())
         return;
 
-    monster* mon = create_player_shadow(pos);
+    Monster* mon = create_player_shadow(pos);
     if (!mon)
         return;
 
@@ -1829,7 +1829,7 @@ void dithmenos_shadow_spell(spell_type spell)
     int spell_hd = div_rand_round((you.experience_level + spell_difficulty(spell) * 4) * 2, 7);
     mon->props[DITH_SHADOW_SPELLPOWER_KEY] = spell_hd;
 
-    bolt beam;
+    Bolt beam;
     setup_mons_cast(mon, beam, shadow_spell);
     beam.target = aim;
     mons_cast(mon, beam, shadow_spell, MON_SPELL_WIZARD);
@@ -1915,7 +1915,7 @@ bool wu_jian_has_momentum(wu_jian_attack_type attack_type)
            && attack_type != WU_JIAN_ATTACK_NONE;
 }
 
-static bool _can_attack_martial(const monster* mons)
+static bool _can_attack_martial(const Monster* mons)
 {
     return !(mons->wont_attack()
              || mons->is_firewood()
@@ -1953,7 +1953,7 @@ static bool _wu_jian_lunge(coord_def old_pos, coord_def new_pos,
 {
     coord_def lunge_direction = (new_pos - old_pos).sgn();
     coord_def potential_target = new_pos + lunge_direction;
-    monster* mons = monster_at(potential_target);
+    Monster* mons = monster_at(potential_target);
 
     if (!mons || !_can_attack_martial(mons) || !mons->alive())
         return false;
@@ -1988,9 +1988,9 @@ static bool _wu_jian_lunge(coord_def old_pos, coord_def new_pos,
 }
 
 // Monsters adjacent to the given pos that are valid targets for whirlwind.
-static vector<monster*> _get_whirlwind_targets(coord_def pos)
+static vector<Monster*> _get_whirlwind_targets(coord_def pos)
 {
-    vector<monster*> targets;
+    vector<Monster*> targets;
     for (adjacent_iterator ai(pos, true); ai; ++ai)
         if (monster_at(*ai) && _can_attack_martial(monster_at(*ai)))
             targets.push_back(monster_at(*ai));
@@ -2001,12 +2001,12 @@ static vector<monster*> _get_whirlwind_targets(coord_def pos)
 static bool _wu_jian_whirlwind(coord_def old_pos, coord_def new_pos,
                                bool check_only)
 {
-    const vector<monster*> targets = _get_whirlwind_targets(new_pos);
+    const vector<Monster*> targets = _get_whirlwind_targets(new_pos);
     if (targets.empty())
         return false;
 
-    const vector<monster*> old_targets = _get_whirlwind_targets(old_pos);
-    vector<monster*> common_targets;
+    const vector<Monster*> old_targets = _get_whirlwind_targets(old_pos);
+    vector<Monster*> common_targets;
     set_intersection(targets.begin(), targets.end(),
                      old_targets.begin(), old_targets.end(),
                      back_inserter(common_targets));
@@ -2077,19 +2077,19 @@ static bool _wu_jian_trigger_martial_arts(coord_def old_pos,
 }
 
 // Return a monster at pos which a wall jump could attack, nullptr if none.
-monster *wu_jian_wall_jump_monster_at(const coord_def &pos)
+Monster *wu_jian_wall_jump_monster_at(const coord_def &pos)
 {
-    monster *target = monster_at(pos);
+    Monster *target = monster_at(pos);
     if (target && target->alive() && _can_attack_martial(target))
         return target;
     return nullptr;
 }
 
-static vector<monster*> _wu_jian_wall_jump_monsters(const coord_def &pos)
+static vector<Monster*> _wu_jian_wall_jump_monsters(const coord_def &pos)
 {
-    vector<monster*> targets;
+    vector<Monster*> targets;
     for (adjacent_iterator ai(pos, true); ai; ++ai)
-        if (monster *target = wu_jian_wall_jump_monster_at(*ai))
+        if (Monster *target = wu_jian_wall_jump_monster_at(*ai))
             targets.push_back(target);
     return targets;
 }
@@ -2108,7 +2108,7 @@ void wu_jian_wall_jump_effects()
     for (adjacent_iterator ai(you.pos(), true); ai; ++ai)
         place_cloud(CLOUD_DUST, *ai, 1 + random2(3) , &you, 0, -1);
 
-    vector<monster*> targets = _wu_jian_wall_jump_monsters(you.pos());
+    vector<Monster*> targets = _wu_jian_wall_jump_monsters(you.pos());
     bool did_attack = false;
     for (auto target : targets)
     {
@@ -2169,7 +2169,7 @@ static int _check_for_uskayaw_targets(coord_def where)
 {
     if (!cell_has_valid_target(where))
         return 0;
-    monster* mons = monster_at(where);
+    Monster* mons = monster_at(where);
     ASSERT(mons);
 
     if (mons->is_firewood())
@@ -2189,7 +2189,7 @@ static int _prepare_audience(coord_def where)
     if (!_check_for_uskayaw_targets(where))
         return 0;
 
-    monster* mons = monster_at(where);
+    Monster* mons = monster_at(where);
 
     int power =  max(1, random2(1 + you.skill(SK_INVOCATIONS, 2))
                  + you.experience_level - mons->get_hit_dice());
@@ -2227,7 +2227,7 @@ static int _bond_audience(coord_def where)
     if (!_check_for_uskayaw_targets(where))
         return 0;
 
-    monster* mons = monster_at(where);
+    Monster* mons = monster_at(where);
 
     // Don't pain bond monsters that aren't invested in fighting the player
     if (mons->wont_attack())
@@ -2262,7 +2262,7 @@ void uskayaw_bonds_audience()
 
 // Checks whether there is at least one possible Tyrant buff that a given
 // qualifies for, but does not yet have.
-static bool _is_tyrant_buffable(monster* mon)
+static bool _is_tyrant_buffable(Monster* mon)
 {
     return !mon->has_ench(ENCH_HASTE)
             || !mon->has_ench(ENCH_MIGHT)
@@ -2274,7 +2274,7 @@ static bool _is_tyrant_buffable(monster* mon)
 void makhleb_tyrant_buff()
 {
     int count = 0;
-    monster* demon = nullptr;
+    Monster* demon = nullptr;
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
     {
         if (mi->friendly() && mi->was_created_by(you, MON_SUMM_AID)
@@ -2357,7 +2357,7 @@ void makhleb_execution_activate()
 
     for (adjacent_iterator ai(you.pos()); ai; ++ai)
     {
-        monster* mon = monster_at(*ai);
+        Monster* mon = monster_at(*ai);
         if (mon && mon->alive() && !mon->wont_attack())
         {
             melee_attack shred(&you, mon);
@@ -2366,12 +2366,12 @@ void makhleb_execution_activate()
     }
 }
 
-bool makhleb_haemoclasm_trigger_check(const monster& victim)
+bool makhleb_haemoclasm_trigger_check(const Monster& victim)
 {
     int count = 0;
     for (adjacent_iterator ai(victim.pos()); ai; ++ai)
     {
-        if (monster* mons = monster_at(*ai))
+        if (Monster* mons = monster_at(*ai))
         {
             if (!mons->wont_attack() && !mons->is_firewood())
                 ++count;

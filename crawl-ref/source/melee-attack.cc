@@ -73,7 +73,7 @@
  *             BEGIN PUBLIC FUNCTIONS             *
  **************************************************
 */
-melee_attack::melee_attack(actor *attk, actor *defn,
+melee_attack::melee_attack(Actor *attk, Actor *defn,
                            int attack_num, int effective_attack_num)
     :  // Call attack's constructor
     ::attack(attk, defn),
@@ -294,13 +294,13 @@ void melee_attack::handle_phase_blocked()
     bool needs_block_message = needs_message;
     if (defender->wearing_ego(OBJ_WEAPONS, SPWPN_REBUKE))
     {
-        actor* best_targ = nullptr;
+        Actor* best_targ = nullptr;
         for (distance_iterator di(attacker->pos(), true, true, attacker->reach_range()); di; ++di)
         {
             if (!defender->see_cell_no_trans(*di))
                 continue;
 
-            if (actor* act = actor_at(*di))
+            if (Actor* act = actor_at(*di))
             {
                 if (act == attacker || !act->visible_to(defender) || !mons_aligned(attacker, act))
                     continue;
@@ -602,7 +602,7 @@ void melee_attack::try_parry_disarm()
 
 void melee_attack::do_vampire_lifesteal()
 {
-    monster* mon = defender->as_monster();
+    Monster* mon = defender->as_monster();
     if (attacker->is_player()
         && (you.form == transformation::vampire
             || you.form == transformation::bat_swarm)
@@ -656,7 +656,7 @@ void melee_attack::handle_concussion_brand()
     if (defender->stumble_away_from(attack_position, "concussive force"))
     {
         did_move = true;
-        if (monster* mon = defender->as_monster())
+        if (Monster* mon = defender->as_monster())
             mon->stagger(1 + random2(min(10, attacker->attack_delay().roll())) * 3 / 4);
     }
     else if (damage_done > 0)
@@ -691,7 +691,7 @@ void melee_attack::handle_concussion_brand()
     }
 }
 
-static void _apply_flux_contam(monster &m)
+static void _apply_flux_contam(Monster &m)
 {
     const mon_enchant old_glow = m.get_ench(ENCH_CONTAM);
 
@@ -754,7 +754,7 @@ void melee_attack::maybe_do_mesmerism()
 
     for (radius_iterator ri(defender->pos(), radius, C_SQUARE, LOS_NO_TRANS); ri; ++ri)
     {
-        if (actor* act = actor_at(*ri))
+        if (Actor* act = actor_at(*ri))
         {
             if (!act->is_firewood() && !act->clarity()
                 && act->willpower() != WILL_INVULN
@@ -771,7 +771,7 @@ void melee_attack::maybe_do_mesmerism()
         defender->as_monster()->add_ench(mon_enchant(ENCH_ORB_COOLDOWN, defender, random_range(120, 200)));
 }
 
-static void _grow_mushrooms(const monster& mon)
+static void _grow_mushrooms(const Monster& mon)
 {
     // Can't extract position from a reset monster (which may have happened due
     // to disto banishment).
@@ -794,7 +794,7 @@ static void _grow_mushrooms(const monster& mon)
             continue;
 
         mgen.pos = spot;
-        if (monster* shroom = create_monster(mgen))
+        if (Monster* shroom = create_monster(mgen))
         {
             // Randomize detonation time a little.
             shroom->number = random_range(3, 5);
@@ -1063,7 +1063,7 @@ bool melee_attack::handle_phase_hit()
     return true;
 }
 
-static void _inflict_deathly_blight(monster &m)
+static void _inflict_deathly_blight(Monster &m)
 {
     if (m.holiness() & MH_NONLIVING || m.is_peripheral())
         return;
@@ -1142,7 +1142,7 @@ bool melee_attack::handle_phase_aux()
  *
  * @param defender  The monster in question.
  */
-static void _devour(monster &victim)
+static void _devour(Monster &victim)
 {
     // Sometimes, one's eyes are larger than one's stomach-mouth.
     const int size_delta = victim.body_size(PSIZE_BODY)
@@ -1168,9 +1168,9 @@ static void _devour(monster &victim)
     victim.props[NEVER_CORPSE_KEY] = true;
 
     // ... but still drop dragon scales, etc, if appropriate.
-    monster_type orig = victim.type;
+    EMonsterType orig = victim.type;
     if (victim.props.exists(ORIGINAL_TYPE_KEY))
-        orig = (monster_type) victim.props[ORIGINAL_TYPE_KEY].get_int();
+        orig = (EMonsterType) victim.props[ORIGINAL_TYPE_KEY].get_int();
     maybe_drop_monster_organ(victim.type, orig, victim.pos());
 
     you.duration[DUR_ENGORGED] += 10 + random_range(victim.get_experience_level() * 10 / 3,
@@ -1184,7 +1184,7 @@ static void _devour(monster &victim)
  *
  * @param defender  The defender in question.
  */
-static void _consider_devouring(monster &defender)
+static void _consider_devouring(Monster &defender)
 {
     ASSERT(!crawl_state.game_is_arena());
 
@@ -1222,7 +1222,7 @@ static void _consider_devouring(monster &defender)
     _devour(defender);
 }
 
-static void _handle_werewolf_kill_bonus(const monster& victim, bool takedown)
+static void _handle_werewolf_kill_bonus(const Monster& victim, bool takedown)
 {
     if (victim.is_summoned())
         return;
@@ -1363,7 +1363,7 @@ bool melee_attack::handle_phase_multihit()
     if (!is_followup && weapon_multihits(weapon) && defender && defender->alive())
     {
         const int hits_per_targ = weapon_hits_per_swing(*weapon);
-        list<actor*> extra_hits;
+        list<Actor*> extra_hits;
         for (int i = 1; i < hits_per_targ; i++)
             extra_hits.push_back(defender);
         // effective_attack_number will be wrong for a monster that
@@ -1397,7 +1397,7 @@ void melee_attack::handle_phase_end()
 
     if (attacker->alive() && attacker->is_monster())
     {
-        monster* mon_attacker = attacker->as_monster();
+        Monster* mon_attacker = attacker->as_monster();
 
         if (mon_attacker->has_ench(ENCH_ROLLING))
             mon_attacker->del_ench(ENCH_ROLLING);
@@ -1465,13 +1465,13 @@ void melee_attack::copy_params_to(melee_attack &other)
 
 // Perform followup attacks (from cleaving or quick blades).
 // Returns true if at least one of these attacks succeeded.
-bool melee_attack::do_followup_attacks(list<actor*>& targets, bool is_cleaving)
+bool melee_attack::do_followup_attacks(list<Actor*>& targets, bool is_cleaving)
 {
     int new_effective_attack_number = effective_attack_number + 1;
     bool success = false;
     while (attacker->alive() && !targets.empty())
     {
-        actor* def = targets.front();
+        Actor* def = targets.front();
 
         if (def && def->alive() && should_cleave_into(*attacker, *def))
         {
@@ -1495,7 +1495,7 @@ bool melee_attack::do_followup_attacks(list<actor*>& targets, bool is_cleaving)
 void melee_attack::set_weapon(item_def *wpn)
 {
     weapon = mutable_wpn = wpn;
-    if (const monster* mons = attacker->as_monster())
+    if (const Monster* mons = attacker->as_monster())
     {
         damage_brand = mons->damage_brand(attack_number);
         damage_type = mons->damage_type(attack_number);
@@ -1570,7 +1570,7 @@ bool melee_attack::launch_attack_set(bool skip_player_post_attack)
 bool melee_attack::run_monster_attack_set()
 {
     ASSERT(attacker->is_monster());
-    monster* mon = attacker->as_monster();
+    Monster* mon = attacker->as_monster();
 
     const int nrounds = attacker->as_monster()->has_hydra_multi_attack()
         ? attacker->heads() + (attacker->type == MONS_DRAUGR)
@@ -1627,7 +1627,7 @@ bool melee_attack::run_monster_attack_set()
                     break;
                 }
 
-                monster* mons = monster_at(*i);
+                Monster* mons = monster_at(*i);
                 if (mons && !mons_aligned(attacker, mons))
                 {
                     defender = mons;
@@ -1753,7 +1753,7 @@ bool melee_attack::attack()
 
         if (!is_attacking_hostiles && !cleave_targets.empty())
         {
-            for (actor* targ : cleave_targets)
+            for (Actor* targ : cleave_targets)
             {
                 if (!targ->is_firewood() && !mons_aligned(attacker, targ))
                 {
@@ -2847,7 +2847,7 @@ void melee_attack::set_attack_verb(int damage)
     // Take normal hits into account. If the hit is from a weapon with
     // more than one damage type, randomly choose one damage type from
     // it.
-    monster_type defender_genus = mons_genus(defender->type);
+    EMonsterType defender_genus = mons_genus(defender->type);
     switch (weapon ? single_damage_type(*weapon) : -1)
     {
     case DAM_PIERCE:
@@ -3197,7 +3197,7 @@ bool melee_attack::consider_decapitation(int dam)
  * @param defender  The actor in question.
  * @return          Whether the given actor is susceptible to head-choppage.
  */
-static bool actor_can_lose_heads(const actor* defender)
+static bool actor_can_lose_heads(const Actor* defender)
 {
     if (defender->is_monster()
         && defender->as_monster()->has_hydra_multi_attack()
@@ -3354,7 +3354,7 @@ void melee_attack::attacker_sustain_passive_damage()
 
 int melee_attack::staff_damage(stave_type staff) const
 {
-    const skill_type skill = staff_skill(staff);
+    const ESkillType skill = staff_skill(staff);
     if (!x_chance_in_y(attacker->skill(SK_EVOCATIONS, 200)
                      + attacker->skill(skill, 100), 3000))
     {
@@ -3444,7 +3444,7 @@ bool melee_attack::apply_staff_damage()
 
     const stave_type staff = static_cast<stave_type>(weapon->sub_type);
     int dam = staff_damage(staff);
-    const beam_type flavour = staff_damage_type(staff);
+    const EBeamType flavour = staff_damage_type(staff);
     dam = resist_adjust_damage(defender, flavour, dam);
     if (staff == STAFF_EARTH && defender->airborne())
         dam /= 3;
@@ -3688,8 +3688,8 @@ bool melee_attack::mons_do_poison()
     return true;
 }
 
-static void _print_resist_messages(actor* defender, int base_damage,
-                                   beam_type flavour)
+static void _print_resist_messages(Actor* defender, int base_damage,
+                                   EBeamType flavour)
 {
     // check_your_resists is used for the player case to get additional
     // effects such as Xom amusement, melting of icy effects, etc.
@@ -3702,7 +3702,7 @@ static void _print_resist_messages(actor* defender, int base_damage,
         (void)check_your_resists(base_damage, flavour, "");
     else
     {
-        bolt beam;
+        Bolt beam;
         beam.flavour = flavour;
         (void)mons_adjust_flavoured(defender->as_monster(),
                                     beam,
@@ -3963,7 +3963,7 @@ void melee_attack::mons_apply_attack_flavour(attack_flavour flavour)
             if (defender->is_unbreathing())
                 break;
 
-            monster *attkmon = attacker->as_monster();
+            Monster *attkmon = attacker->as_monster();
             attkmon->set_hit_dice(attkmon->get_experience_level() - 1);
             if (attkmon->get_experience_level() <= 0)
                 attacker->as_monster()->suicide();
@@ -4159,7 +4159,7 @@ void melee_attack::mons_apply_attack_flavour(attack_flavour flavour)
                      spell_user ? "magic" : "power");
             }
 
-            monster* vine = attacker->as_monster();
+            Monster* vine = attacker->as_monster();
             if (vine->has_ench(ENCH_ANTIMAGIC)
                 && !defender->is_summoned() && !defender->is_firewood())
             {
@@ -4320,7 +4320,7 @@ void melee_attack::mons_apply_attack_flavour(attack_flavour flavour)
         if (!defender->has_blood() || !attacker->can_go_berserk())
             break;
 
-        monster* mon = attacker->as_monster();
+        Monster* mon = attacker->as_monster();
         if (mon->has_ench(ENCH_MIGHT))
         {
             mon->del_ench(ENCH_MIGHT, true);
@@ -4355,7 +4355,7 @@ void melee_attack::mons_apply_attack_flavour(attack_flavour flavour)
     case AF_SLIMIFY:
         if (defender->can_polymorph())
         {
-            if (monster* mon = defender->as_monster())
+            if (Monster* mon = defender->as_monster())
             {
                 // Rather than adding a new status to track, just make it
                 // a small chance- the only current living perma-allies have
@@ -4451,7 +4451,7 @@ void melee_attack::mons_apply_attack_flavour(attack_flavour flavour)
         if (!one_chance_in(3) || defender->is_player())
             break;
 
-        monster* mdefender = defender->as_monster();
+        Monster* mdefender = defender->as_monster();
         vector<enchant_type> effects;
 
         if (!mdefender->has_ench(ENCH_DRAINED) && defender->res_negative_energy() < 3)
@@ -4514,11 +4514,11 @@ void melee_attack::do_fiery_armour_burn()
         return;
     }
 
-    bolt beam;
+    Bolt beam;
     beam.flavour = BEAM_FIRE;
     beam.thrower = KILL_YOU;
 
-    monster* mon = attacker->as_monster();
+    Monster* mon = attacker->as_monster();
 
     const int pre_ac = roll_dice(2, 4);
     const int post_ac = attacker->apply_ac(pre_ac);
@@ -4548,11 +4548,11 @@ void melee_attack::do_passive_freeze()
         && attacker->alive()
         && adjacent(you.pos(), attacker->as_monster()->pos()))
     {
-        bolt beam;
+        Bolt beam;
         beam.flavour = BEAM_COLD;
         beam.thrower = KILL_YOU;
 
-        monster* mon = attacker->as_monster();
+        Monster* mon = attacker->as_monster();
 
         const int orig_hurted = random2(11);
         // Don't display the adjusted messages...
@@ -4584,7 +4584,7 @@ void melee_attack::mons_do_eyeball_confusion()
         && x_chance_in_y(you.get_mutation_level(MUT_EYEBALLS), 20))
     {
         const int ench_pow = you.get_mutation_level(MUT_EYEBALLS) * 30;
-        monster* mon = attacker->as_monster();
+        Monster* mon = attacker->as_monster();
 
         if (mon->check_willpower(&you, ench_pow) <= 0)
         {
@@ -4599,7 +4599,7 @@ void melee_attack::mons_do_eyeball_confusion()
 
 void melee_attack::mons_do_tendril_disarm()
 {
-    monster* mon = attacker->as_monster();
+    Monster* mon = attacker->as_monster();
 
     if (you.get_mutation_level(MUT_TENDRILS)
         && one_chance_in(5)
@@ -4690,7 +4690,7 @@ void melee_attack::do_spines()
 
 void melee_attack::do_foul_flame()
 {
-    monster* mon = attacker->as_monster();
+    Monster* mon = attacker->as_monster();
 
     if (you.has_mutation(MUT_FOUL_SHADOW)
         && attacker->alive()
@@ -4704,7 +4704,7 @@ void melee_attack::do_foul_flame()
             const int raw_dmg = random_range(mut,
                 div_rand_round(you.experience_level * 3, 4) + mut * 4);
 
-            bolt beam;
+            Bolt beam;
             beam.flavour = BEAM_FOUL_FLAME;
             beam.thrower = KILL_YOU;
             // Don't display the adjusted messages...
@@ -4732,7 +4732,7 @@ void melee_attack::do_foul_flame()
 
 void melee_attack::emit_foul_stench()
 {
-    monster* mon = attacker->as_monster();
+    Monster* mon = attacker->as_monster();
 
     if (you.has_mutation(MUT_FOUL_STENCH)
         && attacker->alive()
@@ -4824,7 +4824,7 @@ void melee_attack::do_valour_beam()
     if (!found_targ)
         return;
 
-    bolt beam;
+    Bolt beam;
     zappy(ZAP_VALOUR_BEAM, weapon_damage(), attacker->is_monster(), beam);
     beam.set_agent(attacker);
     beam.source = attacker->pos();
@@ -5094,7 +5094,7 @@ int melee_attack::calc_mon_to_hit_base()
 int melee_attack::apply_damage_modifiers(int damage)
 {
     ASSERT(attacker->is_monster());
-    monster *as_mon = attacker->as_monster();
+    Monster *as_mon = attacker->as_monster();
 
     // Berserk/mighted monsters get bonus damage.
     if (as_mon->has_ench(ENCH_MIGHT) || as_mon->berserk_or_frenzied())
@@ -5169,7 +5169,7 @@ bool melee_attack::is_sundering_weapon() const
     return damage_brand == SPWPN_SUNDERING;
 }
 
-string mut_aux_attack_desc(mutation_type mut)
+string mut_aux_attack_desc(EMutationType mut)
 {
     // XXX: dedup with _extra_aux_attack()
     switch (mut)
@@ -5259,13 +5259,13 @@ bool coglin_spellmotor_attack()
     // Gather all possible targets in attack range.
     // (We have to manually add aqua form's reaching bonus, since it normally
     // doesn't apply to cleaving attacks.)
-    list<actor*> targets;
+    list<Actor*> targets;
     get_cleave_targets(you, coord_def(), targets, -1, true, nullptr,
                        you.form == transformation::aqua ? 2 : 0);
 
     // Test that we have at least one valid non-prompting attack
-    vector<actor*> targs;
-    for (actor* victim : targets)
+    vector<Actor*> targs;
+    for (Actor* victim : targets)
     {
         if (victim->is_firewood())
             continue;
@@ -5302,14 +5302,14 @@ bool spellclaws_attack(int spell_level)
     }
 
     // Gather all possible targets in attack range
-    list<actor*> targets;
+    list<Actor*> targets;
     get_cleave_targets(you, coord_def(), targets, -1, true);
 
     // Then choose the one with the *most* current health (that wouldn't cause
     // a warning prompt for some reason).
     int most_hp = 0;
-    actor* best_victim = nullptr;
-    for (actor* victim : targets)
+    Actor* best_victim = nullptr;
+    for (Actor* victim : targets)
     {
         if (victim->is_firewood())
             continue;

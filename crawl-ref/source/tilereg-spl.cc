@@ -46,7 +46,7 @@ void SpellRegion::draw_tag()
     if (idx == -1)
         return;
 
-    const spell_type spell = (spell_type) idx;
+    const ESpellType spell = (ESpellType) idx;
     const string failure = failure_rate_to_string(raw_spell_fail(spell));
     string desc = make_stringf("%d MP    %s    (%s)", spell_mana(spell),
                                spell_title(spell), failure.c_str());
@@ -62,12 +62,12 @@ int SpellRegion::handle_mouse(wm_mouse_event &event)
         return 0;
     }
 
-    const spell_type spell = (spell_type) m_items[item_idx].idx;
+    const ESpellType spell = (ESpellType) m_items[item_idx].idx;
     if (event.button == wm_mouse_event::LEFT)
     {
         m_last_clicked_item = item_idx;
         tiles.set_need_redraw();
-        if (cast_a_spell(false, spell) == spret::abort)
+        if (cast_a_spell(false, spell) == ESpret::abort)
             flush_input_buffer(FLUSH_ON_FAILURE);
         return CK_MOUSE_CMD;
     }
@@ -136,7 +136,7 @@ bool SpellRegion::update_alt_text(string &alt)
 
     int idx = m_items[item_idx].idx;
 
-    const spell_type spell = (spell_type) idx;
+    const ESpellType spell = (ESpellType) idx;
 
     describe_info inf;
     get_spell_desc(spell, inf);
@@ -199,7 +199,7 @@ void SpellRegion::update()
     for (int i = 0; i < 52; ++i)
     {
         const char letter = index_to_letter(i);
-        const spell_type spell = get_spell_by_letter(letter);
+        const ESpellType spell = get_spell_by_letter(letter);
         if (spell == SPELL_NO_SPELL)
             continue;
 

@@ -74,19 +74,19 @@ public:
     SkillMenuEntry(coord_def coord);
     int get_id();
     TextItem* get_name_item() const;
-    skill_type get_skill() const;
+    ESkillType get_skill() const;
     bool is_selectable(bool keep_hotkey = true);
     bool is_set(int flag) const;
     bool mastered() const;
     void refresh(bool keep_hotkey);
     void set_display();
     void set_name(bool keep_hotkey);
-    void set_skill(skill_type sk = SK_NONE);
+    void set_skill(ESkillType sk = SK_NONE);
     void set_cost();
     EditableTextItem *get_progress();
 
 private:
-    skill_type m_sk;
+    ESkillType m_sk;
 
 #ifdef USE_TILE_LOCAL
     SkillTextTileItem* m_name;
@@ -150,15 +150,15 @@ public:
 #ifdef USE_TILE_LOCAL
     int get_line_height();
 #endif
-    int get_raw_skill_level(skill_type sk);
-    int get_saved_skill_level(skill_type sk, bool real);
+    int get_raw_skill_level(ESkillType sk);
+    int get_saved_skill_level(ESkillType sk, bool real);
     skill_menu_state get_state(skill_menu_switch sw);
     void help();
     void clear_targets();
     void set_target_mode();
     void cancel_set_target();
-    int read_skill_target(skill_type sk);
-    void select(skill_type sk, int keyn);
+    int read_skill_target(ESkillType sk);
+    void select(ESkillType sk, int keyn);
     void toggle(skill_menu_switch sw);
 
     void init_experience();
@@ -188,7 +188,7 @@ private:
 
     skill_state m_skill_backup;
 
-    SkillMenuEntry* find_entry(skill_type sk);
+    SkillMenuEntry* find_entry(ESkillType sk);
     void init_flags();
     void init_button_row();
     void init_title();
@@ -201,8 +201,8 @@ private:
     void set_skills();
     void set_title();
     void shift_bottom_down();
-    void show_description(skill_type sk);
-    void toggle_practise(skill_type sk, int keyn);
+    void show_description(ESkillType sk);
+    void toggle_practise(ESkillType sk, int keyn);
 
     TextItem* find_closest_selectable(int start_ln, int col);
     void set_links();

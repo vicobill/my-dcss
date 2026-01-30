@@ -42,9 +42,9 @@
 #include "traps.h"
 #include "view.h"
 
-static void _guess_invis_foe_pos(monster* mon)
+static void _guess_invis_foe_pos(Monster* mon)
 {
-    const actor* foe          = mon->get_foe();
+    const Actor* foe          = mon->get_foe();
     const int    guess_radius = 2;
 
     vector<coord_def> possibilities;
@@ -63,7 +63,7 @@ static void _guess_invis_foe_pos(monster* mon)
         mon->target = dgn_random_point_from(mon->pos(), guess_radius);
 }
 
-static bool _is_valid_foe(monster* mon, unsigned short foe)
+static bool _is_valid_foe(Monster* mon, unsigned short foe)
 {
     // Assume a spectral weapon has a valid target
     // Ideally this is not outside special cased like this
@@ -76,19 +76,19 @@ static bool _is_valid_foe(monster* mon, unsigned short foe)
     if (foe < 0 || foe >= MAX_MONSTERS)
         return false;
 
-    const monster* foe_mons = &env.mons[foe];
+    const Monster* foe_mons = &env.mons[foe];
     return foe_mons->alive()
             && monster_los_is_valid(mon, foe_mons)
             && (mon->has_ench(ENCH_FRENZIED) || !mons_aligned(mon, foe_mons));
 }
 
-static void _mon_check_foe_invalid(monster* mon)
+static void _mon_check_foe_invalid(Monster* mon)
 {
     if (!_is_valid_foe(mon, mon->foe))
         mon->foe = MHITNOT;
 }
 
-static bool _mon_tries_regain_los(monster* mon)
+static bool _mon_tries_regain_los(Monster* mon)
 {
     // Only intelligent monsters with ranged attack will try to regain LOS.
     if (mons_intel(*mon) < I_HUMAN || mon->threat_range() <= 1)
@@ -110,7 +110,7 @@ static bool _mon_tries_regain_los(monster* mon)
 // a line of fire to the target, we choose the closest one to regain LOS as
 // fast as possible. If several cells are eligible, we choose the one closest
 // to ideal_range (too far = easier to escape, too close = easier to ambush).
-static void _set_firing_pos(monster* mon, coord_def target)
+static void _set_firing_pos(Monster* mon, coord_def target)
 {
     const int ideal_range = min(LOS_DEFAULT_RANGE / 2, mon->threat_range());
     const int current_distance = mon->pos().distance_from(target);
@@ -152,7 +152,7 @@ static void _set_firing_pos(monster* mon, coord_def target)
     mon->firing_pos = best_pos;
 }
 
-static void _decide_monster_firing_position(monster* mon, actor* owner)
+static void _decide_monster_firing_position(Monster* mon, Actor* owner)
 {
     // Monster can see foe: continue 'tracking'
     // by updating target x,y.
@@ -196,7 +196,7 @@ static void _decide_monster_firing_position(monster* mon, actor* owner)
     else
     {
         // We have a foe but it's not the player.
-        monster* target = &env.mons[mon->foe];
+        Monster* target = &env.mons[mon->foe];
         mon->target = target->pos();
 
         if (mons_class_flag(mon->type, M_MAINTAIN_RANGE)
@@ -226,7 +226,7 @@ static void _decide_monster_firing_position(monster* mon, actor* owner)
  * @param mon     The monster in question.
  * @param         Whether the monster correctly guessed the player's presence.
  */
-static bool _monster_guesses_invis_player(const monster &mon)
+static bool _monster_guesses_invis_player(const Monster &mon)
 {
     // Sometimes, if a player is right next to a monster, they will 'see'.
     if (grid_distance(you.pos(), mon.pos()) == 1 && one_chance_in(3))
@@ -247,7 +247,7 @@ static bool _monster_guesses_invis_player(const monster &mon)
 /**
  * Evaluates the monster's AI state, and sets its target based on its foe.
  */
-void handle_behaviour(monster* mon)
+void handle_behaviour(Monster* mon)
 {
     // Test spawners should always be BEH_SEEK against a foe, since
     // their only purpose is to spew out monsters for testing
@@ -311,7 +311,7 @@ void handle_behaviour(monster* mon)
     // Validate current target exists.
     _mon_check_foe_invalid(mon);
 
-    actor *owner = (mon->summoner ? actor_by_mid(mon->summoner) : nullptr);
+    Actor *owner = (mon->summoner ? actor_by_mid(mon->summoner) : nullptr);
     if (mon->type == MONS_SPECTRAL_WEAPON)
     {
         if (mon->summoner && (!owner || !owner->alive()))
@@ -343,7 +343,7 @@ void handle_behaviour(monster* mon)
         }
         else
         {
-            actor* foe = mon->get_foe();
+            Actor* foe = mon->get_foe();
             // If foe is clearly unreachable while next to creator, pick another
             // one if possible. (This doesn't perfectly account for reachability
             // but should be adequate in practice.)
@@ -447,7 +447,7 @@ void handle_behaviour(monster* mon)
 
     if (mon->has_ench(ENCH_HAUNTING))
     {
-        actor* targ = mon->get_ench(ENCH_HAUNTING).agent();
+        Actor* targ = mon->get_ench(ENCH_HAUNTING).agent();
         if (targ && targ->alive())
         {
             mon->foe = targ->mindex();
@@ -459,7 +459,7 @@ void handle_behaviour(monster* mon)
     // If it has stopped being around, snap back to the player instead.
     if (mon->has_ench(ENCH_MISDIRECTED))
     {
-        actor* agent = mon->get_ench(ENCH_MISDIRECTED).agent();
+        Actor* agent = mon->get_ench(ENCH_MISDIRECTED).agent();
         // agent() will return ANON_FRIENDLY_MONSTER if the source no longer
         // exists, but was originally friendly
         if (agent && agent->alive() && agent->mindex() != ANON_FRIENDLY_MONSTER
@@ -474,7 +474,7 @@ void handle_behaviour(monster* mon)
 
     while (changed)
     {
-        const actor* afoe = mon->get_foe();
+        const Actor* afoe = mon->get_foe();
         proxFoe = afoe && mon->can_see(*afoe);
 
         if (mon->foe == MHITYOU)
@@ -917,7 +917,7 @@ void handle_behaviour(monster* mon)
     }
 }
 
-static bool _mons_check_foe(monster* mon, const coord_def& p,
+static bool _mons_check_foe(Monster* mon, const coord_def& p,
                             bool friendly, bool neutral)
 {
     // We don't check for the player here because otherwise wandering
@@ -925,7 +925,7 @@ static bool _mons_check_foe(monster* mon, const coord_def& p,
 
     // -- But why should they always attack monsters? -- 1KB
 
-    monster* foe = monster_at(p);
+    Monster* foe = monster_at(p);
     return foe && foe != mon
            && foe->visible_to(mon)
            && (foe->friendly() != friendly
@@ -940,7 +940,7 @@ static bool _mons_check_foe(monster* mon, const coord_def& p,
 }
 
 // Set a monster's foe to the nearest valid hostile monster (ties chosen randomly)
-void set_nearest_monster_foe(monster* mon, bool also_use_player_vision)
+void set_nearest_monster_foe(Monster* mon, bool also_use_player_vision)
 {
     // These don't look for foes.
     if (mon->good_neutral()
@@ -999,7 +999,7 @@ void set_nearest_monster_foe(monster* mon, bool also_use_player_vision)
  * @param src_pos and where
  * @param allow_shout whether the monster can shout in reaction.
  */
-void behaviour_event(monster* mon, mon_event_type event, const actor *src,
+void behaviour_event(Monster* mon, mon_event_type event, const Actor *src,
                      coord_def src_pos, bool allow_shout)
 {
     if (!mon->alive())
@@ -1146,7 +1146,7 @@ void behaviour_event(monster* mon, mon_event_type event, const actor *src,
                 // can be propogated in a way that makes sense.
                 if (mon->is_child_monster())
                 {
-                    monster* head = &get_tentacle_head(get_tentacle_head(*mon));
+                    Monster* head = &get_tentacle_head(get_tentacle_head(*mon));
                     behaviour_event(head, event, src, src_pos, allow_shout);
                 }
 
@@ -1406,7 +1406,7 @@ void behaviour_event(monster* mon, mon_event_type event, const actor *src,
            || mon->foe != MHITYOU && (mon->target.origin() || mon->target != you.pos()));
 }
 
-void make_mons_stop_fleeing(monster* mon)
+void make_mons_stop_fleeing(Monster* mon)
 {
     if (mons_is_retreating(*mon))
         behaviour_event(mon, ME_CORNERED);
@@ -1428,7 +1428,7 @@ beh_type attitude_creation_behavior(mon_attitude_type att)
 }
 
 //Make all monsters lose track of a given target after a few turns
-void shake_off_monsters(const actor* target)
+void shake_off_monsters(const Actor* target)
 {
     //If the player is under Ashenzari penance, monsters will not
     //lose track of them so easily
@@ -1437,7 +1437,7 @@ void shake_off_monsters(const actor* target)
 
     for (monster_iterator mi; mi; ++mi)
     {
-        monster* m = mi->as_monster();
+        Monster* m = mi->as_monster();
         if (m->foe == target->mindex() && m->foe_memory > 0)
         {
             // Set foe_memory to a small non-zero amount so that monsters can
@@ -1453,7 +1453,7 @@ void shake_off_monsters(const actor* target)
 
 // If _mons_find_level_exits() is ever expanded to handle more grid
 // types, this should be expanded along with it.
-static void _mons_indicate_level_exit(const monster* mon)
+static void _mons_indicate_level_exit(const Monster* mon)
 {
     const dungeon_feature_type feat = env.grid(mon->pos());
     const bool is_shaft = (get_trap_type(mon->pos()) == TRAP_SHAFT);
@@ -1484,7 +1484,7 @@ static void _mons_indicate_level_exit(const monster* mon)
     }
 }
 
-void make_mons_leave_level(monster* mon)
+void make_mons_leave_level(Monster* mon)
 {
     if (mon->pacified())
     {
@@ -1513,7 +1513,7 @@ void make_mons_leave_level(monster* mon)
 }
 
 // Summons and perma-friendly allies can't attack out of the player's LOS
-bool monster_needs_los(const monster* mons)
+bool monster_needs_los(const Monster* mons)
 {
     return !crawl_state.game_is_arena()
            && mons->attitude == ATT_FRIENDLY;
@@ -1523,7 +1523,7 @@ bool monster_needs_los(const monster* mons)
 // if this is a monster that requires that to attack.
 //
 // Returns true if the monster can attack the specified target.
-bool monster_los_is_valid(const monster* mons, const coord_def &p)
+bool monster_los_is_valid(const Monster* mons, const coord_def &p)
 {
     if (crawl_state.game_is_arena())
         return true;
@@ -1534,30 +1534,30 @@ bool monster_los_is_valid(const monster* mons, const coord_def &p)
     return you.see_cell_no_trans(mons->pos()) && you.see_cell_no_trans(p);
 }
 
-bool monster_los_is_valid(const monster* mons, const actor* targ)
+bool monster_los_is_valid(const Monster* mons, const Actor* targ)
 {
     return monster_los_is_valid(mons, targ->pos());
 }
 
-vector<monster *> find_allies_targeting(const actor &a)
+vector<Monster *> find_allies_targeting(const Actor &a)
 {
-    vector<monster *> result;
-    for (monster* m : monster_near_iterator(you.pos(), LOS_DEFAULT))
+    vector<Monster *> result;
+    for (Monster* m : monster_near_iterator(you.pos(), LOS_DEFAULT))
         if (m->friendly() && m->foe == a.mindex())
             result.push_back(m);
     return result;
 }
 
-bool is_ally_target(const actor &a)
+bool is_ally_target(const Actor &a)
 {
-    for (monster* m : monster_near_iterator(you.pos(), LOS_DEFAULT))
+    for (Monster* m : monster_near_iterator(you.pos(), LOS_DEFAULT))
         if (m->friendly() && m->foe == a.mindex())
             return true;
     return false;
 }
 
 // Make a player ally stop retreating and return to you
-void mons_end_withdraw_order(monster& mons)
+void mons_end_withdraw_order(Monster& mons)
 {
     if (mons.behaviour != BEH_WITHDRAW)
         return;

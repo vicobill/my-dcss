@@ -70,7 +70,7 @@ static const unordered_map<enchant_type, cloud_type, std::hash<int>> _cloud_ring
     { ENCH_RING_OF_MIASMA,      CLOUD_MIASMA },
 };
 
-static bool _has_other_cloud_ring(monster* mons, enchant_type ench)
+static bool _has_other_cloud_ring(Monster* mons, enchant_type ench)
 {
     for (auto i : _cloud_ring_ench_to_cloud)
     {
@@ -83,7 +83,7 @@ static bool _has_other_cloud_ring(monster* mons, enchant_type ench)
 /**
  * If the monster has a cloud ring enchantment, surround them with clouds.
  */
-void update_mons_cloud_ring(monster* mons)
+void update_mons_cloud_ring(Monster* mons)
 {
     for (auto i : _cloud_ring_ench_to_cloud)
     {
@@ -127,7 +127,7 @@ bool monster::has_ench(enchant_type ench) const
 }
 #endif
 
-bool monster::has_ench(enchant_type ench, enchant_type ench2) const
+bool Monster::has_ench(enchant_type ench, enchant_type ench2) const
 {
     if (ench2 == ENCH_NONE)
         ench2 = ench;
@@ -139,7 +139,7 @@ bool monster::has_ench(enchant_type ench, enchant_type ench2) const
     return false;
 }
 
-mon_enchant monster::get_ench(enchant_type ench1,
+mon_enchant Monster::get_ench(enchant_type ench1,
                                enchant_type ench2) const
 {
     if (ench2 == ENCH_NONE)
@@ -156,7 +156,7 @@ mon_enchant monster::get_ench(enchant_type ench1,
     return mon_enchant();
 }
 
-void monster::update_ench(const mon_enchant &ench)
+void Monster::update_ench(const mon_enchant &ench)
 {
     if (ench.ench != ENCH_NONE)
     {
@@ -165,7 +165,7 @@ void monster::update_ench(const mon_enchant &ench)
     }
 }
 
-bool monster::add_ench(const mon_enchant &ench, bool stack_duration)
+bool Monster::add_ench(const mon_enchant &ench, bool stack_duration)
 {
     // silliness
     if (ench.ench == ENCH_NONE)
@@ -225,7 +225,7 @@ bool monster::add_ench(const mon_enchant &ench, bool stack_duration)
     return true;
 }
 
-void monster::add_enchantment_effect(const mon_enchant &ench, bool quiet)
+void Monster::add_enchantment_effect(const mon_enchant &ench, bool quiet)
 {
     if ((ench.who == KC_YOU || ench.who == KC_FRIENDLY) && you.has_mutation(MUT_TRICKSTER))
         trickster_trigger(*this, ench.ench);
@@ -265,7 +265,7 @@ void monster::add_enchantment_effect(const mon_enchant &ench, bool quiet)
     {
         behaviour = BEH_SEEK;
 
-        actor *source_actor = actor_by_mid(ench.source, true);
+        Actor *source_actor = actor_by_mid(ench.source, true);
         if (!source_actor)
         {
             target = pos();
@@ -380,7 +380,7 @@ void monster::add_enchantment_effect(const mon_enchant &ench, bool quiet)
 }
 
 
-bool monster::del_ench(enchant_type ench, bool quiet, bool effect)
+bool Monster::del_ench(enchant_type ench, bool quiet, bool effect)
 {
     auto i = enchantments.find(ench);
     if (i == enchantments.end())
@@ -396,7 +396,7 @@ bool monster::del_ench(enchant_type ench, bool quiet, bool effect)
     return true;
 }
 
-void monster::remove_enchantment_effect(const mon_enchant &me, bool quiet)
+void Monster::remove_enchantment_effect(const mon_enchant &me, bool quiet)
 {
     switch (me.ench)
     {
@@ -410,7 +410,7 @@ void monster::remove_enchantment_effect(const mon_enchant &me, bool quiet)
 
         if (mons_is_elven_twin(this))
         {
-            monster* twin = mons_find_elven_twin_of(this);
+            Monster* twin = mons_find_elven_twin_of(this);
             if (twin && !twin->has_ench(ENCH_FRENZIED))
                 attitude = twin->attitude;
             else
@@ -419,7 +419,7 @@ void monster::remove_enchantment_effect(const mon_enchant &me, bool quiet)
         mons_att_changed(this);
 
         {
-            const actor* old_agent = me.agent();
+            const Actor* old_agent = me.agent();
             const int duration = random_range(70, 130);
             add_ench(mon_enchant(ENCH_FATIGUE, old_agent, duration));
             add_ench(mon_enchant(ENCH_SLOW, old_agent, duration));
@@ -434,7 +434,7 @@ void monster::remove_enchantment_effect(const mon_enchant &me, bool quiet)
         calc_speed();
 
         {
-            const actor* old_agent = me.agent();
+            const Actor* old_agent = me.agent();
             const int duration = random_range(70, 130);
             add_ench(mon_enchant(ENCH_FATIGUE, old_agent, duration));
             add_ench(mon_enchant(ENCH_SLOW, old_agent, duration));
@@ -929,7 +929,7 @@ void monster::remove_enchantment_effect(const mon_enchant &me, bool quiet)
 
     case ENCH_PROTEAN_SHAPESHIFTING:
     {
-        monster_type poly_target = (monster_type)props[PROTEAN_TARGET_KEY].get_int();
+        EMonsterType poly_target = (EMonsterType)props[PROTEAN_TARGET_KEY].get_int();
 
         if (you.can_see(*this))
         {
@@ -1071,7 +1071,7 @@ void monster::remove_enchantment_effect(const mon_enchant &me, bool quiet)
     }
 }
 
-bool monster::lose_ench_duration(const mon_enchant &e, int dur)
+bool Monster::lose_ench_duration(const mon_enchant &e, int dur)
 {
     if (!dur)
         return false;
@@ -1097,7 +1097,7 @@ bool monster::lose_ench_duration(const mon_enchant &e, int dur)
     }
 }
 
-string monster::describe_enchantments() const
+string Monster::describe_enchantments() const
 {
     ostringstream oss;
     for (auto i = enchantments.begin(); i != enchantments.end(); ++i)
@@ -1109,7 +1109,7 @@ string monster::describe_enchantments() const
     return oss.str();
 }
 
-bool monster::decay_enchantment(enchant_type en, bool decay_degree)
+bool Monster::decay_enchantment(enchant_type en, bool decay_degree)
 {
     if (!has_ench(en))
         return false;
@@ -1158,7 +1158,7 @@ bool monster::decay_enchantment(enchant_type en, bool decay_degree)
 }
 
 // Returns true if you resist the merfolk avatar's call.
-static bool _merfolk_avatar_movement_effect(const monster* mons)
+static bool _merfolk_avatar_movement_effect(const Monster* mons)
 {
     if (you.attribute[ATTR_HELD]
         || you.duration[DUR_TIME_STEP]
@@ -1172,7 +1172,7 @@ static bool _merfolk_avatar_movement_effect(const monster* mons)
 
     // We use a beam tracer here since it is better at navigating
     // obstructing walls than merely comparing our relative positions
-    bolt tracer;
+    Bolt tracer;
     tracer.pierce          = true;
     tracer.affects_nothing = true;
     tracer.target          = mons->pos();
@@ -1193,7 +1193,7 @@ static bool _merfolk_avatar_movement_effect(const monster* mons)
     }
 
     bool swapping = false;
-    monster* mon = monster_at(newpos);
+    Monster* mon = monster_at(newpos);
     coord_def swapdest;
     if (mon)
     {
@@ -1216,7 +1216,7 @@ static bool _merfolk_avatar_movement_effect(const monster* mons)
     return false;
 }
 
-static void _merfolk_avatar_song(monster* mons)
+static void _merfolk_avatar_song(Monster* mons)
 {
     // First, attempt to pull the player, if mesmerised
     if (you.beheld_by(*mons) && coinflip())
@@ -1292,7 +1292,7 @@ static void _merfolk_avatar_song(monster* mons)
 
             for (int i = 0; i < num; ++i)
             {
-                monster* soul = create_monster(
+                Monster* soul = create_monster(
                     mgen_data(MONS_DROWNED_SOUL, SAME_ATTITUDE(mons),
                               deep_water[i], mons->foe, MG_FORCE_PLACE)
                     .set_summoned(mons, SPELL_NO_SPELL, summ_dur(1)));
@@ -1305,7 +1305,7 @@ static void _merfolk_avatar_song(monster* mons)
     }
 }
 
-void monster::apply_enchantment(const mon_enchant &me)
+void Monster::apply_enchantment(const mon_enchant &me)
 {
     enchant_type en = me.ench;
     switch (me.ench)
@@ -1492,8 +1492,8 @@ void monster::apply_enchantment(const mon_enchant &me)
         // spawn a spore and re-add the enchantment
         if (decay_enchantment(en))
         {
-            monster_type mtype = type;
-            bolt beam;
+            EMonsterType mtype = type;
+            Bolt beam;
 
             setup_spore_explosion(beam, *this);
 
@@ -1863,7 +1863,7 @@ void monster::apply_enchantment(const mon_enchant &me)
 
     case ENCH_BLINKITIS:
     {
-        actor* agent = me.agent();
+        Actor* agent = me.agent();
         if (agent)
             blink_away(this, agent, false, false, 3);
         else
@@ -1880,7 +1880,7 @@ void monster::apply_enchantment(const mon_enchant &me)
     }
 }
 
-void monster::mark_summoned(int summon_type, int longevity, bool mark_items,
+void Monster::mark_summoned(int summon_type, int longevity, bool mark_items,
                             bool make_abjurable)
 {
     if (longevity > 0)
@@ -1916,12 +1916,12 @@ void monster::mark_summoned(int summon_type, int longevity, bool mark_items,
  *
  * @returns True if the monster is a (temporary) summon/creation, false otherwise.
  */
-bool monster::is_summoned() const
+bool Monster::is_summoned() const
 {
     return has_ench(ENCH_SUMMON) && !is_unrewarding();
 }
 
-bool monster::was_created_by(int summon_type) const
+bool Monster::was_created_by(int summon_type) const
 {
     if (!has_ench(ENCH_SUMMON))
         return false;
@@ -1930,7 +1930,7 @@ bool monster::was_created_by(int summon_type) const
     return summ.degree == summon_type;
 }
 
-bool monster::was_created_by(const actor& _summoner, int summon_type) const
+bool Monster::was_created_by(const Actor& _summoner, int summon_type) const
 {
     if (!has_ench(ENCH_SUMMON))
         return false;
@@ -1951,7 +1951,7 @@ bool monster::was_created_by(const actor& _summoner, int summon_type) const
 // Returns whether the monster is a 'proper' summon, vulnerable to abjuration,
 // and whose corpse will vanish (possibly in a puff of smoke) upon them dying
 // for any reason.
-bool monster::is_abjurable() const
+bool Monster::is_abjurable() const
 {
     return is_summoned() && testbits(flags, MF_ACTUAL_SUMMON);
 }
@@ -1964,12 +1964,12 @@ bool monster::is_abjurable() const
 //
 // Note: This returns false for monsters which provide no XP for other reasons,
 //       such as being firewood or summoned.
-bool monster::is_unrewarding() const
+bool Monster::is_unrewarding() const
 {
     return testbits(flags, MF_HARD_RESET | MF_NO_REWARD);
 }
 
-void monster::apply_enchantments()
+void Monster::apply_enchantments()
 {
     if (enchantments.empty())
         return;
@@ -2170,7 +2170,7 @@ enchant_type name_to_ench(const char *name)
     return ENCH_NONE;
 }
 
-mon_enchant::mon_enchant(enchant_type e, const actor* a, int dur, int deg,
+mon_enchant::mon_enchant(enchant_type e, const Actor* a, int dur, int deg,
                          ench_aura_type is_aura)
     : ench(e), degree(deg), duration(dur), maxduration(0), ench_is_aura(is_aura)
 {
@@ -2188,7 +2188,7 @@ mon_enchant::mon_enchant(enchant_type e, const actor* a, int dur, int deg,
 
 mon_enchant::operator string () const
 {
-    const actor *a = agent();
+    const Actor *a = agent();
     return make_stringf("%s (%d:%d%s %s)",
                         _mons_enchantment_name(ench),
                         degree,
@@ -2258,17 +2258,17 @@ int mon_enchant::kill_agent() const
     return who == KC_FRIENDLY ? ANON_FRIENDLY_MONSTER : 0;
 }
 
-actor* mon_enchant::agent() const
+Actor* mon_enchant::agent() const
 {
     return find_agent(source, who);
 }
 
-int mon_enchant::modded_speed(const monster* mons, int hdplus) const
+int mon_enchant::modded_speed(const Monster* mons, int hdplus) const
 {
     return _mod_speed(mons->get_hit_dice() + hdplus, mons->speed);
 }
 
-int mon_enchant::calc_duration(const monster* mons,
+int mon_enchant::calc_duration(const Monster* mons,
                                const mon_enchant *added) const
 {
     int cturn = 0;
@@ -2436,7 +2436,7 @@ int mon_enchant::calc_duration(const monster* mons,
 
 // Calculate the effective duration (in terms of normal player time - 10
 // duration units being one normal player action) of this enchantment.
-void mon_enchant::set_duration(const monster* mons, const mon_enchant *added)
+void mon_enchant::set_duration(const Monster* mons, const mon_enchant *added)
 {
     if (duration && !added)
         return;

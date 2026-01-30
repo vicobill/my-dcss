@@ -132,7 +132,7 @@ static void _redraw_console_at(coord_def pos)
     int flash_colour = you.flash_colour == BLACK
         ? viewmap_flash_colour()
         : you.flash_colour;
-    monster_type mons = env.map_knowledge(pos).monster();
+    EMonsterType mons = env.map_knowledge(pos).monster();
     int cell_colour =
         flash_colour &&
         (mons == MONS_NO_MONSTER || mons_class_is_firewood(mons))
@@ -205,7 +205,7 @@ void animation_delay(unsigned int ms, bool do_refresh)
     scaled_delay(ms);
 }
 
-static void _flash_view(colour_t colour, targeter* where)
+static void _flash_view(colour_t colour, Targeter* where)
 {
 #ifndef USE_TILE_LOCAL
     save_cursor_pos save;
@@ -217,7 +217,7 @@ static void _flash_view(colour_t colour, targeter* where)
     update_screen();
 }
 
-void flash_view(use_animation_type a, colour_t colour, targeter *where)
+void flash_view(use_animation_type a, colour_t colour, Targeter *where)
 {
     if (crawl_state.need_save && Options.use_animations & a)
     {
@@ -229,7 +229,7 @@ void flash_view(use_animation_type a, colour_t colour, targeter *where)
 }
 
 void flash_view_delay(use_animation_type a, colour_t colour, int flash_delay,
-                      targeter *where)
+                      Targeter *where)
 {
     if (crawl_state.need_save && Options.use_animations & a)
     {
@@ -739,7 +739,7 @@ void flash_tile(coord_def p, colour_t colour, int delay, tileidx_t tile)
         return;
 
 #ifdef USE_TILE
-        // Use a bolt tile if one is specified. Otherwise, just use the default
+        // Use a Bolt tile if one is specified. Otherwise, just use the default
         // for the colour provied.
         if (tile > 0)
             view_add_tile_overlay(p, vary_bolt_tile(tile));

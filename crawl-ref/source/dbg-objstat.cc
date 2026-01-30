@@ -88,7 +88,7 @@ public:
     int quantity;
     int plus;
     int brand;
-    vector<spell_type> spells;
+    vector<ESpellType> spells;
 
     bool in_vault;
     bool is_arte;
@@ -184,9 +184,9 @@ static map<item_base_type, vector<string> > brand_fields = {
     {ITEM_MISSILES, { "Brands", "BrandsVault", "BrandsShop", "BrandsMons" } },
 };
 
-static set<monster_type> objstat_monsters;
+static set<EMonsterType> objstat_monsters;
 // Ex: monster_recs[level][mc]["Num"]
-static map<level_id, map<monster_type, map <string, int> > > monster_recs;
+static map<level_id, map<EMonsterType, map <string, int> > > monster_recs;
 static const vector<string> monster_fields = {
     "Num", "NumVault", "NumInBranch", "NumMin", "NumMax", "NumSD", "NumOOD",
     "MonsHD", "MonsHP", "MonsXP", "TotalXP", "TotalXPVault",
@@ -200,9 +200,9 @@ static const vector<string> feature_fields = {
     "Num", "NumVault", "NumMin", "NumMax", "NumSD",
 };
 
-static set<spell_type> objstat_spells;
+static set<ESpellType> objstat_spells;
 // Ex: spell_recs[level][spell]["Num"]
-static map<level_id, map<spell_type, map<string, int> > > spell_recs;
+static map<level_id, map<ESpellType, map<string, int> > > spell_recs;
 static const vector<string> spell_fields = {
     "Num", "NumVault", "NumShop", "NumArte", "NumMin", "NumMax", "NumSD",
     "Chance", "ChanceVault", "ChanceShop", "ChanceArte"
@@ -433,7 +433,7 @@ static item_def _dummy_item(item_base_type base_type, int sub_type,
     dummy_item.brand = brand;
 
     if (base_type == ITEM_MANUALS)
-        dummy_item.skill = static_cast<skill_type>(sub_type);
+        dummy_item.skill = static_cast<ESkillType>(sub_type);
 
     dummy_item.quantity = 1;
 
@@ -550,7 +550,7 @@ static void _init_monsters()
 {
     for (int i = 0; i < NUM_MONSTERS; i++)
     {
-        const monster_type mc = static_cast<monster_type>(i);
+        const EMonsterType mc = static_cast<EMonsterType>(i);
 
         if (mons_class_gives_xp(mc) && !mons_class_flag(mc, M_CANT_SPAWN))
             objstat_monsters.insert(mc);
@@ -574,7 +574,7 @@ static void _init_spells()
 {
     for (int i = 0; i < NUM_SPELLS; i++)
     {
-        const auto spell = static_cast<spell_type>(i);
+        const auto spell = static_cast<ESpellType>(i);
 
         if (is_valid_spell(spell) && is_player_book_spell(spell))
             objstat_spells.insert(spell);
@@ -731,7 +731,7 @@ static void _record_item_brand(const objstat_item &item)
         _record_item_brand_category(item, CATEGORY_MONSTER);
 }
 
-static void _record_spell_stat(spell_type spell, string field, int value)
+static void _record_spell_stat(ESpellType spell, string field, int value)
 {
     const level_id cur_lev = level_id::current();
 
@@ -791,7 +791,7 @@ static void _record_parchment_spells(const objstat_item &item)
 {
     if (item.base_type == ITEM_PARCHMENTS)
     {
-        spell_type spell = static_cast<spell_type>(item.plus);
+        ESpellType spell = static_cast<ESpellType>(item.plus);
         _record_spell_stat(spell, "Num", 1);
         _record_spell_stat(spell, "NumForIter", 1);
 
@@ -881,7 +881,7 @@ void objstat_record_item(const item_def &item)
     _record_parchment_spells(objs_item);
 }
 
-static void _record_monster_stat(monster_type mc, string field, int value)
+static void _record_monster_stat(EMonsterType mc, string field, int value)
 {
     const level_id cur_lev = level_id::current();
 
@@ -910,9 +910,9 @@ static void _record_monster_stat(monster_type mc, string field, int value)
     }
 }
 
-void objstat_record_monster(const monster *mons)
+void objstat_record_monster(const Monster *mons)
 {
-    monster_type type;
+    EMonsterType type;
     if (mons->has_ench(ENCH_GLOWING_SHAPESHIFTER))
         type = MONS_GLOWING_SHAPESHIFTER;
     else if (mons->has_ench(ENCH_SHAPESHIFTER))
@@ -1278,7 +1278,7 @@ static void _write_base_item_stats(item_base_type base_type)
            out_file.c_str());
 }
 
-static void _write_monster_stats(monster_type mc)
+static void _write_monster_stats(EMonsterType mc)
 {
     string mons_name;
     if (mc == NUM_MONSTERS)
@@ -1319,7 +1319,7 @@ static void _write_feature_stats(dungeon_feature_type feat_type)
     }
 }
 
-static void _write_spell_stats(spell_type spell)
+static void _write_spell_stats(ESpellType spell)
 {
     string spell_name;
     if (spell == NUM_SPELLS)

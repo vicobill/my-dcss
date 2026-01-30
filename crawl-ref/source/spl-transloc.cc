@@ -74,7 +74,7 @@ static void _place_tloc_cloud(const coord_def &origin)
     place_cloud(CLOUD_TLOC_ENERGY, origin, 1 + random2(3), &you);
 }
 
-spret cast_disjunction(int pow, bool fail)
+ESpret cast_disjunction(int pow, bool fail)
 {
     fail_check();
     int rand = random_range(35, 45) + random2(div_rand_round(pow, 12));
@@ -82,7 +82,7 @@ spret cast_disjunction(int pow, bool fail)
         max(you.duration[DUR_DISJUNCTION] + rand,
         30 + rand));
     disjunction_spell();
-    return spret::success;
+    return ESpret::success;
 }
 
 void disjunction_spell()
@@ -91,10 +91,10 @@ void disjunction_spell()
     invalidate_agrid(true);
     for (int step = 0; step < steps; ++step)
     {
-        vector<monster*> mvec;
+        vector<Monster*> mvec;
         for (radius_iterator ri(you.pos(), LOS_RADIUS, C_SQUARE); ri; ++ri)
         {
-            monster* mons = monster_at(*ri);
+            Monster* mons = monster_at(*ri);
             if (!mons || !you.see_cell(*ri))
                 continue;
             mvec.push_back(mons);
@@ -153,10 +153,10 @@ void uncontrolled_blink(bool override_stasis, int max_distance)
     crawl_state.potential_pursuers.clear();
 }
 
-spret spider_jump()
+ESpret spider_jump()
 {
     if (cancel_harmful_move(false))
-        return spret::abort;
+        return ESpret::abort;
 
     you.duration[DUR_AUTODODGE] = 1;
 
@@ -167,7 +167,7 @@ spret spider_jump()
         && !random_near_space(&you, you.pos(), target, true, you.current_vision))
     {
         mpr("You jump in place.");
-        return spret::success;
+        return ESpret::success;
     }
 
     // It may be a little counterintuitive, but the chance of a monster losing
@@ -205,7 +205,7 @@ spret spider_jump()
     you.increase_duration(DUR_BLINK_COOLDOWN, random_range(2, 5));
     crawl_state.potential_pursuers.clear();
 
-    return spret::success;
+    return ESpret::success;
 }
 
 /**
@@ -222,7 +222,7 @@ spret spider_jump()
  * @return              True if a target was found; false if the player aborted.
  */
 static bool _find_cblink_target(dist &target, bool safe_cancel,
-                                string verb, targeter *hitfunc = nullptr, bool physical = false)
+                                string verb, Targeter *hitfunc = nullptr, bool physical = false)
 {
     while (true)
     {
@@ -255,7 +255,7 @@ static bool _find_cblink_target(dist &target, bool safe_cancel,
             return false;
         }
 
-        const monster* beholder = you.get_beholder(target.target);
+        const Monster* beholder = you.get_beholder(target.target);
         if (beholder)
         {
             mprf("You cannot %s away from %s!",
@@ -264,7 +264,7 @@ static bool _find_cblink_target(dist &target, bool safe_cancel,
             continue;
         }
 
-        const monster* fearmonger = you.get_fearmonger(target.target);
+        const Monster* fearmonger = you.get_fearmonger(target.target);
         if (fearmonger)
         {
             mprf("You cannot %s closer to %s!",
@@ -280,7 +280,7 @@ static bool _find_cblink_target(dist &target, bool safe_cancel,
             continue;
         }
 
-        monster* target_mons = monster_at(target.target);
+        Monster* target_mons = monster_at(target.target);
         if (target_mons && you.can_see(*target_mons))
         {
             mprf("You can't %s onto %s!", verb.c_str(),
@@ -320,7 +320,7 @@ void wizard_blink()
     direction_chooser_args args;
     args.restricts = DIR_TARGET;
     args.needs_path = false;
-    targeter_smite tgt(&you, LOS_RADIUS);
+    TargeterSmite tgt(&you, LOS_RADIUS);
     tgt.obeys_mesmerise = false;
     args.hitfunc = &tgt;
 
@@ -364,13 +364,13 @@ void wizard_blink()
 
 static const int HOP_FUZZ_RADIUS = 2;
 
-class targeter_hop : public targeter_smite
+class targeter_hop : public TargeterSmite
 {
 private:
     bool incl_unseen;
 public:
     targeter_hop(int hop_range, bool include_unseen)
-        : targeter_smite(&you, hop_range, 0, HOP_FUZZ_RADIUS, true),
+        : TargeterSmite(&you, hop_range, 0, HOP_FUZZ_RADIUS, true),
           incl_unseen(include_unseen)
     {
         ASSERT(agent);
@@ -385,20 +385,20 @@ public:
         if (is_feat_dangerous(env.grid(p), true))
             return AFF_NO; // XX is this handled by the valid blink check?
 
-        const actor* p_act = actor_at(p);
+        const Actor* p_act = actor_at(p);
         if (p_act && (incl_unseen || agent->can_see(*p_act)))
             return AFF_NO;
 
         // terrain details are cached in exp_map_max by set_aim
-        return targeter_smite::is_affected(p);
+        return TargeterSmite::is_affected(p);
     }
 
     bool set_aim(coord_def a) override
     {
-        if (!targeter::set_aim(a))
+        if (!Targeter::set_aim(a))
             return false;
 
-        // targeter_smite works by filling the explosion map. Here we fill just
+        // TargeterSmite works by filling the explosion map. Here we fill just
         // the max explosion map leading to AFF_MAYBE for possible hop targets.
         exp_map_min.init(INT_MAX);
         exp_map_max.init(INT_MAX);
@@ -446,7 +446,7 @@ int frog_hop_range()
  *                      therefore fail after selecting a target)
  * @return              Whether the hop succeeded, aborted, or was miscast.
  */
-spret frog_hop(bool fail, dist *target)
+ESpret frog_hop(bool fail, dist *target)
 {
     dist empty;
     if (!target)
@@ -457,7 +457,7 @@ spret frog_hop(bool fail, dist *target)
     while (true)
     {
         if (!_find_cblink_target(*target, true, "hop", &tgt, true))
-            return spret::abort;
+            return ESpret::abort;
 
         if (grid_distance(you.pos(), target->target) > hop_range)
         {
@@ -472,12 +472,12 @@ spret frog_hop(bool fail, dist *target)
 
     you.stop_being_constricted(false, "hop");
 
-    // invisible monster that the targeter didn't know to avoid, or similar
+    // invisible monster that the Targeter didn't know to avoid, or similar
     if (target->target.origin())
     {
         mpr("You tried to hop, but there was no room to land!");
         // TODO: what to do here?
-        return spret::success; // of a sort
+        return ESpret::success; // of a sort
     }
 
     place_cloud(CLOUD_DUST, you.pos(), 2 + random2(3), &you);
@@ -487,7 +487,7 @@ spret frog_hop(bool fail, dist *target)
     mpr("Boing!");
     you.increase_duration(DUR_NO_HOP, 12 + random2(13));
 
-    return spret::success; // TODO
+    return ESpret::success; // TODO
 }
 
 string electric_charge_impossible_reason(bool allow_safe_monsters)
@@ -528,11 +528,11 @@ string movement_impossible_reason()
     return "";
 }
 
-bool valid_electric_charge_target(const actor& agent, coord_def target, string* fail_reason)
+bool valid_electric_charge_target(const Actor& agent, coord_def target, string* fail_reason)
 {
     string msg;
 
-    const actor* act = actor_at(target);
+    const Actor* act = actor_at(target);
 
     // Target must be in range and non-adjacent
     if (agent.pos() == target)
@@ -582,7 +582,7 @@ bool valid_electric_charge_target(const actor& agent, coord_def target, string* 
     if (agent.is_monster())
         return true;
 
-    const monster* beholder = you.get_beholder(target);
+    const Monster* beholder = you.get_beholder(target);
     if (beholder)
     {
         if (fail_reason)
@@ -594,7 +594,7 @@ bool valid_electric_charge_target(const actor& agent, coord_def target, string* 
         return false;
     }
 
-    const monster* fearmonger = you.get_fearmonger(target);
+    const Monster* fearmonger = you.get_fearmonger(target);
     if (fearmonger)
     {
         if (fail_reason)
@@ -612,7 +612,7 @@ bool valid_electric_charge_target(const actor& agent, coord_def target, string* 
 // Gets the tile the agent would land on if they tried to charge towards target.
 // Returns (0, 0) if this charge is invalid for any reason.
 // (fail_reason will get set to an appropriate error message)
-coord_def get_electric_charge_landing_spot(const actor& agent, coord_def target,
+coord_def get_electric_charge_landing_spot(const Actor& agent, coord_def target,
                                            string* fail_reason)
 {
     // Double-check that this is a valid thing to try to charge at at all
@@ -648,7 +648,7 @@ coord_def get_electric_charge_landing_spot(const actor& agent, coord_def target,
                 return coord_def(0, 0);
             }
 
-            const monster* mon = monster_at(ray.pos());
+            const Monster* mon = monster_at(ray.pos());
             if (mon && agent.can_see(*mon) && mons_class_is_stationary(mon->type))
             {
                 if (fail_reason)
@@ -674,14 +674,14 @@ coord_def get_electric_charge_landing_spot(const actor& agent, coord_def target,
 // using increasingly strong measures. Will usually keep trying until it
 // succeeds in creating open space, but in a few situations (mostly involving
 // the player being the one in the way) may fail (and return false)
-static bool _displace_charge_blocker(actor& agent, coord_def pos)
+static bool _displace_charge_blocker(Actor& agent, coord_def pos)
 {
     // Try 10 times to move the obstacle out of our way. It should only be the
     // most contrived and impossible of circumstances that require this, but
     // let's try not to crash just in case.
     for (int tries = 0; tries < 10; ++tries)
     {
-        actor* blocker = actor_at(pos);
+        Actor* blocker = actor_at(pos);
         if (!blocker)
             return true;
 
@@ -702,7 +702,7 @@ static bool _displace_charge_blocker(actor& agent, coord_def pos)
         if (blocker->is_player())
             return false;
 
-        monster* mon = blocker->as_monster();
+        Monster* mon = blocker->as_monster();
         monster_teleport(mon, true);
         if (mon->pos() != orig)
             continue;
@@ -725,47 +725,47 @@ static bool _displace_charge_blocker(actor& agent, coord_def pos)
  *                      therefore fail after selecting a target)
  * @return              Whether the charge succeeded, aborted, or was miscast.
  */
-spret electric_charge(actor& agent, int powc, bool fail, const coord_def &target)
+ESpret electric_charge(Actor& agent, int powc, bool fail, const coord_def &target)
 {
     // Check for unholy weapons, breadswinging, etc
     if (agent.is_player() && !wielded_weapon_check("charge"))
-        return spret::abort;
+        return ESpret::abort;
 
     coord_def dest_pos = get_electric_charge_landing_spot(agent, target);
 
     // Should be impossible, but bail out if there's no valid landing pos
     if (dest_pos.origin())
-        return spret::abort;
+        return ESpret::abort;
 
     // Prompt to make sure the player really wants to attack the monster they're
     // charging at.
-    monster* target_mon = monster_at(target);
+    Monster* target_mon = monster_at(target);
     if (agent.is_player() && target_mon && stop_attack_prompt(target_mon, false, target))
-        return spret::abort;
+        return ESpret::abort;
 
     // Test dangerous terrain at our destination
     if (agent.is_player() && !check_moveto(dest_pos, "charge"))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
     // This should virtually never happen, since the spell is vetoed for stationary
     // blockers before this; this requires a stationary blocker who is also
     // invisible to the agent.
-    monster* dest_mon = monster_at(dest_pos);
+    Monster* dest_mon = monster_at(dest_pos);
     const bool invalid_dest = dest_mon && mons_class_is_stationary(dest_mon->type);
     if (invalid_dest)
     {
         if (agent.is_player())
             mprf("%s is immovably fixed there.", dest_mon->name(DESC_THE).c_str());
-        return spret::success;
+        return ESpret::success;
     }
 
     if (!agent.attempt_escape()) // prints its own messages
-        return spret::success;
+        return ESpret::success;
 
     const coord_def orig_pos = agent.pos();
-    actor* target_actor = actor_at(target);
+    Actor* target_actor = actor_at(target);
 
     if (agent.is_player())
     {
@@ -789,7 +789,7 @@ spret electric_charge(actor& agent, int powc, bool fail, const coord_def &target
                                                 agent.is_monster() ? "s" : "");
         }
 
-        return spret::success;
+        return ESpret::success;
     }
 
     // Actually move the agent
@@ -810,7 +810,7 @@ spret electric_charge(actor& agent, int powc, bool fail, const coord_def &target
     if (!target_actor->alive() || !adjacent(agent.pos(), target_actor->pos()))
     {
         agent.finalise_movement();
-        return spret::success;
+        return ESpret::success;
     }
 
     // manually apply noise
@@ -840,7 +840,7 @@ spret electric_charge(actor& agent, int powc, bool fail, const coord_def &target
     // Finally, apply traps at the agent's destination *after* the attack.
     agent.finalise_movement();
 
-    return spret::success;
+    return ESpret::success;
 }
 
 /**
@@ -852,12 +852,12 @@ spret electric_charge(actor& agent, int powc, bool fail, const coord_def &target
  *                      for e.g. read-identified ?blink)
  * @return              Whether the blink succeeded, aborted, or was miscast.
  */
-spret controlled_blink(bool safe_cancel, dist *target)
+ESpret controlled_blink(bool safe_cancel, dist *target)
 {
     if (crawl_state.is_replaying_keys())
     {
         crawl_state.cancel_cmd_all("You can't repeat controlled blinks.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     dist empty;
@@ -869,24 +869,24 @@ spret controlled_blink(bool safe_cancel, dist *target)
     {
         targeter_hop tgt(max(1, you.current_vision - 2), false);
         if (!_find_cblink_target(*target, safe_cancel, "blink", &tgt))
-            return spret::abort;
+            return ESpret::abort;
         target->target = _fuzz_blink_destination(target->target);
         mprf(MSGCH_ORB, "You feel the Orb interfering with your translocation!");
     }
     else
     {
-        targeter_smite tgt(&you, LOS_RADIUS);
+        TargeterSmite tgt(&you, LOS_RADIUS);
         tgt.obeys_mesmerise = true;
         if (!_find_cblink_target(*target, safe_cancel, "blink", &tgt))
-            return spret::abort;
+            return ESpret::abort;
     }
 
-    // invisible monster that the targeter didn't know to avoid
+    // invisible monster that the Targeter didn't know to avoid
     if (monster_at(target->target))
     {
         mpr("Oops! There was something there already!");
         uncontrolled_blink();
-        return spret::success; // of a sort
+        return ESpret::success; // of a sort
     }
 
     you.stop_being_constricted(false, "blink");
@@ -897,7 +897,7 @@ spret controlled_blink(bool safe_cancel, dist *target)
     crawl_state.cancel_cmd_again();
     crawl_state.cancel_cmd_repeat();
 
-    return spret::success;
+    return ESpret::success;
 }
 
 /**
@@ -907,14 +907,14 @@ spret controlled_blink(bool safe_cancel, dist *target)
  * @return                  Whether the spell was successfully cast, aborted,
  *                          or miscast.
  */
-spret cast_blink(int pow, bool fail)
+ESpret cast_blink(int pow, bool fail)
 {
     // effects that cast the spell through the player, I guess (e.g. xom)
     if (you.no_tele(true))
-        return fail ? spret::fail : spret::success; // probably always SUCCESS
+        return fail ? ESpret::fail : ESpret::success; // probably always SUCCESS
 
     if (cancel_harmful_move(false))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
     uncontrolled_blink();
@@ -922,7 +922,7 @@ spret cast_blink(int pow, bool fail)
     you.increase_duration(DUR_BLINK_COOLDOWN,
                           2 + random2(3) + div_rand_round(50 - pow, 10));
 
-    return spret::success;
+    return ESpret::success;
 }
 
 void you_teleport(bool is_hostile, mid_t teleportitis_source)
@@ -1133,7 +1133,7 @@ static bool _teleport_player(bool wizard_tele, string reason="")
     return !wizard_tele;
 }
 
-static bool _is_hostile_teleport_target(const monster& mon)
+static bool _is_hostile_teleport_target(const Monster& mon)
 {
     return mon.temp_attitude() == ATT_HOSTILE
             && mons_is_threatening(mon)
@@ -1151,15 +1151,15 @@ bool hostile_teleport_is_possible()
     return false;
 }
 
-// Used for teleportitis and soujourning bolt. Teleports the player immediately
+// Used for teleportitis and soujourning Bolt. Teleports the player immediately
 // to somewhere in LoS of some valid monster on the floor, optionally
 // teleporting a source monster with them.
-bool hostile_teleport_player(monster* source)
+bool hostile_teleport_player(Monster* source)
 {
     const coord_def oldpos = you.pos();
     coord_def newpos;
     bool large_change = false;
-    vector<monster*> targets;
+    vector<Monster*> targets;
 
     if (you.no_tele())
     {
@@ -1189,7 +1189,7 @@ bool hostile_teleport_player(monster* source)
         // Test each valid monster on the floor in random order, seeing if there
         // is anywhere valid we can place the player in sight of them. Stop at
         // the first possible match.
-        for (monster *tele_target : targets)
+        for (Monster *tele_target : targets)
         {
             // Choose a random destination in sight of this target. If one does
             // not exist, move on to the next monster.
@@ -1283,7 +1283,7 @@ bool you_teleport_to(const coord_def where_to, bool move_monsters)
         if (monster_at(where) && move_monsters && !cell_vetoes_teleport(where, false))
         {
             // dlua only, don't heed no_tele
-            monster* mons = monster_at(where);
+            Monster* mons = monster_at(where);
             mons->teleport(true);
         }
         else
@@ -1300,7 +1300,7 @@ bool you_teleport_to(const coord_def where_to, bool move_monsters)
                     if (monster_at(*ai) && move_monsters
                             && !cell_vetoes_teleport(*ai, false))
                     {
-                        monster* mons = monster_at(*ai);
+                        Monster* mons = monster_at(*ai);
                         mons->teleport(true);
                         where = *ai;
                         break;
@@ -1330,7 +1330,7 @@ void you_teleport_now(bool wizard_tele, string reason)
 
     if (!wizard_tele && you.props.exists(TELEPORTITIS_SOURCE))
     {
-        monster* source = monster_by_mid(you.props[TELEPORTITIS_SOURCE].get_int());
+        Monster* source = monster_by_mid(you.props[TELEPORTITIS_SOURCE].get_int());
         randtele = hostile_teleport_player(source);
         you.props.erase(TELEPORTITIS_SOURCE);
     }
@@ -1348,17 +1348,17 @@ void you_teleport_now(bool wizard_tele, string reason)
     }
 }
 
-spret cast_dimensional_bullseye(int pow, monster *target, bool fail)
+ESpret cast_dimensional_bullseye(int pow, Monster *target, bool fail)
 {
     if (target == nullptr || !you.can_see(*target))
     {
         canned_msg(MSG_NOTHING_THERE);
         // You cannot place a bullseye on invisible enemies, so just abort
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (stop_attack_prompt(target, false, you.pos()))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -1366,7 +1366,7 @@ spret cast_dimensional_bullseye(int pow, monster *target, bool fail)
     // if it's still active
     if (you.props.exists(BULLSEYE_TARGET_KEY))
     {
-        monster* old_targ =
+        Monster* old_targ =
             monster_by_mid(you.props[BULLSEYE_TARGET_KEY].get_int());
 
         if (old_targ)
@@ -1384,13 +1384,13 @@ spret cast_dimensional_bullseye(int pow, monster *target, bool fail)
     int dur = random_range(5 + div_rand_round(pow, 5),
                            7 + div_rand_round(pow, 4));
     you.set_duration(DUR_DIMENSIONAL_BULLSEYE, dur);
-    return spret::success;
+    return ESpret::success;
 }
 
 // Mildly hacky: If this was triggered via Autumn Katana, katana_defender is the
 //               target it first triggered on. If nullptr, this is a normal cast.
-spret cast_manifold_assault(actor& agent, int pow, bool fail, bool real,
-                            actor* katana_defender)
+ESpret cast_manifold_assault(Actor& agent, int pow, bool fail, bool real,
+                            Actor* katana_defender)
 {
     const item_def *weapon = agent.weapon();
     item_def *offhand = agent.offhand_weapon();
@@ -1398,10 +1398,10 @@ spret cast_manifold_assault(actor& agent, int pow, bool fail, bool real,
         offhand = nullptr;
 
     bool found_unsafe_target = false;
-    vector<actor*> targets;
+    vector<Actor*> targets;
     for (actor_near_iterator ai(&agent, LOS_NO_TRANS); ai; ++ai)
     {
-        monster* mon = ai->is_monster() ? ai->as_monster() : nullptr;
+        Monster* mon = ai->is_monster() ? ai->as_monster() : nullptr;
         if (mons_aligned(&agent, *ai) || mon && mon->neutral())
             continue; // this should be enough to avoid penance?
         if (mon && (mon->is_firewood() || mons_is_projectile(*mon)))
@@ -1446,19 +1446,19 @@ spret cast_manifold_assault(actor& agent, int pow, bool fail, bool real,
             else if (real && found_unsafe_target)
                 mpr("You can't see anything you can safely attack.");
         }
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (!real)
-        return spret::success;
+        return ESpret::success;
 
     if (agent.is_player() && !katana_defender)
     {
         if (!wielded_weapon_check())
-            return spret::abort;
+            return ESpret::abort;
 
         if (player_unrand_bad_attempt(weapon, offhand, nullptr, false))
-            return spret::abort;
+            return ESpret::abort;
     }
 
     fail_check();
@@ -1519,17 +1519,17 @@ spret cast_manifold_assault(actor& agent, int pow, bool fail, bool real,
     if (agent.is_player())
         player_attempted_attack(false);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_apportation(int pow, bolt& beam, bool fail)
+ESpret cast_apportation(int pow, Bolt& beam, bool fail)
 {
     const coord_def where = beam.target;
 
     if (!cell_see_cell(you.pos(), where, LOS_SOLID))
     {
         canned_msg(MSG_SOMETHING_IN_WAY);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     // Let's look at the top item in that square...
@@ -1539,7 +1539,7 @@ spret cast_apportation(int pow, bolt& beam, bool fail)
     if (item_idx == NON_ITEM || !in_bounds(where))
     {
         mpr("You don't see anything to apport there.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     item_def& item = env.item[item_idx];
@@ -1547,7 +1547,7 @@ spret cast_apportation(int pow, bolt& beam, bool fail)
     if (item_is_stationary(item))
     {
         mpr("You cannot apport that!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -1566,7 +1566,7 @@ spret cast_apportation(int pow, bolt& beam, bool fail)
                 "The Orb shrieks and becomes a dead weight against your magic!",
                 "The Orb lets out a furious burst of light and becomes "
                     "a dead weight against your magic!");
-            return spret::success;
+            return ESpret::success;
         }
         else // Otherwise it's just a noisy little shiny thing
         {
@@ -1614,7 +1614,7 @@ spret cast_apportation(int pow, bolt& beam, bool fail)
         {
             // we've checked every position in beam.path_taken within max_dist
             mpr("Not with that terrain in the way!");
-            return spret::success; // of a sort
+            return ESpret::success; // of a sort
         }
         new_spot = beam.path_taken[location_on_path];
     }
@@ -1629,7 +1629,7 @@ spret cast_apportation(int pow, bolt& beam, bool fail)
     // Mark the item as found now.
     origin_set(new_spot);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 bool golubria_valid_cell(coord_def p, bool just_check)
@@ -1640,26 +1640,26 @@ bool golubria_valid_cell(coord_def p, bool just_check)
            && cell_see_cell(you.pos(), p, LOS_NO_TRANS);
 }
 
-spret cast_golubrias_passage(int pow, const coord_def& where, bool fail)
+ESpret cast_golubrias_passage(int pow, const coord_def& where, bool fail)
 {
     if (player_in_branch(BRANCH_GAUNTLET))
     {
         mprf(MSGCH_ORB, "A magic seal in the Gauntlet prevents you from "
                 "opening a passage!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (grid_distance(where, you.pos())
         > spell_range(SPELL_GOLUBRIAS_PASSAGE, &you, pow))
     {
         mpr("That's out of range!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (cell_is_solid(where))
     {
         mpr("You can't create a passage there!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     int tries = 0;
@@ -1703,7 +1703,7 @@ spret cast_golubrias_passage(int pow, const coord_def& where, bool fail)
                 "space.");
         }
 
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -1716,16 +1716,16 @@ spret cast_golubrias_passage(int pow, const coord_def& where, bool fail)
     if (!trap || !trap2)
     {
         mpr("Something buggy happened.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     trap->reveal();
     trap2->reveal();
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static int _disperse_monster(monster& mon, int pow)
+static int _disperse_monster(Monster& mon, int pow)
 {
     if (mon.no_tele())
         return false;
@@ -1742,23 +1742,23 @@ static int _disperse_monster(monster& mon, int pow)
     return true;
 }
 
-spret cast_dispersal(int pow, bool fail)
+ESpret cast_dispersal(int pow, bool fail)
 {
     fail_check();
     const int radius = spell_range(SPELL_DISPERSAL, &you, pow);
-    if (!apply_monsters_around_square([pow] (monster& mon) {
+    if (!apply_monsters_around_square([pow] (Monster& mon) {
             return _disperse_monster(mon, pow);
         }, you.pos(), radius))
     {
         mpr("The air shimmers briefly around you.");
     }
-    return spret::success;
+    return ESpret::success;
 }
 
 void pull_monsters_inward(const coord_def& center, int radius)
 {
     vector<coord_def> empty[LOS_RADIUS];
-    vector<monster*> targ;
+    vector<Monster*> targ;
 
     // Build lists of valid monsters and empty spaces, sorted in order of distance
     for (distance_iterator di(center, true, false, radius); di; ++di)
@@ -1767,7 +1767,7 @@ void pull_monsters_inward(const coord_def& center, int radius)
             continue;
 
         const int dist = grid_distance(center, *di);
-        monster* mon = monster_at(*di);
+        Monster* mon = monster_at(*di);
         if (mon && !mon->is_stationary() && !mons_is_projectile(*mon))
             targ.push_back(mon);
         else if (!mon && !feat_is_solid(env.grid(*di)))
@@ -1775,7 +1775,7 @@ void pull_monsters_inward(const coord_def& center, int radius)
     }
 
     // Move each monster to a nearer space, if we can
-    for (monster* mon : targ)
+    for (Monster* mon : targ)
     {
         bool moved = false;
         for (int dist = 0; dist <= radius; ++dist)
@@ -1814,11 +1814,11 @@ int gravitas_radius(int pow)
     return 2 + (pow / 48);
 }
 
-spret cast_gravitas(int pow, const coord_def& where, bool fail)
+ESpret cast_gravitas(int pow, const coord_def& where, bool fail)
 {
     fail_check();
 
-    monster* mons = monster_at(where);
+    Monster* mons = monster_at(where);
     const int radius = gravitas_radius(pow);
 
     // XXX: If this is ever usable from elsewhere than the item, change this.
@@ -1843,7 +1843,7 @@ spret cast_gravitas(int pow, const coord_def& where, bool fail)
         if (!you.see_cell_no_trans(*di))
             continue;
 
-        if (monster* mon = monster_at(*di))
+        if (Monster* mon = monster_at(*di))
         {
             if (mon->wont_attack() || mons_is_projectile(*mon))
                 continue;
@@ -1859,10 +1859,10 @@ spret cast_gravitas(int pow, const coord_def& where, bool fail)
         }
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
-bool can_beckon(const actor &beckoned)
+bool can_beckon(const Actor &beckoned)
 {
     return !beckoned.is_stationary()  // don't move statues, etc
         && !mons_is_tentacle_or_tentacle_segment(beckoned.type); // a mess...
@@ -1883,7 +1883,7 @@ bool can_beckon(const monster_info& beckoned)
  * @return              The closest point for the actor to be moved to;
  *                      guaranteed to be on the path or its original location.
  */
-static coord_def _beckon_destination(const actor &beckoned, const bolt &path)
+static coord_def _beckon_destination(const Actor &beckoned, const Bolt &path)
 {
     if (!can_beckon(beckoned))
         return beckoned.pos();
@@ -1908,7 +1908,7 @@ static coord_def _beckon_destination(const actor &beckoned, const bolt &path)
  * @param path      The path to move the creature along.
  * @return          Whether the beckoned creature actually moved.
  */
-bool beckon(actor &beckoned, const bolt &path)
+bool beckon(Actor &beckoned, const Bolt &path)
 {
     const coord_def dest = _beckon_destination(beckoned, path);
     if (dest == beckoned.pos())
@@ -1926,7 +1926,7 @@ bool beckon(actor &beckoned, const bolt &path)
     return true;
 }
 
-static bool _can_move_mons_to(const monster &mons, coord_def pos)
+static bool _can_move_mons_to(const Monster &mons, coord_def pos)
 {
     return mons.can_pass_through_feat(env.grid(pos))
            && !actor_at(pos)
@@ -1934,7 +1934,7 @@ static bool _can_move_mons_to(const monster &mons, coord_def pos)
 }
 
 /// Attempt to pull a monster toward the player.
-void attract_monster(monster &mon, int max_move)
+void attract_monster(Monster &mon, int max_move)
 {
     const int orig_dist = grid_distance(you.pos(), mon.pos());
     if (orig_dist <= 1)
@@ -1969,7 +1969,7 @@ void attract_monster(monster &mon, int max_move)
  */
 void attract_monsters(int delay)
 {
-    vector<monster *> targets;
+    vector<Monster *> targets;
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
         if (!mi->friendly() && !(*mi)->no_tele())
             targets.push_back(*mi);
@@ -1977,13 +1977,13 @@ void attract_monsters(int delay)
     near_to_far_sorter sorter = {you.pos()};
     sort(targets.begin(), targets.end(), sorter);
 
-    for (monster *mi : targets)
+    for (Monster *mi : targets)
         attract_monster(*mi, div_rand_round(3 * delay, BASELINE_DELAY));
 }
 
-vector<monster *> find_chaos_targets(bool just_check)
+vector<Monster *> find_chaos_targets(bool just_check)
 {
-    vector<monster *> targets;
+    vector<Monster *> targets;
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
     {
         if (!mons_is_tentacle_or_tentacle_segment(mi->type)
@@ -1999,17 +1999,17 @@ vector<monster *> find_chaos_targets(bool just_check)
     return targets;
 }
 
-spret word_of_chaos(int pow, bool fail)
+ESpret word_of_chaos(int pow, bool fail)
 {
-    vector<monster *> visible_targets = find_chaos_targets(true);
-    vector<monster *> targets = find_chaos_targets();
+    vector<Monster *> visible_targets = find_chaos_targets(true);
+    vector<Monster *> targets = find_chaos_targets();
     if (visible_targets.empty())
     {
         if (!yesno("You cannot see any enemies that you can affect. Speak a "
                    "word of chaos anyway?", true, 'n'))
         {
             canned_msg(MSG_OK);
-            return spret::abort;
+            return ESpret::abort;
         }
     }
 
@@ -2036,52 +2036,52 @@ spret word_of_chaos(int pow, bool fail)
 
     you.increase_duration(DUR_WORD_OF_CHAOS_COOLDOWN, 15 + random2(10));
     drain_player(50, false, true);
-    return spret::success;
+    return ESpret::success;
 }
 
-spret blinkbolt(int power, bolt &beam, bool fail)
+ESpret blinkbolt(int power, Bolt &beam, bool fail)
 {
     if (cell_is_invalid_target(beam.target))
     {
         canned_msg(MSG_UNTHINKING_ACT);
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    monster* mons = monster_at(beam.target);
+    Monster* mons = monster_at(beam.target);
     if (!mons || !you.can_see(*mons))
     {
         mpr("You see nothing there to target!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (mons_aligned(mons, &you) || mons->is_firewood())
     {
         canned_msg(MSG_UNTHINKING_ACT);
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    const monster* beholder = you.get_beholder(beam.target);
+    const Monster* beholder = you.get_beholder(beam.target);
     if (beholder)
     {
         mprf("You cannot blinkbolt away from %s!",
             beholder->name(DESC_THE, true).c_str());
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    const monster* fearmonger = you.get_fearmonger(beam.target);
+    const Monster* fearmonger = you.get_fearmonger(beam.target);
     if (fearmonger)
     {
         mprf("You cannot blinkbolt closer to %s!",
             fearmonger->name(DESC_THE, true).c_str());
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (!player_tracer(ZAP_BLINKBOLT, power, beam))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
-    you.stop_being_constricted(false, "bolt");
+    you.stop_being_constricted(false, "Bolt");
 
     beam.thrower = KILL_YOU_MISSILE;
     zappy(ZAP_BLINKBOLT, power, false, beam);
@@ -2089,10 +2089,10 @@ spret blinkbolt(int power, bolt &beam, bool fail)
     beam.fire();
     you.duration[DUR_BLINKBOLT_COOLDOWN] = 50 + random2(150);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static bool _valid_piledriver_target(monster* targ)
+static bool _valid_piledriver_target(Monster* targ)
 {
     return targ && !targ->wont_attack() && !targ->is_stationary()
            && you.can_see(*targ);
@@ -2102,29 +2102,29 @@ static bool _valid_piledriver_target(monster* targ)
 // for Piledriver.
 //
 // Returns an empty vector if there is some reason the line isn't pushable.
-static vector<monster*> _get_monster_line(coord_def start, bool actual)
+static vector<Monster*> _get_monster_line(coord_def start, bool actual)
 {
     ASSERT(monster_at(start));
 
     const coord_def delta = start - you.pos();
-    vector<monster*> move_targets;
+    vector<Monster*> move_targets;
     move_targets.push_back(monster_at(start));
     coord_def pos = start + delta;
     // Iterate to find how many connected monsters are in a row here.
-    while (monster* mon = monster_at(pos))
+    while (Monster* mon = monster_at(pos))
     {
         // If the player can't see the monster here, don't leak its position to
-        // the targeter.
+        // the Targeter.
         if (!mon || !actual && !you.can_see(*mon))
             break;
 
         // Can't move anything with a stationary monster (or friend) in its cluster.
         if (mon->is_stationary() || mon->wont_attack())
-            return vector<monster*>();
+            return vector<Monster*>();
 
         // If the line extends past the player's sight, it definitely isn't usable.
         if (!you.see_cell_no_trans(pos))
-            return vector<monster*>();
+            return vector<Monster*>();
 
         // Add this monster to the line and advance one step
         move_targets.push_back(mon);
@@ -2159,12 +2159,12 @@ bool piledriver_target_exists()
 int piledriver_path_distance(const coord_def& target, bool actual)
 {
     // Skip directions with no valid starter monster.
-    monster* targ = monster_at(target);
+    Monster* targ = monster_at(target);
     if (!_valid_piledriver_target(targ))
         return 0;
 
     // Check how many pushable monsters are in a row here.
-    vector<monster*> line = _get_monster_line(target, actual);
+    vector<Monster*> line = _get_monster_line(target, actual);
     if (line.empty())
         return 0;
 
@@ -2220,7 +2220,7 @@ dice_def piledriver_collision_damage(int pow, int dist, bool random)
         return dice_def(1 + (dist * 2), 2 + (div_rand_round(pow + 10, 15)));
 }
 
-spret cast_piledriver(const coord_def& target, int pow, bool fail)
+ESpret cast_piledriver(const coord_def& target, int pow, bool fail)
 {
     // Calculate all possible valid targets first, so we can prompt the player
     // about anything they *might* hit.
@@ -2230,9 +2230,9 @@ spret cast_piledriver(const coord_def& target, int pow, bool fail)
     const coord_def delta = target - you.pos();
     const coord_def impact = target + (delta * length);
 
-    vector<monster*> mons = _get_monster_line(target, false);
+    vector<Monster*> mons = _get_monster_line(target, false);
     if (warn_about_bad_targets(SPELL_PILEDRIVER, {impact}))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -2243,7 +2243,7 @@ spret cast_piledriver(const coord_def& target, int pow, bool fail)
     if (length == 0)
     {
         mprf("Space begins to contract around you, but something blocks your path.");
-        return spret::success;
+        return ESpret::success;
     }
 
     mons = _get_monster_line(target, true);
@@ -2253,7 +2253,7 @@ spret cast_piledriver(const coord_def& target, int pow, bool fail)
                                     number_in_words(mons.size()).c_str()).c_str());
 
     // Animate the player and their victim flying forward together
-    bolt anim;
+    Bolt anim;
     anim.source = you.pos();
     anim.target = target;
     anim.flavour = BEAM_VISUAL;
@@ -2278,7 +2278,7 @@ spret cast_piledriver(const coord_def& target, int pow, bool fail)
             mons[i]->finalise_movement();
     you.finalise_movement();
 
-    return spret::success;
+    return ESpret::success;
 }
 
 dice_def gavotte_impact_damage(int pow, int dist, bool random)
@@ -2289,7 +2289,7 @@ dice_def gavotte_impact_damage(int pow, int dist, bool random)
         return dice_def(2, div_rand_round((pow * 3 / 4 + 35) * (dist + 5), 20) + 1);
 }
 
-static void _maybe_penance_for_collision(god_conduct_trigger conducts[3], actor& victim)
+static void _maybe_penance_for_collision(god_conduct_trigger conducts[3], Actor& victim)
 {
     if (victim.is_monster() && victim.alive())
     {
@@ -2299,7 +2299,7 @@ static void _maybe_penance_for_collision(god_conduct_trigger conducts[3], actor&
     }
 }
 
-static void _push_actor(actor& victim, coord_def dir, int dist, int pow)
+static void _push_actor(Actor& victim, coord_def dir, int dist, int pow)
 {
     const bool immune = !could_harm(&you, &victim);
 
@@ -2323,7 +2323,7 @@ static void _push_actor(actor& victim, coord_def dir, int dist, int pow)
             _maybe_penance_for_collision(conducts, victim);
             break;
         }
-        else if (actor* act_at_space = actor_at(next_pos))
+        else if (Actor* act_at_space = actor_at(next_pos))
         {
             if (i > 1 && &victim != act_at_space && !victim.is_player()
                 && !act_at_space->is_player())
@@ -2344,9 +2344,9 @@ static void _push_actor(actor& victim, coord_def dir, int dist, int pow)
     victim.finalise_movement();
 }
 
-spret cast_gavotte(int pow, const coord_def dir, bool fail)
+ESpret cast_gavotte(int pow, const coord_def dir, bool fail)
 {
-    vector<monster*> affected = gavotte_affected_monsters(dir);
+    vector<Monster*> affected = gavotte_affected_monsters(dir);
     if (!affected.empty())
     {
         vector<coord_def> spots;
@@ -2354,7 +2354,7 @@ spret cast_gavotte(int pow, const coord_def dir, bool fail)
             spots.push_back(affected[i]->pos());
 
         if (warn_about_bad_targets(SPELL_GELLS_GAVOTTE, spots))
-            return spret::abort;
+            return ESpret::abort;
     }
 
     fail_check();
@@ -2384,7 +2384,7 @@ spret cast_gavotte(int pow, const coord_def dir, bool fail)
         canned_msg(MSG_STRANGE_STASIS);
 
     // Gather all actors we will be moving
-    vector<actor*> targs;
+    vector<Actor*> targs;
 
     // Don't move stationary players (or formicids)
     if (!you.is_stationary() && !you.stasis())
@@ -2397,7 +2397,7 @@ spret cast_gavotte(int pow, const coord_def dir, bool fail)
     }
 
     // Sort by closest to the pull direction
-    sort(targs.begin( ), targs.end( ), [dir](actor* a, actor* b)
+    sort(targs.begin( ), targs.end( ), [dir](Actor* a, Actor* b)
     {
         return (a->pos().x * dir.x) + (a->pos().y * dir.y)
                > (b->pos().x * dir.x) + (b->pos().y * dir.y);
@@ -2414,13 +2414,13 @@ spret cast_gavotte(int pow, const coord_def dir, bool fail)
 
     you.increase_duration(DUR_GAVOTTE_COOLDOWN, random_range(5, 9) - div_rand_round(pow, 50));
 
-    return spret::success;
+    return ESpret::success;
 }
 
 // Note: this is only used for the targeting display and prompts about
 // potentially harming allies. As such, it relies on player-known info and may
 // not reflect the exact results of the spell.
-static bool _gavotte_will_wall_slam(const monster* mon, coord_def dir)
+static bool _gavotte_will_wall_slam(const Monster* mon, coord_def dir)
 {
     // Scan in our push direction. We want to find at least one tile of open
     // space before the nearest solid feature or stationary monster. Non-stationary
@@ -2464,7 +2464,7 @@ static bool _gavotte_will_wall_slam(const monster* mon, coord_def dir)
         // Find any visible monster that may be in the way (or our memory of such)
         if (seen)
         {
-            monster* mon_at_pos = monster_at(pos);
+            Monster* mon_at_pos = monster_at(pos);
             if (mon_at_pos && you.can_see(*mon_at_pos))
             {
                 mons_in_way = true;
@@ -2498,9 +2498,9 @@ static bool _gavotte_will_wall_slam(const monster* mon, coord_def dir)
     return false;
 }
 
-vector<monster*> gavotte_affected_monsters(const coord_def dir)
+vector<Monster*> gavotte_affected_monsters(const coord_def dir)
 {
-    vector<monster*> affected;
+    vector<Monster*> affected;
 
     for (monster_near_iterator mi(you.pos()); mi; ++mi)
     {
@@ -2515,11 +2515,11 @@ vector<monster*> gavotte_affected_monsters(const coord_def dir)
     return affected;
 }
 
-spret cast_teleport_other(const coord_def& target, int power, bool fail)
+ESpret cast_teleport_other(const coord_def& target, int power, bool fail)
 {
     fail_check();
 
-    bolt beam;
+    Bolt beam;
     beam.source = target;
     beam.target = target;
     beam.set_agent(&you);
@@ -2543,9 +2543,9 @@ vector<coord_def> get_bestial_landing_spots(coord_def target)
     return spots;
 }
 
-spret do_bestial_takedown(coord_def target)
+ESpret do_bestial_takedown(coord_def target)
 {
-    monster* targ = monster_at(target);
+    Monster* targ = monster_at(target);
     ASSERT(targ);
 
     vector<coord_def> spots = get_bestial_landing_spots(target);
@@ -2572,5 +2572,5 @@ spret do_bestial_takedown(coord_def target)
     you.finalise_movement();
     noisy(5, you.pos(), MID_PLAYER);
 
-    return spret::success;
+    return ESpret::success;
 }

@@ -9,7 +9,7 @@
 #include "wu-jian-attack-type.h"
 #include "player.h"
 
-class monster;
+class Monster;
 class dist;
 
 // Passive god abilities.
@@ -264,7 +264,7 @@ enum ru_interference
 #define DITH_SHADOW_MID_KEY "dith_shadow_mid"
 #define DITH_SHADOW_LAST_TARGET_KEY "dith_shadow_last_target"
 
-bool god_gives_passive(god_type god, passive_t passive);
+bool god_gives_passive(EGodType god, passive_t passive);
 bool have_passive(passive_t passive);
 bool will_have_passive(passive_t passive);
 int rank_for_passive(passive_t passive);
@@ -277,10 +277,10 @@ void ash_check_bondage();
 void ash_id_inventory();
 void ash_id_item(item_def& item, bool silent = true);
 int ash_detect_portals(bool all);
-monster_type ash_monster_tier(const monster *mon);
-unsigned int ash_skill_point_boost(skill_type sk, int scaled_skill);
-int ash_skill_boost(skill_type sk, int scale);
-bool ash_has_skill_boost(skill_type sk);
+EMonsterType ash_monster_tier(const Monster *mon);
+unsigned int ash_skill_point_boost(ESkillType sk, int scaled_skill);
+int ash_skill_boost(ESkillType sk, int scale);
+bool ash_has_skill_boost(ESkillType sk);
 void ash_scrying();
 
 void gozag_move_level_gold_to_top();
@@ -289,18 +289,18 @@ void gozag_count_level_gold();
 
 int qazlal_sh_boost(int piety = you.piety());
 void qazlal_storm_clouds();
-void qazlal_element_adapt(beam_type flavour, int strength);
+void qazlal_element_adapt(EBeamType flavour, int strength);
 
-bool does_ru_wanna_redirect(const monster &mon);
+bool does_ru_wanna_redirect(const Monster &mon);
 ru_interference get_ru_attack_interference_level();
-void dithmenos_cleanup_player_shadow(monster* shadow);
-monster* dithmenos_get_player_shadow();
+void dithmenos_cleanup_player_shadow(Monster* shadow);
+Monster* dithmenos_get_player_shadow();
 
-monster* create_player_shadow(coord_def pos, bool friendly = true,
-                              spell_type spell_known = SPELL_NO_SPELL);
-void dithmenos_shadow_melee(actor* target);
+Monster* create_player_shadow(coord_def pos, bool friendly = true,
+                              ESpellType spell_known = SPELL_NO_SPELL);
+void dithmenos_shadow_melee(Actor* target);
 void dithmenos_shadow_shoot(const coord_def& targ, missile_type thrown_projectile = NUM_MISSILES);
-void dithmenos_shadow_spell(spell_type spell);
+void dithmenos_shadow_spell(ESpellType spell);
 
 void uskayaw_prepares_audience();
 void uskayaw_bonds_audience();
@@ -309,7 +309,7 @@ void wu_jian_trigger_serpents_lash(bool wall_jump);
 void wu_jian_heaven_tick();
 void wu_jian_decrement_heavenly_storm();
 void wu_jian_end_heavenly_storm();
-monster *wu_jian_wall_jump_monster_at(const coord_def &pos);
+Monster *wu_jian_wall_jump_monster_at(const coord_def &pos);
 bool wu_jian_wall_jump_triggers_attacks(const coord_def &pos);
 void wu_jian_wall_jump_effects();
 bool wu_jian_has_momentum(wu_jian_attack_type);
@@ -320,4 +320,4 @@ bool wu_jian_move_triggers_attacks(coord_def new_pos);
 void makhleb_tyrant_buff();
 void makhleb_celebrant_bloodrite();
 void makhleb_execution_activate();
-bool makhleb_haemoclasm_trigger_check(const monster& victim);
+bool makhleb_haemoclasm_trigger_check(const Monster& victim);

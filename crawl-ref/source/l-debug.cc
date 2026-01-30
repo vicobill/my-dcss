@@ -171,7 +171,7 @@ LUAFN(debug_bouncy_beam)
     if (lua_gettop(ls) > 5)
         findray = lua_toboolean(ls, 6);
 
-    bolt beam;
+    Bolt beam;
 
     beam.range      = range;
     beam.glyph      = '*';
@@ -223,7 +223,7 @@ LUAFN(debug_dismiss_adjacent)
 
     for (adjacent_iterator ai(you.pos()); ai; ++ai)
     {
-        monster* mon = monster_at(*ai);
+        Monster* mon = monster_at(*ai);
 
         if (mon)
             monster_die(*mon, KILL_RESET, NON_MONSTER);
@@ -254,7 +254,7 @@ LUAFN(debug_god_wrath)
         return luaL_argerror(ls, 1, err.c_str());
     }
 
-    god_type god = strcmp(god_name, "random") ? str_to_god(god_name) : GOD_RANDOM;
+    EGodType god = strcmp(god_name, "random") ? str_to_god(god_name) : GOD_RANDOM;
     if (god == GOD_NO_GOD)
     {
         string err = make_stringf("'%s' matches no god.", god_name);
@@ -297,7 +297,7 @@ LUAFN(debug_randomize_uniques)
 {
     UNUSED(ls);
     you.unique_creatures.reset();
-    for (monster_type mt = MONS_0; mt < NUM_MONSTERS; ++mt)
+    for (EMonsterType mt = MONS_0; mt < NUM_MONSTERS; ++mt)
     {
         if (!mons_is_unique(mt))
             continue;
@@ -317,7 +317,7 @@ static bool _check_uniques()
         if (mons_is_unique(mi->type))
             uniques_on_level.set(mi->type);
 
-    for (monster_type mt = MONS_0; mt < NUM_MONSTERS; ++mt)
+    for (EMonsterType mt = MONS_0; mt < NUM_MONSTERS; ++mt)
     {
         if (!mons_is_unique(mt) || mons_species(mt) == MONS_SERPENT_OF_HELL)
             continue;
@@ -443,13 +443,13 @@ LUAFN(debug_check_moncasts)
     COORDS(c1, 1, 2);
     COORDS(c2, 3, 4);
 
-    monster *m1 = monster_at(c1);
-    monster *m2 = monster_at(c2);
+    Monster *m1 = monster_at(c1);
+    Monster *m2 = monster_at(c2);
     ASSERT(m1);
 
     for (int s = SPELL_FIRST_SPELL; s < NUM_SPELLS; s++)
     {
-        spell_type spell = static_cast<spell_type>(s);
+        ESpellType spell = static_cast<ESpellType>(s);
         if (!is_valid_mon_spell(spell) || spell_removed(spell))
             continue;
         // we need to reset the foe each time: some spells (e.g. lesser

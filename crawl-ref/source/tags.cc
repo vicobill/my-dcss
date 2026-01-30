@@ -105,7 +105,7 @@ vector<ghost_demon> global_ghosts; // only for reading/writing
 // defined in dgn-overview.cc
 extern map<branch_type, set<level_id> > stair_level;
 extern map<level_pos, shop_type> shops_present;
-extern map<level_pos, god_type> altars_present;
+extern map<level_pos, EGodType> altars_present;
 extern map<level_pos, branch_type> portals_present;
 extern map<level_pos, string> portal_notes;
 extern map<level_id, string> level_annotations;
@@ -712,12 +712,12 @@ static void _fix_missing_constrictions()
 {
     for (int i = -1; i < MAX_MONSTERS; ++i)
     {
-        const actor* m = i < 0 ? (actor*)&you : (actor*)&env.mons[i];
+        const Actor* m = i < 0 ? (Actor*)&you : (Actor*)&env.mons[i];
         if (!m->alive())
             continue;
         if (!m->constricted_by)
             continue;
-        actor *h = actor_by_mid(m->constricted_by);
+        Actor *h = actor_by_mid(m->constricted_by);
         // Not a known bug, so don't fix this up.
         if (!h)
             continue;
@@ -737,7 +737,7 @@ static void _fix_missing_constrictions()
 }
 #endif
 
-static void _marshall_constriction(writer &th, const actor *who)
+static void _marshall_constriction(writer &th, const Actor *who)
 {
     marshallInt(th, who->constricted_by);
     marshallByte(th, who->constricted_type);
@@ -751,7 +751,7 @@ static void _marshall_constriction(writer &th, const actor *who)
         marshallInt(th, 0);
 }
 
-static void _unmarshall_constriction(reader &th, actor *who)
+static void _unmarshall_constriction(reader &th, Actor *who)
 {
 #if TAG_MAJOR_VERSION == 34
     if (th.getMinorVersion() < TAG_MINOR_NO_ACTOR_HELD)
@@ -762,7 +762,7 @@ static void _unmarshall_constriction(reader &th, actor *who)
     if (th.getMinorVersion() < TAG_MINOR_CONSTRICTED_TYPE)
     {
         // Deduce constriction type from enchants.
-        if (monster* mon = who->as_monster())
+        if (Monster* mon = who->as_monster())
         {
             if (mon->has_ench(ENCH_VILE_CLUTCH_OLD))
             {
@@ -1010,7 +1010,7 @@ static vector<string> unmarshallStringVector(reader &th)
 }
 
 // This code looks totally busted but I don't really want to look further...
-static monster_type _fixup_monster_type(reader &th, monster_type x)
+static EMonsterType _fixup_monster_type(reader &th, EMonsterType x)
 {
 #if TAG_MAJOR_VERSION == 34
     if (x >= MONS_NO_MONSTER)
@@ -1030,44 +1030,44 @@ static monster_type _fixup_monster_type(reader &th, monster_type x)
     return x;
 }
 
-static monster_type unmarshallMonType(reader &th)
+static EMonsterType unmarshallMonType(reader &th)
 {
-    monster_type x;
+    EMonsterType x;
 #if TAG_MAJOR_VERSION == 34
     if (th.getMinorVersion() < TAG_MINOR_MONSTER_TYPE_SIZE)
-        x = static_cast<monster_type>(unmarshallShort(th));
+        x = static_cast<EMonsterType>(unmarshallShort(th));
     else
 #endif
-        x = static_cast<monster_type>(unmarshallUnsigned(th));
+        x = static_cast<EMonsterType>(unmarshallUnsigned(th));
 
     return _fixup_monster_type(th, x);
 }
 
 // yay marshalling inconsistencies
-static monster_type unmarshallMonType_Info(reader &th)
+static EMonsterType unmarshallMonType_Info(reader &th)
 {
-    monster_type x = static_cast<monster_type>(unmarshallUnsigned(th));
+    EMonsterType x = static_cast<EMonsterType>(unmarshallUnsigned(th));
     return _fixup_monster_type(th, x);
 }
 
-static void marshallMonType(writer &th, monster_type mt)
+static void marshallMonType(writer &th, EMonsterType mt)
 {
     marshallUnsigned(th, mt);
 }
 
-static spell_type unmarshallSpellType(reader &th
+static ESpellType unmarshallSpellType(reader &th
 #if TAG_MAJOR_VERSION == 34
                                       , bool mons = false
 #endif
                                       )
 {
-    spell_type x = SPELL_NO_SPELL;
+    ESpellType x = SPELL_NO_SPELL;
 #if TAG_MAJOR_VERSION == 34
     if (!mons && th.getMinorVersion() < TAG_MINOR_SHORT_SPELL_TYPE)
-        x = static_cast<spell_type>(unmarshallUByte(th));
+        x = static_cast<ESpellType>(unmarshallUByte(th));
     else
 #endif
-        x = static_cast<spell_type>(unmarshallShort(th));
+        x = static_cast<ESpellType>(unmarshallShort(th));
 
 #if TAG_MAJOR_VERSION == 34
     if (th.getMinorVersion() == TAG_MINOR_0_11)
@@ -1349,7 +1349,7 @@ static void _shunt_monsters_out_of_walls()
 {
     for (int i = 0; i < MAX_MONSTERS; ++i)
     {
-        monster &m(env.mons[i]);
+        Monster &m(env.mons[i]);
         if (m.alive() && in_bounds(m.pos()) && cell_is_solid(m.pos())
             // Allow wall dwellers
             && !m.is_habitable(m.pos()))
@@ -1389,7 +1389,7 @@ static void _fix_player_spectral_weapon()
     mid_t weapon_mid = you.props[SPECTRAL_WEAPON_KEY].get_int();
     you.props.erase(SPECTRAL_WEAPON_KEY);
 
-    monster* spectral_weapon = monster_by_mid(weapon_mid);
+    Monster* spectral_weapon = monster_by_mid(weapon_mid);
     if (!spectral_weapon)
         return;
 
@@ -1459,7 +1459,7 @@ static void _fix_spectral_weapons()
     _fix_player_spectral_weapon();
     for (monster_iterator mi; mi; ++mi)
     {
-        monster* mons = *mi;
+        Monster* mons = *mi;
         // Monsters as of TAG_MINOR_SPECTRAL_DUAL_WIELDING can only have one
         // spectral weapon that we'd have to fix.
         if (mons->props.exists(SPECTRAL_WEAPON_KEY))
@@ -1481,7 +1481,7 @@ static void _fix_spectral_weapons()
                 continue;
             }
 
-            monster* spectral_weapon = monster_by_mid(weapon_mid);
+            Monster* spectral_weapon = monster_by_mid(weapon_mid);
             if (spectral_weapon)
                 monster_die(*spectral_weapon, KILL_RESET, NON_MONSTER, true);
         }
@@ -1541,7 +1541,7 @@ void tag_read(reader &inf, tag_type tag_id)
             makhleb_initialize_marks();
             if (you.raw_piety >= piety_breakpoint(3))
             {
-                mutation_type mut = random_choose(MUT_MAKHLEB_DESTRUCTION_GEH,
+                EMutationType mut = random_choose(MUT_MAKHLEB_DESTRUCTION_GEH,
                                                 MUT_MAKHLEB_DESTRUCTION_COC,
                                                 MUT_MAKHLEB_DESTRUCTION_TAR,
                                                 MUT_MAKHLEB_DESTRUCTION_DIS);
@@ -2127,7 +2127,7 @@ static void marshallPietyInfo(writer &th, PietyInfo piety_info)
     marshallShort(th, piety_info.rank_info.size());
     for (auto &r : piety_info.rank_info)
         marshallRankPietyInfo(th, r);
-    marshallMap(th, piety_info.conduct_info_by_god, _marshall_as_int<god_type>,
+    marshallMap(th, piety_info.conduct_info_by_god, _marshall_as_int<EGodType>,
                 marshallXLToConductMap);
     marshallInt(th, piety_info.rank);
 }
@@ -2135,7 +2135,7 @@ static void marshallPietyInfo(writer &th, PietyInfo piety_info)
 static RankPietyInfo unmarshallRankPietyInfo(reader &th)
 {
     RankPietyInfo r;
-    r.god = static_cast<god_type>(unmarshallUByte(th));
+    r.god = static_cast<EGodType>(unmarshallUByte(th));
     r.initial_piety = unmarshallInt(th);
     r.start_time = unmarshallInt(th);
     r.piety_lost = unmarshallInt(th);
@@ -2172,7 +2172,7 @@ static PietyInfo unmarshallPietyInfo(reader &th)
     for (int i = 0; i < rank_info_size; ++i)
         piety_info.rank_info.push_back(unmarshallRankPietyInfo(th));
     unmarshallMap(th, piety_info.conduct_info_by_god,
-        unmarshall_int_as<god_type>, unmarshallXLToConductInfo);
+        unmarshall_int_as<EGodType>, unmarshallXLToConductInfo);
     piety_info.rank = unmarshallInt(th);
     return piety_info;
 }
@@ -2202,7 +2202,7 @@ static void _tag_construct_you_dungeon(writer &th)
     marshallMap(th, shops_present,
                 _marshall_level_pos, _marshall_as_int<shop_type>);
     marshallMap(th, altars_present,
-                _marshall_level_pos, _marshall_as_int<god_type>);
+                _marshall_level_pos, _marshall_as_int<EGodType>);
     marshallMap(th, portals_present,
                 _marshall_level_pos, _marshall_as_int<branch_type>);
     marshallMap(th, portal_notes,
@@ -2678,7 +2678,7 @@ player_save_info tag_read_char_info(reader &th, uint8_t /*format*/,
     r.job = static_cast<job_type>(unmarshallUByte(th));
     r.experience_level = unmarshallByte(th);
     r.class_name = unmarshallString2(th);
-    r.religion = static_cast<god_type>(unmarshallUByte(th));
+    r.religion = static_cast<EGodType>(unmarshallUByte(th));
     r.jiyva_second_name = unmarshallString2(th);
     r.wizard = unmarshallBoolean(th);
 
@@ -2723,7 +2723,7 @@ player_save_info tag_read_char_info(reader &th, uint8_t /*format*/,
 }
 
 #if TAG_MAJOR_VERSION == 34
-static void _cap_mutation_at(mutation_type mut, int cap)
+static void _cap_mutation_at(EMutationType mut, int cap)
 {
     if (you.mutation[mut] > cap)
     {
@@ -2739,12 +2739,12 @@ static void _cap_mutation_at(mutation_type mut, int cap)
         you.sacrifices[mut] = cap;
 }
 
-static void _clear_mutation(mutation_type mut)
+static void _clear_mutation(EMutationType mut)
 {
     _cap_mutation_at(mut, 0);
 }
 
-static spell_type _fixup_removed_spells(spell_type s)
+static ESpellType _fixup_removed_spells(ESpellType s)
 {
     switch (s)
     {
@@ -2793,7 +2793,7 @@ static spell_type _fixup_removed_spells(spell_type s)
     }
 }
 
-static spell_type _fixup_positional_monster_spell(spell_type s)
+static ESpellType _fixup_positional_monster_spell(ESpellType s)
 {
     switch (s)
     {
@@ -2820,11 +2820,11 @@ static void _fixup_library_spells(FixedBitVector<NUM_SPELLS>& lib)
 {
     for (int i = 0; i < NUM_SPELLS; ++i)
     {
-        spell_type newspell = _fixup_removed_spells((spell_type) i);
+        ESpellType newspell = _fixup_removed_spells((ESpellType) i);
 
         if (newspell == SPELL_NO_SPELL)
             lib.set(i, false);
-        else if (newspell != (spell_type) i)
+        else if (newspell != (ESpellType) i)
         {
             // Only give the fixup if they had the spell, don't remove
             // replacements
@@ -2836,8 +2836,8 @@ static void _fixup_library_spells(FixedBitVector<NUM_SPELLS>& lib)
 }
 #endif
 
-void unmarshall_vehumet_spells(reader &th, set<spell_type>& old_gifts,
-        set<spell_type>& gifts)
+void unmarshall_vehumet_spells(reader &th, set<ESpellType>& old_gifts,
+        set<ESpellType>& gifts)
 {
 #if TAG_MAJOR_VERSION == 34
     if (th.getMinorVersion() >= TAG_MINOR_VEHUMET_SPELL_GIFT
@@ -2875,9 +2875,9 @@ void unmarshall_vehumet_spells(reader &th, set<spell_type>& old_gifts,
 #endif
 }
 
-FixedVector<spell_type, MAX_KNOWN_SPELLS> unmarshall_player_spells(reader &th)
+FixedVector<ESpellType, MAX_KNOWN_SPELLS> unmarshall_player_spells(reader &th)
 {
-    FixedVector<spell_type, MAX_KNOWN_SPELLS> spells(SPELL_NO_SPELL);
+    FixedVector<ESpellType, MAX_KNOWN_SPELLS> spells(SPELL_NO_SPELL);
 
     const auto count = unmarshallUByte(th);
     ASSERT(count >= 0);
@@ -2927,11 +2927,11 @@ FixedVector<int, 52> unmarshall_player_spell_letter_table(reader &th)
 void remove_removed_library_spells(FixedBitVector<NUM_SPELLS>& lib)
 {
     for (int i = 0; i < NUM_SPELLS; ++i)
-        lib.set(i, lib[i] && !spell_removed(static_cast<spell_type>(i)));
+        lib.set(i, lib[i] && !spell_removed(static_cast<ESpellType>(i)));
 }
 
 
-static void _fixup_species_mutations(mutation_type mut)
+static void _fixup_species_mutations(EMutationType mut)
 {
     // this is *not safe* to use with any mutations where there could be a
     // physiology conflict, or with mutations where there could be random
@@ -3265,7 +3265,7 @@ static void _tag_read_you(reader &th)
     you.spells = unmarshall_player_spells(th);
     you.spell_letter_table = unmarshall_player_spell_letter_table(th);
     you.spell_no = count_if(begin(you.spells), end(you.spells),
-            [](const spell_type spell) { return spell != SPELL_NO_SPELL; });
+            [](const ESpellType spell) { return spell != SPELL_NO_SPELL; });
 
     count = unmarshallByte(th);
     ASSERT(count == (int)you.ability_letter_table.size());
@@ -3329,7 +3329,7 @@ static void _tag_read_you(reader &th)
 #endif
         ASSERT_RANGE(a, ABIL_NON_ABILITY, NUM_ABILITIES);
         ASSERT(a != 0);
-        you.ability_letter_table[i] = static_cast<ability_type>(a);
+        you.ability_letter_table[i] = static_cast<EAbilityType>(a);
     }
 
     unmarshall_vehumet_spells(th, you.old_vehumet_gifts, you.vehumet_gifts);
@@ -3343,8 +3343,8 @@ static void _tag_read_you(reader &th)
         you.skills[j]          = unmarshallUByte(th);
         ASSERT(you.skills[j] <= 27 || you.wizard);
 
-        you.train[j]    = (training_status)unmarshallByte(th);
-        you.train_alt[j]    = (training_status)unmarshallByte(th);
+        you.train[j]    = (ETrainingStatus)unmarshallByte(th);
+        you.train_alt[j]    = (ETrainingStatus)unmarshallByte(th);
 #if TAG_MAJOR_VERSION == 34
         // Gnolls always train all skills.
         if (th.getMinorVersion() < TAG_MINOR_GNOLLS_REDUX
@@ -3399,11 +3399,11 @@ static void _tag_read_you(reader &th)
 
     count = unmarshallByte(th);
     for (int i = 0; i < count; i++)
-        you.exercises.push_back((skill_type)unmarshallInt(th));
+        you.exercises.push_back((ESkillType)unmarshallInt(th));
 
     count = unmarshallByte(th);
     for (int i = 0; i < count; i++)
-        you.exercises_all.push_back((skill_type)unmarshallInt(th));
+        you.exercises_all.push_back((ESkillType)unmarshallInt(th));
 
     you.skill_menu_do = static_cast<skill_menu_state>(unmarshallByte(th));
     you.skill_menu_view = static_cast<skill_menu_state>(unmarshallByte(th));
@@ -3452,7 +3452,7 @@ static void _tag_read_you(reader &th)
         cleanup_innate_magic_skills();
         // Fix which skills are enabled. (Don't bother fixing autotraining %s,
         // it'll all get balanced across skills anyway.)
-        for (skill_type sk = SK_FIRST_MAGIC_SCHOOL; sk <= SK_LAST_MAGIC; ++sk)
+        for (ESkillType sk = SK_FIRST_MAGIC_SCHOOL; sk <= SK_LAST_MAGIC; ++sk)
         {
             you.train[sk] = you.train[SK_SPELLCASTING];
             you.train_alt[sk] = you.train_alt[SK_SPELLCASTING];
@@ -3674,11 +3674,11 @@ static void _tag_read_you(reader &th)
     if (th.getMinorVersion() < TAG_MINOR_STAT_MUT)
     {
         // Convert excess mutational stats into base stats.
-        mutation_type stat_mutations[] = { MUT_STRONG, MUT_CLEVER, MUT_AGILE };
+        EMutationType stat_mutations[] = { MUT_STRONG, MUT_CLEVER, MUT_AGILE };
         stat_type stat_types[] = { STAT_STR, STAT_INT, STAT_DEX };
         for (int j = 0; j < 3; ++j)
         {
-            mutation_type mut = stat_mutations[j];
+            EMutationType mut = stat_mutations[j];
             stat_type stat = stat_types[j];
             int total_mutation_level = you.temp_mutation[mut] + you.mutation[mut];
             if (total_mutation_level > 2)
@@ -3694,10 +3694,10 @@ static void _tag_read_you(reader &th)
                 you.mutation[mut] = 2;
             }
         }
-        mutation_type bad_stat_mutations[] = { MUT_WEAK, MUT_DOPEY, MUT_CLUMSY };
+        EMutationType bad_stat_mutations[] = { MUT_WEAK, MUT_DOPEY, MUT_CLUMSY };
         for (int j = 0; j < 3; ++j)
         {
-            mutation_type mut = bad_stat_mutations[j];
+            EMutationType mut = bad_stat_mutations[j];
             int level = you.mutation[mut];
             switch (level)
             {
@@ -4059,10 +4059,10 @@ static void _tag_read_you(reader &th)
     you.demonic_traits.clear();
     for (int j = 0; j < count; ++j)
     {
-        player::demon_trait dt;
+        Player::demon_trait dt;
         dt.level_gained = unmarshallByte(th);
         ASSERT_RANGE(dt.level_gained, 1, 28);
-        dt.mutation = static_cast<mutation_type>(unmarshallShort(th));
+        dt.mutation = static_cast<EMutationType>(unmarshallShort(th));
 #if TAG_MAJOR_VERSION == 34
         if (dt.mutation == MUT_CONSERVE_POTIONS)
             dt.mutation = MUT_FREEZING_CLOUD_IMMUNITY;
@@ -4212,7 +4212,7 @@ static void _tag_read_you(reader &th)
     {
 #endif
     you.saved_good_god_piety = unmarshallUByte(th);
-    you.previous_good_god = static_cast<god_type>(unmarshallByte(th));
+    you.previous_good_god = static_cast<EGodType>(unmarshallByte(th));
 #if TAG_MAJOR_VERSION == 34
     }
 #endif
@@ -4689,7 +4689,7 @@ static void _tag_read_you(reader &th)
     {
         you.form = transformation::none;
         you.duration[DUR_TRANSFORMATION] = 0;
-        const mutation_type app = static_cast<mutation_type>(you.attribute[ATTR_UNUSED3]);
+        const EMutationType app = static_cast<EMutationType>(you.attribute[ATTR_UNUSED3]);
         const int levels = you.get_base_mutation_level(app);
         const int beast_levels = app == MUT_HORNS ? 2 : 3;
         // Preserve extra mutation levels acquired after transforming.
@@ -4736,7 +4736,7 @@ static void _tag_read_you(reader &th)
     {
         for (auto mut : you.props[APPENDAGE_KEY].get_vector())
         {
-            const mutation_type app = static_cast<mutation_type>(mut.get_int());
+            const EMutationType app = static_cast<EMutationType>(mut.get_int());
             const int levels = you.get_base_mutation_level(app);
             const int beast_lvl = app == MUT_TENTACLE_SPIKE ? 3 : 2;
             const int innate_lvl = you.get_innate_mutation_level(app);
@@ -5415,7 +5415,7 @@ static void _tag_read_you_dungeon(reader &th)
     unmarshallMap(th, shops_present,
                   _unmarshall_level_pos, unmarshall_int_as<shop_type>);
     unmarshallMap(th, altars_present,
-                  _unmarshall_level_pos, unmarshall_int_as<god_type>);
+                  _unmarshall_level_pos, unmarshall_int_as<EGodType>);
     unmarshallMap(th, portals_present,
                   _unmarshall_level_pos, unmarshall_int_as<branch_type>);
     unmarshallMap(th, portal_notes,
@@ -6603,7 +6603,7 @@ enum mon_part_t
     MP_SPELLS           = BIT(3),
 };
 
-void marshallMonster(writer &th, const monster& m)
+void marshallMonster(writer &th, const Monster& m)
 {
     if (!m.alive())
     {
@@ -7105,7 +7105,7 @@ static void _tag_construct_level_monsters(writer &th)
 
     for (int i = 0; i < nm; i++)
     {
-        monster& m(env.mons[i]);
+        Monster& m(env.mons[i]);
 
 #if defined(DEBUG) || defined(DEBUG_MONS_SCAN)
         if (m.type != MONS_NO_MONSTER)
@@ -7437,7 +7437,7 @@ static void _tag_read_level(reader &th)
         CrawlVector &type_vec = props[VAULT_MON_TYPES_KEY].get_vector();
         for (size_t i = 0; i < type_vec.size(); i++)
         {
-            monster_type type = static_cast<monster_type>(type_vec[i].get_int());
+            EMonsterType type = static_cast<EMonsterType>(type_vec[i].get_int());
             if (type == RANDOM_MOBILE_MONSTER || type == RANDOM_COMPATIBLE_MONSTER)
                 type_vec[i] = RANDOM_DRACONIAN;
         }
@@ -7485,7 +7485,7 @@ static void _tag_read_level(reader &th)
 }
 
 #if TAG_MAJOR_VERSION == 34
-static spell_type _fixup_soh_breath(monster_type mtyp)
+static ESpellType _fixup_soh_breath(EMonsterType mtyp)
 {
     switch (mtyp)
     {
@@ -7501,14 +7501,14 @@ static spell_type _fixup_soh_breath(monster_type mtyp)
     }
 }
 
-static bool _need_poly_refresh(const monster &mon)
+static bool _need_poly_refresh(const Monster &mon)
 {
     if (!mon.props.exists(POLY_SET_KEY))
         return true;
     const CrawlVector &set = mon.props[POLY_SET_KEY].get_vector();
     for (int poly_mon : set)
     {
-        const monster_type mc = (monster_type)poly_mon;
+        const EMonsterType mc = (EMonsterType)poly_mon;
         // removed monster
         if (mc == MONS_PROGRAM_BUG || mons_species(mc) == MONS_PROGRAM_BUG)
             return true;
@@ -7586,7 +7586,7 @@ static void _tag_read_level_items(reader &th)
 #endif
 }
 
-void unmarshallMonster(reader &th, monster& m)
+void unmarshallMonster(reader &th, Monster& m)
 {
     m.reset();
 
@@ -7809,7 +7809,7 @@ void unmarshallMonster(reader &th, monster& m)
 #endif
     }
 
-    m.god      = static_cast<god_type>(unmarshallByte(th));
+    m.god      = static_cast<EGodType>(unmarshallByte(th));
     m.attitude = static_cast<mon_attitude_type>(unmarshallByte(th));
 #if TAG_MAJOR_VERSION == 34
     if (th.getMinorVersion() < TAG_MINOR_CUT_STRICT_NEUTRAL
@@ -8156,14 +8156,14 @@ static void _tag_read_level_monsters(reader &th)
     env.max_mon_index = max(0, count - 1);
     for (int i = 0; i < count; i++)
     {
-        monster& m = env.mons[i];
+        Monster& m = env.mons[i];
         unmarshallMonster(th, m);
 
         // place monster
         if (!m.alive())
             continue;
 
-        monster *dup_m = monster_by_mid(m.mid);
+        Monster *dup_m = monster_by_mid(m.mid);
 
 #if TAG_MAJOR_VERSION == 34
         // clear duplicates of followers who got their god cleared as the result
@@ -8591,8 +8591,8 @@ static ghost_demon _unmarshallGhost(reader &th)
     ghost.name             = unmarshallString(th);
     ghost.species          = static_cast<species_type>(unmarshallShort(th));
     ghost.job              = static_cast<job_type>(unmarshallShort(th));
-    ghost.religion         = static_cast<god_type>(unmarshallByte(th));
-    ghost.best_skill       = static_cast<skill_type>(unmarshallShort(th));
+    ghost.religion         = static_cast<EGodType>(unmarshallByte(th));
+    ghost.best_skill       = static_cast<ESkillType>(unmarshallShort(th));
     ghost.best_skill_level = unmarshallShort(th);
     ghost.xl               = unmarshallShort(th);
     ghost.max_hp           = unmarshallShort(th);

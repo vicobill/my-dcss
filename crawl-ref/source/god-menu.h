@@ -11,12 +11,12 @@
 class GodMenuEntry : public MenuEntry
 {
 public:
-    GodMenuEntry(god_type god, bool long_name = false);
+    GodMenuEntry(EGodType god, bool long_name = false);
 
     virtual string _get_text_preface() const override;
 
 public:
-    god_type god;
+    EGodType god;
 
 private:
     string colour_text;

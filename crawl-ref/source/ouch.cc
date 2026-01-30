@@ -78,7 +78,7 @@
 #include "view.h"
 #include "xom.h"
 
-void maybe_melt_player_enchantments(beam_type flavour, int damage)
+void maybe_melt_player_enchantments(EBeamType flavour, int damage)
 {
     if (flavour == BEAM_FIRE || flavour == BEAM_LAVA
         || flavour == BEAM_STICKY_FLAME || flavour == BEAM_STEAM)
@@ -107,8 +107,8 @@ void maybe_melt_player_enchantments(beam_type flavour, int damage)
     }
 }
 
-int check_your_resists(int hurted, beam_type flavour, string source,
-                       bolt *beam, bool doEffects)
+int check_your_resists(int hurted, EBeamType flavour, string source,
+                       Bolt *beam, bool doEffects)
 {
     int original = hurted;
 
@@ -361,7 +361,7 @@ int check_your_resists(int hurted, beam_type flavour, string source,
  *                          is cold-blooded and not cold-resistant, slow the
  *                          player 50% of the time.
  */
-void expose_player_to_element(beam_type flavour, int strength, bool slow_cold_blooded)
+void expose_player_to_element(EBeamType flavour, int strength, bool slow_cold_blooded)
 {
     dprf("expose_player_to_element, strength %i, flavor %i, slow_cold_blooded is %i", strength, flavour, slow_cold_blooded);
     qazlal_element_adapt(flavour, strength);
@@ -586,7 +586,7 @@ static void _xom_checks_damage(kill_method_type death_type,
         }
 
         int amusementvalue = 1;
-        const monster* mons = monster_by_mid(death_source);
+        const Monster* mons = monster_by_mid(death_source);
 
         if (!mons->alive())
             return;
@@ -631,7 +631,7 @@ static void _maybe_ru_retribution(int dam, mid_t death_source)
         if (you.hp < 0)
             dam += you.hp;
 
-        monster* mons = monster_by_mid(death_source);
+        Monster* mons = monster_by_mid(death_source);
         if (dam <= 0 || !mons || death_source == MID_YOU_FAULTLESS)
             return;
 
@@ -641,7 +641,7 @@ static void _maybe_ru_retribution(int dam, mid_t death_source)
 
 static void _maybe_inflict_anguish(int dam, mid_t death_source)
 {
-    const monster* mons = monster_by_mid(death_source);
+    const Monster* mons = monster_by_mid(death_source);
     if (!mons
         || !mons->alive()
         || !mons->has_ench(ENCH_ANGUISH))
@@ -668,7 +668,7 @@ static void _maybe_spawn_rats(int dam, kill_method_type death_type)
     auto rats = { MONS_HELL_RAT, MONS_RIVER_RAT };
     // Choose random in rats where the rat isn't hated by the player's god.
     int seen = 0;
-    monster_type mon = MONS_NO_MONSTER;
+    EMonsterType mon = MONS_NO_MONSTER;
     for (auto rat : rats)
         if (!god_hates_monster(rat) && one_chance_in(++seen))
             mon = rat;
@@ -680,7 +680,7 @@ static void _maybe_spawn_rats(int dam, kill_method_type death_type)
     mgen_data mg(mon, BEH_FRIENDLY, you.pos(), MHITYOU);
     mg.set_summoned(&you, SPELL_NO_SPELL, summ_dur(3), false);
     mg.flags |= MG_FORCE_BEH; // don't mention how much it hates you before it appears
-    if (monster *m = create_monster(mg))
+    if (Monster *m = create_monster(mg))
     {
         mprf("%s scurries out from under your cloak.", m->name(DESC_A).c_str());
         // We should return early in the case of no_love or no_allies,
@@ -715,7 +715,7 @@ void _maybe_blood_hastes_allies()
         return;
     }
 
-    vector<monster*> targetable;
+    vector<Monster*> targetable;
     int target_count = you.get_mutation_level(MUT_TIME_WARPED_BLOOD) * 2;
     int affected = 0;
     int time = random_range(20, 30);
@@ -744,10 +744,10 @@ void _maybe_blood_hastes_allies()
     // Affect the highest HD allies you have.
     shuffle_array(targetable);
     sort(targetable.begin(), targetable.end(),
-         [](const monster* a, const monster* b)
+         [](const Monster* a, const Monster* b)
          {return a->get_hit_dice() > b->get_hit_dice();});
 
-    for (monster *application: targetable)
+    for (Monster *application: targetable)
     {
         if (affected < target_count)
         {
@@ -765,13 +765,13 @@ void _maybe_blood_hastes_allies()
 static void _maybe_spawn_monsters(int dam, kill_method_type death_type,
                                   mid_t death_source)
 {
-    monster* damager = monster_by_mid(death_source, true);
+    Monster* damager = monster_by_mid(death_source, true);
     // We need to exclude acid damage and similar things or this function
     // will crash later.
     if (!damager)
         return;
 
-    monster_type mon;
+    EMonsterType mon;
     int how_many = 0;
 
     if (have_passive(passive_t::spawn_slimes_on_hit))
@@ -935,7 +935,7 @@ static void _maybe_hive_swarm()
     bool made_mon = false;
     for (int i = 0; i < num; ++i)
     {
-        if (monster *swarmer = create_monster(mg))
+        if (Monster *swarmer = create_monster(mg))
         {
             made_mon = true;
             swarmer->add_ench(ENCH_BERSERK);
@@ -959,9 +959,9 @@ static void _maybe_medusa_lithotoxin()
         return;
     }
 
-    vector<monster*> targs;
+    vector<Monster*> targs;
     for (radius_iterator ri(you.pos(), 3, C_SQUARE, LOS_NO_TRANS, true); ri; ++ri)
-        if (monster* mon = monster_at(*ri))
+        if (Monster* mon = monster_at(*ri))
             if (!mon->wont_attack() && mon->has_ench(ENCH_POISON))
                 targs.push_back(mon);
 
@@ -970,7 +970,7 @@ static void _maybe_medusa_lithotoxin()
 
     draw_ring_animation(you.pos(), 3, LIGHTGREY, 0U, true, 25);
     mprf("Your pain echoes through the poison around you!");
-    for (monster* targ : targs)
+    for (Monster* targ : targs)
     {
         if (x_chance_in_y(get_form()->get_effect_chance(), 100))
             targ->petrify(&you);
@@ -1078,7 +1078,7 @@ static void _maybe_silence()
 
 static void _maybe_get_vitrified(mid_t source)
 {
-    monster* mon = monster_by_mid(source);
+    Monster* mon = monster_by_mid(source);
     if (mon && mon->wearing_ego(OBJ_ARMOUR, SPARM_GLASS)
         && x_chance_in_y(40 + mon->get_hit_dice() * 5, 500))
     {
@@ -1104,7 +1104,7 @@ static void _place_player_corpse(bool explode)
     if (!in_bounds(you.pos()))
         return;
 
-    monster dummy;
+    Monster dummy;
     dummy.type = player_mons(false);
     define_monster(dummy); // assumes player_mons is not a zombie
     dummy.position = you.pos();
@@ -1146,7 +1146,7 @@ int incoming_harm_amount(int levels)
 
 static int _apply_extra_harm(int dam, mid_t source)
 {
-    monster* damager = monster_by_mid(source);
+    Monster* damager = monster_by_mid(source);
     if (damager && damager->extra_harm())
         dam = dam * (100 + outgoing_harm_amount(damager->extra_harm())) / 100;
     if (you.extra_harm())
@@ -1182,18 +1182,18 @@ int do_shave_damage(int dam)
 #endif
 
 /// Let Sigmund crow in triumph.
-static void _triumphant_mons_speech(actor *killer)
+static void _triumphant_mons_speech(Actor *killer)
 {
     if (!killer || !killer->alive())
         return;
 
-    monster* mon = killer->as_monster();
+    Monster* mon = killer->as_monster();
     if (mon && !mon->wont_attack())
         mons_speaks(mon);  // They killed you and they meant to.
 }
 
 static void _god_death_messages(kill_method_type death_type,
-                                const actor *killer)
+                                const Actor *killer)
 {
     const bool left_corpse = death_type != KILLED_BY_DISINT
                              && death_type != KILLED_BY_LAVA;
@@ -1277,7 +1277,7 @@ static void _print_endgame_messages(scorefile_entry &se)
 
     canned_msg(MSG_YOU_DIE);
 
-    actor* killer = se.killer();
+    Actor* killer = se.killer();
     _triumphant_mons_speech(killer);
     _god_death_messages(death_type, killer);
 
@@ -1315,7 +1315,7 @@ void ouch(int dam, kill_method_type death_type, mid_t source, const char *aux,
 
     // Marionettes will never hurt the player with their spells (even if they
     // have somehow killed themselves in the process)
-    if (monster* mon_source = cached_monster_copy_by_mid(source))
+    if (Monster* mon_source = cached_monster_copy_by_mid(source))
     {
         if (mon_source->attitude == ATT_MARIONETTE)
             dam = 0;
@@ -1625,12 +1625,12 @@ string morgue_name(string char_name, time_t when_crawl_got_even)
     return name;
 }
 
-int actor_to_death_source(const actor* agent)
+int actor_to_death_source(const Actor* agent)
 {
     return agent ? agent->mindex() : NON_MONSTER;
 }
 
-int timescale_damage(const actor *act, int damage)
+int timescale_damage(const Actor *act, int damage)
 {
     if (damage < 0)
         damage = 0;
@@ -1639,7 +1639,7 @@ int timescale_damage(const actor *act, int damage)
         return div_rand_round(damage * you.time_taken, BASELINE_DELAY);
     else
     {
-        const monster *mons = act->as_monster();
+        const Monster *mons = act->as_monster();
         const int speed = mons->speed > 0? mons->speed : BASELINE_DELAY;
         return div_rand_round(damage * BASELINE_DELAY, speed);
     }

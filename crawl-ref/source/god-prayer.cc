@@ -49,7 +49,7 @@ string god_prayer_reaction()
     return result;
 }
 
-static bool _prompt_ecu_worship(const vector<god_type> &gods)
+static bool _prompt_ecu_worship(const vector<EGodType> &gods)
 {
     vector<string> god_name_list;
     for (size_t i = 0; i < gods.size(); ++i)
@@ -89,7 +89,7 @@ static bool _prompt_ecu_worship(const vector<god_type> &gods)
 
 static bool _pray_ecumenical_altar()
 {
-    const vector<god_type> gods = get_ecu_gods(you.pos());
+    const vector<EGodType> gods = get_ecu_gods(you.pos());
     if (!_prompt_ecu_worship(gods))
     {
         canned_msg(MSG_OK);
@@ -104,7 +104,7 @@ static bool _pray_ecumenical_altar()
         return false;
     }
 
-    const god_type altar_god = *random_iterator(gods);
+    const EGodType altar_god = *random_iterator(gods);
     dungeon_terrain_changed(you.pos(), altar_for_god(altar_god));
     take_note(Note(NOTE_MESSAGE, 0, 0,
                    "Prayed at the altar of an unknown god."));
@@ -143,7 +143,7 @@ static bool _pray_ecumenical_altar()
  *
  * @return True if the conversion happened, false otherwise.
  */
-void try_god_conversion(god_type god)
+void try_god_conversion(EGodType god)
 {
     ASSERT(god != GOD_NO_GOD);
 

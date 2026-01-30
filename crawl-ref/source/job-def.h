@@ -24,10 +24,10 @@ struct job_def
     /// What spells start out in their library?
     /// The first spell in the list will be memorised at the start of the game,
     /// if it's level 1 and not useless.
-    vector<spell_type> library;
+    vector<ESpellType> library;
     /// Guaranteed starting equipment. Uses vault spec syntax, with the plus:,
     /// charges:, q:, and ego: tags supported.
     vector<string> equipment;
     weapon_choice wchoice; ///< how the weapon is chosen, if any
-    vector<pair<skill_type, int>> skills; ///< starting skills
+    vector<pair<ESkillType, int>> skills; ///< starting skills
 };

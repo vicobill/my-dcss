@@ -358,7 +358,7 @@ bool chardump_parser::_check_skill(const vector<string> &tokens)
         seen_skills = true;
     }
 
-    skill_type skill = skill_from_name(lowercase_string(tokens[3]).c_str());
+    ESkillType skill = skill_from_name(lowercase_string(tokens[3]).c_str());
     double amount = atof(tokens[2].c_str());
     set_skill_level(skill, amount);
     if (tokens[0] == "+")
@@ -419,9 +419,9 @@ bool chardump_parser::_check_stats2(const vector<string> &tokens)
         }
         else if (tokens[k] == "God:")
         {
-            god_type god = find_earliest_match(lowercase_string(tokens[k+1]),
-                                               (god_type) 1, NUM_GODS,
-                                               always_true<god_type>,
+            EGodType god = find_earliest_match(lowercase_string(tokens[k+1]),
+                                               (EGodType) 1, NUM_GODS,
+                                               always_true<EGodType>,
                                                bind(god_name, placeholders::_1,
                                                     false));
             if (!you_worship(god))

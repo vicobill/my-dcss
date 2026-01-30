@@ -43,7 +43,7 @@ void AbilityRegion::draw_tag()
     if (idx == -1)
         return;
 
-    const ability_type ability = (ability_type) idx;
+    const EAbilityType ability = (EAbilityType) idx;
     const string failure = failure_rate_to_string(get_talent(ability).fail);
     string desc = make_stringf("%s    (%s)",
                                ability_name(ability).c_str(), failure.c_str());
@@ -59,12 +59,12 @@ int AbilityRegion::handle_mouse(wm_mouse_event &event)
         return 0;
     }
 
-    const ability_type ability = (ability_type) m_items[item_idx].idx;
+    const EAbilityType ability = (EAbilityType) m_items[item_idx].idx;
     if (event.button == wm_mouse_event::LEFT)
     {
         m_last_clicked_item = item_idx;
         tiles.set_need_redraw();
-        talent tal = get_talent(ability);
+        Talent tal = get_talent(ability);
         if (tal.which == ABIL_NON_ABILITY || !activate_talent(tal))
             flush_input_buffer(FLUSH_ON_FAILURE);
         return CK_MOUSE_CMD;
@@ -133,7 +133,7 @@ bool AbilityRegion::update_alt_text(string &alt)
 
     int idx = m_items[item_idx].idx;
 
-    const ability_type ability = (ability_type) idx;
+    const EAbilityType ability = (EAbilityType) idx;
 
     describe_info inf;
     inf.body << get_ability_desc(ability);
@@ -182,7 +182,7 @@ void AbilityRegion::pack_buffers()
     }
 }
 
-static InventoryTile _tile_for_ability(ability_type ability)
+static InventoryTile _tile_for_ability(EAbilityType ability)
 {
     InventoryTile desc;
     desc.tile     = tileidx_ability(ability);
@@ -208,18 +208,18 @@ void AbilityRegion::update()
 
     const unsigned int max_abilities = min(get_max_slots(), mx*my);
 
-    vector<talent> talents = your_talents(true);
+    vector<Talent> talents = your_talents(true);
     if (talents.empty())
         return;
 
     vector<InventoryTile> m_invoc;
 
-    for (const auto &talent : talents)
+    for (const auto &Talent : talents)
     {
-        if (talent.is_invocation)
-            m_invoc.push_back(_tile_for_ability(talent.which));
+        if (Talent.is_invocation)
+            m_invoc.push_back(_tile_for_ability(Talent.which));
         else
-            m_items.push_back(_tile_for_ability(talent.which));
+            m_items.push_back(_tile_for_ability(Talent.which));
 
         if (m_items.size() >= max_abilities)
             return;

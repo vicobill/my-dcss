@@ -73,17 +73,17 @@
 #include "viewchar.h"
 #include "view.h"
 
-static bool _handle_pickup(monster* mons);
-static bool _monster_move(monster* mons, coord_def& delta);
-static bool _monster_swaps_places(monster* mon, const coord_def& delta);
-static bool _do_move_monster(monster& mons, const coord_def& delta);
+static bool _handle_pickup(Monster* mons);
+static bool _monster_move(Monster* mons, coord_def& delta);
+static bool _monster_swaps_places(Monster* mon, const coord_def& delta);
+static bool _do_move_monster(Monster& mons, const coord_def& delta);
 
 /**
  * Get the monster's "hit dice".
  *
  * @return          The monster's HD.
  */
-int monster::get_hit_dice() const
+int Monster::get_hit_dice() const
 {
     const int base_hd = get_experience_level();
 
@@ -104,7 +104,7 @@ int monster::get_hit_dice() const
  *
  * @return          The monster's XL.
  */
-int monster::get_experience_level() const
+int Monster::get_experience_level() const
 {
     return hit_dice;
 }
@@ -123,14 +123,14 @@ static int _compass_idx(const coord_def& mov)
     return -1;
 }
 
-static inline bool _mons_natural_regen_roll(monster* mons)
+static inline bool _mons_natural_regen_roll(Monster* mons)
 {
     const int regen_rate = mons->natural_regen_rate();
     return x_chance_in_y(regen_rate, 25);
 }
 
 // Do natural regeneration for monster.
-static void _monster_regenerate(monster* mons)
+static void _monster_regenerate(Monster* mons)
 {
     // Early bailout so that regen-based triggers don't get spammed
     if (mons->hit_points == mons->max_hit_points)
@@ -169,7 +169,7 @@ static void _monster_regenerate(monster* mons)
 }
 
 // Returns true iff the monster does nothing.
-static bool _handle_ru_melee_redirection(monster &mons, monster **new_target)
+static bool _handle_ru_melee_redirection(Monster &mons, Monster **new_target)
 {
     // Check to see if your religion redirects the attack
     if (!does_ru_wanna_redirect(mons))
@@ -190,7 +190,7 @@ static bool _handle_ru_melee_redirection(monster &mons, monster **new_target)
         int pfound = 0;
         for (adjacent_iterator ai(mons.pos(), false); ai; ++ai)
         {
-            monster* candidate = monster_at(*ai);
+            Monster* candidate = monster_at(*ai);
             if (!candidate
                 || mons_is_projectile(candidate->type)
                 || candidate->is_firewood()
@@ -206,7 +206,7 @@ static bool _handle_ru_melee_redirection(monster &mons, monster **new_target)
     return false;
 }
 
-static void _melee_attack_player(monster &mons, monster* ru_target)
+static void _melee_attack_player(Monster &mons, Monster* ru_target)
 {
     if (ru_target)
     {
@@ -221,17 +221,17 @@ static void _melee_attack_player(monster &mons, monster* ru_target)
         fight_melee(&mons, &you);
 }
 
-static energy_use_type _get_swim_or_move(monster& mon)
+static energy_use_type _get_swim_or_move(Monster& mon)
 {
     return mon.swimming(true) ? EUT_SWIM : EUT_MOVE;
 }
 
-static void _swim_or_move_energy(monster& mon)
+static void _swim_or_move_energy(Monster& mon)
 {
     mon.lose_energy(_get_swim_or_move(mon));
 }
 
-static bool _unfriendly_or_impaired(const monster& mon)
+static bool _unfriendly_or_impaired(const Monster& mon)
 {
     return !mon.wont_attack() || mon.has_ench(ENCH_FRENZIED) || mon.confused();
 }
@@ -241,7 +241,7 @@ static bool _unfriendly_or_impaired(const monster& mon)
 // have a line-of-fire-requiring ranged attack. If this is true for the first
 // monster encountered (and they are sufficiently close), returns true.
 // Otherwise returns false.
-static bool _ranged_ally_in_dir(monster* mon, coord_def p)
+static bool _ranged_ally_in_dir(Monster* mon, coord_def p)
 {
     coord_def pos = mon->pos();
 
@@ -251,7 +251,7 @@ static bool _ranged_ally_in_dir(monster* mon, coord_def p)
         if (!in_bounds(pos))
             break;
 
-        const actor* ally = actor_at(pos);
+        const Actor* ally = actor_at(pos);
         if (ally == nullptr)
             continue;
 
@@ -277,13 +277,13 @@ static bool _ranged_ally_in_dir(monster* mon, coord_def p)
 // Check whether there's a monster of the same type and alignment adjacent
 // to the given monster in the given direction (relative to
 // the monster position).
-static bool _allied_monster_at(monster* mon, coord_def delta)
+static bool _allied_monster_at(Monster* mon, coord_def delta)
 {
     coord_def pos = mon->pos() + delta;
     if (!in_bounds(pos))
         return false;
 
-    const monster* ally = monster_at(pos);
+    const Monster* ally = monster_at(pos);
     if (ally == nullptr)
         return false;
 
@@ -302,16 +302,16 @@ static bool _allied_monster_at(monster* mon, coord_def delta)
     return mons_aligned(mon, ally);
 }
 
-static void _passively_summon_butterfly(const monster &summoner)
+static void _passively_summon_butterfly(const Monster &summoner)
 {
-    const actor* foe = summoner.get_foe();
+    const Actor* foe = summoner.get_foe();
     if (!foe || !summoner.see_cell_no_trans(foe->pos()))
         return;
 
     auto mg = mgen_data(MONS_BUTTERFLY, SAME_ATTITUDE(&summoner),
                         summoner.pos(), summoner.foe);
     mg.set_summoned(&summoner, MON_SUMM_BUTTERFLIES, summ_dur(1));
-    monster *butt = create_monster(mg);
+    Monster *butt = create_monster(mg);
     if (!butt)
         return;
 
@@ -333,7 +333,7 @@ static void _passively_summon_butterfly(const monster &summoner)
     butt->move_to(closest_pos, MV_INTERNAL);
 }
 
-static bool _mons_can_cast_dig(const monster* mons, bool random)
+static bool _mons_can_cast_dig(const Monster* mons, bool random)
 {
     if (mons->foe == MHITNOT || !mons->has_spell(SPELL_DIG) || mons->confused()
         || mons->berserk_or_frenzied())
@@ -355,7 +355,7 @@ static bool _mons_can_cast_dig(const monster* mons, bool random)
 }
 
 //Returns the delta from the monster's position to their target position
-static coord_def _get_mons_destination(const monster* mons)
+static coord_def _get_mons_destination(const Monster* mons)
 {
     coord_def delta;
     // Some calculations.
@@ -378,7 +378,7 @@ static coord_def _get_mons_destination(const monster* mons)
     return delta;
 }
 
-static coord_def _get_step_from_dest(const monster* mons, const coord_def dest)
+static coord_def _get_step_from_dest(const Monster* mons, const coord_def dest)
 {
     coord_def direction = dest.sgn();
 
@@ -390,7 +390,7 @@ static coord_def _get_step_from_dest(const monster* mons, const coord_def dest)
     return direction;
 }
 
-static void _tweak_wall_move(const monster* mons, coord_def &dir)
+static void _tweak_wall_move(const Monster* mons, coord_def &dir)
 {
     // This is the resurrected version of _tweak_wall_mmov which used to
     // applied to dryads and prior to that, rock worms.
@@ -449,7 +449,7 @@ static void _tweak_wall_move(const monster* mons, coord_def &dir)
 
 typedef FixedArray< bool, 3, 3 > move_array;
 
-static void _fill_good_move(const monster* mons, move_array* good_move)
+static void _fill_good_move(const Monster* mons, move_array* good_move)
 {
     for (int count_x = 0; count_x < 3; count_x++)
         for (int count_y = 0; count_y < 3; count_y++)
@@ -471,7 +471,7 @@ static void _fill_good_move(const monster* mons, move_array* good_move)
 
 static const string BATTY_TURNS_KEY = "BATTY_TURNS";
 
-static void _handle_battiness(monster &mons)
+static void _handle_battiness(Monster &mons)
 {
     if (!mons_is_batty(mons))
         return;
@@ -480,7 +480,7 @@ static void _handle_battiness(monster &mons)
     mons.props[BATTY_TURNS_KEY] = 0;
 }
 
-static bool _fungal_move_check(monster &mon)
+static bool _fungal_move_check(Monster &mon)
 {
     // These monsters have restrictions on moving while you are looking.
     if ((mon.type == MONS_WANDERING_MUSHROOM || mon.type == MONS_DEATHCAP)
@@ -498,7 +498,7 @@ static bool _fungal_move_check(monster &mon)
     return true;
 }
 
-static coord_def _find_best_step(monster* mons)
+static coord_def _find_best_step(Monster* mons)
 {
     if (!_fungal_move_check(*mons))
         return coord_def();
@@ -743,7 +743,7 @@ static coord_def _find_best_step(monster* mons)
  *         work, etc.
  */
 
-static bool _handle_swoop_or_flank(monster& mons)
+static bool _handle_swoop_or_flank(Monster& mons)
 {
     bool is_swoop;
 
@@ -769,7 +769,7 @@ static bool _handle_swoop_or_flank(monster& mons)
             return false;
     }
 
-    actor *defender = mons.get_foe();
+    Actor *defender = mons.get_foe();
     if (mons.confused() || !defender || !mons.can_see(*defender)
         || (mons_aligned(&mons, defender) && !mons.has_ench(ENCH_FRENZIED))
         || mons_is_fleeing(mons) || mons.pacified()
@@ -794,7 +794,7 @@ static bool _handle_swoop_or_flank(monster& mons)
 
     coord_def target = defender->pos();
 
-    bolt tracer;
+    Bolt tracer;
     tracer.source = mons.pos();
     tracer.target = target;
     tracer.set_is_tracer(true);
@@ -850,10 +850,10 @@ static bool _handle_swoop_or_flank(monster& mons)
  *         doesn't have a reaching weapon, the foe isn't hostile, the foe
  *         is too near or too far, etc.
  */
-static bool _handle_reaching(monster& mons)
+static bool _handle_reaching(Monster& mons)
 {
     const int range = mons.reach_range();
-    actor *foe = mons.get_foe();
+    Actor *foe = mons.get_foe();
 
     // Don't attempt to reach-attack a player we cannot see through Nightfall
     if (you.current_vision < range)
@@ -882,7 +882,7 @@ static bool _handle_reaching(monster& mons)
     return false;
 }
 
-static void _handle_boulder_movement(monster& boulder)
+static void _handle_boulder_movement(Monster& boulder)
 {
     // If we don't have a movement direction (probably from a vault-placed
     // decorative boulder), don't crash by assuming we do.
@@ -927,7 +927,7 @@ static void _handle_boulder_movement(monster& boulder)
     // If we're about to run into things, this is a bit more complicated
     if (actor_at(targ))
     {
-        actor* obstruction = actor_at(targ);
+        Actor* obstruction = actor_at(targ);
         // First, do impact damage to the actor and see if we kill it
 
         do_boulder_impact(boulder, *obstruction);
@@ -939,7 +939,7 @@ static void _handle_boulder_movement(monster& boulder)
         {
             // We want to trace a line of all connected monsters in a row, in the
             // direction we're moving, and then push them away in reverse order.
-            vector<actor*> push_targs;
+            vector<Actor*> push_targs;
             coord_def pos = targ;
             while (actor_at(pos))
             {
@@ -958,7 +958,7 @@ static void _handle_boulder_movement(monster& boulder)
         // solid)
         if (actor_at(targ))
         {
-            actor* blocker = nullptr;
+            Actor* blocker = nullptr;
             string blocker_name;
             if (blocker = monster_at(obstruction->pos() + dir))
                 blocker_name = blocker->name(DESC_THE);
@@ -1029,15 +1029,15 @@ static void _handle_boulder_movement(monster& boulder)
     }
 }
 
-static void _handle_hellfire_mortar(monster& mortar)
+static void _handle_hellfire_mortar(Monster& mortar)
 {
-    // First, fire a bolt of magma at some random target we have line of fire to
+    // First, fire a Bolt of magma at some random target we have line of fire to
     vector<coord_def> targs;
     for (actor_near_iterator ai(&mortar, LOS_NO_TRANS); ai; ++ai)
     {
         if (!mons_aligned(&mortar, *ai) && monster_los_is_valid(&mortar, *ai))
         {
-            bolt beam = mons_spell_beam(&mortar, SPELL_MAGMA_BARRAGE, 100);
+            Bolt beam = mons_spell_beam(&mortar, SPELL_MAGMA_BARRAGE, 100);
             beam.source = mortar.pos();
             beam.target = ai->pos();
 
@@ -1053,7 +1053,7 @@ static void _handle_hellfire_mortar(monster& mortar)
     int shots_fired = 0;
     for (size_t i = 0; i < targs.size() && shots_fired < 2; ++i)
     {
-        actor* foe = actor_at(targs[i]);
+        Actor* foe = actor_at(targs[i]);
 
         // Skip dead targets, and move onto the next possible candidate, if one exists.
         // (They might have been killed by a previous beam)
@@ -1063,7 +1063,7 @@ static void _handle_hellfire_mortar(monster& mortar)
         // Set our foe to whatever we're shooting at for accurate cast messages
         mortar.foe = actor_at(targs[i])->mindex();
 
-        bolt beam;
+        Bolt beam;
         setup_mons_cast(&mortar, beam, SPELL_MAGMA_BARRAGE);
         beam.target = targs[i];
         mons_cast(&mortar, beam, SPELL_MAGMA_BARRAGE,
@@ -1123,7 +1123,7 @@ static void _handle_hellfire_mortar(monster& mortar)
     mortar.lose_energy(EUT_MOVE);
 }
 
-static void _check_blazeheart_golem_link(monster& mons)
+static void _check_blazeheart_golem_link(Monster& mons)
 {
     // Check distance from player. If we're non-adjacent, decrease timer
     // (we get a turn or two's grace period to make managing this less fiddly)
@@ -1174,7 +1174,7 @@ static bool _scan_rending_blade_paths(coord_def start,
             ++steps_taken;
             const coord_def p = ray.pos();
 
-            if (actor* act = actor_at(p))
+            if (Actor* act = actor_at(p))
             {
                 // Ignore ourself when doing shift tests
                 if (act->type == MONS_RENDING_BLADE)
@@ -1212,9 +1212,9 @@ static bool _scan_rending_blade_paths(coord_def start,
     return !(best_pos.origin());
 }
 
-static void _fire_rending_blade(monster& blade, coord_def target, int pow)
+static void _fire_rending_blade(Monster& blade, coord_def target, int pow)
 {
-    bolt slash;
+    Bolt slash;
     zappy(ZAP_RENDING_SLASH, pow, true, slash);
     slash.range = 4;
     slash.source = blade.pos();
@@ -1235,7 +1235,7 @@ static void _fire_rending_blade(monster& blade, coord_def target, int pow)
     set_nearest_monster_foe(&blade, true);
 }
 
-static bool _handle_rending_blade_trigger(monster* blade)
+static bool _handle_rending_blade_trigger(Monster* blade)
 {
     if (blade->number <= 0)
         return false;
@@ -1244,7 +1244,7 @@ static bool _handle_rending_blade_trigger(monster* blade)
 
     // First, ensure there is a valid enemy in range (so that we don't waste
     // time with the fairly intensive targeting calculation afterward)
-    vector<monster*> targs;
+    vector<Monster*> targs;
     int max_score = 0;
     for (monster_near_iterator mi(&you, LOS_NO_TRANS); mi; ++mi)
     {
@@ -1318,14 +1318,14 @@ static bool _handle_rending_blade_trigger(monster* blade)
     return false;
 }
 
-static void _handle_lightning_spire(monster& spire)
+static void _handle_lightning_spire(Monster& spire)
 {
     // 50% chance of casting each turn
     if (coinflip() || spire.is_silenced())
         return;
 
     // Gather all eligable targets in sight
-    vector<actor*> targs;
+    vector<Actor*> targs;
     for (actor_near_iterator ai(&spire, LOS_NO_TRANS); ai; ++ai)
     {
         if (mons_aligned(*ai, &spire) || !monster_los_is_valid(&spire, *ai))
@@ -1339,13 +1339,13 @@ static void _handle_lightning_spire(monster& spire)
 
     // Sort farthest-to-nearest (with ties randomized)
     shuffle_array(targs);
-    sort(targs.begin( ), targs.end( ), [spire](actor* a, actor* b)
+    sort(targs.begin( ), targs.end( ), [spire](Actor* a, Actor* b)
     {
         return grid_distance(a->pos(), spire.pos())
                > grid_distance(b->pos(), spire.pos());
     });
 
-    // Now attempt to cast electrical bolt on each target, in order of
+    // Now attempt to cast electrical Bolt on each target, in order of
     // decreasing priority.
     for (size_t i = 0; i < targs.size(); ++i)
     {
@@ -1356,7 +1356,7 @@ static void _handle_lightning_spire(monster& spire)
     }
 }
 
-static void _burstshroom_grow(monster& mons)
+static void _burstshroom_grow(Monster& mons)
 {
     mons.number -= 1;
     if (mons.number <= 0)
@@ -1367,11 +1367,11 @@ static void _burstshroom_grow(monster& mons)
             return;
         }
 
-        vector<monster*> affected;
+        vector<Monster*> affected;
         bool need_redraw = false;
         for (adjacent_iterator ai(mons.pos()); ai; ++ai)
         {
-            if (monster* mon_at = monster_at(*ai))
+            if (Monster* mon_at = monster_at(*ai))
             {
                 if (mons_aligned(&mons, mon_at))
                     continue;
@@ -1391,7 +1391,7 @@ static void _burstshroom_grow(monster& mons)
         if (need_redraw)
             animation_delay(20, true);
 
-        bolt spores;
+        Bolt spores;
         zappy(ZAP_BURSTSPORE, 1, false, spores);
         spores.damage = get_form(transformation::spore)->get_special_damage();
         spores.set_agent(&you);
@@ -1399,7 +1399,7 @@ static void _burstshroom_grow(monster& mons)
         spores.hit_verb = "engulf";
         spores.in_explosion_phase = true;
 
-        for (monster* targ : affected)
+        for (Monster* targ : affected)
         {
             spores.explosion_affect_cell(targ->pos());
             if (targ->alive() && !targ->has_ench(ENCH_DAZED)
@@ -1416,7 +1416,7 @@ static void _burstshroom_grow(monster& mons)
         mons.lose_energy(EUT_MOVE);
 }
 
-static void _mons_fire_wand(monster& mons, spell_type mzap, bolt &beem)
+static void _mons_fire_wand(Monster& mons, ESpellType mzap, Bolt &beem)
 {
     if (!simple_monster_message(mons, " zaps a wand."))
     {
@@ -1427,7 +1427,7 @@ static void _mons_fire_wand(monster& mons, spell_type mzap, bolt &beem)
     mons.lose_energy(EUT_ITEM);
 }
 
-static bool _handle_wand(monster& mons)
+static bool _handle_wand(Monster& mons)
 {
     item_def *wand = mons.mslot_item(MSLOT_WAND);
     // Yes, there is a logic to this ordering {dlb}:
@@ -1461,9 +1461,9 @@ static bool _handle_wand(monster& mons)
     if (wand->sub_type == WAND_DIGGING)
         return false;
 
-    bolt beem;
+    Bolt beem;
 
-    const spell_type mzap =
+    const ESpellType mzap =
         spell_in_wand(static_cast<wand_type>(wand->sub_type));
 
     if (!ai_action::is_viable(monster_spell_goodness(&mons, mzap)))
@@ -1484,7 +1484,7 @@ static bool _handle_wand(monster& mons)
     return true;
 }
 
-bool handle_throw(monster* mons, bolt & beem, bool teleport, bool check_only, bool force)
+bool handle_throw(Monster* mons, Bolt & beem, bool teleport, bool check_only, bool force)
 {
     // Yes, there is a logic to this ordering {dlb}:
     if (mons->incapacitated()
@@ -1539,7 +1539,7 @@ bool handle_throw(monster* mons, bolt & beem, bool teleport, bool check_only, bo
     else
         return false;
 
-    const actor *act = actor_at(beem.target);
+    const Actor *act = actor_at(beem.target);
     if (act && wpn->is_type(OBJ_MISSILES, MI_THROWING_NET))
     {
         // Throwing a net at a target that is already caught would be
@@ -1605,7 +1605,7 @@ bool handle_throw(monster* mons, bolt & beem, bool teleport, bool check_only, bo
             for (radius_iterator ri(you.pos(),
                 LOS_DEFAULT); ri; ++ri)
             {
-                monster* new_target = monster_at(*ri);
+                Monster* new_target = monster_at(*ri);
 
                 if (!new_target
                     || mons_is_projectile(new_target->type)
@@ -1651,7 +1651,7 @@ bool handle_throw(monster* mons, bolt & beem, bool teleport, bool check_only, bo
 }
 
 // Give the monster its action energy (aka speed_increment).
-static void _monster_add_energy(monster& mons)
+static void _monster_add_energy(Monster& mons)
 {
     if (mons.speed > 0)
     {
@@ -1677,7 +1677,7 @@ static void _monster_add_energy(monster& mons)
 #    define DEBUG_ENERGY_USE_REF(problem) ((void) 0)
 #endif
 
-static coord_def _confused_move_dir(monster *mons)
+static coord_def _confused_move_dir(Monster *mons)
 {
     coord_def conf_mov;
     int pfound = 0;
@@ -1693,7 +1693,7 @@ static coord_def _confused_move_dir(monster *mons)
     return conf_mov;
 }
 
-static int _tentacle_move_speed(monster_type type)
+static int _tentacle_move_speed(EMonsterType type)
 {
     if (type == MONS_KRAKEN)
         return 10;
@@ -1703,7 +1703,7 @@ static int _tentacle_move_speed(monster_type type)
         return 0;
 }
 
-static void _pre_monster_move(monster& mons)
+static void _pre_monster_move(Monster& mons)
 {
     mons.hit_points = min(mons.max_hit_points, mons.hit_points);
 
@@ -1723,7 +1723,7 @@ static void _pre_monster_move(monster& mons)
 
     if (mons.has_ench(ENCH_HEXED))
     {
-        const actor* const agent =
+        const Actor* const agent =
             actor_by_mid(mons.get_ench(ENCH_HEXED).source);
         if (!agent || !agent->alive())
             mons.del_ench(ENCH_HEXED);
@@ -1744,7 +1744,7 @@ static void _pre_monster_move(monster& mons)
 
     if (mons_stores_tracking_data(mons))
     {
-        actor* foe = mons.get_foe();
+        Actor* foe = mons.get_foe();
         if (foe)
         {
             if (!mons.props.exists(FAUX_PAS_KEY))
@@ -1828,7 +1828,7 @@ static void _pre_monster_move(monster& mons)
 // Handle weird stuff like spells/special abilities, item use,
 // reaching, swooping, etc.
 // Returns true iff the monster used up their turn.
-static bool _mons_take_special_action(monster &mons, int old_energy)
+static bool _mons_take_special_action(Monster &mons, int old_energy)
 {
     if ((mons.asleep() || mons_is_wandering(mons))
         // Slime creatures can split while wandering or resting.
@@ -1893,7 +1893,7 @@ static bool _mons_take_special_action(monster &mons, int old_energy)
 
     if (friendly_or_near)
     {
-        bolt beem = setup_targeting_beam(mons);
+        Bolt beem = setup_targeting_beam(mons);
         if (handle_throw(&mons, beem, false, false, false))
         {
             DEBUG_ENERGY_USE_REF("_handle_throw()");
@@ -1914,18 +1914,18 @@ static bool _mons_take_special_action(monster &mons, int old_energy)
     return false;
 }
 
-static bool _leash_range_exceeded(const monster* mons)
+static bool _leash_range_exceeded(const Monster* mons)
 {
     const int max_dist = mons_leash_range(mons->type);
     if (max_dist <= 0)
         return false;
 
-    actor* creator = actor_by_mid(mons->summoner);
+    Actor* creator = actor_by_mid(mons->summoner);
     return creator && creator->alive_or_reviving()
            && grid_distance(creator->pos(), mons->pos()) > max_dist;
 }
 
-void handle_monster_move(monster* mons)
+void handle_monster_move(Monster* mons)
 {
     ASSERT(mons); // XXX: change to monster &mons
     const monsterentry* entry = get_monster_data(mons->type);
@@ -2034,7 +2034,7 @@ void handle_monster_move(monster* mons)
     // Melt barricades whose creator has moved too far away.
     if (mons->type == MONS_SPLINTERFROST_BARRICADE)
     {
-        actor* agent = actor_by_mid(mons->summoner);
+        Actor* agent = actor_by_mid(mons->summoner);
         if (!agent || grid_distance(agent->pos(), mons->pos()) > 2)
         {
             monster_die(*mons, KILL_TIMEOUT, NON_MONSTER);
@@ -2310,7 +2310,7 @@ void handle_monster_move(monster* mons)
                 && !mons->has_ench(ENCH_CHARM)
                 && !mons->has_ench(ENCH_HEXED))
             {
-                monster* new_target = nullptr;
+                Monster* new_target = nullptr;
                 // XXX: why does this check exist?
                 if (!mons->wont_attack())
                 {
@@ -2340,14 +2340,14 @@ void handle_monster_move(monster* mons)
         }
 
         // See if we move into (and fight) an unfriendly monster.
-        monster* targ = monster_at(new_pos);
+        Monster* targ = monster_at(new_pos);
 
         //If a tentacle owner is attempting to move into an adjacent
         //segment, kill the segment and adjust connectivity data.
         if (targ && mons_tentacle_adjacent(mons, targ))
         {
             const bool basis = targ->props.exists(OUTWARDS_KEY);
-            monster* outward =  basis ? monster_by_mid(targ->props[OUTWARDS_KEY].get_int()) : nullptr;
+            Monster* outward =  basis ? monster_by_mid(targ->props[OUTWARDS_KEY].get_int()) : nullptr;
             if (outward)
                 outward->props[INWARDS_KEY].get_int() = mons->mid;
 
@@ -2421,7 +2421,7 @@ void handle_monster_move(monster* mons)
     }
 }
 
-void monster::catch_breath()
+void Monster::catch_breath()
 {
     decay_enchantment(ENCH_BREATH_WEAPON);
 }
@@ -2429,7 +2429,7 @@ void monster::catch_breath()
 /**
  * Let trapped monsters struggle against nets, webs, etc.
  */
-void monster::struggle_against_net()
+void Monster::struggle_against_net()
 {
     if (props.exists(NEWLY_TRAPPED_KEY))
     {
@@ -2498,7 +2498,7 @@ void monster::struggle_against_net()
         update_ench(held);
 }
 
-void monster::stop_being_caught(bool drop_net)
+void Monster::stop_being_caught(bool drop_net)
 {
     const caught_type ctype = caught_by();
 
@@ -2520,7 +2520,7 @@ void monster::stop_being_caught(bool drop_net)
     del_ench(ENCH_HELD);
 }
 
-static void _ancient_zyme_sicken(monster* mons)
+static void _ancient_zyme_sicken(Monster* mons)
 {
     if (is_sanctuary(mons->pos()))
         return;
@@ -2555,7 +2555,7 @@ static void _ancient_zyme_sicken(monster* mons)
 
     for (radius_iterator ri(mons->pos(), LOS_RADIUS, C_SQUARE); ri; ++ri)
     {
-        monster *m = monster_at(*ri);
+        Monster *m = monster_at(*ri);
         if (m && cell_see_cell(mons->pos(), *ri, LOS_SOLID_SEE)
             && could_harm_enemy(mons, m))
         {
@@ -2564,7 +2564,7 @@ static void _ancient_zyme_sicken(monster* mons)
     }
 }
 
-static void _post_monster_move(monster* mons)
+static void _post_monster_move(Monster* mons)
 {
     if (invalid_monster(mons))
         return;
@@ -2666,14 +2666,14 @@ static void _post_monster_move(monster* mons)
         monster_die(*mons, KILL_NON_ACTOR, NON_MONSTER);
 }
 
-priority_queue<pair<monster *, int>,
-               vector<pair<monster *, int> >,
+priority_queue<pair<Monster *, int>,
+               vector<pair<Monster *, int> >,
                MonsterActionQueueCompare> monster_queue;
 
 // Inserts a monster into the monster queue (needed to ensure that any monsters
 // given energy or an action by a effect can actually make use of that energy
 // this round)
-void queue_monster_for_action(monster* mons)
+void queue_monster_for_action(Monster* mons)
 {
     monster_queue.emplace(mons, mons->speed_increment);
 }
@@ -2703,15 +2703,15 @@ void clear_monster_flags()
 * @param mon     The targeted monster
 * @return        Void
 **/
-static void _update_monster_attitude(monster *mon)
+static void _update_monster_attitude(Monster *mon)
 {
     if (mons_can_hate(mon->type))
         mon->attitude = ATT_HOSTILE;
 }
 
-vector<monster *> just_seen_queue;
+vector<Monster *> just_seen_queue;
 
-void mons_set_just_seen(monster *mon)
+void mons_set_just_seen(Monster *mon)
 {
     if (!mon->is_firewood())
         just_seen_queue.push_back(mon);
@@ -2770,7 +2770,7 @@ void handle_monsters(bool with_noise)
                 monster_queue.top().first->name(DESC_PLAIN, true).c_str());
         }
 
-        monster *mon = monster_queue.top().first;
+        Monster *mon = monster_queue.top().first;
         const int oldspeed = monster_queue.top().second;
         monster_queue.pop();
 
@@ -2810,7 +2810,7 @@ void handle_monsters(bool with_noise)
         apply_noises();
 }
 
-static bool _jelly_divide(monster& parent)
+static bool _jelly_divide(Monster& parent)
 {
     if (!mons_class_flag(parent.type, M_SPLITS))
         return false;
@@ -2819,7 +2819,7 @@ static bool _jelly_divide(monster& parent)
     if (parent.hit_points < reqd)
         return false;
 
-    monster* child = nullptr;
+    Monster* child = nullptr;
     coord_def child_spot;
     int num_spots = 0;
 
@@ -2867,7 +2867,7 @@ static bool _jelly_divide(monster& parent)
 }
 
 // Only Jiyva jellies eat items.
-static bool _monster_eat_item(monster* mons)
+static bool _monster_eat_item(Monster* mons)
 {
     // Off-limit squares are off-limit.
     if (testbits(env.pgrid(mons->pos()), FPROP_NO_JIYVA))
@@ -2939,7 +2939,7 @@ static bool _monster_eat_item(monster* mons)
 }
 
 
-static bool _handle_pickup(monster* mons)
+static bool _handle_pickup(Monster* mons)
 {
     if (env.igrid(mons->pos()) == NON_ITEM
         // Summoned monsters never pick anything up.
@@ -3021,7 +3021,7 @@ static bool _handle_pickup(monster* mons)
     return count_pickup > 0;
 }
 
-static void _mons_open_door(monster& mons, const coord_def &pos)
+static void _mons_open_door(Monster& mons, const coord_def &pos)
 {
     const char *adj = "", *noun = "door";
 
@@ -3073,7 +3073,7 @@ static void _mons_open_door(monster& mons, const coord_def &pos)
     dungeon_events.fire_position_event(DET_DOOR_OPENED, pos);
 }
 
-static bool _no_habitable_adjacent_grids(const monster* mon)
+static bool _no_habitable_adjacent_grids(const Monster* mon)
 {
     for (adjacent_iterator ai(mon->pos()); ai; ++ai)
         if (mon->is_habitable(*ai))
@@ -3082,8 +3082,8 @@ static bool _no_habitable_adjacent_grids(const monster* mon)
     return true;
 }
 
-static bool _same_tentacle_parts(const monster* mpusher,
-                               const monster* mpushee)
+static bool _same_tentacle_parts(const Monster* mpusher,
+                               const Monster* mpushee)
 {
     if (!mons_is_tentacle_head(mons_base_type(*mpusher)))
         return false;
@@ -3097,8 +3097,8 @@ static bool _same_tentacle_parts(const monster* mpusher,
     return false;
 }
 
-static bool _mons_can_displace(const monster* mpusher,
-                               const monster* mpushee)
+static bool _mons_can_displace(const Monster* mpusher,
+                               const Monster* mpushee)
 {
     if (invalid_monster(mpusher) || invalid_monster(mpushee))
         return false;
@@ -3153,7 +3153,7 @@ static bool _mons_can_displace(const monster* mpusher,
 
 // Returns true if the monster should try to avoid that position
 // because of taking damage from damaging walls.
-static bool _check_damaging_walls(const monster *mon,
+static bool _check_damaging_walls(const Monster *mon,
                                   const coord_def &targ)
 {
     const bool have_slimy = env.level_state & LSTATE_SLIMY_WALL;
@@ -3196,7 +3196,7 @@ static bool _check_damaging_walls(const monster *mon,
 // Check whether a monster can move to given square (described by its relative
 // coordinates to the current monster position). just_check is true only for
 // calls from is_trap_safe when checking the surrounding squares of a trap.
-bool mon_can_move_to_pos(const monster* mons, const coord_def& delta,
+bool mon_can_move_to_pos(const Monster* mons, const coord_def& delta,
                          bool just_check)
 {
     // Can always stay in place.
@@ -3279,7 +3279,7 @@ bool mon_can_move_to_pos(const monster* mons, const coord_def& delta,
     // Try to avoid deliberately blocking the player's line of fire.
     if (mons->type == MONS_SPELLSPARK_SERVITOR)
     {
-        const actor * const summoner = actor_by_mid(mons->summoner);
+        const Actor * const summoner = actor_by_mid(mons->summoner);
 
         if (!summoner) // XXX
             return false;
@@ -3311,7 +3311,7 @@ bool mon_can_move_to_pos(const monster* mons, const coord_def& delta,
     const int leash_range = mons_leash_range(mons->type);
     if (leash_range > 0)
     {
-        actor* creator = actor_by_mid(mons->summoner);
+        Actor* creator = actor_by_mid(mons->summoner);
         if (creator && creator->alive_or_reviving())
         {
             if (grid_distance(creator->pos(), mons->pos()) <= leash_range
@@ -3324,7 +3324,7 @@ bool mon_can_move_to_pos(const monster* mons, const coord_def& delta,
             // allowed).
             else if (grid_distance(creator->pos(), mons->pos()) > leash_range)
             {
-                actor* act = actor_at(targ);
+                Actor* act = actor_at(targ);
                 if (act && !(act->is_monster() && mons_aligned(act, mons)
                              && _mons_can_displace(mons, act->as_monster())))
                 {
@@ -3338,7 +3338,7 @@ bool mon_can_move_to_pos(const monster* mons, const coord_def& delta,
     // LoS with their owners.
     if (mons->type == MONS_BATTLESPHERE || mons->type == MONS_RENDING_BLADE)
     {
-        actor* creator = actor_by_mid(mons->summoner);
+        Actor* creator = actor_by_mid(mons->summoner);
         if (creator && creator->alive_or_reviving())
         {
             if (creator->see_cell_no_trans(mons->pos())
@@ -3379,7 +3379,7 @@ bool mon_can_move_to_pos(const monster* mons, const coord_def& delta,
 
     // Smacking another monster is good, if the monsters
     // are aligned differently.
-    if (monster* targmonster = monster_at(targ))
+    if (Monster* targmonster = monster_at(targ))
     {
         if (just_check)
         {
@@ -3435,7 +3435,7 @@ bool mon_can_move_to_pos(const monster* mons, const coord_def& delta,
 // possibly aligned attitudes?
 // The aim of this is to have monsters cut down plants
 // to get to the player if necessary.
-static bool _may_cutdown(monster* mons, monster* targ)
+static bool _may_cutdown(Monster* mons, Monster* targ)
 {
     // Save friendly plants from allies.
     // [ds] I'm deliberately making the alignment checks symmetric here.
@@ -3455,7 +3455,7 @@ static bool _may_cutdown(monster* mons, monster* targ)
             || mons->armour_class() * mons->hit_points >= 400);
 }
 
-static void _find_good_alternate_move(monster* mons, coord_def& delta,
+static void _find_good_alternate_move(Monster* mons, coord_def& delta,
                                       const move_array& good_move)
 {
     const coord_def target = mons->firing_pos.zero() ? mons->target
@@ -3488,7 +3488,7 @@ static void _find_good_alternate_move(monster* mons, coord_def& delta,
             {
                 // If we can cut firewood there, it's still not a good move,
                 // but update delta so we can fall back to it.
-                monster* targ = monster_at(mons->pos() + mon_compass[newdir]);
+                Monster* targ = monster_at(mons->pos() + mon_compass[newdir]);
                 const bool retreating = mons_is_retreating(*mons);
 
                 dist[i] = (targ && _may_cutdown(mons, targ))
@@ -3534,7 +3534,7 @@ static void _find_good_alternate_move(monster* mons, coord_def& delta,
     }
 }
 
-static void _jelly_grows(monster& mons)
+static void _jelly_grows(Monster& mons)
 {
     if (player_can_hear(mons.pos()))
     {
@@ -3554,12 +3554,12 @@ static void _jelly_grows(monster& mons)
     _jelly_divide(mons);
 }
 
-static bool _monster_swaps_places(monster* mon, const coord_def& delta)
+static bool _monster_swaps_places(Monster* mon, const coord_def& delta)
 {
     if (delta.origin())
         return false;
 
-    monster* const m2 = monster_at(mon->pos() + delta);
+    Monster* const m2 = monster_at(mon->pos() + delta);
 
     if (!m2)
         return false;
@@ -3593,7 +3593,7 @@ static bool _monster_swaps_places(monster* mon, const coord_def& delta)
     return true;
 }
 
-static void _maybe_randomize_energy(monster &mons, coord_def orig_pos)
+static void _maybe_randomize_energy(Monster &mons, coord_def orig_pos)
 {
     if (!mons.alive() // barbs!
         || !crawl_state.potential_pursuers.count(&mons)
@@ -3612,7 +3612,7 @@ static void _maybe_randomize_energy(monster &mons, coord_def orig_pos)
         return;
 
     // If the monster forgot about you between your turn and its, move on.
-    actor* foe = mons.get_foe();
+    Actor* foe = mons.get_foe();
     if (!foe || !foe->is_player())
         return;
 
@@ -3620,16 +3620,16 @@ static void _maybe_randomize_energy(monster &mons, coord_def orig_pos)
     mons.speed_increment += random2(3) - 1;
 }
 
-static void _launch_opportunity_attack(monster& mons)
+static void _launch_opportunity_attack(Monster& mons)
 {
-    monster *ru_target = nullptr;
+    Monster *ru_target = nullptr;
     if (_handle_ru_melee_redirection(mons, &ru_target))
         return;
     _melee_attack_player(mons, ru_target);
     learned_something_new(HINT_OPPORTUNITY_ATTACK);
 }
 
-static void _maybe_launch_opportunity_attack(monster &mon, coord_def orig_pos)
+static void _maybe_launch_opportunity_attack(Monster &mon, coord_def orig_pos)
 {
     if (!mon.alive() || !crawl_state.potential_pursuers.count(&mon))
         return;
@@ -3663,7 +3663,7 @@ static void _maybe_launch_opportunity_attack(monster &mon, coord_def orig_pos)
         return;
     }
 
-    actor* foe = mon.get_foe();
+    Actor* foe = mon.get_foe();
     if (!foe || !foe->is_player())
         return;
 
@@ -3684,7 +3684,7 @@ static void _maybe_launch_opportunity_attack(monster &mon, coord_def orig_pos)
     mon.speed_increment = min(mon.speed_increment + 10, old_energy - random2(2));
 }
 
-static bool _do_move_monster(monster& mons, const coord_def& delta)
+static bool _do_move_monster(Monster& mons, const coord_def& delta)
 {
     const coord_def orig_pos = mons.pos();
     const coord_def f = mons.pos() + delta;
@@ -3700,7 +3700,7 @@ static bool _do_move_monster(monster& mons, const coord_def& delta)
     }
 
     // This includes the case where the monster attacks itself.
-    if (monster* def = monster_at(f))
+    if (Monster* def = monster_at(f))
     {
         fight_melee(&mons, def);
         return true;
@@ -3802,7 +3802,7 @@ static bool _do_move_monster(monster& mons, const coord_def& delta)
     return true;
 }
 
-static bool _monster_move(monster* mons, coord_def& delta)
+static bool _monster_move(Monster* mons, coord_def& delta)
 {
     ASSERT(mons); // XXX: change to monster &mons
     move_array good_move;
@@ -3853,7 +3853,7 @@ static bool _monster_move(monster* mons, coord_def& delta)
         const coord_def newpos = moves.empty() ? mons->pos()
                                                : moves[random2(moves.size())];
 
-        const monster* mon2 = monster_at(newpos);
+        const Monster* mon2 = monster_at(newpos);
         if (!mons->has_ench(ENCH_FRENZIED)
             && (newpos == you.pos() && mons->wont_attack()
                 || (mon2 && mons->wont_attack() == mon2->wont_attack())))
@@ -3966,7 +3966,7 @@ static bool _monster_move(monster* mons, coord_def& delta)
     const bool digs = _mons_can_cast_dig(mons, false) && feat_is_diggable(feat);
     if (digs)
     {
-        bolt beem;
+        Bolt beem;
         // XXX: Check for antimagic causing failure at this point. Ideally,
         //      monster spellcasting functions could allow this without duplication.
         if (_mons_can_cast_dig(mons, true))
@@ -4046,7 +4046,7 @@ static bool _monster_move(monster* mons, coord_def& delta)
         }
 
         // Check for attacking another monster.
-        if (monster* targ = monster_at(mons->pos() + delta))
+        if (Monster* targ = monster_at(mons->pos() + delta))
         {
             if ((mons_aligned(mons, targ) || mons_is_seeker(*targ))
                 && !(mons->has_ench(ENCH_FRENZIED)
@@ -4092,7 +4092,7 @@ static bool _monster_move(monster* mons, coord_def& delta)
     }
     else
     {
-        monster* targ = monster_at(mons->pos() + delta);
+        Monster* targ = monster_at(mons->pos() + delta);
         if (!delta.origin() && targ && _may_cutdown(mons, targ))
         {
             fight_melee(mons, targ);
@@ -4196,7 +4196,7 @@ void seen_monsters_react()
     }
 }
 
-bool mon_enemies_around(const monster* mons)
+bool mon_enemies_around(const Monster* mons)
 {
     // If the monster has a foe, return true.
     if (mons->foe != MHITNOT && mons->foe != MHITYOU)

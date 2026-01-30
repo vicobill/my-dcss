@@ -20,8 +20,8 @@ enum class area_centre_type
 
 void invalidate_agrid(bool recheck_new = false);
 
-class actor;
-void areas_actor_moved(const actor* act, const coord_def& oldpos);
+class Actor;
+void areas_actor_moved(const Actor* act, const coord_def& oldpos);
 
 void create_sanctuary(const coord_def& center, int time);
 bool remove_sanctuary();

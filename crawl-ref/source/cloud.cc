@@ -75,7 +75,7 @@ struct cloud_data
     /// Info for calculating cloud tiles.
     cloud_tile_info tile_info;
     /// The associated "beam" (effect) for this cloud type.
-    beam_type beam_effect;
+    EBeamType beam_effect;
     /// How much damage the cloud does before defenses & resists.
     cloud_damage damage;
     /// Do multiple squares of this cloud block LOS?
@@ -349,7 +349,7 @@ static const cloud_data clouds[] = {
 };
 COMPILE_CHECK(ARRAYSZ(clouds) == NUM_CLOUD_TYPES);
 
-static int _actor_cloud_damage(const actor *act, const cloud_struct &cloud,
+static int _actor_cloud_damage(const Actor *act, const cloud_struct &cloud,
                                bool maximum_damage);
 
 static int _actual_spread_rate(cloud_type type, int spread_rate)
@@ -378,7 +378,7 @@ static int _actual_spread_rate(cloud_type type, int spread_rate)
     }
 }
 
-static beam_type _cloud2beam(cloud_type flavour)
+static EBeamType _cloud2beam(cloud_type flavour)
 {
     if (flavour == CLOUD_RANDOM)
         return BEAM_RANDOM;
@@ -616,14 +616,14 @@ static void _handle_spectral_cloud(const cloud_struct& cloud)
     if (!x_chance_in_y(chance, you.time_taken * 600))
         return;
 
-    monster_type basetype =
+    EMonsterType basetype =
         random_choose_weighted(4,   MONS_ANACONDA,
                                6,   MONS_HYDRA,
                                3,   MONS_SNAPPING_TURTLE,
                                2,   MONS_ALLIGATOR_SNAPPING_TURTLE,
                                100, RANDOM_MONSTER);
 
-    monster* agent = monster_by_mid(cloud.source);
+    Monster* agent = monster_by_mid(cloud.source);
     create_monster(mgen_data(MONS_SPECTRAL_THING,
                              (cloud.whose == KC_OTHER ?
                                 BEH_HOSTILE :
@@ -770,7 +770,7 @@ bool cloud_is_stronger(cloud_type ct, const cloud_struct& cloud)
  * @return  Whether a cloud was actually placed at this location.
 */
 bool place_cloud(cloud_type cl_type, const coord_def& ctarget, int cl_range,
-                 const actor *orig_agent, int spread_rate, int excl_rad,
+                 const Actor *orig_agent, int spread_rate, int excl_rad,
                  bool do_conducts)
 {
     if (!in_bounds(ctarget) || cell_is_solid(ctarget))
@@ -791,11 +791,11 @@ bool place_cloud(cloud_type cl_type, const coord_def& ctarget, int cl_range,
 
     // Pretend clouds made by a marionette are from the player
     // (Except for purposes of conducts).
-    const actor* agent = orig_agent && orig_agent->temp_attitude() == ATT_MARIONETTE
+    const Actor* agent = orig_agent && orig_agent->temp_attitude() == ATT_MARIONETTE
                             ? &you
                             : orig_agent;
 
-    const monster * const mons = monster_at(ctarget);
+    const Monster * const mons = monster_at(ctarget);
 
     god_conduct_trigger conducts[3];
     kill_category whose = KC_OTHER;
@@ -916,7 +916,7 @@ static int _rand_dam(const cloud_damage &dam, bool vs_player)
 
 // Calculates the base damage that the cloud does to an actor without
 // considering resistances and time spent in the cloud.
-static int _cloud_base_damage(const actor *act,
+static int _cloud_base_damage(const Actor *act,
                               cloud_type flavour,
                               bool maximum_damage)
 {
@@ -936,7 +936,7 @@ static int _cloud_base_damage(const actor *act,
  * Is the given actor immune to cloud damage and other negative side effects
  * (other than opaque clouds + invis) from all clouds of the given type?
  */
-bool actor_cloud_immune(const actor &act, cloud_type type)
+bool actor_cloud_immune(const Actor &act, cloud_type type)
 {
     // Cloud immunity doesn't prevent Blastmote explosions.
     if (type == CLOUD_BLASTMOTES
@@ -1013,7 +1013,7 @@ bool actor_cloud_immune(const actor &act, cloud_type type)
 // Note that actor_cloud_immune may be false even if the actor will
 // not be harmed by the cloud. The cloud may have positive
 // side-effects on the actor.
-bool actor_cloud_immune(const actor &act, const cloud_struct &cloud)
+bool actor_cloud_immune(const Actor &act, const cloud_struct &cloud)
 {
     if (actor_cloud_immune(act, cloud.type))
         return true;
@@ -1033,7 +1033,7 @@ bool actor_cloud_immune(const actor &act, const cloud_struct &cloud)
 // Returns a numeric resistance value for the actor's resistance to
 // the cloud's effects. If the actor is immune to the cloud's damage,
 // returns WILL_INVULN.
-static int _actor_cloud_resist(const actor *act, const cloud_struct &cloud)
+static int _actor_cloud_resist(const Actor *act, const cloud_struct &cloud)
 {
     if (actor_cloud_immune(*act, cloud))
         return WILL_INVULN;
@@ -1062,7 +1062,7 @@ static int _actor_cloud_resist(const actor *act, const cloud_struct &cloud)
     }
 }
 
-static bool _mephitic_cloud_roll(const monster* mons)
+static bool _mephitic_cloud_roll(const Monster* mons)
 {
     return mons->get_hit_dice() >= MEPH_HD_CAP ? one_chance_in(50)
            : !x_chance_in_y(mons->get_hit_dice(), MEPH_HD_CAP);
@@ -1071,13 +1071,13 @@ static bool _mephitic_cloud_roll(const monster* mons)
 // Applies cloud messages and side-effects and returns true if the
 // cloud had a side-effect. This function does not check for cloud immunity.
 // ... but it's only called if the actor isn't immune
-static bool _actor_apply_cloud_side_effects(actor *act,
+static bool _actor_apply_cloud_side_effects(Actor *act,
                                             const cloud_struct &cloud,
                                             int final_damage)
 {
     ASSERT(act); // XXX: change to actor &act
     const bool player = act->is_player();
-    monster *mons = !player? act->as_monster() : nullptr;
+    Monster *mons = !player? act->as_monster() : nullptr;
     switch (cloud.type)
     {
     case CLOUD_FIRE:
@@ -1100,7 +1100,7 @@ static bool _actor_apply_cloud_side_effects(actor *act,
         }
         else
         {
-            bolt beam;
+            Bolt beam;
             beam.flavour = BEAM_CONFUSION;
             beam.thrower = cloud.killer;
 
@@ -1128,7 +1128,7 @@ static bool _actor_apply_cloud_side_effects(actor *act,
         }
         else
         {
-            bolt beam;
+            Bolt beam;
             beam.flavour = BEAM_PETRIFY;
             beam.thrower = cloud.killer;
 
@@ -1144,7 +1144,7 @@ static bool _actor_apply_cloud_side_effects(actor *act,
     case CLOUD_POISON:
         if (player)
         {
-            const actor* agent = cloud.agent();
+            const Actor* agent = cloud.agent();
             poison_player(5 + roll_dice(3, 8), agent ? agent->name(DESC_A) : "",
                           cloud.cloud_name());
         }
@@ -1206,14 +1206,14 @@ static bool _actor_apply_cloud_side_effects(actor *act,
     case CLOUD_MISERY:
     {
         int dam = 0;
-        actor* agent = cloud.agent();
+        Actor* agent = cloud.agent();
 
         // Take 10% of player max hp per tick and 15% for monsters.
         if (act->is_player())
             dam = max(1, div_rand_round(get_real_hp(true, false), 10));
         else
         {
-            monster* mon = act->as_monster();
+            Monster* mon = act->as_monster();
             dam = max(1, div_rand_round(mon->max_hit_points * 3, 20));
         }
 
@@ -1256,7 +1256,7 @@ static bool _actor_apply_cloud_side_effects(actor *act,
         }
         else
         {
-            monster* mon = act->as_monster();
+            Monster* mon = act->as_monster();
             mon->add_ench(mon_enchant(ENCH_DROWSY, cloud.agent(), random_range(25, 40)));
             if (mon->get_ench(ENCH_DROWSY).duration >= 100)
             {
@@ -1273,7 +1273,7 @@ static bool _actor_apply_cloud_side_effects(actor *act,
     return false;
 }
 
-static int _actor_cloud_base_damage(const actor *act,
+static int _actor_cloud_base_damage(const Actor *act,
                                     const cloud_struct &cloud,
                                     int resist,
                                     bool maximum_damage)
@@ -1288,8 +1288,8 @@ static int _actor_cloud_base_damage(const actor *act,
     return cloud_base_damage;
 }
 
-static int _cloud_damage_output(const actor *actor,
-                                beam_type flavour,
+static int _cloud_damage_output(const Actor *actor,
+                                EBeamType flavour,
                                 int base_damage,
                                 bool maximum_damage = false)
 {
@@ -1308,7 +1308,7 @@ static int _cloud_damage_output(const actor *actor,
  * @param cloud             The cloud in question.
  * @param maximum_damage    Whether to return the maximum possible damage.
  */
-static int _actor_cloud_damage(const actor *act,
+static int _actor_cloud_damage(const Actor *act,
                                const cloud_struct &cloud,
                                bool maximum_damage)
 {
@@ -1342,10 +1342,10 @@ static int _actor_cloud_damage(const actor *act,
     return timescale_damage(act, final_damage);
 }
 
-static void _actor_apply_cloud(actor *act, cloud_struct &cloud)
+static void _actor_apply_cloud(Actor *act, cloud_struct &cloud)
 {
     const bool player = act->is_player();
-    monster *mons = act->as_monster();
+    Monster *mons = act->as_monster();
     if (mons && !mons->alive())
         return;
 
@@ -1366,7 +1366,7 @@ static void _actor_apply_cloud(actor *act, cloud_struct &cloud)
     if (player && cloud_max_base_damage > 0 && resist > 0)
         canned_msg(MSG_YOU_RESIST);
 
-    const beam_type cloud_flavour = _cloud2beam(cloud.type);
+    const EBeamType cloud_flavour = _cloud2beam(cloud.type);
     if (cloud_flavour != BEAM_NONE)
         act->expose_to_element(cloud_flavour, 7, cloud.agent());
 
@@ -1378,7 +1378,7 @@ static void _actor_apply_cloud(actor *act, cloud_struct &cloud)
 
     if (final_damage)
     {
-        actor *oppressor = cloud.agent();
+        Actor *oppressor = cloud.agent();
         const string oppr_name =
             oppressor ? " "+apostrophise(oppressor->name(DESC_THE))
                       : "";
@@ -1396,7 +1396,7 @@ static void _actor_apply_cloud(actor *act, cloud_struct &cloud)
 
 // Applies damage and side effects for an actor in a cloud and returns
 // the damage dealt.
-void actor_apply_cloud(actor *act)
+void actor_apply_cloud(Actor *act)
 {
     cloud_struct* cl = cloud_at(act->pos());
     if (!cl)
@@ -1433,7 +1433,7 @@ string desc_cloud_damage(cloud_type cl_type, bool vs_player)
     return make_stringf("%d-%d", base, base + rand - 1);
 }
 
-static bool _cloud_is_harmful(actor *act, cloud_struct &cloud,
+static bool _cloud_is_harmful(Actor *act, cloud_struct &cloud,
                               int maximum_negligible_damage)
 {
     return !actor_cloud_immune(*act, cloud)
@@ -1501,7 +1501,7 @@ bool cloud_damages_over_time(cloud_type type, bool accept_temp_resistances, bool
  *                          enough (based on e.g. hp) to enter the cloud.
  * @return                  Whether the monster is NOT ok to enter the cloud.
  */
-static bool _mons_avoids_cloud(const monster* mons, const cloud_struct& cloud,
+static bool _mons_avoids_cloud(const Monster* mons, const cloud_struct& cloud,
                                bool extra_careful)
 {
     // clouds you're immune to are inherently safe.
@@ -1572,7 +1572,7 @@ static bool _mons_avoids_cloud(const monster* mons, const cloud_struct& cloud,
 
 // Like the above, but allow a monster to move from one damaging cloud
 // to another, even if they're of different types.
-bool mons_avoids_cloud(const monster* mons, coord_def pos, bool placement)
+bool mons_avoids_cloud(const Monster* mons, coord_def pos, bool placement)
 {
     if (!cloud_at(pos))
         return false;
@@ -1723,7 +1723,7 @@ void cloud_struct::set_killer(killer_type _killer)
     }
 }
 
-actor *cloud_struct::agent() const
+Actor *cloud_struct::agent() const
 {
     return find_agent(source, whose);
 }
@@ -1733,7 +1733,7 @@ string cloud_struct::cloud_name(bool terse) const
     return cloud_type_name(type, terse);
 }
 
-void cloud_struct::announce_actor_engulfed(const actor *act,
+void cloud_struct::announce_actor_engulfed(const Actor *act,
                                            bool beneficial) const
 {
     ASSERT(act); // XXX: change to const actor &act
@@ -1817,7 +1817,7 @@ coord_def get_cloud_originator(const coord_def& pos)
     const cloud_struct* cloud = cloud_at(pos);
     if (!cloud)
         return coord_def();
-    const actor *agent = actor_by_mid(cloud->source);
+    const Actor *agent = actor_by_mid(cloud->source);
     if (!agent)
         return coord_def();
     return agent->pos();
@@ -1848,7 +1848,7 @@ static void _spread_cloud(coord_def pos, cloud_type type, int radius, int pow,
                           int &remaining, int ratio = 10,
                           mid_t agent_mid = 0, kill_category kcat = KC_OTHER)
 {
-    bolt beam;
+    Bolt beam;
     beam.target = pos;
     beam.use_target_as_pos = true;
     explosion_map exp_map;
@@ -1940,7 +1940,7 @@ void end_still_winds()
  * allied monster). This also deletes the same cloud if it's on top of the
  * monster (which will happen as they walk around).
  */
-void surround_actor_with_cloud(const actor* a, cloud_type cloud)
+void surround_actor_with_cloud(const Actor* a, cloud_type cloud)
 {
     const coord_def pos = a->pos();
     const cloud_struct* overhead = cloud_at(pos);
@@ -1948,7 +1948,7 @@ void surround_actor_with_cloud(const actor* a, cloud_type cloud)
         delete_cloud(pos);
     for (adjacent_iterator ai(pos); ai; ++ai)
     {
-        const monster* mons = monster_at(*ai);
+        const Monster* mons = monster_at(*ai);
         if (mons && mons->alive() && mons_aligned(a, mons))
             continue;
         place_cloud(cloud, *ai, 2 + random2(6), a);
@@ -1969,19 +1969,19 @@ bool cloud_is_removed(cloud_type cloud)
     }
 }
 
-static bool _is_chaos_polyable(const actor &defender)
+static bool _is_chaos_polyable(const Actor &defender)
 {
     if (!defender.can_safely_mutate())
         return false;  // no polymorphing undead
 
-    const monster* mon = defender.as_monster();
+    const Monster* mon = defender.as_monster();
     if (!mon)
         return true;
 
     return !mon->is_firewood() && !mons_invuln_will(*mon);
 }
 
-static bool _is_chaos_slowable(const actor &defender)
+static bool _is_chaos_slowable(const Actor &defender)
 {
     return !defender.is_firewood() && !defender.stasis();
 }
@@ -1990,21 +1990,21 @@ struct chaos_effect
 {
     string name;
     int chance;
-    function<bool(const actor& def)> valid;
-    beam_type flavour;
-    function<bool(actor* victim, actor* source)> misc_effect;
+    function<bool(const Actor& def)> valid;
+    EBeamType flavour;
+    function<bool(Actor* victim, Actor* source)> misc_effect;
 };
 
 // TODO: Unite this with _chaos_beam_flavour in beam.cc.
 // For now, update that when you update this.
 static const vector<chaos_effect> chaos_effects = {
     {
-        "clone", 1, [](const actor &d) {
+        "clone", 1, [](const Actor &d) {
             return d.is_monster() && mons_clonable(d.as_monster(), true);
         },
-        BEAM_NONE, [](actor* victim, actor* /*source*/) {
+        BEAM_NONE, [](Actor* victim, Actor* /*source*/) {
             ASSERT(victim->is_monster());
-            monster *clone = clone_mons(victim->as_monster());
+            Monster *clone = clone_mons(victim->as_monster());
             if (!clone)
                 return false;
 
@@ -2028,12 +2028,12 @@ static const vector<chaos_effect> chaos_effects = {
         "polymorph", 2, _is_chaos_polyable, BEAM_POLYMORPH,
     },
     {
-        "rage", 5, [](const actor &victim) {
+        "rage", 5, [](const Actor &victim) {
             return victim.can_go_berserk() && !victim.clarity();
-        }, BEAM_NONE, [](actor* victim, actor* source) {
+        }, BEAM_NONE, [](Actor* victim, Actor* source) {
             if (victim->is_monster())
             {
-                monster* mon = victim->as_monster();
+                Monster* mon = victim->as_monster();
                 ASSERT(mon);
                 if (mon->can_go_frenzy()) {
                     mon->go_frenzy(source);
@@ -2046,64 +2046,64 @@ static const vector<chaos_effect> chaos_effects = {
         },
     },
     { "hasting", 12, _is_chaos_slowable, BEAM_HASTE },
-    { "mighting", 12, [](const actor &victim) {
+    { "mighting", 12, [](const Actor &victim) {
         return !victim.is_monster()
                || (mons_has_attacks(*(victim.as_monster()))
                    && !victim.as_monster()->has_ench(ENCH_MIGHT));
     }, BEAM_MIGHT },
-    { "resistance", 10, [](const actor &victim) {
+    { "resistance", 10, [](const Actor &victim) {
         return victim.res_fire() < 3 && victim.res_cold() < 3 &&
                victim.res_elec() < 3 && victim.res_poison() < 3 &&
                victim.res_corr() < 3; }, BEAM_RESISTANCE, },
     { "slowing", 10, _is_chaos_slowable, BEAM_SLOW },
-    { "confusing", 12, [](const actor &victim) {
+    { "confusing", 12, [](const Actor &victim) {
         return !victim.clarity() && !victim.is_peripheral(); },
                BEAM_CONFUSION },
-    { "weakening", 10, [](const actor & victim) {
+    { "weakening", 10, [](const Actor & victim) {
         return !victim.is_monster()
                || mons_has_attacks(*(victim.as_monster()));
     }, BEAM_WEAKNESS, },
-    { "will-halving", 10, [](const actor &victim) {
+    { "will-halving", 10, [](const Actor &victim) {
        return !victim.is_monster()
               || mons_invuln_will(*(victim.as_monster()));
     }, BEAM_VULNERABILITY, },
     { "blinking", 3, nullptr, BEAM_BLINK },
-    { "corroding", 5, [](const actor &victim) {
+    { "corroding", 5, [](const Actor &victim) {
         return victim.res_corr() < 3; },
-        BEAM_NONE, [](actor* victim, actor* source) {
+        BEAM_NONE, [](Actor* victim, Actor* source) {
            victim->corrode(source);
            return you.can_see(*victim);
        },
     },
     { "vitrifying", 5, nullptr, BEAM_VITRIFY, },
-    { "ensnaring", 3, [](const actor &victim) {
+    { "ensnaring", 3, [](const Actor &victim) {
         return !victim.is_web_immune(); },
-        BEAM_NONE, [](actor* victim, actor* /*source*/) {
+        BEAM_NONE, [](Actor* victim, Actor* /*source*/) {
            victim->trap_in_web();
            return you.can_see(*victim);
        },
     },
     {
         "minipara", 3, _is_chaos_slowable, BEAM_NONE,
-        [](actor* victim, actor* source) {
+        [](Actor* victim, Actor* source) {
             victim->paralyse(source, 1);
             return you.can_see(*victim);
         },
     },
     {
-        "sleep", 3, [](const actor &victim) {
+        "sleep", 3, [](const Actor &victim) {
             return victim.can_sleep();
         }, BEAM_SLEEP,
     },
     {
-        "petrify", 3, [](const actor &victim) {
+        "petrify", 3, [](const Actor &victim) {
             return _is_chaos_slowable(victim) && !victim.res_petrify();
         }, BEAM_PETRIFY,
     },
     {
-        "blinding", 5, [](const actor &victim) {
+        "blinding", 5, [](const Actor &victim) {
             return !victim.res_blind();
-        }, BEAM_NONE, [](actor* victim, actor* source) {
+        }, BEAM_NONE, [](Actor* victim, Actor* source) {
             if (victim->is_player())
                 blind_player(random_range(7, 12), ETC_RANDOM);
             else
@@ -2120,7 +2120,7 @@ static const vector<chaos_effect> chaos_effects = {
 // in the case of chaos weapons, or no source in the case of some clouds.
 //
 // Returns true if the effect was obvious to the player.
-bool chaos_affects_actor(actor* victim, actor* source)
+bool chaos_affects_actor(Actor* victim, Actor* source)
 {
     ASSERT(victim);
 
@@ -2140,7 +2140,7 @@ bool chaos_affects_actor(actor* victim, actor* source)
     if (effect.misc_effect && effect.misc_effect(victim, source))
         obvious_effect = true;
 
-    bolt beam;
+    Bolt beam;
     beam.flavour = effect.flavour;
     beam.no_saving_throw = true;
 

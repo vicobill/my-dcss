@@ -116,15 +116,15 @@ static void _set_vortex_durations()
         you.duration[DUR_FLIGHT] = max(dur, you.duration[DUR_FLIGHT]);
 }
 
-spret cast_polar_vortex(int powc, bool fail, bool no_prompt)
+ESpret cast_polar_vortex(int powc, bool fail, bool no_prompt)
 {
-    targeter_radius hitfunc(&you, LOS_NO_TRANS, POLAR_VORTEX_RADIUS);
+    TargeterRadius hitfunc(&you, LOS_NO_TRANS, POLAR_VORTEX_RADIUS);
     if (!no_prompt && stop_attack_prompt(hitfunc, "make a polar vortex",
-                [](const actor *act) -> bool {
+                [](const Actor *act) -> bool {
                     return !act->res_polar_vortex();
                 }))
     {
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -140,10 +140,10 @@ spret cast_polar_vortex(int powc, bool fail, bool no_prompt)
     you.props[VORTEX_POWER_KEY] = powc;
     _set_vortex_durations();
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static bool _mons_is_unmovable(const monster *mons)
+static bool _mons_is_unmovable(const Monster *mons)
 {
     // hard to explain uprooted oklobs surviving
     if (mons->is_stationary())
@@ -215,7 +215,7 @@ static int _rdam(int rage)
         return rage * 10 - 50;
 }
 
-static int _vortex_age(const actor *caster)
+static int _vortex_age(const Actor *caster)
 {
     const string name = POLAR_VORTEX_KEY;
     if (caster->props.exists(name.c_str()))
@@ -240,7 +240,7 @@ dice_def polar_vortex_dice(int pow, bool random)
     return dice_def(12, pow / 15);
 }
 
-void polar_vortex_damage(actor *caster, int dur)
+void polar_vortex_damage(Actor *caster, int dur)
 {
     if (!dur)
         return;
@@ -322,7 +322,7 @@ void polar_vortex_damage(actor *caster, int dur)
                 continue;
 
             bool leda = false; // squares with ledaed enemies are no-go
-            if (actor* victim = actor_at(*dam_i))
+            if (Actor* victim = actor_at(*dam_i))
             {
                 if (!could_harm(caster, victim, true))
                     continue;
@@ -346,7 +346,7 @@ void polar_vortex_damage(actor *caster, int dur)
                 {
                     if (victim->is_monster())
                     {
-                        monster *mon = victim->as_monster();
+                        Monster *mon = victim->as_monster();
                         if (!leda)
                         {
                             // fly the monster so you get only one attempt
@@ -421,7 +421,7 @@ void polar_vortex_damage(actor *caster, int dur)
 
     // Gather actors who are to be moved.
     for (auto &entry : move_dest)
-        if (actor* act = actor_by_mid(entry.first)) // should still be alive...
+        if (Actor* act = actor_by_mid(entry.first)) // should still be alive...
         {
             ASSERT(entry.second == act->pos());
 
@@ -449,7 +449,7 @@ void polar_vortex_damage(actor *caster, int dur)
 
     // Actually move actors into place.
     for (auto &entry : move_dest)
-        if (actor* act = actor_by_mid(entry.first)) // should still be alive...
+        if (Actor* act = actor_by_mid(entry.first)) // should still be alive...
         {
             const coord_def newpos = entry.second;
             ASSERT(!actor_at(newpos));
@@ -476,7 +476,7 @@ void polar_vortex_damage(actor *caster, int dur)
 
     // Finalise movement (traps, etc.)
     for (auto &entry : move_dest)
-        if (actor* act = actor_by_mid(entry.first))
+        if (Actor* act = actor_by_mid(entry.first))
             act->finalise_movement();
 }
 

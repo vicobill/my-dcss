@@ -150,7 +150,7 @@ static unsigned short _cell_feat_show_colour(const map_cell& cell,
     return colour;
 }
 
-static monster_type _show_mons_type(const monster_info& mi)
+static EMonsterType _show_mons_type(const monster_info& mi)
 {
     if (mi.type == MONS_SENSED)
         return mi.base_type;
@@ -398,7 +398,7 @@ static cglyph_t _get_cell_glyph_with_class(const map_cell& cell,
         else
             g.col = _get_mons_colour(*mi);
 
-        monster_type stype = _show_mons_type(*mi);
+        EMonsterType stype = _show_mons_type(*mi);
         if (show.mons == MONS_SENSED)
             g.ch = mons_char(mi->base_type);
         else
@@ -608,7 +608,7 @@ cglyph_t get_item_glyph(const item_def& item)
 
 cglyph_t get_mons_glyph(const monster_info& mi)
 {
-    monster_type stype = _show_mons_type(mi);
+    EMonsterType stype = _show_mons_type(mi);
     cglyph_t g;
 
     g.ch = mons_char(stype);

@@ -66,7 +66,7 @@
 //
 // Note: This does not apply movement finalisation, relying on the caller to do
 //       this later themselves!
-void player_displace_monster(monster* mons, const coord_def &loc)
+void player_displace_monster(Monster* mons, const coord_def &loc)
 {
     ASSERT(map_bounds(loc));
     ASSERT(monster_habitable_grid(mons, loc));
@@ -232,11 +232,11 @@ static void _mark_potential_pursuers(coord_def new_pos)
         // Only randomize energy for monsters you're moving away from.
         if (grid_distance(new_pos, *ri) <= grid_distance(orig_pos, *ri))
             continue;
-        monster* mon = monster_at(*ri);
+        Monster* mon = monster_at(*ri);
         // No, there is no logic to this ordering (pf):
         if (!mon || !mon->can_see(you))
             continue;
-        actor* foe = mon->get_foe();
+        Actor* foe = mon->get_foe();
         if (!foe || !foe->is_player())
             continue;
 
@@ -265,7 +265,7 @@ bool apply_cloud_trail(const coord_def old_pos)
 bool cancel_confused_move(bool stationary)
 {
     dungeon_feature_type dangerous = DNGN_FLOOR;
-    monster *bad_mons = 0;
+    Monster *bad_mons = 0;
     string bad_suff, bad_adj;
     bool penance = false;
     bool flight = false;
@@ -284,7 +284,7 @@ bool cancel_confused_move(bool stationary)
         else
         {
             string suffix, adj;
-            monster *mons = monster_at(*ai);
+            Monster *mons = monster_at(*ai);
             if (mons && bad_attack(mons, adj, suffix, penance))
             {
                 bad_mons = mons;
@@ -542,7 +542,7 @@ bool prompt_descent_shortcut(dungeon_feature_type ftype)
     return true;
 }
 
-static coord_def _rampage_destination(coord_def move, monster* target)
+static coord_def _rampage_destination(coord_def move, Monster* target)
 {
     const int dist = min(grid_distance(you.pos(), target->pos()) - 1,
                          you.rampaging());
@@ -550,7 +550,7 @@ static coord_def _rampage_destination(coord_def move, monster* target)
 }
 
 /// What can the player rampage towards in the given direction, if anything?
-monster* get_rampage_target(coord_def move)
+Monster* get_rampage_target(coord_def move)
 {
     if (!you.rampaging())
         return nullptr;
@@ -569,7 +569,7 @@ monster* get_rampage_target(coord_def move)
     const int tracer_range = you.current_vision;
     const coord_def tracer_target = you.pos() + (move * tracer_range);
 
-    bolt beam;
+    Bolt beam;
     beam.range           = LOS_RADIUS;
     beam.aimed_at_spot   = true;
     beam.target          = tracer_target;
@@ -588,7 +588,7 @@ monster* get_rampage_target(coord_def move)
         if (!you.see_cell_no_trans(p))
             return nullptr;
 
-        monster* mon = monster_at(p);
+        Monster* mon = monster_at(p);
         if (!mon
             || fedhas_passthrough(mon)
             || !you.can_see(*mon))
@@ -752,7 +752,7 @@ static bool _handle_player_step(const coord_def& targ, int& delay, bool rampagin
                                 bool& did_move, bool& did_attack, bool& did_open_door)
 {
     const coord_def initial_pos = you.pos();
-    monster* mon = monster_at(targ);
+    Monster* mon = monster_at(targ);
     coord_def mon_swap_dest;
     bool fedhas_move = false;
 
@@ -847,13 +847,13 @@ static bool _handle_player_step(const coord_def& targ, int& delay, bool rampagin
         // an appropriate range, so don't stop for beholders in the middle.
         else if (!rampaging)
         {
-            if (monster* beholder = you.get_beholder(targ))
+            if (Monster* beholder = you.get_beholder(targ))
             {
                 mprf("You cannot move away from %s!",
                      beholder->name(DESC_THE).c_str());
                 return false;
             }
-            else if (monster* fearmonger = you.get_fearmonger(targ))
+            else if (Monster* fearmonger = you.get_fearmonger(targ))
             {
                 mprf("You cannot move closer to %s!",
                     fearmonger->name(DESC_THE).c_str());
@@ -888,7 +888,7 @@ static bool _handle_player_step(const coord_def& targ, int& delay, bool rampagin
             // only when moving from open space->plant.
             delay += 5;
 
-            const monster* current = monster_at(you.pos());
+            const Monster* current = monster_at(you.pos());
             if (!current || !fedhas_passthrough(current))
             {
                 mprf("You %s carefully through the %s.",
@@ -974,7 +974,7 @@ void move_player_action(coord_def move)
 
     int num_steps = 1;
     // If this movement can rampage, check how many steps in total we want to move.
-    monster* mon_target = get_rampage_target(move);
+    Monster* mon_target = get_rampage_target(move);
     if (mon_target)
         num_steps = min(you.rampaging() + 1, grid_distance(you.pos(), mon_target->pos()));
     const bool rampage_attack = mon_target && grid_distance(you.pos(), mon_target->pos()) == num_steps;
@@ -994,7 +994,7 @@ void move_player_action(coord_def move)
         if (_cannot_step_into(targ))
             break;
 
-        if (monster* mon_at = monster_at(targ))
+        if (Monster* mon_at = monster_at(targ))
         {
             coord_def dummy;
             if (you.can_see(*mon_at)

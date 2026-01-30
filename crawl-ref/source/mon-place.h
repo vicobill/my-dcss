@@ -20,8 +20,8 @@
 
 using std::vector;
 
-class actor;
-class monster;
+class Actor;
+class Monster;
 class mons_spec;
 struct mgen_data;
 
@@ -32,18 +32,18 @@ struct mgen_data;
  * position like a summon.
  * Returns null on failure, the monster otherwise.
  * *********************************************************************** */
-monster* create_monster(mgen_data mg, bool fail_msg = true);
+Monster* create_monster(mgen_data mg, bool fail_msg = true);
 
 /* ***********************************************************************
  * Primary function to create monsters. See mgen_data for details on monster
  * placement.
  * *********************************************************************** */
-monster* mons_place(mgen_data mg);
+Monster* mons_place(mgen_data mg);
 
-bool needs_resolution(monster_type mon_type);
+bool needs_resolution(EMonsterType mon_type);
 
-monster_type resolve_monster_type(monster_type mon_type,
-                                  monster_type &base_type,
+EMonsterType resolve_monster_type(EMonsterType mon_type,
+                                  EMonsterType &base_type,
                                   proximity_type proximity = PROX_ANYWHERE,
                                   coord_def *pos = nullptr,
                                   unsigned mmask = 0,
@@ -51,8 +51,8 @@ monster_type resolve_monster_type(monster_type mon_type,
                                   bool *want_band = nullptr,
                                   bool allow_ood = true);
 
-monster_type fixup_zombie_type(const monster_type cls,
-                               const monster_type base_type);
+EMonsterType fixup_zombie_type(const EMonsterType cls,
+                               const EMonsterType base_type);
 
 /* ***********************************************************************
  * This isn't really meant to be a public function. It is a low level
@@ -60,7 +60,7 @@ monster_type fixup_zombie_type(const monster_type cls,
  * mons_place(). If you need to put a monster somewhere, use mons_place().
  * Summoned creatures can be created with create_monster().
  * *********************************************************************** */
-monster* place_monster(mgen_data mg, bool force_pos = false, bool dont_place = false);
+Monster* place_monster(mgen_data mg, bool force_pos = false, bool dont_place = false);
 
 /* ***********************************************************************
  * Returns a monster class type of a zombie for generation
@@ -71,56 +71,56 @@ monster* place_monster(mgen_data mg, bool force_pos = false, bool dont_place = f
  * for_wretch: Whether this monster is intended only for use by Kiku's
  *             Unearth Wretches (which has some unique restrictions).
  * *********************************************************************** */
-monster_type pick_local_zombifiable_monster(level_id place,
-                                            monster_type cs = MONS_NO_MONSTER,
+EMonsterType pick_local_zombifiable_monster(level_id place,
+                                            EMonsterType cs = MONS_NO_MONSTER,
                                             const coord_def& pos = coord_def(),
                                             bool for_wretch = false);
 
-monster_type pick_local_wretch(level_id place);
+EMonsterType pick_local_wretch(level_id place);
 
-void roll_zombie_hp(monster* mon);
+void roll_zombie_hp(Monster* mon);
 
-void define_zombie(monster* mon, monster_type ztype, monster_type cs);
+void define_zombie(Monster* mon, EMonsterType ztype, EMonsterType cs);
 
 class level_id;
 
-monster_type pick_random_monster(level_id place,
-                                 monster_type kind = RANDOM_MONSTER,
+EMonsterType pick_random_monster(level_id place,
+                                 EMonsterType kind = RANDOM_MONSTER,
                                  level_id *final_place = nullptr,
                                  bool allow_ood = true);
 
-conduct_type god_hates_monster(monster_type type);
-conduct_type god_hates_monster(const monster &mon);
-bool mons_can_hate(monster_type type);
-void check_lovelessness(monster &mon);
+conduct_type god_hates_monster(EMonsterType type);
+conduct_type god_hates_monster(const Monster &mon);
+bool mons_can_hate(EMonsterType type);
+void check_lovelessness(Monster &mon);
 
-bool find_habitable_spot_near(const coord_def& where, monster_type mon_type,
+bool find_habitable_spot_near(const coord_def& where, EMonsterType mon_type,
                               int radius, coord_def& result, int exclude_radius = -1,
-                              const actor* in_sight_of = nullptr,
+                              const Actor* in_sight_of = nullptr,
                               bool no_sanctuary = true);
 bool you_can_see_habitable_spot_near(coord_def pos, habitat_type habitat,
                                      int max_radius, int exclude_radius = 0);
 bool you_can_see_habitable_spot_near(habitat_type habitat, int max_radius,
                                      int exclude_radius = 0);
 
-monster_type random_demon_by_tier(int tier);
-monster_type summon_any_demon(monster_type dct, bool use_local_demons = false);
+EMonsterType random_demon_by_tier(int tier);
+EMonsterType summon_any_demon(EMonsterType dct, bool use_local_demons = false);
 
-habitat_type habitat_for_any(const vector<monster_type>& mon_types);
+habitat_type habitat_for_any(const vector<EMonsterType>& mon_types);
 
 bool habitat_is_compatible(habitat_type ht, dungeon_feature_type feat);
-bool monster_habitable_feat(const monster* mon,
+bool monster_habitable_feat(const Monster* mon,
                             dungeon_feature_type feat);
-bool monster_habitable_feat(monster_type mt, dungeon_feature_type feat);
-bool monster_habitable_grid(const monster* mon, const coord_def& pos);
-bool monster_habitable_grid(monster_type mt, const coord_def& pos);
+bool monster_habitable_feat(EMonsterType mt, dungeon_feature_type feat);
+bool monster_habitable_grid(const Monster* mon, const coord_def& pos);
+bool monster_habitable_grid(EMonsterType mt, const coord_def& pos);
 bool has_non_solid_adjacent(coord_def pos);
-coord_def find_newmons_square(monster_type mons_class, const coord_def &p,
+coord_def find_newmons_square(EMonsterType mons_class, const coord_def &p,
                               int preferred_radius = 2, int max_radius = 2,
                               int exclude_radius = -1,
-                              const actor* in_sight_of = nullptr,
+                              const Actor* in_sight_of = nullptr,
                               bool no_sanctuary = true);
-coord_def find_newmons_square_contiguous(monster_type mons_class,
+coord_def find_newmons_square_contiguous(EMonsterType mons_class,
                                          const coord_def &start,
                                          int maxdistance = 3,
                                          bool levelgen=true);
@@ -131,9 +131,9 @@ void set_vault_mon_list(const vector<mons_spec> &list);
 
 void setup_vault_mon_list();
 
-monster* get_free_monster();
+Monster* get_free_monster();
 
-void mons_add_blame(monster* mon, const string &blame_string, bool at_front = false);
+void mons_add_blame(Monster* mon, const string &blame_string, bool at_front = false);
 
 void debug_bands();
 

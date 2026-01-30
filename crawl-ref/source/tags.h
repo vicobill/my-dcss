@@ -27,7 +27,7 @@ struct monster_info;
 struct map_cell;
 class ghost_demon;
 struct item_def;
-class monster;
+class Monster;
 struct mon_spell_slot;
 typedef vector<mon_spell_slot> monster_spells;
 
@@ -101,7 +101,7 @@ void marshallString  (writer &, const string &);
 void marshallString4 (writer &, const string &);
 void marshallCoord   (writer &, const coord_def &);
 void marshallItem    (writer &, const item_def &, bool info = false);
-void marshallMonster (writer &, const monster&);
+void marshallMonster (writer &, const Monster&);
 void marshall_level_id(writer& th, const level_id& id);
 void marshallUnsigned(writer& th, uint64_t v);
 void marshallSigned(writer& th, int64_t v);
@@ -162,7 +162,7 @@ string      unmarshallString  (reader &);
 void        unmarshallString4 (reader &, string&);
 coord_def   unmarshallCoord   (reader &);
 void        unmarshallItem    (reader &, item_def &item);
-void        unmarshallMonster (reader &, monster& item);
+void        unmarshallMonster (reader &, Monster& item);
 dungeon_feature_type unmarshallFeatureType(reader &);
 level_id    unmarshall_level_id(reader& th);
 
@@ -183,7 +183,7 @@ static inline void unmarshallSigned(reader& th, T& v)
 void marshallMapCell (writer &, const map_cell &);
 void unmarshallMapCell (reader &, map_cell& cell);
 
-FixedVector<spell_type, MAX_KNOWN_SPELLS> unmarshall_player_spells(reader &th);
+FixedVector<ESpellType, MAX_KNOWN_SPELLS> unmarshall_player_spells(reader &th);
 
 void unmarshallSpells(reader &, monster_spells &
 #if TAG_MAJOR_VERSION == 34
@@ -191,8 +191,8 @@ void unmarshallSpells(reader &, monster_spells &
 #endif
 );
 
-void unmarshall_vehumet_spells(reader &th, set<spell_type>& old_gifts,
-        set<spell_type>& gifts);
+void unmarshall_vehumet_spells(reader &th, set<ESpellType>& old_gifts,
+        set<ESpellType>& gifts);
 
 FixedVector<int, 52> unmarshall_player_spell_letter_table(reader &th);
 

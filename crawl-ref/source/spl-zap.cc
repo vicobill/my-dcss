@@ -6,7 +6,7 @@
 #include "stepdown.h"
 #include "zap-type.h"
 
-static pair<spell_type, zap_type> _spl_zaps[] =
+static pair<ESpellType, zap_type> _spl_zaps[] =
 {
     { SPELL_MAGIC_DART, ZAP_MAGIC_DART },
     { SPELL_FORCE_LANCE, ZAP_FORCE_LANCE },
@@ -204,14 +204,14 @@ static pair<spell_type, zap_type> _spl_zaps[] =
 
 // Some player abilities are internally zaps but don't go through
 // your_spells
-static pair<ability_type, zap_type> _abil_zaps[] =
+static pair<EAbilityType, zap_type> _abil_zaps[] =
 {
     { ABIL_SPIT_POISON, ZAP_SPIT_POISON },
     { ABIL_BREATHE_POISON, ZAP_BREATHE_POISON },
     { ABIL_MAKHLEB_DESTRUCTION, ZAP_UNLEASH_DESTRUCTION },
 };
 
-zap_type spell_to_zap(spell_type spell)
+zap_type spell_to_zap(ESpellType spell)
 {
     for (const auto &spzap : _spl_zaps)
         if (spzap.first == spell)
@@ -220,7 +220,7 @@ zap_type spell_to_zap(spell_type spell)
     return NUM_ZAPS;
 }
 
-zap_type ability_to_zap(ability_type abil)
+zap_type ability_to_zap(EAbilityType abil)
 {
     for (const auto &abzap : _abil_zaps)
         if (abzap.first == abil)
@@ -229,7 +229,7 @@ zap_type ability_to_zap(ability_type abil)
     return NUM_ZAPS;
 }
 
-spell_type zap_to_spell(zap_type zap)
+ESpellType zap_to_spell(zap_type zap)
 {
     for (const auto &spzap : _spl_zaps)
         if (spzap.second == zap)

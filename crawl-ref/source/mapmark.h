@@ -137,7 +137,7 @@ class map_malign_gateway_marker : public map_marker
 public:
     map_malign_gateway_marker (const coord_def& pos = coord_def(0, 0),
                     int dur = 0, bool ip = false, string caster = "",
-                    beh_type bh = BEH_HOSTILE, god_type gd = GOD_NO_GOD,
+                    beh_type bh = BEH_HOSTILE, EGodType gd = GOD_NO_GOD,
                     int pow = 0);
 
     void write (writer &) const override;
@@ -153,7 +153,7 @@ public:
     bool monster_summoned;
     string summoner_string;
     beh_type behaviour;
-    god_type god;
+    EGodType god;
     int power;
 };
 
@@ -164,7 +164,7 @@ class map_phoenix_marker : public map_marker
 public:
     map_phoenix_marker (const coord_def& pos = coord_def(0, 0),
                     int dur = 0, int mnum = 0, beh_type bh = BEH_HOSTILE,
-                    mon_attitude_type at = ATT_HOSTILE, god_type gd = GOD_NO_GOD,
+                    mon_attitude_type at = ATT_HOSTILE, EGodType gd = GOD_NO_GOD,
                     coord_def cp = coord_def(-1, -1)
                     );
 
@@ -180,7 +180,7 @@ public:
     int mon_num;
     beh_type behaviour;
     mon_attitude_type attitude;
-    god_type god;
+    EGodType god;
     coord_def corpse_pos;
 };
 
@@ -245,7 +245,7 @@ public:
                               cloud_type type = CLOUD_NONE,
                               int speed = 10, int amount = 35,
                               int max_radius = LOS_DEFAULT_RANGE,
-                              int dur = 10, actor* agent = nullptr);
+                              int dur = 10, Actor* agent = nullptr);
 
     void write(writer &) const override;
     void read(reader &) override;

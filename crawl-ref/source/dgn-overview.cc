@@ -54,7 +54,7 @@ enum annotation_menu_commands
 
 typedef map<branch_type, set<level_id> > stair_map_type;
 typedef map<level_pos, shop_type> shop_map_type;
-typedef map<level_pos, god_type> altar_map_type;
+typedef map<level_pos, EGodType> altar_map_type;
 typedef map<level_pos, branch_type> portal_map_type;
 typedef map<level_pos, string> portal_note_map_type;
 typedef map<level_id, string> annotation_map_type;
@@ -72,7 +72,7 @@ annotation_map_type level_uniques;
 // ghosts with the same name, combo, and XL on the same level.
 set<monster_annotation> auto_unique_annotations;
 
-static void _seen_altar(god_type god, const coord_def& pos);
+static void _seen_altar(EGodType god, const coord_def& pos);
 static void _seen_staircase(const coord_def& pos);
 static void _seen_shop(const coord_def& pos);
 static void _seen_portal(dungeon_feature_type feat, const coord_def& pos);
@@ -83,7 +83,7 @@ static string _get_altars(bool display);
 static string _get_shops(bool display);
 static string _get_portals();
 static string _get_notes(bool display);
-static string _print_altars_for_gods(const vector<god_type>& gods,
+static string _print_altars_for_gods(const vector<EGodType>& gods,
                                      bool print_unseen, bool display);
 static const string _get_coloured_level_annotation(level_id li);
 
@@ -106,7 +106,7 @@ void seen_notable_thing(dungeon_feature_type which_thing, const coord_def& pos)
     if (!player_in_connected_branch())
         return;
 
-    const god_type god = feat_altar_god(which_thing);
+    const EGodType god = feat_altar_god(which_thing);
     if (god != GOD_NO_GOD)
         _seen_altar(god, pos);
     else if (which_thing != DNGN_ENTER_HELL
@@ -491,7 +491,7 @@ static string _get_altars(bool display)
 }
 
 // Loops through gods, printing their altar status by colour.
-static string _print_altars_for_gods(const vector<god_type>& gods,
+static string _print_altars_for_gods(const vector<EGodType>& gods,
                                      bool print_unseen, bool display)
 {
     string disp;
@@ -500,7 +500,7 @@ static string _print_altars_for_gods(const vector<god_type>& gods,
     char const *colour;
     const int columns = 4;
 
-    for (const god_type god : gods)
+    for (const EGodType god : gods)
     {
         if (!player_can_join_god(god, false))
             continue;
@@ -784,7 +784,7 @@ static void _seen_staircase(const coord_def& pos)
 }
 
 // If player has seen an altar; record it.
-static void _seen_altar(god_type god, const coord_def& pos)
+static void _seen_altar(EGodType god, const coord_def& pos)
 {
     // Can't record in Abyss or Pan.
     if (!player_in_connected_branch())
@@ -957,7 +957,7 @@ static void _update_unique_annotation(level_id level)
         level_uniques[level] = note;
 }
 
-static string unique_name(monster* mons)
+static string unique_name(Monster* mons)
 {
     string name = mons->name(DESC_PLAIN, true);
     if (mons->type == MONS_PLAYER_GHOST)
@@ -978,7 +978,7 @@ static string unique_name(monster* mons)
     return name;
 }
 
-void set_unique_annotation(monster* mons, const level_id level)
+void set_unique_annotation(Monster* mons, const level_id level)
 {
     if (!mons_is_or_was_unique(*mons)
         && mons->type != MONS_PLAYER_GHOST
@@ -996,7 +996,7 @@ void set_unique_annotation(monster* mons, const level_id level)
     _update_unique_annotation(level);
 }
 
-void remove_unique_annotation(monster* mons)
+void remove_unique_annotation(Monster* mons)
 {
     if (mons->is_illusion()) // Fake monsters don't clear real annotations
         return;

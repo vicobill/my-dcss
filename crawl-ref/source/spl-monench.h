@@ -4,9 +4,9 @@
 #include "random.h"
 #include "spl-cast.h"
 
-struct bolt;
-class actor;
-class monster;
+struct Bolt;
+class Actor;
+class Monster;
 
 #define VILE_CLUTCH_POWER_KEY "vile_clutch_power"
 #define FASTROOT_POWER_KEY "fastroot_power"
@@ -14,33 +14,33 @@ class monster;
 #define RIMEBLIGHT_TICKS_KEY "rimeblight_ticks"
 #define RIMEBLIGHT_DEATH_KEY "death_by_rimeblight"
 
-int englaciate(coord_def where, int pow, actor *agent);
-spret cast_englaciation(int pow, bool fail);
-bool corona_monster(monster* mons, const actor* source);
+int englaciate(coord_def where, int pow, Actor *agent);
+ESpret cast_englaciation(int pow, bool fail);
+bool corona_monster(Monster* mons, const Actor* source);
 
 //returns true if it slowed the monster
-bool do_slow_monster(monster& mon, const actor *agent, int dur = 0);
-bool silence_monster(monster& mon, const actor* agent, int dur);
-bool enfeeble_monster(monster &mon, int pow);
-bool enfeeble_player(actor* source, int pow);
-spret cast_vile_clutch(int pow, bolt &beam, bool fail);
-bool start_ranged_constriction(actor& caster, actor& target, int duration,
+bool do_slow_monster(Monster& mon, const Actor *agent, int dur = 0);
+bool silence_monster(Monster& mon, const Actor* agent, int dur);
+bool enfeeble_monster(Monster &mon, int pow);
+bool enfeeble_player(Actor* source, int pow);
+ESpret cast_vile_clutch(int pow, Bolt &beam, bool fail);
+bool start_ranged_constriction(Actor& caster, Actor& target, int duration,
                                constrict_type type);
 
 dice_def rimeblight_dot_damage(int pow, bool random = true);
 string describe_rimeblight_damage(int pow, bool terse);
 void do_rimeblight_explosion(coord_def pos, int power, int size);
-bool maybe_spread_rimeblight(monster& victim, int power);
-bool apply_rimeblight(monster& victim, int power, bool quiet = false);
-void tick_rimeblight(monster& victim);
+bool maybe_spread_rimeblight(Monster& victim, int power);
+bool apply_rimeblight(Monster& victim, int power, bool quiet = false);
+void tick_rimeblight(Monster& victim);
 
-spret cast_sign_of_ruin(actor& caster, coord_def target, int duration, bool check_only = false);
+ESpret cast_sign_of_ruin(Actor& caster, coord_def target, int duration, bool check_only = false);
 
-spret cast_percussive_tempering(const actor& caster, monster& target, int power, bool fail);
-bool is_valid_tempering_target(const monster& mon, const actor& caster,
+ESpret cast_percussive_tempering(const Actor& caster, Monster& target, int power, bool fail);
+bool is_valid_tempering_target(const Monster& mon, const Actor& caster,
                                bool ignore_temp = false);
 
-void do_vexed_attack(actor& actor, bool always_hit_ally = false);
+void do_vexed_attack(Actor& actor, bool always_hit_ally = false);
 
 int gloom_success_chance(int power, int target_hd);
-spret cast_gloom(const actor *caster, int pow, bool fail, bool tracer = false);
+ESpret cast_gloom(const Actor *caster, int pow, bool fail, bool tracer = false);

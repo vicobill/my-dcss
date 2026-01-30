@@ -12,7 +12,7 @@ actor_near_iterator::actor_near_iterator(coord_def c, los_type los)
         advance();
 }
 
-actor_near_iterator::actor_near_iterator(const actor* a, los_type los)
+actor_near_iterator::actor_near_iterator(const Actor* a, los_type los)
     : center(a->pos()), _los(los), viewer(a), i(-1), max(env.max_mon_index)
 {
     if (!valid(&you))
@@ -24,7 +24,7 @@ actor_near_iterator::operator bool() const
     return valid(**this);
 }
 
-actor* actor_near_iterator::operator*() const
+Actor* actor_near_iterator::operator*() const
 {
     if (i == -1)
         return &you;
@@ -34,7 +34,7 @@ actor* actor_near_iterator::operator*() const
         return nullptr;
 }
 
-actor* actor_near_iterator::operator->() const
+Actor* actor_near_iterator::operator->() const
 {
     return **this;
 }
@@ -52,7 +52,7 @@ actor_near_iterator actor_near_iterator::operator++(int)
     return copy;
 }
 
-bool actor_near_iterator::valid(const actor* a) const
+bool actor_near_iterator::valid(const Actor* a) const
 {
     if (!a || !a->alive())
         return false;
@@ -79,7 +79,7 @@ monster_near_iterator::monster_near_iterator(coord_def c, los_type los)
     begin_point = i;
 }
 
-monster_near_iterator::monster_near_iterator(const actor *a, los_type los)
+monster_near_iterator::monster_near_iterator(const Actor *a, los_type los)
     : center(a->pos()), _los(los), viewer(a), i(0), max(env.max_mon_index)
 {
     if (!valid(&env.mons[0]))
@@ -92,7 +92,7 @@ monster_near_iterator::operator bool() const
     return valid(**this);
 }
 
-monster* monster_near_iterator::operator*() const
+Monster* monster_near_iterator::operator*() const
 {
     if (i <= max)
         return &env.mons[i];
@@ -100,7 +100,7 @@ monster* monster_near_iterator::operator*() const
         return nullptr;
 }
 
-monster* monster_near_iterator::operator->() const
+Monster* monster_near_iterator::operator->() const
 {
     return **this;
 }
@@ -142,7 +142,7 @@ monster_near_iterator monster_near_iterator::end()
     return copy;
 }
 
-bool monster_near_iterator::valid(const monster* a) const
+bool monster_near_iterator::valid(const Monster* a) const
 {
     if (!a || !a->alive())
         return false;
@@ -173,7 +173,7 @@ monster_iterator::operator bool() const
     return i <= max && (*this)->alive();
 }
 
-monster* monster_iterator::operator*() const
+Monster* monster_iterator::operator*() const
 {
     if (i < MAX_MONSTERS)
         return &env.mons[i];
@@ -181,7 +181,7 @@ monster* monster_iterator::operator*() const
         return nullptr;
 }
 
-monster* monster_iterator::operator->() const
+Monster* monster_iterator::operator->() const
 {
     return **this;
 }
@@ -207,12 +207,12 @@ void monster_iterator::advance()
     while (!(*this)->alive());
 }
 
-bool far_to_near_sorter::operator()(const actor* a, const actor* b)
+bool far_to_near_sorter::operator()(const Actor* a, const Actor* b)
 {
     return a->pos().distance_from(pos) > b->pos().distance_from(pos);
 }
 
-bool near_to_far_sorter::operator()(const actor* a, const actor* b)
+bool near_to_far_sorter::operator()(const Actor* a, const Actor* b)
 {
     return a->pos().distance_from(pos) < b->pos().distance_from(pos);
 }

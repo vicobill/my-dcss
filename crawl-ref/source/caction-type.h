@@ -10,9 +10,9 @@ enum caction_type    // Primary categorization of counted actions.
                      //   auxtype = unarmed_attack_type for aux attacks
     CACT_FIRE,       // weapon subtype or unrand index
     CACT_THROW,      // auxtype = item basetype, subtype = item subtype
-    CACT_CAST,       // spell_type
-    CACT_INVOKE,     // ability_type
-    CACT_ABIL,       // ability_type
+    CACT_CAST,       // ESpellType
+    CACT_INVOKE,     // EAbilityType
+    CACT_ABIL,       // EAbilityType
     CACT_EVOKE,      // evoc_type or unrand index
                      //   auxtype = item basetype, subtype = item subtype
     CACT_USE,        // object_class_type

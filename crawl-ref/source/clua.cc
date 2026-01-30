@@ -504,7 +504,7 @@ int CLua::push_args(const char *format, va_list args, va_list *targ)
             clua_push_map(_state, va_arg(args, map_def *));
             break;
         case 'M':
-            push_monster(_state, va_arg(args, monster*));
+            push_monster(_state, va_arg(args, Monster*));
             break;
         case 'I':
             lua_push_moninf(_state, va_arg(args, monster_info *));

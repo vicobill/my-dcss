@@ -88,8 +88,8 @@ struct item_def;
 struct coord_def;
 class level_id;
 class map_marker;
-class actor;
-class player;
+class Actor;
+class Player;
 class ghost_demon;
 
 constexpr coord_def INVALID_COORD {-1, -1};
@@ -104,6 +104,8 @@ struct run_check_dir
 };
 
 /**
+ * @brief Actor的持久化唯一标识符
+ * 
  * Persistent unique identifier for an actor.
  *
  * An mid_t is a persistent (across levels and across save/restore)
@@ -144,9 +146,9 @@ typedef uint32_t mid_t;
     static inline T operator--(T &x, int) { T y = x; --x; return y; } \
     COMPILE_CHECK(is_enum<T>::value)
 
-DEF_ENUM_INC(monster_type);
-DEF_ENUM_INC(spell_type);
-DEF_ENUM_INC(skill_type);
+DEF_ENUM_INC(EMonsterType);
+DEF_ENUM_INC(ESpellType);
+DEF_ENUM_INC(ESkillType);
 
 /// Exception indicating a bad level_id, level_range, or depth_range.
 struct bad_level_id : public runtime_error
@@ -265,17 +267,17 @@ struct mon_spell_slot
 {
     // Allow implicit conversion (and thus copy-initialization) from a
     // three-element initializer list, but not from a smaller list or
-    // from a plain spell_type.
-    constexpr mon_spell_slot(spell_type spell_, uint8_t freq_,
+    // from a plain ESpellType.
+    constexpr mon_spell_slot(ESpellType spell_, uint8_t freq_,
                              mon_spell_slot_flags flags_)
         : spell(spell_), freq(freq_), flags(flags_)
     { }
-    explicit constexpr mon_spell_slot(spell_type spell_ = SPELL_NO_SPELL,
+    explicit constexpr mon_spell_slot(ESpellType spell_ = SPELL_NO_SPELL,
                                       uint8_t freq_ = 0)
         : mon_spell_slot(spell_, freq_, MON_SPELL_NO_FLAGS)
     { }
 
-    spell_type spell;
+    ESpellType spell;
     uint8_t freq;
     mon_spell_slot_flags flags;
 };
@@ -354,14 +356,14 @@ public:
     bool isEndpoint;    // input: Does the player want the attack to stop at target?
     bool isCancel;      // output: user cancelled (usually <ESC> key)
     bool choseRay;      // output: user wants a specific beam
-    bool interactive;   // input and output: if true, forces an interactive targeter.
+    bool interactive;   // input and output: if true, forces an interactive Targeter.
                         // behavior when false depends on `target` and `find_target`.
-                        // on output, whether an interactive targeter was chosen.
+                        // on output, whether an interactive Targeter was chosen.
 
     coord_def target;   // input and output: target x,y or logical extension of beam to map edge
     coord_def delta;    // input and output: delta x and y if direction - always -1,0,1
     ray_def ray;        // output: ray chosen if necessary
-    bool find_target;   // input: use the targeter to find a target, possibly by modifying `target`.
+    bool find_target;   // input: use the Targeter to find a target, possibly by modifying `target`.
                         // requests non-interactive mode, but does not override `interactive`.
     const quiver::action_cycler *fire_context;
                             // input: if triggered from the action system, what the

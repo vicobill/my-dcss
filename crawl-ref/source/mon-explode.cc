@@ -32,7 +32,7 @@
 #include "view.h"
 #include "viewchar.h"
 
-static void _setup_base_explosion(bolt & beam, const monster& origin)
+static void _setup_base_explosion(Bolt & beam, const Monster& origin)
 {
     beam.set_is_tracer(false);
     beam.is_explosion = true;
@@ -70,12 +70,12 @@ static int _inferno_power(int hd)
 
 static dice_def _inferno_damage(int hd)
 {
-    bolt beam;
+    Bolt beam;
     zappy(ZAP_FIRE_STORM, _inferno_power(hd), true, beam);
     return beam.damage;
 }
 
-static void _setup_inferno_explosion(bolt & beam, const monster& origin)
+static void _setup_inferno_explosion(Bolt & beam, const Monster& origin)
 {
     _setup_base_explosion(beam, origin);
     const int power = _inferno_power(origin.get_hit_dice());
@@ -88,7 +88,7 @@ static dice_def _blazeheart_damage(int hd)
     return dice_def(3, 6 + hd);
 }
 
-static void _setup_blazeheart_core_explosion(bolt & beam, const monster& origin)
+static void _setup_blazeheart_core_explosion(Bolt & beam, const Monster& origin)
 {
     _setup_base_explosion(beam, origin);
 
@@ -109,7 +109,7 @@ static dice_def _spore_damage(int hd)
     return dice_def(3, 5 + hd);
 }
 
-void setup_spore_explosion(bolt & beam, const monster& origin)
+void setup_spore_explosion(Bolt & beam, const Monster& origin)
 {
     _setup_base_explosion(beam, origin);
     beam.flavour = BEAM_SPORE;
@@ -125,7 +125,7 @@ dice_def ball_lightning_damage(int hd, bool random)
     return dice_def(3, 5 + plus);
 }
 
-static void _setup_lightning_explosion(bolt & beam, const monster& origin)
+static void _setup_lightning_explosion(Bolt & beam, const Monster& origin)
 {
     _setup_base_explosion(beam, origin);
     beam.flavour   = BEAM_ELECTRICITY;
@@ -144,7 +144,7 @@ dice_def prism_damage(int hd, bool fully_powered)
     return dice_def(dice, 5 + div_rand_round(hd * 7, 4));
 }
 
-static void _setup_prism_explosion(bolt& beam, const monster& origin)
+static void _setup_prism_explosion(Bolt& beam, const Monster& origin)
 {
     _setup_base_explosion(beam, origin);
     beam.flavour = BEAM_MMISSILE;
@@ -157,7 +157,7 @@ static void _setup_prism_explosion(bolt& beam, const monster& origin)
          beam.damage.num, beam.damage.size);
 }
 
-static void _setup_shadow_prism_explosion(bolt& beam, const monster& origin)
+static void _setup_shadow_prism_explosion(Bolt& beam, const Monster& origin)
 {
     _setup_base_explosion(beam, origin);
     beam.flavour = BEAM_MMISSILE;
@@ -174,7 +174,7 @@ static dice_def _bennu_damage(int hd)
     return dice_def(3, 5 + hd * 5 / 4);
 }
 
-static void _setup_bennu_explosion(bolt& beam, const monster& origin)
+static void _setup_bennu_explosion(Bolt& beam, const Monster& origin)
 {
     _setup_base_explosion(beam, origin);
     beam.flavour = BEAM_NEG;
@@ -185,8 +185,8 @@ static void _setup_bennu_explosion(bolt& beam, const monster& origin)
     beam.ex_size = 2;
 }
 
-static void _setup_inner_flame_explosion(bolt & beam, const monster& origin,
-                                         actor* agent)
+static void _setup_inner_flame_explosion(Bolt & beam, const Monster& origin,
+                                         Actor* agent)
 {
     _setup_base_explosion(beam, origin);
     const int size   = origin.body_size(PSIZE_BODY);
@@ -205,7 +205,7 @@ static void _setup_inner_flame_explosion(bolt & beam, const monster& origin,
         beam.source_id = agent->mid;
 }
 
-static void _setup_haemoclasm_explosion(bolt& beam, const monster& origin)
+static void _setup_haemoclasm_explosion(Bolt& beam, const Monster& origin)
 {
     _setup_base_explosion(beam, origin);
     beam.flavour     = BEAM_HAEMOCLASM;
@@ -225,7 +225,7 @@ static dice_def _bloated_husk_damage(int hd)
     return dice_def(8, hd);
 }
 
-static void _setup_bloated_husk_explosion(bolt & beam, const monster& origin)
+static void _setup_bloated_husk_explosion(Bolt & beam, const Monster& origin)
 {
     _setup_base_explosion(beam, origin);
     beam.flavour = BEAM_MMISSILE;
@@ -242,7 +242,7 @@ static dice_def _sporangium_damage(int)
     return dice_def(3, 20);
 }
 
-static void _setup_sporangium_explosion(bolt & beam, const monster& origin)
+static void _setup_sporangium_explosion(Bolt & beam, const Monster& origin)
 {
     _setup_base_explosion(beam, origin);
     beam.flavour = BEAM_ACID;
@@ -255,12 +255,12 @@ static void _setup_sporangium_explosion(bolt & beam, const monster& origin)
 }
 
 struct monster_explosion {
-    function<void(bolt&, const monster&)> prep_explode;
+    function<void(Bolt&, const Monster&)> prep_explode;
     function<dice_def(int)> damage;
     string sanct_effect;
 };
 
-static const map<monster_type, monster_explosion> explosions {
+static const map<EMonsterType, monster_explosion> explosions {
     { MONS_BALLISTOMYCETE_SPORE, {
         setup_spore_explosion,
         _spore_damage,
@@ -306,12 +306,12 @@ static const map<monster_type, monster_explosion> explosions {
 };
 
 // When this monster dies, does it explode?
-bool mon_explodes_on_death(monster_type mc)
+bool mon_explodes_on_death(EMonsterType mc)
 {
     return explosions.find(mc) != explosions.end();
 }
 
-bool monster_explodes(const monster &mons)
+bool monster_explodes(const Monster &mons)
 {
     if (mons.has_ench(ENCH_INNER_FLAME))
         return true;
@@ -324,14 +324,14 @@ bool monster_explodes(const monster &mons)
     return true;
 }
 
-dice_def mon_explode_dam(monster_type mc, int hd)
+dice_def mon_explode_dam(EMonsterType mc, int hd)
 {
     auto it = explosions.find(mc);
     ASSERT(it != explosions.end());
     return it->second.damage(hd);
 }
 
-bool explode_monster(monster* mons, killer_type killer, bool pet_kill)
+bool explode_monster(Monster* mons, killer_type killer, bool pet_kill)
 {
     if (mons->hit_points <= -15
         || killer == KILL_RESET || killer == KILL_RESET_KEEP_ITEMS
@@ -342,11 +342,11 @@ bool explode_monster(monster* mons, killer_type killer, bool pet_kill)
         return false;
     }
 
-    bolt beam;
-    const monster_type type = mons->type;
+    Bolt beam;
+    const EMonsterType type = mons->type;
     string sanct_msg = "";
     string boom_msg = make_stringf("%s explodes!", mons->full_name(DESC_THE).c_str());
-    actor* agent = nullptr;
+    Actor* agent = nullptr;
     bool inner_flame = false;
 
     string poof_msg = "";
@@ -432,7 +432,7 @@ bool explode_monster(monster* mons, killer_type killer, bool pet_kill)
     // FIXME: show_more == you.see_cell(mons->pos())
     if (type == MONS_LURKING_HORROR)
     {
-        targeter_radius hitfunc(mons, LOS_SOLID);
+        TargeterRadius hitfunc(mons, LOS_SOLID);
         flash_view_delay(UA_MONSTER, DARKGRAY, 300, &hitfunc);
     }
     else

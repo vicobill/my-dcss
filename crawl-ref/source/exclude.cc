@@ -31,7 +31,7 @@
 // defined in dgn-overview.cc
 extern set<pair<string, level_id> > auto_unique_annotations;
 
-static bool _mon_needs_auto_exclude(const monster* mon, bool sleepy = false)
+static bool _mon_needs_auto_exclude(const Monster* mon, bool sleepy = false)
 {
     // These include the base monster's name in their name, but we don't
     // want things in the auto_exclude option to match them.
@@ -53,7 +53,7 @@ static bool _mon_needs_auto_exclude(const monster* mon, bool sleepy = false)
 }
 
 // Check whether a given monster is listed in the auto_exclude option.
-static bool _need_auto_exclude(const monster* mon, bool sleepy = false)
+static bool _need_auto_exclude(const Monster* mon, bool sleepy = false)
 {
     // This only works if the name is lowercased.
     string name = mon->name(DESC_BASENAME, mon->is_stationary()
@@ -92,10 +92,10 @@ void add_auto_excludes()
     if (!is_map_persistent() || !map_bounds(you.pos()))
         return;
 
-    vector<monster*> mons;
+    vector<Monster*> mons;
     for (radius_iterator ri(you.pos(), LOS_DEFAULT); ri; ++ri)
     {
-        monster *mon = monster_at(*ri);
+        Monster *mon = monster_at(*ri);
         if (!mon || mon->is_summoned())
             continue;
 
@@ -588,7 +588,7 @@ void maybe_remove_autoexclusion(const coord_def &p)
         if (!exc->autoex)
             return;
 
-        const monster* m = monster_at(p);
+        const Monster* m = monster_at(p);
         // We don't want to remove excluded clouds, check exc desc
         // XXX: This conditional is a mess.
         string desc = exc->desc;

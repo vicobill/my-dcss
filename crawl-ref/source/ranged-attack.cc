@@ -28,9 +28,9 @@
 #include "unwind.h"
 #include "xom.h"
 
-ranged_attack::ranged_attack(actor *attk, actor *defn,
+ranged_attack::ranged_attack(Actor *attk, Actor *defn,
                              const item_def *wpn,
-                             bool tele, actor *blame)
+                             bool tele, Actor *blame)
     : ::attack(attk, defn, blame), range_used(0), reflected(false),
         will_mulch(false), teleport(tele), _did_net(false)
 {
@@ -44,7 +44,7 @@ ranged_attack::ranged_attack(actor *attk, actor *defn,
 
     proj_name = launched_projectile_name(*weapon);
 
-    // [dshaligram] When changing bolt names here, you must edit
+    // [dshaligram] When changing Bolt names here, you must edit
     // hiscores.cc (scorefile_entry::terse_missile_cause()) to match.
     if (attacker->is_player())
     {
@@ -704,7 +704,7 @@ bool ranged_attack::apply_missile_brand()
         }
         else
         {
-            monster* dmon = defender->as_monster();
+            Monster* dmon = defender->as_monster();
             if (!dmon->has_ench(ENCH_BLINKITIS))
             {
                 simple_monster_message(*dmon, " becomes untethered in space!");
@@ -732,7 +732,7 @@ bool ranged_attack::apply_missile_brand()
                 blind_player(damage_done, LIGHTGREEN);
             else
             {
-                monster* mon = defender->as_monster();
+                Monster* mon = defender->as_monster();
                 mon->add_ench(mon_enchant(ENCH_BLIND, attacker,
                                           damage_done * BASELINE_DELAY));
             }
@@ -744,7 +744,7 @@ bool ranged_attack::apply_missile_brand()
             break;
         if (defender->is_monster())
         {
-            monster* mon = defender->as_monster();
+            Monster* mon = defender->as_monster();
             // Wake up the monster so that it can frenzy.
             if (mon->behaviour == BEH_SLEEP)
                 mon->behaviour = BEH_WANDER;

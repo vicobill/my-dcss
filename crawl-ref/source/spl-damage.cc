@@ -69,13 +69,13 @@
 #define SEARING_RAY_MID_KEY "searing_ray_mid"
 #define SEARING_RAY_POWER_KEY "searing_ray_power"
 
-static bool _act_worth_targeting(const actor &caster, const actor &a)
+static bool _act_worth_targeting(const Actor &caster, const Actor &a)
 {
     if (!caster.see_cell_no_trans(a.pos()))
         return false;
     if (a.is_player())
         return true;
-    const monster &m = *a.as_monster();
+    const Monster &m = *a.as_monster();
     if (m.is_peripheral())
         return false;
     if (!caster.is_player())
@@ -85,11 +85,11 @@ static bool _act_worth_targeting(const actor &caster, const actor &a)
 
 // returns the closest target to the caster, choosing randomly if there are more
 // than one (see `fair` argument to distance_iterator).
-static actor* _find_closest_target(const actor &caster, int radius, bool tracer)
+static Actor* _find_closest_target(const Actor &caster, int radius, bool tracer)
 {
     for (distance_iterator di(caster.pos(), !tracer, true, radius); di; ++di)
     {
-        actor *act = actor_at(*di);
+        Actor *act = actor_at(*di);
         if (act && _act_worth_targeting(caster, *act)
             && cell_see_cell(caster.pos(), *di, LOS_SOLID)
             && (!tracer || caster.can_see(*act)))
@@ -101,7 +101,7 @@ static actor* _find_closest_target(const actor &caster, int radius, bool tracer)
     return nullptr;
 }
 
-void setup_fire_storm(const actor *source, int pow, bolt &beam)
+void setup_fire_storm(const Actor *source, int pow, Bolt &beam)
 {
     zappy(ZAP_FIRE_STORM, pow, source->is_monster(), beam);
     beam.ex_size      = 2 + (random2(1000) < pow);
@@ -114,29 +114,29 @@ void setup_fire_storm(const actor *source, int pow, bolt &beam)
     beam.origin_spell = SPELL_FIRE_STORM;
 }
 
-spret cast_fire_storm(int pow, bolt &beam, bool fail)
+ESpret cast_fire_storm(int pow, Bolt &beam, bool fail)
 {
     if (grid_distance(beam.target, beam.source) > beam.range)
     {
         mpr("That is beyond the maximum range.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (cell_is_solid(beam.target))
     {
         const char *feat = feat_type_name(env.grid(beam.target));
         mprf("You can't place the storm on %s.", article_a(feat).c_str());
-        return spret::abort;
+        return ESpret::abort;
     }
 
     setup_fire_storm(&you, pow, beam);
 
-    bolt tempbeam = beam;
+    Bolt tempbeam = beam;
     tempbeam.ex_size = (pow > 0) ? 3 : 2;
     player_beam_tracer tracer;
     tempbeam.explode(tracer, false);
     if (cancel_beam_prompt(tempbeam, tracer))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -146,12 +146,12 @@ spret cast_fire_storm(int pow, bolt &beam, bool fail)
 
     viewwindow();
     update_screen();
-    return spret::success;
+    return ESpret::success;
 }
 
 // No setup/cast split here as monster damnation is completely different.
 // XXX make this not true
-bool cast_smitey_damnation(int pow, bolt &beam)
+bool cast_smitey_damnation(int pow, Bolt &beam)
 {
     beam.name              = "damnation";
     beam.aux_source        = "damnation";
@@ -186,17 +186,17 @@ bool cast_smitey_damnation(int pow, bolt &beam)
 struct arc_victim
 {
     coord_def source;
-    actor *victim;
+    Actor *victim;
 };
 
 static const int ARC_DIST = 3;
 
-static void _chain_lightning_to(const actor &caster, int power,
+static void _chain_lightning_to(const Actor &caster, int power,
                                 vector<arc_victim> &victims,
-                                set<actor*> &seen_set, int arcs,
+                                set<Actor*> &seen_set, int arcs,
                                 int initial_range = 0)
 {
-    bolt beam;
+    Bolt beam;
     zappy(ZAP_CHAIN_LIGHTNING, power, caster.is_monster(), beam);
     // Initial arc scales with range.
     if (initial_range > 0)
@@ -229,7 +229,7 @@ static void _chain_lightning_to(const actor &caster, int power,
         // arc!
         for (distance_iterator di(beam.target, false, true, ARC_DIST); di; ++di)
         {
-            actor *new_victim = actor_at(*di);
+            Actor *new_victim = actor_at(*di);
             if (new_victim
                 && seen_set.find(new_victim) == seen_set.end()
                 && cell_see_cell(*di, beam.target, LOS_SOLID)
@@ -253,11 +253,11 @@ static void _chain_lightning_to(const actor &caster, int power,
 vector<coord_def> chain_lightning_targets()
 {
     vector<coord_def> targets;
-    actor *seed = _find_closest_target(you, LOS_RADIUS, true);
+    Actor *seed = _find_closest_target(you, LOS_RADIUS, true);
     if (!seed)
         return targets;
 
-    set<actor*> seen;
+    set<Actor*> seen;
     vector<coord_def> to_check;
     seen.insert(seed);
     to_check.push_back(seed->pos());
@@ -268,7 +268,7 @@ vector<coord_def> chain_lightning_targets()
         to_check.pop_back();
         for (distance_iterator di(arc_source, true, true, ARC_DIST); di; ++di)
         {
-            actor *new_victim = actor_at(*di);
+            Actor *new_victim = actor_at(*di);
             if (new_victim
                 && you.can_see(*new_victim)
                 && seen.find(new_victim) == seen.end()
@@ -285,25 +285,25 @@ vector<coord_def> chain_lightning_targets()
     return targets;
 }
 
-spret cast_chain_lightning(int pow, const actor &caster, bool fail)
+ESpret cast_chain_lightning(int pow, const Actor &caster, bool fail)
 {
     if (caster.is_player()
         && warn_about_bad_targets(SPELL_CHAIN_LIGHTNING,
                                   chain_lightning_targets()))
     {
-        return spret::abort;
+        return ESpret::abort;
     }
     // NOTE: it's possible to hit something not in this list by arcing
     // chain lightning through an invisible enemy through an ally. Oh well...
 
     fail_check();
 
-    actor* act = _find_closest_target(caster, LOS_RADIUS, false);
+    Actor* act = _find_closest_target(caster, LOS_RADIUS, false);
     if (!act)
     {
         if (caster.is_player())
             canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::success;
+        return ESpret::success;
     }
 
     if (you.can_see(caster))
@@ -315,20 +315,20 @@ spret cast_chain_lightning(int pow, const actor &caster, bool fail)
 
     vector<arc_victim> victims;
     victims.push_back(arc_victim{caster.pos(), act});
-    set<actor*> seen_set;
+    set<Actor*> seen_set;
     seen_set.insert(act);
     _chain_lightning_to(caster, pow, victims, seen_set, 0,
                         grid_distance(caster.pos(), act->pos()));
 
-    return spret::success;
+    return ESpret::success;
 }
 
 // XXX no friendly check
-spret cast_chain_spell(spell_type spell_cast, int pow,
-                            const actor *caster, bool fail)
+ESpret cast_chain_spell(ESpellType spell_cast, int pow,
+                            const Actor *caster, bool fail)
 {
     fail_check();
-    bolt beam;
+    Bolt beam;
 
     // initialise beam structure
     beam.name           = "arc of chaos";
@@ -344,7 +344,7 @@ spret cast_chain_spell(spell_type spell_cast, int pow,
     beam.is_explosion   = false;
     beam.origin_spell   = spell_cast;
 
-    if (const monster* mons = caster->as_monster())
+    if (const Monster* mons = caster->as_monster())
         beam.source_name = mons->name(DESC_PLAIN, true);
 
     bool first = true;
@@ -490,12 +490,12 @@ spret cast_chain_spell(spell_type spell_cast, int pow,
         beam.fire();
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
 /*
  * Handle the application of damage from a player spell that doesn't apply these
- * through struct bolt. This can apply god conducts and handles any necessary
+ * through struct Bolt. This can apply god conducts and handles any necessary
  * death cleanup.
  * @param mon          The monster.
  * @param damage       The damage to apply, if any. Regardless of damage done,
@@ -507,7 +507,7 @@ spret cast_chain_spell(spell_type spell_cast, int pow,
  *                     effects prior to damage that might kill the monster,
  *                     hence handle conducts on their own.
 */
-static void _player_hurt_monster(monster &mon, int damage, beam_type flavour,
+static void _player_hurt_monster(Monster &mon, int damage, EBeamType flavour,
                                  bool god_conducts = true, bool quiet = false)
 {
     ASSERT(mon.alive() || !god_conducts);
@@ -534,7 +534,7 @@ static void _player_hurt_monster(monster &mon, int damage, beam_type flavour,
     }
 }
 
-static bool _drain_lifeable(const actor* agent, const actor* act)
+static bool _drain_lifeable(const Actor* agent, const Actor* act)
 {
     if (!actor_is_susceptible_to_vampirism(*act)
         || act->res_negative_energy() >= 3)
@@ -548,8 +548,8 @@ static bool _drain_lifeable(const actor* agent, const actor* act)
     return could_harm_enemy(agent, act);
 }
 
-static int _los_spell_damage_actor(const actor* agent, actor &target,
-                                   bolt &beam, bool actual, bool ignore_ac)
+static int _los_spell_damage_actor(const Actor* agent, Actor &target,
+                                   Bolt &beam, bool actual, bool ignore_ac)
 {
 
     beam.thrower = (agent && agent->is_player()) ? KILL_YOU :
@@ -558,7 +558,7 @@ static int _los_spell_damage_actor(const actor* agent, actor &target,
 
     // Set conducts here. The monster needs to be alive when this is done, and
     // mons_adjust_flavoured() could kill it.
-    monster *mon_targ = target.as_monster();
+    Monster *mon_targ = target.as_monster();
     god_conduct_trigger conducts[3];
     if (actual && YOU_KILL(beam.thrower) && mon_targ)
         set_attack_conducts(conducts, *mon_targ, you.can_see(target));
@@ -634,11 +634,11 @@ int adjacent_huddlers(coord_def pos, bool only_in_sight)
     int adj_count = 0;
     for (adjacent_iterator ai(pos); ai; ++ai)
     {
-        const actor* act = actor_at(*ai);
+        const Actor* act = actor_at(*ai);
         if (!act || !act->is_monster())
             continue;
 
-        // For the targeter, only display huddlers the player is aware of.
+        // For the Targeter, only display huddlers the player is aware of.
         if (only_in_sight && !you.can_see(*act))
             continue;
 
@@ -682,18 +682,18 @@ static int _ozo_adj_dam(int base_dam, int adj_actors, bool actual, bool targ_is_
     }
 }
 
-static spret _cast_los_attack_spell(spell_type spell, int pow,
-                                         const actor* agent, bool actual,
+static ESpret _cast_los_attack_spell(ESpellType spell, int pow,
+                                         const Actor* agent, bool actual,
                                          bool fail, int* damage_done)
 {
     const bool player_caster = agent && agent->is_player();
-    const monster* mons = agent ? agent->as_monster() : nullptr;
+    const Monster* mons = agent ? agent->as_monster() : nullptr;
 
     const zap_type zap = spell_to_zap(spell);
     if (zap == NUM_ZAPS)
-        return spret::abort;
+        return ESpret::abort;
 
-    bolt beam;
+    Bolt beam;
     zappy(zap, pow, mons, beam);
     beam.source_id = agent ? agent->mid : MID_NOBODY;
     targeting_tracer tracer;
@@ -702,7 +702,7 @@ static spret _cast_los_attack_spell(spell_type spell, int pow,
     const char *player_msg = nullptr, *global_msg = nullptr,
                *mons_vis_msg = nullptr, *mons_invis_msg = nullptr,
                *prompt_verb = nullptr;
-    bool (*vulnerable)(const actor *, const actor *) = nullptr;
+    bool (*vulnerable)(const Actor *, const Actor *) = nullptr;
 
     switch (spell)
     {
@@ -713,7 +713,7 @@ static spret _cast_los_attack_spell(spell_type spell, int pow,
                            " environment!";
             mons_invis_msg = "The ambient heat is drained!";
             prompt_verb = "refrigerate";
-            vulnerable = [](const actor *caster, const actor *act) {
+            vulnerable = [](const Actor *caster, const Actor *act) {
                 return act != caster
                        // Players don't get immunity with rC+++.
                        && !(caster->is_monster() && mons_aligned(caster, act))
@@ -738,16 +738,16 @@ static spret _cast_los_attack_spell(spell_type spell, int pow,
             mons_vis_msg = " sends a blast of sound all around you!";
             mons_invis_msg = "Sound blasts the surrounding area!";
             // prompt_verb = "sing" The singing sword prompts in melee-attack
-            vulnerable = [](const actor *caster, const actor *act) {
+            vulnerable = [](const Actor *caster, const Actor *act) {
                 return act != caster && could_harm(caster, act);
             };
             break;
 
         default:
-            return spret::abort;
+            return ESpret::abort;
     }
 
-    auto vul_hitfunc = [vulnerable](const actor *act) -> bool
+    auto vul_hitfunc = [vulnerable](const Actor *act) -> bool
     {
         return (*vulnerable)(&you, act);
     };
@@ -756,12 +756,12 @@ static spret _cast_los_attack_spell(spell_type spell, int pow,
     {
         if (player_caster)
         {
-            targeter_radius hitfunc(&you, LOS_NO_TRANS);
+            TargeterRadius hitfunc(&you, LOS_NO_TRANS);
             // Singing Sword's spell shouldn't give a prompt at this time.
             if (spell != SPELL_SONIC_WAVE)
             {
                 if (stop_attack_prompt(hitfunc, prompt_verb, vul_hitfunc))
-                    return spret::abort;
+                    return ESpret::abort;
 
                 fail_check();
             }
@@ -783,8 +783,8 @@ static spret _cast_los_attack_spell(spell_type spell, int pow,
         }
     }
 
-    vector<actor *> affected_actors;
-    map<actor*, int> ozo_adj_count;
+    vector<Actor *> affected_actors;
+    map<Actor*, int> ozo_adj_count;
 
     for (actor_near_iterator ai((agent ? agent : &you)->pos(), LOS_NO_TRANS);
          ai; ++ai)
@@ -844,25 +844,25 @@ static spret _cast_los_attack_spell(spell_type spell, int pow,
         *damage_done = total_damage;
 
     if (actual)
-        return spret::success;
+        return ESpret::success;
 
     if (player_caster)
-        return tracer.foe_info.count ? spret::success : spret::abort;
-    return mons_should_fire(beam, tracer) ? spret::success : spret::abort;
+        return tracer.foe_info.count ? ESpret::success : ESpret::abort;
+    return mons_should_fire(beam, tracer) ? ESpret::success : ESpret::abort;
 }
 
-spret trace_los_attack_spell(spell_type spell, int pow, const actor* agent)
+ESpret trace_los_attack_spell(ESpellType spell, int pow, const Actor* agent)
 {
     return _cast_los_attack_spell(spell, pow, agent, false, false, nullptr);
 }
 
-spret fire_los_attack_spell(spell_type spell, int pow, const actor* agent,
+ESpret fire_los_attack_spell(ESpellType spell, int pow, const Actor* agent,
                             bool fail, int* damage_done)
 {
     return _cast_los_attack_spell(spell, pow, agent, true, fail, damage_done);
 }
 
-spret cast_freeze(int pow, monster* mons, bool fail)
+ESpret cast_freeze(int pow, Monster* mons, bool fail)
 {
     pow = min(25, pow);
 
@@ -872,13 +872,13 @@ spret cast_freeze(int pow, monster* mons, bool fail)
         canned_msg(MSG_NOTHING_CLOSE_ENOUGH);
         // If there's no monster there, you still pay the costs in
         // order to prevent locating invisible monsters.
-        return spret::success;
+        return ESpret::success;
     }
 
     if (stop_attack_prompt(mons, false, you.pos()))
     {
         canned_msg(MSG_OK);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -888,7 +888,7 @@ spret cast_freeze(int pow, monster* mons, bool fail)
     god_conduct_trigger conducts[3];
     set_attack_conducts(conducts, *mons);
 
-    bolt beam;
+    Bolt beam;
     beam.thrower = KILL_YOU;
     zappy(ZAP_FREEZE, pow, false, beam);
 
@@ -911,7 +911,7 @@ spret cast_freeze(int pow, monster* mons, bool fail)
         you.pet_target = mons->mindex();
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
 // For airstrike purposes, how much empty space is there around
@@ -960,30 +960,30 @@ string airstrike_intensity_display(int empty_space, tileidx_t& tile)
     }
 }
 
-spret cast_airstrike(int pow, coord_def target, bool fail)
+ESpret cast_airstrike(int pow, coord_def target, bool fail)
 {
     if (cell_is_invalid_target(target))
     {
         canned_msg(MSG_UNTHINKING_ACT);
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    monster* mons = monster_at(target);
+    Monster* mons = monster_at(target);
     if (!mons)
     {
         fail_check();
         canned_msg(MSG_SPELL_FIZZLES);
-        return spret::success; // still losing a turn
+        return ESpret::success; // still losing a turn
     }
 
     if (stop_attack_prompt(mons, false, you.pos()))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
     noisy(spell_effect_noise(SPELL_AIRSTRIKE), target);
 
-    bolt pbeam;
+    Bolt pbeam;
     pbeam.flavour = BEAM_AIR;
     tileidx_t tile = TILE_BOLT_DEFAULT_WHITE;
 
@@ -1009,7 +1009,7 @@ spret cast_airstrike(int pow, coord_def target, bool fail)
     if (mons->alive())
         you.pet_target = mons->mindex();
 
-    return spret::success;
+    return ESpret::success;
 }
 
 // maximum damage before accounting for empty space
@@ -1032,21 +1032,21 @@ string describe_resonance_strike_dam(dice_def dice)
     return make_stringf("(%d-%d)d%d", dice.num, dice.num + 4, dice.size);
 }
 
-spret cast_momentum_strike(int pow, coord_def target, bool fail)
+ESpret cast_momentum_strike(int pow, coord_def target, bool fail)
 {
     if (cell_is_invalid_target(target))
     {
         canned_msg(MSG_UNTHINKING_ACT);
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    monster* mons = monster_at(target);
+    Monster* mons = monster_at(target);
     if (mons && stop_attack_prompt(mons, false, you.pos()))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
-    bolt beam;
+    Bolt beam;
     zappy(ZAP_MOMENTUM_STRIKE, pow, false, beam);
     beam.source_id    = MID_PLAYER;
     beam.thrower      = KILL_YOU;
@@ -1059,7 +1059,7 @@ spret cast_momentum_strike(int pow, coord_def target, bool fail)
     {
         if (!mons || !you.can_see(*mons))
             mpr("The momentum dissipates harmlessly.");
-        return spret::success;
+        return ESpret::success;
     }
 
     const int dur = random_range(5, 8);
@@ -1069,15 +1069,15 @@ spret cast_momentum_strike(int pow, coord_def target, bool fail)
                          "You are unable to move.");
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static ai_action::goodness _fire_permafrost_at(const actor &agent, int pow,
+static ai_action::goodness _fire_permafrost_at(const Actor &agent, int pow,
                                                coord_def target, bool is_tracer)
 {
     const bool mon = agent.is_monster();
 
-    bolt beam;
+    Bolt beam;
     targeting_tracer tracer;
     beam.set_is_tracer(is_tracer);
     beam.set_agent(&agent);
@@ -1104,7 +1104,7 @@ static ai_action::goodness _fire_permafrost_at(const actor &agent, int pow,
     return tracer.good_to_fire(beam.foe_ratio);
 }
 
-bool mons_should_fire_permafrost(int pow, const actor &agent)
+bool mons_should_fire_permafrost(int pow, const Actor &agent)
 {
     set<coord_def> targets = permafrost_targets(agent, false);
     bool ever_good = false;
@@ -1119,7 +1119,7 @@ bool mons_should_fire_permafrost(int pow, const actor &agent)
     return ever_good;
 }
 
-set<coord_def> permafrost_targets(const actor &caster, bool actual)
+set<coord_def> permafrost_targets(const Actor &caster, bool actual)
 {
     set<coord_def> targets;
 
@@ -1154,7 +1154,7 @@ set<coord_def> permafrost_targets(const actor &caster, bool actual)
     return targets;
 }
 
-spret cast_permafrost_eruption(actor &caster, int pow, bool fail)
+ESpret cast_permafrost_eruption(Actor &caster, int pow, bool fail)
 {
     set<coord_def> maybe_targets = permafrost_targets(caster, true);
     if (caster.is_player())
@@ -1170,7 +1170,7 @@ spret cast_permafrost_eruption(actor &caster, int pow, bool fail)
 
         vector<coord_def> mvv(maybe_victims.begin(), maybe_victims.end());
         if (warn_about_bad_targets(SPELL_PERMAFROST_ERUPTION, mvv))
-            return spret::abort;
+            return ESpret::abort;
     }
 
     fail_check();
@@ -1178,7 +1178,7 @@ spret cast_permafrost_eruption(actor &caster, int pow, bool fail)
     if (maybe_targets.empty())
     {
         canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::success;
+        return ESpret::success;
     }
 
 
@@ -1187,7 +1187,7 @@ spret cast_permafrost_eruption(actor &caster, int pow, bool fail)
 
     _fire_permafrost_at(caster, pow, targ, false);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 dice_def base_fragmentation_damage(int pow, bool random)
@@ -1250,7 +1250,7 @@ struct monster_frag
     frag_damage_type damage;
 };
 
-static const map<monster_type, monster_frag> fraggable_monsters = {
+static const map<EMonsterType, monster_frag> fraggable_monsters = {
     { MONS_TOENAIL_GOLEM,     { "toenail", RED } },
     // I made saltlings not have a big crystal explosion for balance reasons -
     // there are so many of them, it seems wrong to have them be so harmful to
@@ -1303,7 +1303,7 @@ static const map<monster_type, monster_frag> fraggable_monsters = {
     { MONS_ROXANNE,           { "sapphire", BLUE, frag_damage_type::crystal } },
 };
 
-bool monster_type_is_fraggable(monster_type mc)
+bool monster_type_is_fraggable(EMonsterType mc)
 {
     return fraggable_monsters.find(mc) != fraggable_monsters.end();
 }
@@ -1311,7 +1311,7 @@ bool monster_type_is_fraggable(monster_type mc)
 // Initializes the provided frag_effect with the appropriate Lee's Rapid
 // Deconstruction explosion for blowing up the given monster. Return true iff
 // that monster can be deconstructed.
-static bool _init_frag_monster(frag_effect &effect, const monster &mon)
+static bool _init_frag_monster(frag_effect &effect, const Monster &mon)
 {
     auto frag_f = fraggable_monsters.find(mon.type);
     if (frag_f != fraggable_monsters.end())
@@ -1428,7 +1428,7 @@ static bool _init_frag_grid(frag_effect &effect,
 
 // Initializes the provided frag_effect with the appropriate Lee's Rapid
 // Deconstruction explosion for the given target.
-static bool _init_frag_effect(frag_effect &effect, const actor &caster,
+static bool _init_frag_effect(frag_effect &effect, const Actor &caster,
                               coord_def target, const char **what)
 {
     if (target == you.pos() && _init_frag_player(effect))
@@ -1437,7 +1437,7 @@ static bool _init_frag_effect(frag_effect &effect, const actor &caster,
         return true;
     }
 
-    const actor* victim = actor_at(target);
+    const Actor* victim = actor_at(target);
     if (victim && victim->alive() && victim->is_monster()
         && caster.can_see(*victim)
         && _init_frag_monster(effect, *victim->as_monster()))
@@ -1448,7 +1448,7 @@ static bool _init_frag_effect(frag_effect &effect, const actor &caster,
     return _init_frag_grid(effect, target, what);
 }
 
-bool setup_fragmentation_beam(bolt &beam, int pow, const actor *caster,
+bool setup_fragmentation_beam(Bolt &beam, int pow, const Actor *caster,
                               const coord_def target, bool quiet,
                               const char **what, bool &hole)
 {
@@ -1507,30 +1507,30 @@ bool setup_fragmentation_beam(bolt &beam, int pow, const actor *caster,
     return true;
 }
 
-spret cast_fragmentation(int pow, const actor *caster,
+ESpret cast_fragmentation(int pow, const Actor *caster,
                               const coord_def target, bool fail)
 {
     bool hole                = true;
     const char *what         = nullptr;
 
-    bolt beam;
+    Bolt beam;
 
     if (!setup_fragmentation_beam(beam, pow, caster, target, false, &what,
                                   hole))
     {
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (caster->is_player())
     {
-        bolt tempbeam;
+        Bolt tempbeam;
         bool temp;
         setup_fragmentation_beam(tempbeam, pow, caster, target, true, nullptr,
                                  temp);
         player_beam_tracer tracer;
         tempbeam.explode(tracer, false);
         if (cancel_beam_prompt(tempbeam, tracer))
-            return spret::abort;
+            return ESpret::abort;
     }
 
     fail_check();
@@ -1554,7 +1554,7 @@ spret cast_fragmentation(int pow, const actor *caster,
     {
         // Checks by setup_fragmentation_beam() must guarantee that we have an
         // alive monster.
-        monster* mon = monster_at(target);
+        Monster* mon = monster_at(target);
         ASSERT(mon);
 
         const int dam = beam.damage.roll();
@@ -1576,10 +1576,10 @@ spret cast_fragmentation(int pow, const actor *caster,
 
     beam.explode(true, hole);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static int _shatter_mon_dice(const monster *mon)
+static int _shatter_mon_dice(const Monster *mon)
 {
     if (!mon)
         return DEFAULT_SHATTER_DICE;
@@ -1602,15 +1602,15 @@ static int _shatter_mon_dice(const monster *mon)
         return DEFAULT_SHATTER_DICE;
 }
 
-dice_def shatter_damage(int pow, monster *mon, bool random)
+dice_def shatter_damage(int pow, Monster *mon, bool random)
 {
     return dice_def(_shatter_mon_dice(mon), random ? 5 + div_rand_round(pow, 3)
                                                    : 5 + pow / 3);
 }
 
-static int _shatter_monsters(coord_def where, int pow, actor *agent)
+static int _shatter_monsters(coord_def where, int pow, Actor *agent)
 {
-    monster* mon = monster_at(where);
+    Monster* mon = monster_at(where);
 
     if (!mon || !mon->alive() || mon == agent || !could_harm(agent, mon))
         return 0;
@@ -1644,7 +1644,7 @@ static const map<dungeon_feature_type, int> terrain_shatter_chances = {
 
 // Returns a percentage chance of the given wall being shattered by the given
 // agent casting Shatter, where 100 is guaranteed.
-int terrain_shatter_chance(coord_def where, const actor &agent)
+int terrain_shatter_chance(coord_def where, const Actor &agent)
 {
     // if not in-bounds then we can't really shatter it -- bwr
     if (!in_bounds(where))
@@ -1669,7 +1669,7 @@ int terrain_shatter_chance(coord_def where, const actor &agent)
     return feat_chance->second;
 }
 
-static int _shatter_walls(coord_def where, actor *agent)
+static int _shatter_walls(coord_def where, Actor *agent)
 {
     const int chance = terrain_shatter_chance(where, *agent);
 
@@ -1708,11 +1708,11 @@ static int _shatter_player_dice()
         return 3;
 }
 
-spret cast_shatter(int pow, bool fail)
+ESpret cast_shatter(int pow, bool fail)
 {
-    targeter_radius hitfunc(&you, LOS_ARENA);
+    TargeterRadius hitfunc(&you, LOS_ARENA);
     if (stop_attack_prompt(hitfunc, "attack"))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
     const bool silence = silenced(you.pos());
@@ -1741,10 +1741,10 @@ spret cast_shatter(int pow, bool fail)
     if (dest && !silence)
         mprf(MSGCH_SOUND, "Ka-crash!");
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static int _shatter_player(int pow, actor *wielder, bool devastator = false)
+static int _shatter_player(int pow, Actor *wielder, bool devastator = false)
 {
     if (wielder->is_player())
         return 0;
@@ -1767,7 +1767,7 @@ static int _shatter_player(int pow, actor *wielder, bool devastator = false)
     return damage;
 }
 
-bool mons_shatter(monster* caster, bool actual)
+bool mons_shatter(Monster* caster, bool actual)
 {
     const bool silence = silenced(caster->pos());
     int foes = 0;
@@ -1807,7 +1807,7 @@ bool mons_shatter(monster* caster, bool actual)
         {
             if (you.pos() == *di)
                 foes -= _shatter_player_dice();
-            if (const monster *victim = monster_at(*di))
+            if (const Monster *victim = monster_at(*di))
             {
                 dprf("[%s]", victim->name(DESC_PLAIN, true).c_str());
                 foes += _shatter_mon_dice(victim)
@@ -1831,9 +1831,9 @@ bool mons_shatter(monster* caster, bool actual)
     return foes > 0; // doesn't matter if actual
 }
 
-void shillelagh(actor *wielder, coord_def where, int pow)
+void shillelagh(Actor *wielder, coord_def where, int pow)
 {
-    bolt beam;
+    Bolt beam;
     beam.name = "shillelagh";
     beam.flavour = BEAM_VISUAL;
     beam.set_agent(wielder);
@@ -1854,7 +1854,7 @@ void shillelagh(actor *wielder, coord_def where, int pow)
     counted_monster_list affected_monsters;
     for (adjacent_iterator ai(where, false); ai; ++ai)
     {
-        monster *mon = monster_at(*ai);
+        Monster *mon = monster_at(*ai);
         if (!mon || !mon->alive()
             || mon->is_insubstantial() || !you.can_see(*mon)
             || mon == wielder)
@@ -1893,22 +1893,22 @@ dice_def scorch_damage(int pow, bool random)
     return dice_def(2, (10 + pow / 6) / 2);
 }
 
-spret cast_scorch(const actor& agent, int pow, bool fail)
+ESpret cast_scorch(const Actor& agent, int pow, bool fail)
 {
     fail_check();
 
     const int range = spell_range(SPELL_SCORCH, &agent);
-    auto targeter = make_unique<targeter_scorch>(agent, range, true);
-    actor *targ = nullptr;
+    auto Targeter = make_unique<targeter_scorch>(agent, range, true);
+    Actor *targ = nullptr;
     int seen = 0;
-    for (auto ti = targeter->affected_iterator(AFF_MAYBE); ti; ++ti)
+    for (auto ti = Targeter->affected_iterator(AFF_MAYBE); ti; ++ti)
         if (one_chance_in(++seen))
             targ = actor_at(*ti);
 
     if (!targ)
     {
         canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::success;
+        return ESpret::success;
     }
 
     const int base_dam = scorch_damage(pow, true).roll();
@@ -1919,7 +1919,7 @@ spret cast_scorch(const actor& agent, int pow, bool fail)
     const coord_def p = targ->pos();
     noisy(spell_effect_noise(SPELL_SCORCH), p);
 
-    bolt beam;
+    Bolt beam;
     beam.flavour = BEAM_FIRE;
 
     const int damage = (targ->is_monster())
@@ -1939,7 +1939,7 @@ spret cast_scorch(const actor& agent, int pow, bool fail)
     if (!targ->alive())
     {
         flash_tile(p, RED);
-        return spret::success;
+        return ESpret::success;
     }
 
     if (agent.is_player())
@@ -1950,7 +1950,7 @@ spret cast_scorch(const actor& agent, int pow, bool fail)
         const int dur = 3 + div_rand_round(damage, 3);
         if (targ->is_monster())
         {
-            monster* mon = targ->as_monster();
+            Monster* mon = targ->as_monster();
             if (you.can_see(*mon) && !mon->has_ench(ENCH_FIRE_VULN))
             {
                 mprf("%s fire resistance burns away.",
@@ -1966,16 +1966,16 @@ spret cast_scorch(const actor& agent, int pow, bool fail)
     }
 
     flash_tile(targ->pos(), RED);
-    return spret::success;
+    return ESpret::success;
 }
 
 /// Scorch's target selection (see targeter_scorch)
-vector<coord_def> find_near_hostiles(int range, bool affect_invis, const actor& agent)
+vector<coord_def> find_near_hostiles(int range, bool affect_invis, const Actor& agent)
 {
     vector<coord_def> hostiles;
     for (radius_iterator ri(agent.pos(), range, C_SQUARE, LOS_NO_TRANS); ri; ++ri)
     {
-        actor *act = actor_at(*ri);
+        Actor *act = actor_at(*ri);
         if (act
             && !mons_aligned(&agent, act)
             && _act_worth_targeting(agent, *act)
@@ -2001,9 +2001,9 @@ dice_def irradiate_damage(int pow, bool random)
  * @param pow       The power with which the spell is being cast.
  * @param agent     The agent (player or monster) doing the irradiating.
  */
-static int _irradiate_cell(coord_def where, int pow, const actor &agent)
+static int _irradiate_cell(coord_def where, int pow, const Actor &agent)
 {
-    actor *act = actor_at(where);
+    Actor *act = actor_at(where);
     if (!act || !act->alive() || !could_harm(&agent, act))
         return 0;
 
@@ -2045,18 +2045,18 @@ static int _irradiate_cell(coord_def where, int pow, const actor &agent)
  * @param pow   The power at which the spell is being cast.
  * @param caster   The actor doing the irradiating.
  * @param fail  Whether the player has failed to cast the spell.
- * @return      spret::abort if the player changed their mind about casting after
- *              realizing they would hit an ally; spret::fail if they failed the
- *              cast chance; spret::success otherwise.
+ * @return      ESpret::abort if the player changed their mind about casting after
+ *              realizing they would hit an ally; ESpret::fail if they failed the
+ *              cast chance; ESpret::success otherwise.
  */
-spret cast_irradiate(int powc, actor &caster, bool fail)
+ESpret cast_irradiate(int powc, Actor &caster, bool fail)
 {
-    targeter_radius hitfunc(&caster, LOS_NO_TRANS, 1, 0, 1);
+    TargeterRadius hitfunc(&caster, LOS_NO_TRANS, 1, 0, 1);
     if (caster.is_player() && stop_attack_prompt(hitfunc, "irradiate"))
-        return spret::abort;
+        return ESpret::abort;
 
     if (caster.is_player() && warn_about_contam_cost(400))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -2068,7 +2068,7 @@ spret cast_irradiate(int powc, actor &caster, bool fail)
                                " erupts in a fountain of uncontrolled magic!");
     }
 
-    bolt beam;
+    Bolt beam;
     beam.name = "irradiate";
     beam.flavour = BEAM_VISUAL;
     beam.set_agent(&caster);
@@ -2090,15 +2090,15 @@ spret cast_irradiate(int powc, actor &caster, bool fail)
 
     if (caster.is_player())
         contaminate_player(random_range(185, 400));
-    return spret::success;
+    return ESpret::success;
 }
 
 // How much work can we consider we'll have done by igniting a cloud here?
 // Considers a cloud under a susceptible ally bad, a cloud under a a susceptible
 // enemy good, and other clouds relatively unimportant.
-static int _ignite_tracer_cloud_value(coord_def where, actor *agent)
+static int _ignite_tracer_cloud_value(coord_def where, Actor *agent)
 {
-    actor* act = actor_at(where);
+    Actor* act = actor_at(where);
     if (act)
     {
         const int dam = actor_cloud_immune(*act, CLOUD_FIRE)
@@ -2128,7 +2128,7 @@ static int _ignite_tracer_cloud_value(coord_def where, actor *agent)
  *                  If it's not a tracer, return 1 if a flame cloud is created
  *                  and 0 otherwise.
  */
-static int _ignite_poison_bog(coord_def where, int pow, actor *agent)
+static int _ignite_poison_bog(coord_def where, int pow, Actor *agent)
 {
     const bool tracer = (pow == -1);  // Only testing damage, not dealing it
 
@@ -2166,7 +2166,7 @@ static int _ignite_poison_bog(coord_def where, int pow, actor *agent)
  *                  If it's not a tracer, return 1 if a flame cloud is created
  *                  and 0 otherwise.
  */
-static int _ignite_poison_clouds(coord_def where, int pow, actor *agent)
+static int _ignite_poison_clouds(coord_def where, int pow, Actor *agent)
 {
     const bool tracer = (pow == -1);  // Only testing damage, not dealing it
 
@@ -2207,9 +2207,9 @@ static int _ignite_poison_clouds(coord_def where, int pow, actor *agent)
  *                  If it's not a tracer, return 1 if damage is caused & 0
  *                  otherwise.
  */
-static int _ignite_poison_monsters(coord_def where, int pow, actor *agent)
+static int _ignite_poison_monsters(coord_def where, int pow, Actor *agent)
 {
-    bolt beam;
+    Bolt beam;
     beam.flavour = BEAM_FIRE;   // This is dumb, only used for adjust!
 
     const bool tracer = (pow == -1);  // Only testing damage, not dealing it
@@ -2220,7 +2220,7 @@ static int _ignite_poison_monsters(coord_def where, int pow, actor *agent)
     // This doesn't apply to the other functions: it can ignite
     // clouds where it's standing!
 
-    monster* mon = monster_at(where);
+    Monster* mon = monster_at(where);
     if (invalid_monster(mon) || mon == agent || tracer && !agent->can_see(*mon))
         return 0;
 
@@ -2289,7 +2289,7 @@ static int _ignite_poison_monsters(coord_def where, int pow, actor *agent)
  *                  otherwise.
  */
 
-static int _ignite_poison_player(coord_def where, int pow, actor *agent)
+static int _ignite_poison_player(coord_def where, int pow, Actor *agent)
 {
     if (agent->is_player() || where != you.pos())
         return 0;
@@ -2359,7 +2359,7 @@ static int _ignite_ally_harm(const coord_def &where)
  * @param  agent    The caster.
  * @return          1 if there's potential harm, 0 otherwise.
  */
-static int _ignite_enemy_harm(const coord_def &where, actor* agent)
+static int _ignite_enemy_harm(const coord_def &where, Actor* agent)
 {
     return (_ignite_poison_clouds(where, -1, agent) > 0)   ? 1 :
            (_ignite_poison_monsters(where, -1, agent) > 0) ? 1 :
@@ -2407,7 +2407,7 @@ static bool maybe_abort_ignite()
  * @param agent     Who's casting
  * @return          If this cell will be affected
  */
-bool ignite_poison_affects_cell(const coord_def where, actor* agent)
+bool ignite_poison_affects_cell(const coord_def where, Actor* agent)
 {
     return _ignite_poison_clouds(where, -1, agent)
          + _ignite_poison_monsters(where, -1, agent)
@@ -2423,7 +2423,7 @@ bool ignite_poison_affects_cell(const coord_def where, actor* agent)
  * @param agent     The caster
  * @return          The expected work done
 */
-int ignite_poison_net_work(actor* agent)
+int ignite_poison_net_work(Actor* agent)
 {
     return apply_area_visible([agent] (coord_def where) {
         return _ignite_poison_clouds(where, -1, agent)
@@ -2444,13 +2444,13 @@ int ignite_poison_net_work(actor* agent)
  *                      player chooses not to abort the casting)
  * @param mon_tracer    Whether the 'casting' is just a tracer (a check to see
  *                      if it's worth actually casting)
- * @return              If it's a tracer, spret::success if the spell should
- *                      be cast & spret::abort otherwise.
- *                      If it's a real spell, spret::abort if the player chose
- *                      to abort the spell, spret::fail if they failed the cast
- *                      chance, and spret::success otherwise.
+ * @return              If it's a tracer, ESpret::success if the spell should
+ *                      be cast & ESpret::abort otherwise.
+ *                      If it's a real spell, ESpret::abort if the player chose
+ *                      to abort the spell, ESpret::fail if they failed the cast
+ *                      chance, and ESpret::success otherwise.
  */
-spret cast_ignite_poison(actor* agent, int pow, bool fail, bool tracer)
+ESpret cast_ignite_poison(Actor* agent, int pow, bool fail, bool tracer)
 {
     if (tracer)
     {
@@ -2459,7 +2459,7 @@ spret cast_ignite_poison(actor* agent, int pow, bool fail, bool tracer)
             return _ignite_enemy_harm(where, agent);
         }, agent->pos());
 
-        return harmed > 0 ? spret::success : spret::abort;
+        return harmed > 0 ? ESpret::success : ESpret::abort;
     }
 
     if (agent->is_player())
@@ -2467,12 +2467,12 @@ spret cast_ignite_poison(actor* agent, int pow, bool fail, bool tracer)
         if (maybe_abort_ignite())
         {
             canned_msg(MSG_OK);
-            return spret::abort;
+            return ESpret::abort;
         }
         fail_check();
     }
 
-    targeter_radius hitfunc(agent, LOS_NO_TRANS);
+    TargeterRadius hitfunc(agent, LOS_NO_TRANS);
 
     mprf("%s %s the poison in %s surroundings!", agent->name(DESC_THE).c_str(),
          agent->conj_verb("ignite").c_str(),
@@ -2492,12 +2492,12 @@ spret cast_ignite_poison(actor* agent, int pow, bool fail, bool tracer)
 
     animation_delay(200, true);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 // Explode at a square for shaped explosion effects like ignition
-static void _explosion_square(const actor */*agent*/, bolt beam,
-                coord_def square, bool center, spell_type spell)
+static void _explosion_square(const Actor */*agent*/, Bolt beam,
+                coord_def square, bool center, ESpellType spell)
 {
     // HACK: bypass visual effect
     beam.target = square;
@@ -2508,7 +2508,7 @@ static void _explosion_square(const actor */*agent*/, bolt beam,
 }
 
 // Sets up the visual explosion for ignition and detonation catalyst
-static void _setup_visual_ignition_beam(const actor *agent, bolt &beam)
+static void _setup_visual_ignition_beam(const Actor *agent, Bolt &beam)
 {
     beam.set_agent(agent);
     beam.flavour        = BEAM_VISUAL;
@@ -2518,7 +2518,7 @@ static void _setup_visual_ignition_beam(const actor *agent, bolt &beam)
     beam.is_explosion   = true;
 }
 
-vector<coord_def> get_ignition_blast_sources(const actor *agent, bool tracer)
+vector<coord_def> get_ignition_blast_sources(const Actor *agent, bool tracer)
 {
     // Ignition affects squares that had hostile monsters on them at the time
     // of casting. This way nothing bad happens when monsters die halfway
@@ -2542,13 +2542,13 @@ vector<coord_def> get_ignition_blast_sources(const actor *agent, bool tracer)
     return blast_sources;
 }
 
-spret cast_ignition(const actor *agent, int pow, bool fail)
+ESpret cast_ignition(const Actor *agent, int pow, bool fail)
 {
     ASSERT(agent->is_player());
 
     fail_check();
 
-    //targeter_radius hitfunc(agent, LOS_NO_TRANS);
+    //TargeterRadius hitfunc(agent, LOS_NO_TRANS);
 
     // Ignition affects squares that had hostile monsters on them at the time
     // of casting. This way nothing bad happens when monsters die halfway
@@ -2558,7 +2558,7 @@ spret cast_ignition(const actor *agent, int pow, bool fail)
     if (blast_sources.empty())
     {
         canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::success;
+        return ESpret::success;
     }
 
         mpr("The air bursts into flame!");
@@ -2566,11 +2566,11 @@ spret cast_ignition(const actor *agent, int pow, bool fail)
     vector<coord_def> blast_adjacents;
 
     // Used to draw explosion cells
-    bolt beam_visual;
+    Bolt beam_visual;
     _setup_visual_ignition_beam(agent, beam_visual);
 
     // Used to deal damage; invisible
-    bolt beam_actual;
+    Bolt beam_actual;
     zappy(ZAP_IGNITION, pow, false, beam_actual);
     beam_actual.set_agent(agent);
     beam_actual.ex_size       = 0;
@@ -2593,7 +2593,7 @@ spret cast_ignition(const actor *agent, int pow, bool fail)
                 continue;
             }
 
-            actor *act = actor_at(*ai);
+            Actor *act = actor_at(*ai);
 
             // Friendly creature, don't blast this square.
             if (act && (act == agent
@@ -2621,20 +2621,20 @@ spret cast_ignition(const actor *agent, int pow, bool fail)
     for (coord_def pos : blast_adjacents)
         _explosion_square(agent, beam_actual, pos, false, SPELL_IGNITION);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static const int DISCHARGE_POWER_DIV = 12;
 
 static int _discharge_monsters(const coord_def &where, int pow,
-                               const actor &agent, int remaining)
+                               const Actor &agent, int remaining)
 {
-    actor* victim = actor_at(where);
+    Actor* victim = actor_at(where);
 
     if (!victim || !victim->alive())
         return 0;
 
-    bolt beam;
+    Bolt beam;
     beam.flavour    = BEAM_ELECTRICITY; // used for mons_adjust_flavoured
     beam.glyph      = dchar_glyph(DCHAR_FIRED_ZAP);
     beam.colour     = LIGHTBLUE;
@@ -2676,7 +2676,7 @@ static int _discharge_monsters(const coord_def &where, int pow,
         }
         else
         {
-            monster* mons = victim->as_monster();
+            Monster* mons = victim->as_monster();
 
             // We need to initialize these before the monster has died.
             god_conduct_trigger conducts[3];
@@ -2716,12 +2716,12 @@ static int _discharge_monsters(const coord_def &where, int pow,
 }
 
 static void _collect_discharge_targets(coord_def where,
-                                       vector<const actor *> &exclude,
+                                       vector<const Actor *> &exclude,
                                        bool exclude_center)
 {
     for (adjacent_iterator ai(where, exclude_center); ai; ++ai)
     {
-        const actor *act = actor_at(*ai);
+        const Actor *act = actor_at(*ai);
         if (!act)
             continue;
 
@@ -2744,7 +2744,7 @@ static void _collect_discharge_targets(coord_def where,
 bool safe_discharge(coord_def where, bool check_only, bool exclude_center,
                     bool arc_blade)
 {
-    vector<const actor *> exclude;
+    vector<const Actor *> exclude;
     _collect_discharge_targets(where, exclude, exclude_center);
 
     if (check_only)
@@ -2752,7 +2752,7 @@ bool safe_discharge(coord_def where, bool check_only, bool exclude_center,
         string adj, suffix;
         bool penance;
 
-        for (const actor* act : exclude)
+        for (const Actor* act : exclude)
             if (act->is_monster() && bad_attack(act->as_monster(), adj, suffix, penance, you.pos()))
                 return false;
 
@@ -2761,7 +2761,7 @@ bool safe_discharge(coord_def where, bool check_only, bool exclude_center,
     else
     {
         vector<coord_def> targs;
-        for (const actor* act : exclude)
+        for (const Actor* act : exclude)
             targs.push_back(act->pos());
 
         return !warn_about_bad_targets(arc_blade ? "The arc blade's discharge" : "Static Discharge",
@@ -2792,17 +2792,17 @@ static void _discharge_message(int dam)
     }
 }
 
-void discharge_at_location(int pow, const actor &agent, coord_def location)
+void discharge_at_location(int pow, const Actor &agent, coord_def location)
 {
     const int arc_length = 1 + random2(2 + div_rand_round(pow, 25));
     const int dam = _discharge_monsters(location, pow, agent, arc_length);
     _discharge_message(dam);
 }
 
-spret cast_discharge(int pow, const actor &agent, bool fail, bool prompt)
+ESpret cast_discharge(int pow, const Actor &agent, bool fail, bool prompt)
 {
     if (agent.is_player() && prompt && !safe_discharge(you.pos()))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -2816,7 +2816,7 @@ spret cast_discharge(int pow, const actor &agent, bool fail, bool prompt)
     dprf("Arcs: %d Damage: %d", num_targs, dam);
 
     _discharge_message(dam);
-    return spret::success;
+    return ESpret::success;
 }
 
 int discharge_max_damage(int pow)
@@ -2830,7 +2830,7 @@ dice_def arcjolt_damage(int pow, bool random)
     return dice_def(1, random ? 10 + div_rand_round(pow, 2) : 10 + pow / 2);
 }
 
-static vector<coord_def> _get_chain_targets(const actor &agent,
+static vector<coord_def> _get_chain_targets(const Actor &agent,
                                             vector<coord_def>& seed_points, bool actual,
                                             bool skip_allies = false)
 {
@@ -2845,7 +2845,7 @@ static vector<coord_def> _get_chain_targets(const actor &agent,
         vector<coord_def> next_frontier;
         for (coord_def p : seed_points)
         {
-            actor* act = actor_at(p);
+            Actor* act = actor_at(p);
             const bool seen_act = act && (actual || agent.can_see(*act));
             if (!seen_act
                 || act == &agent
@@ -2876,9 +2876,9 @@ static vector<coord_def> _get_chain_targets(const actor &agent,
     return targets;
 }
 
-static void _do_chain_jolt(const actor& agent, vector<coord_def>& targets, dice_def damage)
+static void _do_chain_jolt(const Actor& agent, vector<coord_def>& targets, dice_def damage)
 {
-    bolt beam;
+    Bolt beam;
     beam.flavour = BEAM_ELECTRICITY;
     beam.thrower = agent.is_player() ? KILL_YOU : KILL_MON;
     beam.glyph      = dchar_glyph(DCHAR_FIRED_ZAP);
@@ -2894,11 +2894,11 @@ static void _do_chain_jolt(const actor& agent, vector<coord_def>& targets, dice_
 
     for (coord_def t : targets)
     {
-        actor *act = actor_at(t);
+        Actor *act = actor_at(t);
         if (!act || !act->alive()) // may have died midway through casting
             continue;
 
-        monster* mon = act->as_monster();
+        Monster* mon = act->as_monster();
         const int rolled_dam = damage.roll();
         const int post_ac_dam = max(0, act->apply_ac(rolled_dam, 0,
                                                      ac_type::half));
@@ -2934,7 +2934,7 @@ static void _do_chain_jolt(const actor& agent, vector<coord_def>& targets, dice_
         animation_delay(100, Options.reduce_animations);
 }
 
-vector<coord_def> galvanic_targets(const actor &agent, coord_def pos, bool actual)
+vector<coord_def> galvanic_targets(const Actor &agent, coord_def pos, bool actual)
 {
     vector<coord_def> to_check;
     to_check.push_back(pos);
@@ -2942,7 +2942,7 @@ vector<coord_def> galvanic_targets(const actor &agent, coord_def pos, bool actua
     return _get_chain_targets(agent, to_check, actual);
 }
 
-vector<coord_def> arcjolt_targets(const actor &agent, bool actual)
+vector<coord_def> arcjolt_targets(const Actor &agent, bool actual)
 {
     vector<coord_def> to_check;
     to_check.push_back(agent.pos());
@@ -2954,13 +2954,13 @@ vector<coord_def> arcjolt_targets(const actor &agent, bool actual)
     return _get_chain_targets(agent, to_check, actual);
 }
 
-spret cast_arcjolt(int pow, const actor &agent, bool fail)
+ESpret cast_arcjolt(int pow, const Actor &agent, bool fail)
 {
     if (agent.is_player()
         && warn_about_bad_targets(SPELL_ARCJOLT,
                                    arcjolt_targets(agent, false)))
     {
-            return spret::abort;
+            return ESpret::abort;
     }
     // NOTE: it's possible to hit something not in this list by
     // arcing through an invisible enemy into an ally. Oh well...
@@ -2979,10 +2979,10 @@ spret cast_arcjolt(int pow, const actor &agent, bool fail)
 
     _do_chain_jolt(agent, targets, arcjolt_damage(pow, true));
 
-    return spret::success;
+    return ESpret::success;
 }
 
-void do_galvanic_jolt(const actor& agent, coord_def pos, dice_def damage)
+void do_galvanic_jolt(const Actor& agent, coord_def pos, dice_def damage)
 {
     auto targets = galvanic_targets(agent, pos, true);
     _do_chain_jolt(agent, targets, damage);
@@ -3015,7 +3015,7 @@ void do_eel_arcjolt()
     _do_chain_jolt(you, to_check, dmg);
 }
 
-static bool _plasma_targetable(const actor &agent, monster &m, bool actual)
+static bool _plasma_targetable(const Actor &agent, Monster &m, bool actual)
 {
     if (!_act_worth_targeting(agent, m))
         return false;
@@ -3032,7 +3032,7 @@ vector<coord_def> plasma_beam_paths(coord_def source, const vector<coord_def> &t
     for (coord_def c : targets)
     {
         // any monster along the path could get hit, so we need to add them
-        // for targeter warnings
+        // for Targeter warnings
         ray_def ray;
         if (!find_ray(source, c, ray, opc_solid))
             continue;
@@ -3052,11 +3052,11 @@ vector<coord_def> plasma_beam_paths(coord_def source, const vector<coord_def> &t
     return paths;
 }
 
-vector<coord_def> plasma_beam_targets(const actor &agent, int pow, bool actual)
+vector<coord_def> plasma_beam_targets(const Actor &agent, int pow, bool actual)
 {
     const int range = spell_range(SPELL_PLASMA_BEAM, &agent, pow);
     int maxdist = 0;
-    vector<actor*> target_actors;
+    vector<Actor*> target_actors;
     vector <coord_def> targets;
     coord_def source = agent.pos();
 
@@ -3101,19 +3101,19 @@ vector<coord_def> plasma_beam_targets(const actor &agent, int pow, bool actual)
         target_actors.push_back(*mi);
     }
 
-    for (actor *a : target_actors)
+    for (Actor *a : target_actors)
         targets.push_back(a->pos());
     return targets;
 }
 
-static ai_action::goodness _fire_plasma_beam_at(const actor &agent, int pow,
+static ai_action::goodness _fire_plasma_beam_at(const Actor &agent, int pow,
                                                 coord_def target, bool is_tracer)
 {
     int range = grid_distance(agent.pos(), target);
     const bool mon = agent.is_monster();
 
     // lightning beam
-    bolt beam;
+    Bolt beam;
     beam.range        = range;
     beam.name         = "plasma beam";
     beam.source       = agent.pos();
@@ -3143,7 +3143,7 @@ static ai_action::goodness _fire_plasma_beam_at(const actor &agent, int pow,
     return tracer.good_to_fire(beam.foe_ratio);
 }
 
-bool mons_should_fire_plasma(int pow, const actor &agent)
+bool mons_should_fire_plasma(int pow, const Actor &agent)
 {
     vector<coord_def> targets = plasma_beam_targets(agent, pow, false);
     bool ever_good = false;
@@ -3158,16 +3158,16 @@ bool mons_should_fire_plasma(int pow, const actor &agent)
     return ever_good;
 }
 
-spret cast_plasma_beam(int pow, const actor &agent, bool fail)
+ESpret cast_plasma_beam(int pow, const Actor &agent, bool fail)
 {
     if (agent.is_player())
     {
         vector<coord_def> known_targs = plasma_beam_targets(agent, pow, false);
         if (warn_about_bad_targets(SPELL_PLASMA_BEAM,
                                     plasma_beam_paths(you.pos(), known_targs),
-            [](const monster& m) { return m.res_fire() == 3 && m.res_elec() == 3 ;}))
+            [](const Monster& m) { return m.res_fire() == 3 && m.res_elec() == 3 ;}))
         {
-            return spret::abort;
+            return ESpret::abort;
         }
     }
 
@@ -3179,18 +3179,18 @@ spret cast_plasma_beam(int pow, const actor &agent, bool fail)
     {
         if (you.can_see(agent))
             canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::success;
+        return ESpret::success;
     }
     auto target = *random_iterator(targets);
     _fire_plasma_beam_at(agent, pow, target, false);
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_watery_grave()
+ESpret cast_watery_grave()
 {
     mpr("You reach out to the water around you and turn it against your foes!");
 
-    bolt strike;
+    Bolt strike;
     zappy(ZAP_WATERY_GRAVE, get_form()->get_level(8), false, strike);
     strike.set_agent(&you);
     strike.damage = get_form()->get_special_damage();
@@ -3198,11 +3198,11 @@ spret cast_watery_grave()
 
     for (radius_iterator ri(you.pos(), 4, C_SQUARE, LOS_NO_TRANS, false); ri; ++ri)
     {
-        if (monster* mon = monster_at(*ri))
+        if (Monster* mon = monster_at(*ri))
         {
             if (!mon->wont_attack())
             {
-                bolt _strike = strike;
+                Bolt _strike = strike;
                 _strike.source = *ri;
                 _strike.target = *ri;
                 if (!mon->is_unbreathing())
@@ -3218,36 +3218,36 @@ spret cast_watery_grave()
 
     you.props[WATERY_GRAVE_XP_KEY] = 75;
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_golden_breath(bolt& beam, int power, bool fail)
+ESpret cast_golden_breath(Bolt& beam, int power, bool fail)
 {
-    bolt tracer = beam;
+    Bolt tracer = beam;
 
     tracer.pierce = true;
     tracer.set_is_tracer(true);
     tracer.fire();
 
     if (warn_about_bad_targets(SPELL_GOLDEN_BREATH, tracer.path_taken,
-        [](const monster& m) { return m.res_fire() == 3 && m.res_cold() == 3
+        [](const Monster& m) { return m.res_fire() == 3 && m.res_cold() == 3
                                       && m.res_poison() > 1;}, "Breathe anyway?"))
     {
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
 
     mpr("You exhale a blast of multi-hued devastation!");
 
-    bolt fire_beam = beam;
+    Bolt fire_beam = beam;
     fire_beam.set_agent(&you);
     zappy(ZAP_GOLDEN_BREATH, power, false, fire_beam);
     fire_beam.flavour = BEAM_FIRE;
     fire_beam.colour = RED;
     fire_beam.name = "blast of fire";
 
-    bolt cold_beam = beam;
+    Bolt cold_beam = beam;
     cold_beam.set_agent(&you);
     zappy(ZAP_GOLDEN_BREATH, power, false, cold_beam);
     cold_beam.flavour = BEAM_COLD;
@@ -3257,10 +3257,10 @@ spret cast_golden_breath(bolt& beam, int power, bool fail)
     fire_beam.fire();
     cold_beam.fire();
 
-    return spret::success;
+    return ESpret::success;
 }
 
-coord_def get_thunderbolt_last_aim(actor *caster)
+coord_def get_thunderbolt_last_aim(Actor *caster)
 {
     const int &last_turn = caster->props[THUNDERBOLT_LAST_KEY].get_int();
     const coord_def &last_aim = caster->props[THUNDERBOLT_AIM_KEY].get_coord();
@@ -3274,7 +3274,7 @@ coord_def get_thunderbolt_last_aim(actor *caster)
         return coord_def();
 }
 
-static void _set_thunderbolt_last_aim(actor *caster, coord_def aim)
+static void _set_thunderbolt_last_aim(Actor *caster, coord_def aim)
 {
     int &last_turn = caster->props[THUNDERBOLT_LAST_KEY].get_int();
     coord_def &last_aim = caster->props[THUNDERBOLT_AIM_KEY].get_coord();
@@ -3299,7 +3299,7 @@ dice_def thunderbolt_damage(int power, int arc)
     return dice_def(dice, div_rand_round(45 + power / 4, arc + 2));
 }
 
-spret cast_thunderbolt(actor *caster, int pow, coord_def aim, bool fail)
+ESpret cast_thunderbolt(Actor *caster, int pow, coord_def aim, bool fail)
 {
     int &charges = caster->props[THUNDERBOLT_CHARGES_KEY].get_int();
     ASSERT(charges <= LIGHTNING_MAX_CHARGE);
@@ -3313,15 +3313,15 @@ spret cast_thunderbolt(actor *caster, int pow, coord_def aim, bool fail)
     hitfunc.set_aim(aim);
 
     if (caster->is_player()
-        && stop_attack_prompt(hitfunc, "zap", [](const actor *act)
+        && stop_attack_prompt(hitfunc, "zap", [](const Actor *act)
                                                 { return act->res_elec() < 3;}))
     {
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
 
-    bolt beam;
+    Bolt beam;
     beam.name              = "thunderbolt";
     beam.aux_source        = "lightning rod";
     beam.origin_spell      = SPELL_THUNDERBOLT;
@@ -3376,20 +3376,20 @@ spret cast_thunderbolt(actor *caster, int pow, coord_def aim, bool fail)
     if (charges < LIGHTNING_MAX_CHARGE)
         charges++;
 
-    return spret::success;
+    return ESpret::success;
 }
 
 // Find an enemy who might suffer from Awaken Forest.
 // (Search not just for enemies adjacent to trees, but also within one tile of a
 // tree, since that usually implies that the trees are close enough to constrain
 // future movement meaningfully.)
-actor* forest_near_enemy(const actor *mon)
+Actor* forest_near_enemy(const Actor *mon)
 {
     const coord_def pos = mon->pos();
 
     for (radius_iterator ri(pos, LOS_NO_TRANS); ri; ++ri)
     {
-        actor* foe = actor_at(*ri);
+        Actor* foe = actor_at(*ri);
         if (!foe || mons_aligned(foe, mon))
             continue;
 
@@ -3413,7 +3413,7 @@ void forest_message(const coord_def pos, const string &msg, msg_channel_type ch)
         }
 }
 
-void forest_damage(const actor *mon)
+void forest_damage(const Actor *mon)
 {
     const coord_def pos = mon->pos();
     const int hd = mon->get_hit_dice();
@@ -3430,7 +3430,7 @@ void forest_damage(const actor *mon)
 
     for (radius_iterator ri(pos, LOS_NO_TRANS); ri; ++ri)
     {
-        actor* foe = actor_at(*ri);
+        Actor* foe = actor_at(*ri);
         if (!foe || !could_harm_enemy(mon, foe))
             continue;
 
@@ -3485,13 +3485,13 @@ void forest_damage(const actor *mon)
     }
 }
 
-static bool _toxic_can_affect(const actor *act)
+static bool _toxic_can_affect(const Actor *act)
 {
     // currently monsters are still immune at rPois 1
     return act->res_poison() < (act->is_player() ? 3 : 1);
 }
 
-spret cast_toxic_radiance(actor *agent, int pow, bool fail, bool tracer)
+ESpret cast_toxic_radiance(Actor *agent, int pow, bool fail, bool tracer)
 {
     if (tracer)
     {
@@ -3499,21 +3499,21 @@ spret cast_toxic_radiance(actor *agent, int pow, bool fail, bool tracer)
         {
             if (!_toxic_can_affect(*ai) || mons_aligned(agent, *ai))
                 continue;
-            const monster* mons = ai->as_monster();
+            const Monster* mons = ai->as_monster();
             if (mons && !mons_is_threatening(*mons))
                 continue;
-            return spret::success;
+            return ESpret::success;
         }
 
         // Didn't find any susceptible targets
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (agent->is_player())
     {
-        targeter_radius hitfunc(&you, LOS_NO_TRANS);
+        TargeterRadius hitfunc(&you, LOS_NO_TRANS);
         if (stop_attack_prompt(hitfunc, "poison", _toxic_can_affect))
-            return spret::abort;
+            return ESpret::abort;
 
         fail_check();
 
@@ -3529,11 +3529,11 @@ spret cast_toxic_radiance(actor *agent, int pow, bool fail, bool tracer)
 
         flash_view_delay(UA_PLAYER, GREEN, 300, &hitfunc);
 
-        return spret::success;
+        return ESpret::success;
     }
     else
     {
-        monster* mon_agent = agent->as_monster();
+        Monster* mon_agent = agent->as_monster();
         simple_monster_message(*mon_agent,
                                " begins to radiate toxic energy.");
 
@@ -3541,10 +3541,10 @@ spret cast_toxic_radiance(actor *agent, int pow, bool fail, bool tracer)
                                         (4 + random2avg(pow/15, 2)) * BASELINE_DELAY));
         toxic_radiance_effect(agent, 10);
 
-        targeter_radius hitfunc(mon_agent, LOS_NO_TRANS);
+        TargeterRadius hitfunc(mon_agent, LOS_NO_TRANS);
         flash_view_delay(UA_MONSTER, GREEN, 300, &hitfunc);
 
-        return spret::success;
+        return ESpret::success;
     }
 }
 
@@ -3561,7 +3561,7 @@ spret cast_toxic_radiance(actor *agent, int pow, bool fail, bool tracer)
  *                the player being accidentally put under penance.
  *                Defaults to false.
  */
-void toxic_radiance_effect(actor* agent, int mult, bool on_cast)
+void toxic_radiance_effect(Actor* agent, int mult, bool on_cast)
 {
     int pow;
     if (agent->is_player())
@@ -3633,7 +3633,7 @@ void toxic_radiance_effect(actor* agent, int mult, bool on_cast)
     }
 }
 
-static void _setup_unravelling(bolt &beam, int pow, coord_def target)
+static void _setup_unravelling(Bolt &beam, int pow, coord_def target)
 {
     zappy(ZAP_UNRAVELLING, pow, false, beam);
     beam.set_agent(&you);
@@ -3642,20 +3642,20 @@ static void _setup_unravelling(bolt &beam, int pow, coord_def target)
     beam.ex_size = 1;
 }
 
-spret cast_unravelling(coord_def target, int pow, bool fail)
+ESpret cast_unravelling(coord_def target, int pow, bool fail)
 {
     if (cell_is_invalid_target(target))
     {
         canned_msg(MSG_UNTHINKING_ACT);
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    const actor* victim = actor_at(target);
+    const Actor* victim = actor_at(target);
     if ((!victim || !you.can_see(*victim))
         && !yesno("You can't see anything there. Cast anyway?", false, 'n'))
     {
         canned_msg(MSG_OK);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (victim && (victim->is_player() && !player_is_debuffable()
@@ -3665,7 +3665,7 @@ spret cast_unravelling(coord_def target, int pow, bool fail)
         mprf("%s %s no magical effects to unravel.",
              victim->name(DESC_THE).c_str(),
              victim->conj_verb("have").c_str());
-        return spret::abort;
+        return ESpret::abort;
     }
 
     targeter_unravelling hitfunc;
@@ -3676,29 +3676,29 @@ spret cast_unravelling(coord_def target, int pow, bool fail)
                   false, 'n'))
     {
         canned_msg(MSG_OK);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (stop_attack_prompt(hitfunc, "unravel"))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
     if (!victim)
     {
         canned_msg(MSG_SPELL_FIZZLES);
-        return spret::success;
+        return ESpret::success;
     }
 
-    bolt beam;
+    Bolt beam;
     _setup_unravelling(beam, pow, target);
     beam.fire();
 
-    return spret::success;
+    return ESpret::success;
 }
 
 // XXX: this should take a monster_info.
-string mons_inner_flame_immune_reason(const monster *mons)
+string mons_inner_flame_immune_reason(const Monster *mons)
 {
     if (!mons || !you.can_see(*mons))
         return "You can't see anything there.";
@@ -3718,23 +3718,23 @@ string mons_inner_flame_immune_reason(const monster *mons)
     return "";
 }
 
-spret cast_inner_flame(coord_def target, int pow, bool fail)
+ESpret cast_inner_flame(coord_def target, int pow, bool fail)
 {
     if (cell_is_invalid_target(target))
     {
         canned_msg(MSG_UNTHINKING_ACT);
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    const monster* mons = monster_at(target);
+    const Monster* mons = monster_at(target);
     const string immune_reason = mons_inner_flame_immune_reason(mons);
     if (!immune_reason.empty())
     {
         mpr(immune_reason);
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    bolt beam;
+    Bolt beam;
     beam.source = mons->pos();
     beam.target = mons->pos();
     beam.set_agent(&you);
@@ -3755,13 +3755,13 @@ dice_def poisonous_vapours_damage(int pow, bool random)
         return dice_def(1, 1 + pow / 8);
 }
 
-spret cast_poisonous_vapours(const actor& agent, int pow, const coord_def target, bool fail)
+ESpret cast_poisonous_vapours(const Actor& agent, int pow, const coord_def target, bool fail)
 {
-    actor* act = actor_at(target);
+    Actor* act = actor_at(target);
     if (agent.is_player() && act && you.can_see(*act) && act->res_poison() <= 0
         && stop_attack_prompt(act->as_monster(), false, target))
     {
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -3772,7 +3772,7 @@ spret cast_poisonous_vapours(const actor& agent, int pow, const coord_def target
         mpr("Poisonous fumes billow in the air!");
 
     if (!act || act->res_poison() > 0 || !could_harm(&agent, act, true, true))
-        return spret::success;
+        return ESpret::success;
 
     int dmg = resist_adjust_damage(act, BEAM_POISON,
                                    poisonous_vapours_damage(pow, true).roll());
@@ -3790,10 +3790,10 @@ spret cast_poisonous_vapours(const actor& agent, int pow, const coord_def target
     else if (you.pos() == target && you.res_poison() <= 0)
         you.poison(&you, roll_dice(2, 4 + pow / 10));
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static bool _prep_flame_wave(bolt &beam, int pow, int lvl, bool skip_tracer = false)
+static bool _prep_flame_wave(Bolt &beam, int pow, int lvl, bool skip_tracer = false)
 {
     zappy(ZAP_FLAME_WAVE, pow, false, beam);
     beam.set_agent(&you);
@@ -3803,7 +3803,7 @@ static bool _prep_flame_wave(bolt &beam, int pow, int lvl, bool skip_tracer = fa
 
     if (!skip_tracer)
     {
-        bolt tracer_beam = beam;
+        Bolt tracer_beam = beam;
         player_beam_tracer tracer;
         tracer_beam.explode(tracer, false, true);
         return !cancel_beam_prompt(tracer_beam, tracer);
@@ -3812,24 +3812,24 @@ static bool _prep_flame_wave(bolt &beam, int pow, int lvl, bool skip_tracer = fa
     return true;
 }
 
-spret cast_flame_wave(int pow, bool fail)
+ESpret cast_flame_wave(int pow, bool fail)
 {
-    bolt beam;
+    Bolt beam;
     if (!_prep_flame_wave(beam, pow, 1))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
     you.props[FLAME_WAVE_POWER_KEY].get_int() = pow;
     start_channelling_spell(SPELL_FLAME_WAVE, "intensify the flame waves");
 
-    return spret::success;
+    return ESpret::success;
 }
 
 void handle_flame_wave(int lvl)
 {
     const int pow = you.props[FLAME_WAVE_POWER_KEY].get_int();
-    bolt beam;
+    Bolt beam;
     if (!_prep_flame_wave(beam, pow, lvl, lvl == 1))
     {
         stop_channelling_spells();
@@ -3854,12 +3854,12 @@ void handle_flame_wave(int lvl)
     }
 }
 
-spret cast_searing_ray(actor& agent, int pow, bolt &beam, bool fail)
+ESpret cast_searing_ray(Actor& agent, int pow, Bolt &beam, bool fail)
 {
     if (agent.is_player())
     {
         if (!player_tracer(ZAP_SEARING_RAY, pow, beam))
-            return spret::abort;
+            return ESpret::abort;
 
         fail_check();
     }
@@ -3869,7 +3869,7 @@ spret cast_searing_ray(actor& agent, int pow, bolt &beam, bool fail)
         beam.fire();
     }
 
-    actor* targ = actor_at(beam.target);
+    Actor* targ = actor_at(beam.target);
     agent.props[SEARING_RAY_AIM_SPOT_KEY].get_bool() = beam.aimed_at_spot
                                                         || !targ;
     agent.props[SEARING_RAY_TARGET_KEY].get_coord() = beam.target;
@@ -3893,18 +3893,18 @@ spret cast_searing_ray(actor& agent, int pow, bolt &beam, bool fail)
         agent.as_monster()->add_ench(ench);
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
 // Returns true if the searing ray still fired this turn
-bool handle_searing_ray(actor& agent, int turn)
+bool handle_searing_ray(Actor& agent, int turn)
 {
     const zap_type zap = zap_type(ZAP_SEARING_RAY);
     const int pow = agent.props[SEARING_RAY_POWER_KEY].get_int();
 
     if (!agent.props[SEARING_RAY_AIM_SPOT_KEY].get_bool())
     {
-        actor* targ = actor_by_mid(agent.props[SEARING_RAY_MID_KEY].get_int());
+        Actor* targ = actor_by_mid(agent.props[SEARING_RAY_MID_KEY].get_int());
         // homing targeting, save the target location in case it dies or
         // disappears
         if (targ && targ->alive() && agent.can_see(*targ))
@@ -3913,7 +3913,7 @@ bool handle_searing_ray(actor& agent, int turn)
             agent.props[SEARING_RAY_AIM_SPOT_KEY] = true;
     }
 
-    bolt beam;
+    Bolt beam;
     beam.thrower = agent.is_player() ? KILL_YOU_MISSILE : KILL_MON_MISSILE;
     beam.range   = spell_range(SPELL_SEARING_RAY, &agent);
     beam.source  = agent.pos();
@@ -3961,7 +3961,7 @@ bool handle_searing_ray(actor& agent, int turn)
     }
     else
     {
-        monster* mons = agent.as_monster();
+        Monster* mons = agent.as_monster();
 
         mon_enchant me = mons->get_ench(ENCH_CHANNEL_SEARING_RAY);
         mons->lose_ench_duration(me, 1);
@@ -3978,13 +3978,13 @@ dice_def glaciate_damage(int pow, int eff_range)
     return calc_dice(10, (54 + 3 * pow / 2) / eff_range);
 }
 
-spret cast_glaciate(actor *caster, int pow, coord_def aim)
+ESpret cast_glaciate(Actor *caster, int pow, coord_def aim)
 {
     const int range = spell_range(SPELL_GLACIATE, caster, pow);
     targeter_cone hitfunc(caster, range);
     hitfunc.set_aim(aim);
 
-    bolt beam;
+    Bolt beam;
     beam.name              = "great icy blast";
     beam.aux_source        = "great icy blast";
     beam.flavour           = BEAM_ICE;
@@ -4054,10 +4054,10 @@ spret cast_glaciate(actor *caster, int pow, coord_def aim)
 
     noisy(spell_effect_noise(SPELL_GLACIATE), hitfunc.origin);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_starburst(int pow, bool fail, bool is_tracer)
+ESpret cast_starburst(int pow, bool fail, bool is_tracer)
 {
     int range = spell_range(SPELL_STARBURST, &you);
 
@@ -4070,7 +4070,7 @@ spret cast_starburst(int pow, bool fail, bool is_tracer)
                                 coord_def(0, -range),
                                 coord_def(range, -range) };
 
-    bolt beam;
+    Bolt beam;
     beam.range        = range;
     beam.source       = you.pos();
     beam.source_id    = MID_PLAYER;
@@ -4089,9 +4089,9 @@ spret cast_starburst(int pow, bool fail, bool is_tracer)
             beam.fire(tracer);
             // something to hit
             if (tracer.foe_info.count > 0)
-                return spret::success;
+                return ESpret::success;
         }
-        return spret::abort;
+        return ESpret::abort;
     }
 
     player_beam_tracer tracer;
@@ -4102,7 +4102,7 @@ spret cast_starburst(int pow, bool fail, bool is_tracer)
     }
 
     if (cancel_beam_prompt(beam, tracer, 8))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -4114,7 +4114,7 @@ spret cast_starburst(int pow, bool fail, bool is_tracer)
         beam.fire();
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
 
@@ -4123,7 +4123,7 @@ dice_def jinxbite_damage(int pow, bool random)
     return dice_def(2, random ? 2 + div_rand_round(pow, 25) : 2 + pow / 25);
 }
 
-static string _get_jinxsprite_message(const monster& victim)
+static string _get_jinxsprite_message(const Monster& victim)
 {
     string msg;
 
@@ -4180,7 +4180,7 @@ static string _get_jinxsprite_message(const monster& victim)
     return msg;
 }
 
-void attempt_jinxbite_hit(actor& victim)
+void attempt_jinxbite_hit(Actor& victim)
 {
     if (!victim.is_monster() || victim.wont_attack())
         return;
@@ -4197,7 +4197,7 @@ void attempt_jinxbite_hit(actor& victim)
 
     const int dmg = jinxbite_damage(pow, true).roll();
 
-    monster* mons = victim.as_monster();
+    Monster* mons = victim.as_monster();
     const int drain_dur = random_range(3 * BASELINE_DELAY, 5 * BASELINE_DELAY);
     mons->add_ench(mon_enchant(ENCH_DRAINED, &you, drain_dur, 2));
 
@@ -4215,9 +4215,9 @@ void attempt_jinxbite_hit(actor& victim)
         you.duration[DUR_JINXBITE] = 1;
 }
 
-void seeker_attack(monster& seeker, actor& target)
+void seeker_attack(Monster& seeker, Actor& target)
 {
-    actor * summoner = actor_by_mid(seeker.summoner);
+    Actor * summoner = actor_by_mid(seeker.summoner);
 
     // If our summoner is dead, just attribute the seeker's damage to itself.
     if (!summoner)
@@ -4232,7 +4232,7 @@ void seeker_attack(monster& seeker, actor& target)
 
     zap_type ztype = (seeker.type == MONS_FOXFIRE ? ZAP_FOXFIRE : ZAP_SHOOTING_STAR);
 
-    bolt beam;
+    Bolt beam;
     beam.thrower = seeker.summoner == MID_PLAYER ? KILL_YOU : KILL_MON;
     beam.range       = 1;
     beam.source      = seeker.pos();
@@ -4258,9 +4258,9 @@ void seeker_attack(monster& seeker, actor& target)
  * @param pow       The power with which the spell is being cast.
  * @param agent     The agent (player or monster) doing the hailstorming.
  */
-static void _hailstorm_cell(coord_def where, int pow, actor *agent)
+static void _hailstorm_cell(coord_def where, int pow, Actor *agent)
 {
-    bolt beam;
+    Bolt beam;
     zappy(ZAP_HAILSTORM, pow, agent->is_monster(), beam);
     beam.thrower    = agent->is_player() ? KILL_YOU : KILL_MON;
     beam.source_id  = agent->mid;
@@ -4274,16 +4274,16 @@ static void _hailstorm_cell(coord_def where, int pow, actor *agent)
     beam.fire();
 }
 
-spret cast_hailstorm(int pow, bool fail, bool tracer)
+ESpret cast_hailstorm(int pow, bool fail, bool tracer)
 {
     const int range = spell_range(SPELL_HAILSTORM, &you);
     // used only for vulnerability check, not for the actual targeting
     auto hitfunc = find_spell_targeter(SPELL_HAILSTORM, pow, range);
-    bool (*vulnerable) (const actor *) = [](const actor * act) -> bool
+    bool (*vulnerable) (const Actor *) = [](const Actor * act) -> bool
     {
       // actor guaranteed to be monster from usage,
       // but we'll verify it as a matter of good hygiene.
-        const monster* mon = act->as_monster();
+        const Monster* mon = act->as_monster();
         return mon && !mon->is_firewood()
                 && could_harm(&you, mon);
     };
@@ -4296,20 +4296,20 @@ spret cast_hailstorm(int pow, bool fail, bool tracer)
             if (grid_distance(you.pos(), *ri) == 1 || !in_bounds(*ri))
                 continue;
 
-            const monster* mon = monster_at(*ri);
+            const Monster* mon = monster_at(*ri);
 
             if (!mon || !you.can_see(*mon))
                 continue;
 
             if (!mon->friendly() && (*vulnerable)(mon))
-                return spret::success;
+                return ESpret::success;
         }
 
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (stop_attack_prompt(*hitfunc, "hailstorm", vulnerable))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -4327,12 +4327,12 @@ spret cast_hailstorm(int pow, bool fail, bool tracer)
     if (Options.use_animations & UA_BEAM)
         animation_delay(200, true);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static void _imb_actor(actor * act, int pow, coord_def source)
+static void _imb_actor(Actor * act, int pow, coord_def source)
 {
-    bolt beam;
+    Bolt beam;
     zappy(ZAP_MYSTIC_BLAST, pow, false, beam);
     beam.source          = source;
     beam.thrower         = KILL_YOU;
@@ -4352,19 +4352,19 @@ static void _imb_actor(actor * act, int pow, coord_def source)
     beam.affect_actor(act);
 }
 
-spret cast_imb(int pow, bool fail)
+ESpret cast_imb(int pow, bool fail)
 {
     int range = spell_range(SPELL_ISKENDERUNS_MYSTIC_BLAST, &you);
     auto hitfunc = find_spell_targeter(SPELL_ISKENDERUNS_MYSTIC_BLAST, pow, range);
 
     if (stop_attack_prompt(*hitfunc, "blast"))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
     mpr("You erupt in a blast of force!");
 
-    vector<actor *> act_list;
+    vector<Actor *> act_list;
     // knock back into dispersal could move the player, so save the current pos
     coord_def source = you.pos();
 
@@ -4379,11 +4379,11 @@ spret cast_imb(int pow, bool fail)
     far_to_near_sorter sorter = { source };
     sort(act_list.begin(), act_list.end(), sorter);
 
-    for (actor *act : act_list)
+    for (Actor *act : act_list)
         if (cell_see_cell(source, act->pos(), LOS_SOLID_SEE)) // sanity check vs dispersal
             _imb_actor(act, pow, source);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 dice_def toxic_bog_damage()
@@ -4391,7 +4391,7 @@ dice_def toxic_bog_damage()
     return dice_def(4, 6);
 }
 
-void actor_apply_toxic_bog(actor * act)
+void actor_apply_toxic_bog(Actor * act)
 {
     if (env.grid(act->pos()) != DNGN_TOXIC_BOG)
         return;
@@ -4400,7 +4400,7 @@ void actor_apply_toxic_bog(actor * act)
         return;
 
     const bool player = act->is_player();
-    monster *mons = !player ? act->as_monster() : nullptr;
+    Monster *mons = !player ? act->as_monster() : nullptr;
 
     if (mons &&
         (mons->type == MONS_FENSTRIDER_WITCH  // stilting above the muck!
@@ -4412,7 +4412,7 @@ void actor_apply_toxic_bog(actor * act)
     if (player && (you.duration[DUR_NOXIOUS_BOG] || you.can_water_walk()))
         return;
 
-    actor *oppressor = nullptr;
+    Actor *oppressor = nullptr;
 
     for (map_marker *marker : env.markers.get_markers_at(act->pos()))
     {
@@ -4495,18 +4495,18 @@ vector<coord_def> find_ramparts_walls()
  *
  * @param pow    The spell power.
  * @param fail   Did this spell miscast? If true, abort the cast.
- * @return       spret::abort if no affectable walls could be found,
- *               spret::fail if one could be found but we miscast, and
- *               spret::success if the spell was successfully cast.
+ * @return       ESpret::abort if no affectable walls could be found,
+ *               ESpret::fail if one could be found but we miscast, and
+ *               ESpret::success if the spell was successfully cast.
 */
-spret cast_frozen_ramparts(int pow, bool fail)
+ESpret cast_frozen_ramparts(int pow, bool fail)
 {
     vector<coord_def> wall_locs = find_ramparts_walls();
 
     if (wall_locs.empty())
     {
         mpr("There are no walls around you to affect.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -4525,7 +4525,7 @@ spret cast_frozen_ramparts(int pow, bool fail)
     mpr("The walls around you are covered in ice.");
     you.duration[DUR_FROZEN_RAMPARTS] = random_range(40 + pow,
                                                      80 + pow * 3 / 2);
-    return spret::success;
+    return ESpret::success;
 }
 
 void end_frozen_ramparts()
@@ -4556,7 +4556,7 @@ dice_def ramparts_damage(int pow, bool random)
     return dice_def(1, size);
 }
 
-static bool _maxwells_target_check(const monster &m)
+static bool _maxwells_target_check(const Monster &m)
 {
     return _act_worth_targeting(you, m)
             && !m.wont_attack();
@@ -4564,11 +4564,11 @@ static bool _maxwells_target_check(const monster &m)
 
 // returns the closest target to the player, choosing randomly if there are more
 // than one (see `fair` argument to distance_iterator).
-static monster* _find_maxwells_target(bool tracer)
+static Monster* _find_maxwells_target(bool tracer)
 {
     for (distance_iterator di(you.pos(), !tracer, true, LOS_RADIUS); di; ++di)
     {
-        monster *mon = monster_at(*di);
+        Monster *mon = monster_at(*di);
         if (mon && _maxwells_target_check(*mon)
             && (!tracer || you.can_see(*mon)))
         {
@@ -4580,36 +4580,36 @@ static monster* _find_maxwells_target(bool tracer)
 }
 
 // find all possible targets at the closest distance; used for targeting
-vector<monster *> find_maxwells_possibles()
+vector<Monster *> find_maxwells_possibles()
 {
-    vector<monster *> result;
-    monster *seed = _find_maxwells_target(true);
+    vector<Monster *> result;
+    Monster *seed = _find_maxwells_target(true);
     if (!seed)
         return result;
 
     const int distance = grid_distance(you.pos(), seed->pos());
     for (distance_iterator di(you.pos(), true, true, distance); di; ++di)
     {
-        monster *mon = monster_at(*di);
+        Monster *mon = monster_at(*di);
         if (mon && _maxwells_target_check(*mon) && you.can_see(*mon))
             result.push_back(mon);
     }
     return result;
 }
 
-spret cast_maxwells_coupling(int pow, bool fail, bool tracer)
+ESpret cast_maxwells_coupling(int pow, bool fail, bool tracer)
 {
-    monster* const mon = _find_maxwells_target(true);
+    Monster* const mon = _find_maxwells_target(true);
 
     if (!mon || !you.can_see(*mon))
     {
         if (!tracer)
             mpr("You can't see anything to vaporise!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (tracer)
-        return spret::success;
+        return ESpret::success;
 
 
     fail_check();
@@ -4621,12 +4621,12 @@ spret cast_maxwells_coupling(int pow, bool fail, bool tracer)
 
     start_channelling_spell(SPELL_MAXWELLS_COUPLING, "continue charging", false);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static void _discharge_maxwells_coupling()
 {
-    monster* const mon = _find_maxwells_target(false);
+    Monster* const mon = _find_maxwells_target(false);
 
     if (!mon)
     {
@@ -4634,7 +4634,7 @@ static void _discharge_maxwells_coupling()
         return;
     }
 
-    targeter_radius hitfunc(&you, LOS_NO_TRANS);
+    TargeterRadius hitfunc(&you, LOS_NO_TRANS);
     flash_view_delay(UA_PLAYER, LIGHTCYAN, 100, &hitfunc);
 
     god_conduct_trigger conducts[3];
@@ -4715,13 +4715,13 @@ vector<coord_def> find_bog_locations(const coord_def &center)
 
     return bog_locs;
 }
-spret cast_noxious_bog(int pow, bool fail)
+ESpret cast_noxious_bog(int pow, bool fail)
 {
     vector <coord_def> bog_locs = find_bog_locations(you.pos());
     if (bog_locs.empty())
     {
         mpr("There are no places for you to create a bog.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -4738,12 +4738,12 @@ spret cast_noxious_bog(int pow, bool fail)
     flash_view_delay(UA_PLAYER, LIGHTGREEN, 100);
     mpr("You spew toxic sludge!");
 
-    return spret::success;
+    return ESpret::success;
 }
 
 int siphon_essence_range() { return 2; }
 
-bool siphon_essence_affects(const monster &m)
+bool siphon_essence_affects(const Monster &m)
 {
     return !m.wont_attack()
         && !m.res_torment()
@@ -4757,7 +4757,7 @@ dice_def boulder_damage(int pow, bool random)
     return dice_def(2, 4 + pow / 10);
 }
 
-void do_boulder_impact(monster& boulder, actor& victim, bool quiet)
+void do_boulder_impact(Monster& boulder, Actor& victim, bool quiet)
 {
     const int pow = boulder.props[BOULDER_POWER_KEY].get_int();
     int dam = boulder_damage(pow, true).roll();
@@ -4809,7 +4809,7 @@ vector<coord_def> get_magnavolt_targets()
         if (*ri == you.pos())
             continue;
 
-        if (monster* mon = monster_at(*ri))
+        if (Monster* mon = monster_at(*ri))
         {
             if (mon->has_ench(ENCH_MAGNETISED))
                 targets.push_back(mon->pos());
@@ -4838,7 +4838,7 @@ vector<coord_def> get_magnavolt_beam_paths(vector<coord_def>& targets)
     return paths;
 }
 
-spret cast_magnavolt(coord_def target, int pow, bool fail)
+ESpret cast_magnavolt(coord_def target, int pow, bool fail)
 {
     // Calculate paths for all existing magnetized enemies and the one we plan
     // to magnetize now.
@@ -4849,15 +4849,15 @@ spret cast_magnavolt(coord_def target, int pow, bool fail)
     vector<coord_def> paths = get_magnavolt_beam_paths(targets);
 
     if (warn_about_bad_targets(SPELL_MAGNAVOLT, paths,
-            [](const monster& m) { return m.res_elec() == 3 ;}))
+            [](const Monster& m) { return m.res_elec() == 3 ;}))
     {
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
 
     // First apply the debuff to the targeted enemy.
-    monster* mon = monster_at(target);
+    Monster* mon = monster_at(target);
 
     if (!mon->has_ench(ENCH_MAGNETISED))
         mprf("Magnetic shrapnel attaches itself to %s.", mon->name(DESC_THE).c_str());
@@ -4868,7 +4868,7 @@ spret cast_magnavolt(coord_def target, int pow, bool fail)
     mpr("Electricity arcs towards the magnetite!");
     for (unsigned int i = 0; i < targets.size(); ++i)
     {
-        bolt volt;
+        Bolt volt;
         zappy(ZAP_MAGNAVOLT, pow, false, volt);
         volt.source = you.pos();
         volt.target = targets[i];
@@ -4878,14 +4878,14 @@ spret cast_magnavolt(coord_def target, int pow, bool fail)
         volt.fire();
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_fulsome_fusillade(int pow, bool fail)
+ESpret cast_fulsome_fusillade(int pow, bool fail)
 {
-    targeter_radius hitfunc(&you, LOS_NO_TRANS);
+    TargeterRadius hitfunc(&you, LOS_NO_TRANS);
     if (stop_attack_prompt(hitfunc, "hurl reagents"))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -4894,10 +4894,10 @@ spret cast_fulsome_fusillade(int pow, bool fail)
     you.duration[DUR_FUSILLADE] = 5;
     you.props[FUSILLADE_POWER_KEY] = pow;
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static vector<beam_type> concoction_flavours =
+static vector<EBeamType> concoction_flavours =
 {
     BEAM_FIRE,
     BEAM_COLD,
@@ -4905,7 +4905,7 @@ static vector<beam_type> concoction_flavours =
     BEAM_ELECTRICITY,
 };
 
-static map<beam_type, string> concoction_description =
+static map<EBeamType, string> concoction_description =
 {
     { BEAM_FIRE, "fiery phlogiston" },
     { BEAM_COLD, "frigid brine" },
@@ -4914,7 +4914,7 @@ static map<beam_type, string> concoction_description =
     { BEAM_MMISSILE, "unstable reaction" },
 };
 
-static map<beam_type, colour_t> concoction_colour =
+static map<EBeamType, colour_t> concoction_colour =
 {
     { BEAM_FIRE, RED },
     { BEAM_COLD, BLUE },
@@ -4924,7 +4924,7 @@ static map<beam_type, colour_t> concoction_colour =
     { BEAM_MMISSILE, YELLOW },
 };
 
-static map<beam_type, tileidx_t> concoction_tile =
+static map<EBeamType, tileidx_t> concoction_tile =
 {
     { BEAM_FIRE, TILE_BOLT_FULSOME_FIRE },
     { BEAM_COLD, TILE_BOLT_FULSOME_ICE },
@@ -4933,7 +4933,7 @@ static map<beam_type, tileidx_t> concoction_tile =
     { BEAM_MMISSILE, TILE_BOLT_FULSOME_QUINTESSENCE },
 };
 
-static vector<pair<beam_type, int>> reaction_effects =
+static vector<pair<EBeamType, int>> reaction_effects =
 {
     { BEAM_NONE, 200 },
     { BEAM_MALMUTATE, 30 },
@@ -4944,7 +4944,7 @@ static vector<pair<beam_type, int>> reaction_effects =
     { BEAM_PETRIFY, 10 },
 };
 
-static void _show_fusillade_explosion(map<coord_def, beam_type>& hit_map,
+static void _show_fusillade_explosion(map<coord_def, EBeamType>& hit_map,
                                       vector<coord_def>& exp_map,
                                       coord_def center, bool quick_anim)
 {
@@ -4969,9 +4969,9 @@ static void _show_fusillade_explosion(map<coord_def, beam_type>& hit_map,
     animation_delay(quick_anim ? 0 : 50, true);
 }
 
-static void _do_fusillade_hit(monster* mon, int power, beam_type flavour)
+static void _do_fusillade_hit(Monster* mon, int power, EBeamType flavour)
 {
-    bolt exp;
+    Bolt exp;
 
     zappy(ZAP_FULSOME_FUSILLADE, power, false, exp);
 
@@ -4995,7 +4995,7 @@ static void _do_fusillade_hit(monster* mon, int power, beam_type flavour)
     if (flavour == BEAM_MMISSILE && mon && mon->alive())
     {
         // Do reaction here
-        beam_type effect = *random_choose_weighted(reaction_effects);
+        EBeamType effect = *random_choose_weighted(reaction_effects);
 
         switch (flavour)
         {
@@ -5013,8 +5013,8 @@ static void _do_fusillade_hit(monster* mon, int power, beam_type flavour)
     }
 }
 
-static void _calc_fusillade_explosion(coord_def center, beam_type flavour,
-                                      map<coord_def, beam_type>& hit_map,
+static void _calc_fusillade_explosion(coord_def center, EBeamType flavour,
+                                      map<coord_def, EBeamType>& hit_map,
                                       vector<coord_def>& exp_map,
                                       bool quick_anim = false)
 {
@@ -5057,11 +5057,11 @@ void fire_fusillade()
 
     int pow = you.props[FUSILLADE_POWER_KEY].get_int();
 
-    map<coord_def, beam_type> hit_map; // Map of which flavour to apply on which tile
+    map<coord_def, EBeamType> hit_map; // Map of which flavour to apply on which tile
     vector<coord_def> exp_map[3];      // Individual explosions, for animation
 
     // Determine which monsters we're hitting
-    vector<monster*> targs;
+    vector<Monster*> targs;
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
     {
         if (!mi->wont_attack() && !mi->is_firewood()
@@ -5115,10 +5115,10 @@ void fire_fusillade()
         animation_delay(quick_anim ? 50 : 100, false);
 
     // Finally, actually apply damage to enemies
-    map<coord_def, beam_type>::iterator it;
+    map<coord_def, EBeamType>::iterator it;
     for (it = hit_map.begin(); it != hit_map.end(); it++)
     {
-        monster* mon = monster_at(it->first);
+        Monster* mon = monster_at(it->first);
         if (mon && could_harm(&you, mon, true))
             _do_fusillade_hit(mon, pow, it->second);
     }
@@ -5129,14 +5129,14 @@ void fire_fusillade()
         mprf(MSGCH_DURATION, "Your rain of reagents ends.");
 }
 
-spret cast_grave_claw(actor& caster, coord_def targ, int pow, bool fail)
+ESpret cast_grave_claw(Actor& caster, coord_def targ, int pow, bool fail)
 {
-    actor* act = actor_at(targ);
+    Actor* act = actor_at(targ);
 
     if (caster.is_player() && act)
     {
         if (stop_attack_prompt(act->as_monster(), false, you.pos()))
-            return spret::abort;
+            return ESpret::abort;
     }
 
     fail_check();
@@ -5149,7 +5149,7 @@ spret cast_grave_claw(actor& caster, coord_def targ, int pow, bool fail)
 
     flash_tile(targ, WHITE);
 
-    bolt beam;
+    Bolt beam;
     beam.set_agent(&caster);
     beam.attitude = caster.is_player() ? ATT_FRIENDLY
                                        : mons_attitude(*caster.as_monster());
@@ -5165,7 +5165,7 @@ spret cast_grave_claw(actor& caster, coord_def targ, int pow, bool fail)
             mprf(MSGCH_DURATION, "The last of your harvested death is exhausted.");
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
 void gain_grave_claw_soul(bool silent, bool wizard)
@@ -5198,7 +5198,7 @@ void gain_grave_claw_soul(bool silent, bool wizard)
     }
 }
 
-spret cast_fortress_blast(actor& caster, int pow, bool fail)
+ESpret cast_fortress_blast(Actor& caster, int pow, bool fail)
 {
     fail_check();
 
@@ -5212,10 +5212,10 @@ spret cast_fortress_blast(actor& caster, int pow, bool fail)
 
     caster.props[FORTRESS_BLAST_POS_KEY] = caster.pos();
 
-    return spret::success;
+    return ESpret::success;
 }
 
-void unleash_fortress_blast(actor& caster)
+void unleash_fortress_blast(Actor& caster)
 {
     // Hits power cap at 70 AC
     int power = min(200, (int)pow(caster.armour_class(), 1.343) * 2 / 3);
@@ -5234,7 +5234,7 @@ void unleash_fortress_blast(actor& caster)
         mprf(MSGCH_DURATION, "You unleash %s concussive blast!", desc.c_str());
     }
 
-    bolt blast;
+    Bolt blast;
     zappy(ZAP_FORTRESS_BLAST, power, caster.is_monster(), blast);
     blast.set_agent(&caster);
     blast.attitude = caster.temp_attitude();
@@ -5298,11 +5298,11 @@ void do_catalyst_explosion(coord_def center, const item_def* wpn)
     int pow = calc_spell_power(SPELL_DETONATION_CATALYST);
 
     // Identical visual beam to ignition
-    bolt beam_visual;
+    Bolt beam_visual;
     _setup_visual_ignition_beam(&you, beam_visual);
 
     // The damage beam is different. Not using a zap due to weapon component.
-    bolt beam_actual;
+    Bolt beam_actual;
     beam_actual.hit         = AUTOMATIC_HIT;
     beam_actual.damage      = detonation_catalyst_damage(pow, true, wpn);
     beam_actual.name        = "detonation";
@@ -5322,7 +5322,7 @@ void do_catalyst_explosion(coord_def center, const item_def* wpn)
                 continue;
             }
 
-            actor *act = actor_at(*ai);
+            Actor *act = actor_at(*ai);
 
             // Friendly creature, don't blast this square.
             if (act && (act == &you

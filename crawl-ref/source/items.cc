@@ -326,7 +326,7 @@ bool stack_iterator::operator==(const stack_iterator& rhs) const
     return cur_link == rhs.cur_link;
 }
 
-mon_inv_iterator::mon_inv_iterator(monster& _mon)
+mon_inv_iterator::mon_inv_iterator(Monster& _mon)
     : mon(_mon)
 {
     type = static_cast<mon_inv_type>(0);
@@ -493,7 +493,7 @@ void unlink_item(int dest)
     if (dest == NON_ITEM || !env.item[dest].defined())
         return;
 
-    monster* mons = env.item[dest].holding_monster();
+    Monster* mons = env.item[dest].holding_monster();
 
     if (mons != nullptr)
     {
@@ -1144,7 +1144,7 @@ void origin_set_startequip(item_def &item)
     }
 }
 
-void origin_set_monster(item_def &item, const monster* mons)
+void origin_set_monster(item_def &item, const Monster* mons)
 {
     if (!origin_known(item))
     {
@@ -1225,7 +1225,7 @@ static void _origin_freeze(item_def &item)
 
 static string _origin_monster_name(const item_def &item)
 {
-    const monster_type monnum = static_cast<monster_type>(item.orig_monnum);
+    const EMonsterType monnum = static_cast<EMonsterType>(item.orig_monnum);
     if (monnum == MONS_PLAYER_GHOST)
         return "a player ghost";
     else if (monnum == MONS_PANDEMONIUM_LORD)
@@ -1270,9 +1270,9 @@ static bool _origin_is_original_equip(const item_def &item)
  * @returns         The god that gifted this item to the player, if any;
  *                  else GOD_NO_GOD.
  */
-god_type origin_as_god_gift(const item_def& item)
+EGodType origin_as_god_gift(const item_def& item)
 {
-    const god_type ogod = static_cast<god_type>(-item.orig_monnum);
+    const EGodType ogod = static_cast<EGodType>(-item.orig_monnum);
     if (ogod <= GOD_NO_GOD || ogod >= NUM_GODS)
         return GOD_NO_GOD;
     return ogod;
@@ -1343,7 +1343,7 @@ string origin_desc(const item_def &item)
             default:
                 if (iorig > GOD_NO_GOD && iorig < NUM_GODS)
                 {
-                    desc += god_name(static_cast<god_type>(iorig))
+                    desc += god_name(static_cast<EGodType>(iorig))
                         + " gifted " + _article_it(item) + " to you ";
                 }
                 else
@@ -1864,7 +1864,7 @@ static void _get_book(item_def& it)
     // This is mainly for save compat: if a manual generated somehow that is not
     // id'd, the following message is completely useless
     identify_item(it);
-    const skill_type sk = static_cast<skill_type>(it.plus);
+    const ESkillType sk = static_cast<ESkillType>(it.plus);
 
     if (is_useless_skill(sk))
     {
@@ -2761,7 +2761,7 @@ coord_def item_pos(const item_def &item)
     coord_def pos = item.pos;
     if (pos == ITEM_IN_MONSTER_INVENTORY)
     {
-        if (const monster *mon = item.holding_monster())
+        if (const Monster *mon = item.holding_monster())
             pos = mon->pos();
         else
             die("item held by an invalid monster");
@@ -2921,7 +2921,7 @@ void drop_last()
     }
 }
 
-mon_inv_type get_mon_equip_slot(const monster* mon, const item_def &item)
+mon_inv_type get_mon_equip_slot(const Monster* mon, const item_def &item)
 {
     ASSERT(mon->alive());
 
@@ -3698,7 +3698,7 @@ int item_def::armour_rating() const
     return property(*this, PARM_AC) + plus;
 }
 
-monster* item_def::holding_monster() const
+Monster* item_def::holding_monster() const
 {
     if (pos != ITEM_IN_MONSTER_INVENTORY)
         return nullptr;
@@ -3709,7 +3709,7 @@ monster* item_def::holding_monster() const
     return &env.mons[midx];
 }
 
-void item_def::set_holding_monster(const monster& mon)
+void item_def::set_holding_monster(const Monster& mon)
 {
     pos = ITEM_IN_MONSTER_INVENTORY;
     link = NON_ITEM + 1 + mon.mindex();
@@ -3791,7 +3791,7 @@ colour_t item_def::weapon_colour() const
 }
 
 /**
- * Assuming this item is a missile (stone/arrow/bolt/etc), what colour is it?
+ * Assuming this item is a missile (stone/arrow/Bolt/etc), what colour is it?
  */
 colour_t item_def::missile_colour() const
 {
@@ -4067,7 +4067,7 @@ colour_t item_def::book_colour() const
         return WHITE;
 
     if (sub_type == BOOK_PARCHMENT)
-        return parchment_colour(static_cast<spell_type>(plus));
+        return parchment_colour(static_cast<ESpellType>(plus));
 
     switch (rnd % NDSC_BOOK_PRI)
     {
@@ -4572,7 +4572,7 @@ static void _rune_from_specs(const char* _specs, item_def &item)
 
 static bool _book_from_spell(const char* specs, item_def &item)
 {
-    spell_type type = spell_by_name(specs, true);
+    ESpellType type = spell_by_name(specs, true);
 
     if (type == SPELL_NO_SPELL)
         return false;
@@ -4749,7 +4749,7 @@ bool get_item_by_name(item_def *item, const char* specs,
     case OBJ_BOOKS:
         if (item->sub_type == BOOK_MANUAL)
         {
-            skill_type skill =
+            ESkillType skill =
                     debug_prompt_for_skill("A manual for which skill? ");
 
             if (skill != SK_NONE)

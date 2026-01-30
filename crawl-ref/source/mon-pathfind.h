@@ -9,9 +9,9 @@
 
 using std::vector;
 
-class monster;
+class Monster;
 
-int mons_tracking_range(const monster* mon);
+int mons_tracking_range(const Monster* mon);
 
 class monster_pathfind
 {
@@ -22,13 +22,13 @@ public:
     // public methods
     void set_range(int r);
     coord_def next_pos(const coord_def &p) const;
-    bool init_pathfind(const monster* mon, coord_def dest,
+    bool init_pathfind(const Monster* mon, coord_def dest,
                        bool diag = true, bool msg = false,
                        bool pass_unmapped = false);
     bool init_pathfind(coord_def src, coord_def dest, bool doors = true,
                        bool diag = true, bool no_actors = false,
                        bool msg = false);
-    void fill_traversability(const monster* mon, int range,
+    void fill_traversability(const Monster* mon, int range,
                              bool no_actors = false);
     bool start_pathfind(bool msg = false);
     bool find_fallback(int need_lof_range, int ignore_lof_range);
@@ -50,7 +50,7 @@ protected:
     bool get_best_position();
 
     // The monster trying to find a path.
-    const monster* mons;
+    const Monster* mons;
 
     // Our destination, and the current position we're looking at.
     coord_def start, target, pos;

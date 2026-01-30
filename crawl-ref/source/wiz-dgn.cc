@@ -421,7 +421,7 @@ void wizard_list_branches()
 
             for (unsigned int k = 0; k < gods.size(); k++)
             {
-                god_type god = (god_type) gods[k].get_byte();
+                EGodType god = (EGodType) gods[k].get_byte();
 
                 god_names.push_back(god_name(god));
             }

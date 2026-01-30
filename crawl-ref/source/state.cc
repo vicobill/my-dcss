@@ -225,7 +225,7 @@ bool interrupt_cmd_repeat(activity_interrupt ai,
 
     if (ai == activity_interrupt::see_monster)
     {
-        monster* mon = at.mons_data;
+        Monster* mon = at.mons_data;
         ASSERT(mon);
         if (!you.can_see(*mon))
             return false;
@@ -279,7 +279,7 @@ bool interrupt_cmd_repeat(activity_interrupt ai,
         // This check is for when command repetition is used to
         // whack away at a 0xp monster, since the player feels safe
         // when the only monsters around are 0xp.
-        const monster* mon = at.mons_data;
+        const Monster* mon = at.mons_data;
 
         if (!mons_is_threatening(*mon) && mon->visible_to(&you))
             return false;
@@ -341,7 +341,7 @@ bool game_state::is_god_retribution() const
     return god_act.retribution;
 }
 
-god_type game_state::which_god_acting() const
+EGodType game_state::which_god_acting() const
 {
     return god_act.which_god;
 }
@@ -351,7 +351,7 @@ void game_state::inc_god_acting(bool is_retribution)
     inc_god_acting(you.religion, is_retribution);
 }
 
-void game_state::inc_god_acting(god_type which_god, bool is_retribution)
+void game_state::inc_god_acting(EGodType which_god, bool is_retribution)
 {
     ASSERT(which_god != GOD_NO_GOD);
 
@@ -374,7 +374,7 @@ void game_state::dec_god_acting()
     dec_god_acting(you.religion);
 }
 
-void game_state::dec_god_acting(god_type which_god)
+void game_state::dec_god_acting(EGodType which_god)
 {
     ASSERT(which_god != GOD_NO_GOD);
     ASSERT(god_act.depth > 0);
@@ -415,12 +415,12 @@ bool game_state::is_mon_acting() const
     return mon_act != nullptr;
 }
 
-monster* game_state::which_mon_acting() const
+Monster* game_state::which_mon_acting() const
 {
     return mon_act;
 }
 
-void game_state::inc_mon_acting(monster* mon)
+void game_state::inc_mon_acting(Monster* mon)
 {
     ASSERT(!invalid_monster(mon));
 
@@ -430,7 +430,7 @@ void game_state::inc_mon_acting(monster* mon)
     mon_act = mon;
 }
 
-void game_state::dec_mon_acting(monster* mon)
+void game_state::dec_mon_acting(Monster* mon)
 {
     ASSERT(mon_act == mon);
 
@@ -451,7 +451,7 @@ void game_state::clear_mon_acting()
     mon_act_stack.clear();
 }
 
-void game_state::mon_gone(monster* mon)
+void game_state::mon_gone(Monster* mon)
 {
     for (unsigned int i = 0, size = mon_act_stack.size(); i < size; i++)
     {
@@ -537,7 +537,7 @@ void game_state::dump()
     if (!mon_act_stack.empty())
     {
         fprintf(stderr, "Others monsters acting:\n");
-        for (const monster *mon : mon_act_stack)
+        for (const Monster *mon : mon_act_stack)
             fprintf(stderr, "    %s\n", debug_mon_str(mon).c_str());
     }
 }

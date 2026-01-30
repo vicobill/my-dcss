@@ -431,7 +431,7 @@ bool DungeonRegion::inside(int x, int y)
     return x >= 0 && y >= 0 && x <= tile_iw && y <= tile_ih;
 }
 
-static bool _handle_distant_monster(monster* mon, unsigned char mod)
+static bool _handle_distant_monster(Monster* mon, unsigned char mod)
 {
     const bool shift = (mod & TILES_MOD_SHIFT);
     const bool ctrl  = (mod & TILES_MOD_CTRL);
@@ -643,7 +643,7 @@ int DungeonRegion::handle_mouse(wm_mouse_event &event)
 
 int tile_click_cell(const coord_def &gc, unsigned char mod)
 {
-    monster* mon = monster_at(gc);
+    Monster* mon = monster_at(gc);
     if (mon && you.can_see(*mon))
     {
         if (_handle_distant_monster(mon, mod))
@@ -879,7 +879,7 @@ bool tile_dungeon_tip(const coord_def &gc, string &tip)
     }
     else // non-player squares
     {
-        const monster* mon = monster_at(gc);
+        const Monster* mon = monster_at(gc);
         if (mon && you.can_see(*mon))
         {
             has_monster = true;

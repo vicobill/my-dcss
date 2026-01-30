@@ -154,7 +154,7 @@ static map<enchant_type, monster_info_flags> trivial_ench_mb_mappings = {
     { ENCH_DIMINISHED_SPELLS, MB_DIMINISHED_SPELLS },
 };
 
-static monster_info_flags ench_to_mb(const monster& mons, enchant_type ench)
+static monster_info_flags ench_to_mb(const Monster& mons, enchant_type ench)
 {
     // Suppress silly-looking combinations, even if they're
     // internally valid.
@@ -267,13 +267,13 @@ static int quantise(int value, int stepsize)
     return value + stepsize - value % stepsize;
 }
 
-static void _translate_tentacle_ref(monster_info& mi, const monster* m,
+static void _translate_tentacle_ref(monster_info& mi, const Monster* m,
                                     const string &key)
 {
     if (!m->props.exists(key))
         return;
 
-    const monster* other = monster_by_mid(m->props[key].get_int());
+    const Monster* other = monster_by_mid(m->props[key].get_int());
     if (other)
     {
         coord_def h_pos = other->pos();
@@ -296,7 +296,7 @@ bool monster_info::has_hydra_multi_attack() const
            || base_type == MONS_SLYMDRA;
 }
 
-monster_info::monster_info(monster_type p_type, monster_type p_base_type)
+monster_info::monster_info(EMonsterType p_type, EMonsterType p_base_type)
 {
     mb.reset();
     attitude = ATT_HOSTILE;
@@ -414,14 +414,14 @@ monster_info::monster_info(monster_type p_type, monster_type p_base_type)
     last_seen_at_turn = -1;
 }
 
-static description_level_type _article_for(const actor* a)
+static description_level_type _article_for(const Actor* a)
 {
     // Player gets DESC_A, but that doesn't really matter.
-    const monster * const m = a->as_monster();
+    const Monster * const m = a->as_monster();
     return m && m->friendly() ? DESC_YOUR : DESC_A;
 }
 
-monster_info::monster_info(const monster* m, int milev)
+monster_info::monster_info(const Monster* m, int milev)
 {
     ASSERT(m); // TODO: change to const monster &mon
     mb.reset();
@@ -807,7 +807,7 @@ monster_info::monster_info(const monster* m, int milev)
     // Name of what this monster is directly constricted by, if any
     if (m->constricted_type == CONSTRICT_MELEE || m->constricted_type == CONSTRICT_ENTANGLE)
     {
-        const actor * const constrictor = actor_by_mid(m->constricted_by);
+        const Actor * const constrictor = actor_by_mid(m->constricted_by);
         ASSERT(constrictor);
         constrictor_name = "constricted by "
                            + constrictor->name(_article_for(constrictor),
@@ -819,7 +819,7 @@ monster_info::monster_info(const monster* m, int milev)
     {
         for (const auto &entry : *m->constricting)
         {
-            const actor* const constrictee = actor_by_mid(entry);
+            const Actor* const constrictee = actor_by_mid(entry);
 
             if (constrictee && constrictee->constricted_type == CONSTRICT_MELEE)
             {
@@ -1009,7 +1009,7 @@ string monster_info::db_name() const
 
 string monster_info::_core_name() const
 {
-    monster_type nametype = type;
+    EMonsterType nametype = type;
 
     if (mons_class_is_zombified(type))
     {
@@ -1865,7 +1865,7 @@ bool monster_info::antimagic_susceptible() const
 }
 
 /// What hd does this monster cast spells with? May vary from actual HD.
-int monster_info::spell_hd(spell_type spell) const
+int monster_info::spell_hd(ESpellType spell) const
 {
     UNUSED(spell);
     if (!props.exists(SPELL_HD_KEY))
@@ -1874,7 +1874,7 @@ int monster_info::spell_hd(spell_type spell) const
 }
 
 /// What spell does this monster know because of the wand it's holding (if any)?
-spell_type monster_info::get_wand_spell() const
+ESpellType monster_info::get_wand_spell() const
 {
     if (itemuse() < MONUSE_STARTING_EQUIPMENT)
         return SPELL_NO_SPELL;
@@ -1946,7 +1946,7 @@ bool monster_info::unravellable() const
 
 void get_monster_info(vector<monster_info>& mons)
 {
-    vector<monster* > visible;
+    vector<Monster* > visible;
     if (crawl_state.game_is_arena())
     {
         for (monster_iterator mi; mi; ++mi)
@@ -1955,7 +1955,7 @@ void get_monster_info(vector<monster_info>& mons)
     else
         visible = get_nearby_monsters();
 
-    for (monster *mon : visible)
+    for (Monster *mon : visible)
     {
         if (mons_is_threatening(*mon)
             || mon->is_child_tentacle())
@@ -2164,7 +2164,7 @@ void mons_conditions_string(string& desc, const vector<monster_info>& mi,
          + join_strings(conditions.begin(), conditions.end(), ", ") + ")";
 }
 
-monster_type monster_info::draconian_subspecies() const
+EMonsterType monster_info::draconian_subspecies() const
 {
     if (type == MONS_PLAYER_ILLUSION && mons_genus(type) == MONS_DRACONIAN)
         return species::to_mons_species(i_ghost.species);
@@ -2202,9 +2202,9 @@ string description_for_ench(enchant_type type)
     return "";
 }
 
-monster* monster_info::get_known_summoner() const
+Monster* monster_info::get_known_summoner() const
 {
-    monster* summoner = monster_by_mid(summoner_id);
+    Monster* summoner = monster_by_mid(summoner_id);
 
     // Don't leak information about invisible summoners.
     if (!summoner || !you.can_see(*summoner))

@@ -14,8 +14,8 @@ struct trap_def
     dungeon_feature_type feature() const;
     string name(description_level_type desc = DESC_PLAIN) const;
     bool is_bad_for_player() const;
-    bool is_safe(actor* act = 0) const;
-    void trigger(actor& triggerer);
+    bool is_safe(Actor* act = 0) const;
+    void trigger(Actor& triggerer);
     void destroy(bool known = false);
     void hide();
     void reveal();

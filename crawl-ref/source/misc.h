@@ -13,7 +13,7 @@
 
 using std::vector;
 
-void transpose_with_monster(monster *mon_to_swap);
+void transpose_with_monster(Monster *mon_to_swap);
 
 void handle_real_time(chrono::time_point<chrono::system_clock> when
                       = chrono::system_clock::now());
@@ -29,11 +29,11 @@ unsigned int breakpoint_rank(int val, const int breakpoints[],
 struct counted_monster_list
 {
     counted_monster_list() { };
-    counted_monster_list(vector<monster *> ms);
-    typedef pair<const monster* ,int> counted_monster;
+    counted_monster_list(vector<Monster *> ms);
+    typedef pair<const Monster* ,int> counted_monster;
     typedef vector<counted_monster> counted_list;
     counted_list list;
-    void add(const monster* mons);
+    void add(const Monster* mons);
     int count() const;
     bool empty() const { return list.empty(); }
     string describe(description_level_type desc = DESC_THE) const;
@@ -41,7 +41,7 @@ struct counted_monster_list
 
 struct attacked_monster_list
 {
-    void add(const monster& mons, string adj, string suffix, bool penance);
+    void add(const Monster& mons, string adj, string suffix, bool penance);
     int count() const { return m_victims.count(); };
     bool empty() const { return m_victims.empty(); }
     string describe() const;

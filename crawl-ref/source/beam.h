@@ -30,7 +30,7 @@ using std::vector;
 #define BEAM_STOP       1000        // all beams stopped by subtracting this
                                     // from remaining range
 
-class monster;
+class Monster;
 class ranged_attack;
 
 enum mon_resist_type
@@ -54,7 +54,7 @@ struct tracer_info
     void reset();
 };
 
-struct bolt;
+struct Bolt;
 
 struct beam_tracer
 {
@@ -79,9 +79,9 @@ struct beam_tracer
     {
         UNUSED(was_friendly);
     }
-    virtual void monster_hit(const bolt& bolt, const monster& mon)
+    virtual void monster_hit(const Bolt& Bolt, const Monster& mon)
     {
-        UNUSED(bolt, mon);
+        UNUSED(Bolt, mon);
     }
     virtual void blocked(string message)
     {
@@ -94,14 +94,14 @@ struct player_beam_tracer : beam_tracer
 {
     struct bad_target
     {
-        const monster* mon;
+        const Monster* mon;
         string adj;
         string suffix;
         bool penance;
     };
     vector<bad_target> bad_attack_targets;
-    const monster* bad_charm_target = nullptr;
-    const monster* god_hated_target = nullptr;
+    const Monster* bad_charm_target = nullptr;
+    const Monster* god_hated_target = nullptr;
     int hit_self_count = 0;
     int foe_count = 0;
     string blocked_message;
@@ -118,7 +118,7 @@ struct player_beam_tracer : beam_tracer
     bool should_stop() noexcept override;
     void actor_affected(bool friendly_fire, int power) noexcept override;
     void player_hit(bool was_friendly) noexcept override;
-    void monster_hit(const bolt& bolt, const monster& mon) override;
+    void monster_hit(const Bolt& Bolt, const Monster& mon) override;
     void blocked(string message) noexcept override;
     bool has_any_warnings() noexcept;
 };
@@ -141,18 +141,18 @@ struct targeting_tracer : beam_tracer
     ai_action::goodness good_to_fire(int foe_ratio) const;
 };
 
-struct bolt
+struct Bolt
 {
-    bolt();
+    Bolt();
 
     // INPUT parameters set by caller
-    spell_type  origin_spell = SPELL_NO_SPELL; // may remain SPELL_NO_SPELL for
+    ESpellType  origin_spell = SPELL_NO_SPELL; // may remain SPELL_NO_SPELL for
                                                // non-spell beams.
     int         range = -2;
     char32_t    glyph = '*';           // missile gfx
     colour_t    colour = BLACK;
-    beam_type   flavour = BEAM_MAGIC;
-    beam_type   real_flavour = BEAM_MAGIC; // for random and chaos beams this
+    EBeamType   flavour = BEAM_MAGIC;
+    EBeamType   real_flavour = BEAM_MAGIC; // for random and chaos beams this
                                            // will remain the same while flavour
                                            // changes
     bool        drop_item = false;     // should drop an item when done
@@ -204,7 +204,7 @@ struct bolt
                                    // TODO: why can't this behavior follow
                                    // from draw_delay == 0?
 
-    bolt*  special_explosion = nullptr; // For exploding with a different
+    Bolt*  special_explosion = nullptr; // For exploding with a different
                                         // flavour/damage/etc than the beam
                                         // itself.
     // Do we draw animations?
@@ -231,7 +231,7 @@ struct bolt
     bool noise_generated = false; // a noise has already been generated at this pos
     bool passed_target = false;   // Beam progressed beyond target.
     bool in_explosion_phase = false; // explosion phase (as opposed to beam phase)
-    mon_attitude_type attitude = ATT_HOSTILE; // attitude of whoever fired the bolt
+    mon_attitude_type attitude = ATT_HOSTILE; // attitude of whoever fired the Bolt
     int foe_ratio = 0;           // 100* foe ratio (see mons_should_fire())
     map<mid_t, int> hit_count;   // how many times targets were affected
     int foes_hurt = 0;               // number of foes actually hurt
@@ -274,7 +274,7 @@ private:
 public:
     bool is_enchantment() const; // no block/dodge, use willpower
     void set_target(const dist &targ);
-    void set_agent(const actor *agent);
+    void set_agent(const Actor *agent);
     void setup_retrace();
     void precalc_agent_properties();
 
@@ -283,7 +283,7 @@ public:
 
     kill_category whose_kill() const;
 
-    actor* agent(bool ignore_reflections = false) const;
+    Actor* agent(bool ignore_reflections = false) const;
 
     void fire();
     void fire(beam_tracer& tracer);
@@ -296,16 +296,16 @@ public:
 
     bool visible() const;
 
-    bool can_affect_actor(const actor *act) const;
+    bool can_affect_actor(const Actor *act) const;
     bool can_affect_wall(const coord_def& p, bool map_knowledge = false) const;
     bool harmless_to_player() const;
-    bool ignores_monster(const monster* mon) const;
+    bool ignores_monster(const Monster* mon) const;
     bool ignores_player() const;
     bool can_knockback(int dam = -1) const;
-    bool can_pull(const actor &act, int dam = -1) const;
+    bool can_pull(const Actor &act, int dam = -1) const;
     bool god_cares() const; // Will the god be unforgiving about this beam?
-    bool is_harmless(const monster* mon) const;
-    bool nasty_to(const monster* mon) const;
+    bool is_harmless(const Monster* mon) const;
+    bool nasty_to(const Monster* mon) const;
     bool nice_to(const monster_info& mi) const;
     bool has_saving_throw() const;
 
@@ -345,22 +345,22 @@ private:
     bool can_burn_trees() const;
     bool is_bouncy(dungeon_feature_type feat) const;
     bool stop_at_target() const;
-    bool is_reflectable(const actor &whom) const;
+    bool is_reflectable(const Actor &whom) const;
     bool found_player() const;
     bool need_regress() const;
     bool is_big_cloud() const; // expands into big_cloud at endpoint
     int range_used_on_hit() const;
-    bool bush_immune(const monster &mons) const;
+    bool bush_immune(const Monster &mons) const;
     bool at_blocking_monster() const;
-    int apply_lighting(int base_hit, const actor &target) const;
+    int apply_lighting(int base_hit, const Actor &target) const;
 
-    void do_ranged_attack(actor& target);
+    void do_ranged_attack(Actor& target);
 
     set<string> message_cache;
     void emit_message(const char* msg);
 
-    int apply_AC(const actor* victim, int hurted);
-    bool determine_damage(monster* mon, int& preac, int& postac, int& final);
+    int apply_AC(const Actor* victim, int hurted);
+    bool determine_damage(Monster* mon, int& preac, int& postac, int& final);
 
     // Functions which handle actually affecting things. They all
     // operate on the beam's current position (i.e., whatever pos()
@@ -385,24 +385,24 @@ private:
     // These methods make the beam affect a specific actor, not
     // necessarily what's at pos().
 public:
-    void affect_actor(actor *act);
+    void affect_actor(Actor *act);
 private:
     // for monsters
-    void affect_monster(monster* m);
-    void kill_monster(monster &m);
-    bool check_for_friendly_past_target(monster* mon);
-    bool attempt_block(monster* mon);
-    void update_hurt_or_helped(monster* mon);
-    void enchantment_affect_monster(monster* mon);
+    void affect_monster(Monster* m);
+    void kill_monster(Monster &m);
+    bool check_for_friendly_past_target(Monster* mon);
+    bool attempt_block(Monster* mon);
+    void update_hurt_or_helped(Monster* mon);
+    void enchantment_affect_monster(Monster* mon);
 public:
-    mon_resist_type try_enchant_monster(monster* mon, int &res_margin);
-    mon_resist_type apply_enchantment_to_monster(monster* mon);
+    mon_resist_type try_enchant_monster(Monster* mon, int &res_margin);
+    mon_resist_type apply_enchantment_to_monster(Monster* mon);
     void apply_beam_conducts();
 private:
-    void apply_bolt_paralysis(monster* mons);
-    void apply_bolt_petrify(monster* mons);
+    void apply_bolt_paralysis(Monster* mons);
+    void apply_bolt_petrify(Monster* mons);
     void handle_enchant_chaining(coord_def centre);
-    void monster_post_hit(monster* mon, int dmg);
+    void monster_post_hit(Monster* mon, int dmg);
     // for players
     void affect_player();
     bool misses_player();
@@ -411,15 +411,15 @@ public:
 private:
     void internal_ouch(int dam);
     // for both
-    void knockback_actor(actor *act, int dam);
-    void pull_actor(actor *act, int dam);
+    void knockback_actor(Actor *act, int dam);
+    void pull_actor(Actor *act, int dam);
 
     // tracers
     void tracer_affect_player();
-    void tracer_affect_monster(monster* mon);
-    void tracer_enchantment_affect_monster(monster* mon);
-    void tracer_nonenchantment_affect_monster(monster* mon);
-    bool has_relevant_side_effect(monster* mon);
+    void tracer_affect_monster(Monster* mon);
+    void tracer_enchantment_affect_monster(Monster* mon);
+    void tracer_nonenchantment_affect_monster(Monster* mon);
+    bool has_relevant_side_effect(Monster* mon);
 
     // methods to change the path
     void bounce();
@@ -431,39 +431,39 @@ public:
     void set_is_tracer(bool value) noexcept;
 };
 
-int mons_adjust_flavoured(monster* mons, bolt &pbolt, int hurted,
+int mons_adjust_flavoured(Monster* mons, Bolt &pbolt, int hurted,
                           bool doFlavouredEffects = true);
 
 // Return whether the effect was visible.
-bool enchant_actor_with_flavour(actor* victim, const actor *atk,
-                                beam_type flavour, int powc = 0);
+bool enchant_actor_with_flavour(Actor* victim, const Actor *atk,
+                                EBeamType flavour, int powc = 0);
 
-bool enchant_monster_invisible(monster* mon, const string &how);
+bool enchant_monster_invisible(Monster* mon, const string &how);
 
-bool ench_flavour_affects_monster(actor *agent, beam_type flavour,
-                                  const monster* mon, bool intrinsic_only = false);
-spret mass_enchantment(enchant_type wh_enchant, int pow,
+bool ench_flavour_affects_monster(Actor *agent, EBeamType flavour,
+                                  const Monster* mon, bool intrinsic_only = false);
+ESpret mass_enchantment(enchant_type wh_enchant, int pow,
                             bool fail = false);
 int ench_power_stepdown(int pow);
 
-bool poison_monster(monster* mons, const actor* who, int levels = 1,
+bool poison_monster(Monster* mons, const Actor* who, int levels = 1,
                     bool force = false, bool verbose = true);
-bool miasma_monster(monster* mons, const actor* who);
-bool sticky_flame_monster(monster* mons, const actor* who, int dur,
+bool miasma_monster(Monster* mons, const Actor* who);
+bool sticky_flame_monster(Monster* mons, const Actor* who, int dur,
                     bool verbose = true);
-bool curare_actor(actor* source, actor* target, string name,
+bool curare_actor(Actor* source, Actor* target, string name,
                   string source_name, int bonus_poison = 0);
-int silver_damages_victim(actor* victim, int damage, string &dmg_msg);
-void fire_tracer(const monster* mons, targeting_tracer& tracer,
-                 bolt &pbolt, bool explode_only = false,
+int silver_damages_victim(Actor* victim, int damage, string &dmg_msg);
+void fire_tracer(const Monster* mons, targeting_tracer& tracer,
+                 Bolt &pbolt, bool explode_only = false,
                  bool explosion_hole = false);
-spret zapping(zap_type ztype, int power, bolt &pbolt,
+ESpret zapping(zap_type ztype, int power, Bolt &pbolt,
                    bool needs_tracer = false, const char* msg = nullptr,
                    bool fail = false);
 void fire_partial_player_tracer(zap_type ztype, int power,
                                 player_beam_tracer& tracer,
-                                bolt &pbolt, int range = 0);
-bool player_tracer(zap_type ztype, int power, bolt &pbolt, int range = 0);
+                                Bolt &pbolt, int range = 0);
+bool player_tracer(zap_type ztype, int power, Bolt &pbolt, int range = 0);
 
 set<coord_def> create_feat_splash(coord_def center, int radius, int num, int dur,
                                   dungeon_feature_type new_feat = DNGN_SHALLOW_WATER);
@@ -480,24 +480,24 @@ colour_t zap_colour(zap_type z_type);
 
 dice_def combustion_breath_damage(int pow, bool allow_random = true);
 
-void zappy(zap_type z_type, int power, bool is_monster, bolt &pbolt);
-void bolt_parent_init(const bolt &parent, bolt &child);
+void zappy(zap_type z_type, int power, bool is_monster, Bolt &pbolt);
+void bolt_parent_init(const Bolt &parent, Bolt &child);
 
 int explosion_noise(int rad);
 
 int omnireflect_chance_denom(int SH);
 
-void glaciate_freeze(monster* mon, killer_type englaciator,
+void glaciate_freeze(Monster* mon, killer_type englaciator,
                              int kindex);
 
-void fill_chain_targets(const bolt& beam, coord_def centre,
+void fill_chain_targets(const Bolt& beam, coord_def centre,
                         vector<coord_def> &targs, bool random);
 
-bolt setup_targeting_beam(const monster &mons);
+Bolt setup_targeting_beam(const Monster &mons);
 
-bool cancel_beam_prompt(const bolt& beam, const player_beam_tracer& tracer,
+bool cancel_beam_prompt(const Bolt& beam, const player_beam_tracer& tracer,
                         int beams_fired = 1);
 
-int apply_willpower_bypass(const actor& source, int willpower);
+int apply_willpower_bypass(const Actor& source, int willpower);
 int apply_willpower_bypass(const monster_info& source, int willpower);
 int guile_will_reduction(bool max = false);

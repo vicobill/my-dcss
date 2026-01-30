@@ -101,7 +101,7 @@ static bool _action_is_bad(xom_event_type action)
 // Spells later in the list require higher severity to have a chance of being
 // selected. Spells are sorted by level, then very roughly by power when
 // neither planned for nor capability to repeatedly cast it.
-static const vector<spell_type> _xom_random_spells =
+static const vector<ESpellType> _xom_random_spells =
 {
     SPELL_SUMMON_SMALL_MAMMAL,
     SPELL_GLOOM,
@@ -424,7 +424,7 @@ void xom_tick()
     }
 }
 
-static bool mon_nearby(function<bool(monster&)> filter)
+static bool mon_nearby(function<bool(Monster&)> filter)
 {
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
         if (filter(**mi))
@@ -494,14 +494,14 @@ static bool _teleportation_check()
 }
 
 /// Try to choose a random player-castable spell.
-static spell_type _choose_random_spell(int sever)
+static ESpellType _choose_random_spell(int sever)
 {
     const int spellenum = max(1, sever);
-    vector<spell_type> ok_spells;
-    const vector<spell_type> &spell_list = _xom_random_spells;
+    vector<ESpellType> ok_spells;
+    const vector<ESpellType> &spell_list = _xom_random_spells;
     for (int i = 0; i < min(spellenum, (int)spell_list.size()); ++i)
     {
-        const spell_type spell = spell_list[i];
+        const ESpellType spell = spell_list[i];
         if (!spell_is_useless(spell, true, true, true))
             ok_spells.push_back(spell);
     }
@@ -514,7 +514,7 @@ static spell_type _choose_random_spell(int sever)
 /// Cast a random spell 'through' the player.
 static void _xom_random_spell(int sever)
 {
-    const spell_type spell = _choose_random_spell(sever);
+    const ESpellType spell = _choose_random_spell(sever);
     int power = sever + you.experience_level * 2
                 + get_tension() + you.runes.count() * 2;
 
@@ -665,12 +665,12 @@ static void _xom_random_item(int sever)
     more();
 }
 
-static bool _choose_mutatable_monster(const monster& mon)
+static bool _choose_mutatable_monster(const Monster& mon)
 {
     return mon.alive() && mon.can_safely_mutate();
 }
 
-static bool _choose_enchantable_monster(const monster& mon)
+static bool _choose_enchantable_monster(const Monster& mon)
 {
     return mon.alive() && !mon.wont_attack()
            && !mons_invuln_will(mon);
@@ -705,7 +705,7 @@ static bool _is_chaos_upgradeable(const item_def &item)
     // God gifts are protected -- but not his own!
     if (item.orig_monnum < 0)
     {
-        god_type iorig = static_cast<god_type>(-item.orig_monnum);
+        EGodType iorig = static_cast<EGodType>(-item.orig_monnum);
         if (iorig > GOD_NO_GOD && iorig < NUM_GODS && iorig != GOD_XOM)
             return false;
     }
@@ -717,7 +717,7 @@ static bool _is_chaos_upgradeable(const item_def &item)
     return true;
 }
 
-static bool _choose_chaos_upgrade(const monster& mon)
+static bool _choose_chaos_upgrade(const Monster& mon)
 {
     // Only choose monsters that will attack.
     if (!mon.alive() || mons_attitude(mon) != ATT_HOSTILE
@@ -787,7 +787,7 @@ static bool _choose_chaos_upgrade(const monster& mon)
     return false;
 }
 
-static void _do_chaos_upgrade(item_def &item, const monster* mon)
+static void _do_chaos_upgrade(item_def &item, const Monster* mon)
 {
     ASSERT(item.base_type == OBJ_MISSILES
            || item.base_type == OBJ_WEAPONS);
@@ -843,7 +843,7 @@ static void _xom_bazaar_trip(int /*sever*/)
     }
 }
 
-static const vector<random_pick_entry<monster_type>> _xom_summons =
+static const vector<random_pick_entry<EMonsterType>> _xom_summons =
 {
   { -4, 26,   5, FLAT, MONS_BUTTERFLY },
   { -4, -1,   5, FLAT, MONS_QUOKKA },
@@ -913,7 +913,7 @@ static const vector<random_pick_entry<monster_type>> _xom_summons =
 // Whenever choosing a monster that obviously comes in bands, spawn a few more,
 // which is then used later on to not count for the summon count range of the
 // power tier the given Xom summon calls for.
-static int _xom_pal_minibands(monster_type mtype)
+static int _xom_pal_minibands(EMonsterType mtype)
 {
     int count = 1;
 
@@ -934,7 +934,7 @@ static int _xom_pal_minibands(monster_type mtype)
 
 // Don't let later summoners double-up later on in summon calls;
 // it gets too messy too quickly to tell what's happening.
-static bool _xom_pal_summonercheck(monster_type mtype)
+static bool _xom_pal_summonercheck(EMonsterType mtype)
 {
      return mtype == MONS_OBSIDIAN_STATUE || mtype == MONS_ORANGE_STATUE ||
             mtype == MONS_GLOWING_ORANGE_BRAIN || mtype == MONS_SHADOW_DEMON;
@@ -986,7 +986,7 @@ static int _xom_pal_counting(int roll, bool isFriendly)
     return count;
 }
 
-static monster_type _xom_random_pal(int roll, bool isFriendly)
+static EMonsterType _xom_random_pal(int roll, bool isFriendly)
 {
     monster_picker xom_picker;
     int variance = you.experience_level;
@@ -1025,7 +1025,7 @@ static monster_type _xom_random_pal(int roll, bool isFriendly)
     mprf(MSGCH_DIAGNOSTICS, "_xom_random_pal(); xl variance roll: %d", roll);
 #endif
 
-    monster_type mon_type = xom_picker.pick(_xom_summons, variance, MONS_CRIMSON_IMP);
+    EMonsterType mon_type = xom_picker.pick(_xom_summons, variance, MONS_CRIMSON_IMP);
 
     // Endgame and extended monsters Xom has some fondness for (in being jokes
     // or highly chaotic), but which are mostly meant to stay in their branches,
@@ -1105,7 +1105,7 @@ static void _xom_do_potion(int /*sever*/)
     level_change(); // need this for !xp - see mantis #3245
 }
 
-static void _confuse_monster(monster* mons, int sever)
+static void _confuse_monster(Monster* mons, int sever)
 {
     if (mons->clarity())
         return;
@@ -1155,7 +1155,7 @@ static void _xom_send_allies(int sever)
 
     for (int i = 0; i < count; ++i)
     {
-        monster_type mon_type = _xom_random_pal(strengthRoll, true);
+        EMonsterType mon_type = _xom_random_pal(strengthRoll, true);
 
         mgen_data mg(mon_type, BEH_FRIENDLY, you.pos(), MHITYOU, MG_FORCE_BEH, GOD_XOM);
         mg.set_summoned(&you, MON_SUMM_AID, summ_dur(3));
@@ -1170,7 +1170,7 @@ static void _xom_send_allies(int sever)
 
         for (int j = 0; j < miniband; ++j)
         {
-            monster* made = create_monster(mg);
+            Monster* made = create_monster(mg);
 
             if (made)
             {
@@ -1187,7 +1187,7 @@ static void _xom_send_allies(int sever)
             !_xom_pal_summonercheck(mon_type) && i < count - 1)
         {
             i += 1;
-            monster* made = create_monster(mg);
+            Monster* made = create_monster(mg);
 
             if (made)
             {
@@ -1213,14 +1213,14 @@ static void _xom_send_allies(int sever)
 static void _xom_send_one_ally(int sever)
 {
     int strengthRoll = random2(1000 - (MAX_PIETY + sever) * 5);
-    const monster_type mon_type = _xom_random_pal(strengthRoll, true);
+    const EMonsterType mon_type = _xom_random_pal(strengthRoll, true);
 
     mgen_data mg(mon_type, BEH_FRIENDLY, you.pos(), MHITYOU, MG_FORCE_BEH, GOD_XOM);
     mg.set_summoned(&you, MON_SUMM_AID, summ_dur(6));
 
     mg.non_actor_summoner = "Xom";
 
-    if (monster *summons = create_monster(mg))
+    if (Monster *summons = create_monster(mg))
     {
         // Add a little extra length and regen. Make friends with your new pal.
         int extra = random_range(100, 200);
@@ -1245,7 +1245,7 @@ static void _xom_send_one_ally(int sever)
  * @param mons      The monster in question.
  * @param helpful   Whether to try to be helpful.
  */
-static void _xom_polymorph_monster(monster &mons, bool helpful)
+static void _xom_polymorph_monster(Monster &mons, bool helpful)
 {
     god_speaks(GOD_XOM,
                helpful ? _get_xom_speech("good monster polymorph").c_str()
@@ -1302,9 +1302,9 @@ static void _xom_polymorph_monster(monster &mons, bool helpful)
 }
 
 /// Find a monster to poly.
-static monster* _xom_mons_poly_target()
+static Monster* _xom_mons_poly_target()
 {
-    vector<monster*> polymorphable;
+    vector<Monster*> polymorphable;
 
     // XXX: Polymorphing early bats over liquids turn into D:1 acid dragons
     //      and killer bees, so skip them while polymorphing at low xls.
@@ -1331,7 +1331,7 @@ static monster* _xom_mons_poly_target()
 /// Try to polymporph a nearby monster into something weaker... or stronger.
 static void _xom_polymorph_nearby_monster(bool helpful)
 {
-    monster* mon = _xom_mons_poly_target();
+    Monster* mon = _xom_mons_poly_target();
     if (mon)
         _xom_polymorph_monster(*mon, helpful);
 }
@@ -1349,9 +1349,9 @@ static void _xom_bad_polymorph(int /*sever*/)
 }
 
 /// Which monsters, if any, can Xom currently swap with the player?
-static vector<monster*> _rearrangeable_pieces()
+static vector<Monster*> _rearrangeable_pieces()
 {
-    vector<monster* > mons;
+    vector<Monster* > mons;
     if (player_stair_delay() || monster_at(you.pos()))
         return mons;
 
@@ -1368,7 +1368,7 @@ static vector<monster*> _rearrangeable_pieces()
 // hostile monsters around.
 static void _xom_rearrange_pieces(int sever)
 {
-    vector<monster*> mons = _rearrangeable_pieces();
+    vector<Monster*> mons = _rearrangeable_pieces();
     if (mons.empty())
         return;
 
@@ -1377,7 +1377,7 @@ static void _xom_rearrange_pieces(int sever)
     const int num_mons = mons.size();
 
     // Swap places with a random monster.
-    monster* mon = mons[random2(num_mons)];
+    Monster* mon = mons[random2(num_mons)];
     transpose_with_monster(mon);
 
     // Sometimes confuse said monster.
@@ -1436,7 +1436,7 @@ static int _xom_random_stickable(const int HD)
     return arr[c];
 }
 
-static bool _hostile_snake(monster& mon)
+static bool _hostile_snake(Monster& mon)
 {
     return mon.attitude == ATT_HOSTILE
             && mons_genus(mon.type) == MONS_SNAKE;
@@ -1531,7 +1531,7 @@ static void _xom_lights_up_webs(int /*sever*/)
         env.map_knowledge(pos).set_feature(DNGN_FLOOR);
         dungeon_terrain_changed(pos, DNGN_FLOOR);
 
-        if (actor* act = actor_at(pos))
+        if (Actor* act = actor_at(pos))
             if (act->caught_by() == CAUGHT_WEB)
                 act->stop_being_caught();
     }
@@ -1549,9 +1549,9 @@ static void _xom_lights_up_webs(int /*sever*/)
 }
 
 /// Try to find a nearby hostile monster with an animateable weapon.
-static monster* _find_monster_with_animateable_weapon()
+static Monster* _find_monster_with_animateable_weapon()
 {
-    vector<monster* > mons_wpn;
+    vector<Monster* > mons_wpn;
     for (monster_near_iterator mi(&you, LOS_NO_TRANS); mi; ++mi)
     {
         if (mi->wont_attack() || mi->is_summoned()
@@ -1585,7 +1585,7 @@ static monster* _find_monster_with_animateable_weapon()
 static void _xom_animate_monster_weapon(int sever)
 {
     // Pick a random monster...
-    monster* mon = _find_monster_with_animateable_weapon();
+    Monster* mon = _find_monster_with_animateable_weapon();
     if (!mon)
         return;
 
@@ -1603,7 +1603,7 @@ static void _xom_animate_monster_weapon(int sever)
 
     mg.non_actor_summoner = "Xom";
 
-    monster *dancing = create_monster(mg);
+    Monster *dancing = create_monster(mg);
 
     if (!dancing)
         return;
@@ -1631,7 +1631,7 @@ static void _xom_harmless_flora(int /*sever*/)
                                         27, 3,
                                         13 + you.experience_level, 4);
 
-    monster_type mon_type = x_chance_in_y(13 + you.experience_level, 54) ?
+    EMonsterType mon_type = x_chance_in_y(13 + you.experience_level, 54) ?
                             MONS_DEMONIC_PLANT : MONS_TOADSTOOL;
 
     for (radius_iterator ri(you.pos(), radius, C_SQUARE, LOS_NO_TRANS); ri; ++ri)
@@ -1688,7 +1688,7 @@ static int _xom_count_and_move_group(int min_range, int max_range,
                                       bool inwards, int cap = INT_MAX)
 {
     int moved = 0;
-    vector<monster*> collectable;
+    vector<Monster*> collectable;
 
     for (radius_iterator ri(you.pos(), max_range, C_SQUARE, LOS_NO_TRANS, true); ri; ++ri)
     {
@@ -1704,7 +1704,7 @@ static int _xom_count_and_move_group(int min_range, int max_range,
 
     shuffle_array(collectable);
 
-    for (monster *moving_mons : collectable)
+    for (Monster *moving_mons : collectable)
     {
         if (moved == cap)
             break;
@@ -2063,7 +2063,7 @@ static void _xom_give_bad_mutations(int) { _xom_give_mutations(false); }
 
 static void _xom_drop_lightning()
 {
-    bolt beam;
+    Bolt beam;
 
     beam.flavour      = BEAM_ELECTRICITY;
     beam.glyph        = dchar_glyph(DCHAR_FIRED_BURST);
@@ -2082,7 +2082,7 @@ static void _xom_drop_lightning()
 
 static void _xom_spray_lightning(coord_def position)
 {
-    bolt beam;
+    Bolt beam;
 
     // range has no tracer, so randomness is ok
     beam.range        = 7;
@@ -2530,7 +2530,7 @@ static void _xom_destruction(int sever, bool real)
         if (you.runes.count() > ZOT_ENTRY_RUNES + 1)
             dice += div_rand_round(you.runes.count(), ZOT_ENTRY_RUNES);
 
-        bolt beam;
+        Bolt beam;
 
         beam.flavour      = BEAM_STICKY_FLAME;
         beam.glyph        = dchar_glyph(DCHAR_FIRED_BURST);
@@ -2565,7 +2565,7 @@ static void _xom_fake_destruction(int sever) { _xom_destruction(sever, false); }
 // A crunched down copy of the scroll of butterflies knockback.
 static void _xom_harmless_knockback(coord_def p)
 {
-    monster* mon = monster_at(p);
+    Monster* mon = monster_at(p);
     if (mon)
     {
         const int dist = random_range(2, 3);
@@ -2622,7 +2622,7 @@ static void _xom_force_lances(int /* sever */)
 
 static void _xom_enchant_monster(int sever, bool helpful)
 {
-    vector<monster*> targetable;
+    vector<Monster*> targetable;
     enchant_type ench;
     string ench_name = "";
     int xl = you.experience_level;
@@ -2672,7 +2672,7 @@ static void _xom_enchant_monster(int sever, bool helpful)
 
     shuffle_array(targetable);
 
-    for (monster *application : targetable)
+    for (Monster *application : targetable)
     {
         if (affected == cap)
             break;
@@ -2704,9 +2704,9 @@ static void _xom_bad_enchant_monster(int sever)
 }
 
 // Look for monsters sufficiently weak enough for Xom to buff.
-static vector<monster*> _xom_find_weak_monsters(bool range)
+static vector<Monster*> _xom_find_weak_monsters(bool range)
 {
-    vector<monster*> targetable;
+    vector<Monster*> targetable;
     int runes = (you.runes.count() > ZOT_ENTRY_RUNES) ?
                     div_rand_round(you.runes.count(), ZOT_ENTRY_RUNES) : 0;
     int maximum_hd = 3 + you.experience_level * 7 / 20 + runes;
@@ -2740,7 +2740,7 @@ static void _xom_hyper_enchant_monster(int sever)
                                      ENCH_STRONG_WILLED, ENCH_TOXIC_RADIANCE,
                                      ENCH_DOUBLED_VIGOUR, ENCH_MIRROR_DAMAGE,
                                      ENCH_SWIFT };
-    vector<monster*> targetable = _xom_find_weak_monsters(true);
+    vector<Monster*> targetable = _xom_find_weak_monsters(true);
     int time = random_range(200, 200 + sever * 2);
     int xl = you.experience_level;
     int good_god = you_worship(GOD_ELYVILON) || you_worship(GOD_ZIN) ||
@@ -2749,7 +2749,7 @@ static void _xom_hyper_enchant_monster(int sever)
 
     if (targetable.empty())
     {
-        monster_type mon_type;
+        EMonsterType mon_type;
 
         // Mostly more mundane choices than usual Xom summons.
         if (xl < 7)
@@ -2777,7 +2777,7 @@ static void _xom_hyper_enchant_monster(int sever)
                     MHITYOU, MG_FORCE_BEH | MG_FORCE_PLACE, GOD_XOM);
         mg.set_summoned(&you, MON_SUMM_AID, summ_dur(3));
         mg.non_actor_summoner = "Xom";
-        monster* mon = create_monster(mg);
+        Monster* mon = create_monster(mg);
 
         if (mon)
         {
@@ -2794,7 +2794,7 @@ static void _xom_hyper_enchant_monster(int sever)
         if (_xom_feels_nasty())
         {
             sort(targetable.begin(), targetable.end(),
-            [](const monster* a, const monster* b)
+            [](const Monster* a, const Monster* b)
             {return a->get_hit_dice() < b->get_hit_dice();});
         }
     }
@@ -2857,7 +2857,7 @@ static void _xom_hyper_enchant_monster(int sever)
 
 static void _xom_mass_charm(int sever)
 {
-    vector<monster*> targetable;
+    vector<Monster*> targetable;
     int affected = 0;
     int iters = 0;
     int hd_target = 0;
@@ -2880,7 +2880,7 @@ static void _xom_mass_charm(int sever)
 
     god_speaks(GOD_XOM, _get_xom_speech("mass charm").c_str());
 
-    for (monster *application : targetable)
+    for (Monster *application : targetable)
     {
         // Always guarantee one is affected and one is not affected, regardless
         // of HD. Otherwise, mostly try to get the weaker half.
@@ -2914,7 +2914,7 @@ static void _xom_wave_of_despair(int sever)
         if (!monster_at(*di) && !cell_is_solid(*di)
             && env.grid(*di) != DNGN_ORB_DAIS)
         {
-            monster dummy;
+            Monster dummy;
             dummy.type = MONS_HUMAN; // maybe random floor monsters? player genus?
             dummy.position = *di;
 
@@ -2937,7 +2937,7 @@ static void _xom_wave_of_despair(int sever)
 
     for (radius_iterator ri(you.pos(), LOS_NO_TRANS); ri; ++ri)
     {
-        if (monster* mon = monster_at(*ri))
+        if (Monster* mon = monster_at(*ri))
         {
             mon->strip_willpower(&you, pow, true);
 
@@ -3459,7 +3459,7 @@ static void _xom_pseudo_miscast(int /*sever*/)
 
 static void _xom_chaos_upgrade(int /*sever*/)
 {
-    monster* mon = choose_random_nearby_monster(_choose_chaos_upgrade);
+    Monster* mon = choose_random_nearby_monster(_choose_chaos_upgrade);
 
     if (!mon)
         return;
@@ -3673,7 +3673,7 @@ bool move_stair(coord_def stair_pos, bool away, bool allow_under)
     // Animate stair moving.
     const feature_def &feat_def = get_feature_def(feat);
 
-    bolt beam;
+    Bolt beam;
 
     beam.range   = INFINITE_DISTANCE;
     beam.flavour = BEAM_VISUAL;
@@ -3867,7 +3867,7 @@ static void _xom_torment(int /*sever*/)
     take_note(Note(NOTE_XOM_EFFECT, you.raw_piety, -1, note), true);
 }
 
-static monster* _xom_summon_hostile(monster_type hostile)
+static Monster* _xom_summon_hostile(EMonsterType hostile)
 {
     // Fuzz the monster's placement.
     int placeable_count = 0;
@@ -3887,7 +3887,7 @@ static monster* _xom_summon_hostile(monster_type hostile)
             spot = *ri;
     }
 
-    monster* mon = create_monster(mgen_data::hostile_at(hostile, true, spot, GOD_XOM)
+    Monster* mon = create_monster(mgen_data::hostile_at(hostile, true, spot, GOD_XOM)
                           .set_summoned(nullptr, MON_SUMM_WRATH, summ_dur(4))
                           .set_non_actor_summoner("Xom"));
 
@@ -3942,7 +3942,7 @@ static void _xom_summon_hostiles(int sever)
 
         for (int i = 0; i < count; ++i)
         {
-            monster_type mon_type = _xom_random_pal(strengthRoll, false);
+            EMonsterType mon_type = _xom_random_pal(strengthRoll, false);
 
             // As seen in _xom_send_allies, add more of given banding monsters
             // without adding to the overall summon cap.
@@ -3994,7 +3994,7 @@ static void _xom_send_in_clones(int /*sever*/)
 
     for (int i = 0; i < friendly_count + hostile_count; i++)
     {
-        monster* mon = get_free_monster();
+        Monster* mon = get_free_monster();
 
         if (!mon || monster_at(you.pos()))
             return;
@@ -4016,7 +4016,7 @@ static void _xom_send_in_clones(int /*sever*/)
             power = 0;
         }
 
-        if (mons_summon_illusion_from(mon, (actor *)&you, SPELL_NO_SPELL, power, true))
+        if (mons_summon_illusion_from(mon, (Actor *)&you, SPELL_NO_SPELL, power, true))
         {
             if (hostiles_summon_count < hostile_count)
                 hostiles_summon_count++;
@@ -4038,7 +4038,7 @@ static void _xom_send_in_clones(int /*sever*/)
 
 // Roll per-monster whether they're neutral or hostile.
 static bool _xom_maybe_neutral_summon(int sever, bool threat,
-                                      monster_type mon_type)
+                                      EMonsterType mon_type)
 {
     beh_type setting = (x_chance_in_y(sever, 300) || threat) ? BEH_HOSTILE
                                                              : BEH_NEUTRAL;
@@ -4166,7 +4166,7 @@ static bool _has_min_recall_level()
 
 // As intense as these checks are, it basically just avoids monsters who
 // would otherwise be preoccupied or aren't "real monsters" to kill.
-static bool _valid_speaker_of_recall(monster* mon)
+static bool _valid_speaker_of_recall(Monster* mon)
 {
     return mon->alive() && !mon->wont_attack() && _should_recall(mon)
             && !mon->berserk_or_frenzied() && you.can_see(*mon)
@@ -4184,7 +4184,7 @@ static void _xom_grants_word_of_recall(int /*sever*/)
     int duration = 90 - div_rand_round(you.experience_level, 9) * 10;
     string note = "";
 
-    vector<monster*> targetable;
+    vector<Monster*> targetable;
 
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
     {
@@ -4280,7 +4280,7 @@ static void _xom_noise(int /*sever*/)
     take_note(Note(NOTE_XOM_EFFECT, you.raw_piety, -1, "noise"), true);
 }
 
-static bool _mon_valid_blink_victim(const monster& mon)
+static bool _mon_valid_blink_victim(const Monster& mon)
 {
     return !mon.wont_attack()
             && !mon.no_tele()
@@ -4397,9 +4397,9 @@ static void _handle_accidental_death(const int orig_hp,
     for (int i = 0; i < NUM_MUTATIONS; ++i)
     {
         if (orig_mutation[i] > you.mutation[i])
-            mutate((mutation_type)i, "Xom's lifesaving", true, true, true);
+            mutate((EMutationType)i, "Xom's lifesaving", true, true, true);
         else if (orig_mutation[i] < you.mutation[i])
-            delete_mutation((mutation_type)i, "Xom's lifesaving", true, true, true);
+            delete_mutation((EMutationType)i, "Xom's lifesaving", true, true, true);
     }
 
     if (pre_mut_hp <= 0)
@@ -4445,7 +4445,7 @@ static const vector<xom_event_data> _list_xom_good_actions = {
     },
     {
         XOM_GOOD_CONFUSION, 440, 0, [](int /*sv*/, int /*tn*/)
-        {return mon_nearby([](monster& mon){ return !mon.wont_attack(); });}
+        {return mon_nearby([](Monster& mon){ return !mon.wont_attack(); });}
     },
     {
         XOM_GOOD_ENCHANT_MONSTER, 420, 0, [](int /*sv*/, int tn)
@@ -4580,7 +4580,7 @@ static const vector<xom_event_data> _list_xom_good_actions = {
                 return false;
 
             // First, look for weak present monsters.
-            vector<monster*> potential = _xom_find_weak_monsters(false);
+            vector<Monster*> potential = _xom_find_weak_monsters(false);
 
             // If there isn't, check if there's space to summon something weak.
             if (potential.empty() && x_chance_in_y(2, 5))
@@ -4624,7 +4624,7 @@ static const vector<xom_event_data> _list_xom_good_actions = {
             for (radius_iterator ri(you.pos(), 2, C_SQUARE, LOS_SOLID, true); ri;
                 ++ri)
             {
-                const monster *mon = monster_at(*ri);
+                const Monster *mon = monster_at(*ri);
                 if (mon && !mon->wont_attack())
                     return true;
             }
@@ -5628,7 +5628,7 @@ void debug_xom_effects()
     }
 
     const int real_piety    = you.raw_piety;
-    const god_type real_god = you.religion;
+    const EGodType real_god = you.religion;
     you.religion            = GOD_XOM;
     const int tension       = get_tension(GOD_XOM);
 

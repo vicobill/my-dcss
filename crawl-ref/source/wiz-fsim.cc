@@ -46,7 +46,7 @@
 
 #ifdef WIZARD
 
-typedef map<skill_type, int8_t> skill_map;
+typedef map<ESkillType, int8_t> skill_map;
 
 static const char* _title_line =
     "Source | AvHitDam | MaxDam |  Acc | AvDam | AvTime | AvSpd | AvEffDam"; // 69 columns
@@ -87,7 +87,7 @@ string fight_data::summary(const string prefix, bool tsv)
     return s;
 }
 
-static skill_type _equipped_skill()
+static ESkillType _equipped_skill()
 {
     const item_def* weapon = you.weapon();
     const int missile = quiver::get_secondary_action()->get_item();
@@ -149,7 +149,7 @@ static void _write_version(FILE * o)
     fprintf(o, CRAWL " version %s\n", Version::Long);
 }
 
-static void _write_matchup(FILE * o, monster &mon, bool defend, int iter_limit)
+static void _write_matchup(FILE * o, Monster &mon, bool defend, int iter_limit)
 {
     fprintf(o, "%s: %s %s vs. %s (%d rounds) (%s)\n",
             defend ? "Defence" : "Attack",
@@ -178,7 +178,7 @@ static void _write_weapon(FILE * o)
             skill_name(_equipped_skill()));
 }
 
-static void _write_mon(FILE * o, monster &mon)
+static void _write_mon(FILE * o, Monster &mon)
 {
     fprintf(o, "%s: HD %d   AC %d   EV %d\n",
             mon.name(DESC_PLAIN, true).c_str(),
@@ -272,10 +272,10 @@ static bool _fsim_kit_equip(const string &kit, string &error)
 }
 
 // fight simulator internals
-static monster* _init_fsim()
+static Monster* _init_fsim()
 {
-    monster * mon = nullptr;
-    monster_type mtype = get_monster_by_name(Options.fsim_mons, true);
+    Monster * mon = nullptr;
+    EMonsterType mtype = get_monster_by_name(Options.fsim_mons, true);
 
     if (mtype == MONS_PROGRAM_BUG && monster_nearby())
     {
@@ -352,14 +352,14 @@ static monster* _init_fsim()
     return mon;
 }
 
-static void _uninit_fsim(monster *mon)
+static void _uninit_fsim(Monster *mon)
 {
     monster_die(*mon, KILL_RESET, NON_MONSTER);
     reset_training();
 }
 
 
-static void _do_one_fsim_round(monster &mon, fight_data &fd, bool defend)
+static void _do_one_fsim_round(Monster &mon, fight_data &fd, bool defend)
 {
     you.stop_constricting_all(true, true);
     mon.stop_constricting_all(true, true);
@@ -455,9 +455,9 @@ static void _do_one_fsim_round(monster &mon, fight_data &fd, bool defend)
     you.move_to(you_start_pos, MV_INTERNAL);
 }
 
-static fight_data _get_fight_data(monster &mon, int iter_limit, bool defend)
+static fight_data _get_fight_data(Monster &mon, int iter_limit, bool defend)
 {
-    const monster orig = mon;
+    const Monster orig = mon;
     fight_data fdata;
     fdata.monster.iterations = fdata.player.iterations = iter_limit;
 
@@ -508,7 +508,7 @@ void fight_damage_stats::calc_output_stats()
 
 fight_data wizard_quick_fsim_raw(bool defend)
 {
-    monster *mon = _init_fsim();
+    Monster *mon = _init_fsim();
     ASSERT(mon);
 
     const int iter_limit = Options.fsim_rounds;
@@ -524,7 +524,7 @@ void wizard_quick_fsim()
     // we could declare this in the fight calls, but i'm worried that
     // the actual monsters that are made will be slightly different,
     // so it's safer to do it here.
-    monster *mon = _init_fsim();
+    Monster *mon = _init_fsim();
     if (!mon)
         return;
 
@@ -556,7 +556,7 @@ static string _init_scale(skill_map &scale, bool &xl_mode)
         }
 
         int divider = 1;
-        skill_type sk;
+        ESkillType sk;
 
         string::size_type sep = sk_str.find("/");
         if (sep == string::npos)
@@ -593,7 +593,7 @@ static string _init_scale(skill_map &scale, bool &xl_mode)
     return ret;
 }
 
-static void _fsim_simple_scale(FILE * o, monster* mon, bool defense)
+static void _fsim_simple_scale(FILE * o, Monster* mon, bool defense)
 {
     skill_map scale;
     bool xl_mode = false;
@@ -601,7 +601,7 @@ static void _fsim_simple_scale(FILE * o, monster* mon, bool defense)
 
     if (Options.fsim_scale.empty())
     {
-        skill_type sk = defense ? SK_ARMOUR : _equipped_skill();
+        ESkillType sk = defense ? SK_ARMOUR : _equipped_skill();
         if (!is_useless_skill(sk))
         {
             scale[sk] = 1;
@@ -674,9 +674,9 @@ static void _fsim_simple_scale(FILE * o, monster* mon, bool defense)
     }
 }
 
-static void _fsim_double_scale(FILE * o, monster* mon, bool defense)
+static void _fsim_double_scale(FILE * o, Monster* mon, bool defense)
 {
-    skill_type skx, sky;
+    ESkillType skx, sky;
     if (defense)
     {
         skx = SK_ARMOUR;
@@ -725,7 +725,7 @@ static void _fsim_double_scale(FILE * o, monster* mon, bool defense)
 
 void wizard_fight_sim(bool double_scale)
 {
-    monster * mon = _init_fsim();
+    Monster * mon = _init_fsim();
     if (!mon)
         return;
 
@@ -787,7 +787,7 @@ void wizard_fight_sim(bool double_scale)
     crawl_state.disables.set(DIS_DEATH);
     crawl_state.disables.set(DIS_DELAY);
 
-    void (*fsim_proc)(FILE * o, monster* mon, bool defense) = nullptr;
+    void (*fsim_proc)(FILE * o, Monster* mon, bool defense) = nullptr;
     fsim_proc = double_scale ? _fsim_double_scale : _fsim_simple_scale;
 
     if (Options.fsim_kit.empty())

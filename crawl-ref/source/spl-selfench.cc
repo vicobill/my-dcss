@@ -31,7 +31,7 @@
 #include "tilepick.h"
 #include "view.h"
 
-spret cast_deaths_door(int pow, bool fail)
+ESpret cast_deaths_door(int pow, bool fail)
 {
     fail_check();
     mpr("You stand defiantly in death's doorway!");
@@ -46,7 +46,7 @@ spret cast_deaths_door(int pow, bool fail)
 
     if (you.duration[DUR_DEATHS_DOOR] > 25 * BASELINE_DELAY)
         you.duration[DUR_DEATHS_DOOR] = (23 + random2(5)) * BASELINE_DELAY;
-    return spret::success;
+    return ESpret::success;
 }
 
 void remove_ice_armour()
@@ -56,7 +56,7 @@ void remove_ice_armour()
     you.duration[DUR_ICY_ARMOUR] = 0;
 }
 
-spret ice_armour(int pow, bool fail)
+ESpret ice_armour(int pow, bool fail)
 {
     fail_check();
 
@@ -69,7 +69,7 @@ spret ice_armour(int pow, bool fail)
     you.props[ICY_ARMOUR_KEY] = pow;
     you.redraw_armour_class = true;
 
-    return spret::success;
+    return ESpret::success;
 }
 
 void fiery_armour()
@@ -89,7 +89,7 @@ void fiery_armour()
     you.redraw_armour_class = true;
 }
 
-spret cast_revivification(int pow, bool fail)
+ESpret cast_revivification(int pow, bool fail)
 {
     fail_check();
     mpr("Your body is healed in an amazingly painful way.");
@@ -105,10 +105,10 @@ spret cast_revivification(int pow, bool fail)
         you.paralyse(&you, random_range(2, 5), "breaking free from death's doorway");
         you.duration[DUR_DEATHS_DOOR] = 0;
     }
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_swiftness(int power, bool fail)
+ESpret cast_swiftness(int power, bool fail)
 {
     fail_check();
 
@@ -116,7 +116,7 @@ spret cast_swiftness(int power, bool fail)
                      "You feel quick.");
     you.attribute[ATTR_SWIFTNESS] = you.duration[DUR_SWIFTNESS];
 
-    return spret::success;
+    return ESpret::success;
 }
 
 int cast_selective_amnesia(const string &pre_msg)
@@ -128,7 +128,7 @@ int cast_selective_amnesia(const string &pre_msg)
     }
 
     int keyin = 0;
-    spell_type spell;
+    ESpellType spell;
     int slot;
 
     // Pick a spell to forget.
@@ -164,7 +164,7 @@ int cast_selective_amnesia(const string &pre_msg)
     return -1;
 }
 
-spret cast_fugue_of_the_fallen(int pow, bool fail)
+ESpret cast_fugue_of_the_fallen(int pow, bool fail)
 {
     fail_check();
 
@@ -176,7 +176,7 @@ spret cast_fugue_of_the_fallen(int pow, bool fail)
     you.set_duration(DUR_FUGUE, 25 + random2avg(pow, 2));
 
     you.props[FUGUE_KEY] = 0;
-    return spret::success;
+    return ESpret::success;
 }
 
 void do_fugue_wail(const coord_def pos)
@@ -184,10 +184,10 @@ void do_fugue_wail(const coord_def pos)
     // Do burst of negative energy damage around the spot that was hit by an
     // attack with max fugue stacks. Hit anything which isn't friendly and
     // immune to negative energy.
-    vector <monster*> affected;
+    vector <Monster*> affected;
     for (adjacent_iterator ai(pos); ai; ++ai)
     {
-        monster* mon = monster_at(*ai);
+        Monster* mon = monster_at(*ai);
         if (mon && !mon->is_firewood() && !mon->wont_attack()
             && mon->res_negative_energy() < 3)
         {
@@ -199,7 +199,7 @@ void do_fugue_wail(const coord_def pos)
 
     if (!affected.empty())
         mpr("The fallen lash out in pain!");
-    for (monster *m : affected)
+    for (Monster *m : affected)
     {
         if (m->alive())
         {
@@ -219,7 +219,7 @@ int silence_max_range(int pow)
     return shrinking_aoe_range(min(100, (20 + pow/5 + pow/2)) * BASELINE_DELAY);
 }
 
-spret cast_silence(int pow, bool fail)
+ESpret cast_silence(int pow, bool fail)
 {
     fail_check();
     mpr("A profound silence engulfs you.");
@@ -229,7 +229,7 @@ spret cast_silence(int pow, bool fail)
     invalidate_agrid(true);
 
     learned_something_new(HINT_YOU_SILENCE);
-    return spret::success;
+    return ESpret::success;
 }
 
 int liquefaction_max_range(int pow)
@@ -237,7 +237,7 @@ int liquefaction_max_range(int pow)
     return shrinking_aoe_range((9 + pow) * BASELINE_DELAY);
 }
 
-spret cast_liquefaction(int pow, bool fail)
+ESpret cast_liquefaction(int pow, bool fail)
 {
     fail_check();
     flash_view_delay(UA_PLAYER, BROWN, 80);
@@ -248,7 +248,7 @@ spret cast_liquefaction(int pow, bool fail)
 
     you.increase_duration(DUR_LIQUEFYING, 15 + random2avg(pow, 2), 100);
     invalidate_agrid(true);
-    return spret::success;
+    return ESpret::success;
 }
 
 // Is there at least one valid hostile thing in sight?
@@ -266,12 +266,12 @@ bool jinxbite_targets_available()
     return false;
 }
 
-spret cast_jinxbite(int pow, bool fail)
+ESpret cast_jinxbite(int pow, bool fail)
 {
     if (!jinxbite_targets_available())
     {
         mpr("There is nobody nearby that the sprites are interested in.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -287,10 +287,10 @@ spret cast_jinxbite(int pow, bool fail)
     you.increase_duration(DUR_LOWERED_WL, will_dur, 28,
                           "You feel your willpower being sapped.");
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_confusing_touch(int power, bool fail)
+ESpret cast_confusing_touch(int power, bool fail)
 {
     fail_check();
     msg::stream << you.hands_act("begin", "to glow ")
@@ -303,10 +303,10 @@ spret cast_confusing_touch(int power, bool fail)
                      20, nullptr);
     you.props[CONFUSING_TOUCH_KEY] = power;
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_detonation_catalyst(bool fail)
+ESpret cast_detonation_catalyst(bool fail)
 {
     fail_check();
 
@@ -315,5 +315,5 @@ spret cast_detonation_catalyst(bool fail)
     // base duration is very low to minimize precasting
     you.set_duration(DUR_DETONATION_CATALYST, random_range(3,5));
 
-    return spret::success;
+    return ESpret::success;
 }

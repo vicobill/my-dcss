@@ -323,7 +323,7 @@ struct weapon_def
     int                 speed;
 
     /// The weapon skill corresponding to this weapon's use.
-    skill_type          skill;
+    ESkillType          skill;
     /// The size of the smallest creature that can wield the weapon.
     size_type           min_2h_size;
     /// The smallest creature that can wield the weapon one-handed.
@@ -824,11 +824,11 @@ struct staff_def
 {
     stave_type id;
     const char* name;
-    skill_type skill;
+    ESkillType skill;
 
     int damage_mult;
     ac_type ac_check;
-    beam_type damage_type;
+    EBeamType damage_type;
 };
 static int Staff_index[NUM_STAVES];
 static const staff_def Staff_prop[] =
@@ -885,7 +885,7 @@ static const missile_def Missile_prop[] =
 #if TAG_MAJOR_VERSION == 34
     { MI_NEEDLE,        "needle",        0, 12, 2  },
     { MI_ARROW,         "arrow",         0, 1,  2  },
-    { MI_BOLT,          "bolt",          0, 1,  2  },
+    { MI_BOLT,          "Bolt",          0, 1,  2  },
     { MI_SLUG,          "slug",          0, 1,  2  },
     { MI_SLING_BULLET,  "sling bullet",  0, 1,  5  },
 #endif
@@ -1322,7 +1322,7 @@ special_armour_type get_armour_ego_type(const item_def &item)
 }
 
 /// A map between monster species & their hides.
-static map<monster_type, armour_type> _monster_hides = {
+static map<EMonsterType, armour_type> _monster_hides = {
     { MONS_TROLL,               ARM_TROLL_LEATHER_ARMOUR },
     { MONS_DEEP_TROLL,          ARM_TROLL_LEATHER_ARMOUR },
     { MONS_IRON_TROLL,          ARM_TROLL_LEATHER_ARMOUR },
@@ -1346,7 +1346,7 @@ static map<monster_type, armour_type> _monster_hides = {
  * @return      The armour_type of the given monster's armour, or NUM_ARMOURS
  *              if the monster does not leave armour.
  */
-armour_type hide_for_monster(monster_type mc)
+armour_type hide_for_monster(EMonsterType mc)
 {
     return lookup(_monster_hides, mons_species(mc), NUM_ARMOURS);
 }
@@ -1439,13 +1439,13 @@ bool armour_type_is_hide(armour_type type)
 /**
  * Generate a map from monster armours to the monsters that drop them.
  */
-static map<armour_type, monster_type> _make_hide_monster_map()
+static map<armour_type, EMonsterType> _make_hide_monster_map()
 {
-    map<armour_type, monster_type> hide_to_mons;
+    map<armour_type, EMonsterType> hide_to_mons;
     for (auto monster_data : _monster_hides)
     {
         const armour_type hide = monster_data.second;
-        const monster_type mon = monster_data.first;
+        const EMonsterType mon = monster_data.first;
         hide_to_mons[hide] = mon;
     }
 
@@ -1456,7 +1456,7 @@ static map<armour_type, monster_type> _make_hide_monster_map()
     return hide_to_mons;
 }
 
-static map<armour_type, monster_type> hide_to_mons = _make_hide_monster_map();
+static map<armour_type, EMonsterType> hide_to_mons = _make_hide_monster_map();
 
 /**
  * Find the monster that the given type of dragon/troll armour came from.
@@ -1466,9 +1466,9 @@ static map<armour_type, monster_type> hide_to_mons = _make_hide_monster_map();
  *              ARM_FIRE_DRAGON_ARMOUR,
  *              MONS_TROLL for ARM_TROLL_LEATHER_ARMOUR...
  */
-monster_type monster_for_hide(armour_type arm)
+EMonsterType monster_for_hide(armour_type arm)
 {
-    monster_type *mon = map_find(hide_to_mons, arm);
+    EMonsterType *mon = map_find(hide_to_mons, arm);
     ASSERT(mon);
     return *mon;
 }
@@ -1789,7 +1789,7 @@ hands_reqd_type basic_hands_reqd(const item_def &item, size_type size)
                                                                    : HANDS_TWO;
 }
 
-hands_reqd_type hands_reqd(const actor* ac, object_class_type base_type, int sub_type)
+hands_reqd_type hands_reqd(const Actor* ac, object_class_type base_type, int sub_type)
 {
     item_def item;
     item.base_type = base_type;
@@ -1955,7 +1955,7 @@ bool is_brandable_weapon(const item_def &wpn, bool allow_ranged, bool divine)
  *
  * @return The higher of your Polearms and Axes skills.
  */
-static skill_type _lochaber_skill()
+static ESkillType _lochaber_skill()
 {
     return you.skill(SK_AXES, 100, false, true) >
            you.skill(SK_POLEARMS, 100, false, true) ?
@@ -1969,7 +1969,7 @@ static skill_type _lochaber_skill()
  * @return      The skill used to attack with the given item; defaults to
  *              SK_FIGHTING if no melee or ranged skill applies.
  */
-skill_type item_attack_skill(const item_def &item)
+ESkillType item_attack_skill(const item_def &item)
 {
     switch (item.base_type)
     {
@@ -1995,7 +1995,7 @@ skill_type item_attack_skill(const item_def &item)
  * @return      The skill used to attack with the given item type; defaults to
  *              SK_FIGHTING if no melee skill applies.
  */
-skill_type item_attack_skill(object_class_type wclass, int wtype)
+ESkillType item_attack_skill(object_class_type wclass, int wtype)
 {
     item_def    wpn;
 
@@ -2044,13 +2044,13 @@ const char* staff_type_name(stave_type s)
     return Staff_prop[Staff_index[s]].name;
 }
 
-skill_type staff_skill(stave_type s)
+ESkillType staff_skill(stave_type s)
 {
     ASSERT_RANGE(s, 0, NUM_STAVES);
     return Staff_prop[Staff_index[s]].skill;
 }
 
-beam_type staff_damage_type(stave_type s)
+EBeamType staff_damage_type(stave_type s)
 {
     ASSERT_RANGE(s, 0, NUM_STAVES);
     return Staff_prop[Staff_index[s]].damage_type;
@@ -2068,21 +2068,21 @@ ac_type staff_ac_check(stave_type s)
     return Staff_prop[Staff_index[s]].ac_check;
 }
 
-bool item_skills(const item_def &item, set<skill_type> &skills)
+bool item_skills(const item_def &item, set<ESkillType> &skills)
 {
     if (is_useless_item(item))
         return false;
 
     if (item.is_type(OBJ_BOOKS, BOOK_MANUAL))
     {
-        const skill_type skill = static_cast<skill_type>(item.plus);
+        const ESkillType skill = static_cast<ESkillType>(item.plus);
         if (!skill_default_shown(skill))
             skills.insert(skill);
     }
 
     if (item.base_type == OBJ_STAVES)
     {
-        const skill_type staff_sk
+        const ESkillType staff_sk
                     = staff_skill(static_cast<stave_type>(item.sub_type));
         if (staff_sk != SK_NONE)
             skills.insert(staff_sk);
@@ -2095,7 +2095,7 @@ bool item_skills(const item_def &item, set<skill_type> &skills)
         skills.insert(SK_NECROMANCY);
     }
 
-    const skill_type sk = item_attack_skill(item);
+    const ESkillType sk = item_attack_skill(item);
     if (sk != SK_FIGHTING)
         skills.insert(sk);
 
@@ -2189,7 +2189,7 @@ string launched_projectile_name(const item_def &item)
         return missile_name(static_cast<missile_type>(item.sub_type));
 
     if (is_unrandom_artefact(item, UNRAND_DAMNATION))
-        return "damnation bolt";
+        return "damnation Bolt";
 
     switch (item.sub_type)
     {
@@ -2203,7 +2203,7 @@ string launched_projectile_name(const item_def &item)
 
         case WPN_ARBALEST:
         case WPN_TRIPLE_CROSSBOW:
-            return "bolt";
+            return "Bolt";
 
         case WPN_HAND_CANNON:
             return "slug";
@@ -2214,7 +2214,7 @@ string launched_projectile_name(const item_def &item)
 }
 
 // Returns true if item can be reasonably thrown without a launcher.
-bool is_throwable(const actor *actor, const item_def &wpn)
+bool is_throwable(const Actor *actor, const item_def &wpn)
 {
     if (wpn.base_type != OBJ_MISSILES)
         return false;

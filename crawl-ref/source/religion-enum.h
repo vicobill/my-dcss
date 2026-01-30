@@ -31,7 +31,7 @@ enum nemelex_gift_types
 #define HEPLIAKLQANA_ALLY_NAME_KEY "hepliaklqana_ally_name"
 /// ancestor gender
 #define HEPLIAKLQANA_ALLY_GENDER_KEY "hepliaklqana_ally_gender"
-/// chosen ancestor class (monster_type)
+/// chosen ancestor class (EMonsterType)
 #define HEPLIAKLQANA_ALLY_TYPE_KEY "hepliaklqana_ally_type"
 
 /// custom monster gender

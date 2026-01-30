@@ -141,7 +141,7 @@ void wizard_create_spec_object()
     // don't use item/thing_created.
     else if (class_wanted == OBJ_CORPSES)
     {
-        monster_type mon = debug_prompt_for_monster();
+        EMonsterType mon = debug_prompt_for_monster();
 
         if (mon == MONS_NO_MONSTER || mon == MONS_PROGRAM_BUG)
         {
@@ -161,7 +161,7 @@ void wizard_create_spec_object()
             mon = MONS_DRACONIAN;
         }
 
-        monster dummy;
+        Monster dummy;
         dummy.type = mon;
         dummy.position = you.pos();
 
@@ -605,7 +605,7 @@ void wizard_make_object_randart()
     char name[80];
     if (!cancellable_get_line(name, sizeof(name)) && name[0])
     {
-        god_type god = str_to_god(name, false);
+        EGodType god = str_to_god(name, false);
         if (god == GOD_NO_GOD)
             mpr("No such god, leaving item origin alone.");
         else
@@ -931,7 +931,7 @@ static void _debug_acquirement_stats()
 
         for (int i = 0; i < NUM_SPELLS; ++i)
         {
-            const spell_type spell = (spell_type) i;
+            const ESpellType spell = (ESpellType) i;
 
             if (!is_valid_spell(spell))
                 continue;
@@ -1050,7 +1050,7 @@ static void _debug_acquirement_stats()
         {
             const int mannum = subtype_quants[BOOK_MANUAL];
             fprintf(ostat, "\nManuals:\n");
-            for (skill_type sk = SK_FIRST_SKILL; sk <= SK_LAST_SKILL; ++sk)
+            for (ESkillType sk = SK_FIRST_SKILL; sk <= SK_LAST_SKILL; ++sk)
             {
                 const int k = 200 + sk;
                 if (subtype_quants[k] > 0)

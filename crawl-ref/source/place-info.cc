@@ -113,18 +113,18 @@ PlaceInfo PlaceInfo::operator - (const PlaceInfo &other) const
     return copy;
 }
 
-PlaceInfo& player::get_place_info() const
+PlaceInfo& Player::get_place_info() const
 {
     return get_place_info(where_are_you);
 }
 
-PlaceInfo& player::get_place_info(branch_type branch) const
+PlaceInfo& Player::get_place_info(branch_type branch) const
 {
     ASSERT(branch < NUM_BRANCHES);
     return (PlaceInfo&) branch_info[branch];
 }
 
-void player::clear_place_info()
+void Player::clear_place_info()
 {
     global_xp_info = LevelXPInfo();
 
@@ -138,7 +138,7 @@ void player::clear_place_info()
     }
 }
 
-void player::set_place_info(PlaceInfo place_info)
+void Player::set_place_info(PlaceInfo place_info)
 {
     place_info.assert_validity();
 
@@ -148,7 +148,7 @@ void player::set_place_info(PlaceInfo place_info)
         branch_info[place_info.branch] = place_info;
 }
 
-vector<PlaceInfo> player::get_all_place_info(bool visited_only,
+vector<PlaceInfo> Player::get_all_place_info(bool visited_only,
                                              bool dungeon_only) const
 {
     vector<PlaceInfo> list;
@@ -228,12 +228,12 @@ LevelXPInfo LevelXPInfo::operator - (const LevelXPInfo &other) const
     return copy;
 }
 
-LevelXPInfo& player::get_level_xp_info()
+LevelXPInfo& Player::get_level_xp_info()
 {
     return get_level_xp_info(level_id::current());
 }
 
-LevelXPInfo& player::get_level_xp_info(const level_id &lev)
+LevelXPInfo& Player::get_level_xp_info(const level_id &lev)
 {
     ASSERT(lev.is_valid());
     ASSERT(lev.depth <= brdepth[lev.branch]);
@@ -247,7 +247,7 @@ LevelXPInfo& player::get_level_xp_info(const level_id &lev)
     return (LevelXPInfo &) level_xp_info[lev];
 }
 
-vector<LevelXPInfo> player::get_all_xp_info(bool must_have_kills) const
+vector<LevelXPInfo> Player::get_all_xp_info(bool must_have_kills) const
 {
     vector<LevelXPInfo> list;
 
@@ -277,7 +277,7 @@ vector<LevelXPInfo> player::get_all_xp_info(bool must_have_kills) const
     return list;
 }
 
-void player::set_level_xp_info(LevelXPInfo &xp_info)
+void Player::set_level_xp_info(LevelXPInfo &xp_info)
 {
     xp_info.assert_validity();
 

@@ -4,7 +4,7 @@
 
 struct mutation_def
 {
-    mutation_type mutation;
+    EMutationType mutation;
     short       weight;     ///< Commonality of the mutation; bigger = appears
                             /// more often.
     short       levels;     ///< The number of levels of the mutation.
@@ -21,7 +21,7 @@ struct mutation_def
 
 struct mutation_category_def
 {
-  mutation_type mutation;
+  EMutationType mutation;
   const char* short_desc;
 };
 

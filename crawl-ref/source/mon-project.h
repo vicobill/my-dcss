@@ -8,11 +8,11 @@
 #include "beam.h"
 #include "spl-cast.h"
 
-spret cast_iood(actor *caster, int pow, bolt *beam,
+ESpret cast_iood(Actor *caster, int pow, Bolt *beam,
                      float vx = 0, float vy = 0, int foe = MHITNOT,
                      bool fail = false, bool needs_tracer = true,
-                     monster_type orb_type = MONS_ORB_OF_DESTRUCTION,
+                     EMonsterType orb_type = MONS_ORB_OF_DESTRUCTION,
                      bool reacquire_target = false);
 void cast_iood_burst(int pow, int power_level, coord_def target);
-bool iood_act(monster& mon, bool no_trail = false);
+bool iood_act(Monster& mon, bool no_trail = false);
 dice_def iood_damage(int pow, int dist, bool random = true);

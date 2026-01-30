@@ -27,9 +27,9 @@
 #include "view.h"
 #include "viewchar.h"
 
-int englaciate(coord_def where, int pow, actor *agent)
+int englaciate(coord_def where, int pow, Actor *agent)
 {
-    actor *victim = actor_at(where);
+    Actor *victim = actor_at(where);
 
     if (!victim || victim == agent)
         return 0;
@@ -37,7 +37,7 @@ int englaciate(coord_def where, int pow, actor *agent)
     if (agent->is_monster() && mons_aligned(agent, victim))
         return 0; // don't let monsters hit friendlies
 
-    monster* mons = victim->as_monster();
+    Monster* mons = victim->as_monster();
 
     // Skip some ineligable monster categories
     if (victim->is_peripheral() || !could_harm(agent, mons))
@@ -79,14 +79,14 @@ int englaciate(coord_def where, int pow, actor *agent)
     return do_slow_monster(*mons, agent, duration * BASELINE_DELAY);
 }
 
-spret cast_englaciation(int pow, bool fail)
+ESpret cast_englaciation(int pow, bool fail)
 {
     fail_check();
     mpr("You radiate an aura of cold.");
     apply_area_visible([pow] (coord_def where) {
         return englaciate(where, pow, &you);
     }, you.pos());
-    return spret::success;
+    return ESpret::success;
 }
 
 /** Corona a monster.
@@ -95,7 +95,7 @@ spret cast_englaciation(int pow, bool fail)
  *  @param source The actor responsible for this.
  *  @returns true if it got backlit (even if it was already).
  */
-bool corona_monster(monster* mons, const actor* source)
+bool corona_monster(Monster* mons, const Actor* source)
 {
     const bool was_glowing = mons->backlit();
 
@@ -109,7 +109,7 @@ bool corona_monster(monster* mons, const actor* source)
     return true;
 }
 
-bool do_slow_monster(monster& mon, const actor* agent, int dur)
+bool do_slow_monster(Monster& mon, const Actor* agent, int dur)
 {
     if (mon.stasis())
         return true;
@@ -126,7 +126,7 @@ bool do_slow_monster(monster& mon, const actor* agent, int dur)
     return false;
 }
 
-bool silence_monster(monster& mon, const actor* agent, int dur)
+bool silence_monster(Monster& mon, const Actor* agent, int dur)
 {
     if (mon.add_ench(mon_enchant(ENCH_MUTE, agent, dur)))
     {
@@ -137,7 +137,7 @@ bool silence_monster(monster& mon, const actor* agent, int dur)
     return false;
 }
 
-bool enfeeble_monster(monster &mon, int pow)
+bool enfeeble_monster(Monster &mon, int pow)
 {
     const int res_margin = mon.check_willpower(&you, pow);
     vector<enchant_type> hexes;
@@ -176,7 +176,7 @@ bool enfeeble_monster(monster &mon, int pow)
     return simple_monster_message(mon, " is enfeebled!");
 }
 
-bool enfeeble_player(actor *source, int pow)
+bool enfeeble_player(Actor *source, int pow)
 {
     const int res_margin = you.check_willpower(source, pow);
     vector<duration_type> hexes;
@@ -218,17 +218,17 @@ bool enfeeble_player(actor *source, int pow)
     return true;
 }
 
-spret cast_vile_clutch(int pow, bolt &beam, bool fail)
+ESpret cast_vile_clutch(int pow, Bolt &beam, bool fail)
 {
-    spret result = zapping(ZAP_VILE_CLUTCH, pow, beam, true, nullptr, fail);
+    ESpret result = zapping(ZAP_VILE_CLUTCH, pow, beam, true, nullptr, fail);
 
-    if (result == spret::success)
+    if (result == ESpret::success)
         you.props[VILE_CLUTCH_POWER_KEY].get_int() = pow;
 
     return result;
 }
 
-bool start_ranged_constriction(actor& caster, actor& target, int duration,
+bool start_ranged_constriction(Actor& caster, Actor& target, int duration,
                                constrict_type type)
 {
     if (!caster.can_constrict(target, type))
@@ -274,7 +274,7 @@ string describe_rimeblight_damage(int pow, bool terse)
                         shards_damage.num, shards_damage.size);
 }
 
-bool maybe_spread_rimeblight(monster& victim, int power)
+bool maybe_spread_rimeblight(Monster& victim, int power)
 {
     if (!victim.has_ench(ENCH_RIMEBLIGHT)
         && !victim.is_peripheral()
@@ -288,7 +288,7 @@ bool maybe_spread_rimeblight(monster& victim, int power)
     return false;
 }
 
-bool apply_rimeblight(monster& victim, int power, bool quiet)
+bool apply_rimeblight(Monster& victim, int power, bool quiet)
 {
     if (victim.has_ench(ENCH_RIMEBLIGHT))
         return false;
@@ -307,7 +307,7 @@ bool apply_rimeblight(monster& victim, int power, bool quiet)
 
 void do_rimeblight_explosion(coord_def pos, int power, int size)
 {
-    bolt shards;
+    Bolt shards;
     zappy(ZAP_RIMEBLIGHT_SHARDS, power, false, shards);
     shards.ex_size = size;
     shards.source_id     = MID_PLAYER;
@@ -320,7 +320,7 @@ void do_rimeblight_explosion(coord_def pos, int power, int size)
     shards.explode();
 }
 
-void tick_rimeblight(monster& victim)
+void tick_rimeblight(Monster& victim)
 {
     const int pow = victim.props[RIMEBLIGHT_POWER_KEY].get_int();
     int ticks = victim.props[RIMEBLIGHT_TICKS_KEY].get_int();
@@ -348,14 +348,14 @@ void tick_rimeblight(monster& victim)
         victim.props[RIMEBLIGHT_TICKS_KEY] = (++ticks);
 }
 
-spret cast_sign_of_ruin(actor& caster, coord_def target, int duration, bool check_only)
+ESpret cast_sign_of_ruin(Actor& caster, coord_def target, int duration, bool check_only)
 {
-    vector<actor*> targets;
+    vector<Actor*> targets;
 
     // Gather targets (returning early if we're just checking if there are any)
     for (radius_iterator ri(target, 2, C_SQUARE, LOS_NO_TRANS); ri; ++ri)
     {
-        actor* act = actor_at(*ri);
+        Actor* act = actor_at(*ri);
         if (!act)
             continue;
 
@@ -365,7 +365,7 @@ spret cast_sign_of_ruin(actor& caster, coord_def target, int duration, bool chec
                 || act->is_monster() && !act->as_monster()->has_ench(ENCH_SIGN_OF_RUIN))
             {
                 if (check_only)
-                    return spret::success;
+                    return ESpret::success;
                 else
                     targets.push_back(act);
             }
@@ -374,13 +374,13 @@ spret cast_sign_of_ruin(actor& caster, coord_def target, int duration, bool chec
 
     // No targets were found
     if (check_only)
-        return spret::abort;
+        return ESpret::abort;
 
     // Show animation
     draw_ring_animation(target, 2, DARKGRAY, RED);
 
     // Apply signs
-    for (actor* act : targets)
+    for (Actor* act : targets)
     {
         if (act->is_player())
         {
@@ -397,10 +397,10 @@ spret cast_sign_of_ruin(actor& caster, coord_def target, int duration, bool chec
         }
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret cast_percussive_tempering(const actor& caster, monster& target, int power,
+ESpret cast_percussive_tempering(const Actor& caster, Monster& target, int power,
                                 bool fail)
 {
     fail_check();
@@ -413,7 +413,7 @@ spret cast_percussive_tempering(const actor& caster, monster& target, int power,
 
     flash_tile(target.pos(), WHITE, 0, TILE_BOLT_PERCUSSIVE_TEMPERING);
 
-    bolt shockwave;
+    Bolt shockwave;
     shockwave.set_agent(&caster);
     shockwave.attitude = caster.temp_attitude();
     shockwave.source = target.pos();
@@ -440,10 +440,10 @@ spret cast_percussive_tempering(const actor& caster, monster& target, int power,
         }
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
-bool is_valid_tempering_target(const monster& mon, const actor& caster, bool ignore_temp)
+bool is_valid_tempering_target(const Monster& mon, const Actor& caster, bool ignore_temp)
 {
     if (!mon.was_created_by(caster) || (!ignore_temp && mon.has_ench(ENCH_TEMPERED)))
         return false;
@@ -451,7 +451,7 @@ bool is_valid_tempering_target(const monster& mon, const actor& caster, bool ign
     mon_enchant summ = mon.get_ench(ENCH_SUMMON);
     if (summ.degree > 0)
     {
-        const spell_type spell = (spell_type)summ.degree;
+        const ESpellType spell = (ESpellType)summ.degree;
         // XXX: Bomblets are marked as created by the player cast of Monarch
         //      Bomb in order to track all detontation targets, but should *not*
         //      count as valid targets for Percussive Tempering despite this.
@@ -470,17 +470,17 @@ bool is_valid_tempering_target(const monster& mon, const actor& caster, bool ign
 // Actor friendliness doesn't matter - you are just as likely to attack allies
 // as enemies, though gods won't penance you for this action since it's not your
 // fault. The allies themselves may not be so generous!
-void do_vexed_attack(actor& attacker, bool always_hit_ally)
+void do_vexed_attack(Actor& attacker, bool always_hit_ally)
 {
     const bool has_attacks = attacker.is_player() ? true
                                 : mons_has_attacks(*attacker.as_monster(), true);
 
     vector<coord_def> empty_space;
-    vector<actor*> targs;
+    vector<Actor*> targs;
 
     for (adjacent_iterator ai(attacker.pos()); ai; ++ai)
     {
-        if (actor* targ = actor_at(*ai))
+        if (Actor* targ = actor_at(*ai))
         {
             if (!always_hit_ally || mons_aligned(&attacker, targ))
                 targs.push_back(targ);
@@ -516,7 +516,7 @@ void do_vexed_attack(actor& attacker, bool always_hit_ally)
     else
     {
         ASSERT(!targs.empty());
-        actor* victim = targs[random2(targs.size())];
+        Actor* victim = targs[random2(targs.size())];
         if (has_attacks)
         {
             melee_attack atk(&attacker, victim);
@@ -554,7 +554,7 @@ int gloom_success_chance(int power, int target_hd)
     return max(100 * numerator / denom, 0);
 }
 
-static bool _gloom_affect_target(actor *victim, const actor *agent, int pow)
+static bool _gloom_affect_target(Actor *victim, const Actor *agent, int pow)
 {
     if (victim->res_blind())
         return false;
@@ -586,10 +586,10 @@ static bool _gloom_affect_target(actor *victim, const actor *agent, int pow)
     return false;
 }
 
-spret cast_gloom(const actor *caster, int pow, bool fail, bool tracer)
+ESpret cast_gloom(const Actor *caster, int pow, bool fail, bool tracer)
 {
     int range = spell_range(SPELL_GLOOM, caster, pow);
-    auto vulnerable = [caster](const actor *act) -> bool
+    auto vulnerable = [caster](const Actor *act) -> bool
     {
         // No fedhas checks needed, plants can't be blinded by this.
         if (act->res_blind())
@@ -607,7 +607,7 @@ spret cast_gloom(const actor *caster, int pow, bool fail, bool tracer)
             if (!in_bounds(*ri))
                 continue;
 
-            const actor* victim = actor_at(*ri);
+            const Actor* victim = actor_at(*ri);
 
             if (!victim || !caster->can_see(*victim) || !vulnerable(victim))
                 continue;
@@ -617,7 +617,7 @@ spret cast_gloom(const actor *caster, int pow, bool fail, bool tracer)
                 // If this is a player tracer, consider blind monsters to be
                 // valid targets (since you *could* stand more duration on them.)
                 if (caster->is_player())
-                    return spret::success;
+                    return ESpret::success;
                 // But for monsters, it's generally a waste of time to reblind
                 // things which are already blind, so don't bother.
                 else
@@ -625,25 +625,25 @@ spret cast_gloom(const actor *caster, int pow, bool fail, bool tracer)
                     if ((victim->is_monster() && !victim->as_monster()->has_ench(ENCH_BLIND))
                         || (victim->is_player() && !you.duration[DUR_BLIND]))
                     {
-                        return spret::success;
+                        return ESpret::success;
                     }
                 }
             }
         }
 
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (caster->is_player())
     {
         auto hitfunc = find_spell_targeter(SPELL_GLOOM, pow, range);
         if (stop_attack_prompt(*hitfunc, "blind", vulnerable))
-            return spret::abort;
+            return ESpret::abort;
     }
 
     fail_check();
 
-    bolt beam;
+    Bolt beam;
     beam.name = "gloom";
     beam.flavour = BEAM_VISUAL;
     beam.origin_spell = SPELL_GLOOM;
@@ -663,7 +663,7 @@ spret cast_gloom(const actor *caster, int pow, bool fail, bool tracer)
     for (radius_iterator ri(caster->pos(), range, C_SQUARE, LOS_SOLID_SEE, true);
          ri; ++ri)
     {
-        actor* victim = actor_at(*ri);
+        Actor* victim = actor_at(*ri);
         if (victim && vulnerable(victim) && _gloom_affect_target(victim, caster, pow))
         {
             if (victim->is_monster())
@@ -673,5 +673,5 @@ spret cast_gloom(const actor *caster, int pow, bool fail, bool tracer)
         }
     }
 
-    return spret::success;
+    return ESpret::success;
 }

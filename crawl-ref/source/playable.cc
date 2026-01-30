@@ -86,7 +86,7 @@ static JsonNode *_species_apts(species_type sp)
     JsonNode *apts(json_mkobject());
     for (int i = SK_FIRST_SKILL; i < NUM_SKILLS; ++i)
     {
-        const skill_type sk(static_cast<skill_type>(i));
+        const ESkillType sk(static_cast<ESkillType>(i));
         const int apt(species_apt(sk, sp));
         if (apt != UNUSABLE_SKILL)
             json_append_member(apts, skill_name(sk), json_mknumber(apt));

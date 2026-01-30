@@ -18,24 +18,24 @@
 #include <functional>
 
 // Forward declarations.
-static bool _god_likes_killing(const monster& victim);
+static bool _god_likes_killing(const Monster& victim);
 
 /////////////////////////////////////////////////////////////////////
 // god_conduct_trigger
 
 god_conduct_trigger::god_conduct_trigger(
-    conduct_type c, int pg, bool kn, const monster* vict)
+    conduct_type c, int pg, bool kn, const Monster* vict)
   : conduct(c), pgain(pg), known(kn), victim(nullptr)
 {
     if (vict)
     {
-        victim.reset(new monster);
+        victim.reset(new Monster);
         *(victim.get()) = *vict;
     }
 }
 
 void god_conduct_trigger::set(conduct_type c, int pg, bool kn,
-                              const monster* vict)
+                              const Monster* vict)
 {
     conduct = c;
     pgain = pg;
@@ -43,7 +43,7 @@ void god_conduct_trigger::set(conduct_type c, int pg, bool kn,
     victim.reset(nullptr);
     if (vict)
     {
-        victim.reset(new monster);
+        victim.reset(new Monster);
         *victim.get() = *vict;
     }
 }
@@ -121,7 +121,7 @@ static void _handle_piety_penance(int piety_change, int piety_denom,
  * @param victim    The holy in question. (May be nullptr.)
  * @return          Whether DID_ATTACK_HOLY applies.
  */
-static bool _attacking_holy_matters(const monster* victim)
+static bool _attacking_holy_matters(const Monster* victim)
 {
     // Don't penalise the player for killing holies unless they were once
     // neutral, or were no-reward (e.g. created by wrath).
@@ -133,12 +133,12 @@ static bool _attacking_holy_matters(const monster* victim)
 #if (__GNUC__ * 100 + __GNUC_MINOR__ < 408) && !defined(__clang__)
 // g++ 4.7 incorrectly treats a function<> initialised from a null function
 // pointer as non-empty.
-typedef bool (*valid_victim_t)(const monster *);
-typedef void (*special_piety_t)(int &piety, int &denom, const monster* victim);
+typedef bool (*valid_victim_t)(const Monster *);
+typedef void (*special_piety_t)(int &piety, int &denom, const Monster* victim);
 #else
 // But g++ 5.x seems to have problems converting lambdas into function pointers?
-typedef function<bool (const monster *)> valid_victim_t;
-typedef function<void (int &piety, int &denom, const monster* victim)>
+typedef function<bool (const Monster *)> valid_victim_t;
+typedef function<void (int &piety, int &denom, const Monster* victim)>
     special_piety_t;
 #endif
 
@@ -167,7 +167,7 @@ struct dislike_response
     /// Apply this response to a given conduct, severity level, and victim.
     /// @param victim may be null.
     void operator()(conduct_type thing_done, int level, bool known,
-                    const monster *victim)
+                    const Monster *victim)
     {
         // if the conduct filters on affected monsters, & the relevant monster
         // isn't valid, don't trigger the conduct's consequences.
@@ -247,7 +247,7 @@ static dislike_response _on_attack_friend(const char* desc)
     {
         desc, true,
         1, 3, " forgives your inadvertent attack on an ally, just this once.",
-        nullptr, [] (const monster* victim) -> bool {
+        nullptr, [] (const Monster* victim) -> bool {
             dprf("hates friend : %d", god_hates_attacking_friend(you.religion, *victim));
             return god_hates_attacking_friend(you.religion, *victim);
         }
@@ -354,7 +354,7 @@ static peeve_map divine_peeves[] =
     {
         { DID_ATTACK_NEUTRAL, {
             "you attack non-hostile orcs", true,
-            1, 1, nullptr, nullptr, [] (const monster* victim) -> bool {
+            1, 1, nullptr, nullptr, [] (const Monster* victim) -> bool {
                 return victim
                     && mons_genus(victim->type) == MONS_ORC
                     && !victim->is_shapeshifter();
@@ -398,7 +398,7 @@ static peeve_map divine_peeves[] =
     peeve_map(),
 };
 
-string get_god_dislikes(god_type which_god)
+string get_god_dislikes(EGodType which_god)
 {
     // Return early for the special cases.
     if (which_god == GOD_NO_GOD || which_god == GOD_XOM)
@@ -488,7 +488,7 @@ struct like_response
     /// Apply this response to a given conduct, severity level, and victim.
     /// @param victim may be null.
     void operator()(conduct_type thing_done, int level, bool /*known*/,
-                    const monster *victim)
+                    const Monster *victim)
     {
         // if the conduct filters on affected monsters, & the relevant monster
         // isn't valid, don't trigger the conduct's consequences.
@@ -592,7 +592,7 @@ static like_response okawaru_kill(const char* desc)
     return
     {
         desc, false,
-        0, 0, 0, nullptr, [] (int &piety, int &denom, const monster* victim)
+        0, 0, 0, nullptr, [] (int &piety, int &denom, const Monster* victim)
         {
             piety = get_fuzzied_monster_difficulty(*victim);
             dprf("fuzzied monster difficulty: %4.2f", piety * 0.01);
@@ -616,7 +616,7 @@ static const like_response _fedhas_kill_living_response()
     {
         "you kill living beings", false,
         _piety_bonus_for_holiness(MH_NATURAL), 18, 0,
-        nullptr, [] (int &, int &, const monster* victim)
+        nullptr, [] (int &, int &, const Monster* victim)
         {
             if (victim && mons_class_can_leave_corpse(mons_species(victim->type)))
                 simple_god_message(" appreciates your contribution to the ecosystem.");
@@ -632,7 +632,7 @@ static const like_response _yred_kill_response()
     {
         nullptr, false,
         _piety_bonus_for_holiness(MH_NATURAL), 18, 0,
-        nullptr, [] (int &piety, int &, const monster* victim)
+        nullptr, [] (int &piety, int &, const Monster* victim)
         {
             if (victim)
             {
@@ -667,7 +667,7 @@ static const like_response _yred_kill_response()
 static const like_response EXPLORE_RESPONSE = {
     "you explore the world", false,
     0, 0, 0, nullptr,
-    [] (int &piety, int &/*denom*/, const monster* /*victim*/)
+    [] (int &piety, int &/*denom*/, const Monster* /*victim*/)
     {
         // piety = denom = level at the start of the function
         piety = 14;
@@ -694,7 +694,7 @@ static like_map divine_likes[] =
         { DID_KILL_NATURAL_EVIL, _on_kill("you kill evil beings", MH_DEMONIC, true) },
         { DID_SEE_MONSTER, {
             "you encounter other hostile creatures", false,
-            0, 0, 0, nullptr, [] (int &piety, int &denom, const monster* victim)
+            0, 0, 0, nullptr, [] (int &piety, int &denom, const Monster* victim)
             {
                 // don't give piety for seeing things we get piety for killing.
                 if (victim && victim->evil())
@@ -775,7 +775,7 @@ static like_map divine_likes[] =
         { DID_EXPLORATION, {
             "you explore the world", false,
             0, 0, 0, nullptr,
-            [] (int &piety, int &/*denom*/, const monster* /*victim*/)
+            [] (int &piety, int &/*denom*/, const Monster* /*victim*/)
             {
                 // piety = denom = level at the start of the function
                 piety = 20;
@@ -811,7 +811,7 @@ static like_map divine_likes[] =
         { DID_EXPLORATION, {
             "you explore the world outside of the Slime Pits", false,
             0, 0, 0, nullptr,
-            [] (int &piety, int &/*denom*/, const monster* /*victim*/)
+            [] (int &piety, int &/*denom*/, const Monster* /*victim*/)
             {
                 // piety = denom = level at the start of the function
                 piety = 26;
@@ -831,7 +831,7 @@ static like_map divine_likes[] =
         { DID_KILL_FAST, {
             "you kill non-sluggish things", false,
             -6, 18, 2, nullptr,
-            [] (int &piety, int &/*denom*/, const monster* victim)
+            [] (int &piety, int &/*denom*/, const Monster* victim)
             {
                 const int mons_speed = mons_base_speed(*victim);
                 dprf("Chei DID_KILL_FAST: %s base speed: %d",
@@ -856,7 +856,7 @@ static like_map divine_likes[] =
     {
         { DID_EXPLORATION, {
             nullptr, false, 0, 0, 0, nullptr,
-            [] (int &piety, int &denom, const monster* /*victim*/)
+            [] (int &piety, int &denom, const Monster* /*victim*/)
             {
                 piety = 0;
                 denom = 1;
@@ -873,7 +873,7 @@ static like_map divine_likes[] =
         { DID_EXPLORATION, {
             "you explore the world", false,
             0, 0, 0, nullptr,
-            [] (int &piety, int &/*denom*/, const monster* /*victim*/)
+            [] (int &piety, int &/*denom*/, const Monster* /*victim*/)
             {
                 // piety = denom = level at the start of the function
                 piety = 18;
@@ -894,7 +894,7 @@ static like_map divine_likes[] =
     {
         { DID_EXPLORATION, {
             nullptr, false, 0, 0, 0, nullptr,
-            [] (int &piety, int &denom, const monster* /*victim*/)
+            [] (int &piety, int &denom, const Monster* /*victim*/)
             {
                 piety = 0;
                 denom = 1;
@@ -911,7 +911,7 @@ static like_map divine_likes[] =
     {
         { DID_KILL_LIVING, _on_kill("you kill living beings", MH_NATURAL, false,
                                   [](int &piety, int &denom,
-                                     const monster* /*victim*/)
+                                     const Monster* /*victim*/)
             {
                 piety *= 4;
                 denom *= 3;
@@ -928,7 +928,7 @@ static like_map divine_likes[] =
         { DID_HURT_FOE, {
             "you hurt your foes; however, effects that cause damage over "
             "time do not interest Uskayaw", true, 1, 1, 0, nullptr,
-            [] (int &/*piety*/, int &denom, const monster* /*victim*/)
+            [] (int &/*piety*/, int &denom, const Monster* /*victim*/)
             {
                 denom = 1;
             }
@@ -954,13 +954,13 @@ static like_map divine_likes[] =
  * Will your god give you piety for killing the given monster, assuming that
  * its death triggers a conduct that the god sometimes likes?
  */
-static bool _god_likes_killing(const monster& victim)
+static bool _god_likes_killing(const Monster& victim)
 {
     return !god_hates_attacking_friend(you.religion, victim);
 }
 
 static void _handle_your_gods_response(conduct_type thing_done, int level,
-                                       bool known, const monster* victim)
+                                       bool known, const Monster* victim)
 {
     COMPILE_CHECK(ARRAYSZ(divine_peeves) == NUM_GODS);
     COMPILE_CHECK(ARRAYSZ(divine_likes) == NUM_GODS);
@@ -994,14 +994,14 @@ static void _handle_your_gods_response(conduct_type thing_done, int level,
  * @param thing_done        The conduct in question.
  * @param victim            The deceased. (RIP.)
  */
-void did_kill_conduct(conduct_type thing_done, const monster &victim)
+void did_kill_conduct(conduct_type thing_done, const Monster &victim)
 {
     did_god_conduct(thing_done, victim.get_experience_level(), true, &victim);
 }
 
 // This function is the merger of done_good() and naughty().
 void did_god_conduct(conduct_type thing_done, int level, bool known,
-                     const monster* victim)
+                     const Monster* victim)
 {
     ASSERT(!crawl_state.game_is_arena());
 
@@ -1020,7 +1020,7 @@ void god_conduct_turn_start()
     _first_attack_was_friendly.clear();
 }
 
-void set_attack_conducts(god_conduct_trigger conduct[3], const monster &mon,
+void set_attack_conducts(god_conduct_trigger conduct[3], const Monster &mon,
                          bool known)
 {
     // We need to examine the monster before it has been reset.
@@ -1050,7 +1050,7 @@ void set_attack_conducts(god_conduct_trigger conduct[3], const monster &mon,
     _first_attack_conduct.insert(mid);
 }
 
-string get_god_likes(god_type which_god)
+string get_god_likes(EGodType which_god)
 {
     switch (which_god)
     {
@@ -1149,8 +1149,8 @@ conduct_type god_hates_item_handling(const item_def& item)
  * @param flavor            The flavour of damage done
  * @param kill_type         The category of damage source (eg: clouds)
  */
-void did_hurt_monster(const monster &victim, int damage_done,
-                      beam_type flavour, kill_method_type kill_type)
+void did_hurt_monster(const Monster &victim, int damage_done,
+                      EBeamType flavour, kill_method_type kill_type)
 {
     if (flavour == BEAM_SHARED_PAIN
         || flavour == BEAM_STICKY_FLAME
@@ -1188,7 +1188,7 @@ void did_hurt_monster(const monster &victim, int damage_done,
  * @param god   the god to check against
  * @returns true if you will definitely lose piety/get penance/be excommunicated
  */
-bool god_punishes_memorising_spells(god_type god)
+bool god_punishes_memorising_spells(EGodType god)
 {
     if (map_find(divine_peeves[god], DID_SPELL_MEMORISE))
         return true;
@@ -1206,7 +1206,7 @@ bool god_punishes_memorising_spells(god_type god)
  * @param god   the god to check against
  * @returns true if you will definitely lose piety/get penance/be excommunicated
  */
-bool god_punishes_spell(spell_type spell, god_type god)
+bool god_punishes_spell(ESpellType spell, EGodType god)
 {
     if (map_find(divine_peeves[god], DID_SPELL_CASTING))
         return true;

@@ -18,7 +18,7 @@
  */
 LUAFN(l_spells_memorised)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     PLUARET(boolean, you.has_spell(spell));
 }
 
@@ -29,7 +29,7 @@ LUAFN(l_spells_memorised)
  */
 LUAFN(l_spells_letter)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     if (!you.has_spell(spell))
     {
         lua_pushnil(ls);
@@ -48,7 +48,7 @@ LUAFN(l_spells_letter)
  */
 LUAFN(l_spells_level)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     PLUARET(integer, spell_difficulty(spell));
 }
 
@@ -59,7 +59,7 @@ LUAFN(l_spells_level)
  */
 LUAFN(l_spells_mana_cost)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     PLUARET(integer, spell_mana(spell));
 }
 
@@ -70,7 +70,7 @@ LUAFN(l_spells_mana_cost)
  */
 LUAFN(l_spells_range)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     PLUARET(integer, spell_range(spell, &you));
 }
 
@@ -81,7 +81,7 @@ LUAFN(l_spells_range)
  */
 LUAFN(l_spells_max_range)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     PLUARET(integer, calc_spell_range(spell, spell_power_cap(spell), true));
 }
 
@@ -92,7 +92,7 @@ LUAFN(l_spells_max_range)
  */
 LUAFN(l_spells_min_range)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     PLUARET(integer, calc_spell_range(spell, 0, true));
 }
 
@@ -113,7 +113,7 @@ LUAFN(l_spells_min_range)
  */
 LUAFN(l_spells_path)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     zap_type zap = spell_to_zap(spell);
     int power = calc_spell_power(spell);
     int range = calc_spell_range(spell, power, true);
@@ -133,7 +133,7 @@ LUAFN(l_spells_path)
     s.y = lua_isnumber(ls, 5) ? lua_tointeger(ls, 5) : 0;
     coord_def src = player2grid(s);
 
-    bolt beam;
+    Bolt beam;
     beam.set_agent(&you);
     beam.source = src;
     beam.attitude = ATT_FRIENDLY;
@@ -171,7 +171,7 @@ LUAFN(l_spells_path)
  */
 LUAFN(l_spells_fail)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     PLUARET(integer, failure_rate_to_int(raw_spell_fail(spell)));
 }
 
@@ -188,7 +188,7 @@ LUAFN(l_spells_fail)
  */
 LUAFN(l_spells_fail_severity)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     PLUARET(integer, fail_severity(spell));
 }
 
@@ -199,7 +199,7 @@ LUAFN(l_spells_fail_severity)
  */
 LUAFN(l_spells_power_perc)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     PLUARET(integer, spell_power_percent(spell));
 }
 
@@ -210,7 +210,7 @@ LUAFN(l_spells_power_perc)
  */
 LUAFN(l_spells_power)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     PLUARET(integer, power_to_barcount(calc_spell_power(spell)));
 }
 
@@ -221,7 +221,7 @@ LUAFN(l_spells_power)
  */
 LUAFN(l_spells_max_power)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     PLUARET(integer, power_to_barcount(spell_power_cap(spell)));
 }
 
@@ -232,7 +232,7 @@ LUAFN(l_spells_max_power)
  */
 LUAFN(l_spells_dir_or_target)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     const spell_flags flags = get_spell_flags(spell);
     PLUARET(boolean, bool(flags & spflag::dir_or_target));
 }
@@ -244,7 +244,7 @@ LUAFN(l_spells_dir_or_target)
  */
 LUAFN(l_spells_target)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     const spell_flags flags = get_spell_flags(spell);
     PLUARET(boolean, bool(flags & spflag::target));
 }
@@ -266,7 +266,7 @@ LUAFN(l_spells_dir)
  */
 LUAFN(l_spells_targ_obj)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     const spell_flags flags = get_spell_flags(spell);
     PLUARET(boolean, bool(flags & spflag::obj));
 }
@@ -278,8 +278,8 @@ LUAFN(l_spells_targ_obj)
  */
 LUAFN(l_spells_god_likes)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
-    god_type god = you.religion;
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    EGodType god = you.religion;
     if (lua_gettop(ls) > 1)
     {
         const char *godname = luaL_checkstring(ls, 2);
@@ -296,8 +296,8 @@ LUAFN(l_spells_god_likes)
  */
 LUAFN(l_spells_god_hates)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
-    god_type god = you.religion;
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    EGodType god = you.religion;
     if (lua_gettop(ls) > 1)
     {
         const char *godname = luaL_checkstring(ls, 2);
@@ -321,7 +321,7 @@ static int l_spells_cast(lua_State *ls)
     if (you.turn_is_over)
         return 0;
     const string spell_name = luaL_checkstring(ls, 1);
-    spell_type spell = spell_by_name(spell_name, false);
+    ESpellType spell = spell_by_name(spell_name, false);
     if (!is_valid_spell(spell))
     {
         luaL_argerror(ls, 1, ("Invalid spell: " + spell_name).c_str());
@@ -345,7 +345,7 @@ static int l_spells_cast(lua_State *ls)
 static int l_spells_describe(lua_State *ls)
 {
     const string spell_name = luaL_checkstring(ls, 1);
-    spell_type spell = spell_by_name(spell_name, false);
+    ESpellType spell = spell_by_name(spell_name, false);
     if (!is_valid_spell(spell))
     {
         luaL_argerror(ls, 1, ("Invalid spell: " + spell_name).c_str());

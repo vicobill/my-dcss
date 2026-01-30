@@ -44,7 +44,7 @@
 
 map<mid_t, companion> companion_list;
 
-companion::companion(const monster& m)
+companion::companion(const Monster& m)
     : mons(follower(m)), level(level_id::current()), timestamp(you.elapsed_time)
 {
 }
@@ -55,14 +55,14 @@ void init_companions()
     apostles.clear();
 }
 
-void add_companion(monster* mons)
+void add_companion(Monster* mons)
 {
     ASSERT(mons->alive());
     remove_unique_annotation(mons);
     companion_list[mons->mid] = companion(*mons);
 }
 
-void remove_companion(monster* mons)
+void remove_companion(Monster* mons)
 {
     set_unique_annotation(mons);
     companion_list.erase(mons->mid);
@@ -72,7 +72,7 @@ void remove_bound_soul_companion()
 {
     for (auto &entry : companion_list)
     {
-        monster* mons = monster_by_mid(entry.first);
+        Monster* mons = monster_by_mid(entry.first);
         if (!mons)
             mons = &entry.second.mons.mons;
         if (mons->type == MONS_BOUND_SOUL)
@@ -83,11 +83,11 @@ void remove_bound_soul_companion()
     }
 }
 
-void remove_all_companions(god_type god)
+void remove_all_companions(EGodType god)
 {
     for (auto i = companion_list.begin(); i != companion_list.end();)
     {
-        monster* mons = monster_by_mid(i->first);
+        Monster* mons = monster_by_mid(i->first);
         if (!mons)
             mons = &i->second.mons.mons;
         if (mons_is_god_gift(*mons, god))
@@ -101,7 +101,7 @@ void remove_all_companions(god_type god)
         apostles.clear();
 }
 
-void move_companion_to(const monster* mons, const level_id lid)
+void move_companion_to(const Monster* mons, const level_id lid)
 {
     // If it's taking stairs, that means the player is heading ahead of it,
     // so we shouldn't relocate the monster until it actually arrives
@@ -118,7 +118,7 @@ void update_companions()
 {
     for (auto &entry : companion_list)
     {
-        monster* mons = monster_by_mid(entry.first);
+        Monster* mons = monster_by_mid(entry.first);
         if (mons)
         {
             if (mons->is_divine_companion())
@@ -145,7 +145,7 @@ bool recall_offlevel_ally(mid_t mid)
         return false;
 
     companion* comp = &companion_list[mid];
-    monster* mons = comp->mons.place(true);
+    Monster* mons = comp->mons.place(true);
     if (!mons)
         return false;
 
@@ -212,7 +212,7 @@ void wizard_list_companions()
     for (auto &entry : companion_list)
     {
         companion &comp = entry.second;
-        monster &mon = comp.mons.mons;
+        Monster &mon = comp.mons.mons;
         mprf("%s (%d)(%s:%d)", mon.name(DESC_PLAIN, true).c_str(), mon.mid,
              branches[comp.level.branch].abbrevname, comp.level.depth);
     }
@@ -244,13 +244,13 @@ mid_t hepliaklqana_ancestor()
  *
  * @return  The player's ancestor, or nullptr if none exists.
  */
-monster* hepliaklqana_ancestor_mon()
+Monster* hepliaklqana_ancestor_mon()
 {
     const mid_t ancestor_mid = hepliaklqana_ancestor();
     if (ancestor_mid == MID_NOBODY)
         return nullptr;
 
-    monster* ancestor = monster_by_mid(ancestor_mid);
+    Monster* ancestor = monster_by_mid(ancestor_mid);
     if (ancestor)
         return ancestor;
 
@@ -269,7 +269,7 @@ bool ancestor_full_hp()
 {
     if (you.religion == GOD_HEPLIAKLQANA)
     {
-        monster* ancestor = monster_by_mid(hepliaklqana_ancestor());
+        Monster* ancestor = monster_by_mid(hepliaklqana_ancestor());
         if (ancestor == nullptr)
             return true;
         return !you.can_see(*ancestor)
@@ -293,7 +293,7 @@ void fixup_bad_companions()
     }
 }
 
-bool maybe_bad_priest_monster(const monster &mons)
+bool maybe_bad_priest_monster(const Monster &mons)
 {
     // prior to e6d7efa92cb0, if a follower got polymorphed to a form that
     // satisfied is_priest, its god got cleared. This resulted in Beogh
@@ -304,7 +304,7 @@ bool maybe_bad_priest_monster(const monster &mons)
                         && mons.god == GOD_NAMELESS;
 }
 
-void fixup_bad_priest_monster(monster &mons)
+void fixup_bad_priest_monster(Monster &mons)
 {
     if (!maybe_bad_priest_monster(mons))
         return;
@@ -318,17 +318,17 @@ void fixup_bad_priest_monster(monster &mons)
 const int FIRST_RECRUITED_APOSTLE = 1;
 vector<apostle_data> apostles;
 
-apostle_data::apostle_data(const monster& m) : state(STATE_ALIVE),
+apostle_data::apostle_data(const Monster& m) : state(STATE_ALIVE),
     corpse_location(level_id::current()), vengeance_bonus(0)
 {
     apostle = follower(m);
 }
 
-monster* apostle_data::restore()
+Monster* apostle_data::restore()
 {
     state = STATE_ALIVE;
     vengeance_bonus = 0;
-    monster* ret = apostle.place(true);
+    Monster* ret = apostle.place(true);
 
     if (ret)
         add_companion(ret);
@@ -345,7 +345,7 @@ static void _remove_offlevel_companion(mid_t mid)
         return;
 
     le.go_to(companion_list[mid].level);
-    monster* dist_real = monster_by_mid(mid);
+    Monster* dist_real = monster_by_mid(mid);
     remove_companion(dist_real);
     monster_die(*dist_real, KILL_RESET, -1, true);
 }
@@ -365,7 +365,7 @@ void beogh_do_ostracism()
                 _remove_offlevel_companion(mid);
             else
             {
-                monster* real = monster_by_mid(mid);
+                Monster* real = monster_by_mid(mid);
                 remove_companion(real);
                 monster_die(*real, KILL_RESET, -1, true);
             }
@@ -441,7 +441,7 @@ static coord_def _find_suitable_apostle_pos()
     return coord_def(0, 0);
 }
 
-static monster* _generate_random_apostle(int pow, int band_pow, coord_def pos)
+static Monster* _generate_random_apostle(int pow, int band_pow, coord_def pos)
 {
     mgen_data mg(MONS_ORC_APOSTLE, BEH_HOSTILE, pos, MHITYOU, MG_AUTOFOE);
     apostle_type type = random_choose(APOSTLE_WARRIOR,
@@ -471,7 +471,7 @@ static bool _try_generate_apostle_challenge(int pow, int band_pow)
     if (pos.origin())
         return false;
 
-    monster* apostle = _generate_random_apostle(pow, band_pow, pos);
+    Monster* apostle = _generate_random_apostle(pow, band_pow, pos);
 
     if (!apostle)
         return false;
@@ -601,7 +601,7 @@ void flee_apostle_challenge()
     take_note(Note(NOTE_FLED_CHALLENGE));
 }
 
-void win_apostle_challenge(monster& apostle)
+void win_apostle_challenge(Monster& apostle)
 {
     mons_speaks_msg(&apostle, getSpeakString("orc_apostle_yield"), MSGCH_TALK);
     you.duration[DUR_BEOGH_DIVINE_CHALLENGE] = 0;
@@ -666,7 +666,7 @@ void win_apostle_challenge(monster& apostle)
 
 void end_beogh_recruit_window()
 {
-    monster* apostle = monster_by_mid(apostles[0].apostle.mons.mid);
+    Monster* apostle = monster_by_mid(apostles[0].apostle.mons.mid);
     if (apostle && !mons_is_god_gift(*apostle))
     {
         simple_monster_message(*apostle, " is recalled by the power of Beogh.");
@@ -680,7 +680,7 @@ string get_apostle_name(int slot, bool with_title)
     if (slot > static_cast<int>(apostles.size()) - 1)
         return "Buggy Apostle";
 
-    const monster& apostle = apostles[slot].apostle.mons;
+    const Monster& apostle = apostles[slot].apostle.mons;
     string name = apostle.name(DESC_PLAIN, true);
     if (with_title)
         name += ", " + apostle_type_names[apostle.props[APOSTLE_TYPE_KEY].get_int()];
@@ -690,7 +690,7 @@ string get_apostle_name(int slot, bool with_title)
 
 void beogh_recruit_apostle()
 {
-    monster* real = monster_by_mid(apostles[0].apostle.mons.mid);
+    Monster* real = monster_by_mid(apostles[0].apostle.mons.mid);
 
     string msg;
 
@@ -787,7 +787,7 @@ void beogh_dismiss_apostle(int slot)
     {
         level_excursion le;
         le.go_to(companion_list[mid].level);
-        monster* dist_real = monster_by_mid(mid);
+        Monster* dist_real = monster_by_mid(mid);
 
         // While this should almost always find the original,let's double-check.
         if (dist_real)
@@ -798,7 +798,7 @@ void beogh_dismiss_apostle(int slot)
     }
     else
     {
-        monster* real = monster_by_mid(mid);
+        Monster* real = monster_by_mid(mid);
         if (real)
         {
             if (you.can_see(*real))
@@ -849,7 +849,7 @@ static int _get_apostle_revival_cost()
     return amount;
 }
 
-static apostle_data& _get_saved_apostle(const monster& apostle)
+static apostle_data& _get_saved_apostle(const Monster& apostle)
 {
     for (unsigned int i = FIRST_RECRUITED_APOSTLE; i < apostles.size(); ++i)
     {
@@ -878,7 +878,7 @@ bool beogh_apostle_is_alive(int slot)
 
 // Returns whether a given apostle has a name that does not appear among any of
 // the apostles the player currently has.
-bool apostle_has_unique_name(const monster& apostle)
+bool apostle_has_unique_name(const Monster& apostle)
 {
     for (unsigned int i = FIRST_RECRUITED_APOSTLE; i < apostles.size(); ++i)
     {
@@ -892,7 +892,7 @@ bool apostle_has_unique_name(const monster& apostle)
     return true;
 }
 
-void beogh_swear_vengeance(const monster& apostle)
+void beogh_swear_vengeance(const Monster& apostle)
 {
     bool already_avenging = you.duration[DUR_BEOGH_SEEKING_VENGEANCE];
     if (!already_avenging)
@@ -906,7 +906,7 @@ void beogh_swear_vengeance(const monster& apostle)
     int vengeance_num = you.props[BEOGH_VENGEANCE_NUM_KEY].get_int();
     for (radius_iterator ri(apostle.pos(), LOS_NO_TRANS, true); ri; ++ri)
     {
-        monster* mon = monster_at(*ri);
+        Monster* mon = monster_at(*ri);
         if (mon && !mon->wont_attack() && !mon->is_firewood()
             // This isn't redundant with wont_attack here, but additionally
             // prevents marking frenzied apostles
@@ -941,7 +941,7 @@ void beogh_swear_vengeance(const monster& apostle)
         you.props[BEOGH_RES_PIETY_GAINED_KEY].get_int() += (cost * 2 / 3);
 }
 
-void beogh_follower_banished(monster& apostle)
+void beogh_follower_banished(Monster& apostle)
 {
     // Don't swear vengeance when this happens, and set a smaller randomized piety
     // revival counter instead, additionally marking this follower as banished.
@@ -1030,7 +1030,7 @@ void beogh_resurrect_followers(bool end_ostracism_only)
         // Attempt to place our revived apostle next to us. If this fails somehow,
         // they will still be added to the companion list so they can be recalled
         // later.
-        monster* apostle = apostles[dead_apostles[i]].restore();
+        Monster* apostle = apostles[dead_apostles[i]].restore();
         if (apostle)
         {
             if (was_banished[i])
@@ -1106,7 +1106,7 @@ static const char* _apostle_type_colours[] =
 
 // XXX: Duplicates calculations in melee_attack that are also duplicated in
 //      _monster_attacks_description. Sadness.
-static int _calc_attack_damage(const monster& apostle)
+static int _calc_attack_damage(const Monster& apostle)
 {
     const item_def* weapon = apostle.weapon();
     return mons_attack_spec(apostle, 0, false).damage
@@ -1117,7 +1117,7 @@ static int _calc_attack_damage(const monster& apostle)
 string apostle_short_description(int slot)
 {
     apostle_data& apostle_d = apostles[slot];
-    monster& apostle = *apostle_d.apostle.peek();
+    Monster& apostle = *apostle_d.apostle.peek();
     const apostle_type atype
         = static_cast<apostle_type>(apostle.props[APOSTLE_TYPE_KEY].get_int());
 

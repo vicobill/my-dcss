@@ -163,7 +163,7 @@ private:
  * @param soh_name  The name of the monster; e.g. "Serpent of Hell dis".
  * @return          The corresponding enum; e.g. MONS_SERPENT_OF_HELL_DIS.
  */
-static monster_type _soh_type(string &soh_name)
+static EMonsterType _soh_type(string &soh_name)
 {
     // If no branch or no valid branch was specified, this will be "hell", in
     // which case we default to Gehenna below.
@@ -193,13 +193,13 @@ static bool _is_soh(string name)
     return starts_with(lowercase(name), "serpent of hell");
 }
 
-static string _soh_name(monster_type m_type)
+static string _soh_name(EMonsterType m_type)
 {
     branch_type b = serpent_of_hell_branch(m_type);
     return string("Serpent of Hell (") + branches[b].longname + ")";
 }
 
-static monster_type _mon_by_name(string name)
+static EMonsterType _mon_by_name(string name)
 {
     return _is_soh(name) ? _soh_type(name) : get_monster_by_name(name);
 }
@@ -327,7 +327,7 @@ vector<string> LookupType::get_desc_keys(string regex) const
                 school = _school;
         }
 
-        for (spell_type i = SPELL_NO_SPELL; i < NUM_SPELLS; ++i)
+        for (ESpellType i = SPELL_NO_SPELL; i < NUM_SPELLS; ++i)
         {
             if ((get_spell_disciplines(i) & school) && is_player_book_spell(i))
             {
@@ -358,7 +358,7 @@ static vector<string> _get_monster_keys(char32_t showchar)
 {
     vector<string> mon_keys;
 
-    for (monster_type i = MONS_0; i < NUM_MONSTERS; ++i)
+    for (EMonsterType i = MONS_0; i < NUM_MONSTERS; ++i)
     {
         if (i == MONS_PROGRAM_BUG)
             continue;
@@ -408,7 +408,7 @@ static vector<string> _get_god_keys()
 
     for (int i = GOD_NO_GOD + 1; i < NUM_GODS; i++)
     {
-        god_type which_god = static_cast<god_type>(i);
+        EGodType which_god = static_cast<EGodType>(i);
 #if TAG_MAJOR_VERSION == 34
         // XXX: currently disabled.
         if (which_god != GOD_PAKELLAS)
@@ -454,7 +454,7 @@ static vector<string> _get_cloud_keys()
 static vector<string> _get_skill_keys()
 {
     vector<string> names;
-    for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+    for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
     {
         const string name = lowercase_string(skill_name(sk));
 #if TAG_MAJOR_VERSION == 34
@@ -469,7 +469,7 @@ static vector<string> _get_skill_keys()
 
 static bool _monster_filter(string key, string /*body*/)
 {
-    const monster_type mon_num = _mon_by_name(key);
+    const EMonsterType mon_num = _mon_by_name(key);
     return mons_class_flag(mon_num, M_CANT_SPAWN)
            || mons_is_tentacle_segment(mon_num);
 }
@@ -479,7 +479,7 @@ static bool _spell_filter(string key, string /*body*/)
     if (!strip_suffix(key, "spell"))
         return true;
 
-    spell_type spell = spell_by_name(key);
+    ESpellType spell = spell_by_name(key);
 
     if (spell == SPELL_NO_SPELL)
         return true;
@@ -546,7 +546,7 @@ static void _recap_mon_keys(vector<string> &keys)
     {
         if (!_is_soh(keys[i]))
         {
-            monster_type type = get_monster_by_name(keys[i]);
+            EMonsterType type = get_monster_by_name(keys[i]);
             // No "the Royal Jelly".
             keys[i] = remove_prepended_the(mons_type_name(type, DESC_PLAIN));
         }
@@ -638,10 +638,10 @@ static MenuEntry* _monster_menu_gen(char letter, const string &str,
 {
     // Create and store fake monsters, so the menu code will
     // have something valid to refer to.
-    monster_type m_type = _mon_by_name(str);
+    EMonsterType m_type = _mon_by_name(str);
     const string name = _is_soh(str) ? _soh_name(m_type) : str;
 
-    monster_type base_type = MONS_NO_MONSTER;
+    EMonsterType base_type = MONS_NO_MONSTER;
     // HACK: Set an arbitrary humanoid monster as base type.
     if (mons_class_is_zombified(m_type))
         base_type = MONS_GOBLIN;
@@ -741,7 +741,7 @@ static MenuEntry* _ability_menu_gen(char letter, const string &str, string &key)
 {
     MenuEntry* me = _simple_menu_gen(letter, str, key);
 
-    const ability_type ability = ability_by_name(str);
+    const EAbilityType ability = ability_by_name(str);
     if (ability != ABIL_NON_ABILITY)
         me->add_tile(tile_def(tileidx_ability(ability)));
 
@@ -765,7 +765,7 @@ static MenuEntry* _spell_menu_gen(char letter, const string &str, string &key)
 {
     MenuEntry* me = _simple_menu_gen(letter, str, key);
 
-    const spell_type spell = spell_by_name(str);
+    const ESpellType spell = spell_by_name(str);
     if (spell != SPELL_NO_SPELL)
         me->add_tile(tile_def(tileidx_spell(spell)));
     me->colour = is_player_spell(spell) ? WHITE
@@ -781,7 +781,7 @@ static MenuEntry* _skill_menu_gen(char letter, const string &str, string &key)
 {
     MenuEntry* me = _simple_menu_gen(letter, str, key);
 
-    const skill_type skill = str_to_skill_safe(str);
+    const ESkillType skill = str_to_skill_safe(str);
     me->add_tile(tile_def(tileidx_skill(skill, TRAINING_ENABLED)));
 
     return me;
@@ -834,7 +834,7 @@ static MenuEntry* _mut_menu_gen(char letter, const string &str, string &key)
 {
     MenuEntry* me = _simple_menu_gen(letter, str, key);
 
-    const mutation_type mut = mutation_from_name(str, false);
+    const EMutationType mut = mutation_from_name(str, false);
     if (mut == NUM_MUTATIONS)
         return me;
 
@@ -897,7 +897,7 @@ vector<string> LookupType::matching_keys(string regex) const
     return key_list;
 }
 
-static string _mons_desc_key(monster_type type)
+static string _mons_desc_key(EMonsterType type)
 {
     // No "the Royal Jelly".
     string name = remove_prepended_the(mons_type_name(type, DESC_PLAIN));
@@ -1049,7 +1049,7 @@ static int _describe_generic(const string &key, const string &suffix,
     return _describe_key(key, suffix, footer, "");
 }
 
-static map<monster_type, monster_type> draconian_job_to_colour =
+static map<EMonsterType, EMonsterType> draconian_job_to_colour =
 {
     { MONS_DRACONIAN_STORMCALLER,   MONS_WHITE_DRACONIAN },
     { MONS_DRACONIAN_MONK,          MONS_GREEN_DRACONIAN },
@@ -1070,7 +1070,7 @@ static map<monster_type, monster_type> draconian_job_to_colour =
 static int _describe_monster(const string &key, const string &suffix,
                              string footer)
 {
-    const monster_type mon_num = _mon_by_name(key);
+    const EMonsterType mon_num = _mon_by_name(key);
     ASSERT(mon_num != MONS_PROGRAM_BUG);
     // Don't attempt to get more information on ghost demon
     // monsters, as the ghost struct has not been initialised, which
@@ -1079,7 +1079,7 @@ static int _describe_monster(const string &key, const string &suffix,
     if (mons_is_ghost_demon(mon_num) || mons_class_is_zombified(mon_num))
         return _describe_generic(key, suffix, footer);
 
-    monster_type base_type = MONS_NO_MONSTER;
+    EMonsterType base_type = MONS_NO_MONSTER;
     if (mons_is_draconian_job(mon_num))
     {
         // Classed draconians have a fixed colour per job since 0.28
@@ -1114,7 +1114,7 @@ static int _describe_spell(const string &key, const string &suffix,
                              string /*footer*/)
 {
     const string spell_name = key.substr(0, key.size() - suffix.size());
-    const spell_type spell = spell_by_name(spell_name, true);
+    const ESpellType spell = spell_by_name(spell_name, true);
     ASSERT(spell != SPELL_NO_SPELL);
     describe_spell(spell);
     return 0;
@@ -1124,7 +1124,7 @@ static int _describe_skill(const string &key, const string &suffix,
                              string /*footer*/)
 {
     const string skill_name = key.substr(0, key.size() - suffix.size());
-    const skill_type skill = skill_from_name(skill_name.c_str());
+    const ESkillType skill = skill_from_name(skill_name.c_str());
     describe_skill(skill);
     return 0;
 }
@@ -1133,7 +1133,7 @@ static int _describe_ability(const string &key, const string &suffix,
                              string /*footer*/)
 {
     const string abil_name = key.substr(0, key.size() - suffix.size());
-    const ability_type abil = ability_by_name(abil_name.c_str());
+    const EAbilityType abil = ability_by_name(abil_name.c_str());
     describe_ability(abil);
     return 0;
 }
@@ -1230,7 +1230,7 @@ static int _describe_feature(const string &key, const string &suffix,
 static int _describe_god(const string &key, const string &/*suffix*/,
                           string /*footer*/)
 {
-    const god_type which_god = str_to_god(key);
+    const EGodType which_god = str_to_god(key);
     ASSERT(which_god != GOD_NO_GOD);
     describe_god(which_god);
 
@@ -1356,7 +1356,7 @@ static int _describe_mutation(const string &key, const string &suffix,
                               string /*footer*/)
 {
     const string mutation_name = key.substr(0, key.size() - suffix.size());
-    const mutation_type mutation = mutation_from_name(mutation_name.c_str(),
+    const EMutationType mutation = mutation_from_name(mutation_name.c_str(),
                                                       false);
     if (mutation == NUM_MUTATIONS) // oops! someone messed up!
     {

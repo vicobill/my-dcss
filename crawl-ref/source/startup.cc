@@ -228,7 +228,7 @@ static void _zap_los_monsters()
                 destroy_item(item);
         }
 
-        monster* mon = monster_at(*ri);
+        Monster* mon = monster_at(*ri);
         if (mon == nullptr || !mons_is_threatening(*mon) || mon->friendly())
             continue;
 
@@ -239,7 +239,7 @@ static void _zap_los_monsters()
         {
             if (mons_is_elven_twin(mon))
             {
-                if (monster* sibling = mons_find_elven_twin_of(mon))
+                if (Monster* sibling = mons_find_elven_twin_of(mon))
                     monster_die(*sibling, KILL_RESET, NON_MONSTER, true);
             }
         }

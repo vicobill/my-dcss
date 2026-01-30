@@ -140,7 +140,7 @@ static int dgn_set_random_mon_list(lua_State *ls)
                 name = "nothing";
             else
             {
-                name = mons_type_name(static_cast<monster_type>(mon.type),
+                name = mons_type_name(static_cast<EMonsterType>(mon.type),
                                       DESC_PLAIN);
             }
         }
@@ -181,7 +181,7 @@ static int dgn_mons_from_mid(lua_State *ls)
 {
     const int mid = luaL_safe_checkint(ls, 1);
 
-    monster* mons = monster_by_mid(mid);
+    Monster* mons = monster_by_mid(mid);
 
     if (mons && mons->type != MONS_NO_MONSTER)
         push_monster(ls, mons);
@@ -195,7 +195,7 @@ static int dgn_mons_at(lua_State *ls)
 {
     COORDS(c, 1, 2);
 
-    monster* mon = monster_at(c);
+    Monster* mon = monster_at(c);
     if (mon && mon->alive())
         push_monster(ls, mon);
     else
@@ -211,7 +211,7 @@ static int dgn_create_monster(lua_State *ls)
     for (int i = 0, size = mlist.size(); i < size; ++i)
     {
         mons_spec mspec = mlist.get_monster(i);
-        if (monster *mon = dgn_place_monster(mspec, c, false, false, false))
+        if (Monster *mon = dgn_place_monster(mspec, c, false, false, false))
         {
             push_monster(ls, mon);
             return 1;

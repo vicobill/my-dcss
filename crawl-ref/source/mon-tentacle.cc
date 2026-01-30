@@ -26,7 +26,7 @@ const int MAX_KRAKEN_TENTACLE_DIST = 12;
 const int MAX_ACTIVE_KRAKEN_TENTACLES = 4;
 const int MAX_ACTIVE_STARSPAWN_TENTACLES = 2;
 
-static monster_type _head_child_segment[][3] =
+static EMonsterType _head_child_segment[][3] =
 {
     { MONS_KRAKEN, MONS_KRAKEN_TENTACLE,
         MONS_KRAKEN_TENTACLE_SEGMENT },
@@ -34,14 +34,14 @@ static monster_type _head_child_segment[][3] =
         MONS_STARSPAWN_TENTACLE_SEGMENT },
 };
 
-static monster_type _solo_tentacle_to_segment[][2] =
+static EMonsterType _solo_tentacle_to_segment[][2] =
 {
     { MONS_ELDRITCH_TENTACLE, MONS_ELDRITCH_TENTACLE_SEGMENT },
     { MONS_SNAPLASHER_VINE,   MONS_SNAPLASHER_VINE_SEGMENT },
 };
 
-static mgen_data _segment_data(const monster& head, coord_def pos,
-                               monster_type type)
+static mgen_data _segment_data(const Monster& head, coord_def pos,
+                               EMonsterType type)
 {
     mgen_data mg(type, SAME_ATTITUDE((&head)), pos, head.foe, MG_FORCE_PLACE, head.god);
     if (mons_is_zombified(head))
@@ -51,121 +51,121 @@ static mgen_data _segment_data(const monster& head, coord_def pos,
     return mg;
 }
 
-bool mons_is_tentacle_head(monster_type mc)
+bool mons_is_tentacle_head(EMonsterType mc)
 {
-    for (const monster_type (&m)[3] : _head_child_segment)
+    for (const EMonsterType (&m)[3] : _head_child_segment)
         if (mc == m[0])
             return true;
 
     return false;
 }
 
-bool mons_is_child_tentacle(monster_type mc)
+bool mons_is_child_tentacle(EMonsterType mc)
 {
-    for (const monster_type (&m)[3] : _head_child_segment)
+    for (const EMonsterType (&m)[3] : _head_child_segment)
         if (mc == m[1])
             return true;
 
     return false;
 }
 
-bool mons_is_child_tentacle_segment(monster_type mc)
+bool mons_is_child_tentacle_segment(EMonsterType mc)
 {
-    for (const monster_type (&m)[3] : _head_child_segment)
+    for (const EMonsterType (&m)[3] : _head_child_segment)
         if (mc == m[2])
             return true;
 
     return false;
 }
 
-bool mons_is_solo_tentacle(monster_type mc)
+bool mons_is_solo_tentacle(EMonsterType mc)
 {
-    for (const monster_type (&m)[2] : _solo_tentacle_to_segment)
+    for (const EMonsterType (&m)[2] : _solo_tentacle_to_segment)
         if (mc == m[0])
             return true;
 
     return false;
 }
 
-bool mons_is_tentacle(monster_type mc)
+bool mons_is_tentacle(EMonsterType mc)
 {
     return mons_is_child_tentacle(mc) || mons_is_solo_tentacle(mc);
 }
 
-bool mons_is_tentacle_segment(monster_type mc)
+bool mons_is_tentacle_segment(EMonsterType mc)
 {
-    for (const monster_type (&m)[2] : _solo_tentacle_to_segment)
+    for (const EMonsterType (&m)[2] : _solo_tentacle_to_segment)
         if (mc == m[1])
             return true;
 
     return mons_is_child_tentacle_segment(mc);
 }
 
-bool mons_is_tentacle_or_tentacle_segment(monster_type mc)
+bool mons_is_tentacle_or_tentacle_segment(EMonsterType mc)
 {
     return mons_is_tentacle(mc) || mons_is_tentacle_segment(mc);
 }
 
-monster_type mons_tentacle_parent_type(const monster* mons)
+EMonsterType mons_tentacle_parent_type(const Monster* mons)
 {
-    const monster_type mc = mons_base_type(*mons);
+    const EMonsterType mc = mons_base_type(*mons);
 
-    for (const monster_type (&m)[3] : _head_child_segment)
+    for (const EMonsterType (&m)[3] : _head_child_segment)
         if (mc == m[1])
             return m[0];
 
-    for (const monster_type (&m)[3] : _head_child_segment)
+    for (const EMonsterType (&m)[3] : _head_child_segment)
         if (mc == m[2])
             return m[1];
 
-    for (const monster_type (&m)[2] : _solo_tentacle_to_segment)
+    for (const EMonsterType (&m)[2] : _solo_tentacle_to_segment)
         if (mc == m[1])
             return m[0];
 
     return MONS_PROGRAM_BUG;
 }
 
-monster_type mons_tentacle_child_type(const monster* mons)
+EMonsterType mons_tentacle_child_type(const Monster* mons)
 {
-    const monster_type mc = mons_base_type(*mons);
+    const EMonsterType mc = mons_base_type(*mons);
 
-    for (const monster_type (&m)[3] : _head_child_segment)
+    for (const EMonsterType (&m)[3] : _head_child_segment)
         if (mc == m[0])
             return m[1];
 
-    for (const monster_type (&m)[3] : _head_child_segment)
+    for (const EMonsterType (&m)[3] : _head_child_segment)
         if (mc == m[1])
             return m[2];
 
-    for (const monster_type (&m)[2] : _solo_tentacle_to_segment)
+    for (const EMonsterType (&m)[2] : _solo_tentacle_to_segment)
         if (mc == m[0])
             return m[1];
 
     return MONS_PROGRAM_BUG;
 }
 
-bool monster::is_child_tentacle() const
+bool Monster::is_child_tentacle() const
 {
     return mons_is_child_tentacle(mons_base_type(*this));
 }
 
-bool monster::is_child_tentacle_segment() const
+bool Monster::is_child_tentacle_segment() const
 {
     return mons_is_child_tentacle_segment(mons_base_type(*this));
 }
 
-bool monster::is_child_monster() const
+bool Monster::is_child_monster() const
 {
     return is_child_tentacle() || is_child_tentacle_segment();
 }
 
-bool monster::is_child_tentacle_of(const monster* mons) const
+bool Monster::is_child_tentacle_of(const Monster* mons) const
 {
     return mons_base_type(*mons) == mons_tentacle_parent_type(this)
            && tentacle_connect == mons->mid;
 }
 
-bool monster::is_parent_monster_of(const monster* mons) const
+bool Monster::is_parent_monster_of(const Monster* mons) const
 {
     return mons_base_type(*this) == mons_tentacle_parent_type(mons)
            && mons->tentacle_connect == mid;
@@ -173,7 +173,7 @@ bool monster::is_parent_monster_of(const monster* mons) const
 
 //Returns whether a given monster is a tentacle segment immediately attached
 //to the parent monster
-bool mons_tentacle_adjacent(const monster* parent, const monster* child)
+bool mons_tentacle_adjacent(const Monster* parent, const Monster* child)
 {
     return mons_is_tentacle_head(mons_base_type(*parent))
            && mons_is_tentacle_segment(child->type)
@@ -181,15 +181,15 @@ bool mons_tentacle_adjacent(const monster* parent, const monster* child)
            && child->props[INWARDS_KEY].get_int() == (int) parent->mid;
 }
 
-monster& get_tentacle_head(const monster& mon)
+Monster& get_tentacle_head(const Monster& mon)
 {
-    const monster* m = &mon;
+    const Monster* m = &mon;
     // For tentacle segments, find the associated tentacle.
     if (m->is_child_tentacle_segment())
     {
-        monster* tentacle = monster_by_mid(m->tentacle_connect);
+        Monster* tentacle = monster_by_mid(m->tentacle_connect);
         if (!tentacle)
-            return const_cast<monster&>(*m);
+            return const_cast<Monster&>(*m);
 
         m = tentacle;
     }
@@ -197,20 +197,20 @@ monster& get_tentacle_head(const monster& mon)
     // For tentacles, find the associated head.
     if (m->is_child_tentacle())
     {
-        monster* head = monster_by_mid(m->tentacle_connect);
+        Monster* head = monster_by_mid(m->tentacle_connect);
         if (!head)
-            return const_cast<monster&>(*m);
+            return const_cast<Monster&>(*m);
 
         m = head;
     }
 
-    return const_cast<monster&>(*m);
+    return const_cast<Monster&>(*m);
 }
 
-static void _establish_connection(monster* tentacle,
-                                  monster* head,
+static void _establish_connection(Monster* tentacle,
+                                  Monster* head,
                                   set<position_node>::iterator path,
-                                  monster_type connector_type)
+                                  EMonsterType connector_type)
 {
     const position_node * last = &(*path);
     const position_node * current = last->last;
@@ -232,7 +232,7 @@ static void _establish_connection(monster* tentacle,
     {
         mgen_data mg = _segment_data(*head, last->pos, connector_type);
         mg.props[MGEN_TENTACLE_CONNECT] = int(tentacle->mid);
-        if (monster *connect = create_monster(mg))
+        if (Monster *connect = create_monster(mg))
         {
             connect->props[INWARDS_KEY].get_int() = MID_NOBODY;
             connect->props[OUTWARDS_KEY].get_int() = MID_NOBODY;
@@ -253,7 +253,7 @@ static void _establish_connection(monster* tentacle,
     while (current)
     {
         // Last monster we visited or placed
-        monster* last_mon = monster_at(last->pos);
+        Monster* last_mon = monster_at(last->pos);
         if (!last_mon)
         {
             // Should be something there, what to do if there isn't?
@@ -262,7 +262,7 @@ static void _establish_connection(monster* tentacle,
         }
 
         // Monster at the current square, should be the end of the line if there
-        monster* current_mons = monster_at(current->pos);
+        Monster* current_mons = monster_at(current->pos);
         if (current_mons)
         {
             // Todo verify current monster type
@@ -274,7 +274,7 @@ static void _establish_connection(monster* tentacle,
          // place a connector
         mgen_data mg = _segment_data(*head, current->pos, connector_type);
         mg.props[MGEN_TENTACLE_CONNECT] = int(tentacle->mid);
-        if (monster *connect = create_monster(mg))
+        if (Monster *connect = create_monster(mg))
         {
             connect->max_hit_points = tentacle->max_hit_points;
             connect->hit_points = tentacle->hit_points;
@@ -304,7 +304,7 @@ struct tentacle_attack_constraints
     vector<coord_def> * target_positions;
 
     map<coord_def, set<int> > * connection_constraints;
-    monster *base_monster;
+    Monster *base_monster;
     int max_string_distance;
     int connect_idx[8];
 
@@ -345,7 +345,7 @@ struct tentacle_attack_constraints
                 temp.path_distance = DISCONNECT_DIST;
             else
             {
-                actor * act_at = actor_at(temp.pos);
+                Actor * act_at = actor_at(temp.pos);
 
                 if (!act_at)
                     temp.path_distance += 1;
@@ -415,7 +415,7 @@ struct tentacle_connect_constraints
 {
     map<coord_def, set<int> > * connection_constraints;
 
-    monster* base_monster;
+    Monster* base_monster;
 
     tentacle_connect_constraints()
     {
@@ -488,7 +488,7 @@ struct multi_target
 };
 
 // returns pathfinding success/failure
-static bool _tentacle_pathfind(monster* tentacle,
+static bool _tentacle_pathfind(Monster* tentacle,
                        tentacle_attack_constraints & attack_constraints,
                        coord_def & new_position,
                        vector<coord_def> & target_positions,
@@ -544,10 +544,10 @@ static bool _tentacle_pathfind(monster* tentacle,
 
 static bool _try_tentacle_connect(const coord_def & new_pos,
                                   const coord_def & base_position,
-                                  monster* tentacle,
-                                  monster* head,
+                                  Monster* tentacle,
+                                  Monster* head,
                                   tentacle_connect_constraints & connect_costs,
-                                  monster_type connect_type)
+                                  EMonsterType connect_type)
 {
     // Nothing to do here.
     // Except fix the tentacle end's pointer, idiot.
@@ -592,7 +592,7 @@ static bool _try_tentacle_connect(const coord_def & new_pos,
     return true;
 }
 
-static void _collect_tentacles(monster* mons,
+static void _collect_tentacles(Monster* mons,
                                vector<monster_iterator> & tentacles)
 {
     // TODO: reorder tentacles based on distance to head or something.
@@ -601,7 +601,7 @@ static void _collect_tentacles(monster* mons,
             tentacles.push_back(mi);
 }
 
-static void _purge_connectors(monster* tentacle)
+static void _purge_connectors(Monster* tentacle)
 {
     for (monster_iterator mi; mi; ++mi)
     {
@@ -617,12 +617,12 @@ static void _purge_connectors(monster* tentacle)
     ASSERT(tentacle->alive());
 }
 
-static void _collect_foe_positions(monster *mons,
+static void _collect_foe_positions(Monster *mons,
                                    vector<coord_def> &foe_positions,
-                                   function<bool(const actor *)> sight_check)
+                                   function<bool(const Actor *)> sight_check)
 {
     coord_def foe_pos(-1, -1);
-    actor * foe = mons->get_foe();
+    Actor * foe = mons->get_foe();
     if (foe && sight_check(foe))
     {
         foe_positions.push_back(mons->get_foe()->pos());
@@ -631,7 +631,7 @@ static void _collect_foe_positions(monster *mons,
 
     for (monster_iterator mi; mi; ++mi)
     {
-        const monster * const test = *mi;
+        const Monster * const test = *mi;
         if (!test->is_firewood()
             && !mons_aligned(test, mons)
             && test->pos() != foe_pos
@@ -647,12 +647,12 @@ static void _collect_foe_positions(monster *mons,
 //
 // move_kraken_tentacle should check retract pos, it could potentially
 // give the kraken head's position as a retract pos.
-static int _collect_connection_data(monster* start_monster,
+static int _collect_connection_data(Monster* start_monster,
                map<coord_def, set<int> > & connection_data,
                coord_def & retract_pos)
 {
     int current_count = 0;
-    monster* current_mon = start_monster;
+    Monster* current_mon = start_monster;
     retract_pos.x = -1;
     retract_pos.y = -1;
     bool retract_found = false;
@@ -666,7 +666,7 @@ static int _collect_connection_data(monster* start_monster,
         }
 
         bool basis = current_mon->props.exists(INWARDS_KEY);
-        monster* next = basis ? monster_by_mid(current_mon->props[INWARDS_KEY].get_int()) : nullptr;
+        Monster* next = basis ? monster_by_mid(current_mon->props[INWARDS_KEY].get_int()) : nullptr;
 
         if (next && next->is_child_tentacle_of(start_monster))
         {
@@ -687,7 +687,7 @@ static int _collect_connection_data(monster* start_monster,
     return current_count;
 }
 
-void move_solo_tentacle(monster* tentacle)
+void move_solo_tentacle(Monster* tentacle)
 {
     if (!tentacle || !mons_is_solo_tentacle(mons_base_type(*tentacle)))
         return;
@@ -706,7 +706,7 @@ void move_solo_tentacle(monster* tentacle)
     if (!severed)
     {
         _collect_foe_positions(tentacle, foe_positions,
-                [tentacle, base_position](const actor *test) -> bool
+                [tentacle, base_position](const Actor *test) -> bool
                 {
                     return test->visible_to(tentacle)
                         && cell_see_cell(base_position, test->pos(),
@@ -761,7 +761,7 @@ void move_solo_tentacle(monster* tentacle)
     bool pull_constrictee = false;
     bool shift_constrictee = false;
     coord_def shift_pos;
-    actor* constrictee = nullptr;
+    Actor* constrictee = nullptr;
     if (tentacle->is_constricting())
     {
         constrictee = actor_by_mid((*tentacle->constricting)[0]);
@@ -859,7 +859,7 @@ void move_solo_tentacle(monster* tentacle)
     if (new_pos != old_pos)
     {
         // Did we path into a target?
-        if (actor* blocking_actor = actor_at(new_pos))
+        if (Actor* blocking_actor = actor_at(new_pos))
         {
             tentacle->target = new_pos;
             tentacle->foe = blocking_actor->mindex();
@@ -909,7 +909,7 @@ void move_solo_tentacle(monster* tentacle)
     tentacle->finalise_movement();
 }
 
-void move_child_tentacles(monster* mons)
+void move_child_tentacles(Monster* mons)
 {
     ASSERT(mons);
 
@@ -923,7 +923,7 @@ void move_child_tentacles(monster* mons)
 
     vector<coord_def> foe_positions;
     _collect_foe_positions(mons, foe_positions,
-                           [mons](const actor *test) -> bool
+                           [mons](const Actor *test) -> bool
                            {
                                return mons->can_see(*test);
                            });
@@ -941,7 +941,7 @@ void move_child_tentacles(monster* mons)
     for (monster_iterator &tent_it : tentacles)
     {
         // XXX: Why not just use *tent_it ?
-        monster* tentacle = monster_at(tent_it->pos());
+        Monster* tentacle = monster_at(tent_it->pos());
 
         if (!tentacle)
         {
@@ -952,7 +952,7 @@ void move_child_tentacles(monster* mons)
         tentacle_connect_constraints connect_costs;
         map<coord_def, set<int> > connection_data;
 
-        monster* current_mon = tentacle;
+        Monster* current_mon = tentacle;
         int current_count = 0;
         bool retract_found = false;
         coord_def retract_pos(-1, -1);
@@ -966,7 +966,7 @@ void move_child_tentacles(monster* mons)
             }
 
             bool basis = current_mon->props.exists(INWARDS_KEY);
-            monster* inward = basis ? monster_by_mid(current_mon->props[INWARDS_KEY].get_int()) : nullptr;
+            Monster* inward = basis ? monster_by_mid(current_mon->props[INWARDS_KEY].get_int()) : nullptr;
 
             if (inward
                 && (inward->is_child_tentacle_of(tentacle)
@@ -1010,7 +1010,7 @@ void move_child_tentacles(monster* mons)
         //If this tentacle is constricting a creature, attempt to pull it back
         //towards the head.
         bool pull_constrictee = false;
-        actor* constrictee = nullptr;
+        Actor* constrictee = nullptr;
         if (tentacle->is_constricting() && retract_found)
         {
             constrictee = actor_by_mid((*tentacle->constricting)[0]);
@@ -1045,7 +1045,7 @@ void move_child_tentacles(monster* mons)
         }
 
         // Did we path into a target?
-        if (actor* blocking_actor = actor_at(new_pos))
+        if (Actor* blocking_actor = actor_at(new_pos))
         {
             tentacle->target = new_pos;
             tentacle->foe = blocking_actor->mindex();
@@ -1089,7 +1089,7 @@ void move_child_tentacles(monster* mons)
     }
 }
 
-static monster* _mons_get_parent_monster(monster* mons)
+static Monster* _mons_get_parent_monster(Monster* mons)
 {
     for (monster_iterator mi; mi; ++mi)
     {
@@ -1102,11 +1102,11 @@ static monster* _mons_get_parent_monster(monster* mons)
 
 // When given either a tentacle end or segment, kills the end and all segments
 // of that tentacle.
-bool destroy_tentacle(monster* mons)
+bool destroy_tentacle(Monster* mons)
 {
     bool any = false;
 
-    monster* head = mons_is_tentacle_segment(mons->type)
+    Monster* head = mons_is_tentacle_segment(mons->type)
             ? _mons_get_parent_monster(mons) : mons;
 
     //If we tried to find the head, but failed (probably because it is already
@@ -1134,7 +1134,7 @@ bool destroy_tentacle(monster* mons)
     return any;
 }
 
-bool destroy_tentacles(monster* head)
+bool destroy_tentacles(Monster* head)
 {
     bool any = false;
     for (monster_iterator mi; mi; ++mi)
@@ -1152,7 +1152,7 @@ bool destroy_tentacles(monster* head)
     return any;
 }
 
-static int _max_tentacles(const monster* mon)
+static int _max_tentacles(const Monster* mon)
 {
     if (mons_base_type(*mon) == MONS_KRAKEN)
         return MAX_ACTIVE_KRAKEN_TENTACLES;
@@ -1162,7 +1162,7 @@ static int _max_tentacles(const monster* mon)
         return 0;
 }
 
-int mons_available_tentacles(monster* head)
+int mons_available_tentacles(Monster* head)
 {
     int tentacle_count = 0;
 
@@ -1175,14 +1175,14 @@ int mons_available_tentacles(monster* head)
     return _max_tentacles(head) - tentacle_count;
 }
 
-void mons_create_tentacles(monster* head)
+void mons_create_tentacles(Monster* head)
 {
     int possible_count = mons_available_tentacles(head);
 
     if (possible_count <= 0)
         return;
 
-    monster_type tent_type = mons_tentacle_child_type(head);
+    EMonsterType tent_type = mons_tentacle_child_type(head);
 
     vector<coord_def> adj_squares;
 
@@ -1208,7 +1208,7 @@ void mons_create_tentacles(monster* head)
     {
         mgen_data mg = _segment_data(*head, adj_squares[i], tent_type);
         mg.props[MGEN_TENTACLE_CONNECT] = int(head->mid);
-        if (monster *tentacle = create_monster(mg))
+        if (Monster *tentacle = create_monster(mg))
         {
             if (you.can_see(*tentacle))
                 visible_count++;

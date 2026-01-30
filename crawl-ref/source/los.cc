@@ -820,7 +820,7 @@ void losight(los_grid& sh, const coord_def& center,
     sh(o) = true;
 }
 
-opacity_type mons_opacity(const monster* mon, los_type how)
+opacity_type mons_opacity(const Monster* mon, los_type how)
 {
     // no regard for LOS_ARENA
     if (mons_species(mon->type) == MONS_BUSH
@@ -842,13 +842,13 @@ static void _handle_los_change()
     invalidate_agrid();
 }
 
-static bool _mons_block_sight(const monster* mons)
+static bool _mons_block_sight(const Monster* mons)
 {
     // must be the least permissive one
     return mons_opacity(mons, LOS_SOLID_SEE) != OPC_CLEAR;
 }
 
-void los_actor_moved(const actor* act, const coord_def& oldpos)
+void los_actor_moved(const Actor* act, const coord_def& oldpos)
 {
     if (act->is_monster() && _mons_block_sight(act->as_monster()))
     {
@@ -858,7 +858,7 @@ void los_actor_moved(const actor* act, const coord_def& oldpos)
     }
 }
 
-void los_monster_died(const monster* mon)
+void los_monster_died(const Monster* mon)
 {
     if (_mons_block_sight(mon))
     {

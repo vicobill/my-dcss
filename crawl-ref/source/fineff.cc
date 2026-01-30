@@ -65,10 +65,10 @@ public:
 protected:
     mid_t att, def;
     coord_def posn;
-    actor* attacker() const { return actor_by_mid(att); }
-    actor* defender() const { return actor_by_mid(def); }
+    Actor* attacker() const { return actor_by_mid(att); }
+    Actor* defender() const { return actor_by_mid(def); }
 
-    final_effect(const actor* attack, const actor* defend, const coord_def& pos)
+    final_effect(const Actor* attack, const Actor* defend, const coord_def& pos)
         : att(attack ? attack->mid : 0),
         def(defend ? defend->mid : 0),
         posn(pos)
@@ -83,7 +83,7 @@ public:
     void merge(const final_effect& a) override;
     void fire() override;
 
-    mirror_damage_fineff(const actor* attack, const actor* defend, int dam)
+    mirror_damage_fineff(const Actor* attack, const Actor* defend, int dam)
         : final_effect(attack, defend, coord_def()), damage(dam)
     {
     }
@@ -98,7 +98,7 @@ public:
     void merge(const final_effect& a) override;
     void fire() override;
 
-    anguish_fineff(const actor* attack, int dam)
+    anguish_fineff(const Actor* attack, int dam)
         : final_effect(attack, nullptr, coord_def()), damage(dam)
     {
     }
@@ -113,7 +113,7 @@ public:
     void merge(const final_effect& a) override;
     void fire() override;
 
-    ru_retribution_fineff(const actor* attack, const actor* defend, int dam)
+    ru_retribution_fineff(const Actor* attack, const Actor* defend, int dam)
         : final_effect(attack, defend, coord_def()), damage(dam)
     {
     }
@@ -127,7 +127,7 @@ public:
     bool mergeable(const final_effect& a) const override;
     void fire() override;
 
-    trample_follow_fineff(const actor* attack, const coord_def& pos)
+    trample_follow_fineff(const Actor* attack, const coord_def& pos)
         : final_effect(attack, 0, pos)
     {
     }
@@ -139,7 +139,7 @@ public:
     bool mergeable(const final_effect& a) const override;
     void fire() override;
 
-    blink_fineff(const actor* blinker, const actor* o)
+    blink_fineff(const Actor* blinker, const Actor* o)
         : final_effect(o, blinker, coord_def())
     {
     }
@@ -151,7 +151,7 @@ public:
     bool mergeable(const final_effect& a) const override;
     void fire() override;
 
-    teleport_fineff(const actor* defend)
+    teleport_fineff(const Actor* defend)
         : final_effect(0, defend, coord_def())
     {
     }
@@ -164,7 +164,7 @@ public:
     void merge(const final_effect& a) override;
     void fire() override;
 
-    trj_spawn_fineff(const actor* attack, const actor* defend,
+    trj_spawn_fineff(const Actor* attack, const Actor* defend,
         const coord_def& pos, int dam)
         : final_effect(attack, defend, pos), damage(dam)
     {
@@ -180,12 +180,12 @@ public:
     void fire() override;
     void merge(const final_effect& a) override;
 
-    blood_fineff(const actor* defend, const coord_def& pos, int blood_amount)
+    blood_fineff(const Actor* defend, const coord_def& pos, int blood_amount)
         : final_effect(0, 0, pos), mtype(defend->type), blood(blood_amount)
     {
     }
 protected:
-    monster_type mtype;
+    EMonsterType mtype;
     int blood;
 };
 
@@ -196,7 +196,7 @@ public:
     void merge(const final_effect& a) override;
     void fire() override;
 
-    deferred_damage_fineff(const actor* attack, const actor* defend,
+    deferred_damage_fineff(const Actor* attack, const Actor* defend,
         int dam, bool _attacker_effects, bool _fatal)
         : final_effect(attack, defend, coord_def()),
         damage(dam), attacker_effects(_attacker_effects), fatal(_fatal)
@@ -214,7 +214,7 @@ public:
     bool mergeable(const final_effect& a) const override;
     void fire() override;
 
-    starcursed_merge_fineff(const actor* merger)
+    starcursed_merge_fineff(const Actor* merger)
         : final_effect(0, merger, coord_def())
     {
     }
@@ -227,14 +227,14 @@ public:
     void merge(const final_effect& a) override;
     void fire() override;
 
-    shock_discharge_fineff(const actor* discharger, actor& rudedude,
+    shock_discharge_fineff(const Actor* discharger, Actor& rudedude,
         coord_def pos, int pow, string shock_src)
         : final_effect(0, discharger, coord_def()), oppressor(rudedude),
         position(pos), power(pow), shock_source(shock_src)
     {
     }
 protected:
-    actor& oppressor;
+    Actor& oppressor;
     coord_def position;
     int power;
     string shock_source;
@@ -247,8 +247,8 @@ public:
     bool mergeable(const final_effect&) const override { return false; }
     void fire() override;
 
-    explosion_fineff(const bolt& beem, string boom, string sanct,
-        explosion_fineff_type _typ, const actor* agent,
+    explosion_fineff(const Bolt& beem, string boom, string sanct,
+        explosion_fineff_type _typ, const Actor* agent,
         string poof)
         : final_effect(0, 0, coord_def()), beam(beem),
         boom_message(boom), sanctuary_message(sanct),
@@ -256,11 +256,11 @@ public:
     {
     }
 protected:
-    bolt beam;
+    Bolt beam;
     string boom_message;
     string sanctuary_message;
     explosion_fineff_type typ;
-    const actor* flame_agent;
+    const Actor* flame_agent;
     string poof_message;
 };
 
@@ -270,12 +270,12 @@ public:
     bool mergeable(const final_effect&) const override { return false; }
     void fire() override;
 
-    splinterfrost_fragment_fineff(bolt beem, string _msg)
+    splinterfrost_fragment_fineff(Bolt beem, string _msg)
         : final_effect(0, 0, coord_def()), beam(beem), msg(_msg)
     {
     }
 protected:
-    bolt beam;
+    Bolt beam;
     string msg;
 };
 
@@ -315,7 +315,7 @@ public:
     bool mergeable(const final_effect& a) const override;
     void fire() override;
 
-    rakshasa_clone_fineff(const actor* defend, const coord_def& pos)
+    rakshasa_clone_fineff(const Actor* defend, const coord_def& pos)
         : final_effect(0, defend, pos)
     {
     }
@@ -330,7 +330,7 @@ public:
     bool mergeable(const final_effect&) const override { return false; }
     void fire() override;
 
-    bennu_revive_fineff(const monster* bennu)
+    bennu_revive_fineff(const Monster* bennu)
         : final_effect(bennu, 0, bennu->pos())
     {
         env.final_effect_monster_cache.push_back(*bennu);
@@ -344,7 +344,7 @@ public:
     bool mergeable(const final_effect&) const override { return false; }
     void fire() override;
 
-    avoided_death_fineff(const actor* _def, int _hp)
+    avoided_death_fineff(const Actor* _def, int _hp)
         : final_effect(0, _def, coord_def()), hp(_hp)
     {
     }
@@ -393,7 +393,7 @@ public:
     bool mergeable(const final_effect&) const override { return false; }
     void fire() override;
 
-    mummy_death_curse_fineff(const actor* attack, const monster* source, killer_type _killer, int _pow)
+    mummy_death_curse_fineff(const Actor* attack, const Monster* source, killer_type _killer, int _pow)
         : final_effect(fixup_attacker(attack), 0, coord_def()),
         killer(_killer), pow(_pow)
     {
@@ -402,7 +402,7 @@ public:
         dead_mummy = source->mid;
     }
 protected:
-    const actor* fixup_attacker(const actor* a);
+    const Actor* fixup_attacker(const Actor* a);
 
     killer_type killer;
     int pow;
@@ -416,7 +416,7 @@ public:
     void merge(const final_effect&) override;
     void fire() override;
 
-    summon_dismissal_fineff(const actor* _defender)
+    summon_dismissal_fineff(const Actor* _defender)
         : final_effect(0, _defender, coord_def())
     {
     }
@@ -428,7 +428,7 @@ public:
     bool mergeable(const final_effect&) const override { return false; };
     void fire() override;
 
-    spectral_weapon_fineff(const actor& attack, const actor& defend,
+    spectral_weapon_fineff(const Actor& attack, const Actor& defend,
         item_def* wpn)
         : final_effect(&attack, &defend, coord_def()), weapon(wpn)
     {
@@ -452,7 +452,7 @@ public:
     bool mergeable(const final_effect&/*a*/) const override { return false; };
     void fire() override;
 
-    jinxbite_fineff(const actor* defend)
+    jinxbite_fineff(const Actor* defend)
         : final_effect(nullptr, defend, coord_def())
     {
     }
@@ -478,12 +478,12 @@ public:
     bool mergeable(const final_effect&) const override { return false; }
     void fire() override;
 
-    dismiss_divine_allies_fineff(const god_type _god)
+    dismiss_divine_allies_fineff(const EGodType _god)
         : final_effect(0, 0, coord_def()), god(_god)
     {
     }
 protected:
-    const god_type god;
+    const EGodType god;
 };
 
 class death_spawn_fineff : public final_effect
@@ -520,7 +520,7 @@ public:
     bool mergeable(const final_effect&/*a*/) const override { return false; };
     void fire() override;
 
-    stardust_fineff(actor* agent, int _power, int _max, bool _is_star_jelly)
+    stardust_fineff(Actor* agent, int _power, int _max, bool _is_star_jelly)
         : final_effect(agent, nullptr, you.pos()), power(_power), max_stars(_max),
                                                    is_star_jelly(_is_star_jelly)
     {
@@ -578,51 +578,51 @@ static void _schedule_final_effect(final_effect *eff)
     _final_effects.push_back(eff);
 }
 
-void schedule_mirror_damage_fineff(const actor* attack, const actor* defend,
+void schedule_mirror_damage_fineff(const Actor* attack, const Actor* defend,
                                    int dam)
 {
     _schedule_final_effect(new mirror_damage_fineff(attack, defend, dam));
 }
 
-void schedule_anguish_fineff(const actor* attack, int dam)
+void schedule_anguish_fineff(const Actor* attack, int dam)
 {
     _schedule_final_effect(new anguish_fineff(attack, dam));
 }
 
-void schedule_ru_retribution_fineff(const actor* attack, const actor* defend,
+void schedule_ru_retribution_fineff(const Actor* attack, const Actor* defend,
                                     int dam)
 {
     _schedule_final_effect(new ru_retribution_fineff(attack, defend, dam));
 }
 
-void schedule_trample_follow_fineff(const actor* attack, const coord_def& pos)
+void schedule_trample_follow_fineff(const Actor* attack, const coord_def& pos)
 {
     _schedule_final_effect(new trample_follow_fineff(attack, pos));
 }
 
-void schedule_blink_fineff(const actor* blinker, const actor* other)
+void schedule_blink_fineff(const Actor* blinker, const Actor* other)
 {
     _schedule_final_effect(new blink_fineff(blinker, other));
 }
 
-void schedule_teleport_fineff(const actor* defend)
+void schedule_teleport_fineff(const Actor* defend)
 {
     _schedule_final_effect(new teleport_fineff(defend));
 }
 
-void schedule_trj_spawn_fineff(const actor* attack, const actor* defend,
+void schedule_trj_spawn_fineff(const Actor* attack, const Actor* defend,
                                const coord_def& pos, int dam)
 {
     _schedule_final_effect(new trj_spawn_fineff(attack, defend, pos, dam));
 }
 
-void schedule_blood_fineff(const actor* defend, const coord_def& pos,
+void schedule_blood_fineff(const Actor* defend, const coord_def& pos,
                            int blood_amount)
 {
     _schedule_final_effect(new blood_fineff(defend, pos, blood_amount));
 }
 
-void schedule_deferred_damage_fineff(const actor* attack, const actor* defend,
+void schedule_deferred_damage_fineff(const Actor* attack, const Actor* defend,
                                      int dam, bool attacker_effects,
                                      bool fatal)
 {
@@ -631,12 +631,12 @@ void schedule_deferred_damage_fineff(const actor* attack, const actor* defend,
                                                       fatal));
 }
 
-void schedule_starcursed_merge_fineff(const actor* merger)
+void schedule_starcursed_merge_fineff(const Actor* merger)
 {
     _schedule_final_effect(new starcursed_merge_fineff(merger));
 }
 
-void schedule_shock_discharge_fineff(const actor* discharger, actor& oppressor,
+void schedule_shock_discharge_fineff(const Actor* discharger, Actor& oppressor,
                                      coord_def pos, int pow,
                                      string shock_source)
 {
@@ -645,16 +645,16 @@ void schedule_shock_discharge_fineff(const actor* discharger, actor& oppressor,
                                                       shock_source));
 }
 
-void schedule_explosion_fineff(bolt& beam, string boom, string sanct,
+void schedule_explosion_fineff(Bolt& beam, string boom, string sanct,
                                explosion_fineff_type typ,
-                               const actor* flame_agent,
+                               const Actor* flame_agent,
                                string poof)
 {
     _schedule_final_effect(new explosion_fineff(beam, boom, sanct,
                                                 typ, flame_agent, poof));
 }
 
-void schedule_splinterfrost_fragment_fineff(bolt& beam, string msg)
+void schedule_splinterfrost_fragment_fineff(Bolt& beam, string msg)
 {
     _schedule_final_effect(new splinterfrost_fragment_fineff(beam, msg));
 }
@@ -670,17 +670,17 @@ void schedule_kirke_death_fineff(const string& final_msg)
     _schedule_final_effect(new kirke_death_fineff(final_msg));
 }
 
-void schedule_rakshasa_clone_fineff(const actor* defend, const coord_def& pos)
+void schedule_rakshasa_clone_fineff(const Actor* defend, const coord_def& pos)
 {
     _schedule_final_effect(new rakshasa_clone_fineff(defend, pos));
 }
 
-void schedule_bennu_revive_fineff(const monster* bennu)
+void schedule_bennu_revive_fineff(const Monster* bennu)
 {
     _schedule_final_effect(new bennu_revive_fineff(bennu));
 }
 
-void schedule_avoided_death_fineff(monster* mons)
+void schedule_avoided_death_fineff(Monster* mons)
 {
     // pretend to be dead until our revival, to prevent
     // sequencing errors from inadvertently making us change alignment
@@ -706,20 +706,20 @@ void schedule_make_derived_undead_fineff(coord_def pos, mgen_data mg, int xl,
                                                           act_immediately));
 }
 
-void schedule_mummy_death_curse_fineff(const actor* attack,
-                                       const monster* dead_mummy,
+void schedule_mummy_death_curse_fineff(const Actor* attack,
+                                       const Monster* dead_mummy,
                                        killer_type killer, int pow)
 {
     _schedule_final_effect(new mummy_death_curse_fineff(attack, dead_mummy,
                                                         killer, pow));
 }
 
-void schedule_summon_dismissal_fineff(const actor* _defender)
+void schedule_summon_dismissal_fineff(const Actor* _defender)
 {
     _schedule_final_effect(new summon_dismissal_fineff(_defender));
 }
 
-void schedule_spectral_weapon_fineff(const actor& attack, const actor& defend,
+void schedule_spectral_weapon_fineff(const Actor& attack, const Actor& defend,
                                      item_def* weapon)
 {
     _schedule_final_effect(new spectral_weapon_fineff(attack, defend, weapon));
@@ -730,7 +730,7 @@ void schedule_lugonu_meddle_fineff()
     _schedule_final_effect(new lugonu_meddle_fineff());
 }
 
-void schedule_jinxbite_fineff(const actor* defend)
+void schedule_jinxbite_fineff(const Actor* defend)
 {
     _schedule_final_effect(new jinxbite_fineff(defend));
 }
@@ -740,12 +740,12 @@ void schedule_beogh_resurrection_fineff(bool end_ostracism_only)
     _schedule_final_effect(new beogh_resurrection_fineff(end_ostracism_only));
 }
 
-void schedule_dismiss_divine_allies_fineff(const god_type god)
+void schedule_dismiss_divine_allies_fineff(const EGodType god)
 {
     _schedule_final_effect(new dismiss_divine_allies_fineff(god));
 }
 
-void schedule_death_spawn_fineff(monster_type mon_type, coord_def pos, int dur,
+void schedule_death_spawn_fineff(EMonsterType mon_type, coord_def pos, int dur,
                                  int summon_type)
 {
     mgen_data _mg = mgen_data(mon_type, BEH_HOSTILE, pos,
@@ -764,7 +764,7 @@ void schedule_detonation_fineff(const coord_def& pos, const item_def* wpn)
     _schedule_final_effect(new detonation_fineff(pos, wpn));
 }
 
-void schedule_stardust_fineff(actor* agent, int power, int max_stars, bool force_max)
+void schedule_stardust_fineff(Actor* agent, int power, int max_stars, bool force_max)
 {
     _schedule_final_effect(new stardust_fineff(agent, power, max_stars, force_max));
 }
@@ -937,7 +937,7 @@ void summon_dismissal_fineff::merge(const final_effect &)
 
 void mirror_damage_fineff::fire()
 {
-    actor *attack = attacker();
+    Actor *attack = attacker();
     if (!attack || attack == defender() || !attack->alive())
         return;
     // defender being dead is ok, if we killed them we still suffer
@@ -946,7 +946,7 @@ void mirror_damage_fineff::fire()
 
     if (att == MID_PLAYER)
     {
-        const monster* reflector = defender() ?
+        const Monster* reflector = defender() ?
                                    defender()->as_monster() : nullptr;
         if (reflector)
         {
@@ -966,7 +966,7 @@ void mirror_damage_fineff::fire()
 
 void anguish_fineff::fire()
 {
-    actor *attack = attacker();
+    Actor *attack = attacker();
     if (!attack || !attack->alive())
         return;
 
@@ -978,7 +978,7 @@ void anguish_fineff::fire()
 
 void ru_retribution_fineff::fire()
 {
-    actor *attack = attacker();
+    Actor *attack = attacker();
     if (!attack || attack == defender() || !attack->alive())
         return;
     if (def == MID_PLAYER)
@@ -987,7 +987,7 @@ void ru_retribution_fineff::fire()
 
 void trample_follow_fineff::fire()
 {
-    actor *attack = attacker();
+    Actor *attack = attacker();
     if (attack
         && attack->pos() != posn
         && adjacent(attack->pos(), posn)
@@ -1000,12 +1000,12 @@ void trample_follow_fineff::fire()
 
 void blink_fineff::fire()
 {
-    actor *defend = defender();
+    Actor *defend = defender();
     if (!defend || !defend->alive() || defend->no_tele())
         return;
 
     // if we're doing 'blink with', only blink if we have a partner
-    actor *pal = attacker();
+    Actor *pal = attacker();
     if (pal && (!pal->alive() || pal->no_tele()))
         return;
 
@@ -1033,15 +1033,15 @@ void blink_fineff::fire()
 
 void teleport_fineff::fire()
 {
-    actor *defend = defender();
+    Actor *defend = defender();
     if (defend && defend->alive() && !defend->no_tele())
         defend->teleport(true);
 }
 
 void trj_spawn_fineff::fire()
 {
-    const actor *attack = attacker();
-    actor *trj = defender();
+    const Actor *attack = attacker();
+    Actor *trj = defender();
 
     int tospawn = div_rand_round(damage, 12);
 
@@ -1068,8 +1068,8 @@ void trj_spawn_fineff::fire()
     int spawned = 0;
     for (int i = 0; i < tospawn; ++i)
     {
-        const monster_type jelly = royal_jelly_ejectable_monster();
-        if (monster *mons = create_monster(
+        const EMonsterType jelly = royal_jelly_ejectable_monster();
+        if (Monster *mons = create_monster(
                               mgen_data(jelly, spawn_beh, posn, foe,
                                         MG_DONT_COME, GOD_JIYVA)
                               .set_summoned(trj, 0)
@@ -1118,7 +1118,7 @@ void blood_fineff::fire()
 
 void deferred_damage_fineff::fire()
 {
-    actor *df = defender();
+    Actor *df = defender();
     if (!df)
         return;
 
@@ -1142,7 +1142,7 @@ void deferred_damage_fineff::fire()
              true, attacker_effects);
 }
 
-static void _do_merge_masses(monster* initial_mass, monster* merge_to)
+static void _do_merge_masses(Monster* initial_mass, Monster* merge_to)
 {
     // Combine enchantment durations.
     merge_ench_durations(*initial_mass, *merge_to);
@@ -1169,16 +1169,16 @@ static void _do_merge_masses(monster* initial_mass, monster* merge_to)
 
 void starcursed_merge_fineff::fire()
 {
-    actor *defend = defender();
+    Actor *defend = defender();
     if (!defend || !defend->alive())
         return;
 
-    monster *mon = defend->as_monster();
+    Monster *mon = defend->as_monster();
 
     // Find a random adjacent starcursed mass and merge with it.
     for (fair_adjacent_iterator ai(mon->pos()); ai; ++ai)
     {
-        monster* mergee = monster_at(*ai);
+        Monster* mergee = monster_at(*ai);
         if (mergee && mergee->alive() && mergee->type == MONS_STARCURSED_MASS)
         {
             simple_monster_message(*mon,
@@ -1192,7 +1192,7 @@ void starcursed_merge_fineff::fire()
     // another starcursed mass
     for (distance_iterator di(mon->pos(), true, true, LOS_RADIUS); di; ++di)
     {
-        monster* ally = monster_at(*di);
+        Monster* ally = monster_at(*di);
         if (ally && ally->alive() && ally->type == MONS_STARCURSED_MASS
             && mon->can_see(*ally))
         {
@@ -1249,7 +1249,7 @@ void shock_discharge_fineff::fire()
     int final_dmg = resist_adjust_damage(&oppressor, BEAM_ELECTRICITY, amount);
     final_dmg = oppressor.apply_ac(final_dmg, 0, ac_type::half);
 
-    const actor *serpent = defender();
+    const Actor *serpent = defender();
     if (serpent && you.can_see(*serpent))
     {
         mprf("%s %s discharges%s, shocking %s%s",
@@ -1266,7 +1266,7 @@ void shock_discharge_fineff::fire()
              attack_strength_punctuation(final_dmg).c_str());
     }
 
-    bolt beam;
+    Bolt beam;
     beam.flavour = BEAM_ELECTRICITY;
     const string name = serpent && serpent->alive_or_reviving() ?
                         serpent->name(DESC_A, true) :
@@ -1311,7 +1311,7 @@ void explosion_fineff::fire()
     {
         for (fair_adjacent_iterator ai(beam.target); ai; ++ai)
         {
-            actor *act = actor_at(*ai);
+            Actor *act = actor_at(*ai);
             if (!act
                 || act->is_stationary()
                 || !could_harm(&you, act))
@@ -1356,11 +1356,11 @@ void kirke_death_fineff::fire()
 
 void rakshasa_clone_fineff::fire()
 {
-    actor *defend = defender();
+    Actor *defend = defender();
     if (!defend)
         return;
 
-    monster *rakshasa = defend->as_monster();
+    Monster *rakshasa = defend->as_monster();
     ASSERT(rakshasa);
 
     // Using SPELL_NO_SPELL to prevent overwriting normal clones
@@ -1380,9 +1380,9 @@ void bennu_revive_fineff::fire()
 {
     bool res_visible = you.see_cell(posn);
 
-    const monster* orig = cached_monster_copy_by_mid(att);
+    const Monster* orig = cached_monster_copy_by_mid(att);
 
-    monster *newmons = create_monster(mgen_data(MONS_BENNU, BEH_HOSTILE, posn, orig->foe,
+    Monster *newmons = create_monster(mgen_data(MONS_BENNU, BEH_HOSTILE, posn, orig->foe,
                                                 res_visible ? MG_DONT_COME
                                                             : MG_NONE).copy_from_parent(orig));
 
@@ -1409,7 +1409,7 @@ void avoided_death_fineff::fire()
 
 void infestation_death_fineff::fire()
 {
-    if (monster *scarab = create_monster(mgen_data(MONS_DEATH_SCARAB,
+    if (Monster *scarab = create_monster(mgen_data(MONS_DEATH_SCARAB,
                                                    BEH_FRIENDLY, posn,
                                                    MHITYOU, MG_AUTOFOE)
                                          .set_summoned(&you, SPELL_INFESTATION,
@@ -1426,7 +1426,7 @@ void infestation_death_fineff::fire()
 
 void make_derived_undead_fineff::fire()
 {
-    monster *undead = create_monster(mg);
+    Monster *undead = create_monster(mg);
     if (!undead)
         return;
 
@@ -1453,7 +1453,7 @@ void make_derived_undead_fineff::fire()
     }
 }
 
-const actor *mummy_death_curse_fineff::fixup_attacker(const actor *a)
+const Actor *mummy_death_curse_fineff::fixup_attacker(const Actor *a)
 {
     if (a && a->is_monster() && a->as_monster()->friendly()
         && !crawl_state.game_is_arena())
@@ -1484,7 +1484,7 @@ void mummy_death_curse_fineff::fire()
             break;
     }
 
-    actor* victim;
+    Actor* victim;
 
     if (YOU_KILL(killer))
         victim = &you;
@@ -1522,8 +1522,8 @@ void summon_dismissal_fineff::fire()
 
 void spectral_weapon_fineff::fire()
 {
-    actor *atkr = attacker();
-    actor *defend = defender();
+    Actor *atkr = attacker();
+    Actor *defend = defender();
     if (!defend || !atkr || !defend->alive() || !atkr->alive())
         return;
 
@@ -1533,7 +1533,7 @@ void spectral_weapon_fineff::fire()
     const coord_def target = defend->pos();
 
     // Do we already have a spectral weapon?
-    monster* sw = find_spectral_weapon(*weapon);
+    Monster* sw = find_spectral_weapon(*weapon);
     if (sw)
     {
         if (sw == defend)
@@ -1578,7 +1578,7 @@ void spectral_weapon_fineff::fire()
     if (!seen_valid)
         return;
 
-    monster *mons = create_spectral_weapon(*atkr, chosen_pos, *weapon);
+    Monster *mons = create_spectral_weapon(*atkr, chosen_pos, *weapon);
     if (!mons)
         return;
 
@@ -1592,7 +1592,7 @@ void lugonu_meddle_fineff::fire() {
 
 void jinxbite_fineff::fire()
 {
-    actor* defend = defender();
+    Actor* defend = defender();
     if (defend && defend->alive())
         attempt_jinxbite_hit(*defend);
 }
@@ -1637,7 +1637,7 @@ void detonation_fineff::fire()
 
 void stardust_fineff::fire()
 {
-    actor* agent = actor_by_mid(att);
+    Actor* agent = actor_by_mid(att);
 
     // In case the agent is dead, check for a cached copy.
     if (!agent)
@@ -1673,7 +1673,7 @@ void stardust_fineff::fire()
         mg.set_range(1, 3);
         mg.hd = power;
         mg.hp = 100;
-        if (monster* mon = create_monster(mg))
+        if (Monster* mon = create_monster(mg))
             mon->steps_remaining = 12;
     }
 
@@ -1692,7 +1692,7 @@ void pyromania_fineff::fire()
     bool found = false;
     for (radius_iterator ri(you.pos(), 3, C_SQUARE, LOS_NO_TRANS); ri; ++ri)
     {
-        if (monster* mon = monster_at(*ri))
+        if (Monster* mon = monster_at(*ri))
         {
             if (could_harm(&you, mon))
             {
@@ -1705,7 +1705,7 @@ void pyromania_fineff::fire()
     if (!found)
         return;
 
-    bolt exp;
+    Bolt exp;
     zappy(ZAP_FIREBALL, 50, false, exp);
     exp.damage = pyromania_damage();
     exp.set_agent(&you);
@@ -1743,7 +1743,7 @@ void celebrant_bloodrite_fineff::fire()
     int shots_fired = 0;
     int repeats = 0;
 
-    bolt beam;
+    Bolt beam;
     beam.range        = you.current_vision;
     beam.source       = you.pos();
     beam.source_id    = MID_PLAYER;
@@ -1760,7 +1760,7 @@ void celebrant_bloodrite_fineff::fire()
         for (size_t i = 0; i < targs.size()
                 && (repeats == 0 || shots_fired < BLOODRITE_MIN_SHOTS); ++i)
         {
-            bolt shot = beam;
+            Bolt shot = beam;
             shot.target = targs[i];
             shot.fire();
             view_clear_overlays();
@@ -1781,7 +1781,7 @@ void celebrant_bloodrite_fineff::fire()
         if (targ == you.pos())
             continue;
 
-        bolt shot = beam;
+        Bolt shot = beam;
         shot.target = targ;
         shot.fire();
         view_clear_overlays();

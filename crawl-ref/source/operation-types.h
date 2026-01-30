@@ -1,13 +1,13 @@
-#pragma once
+﻿#pragma once
 
 enum operation_types
 {
     OPER_WIELD    = 'w',
     OPER_QUAFF    = 'q',
     OPER_DROP     = 'd',
-    OPER_TAKEOFF  = 'T',
+    OPER_TAKEOFF  = 'T', // take off
     OPER_WEAR     = 'W',
-    OPER_PUTON    = 'P',
+    OPER_PUTON    = 'P', // put on
     OPER_REMOVE   = 'R',
     OPER_READ     = 'r',
     OPER_MEMORISE = 'M',

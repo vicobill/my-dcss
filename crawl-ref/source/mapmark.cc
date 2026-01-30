@@ -623,7 +623,7 @@ string map_tomb_marker::debug_describe() const
 
 map_malign_gateway_marker::map_malign_gateway_marker(const coord_def &p,
                                  int dur, bool ip, string sum, beh_type b,
-                                 god_type gd, int pow)
+                                 EGodType gd, int pow)
     : map_marker(MAT_MALIGN, p), duration(dur), is_player(ip), monster_summoned(false),
       summoner_string(sum), behaviour(b), god(gd), power(pow)
 {
@@ -651,7 +651,7 @@ void map_malign_gateway_marker::read(reader &in)
     summoner_string = unmarshallString(in);
     behaviour = static_cast<beh_type>(unmarshallUByte(in));
 
-    god       = static_cast<god_type>(unmarshallByte(in));
+    god       = static_cast<EGodType>(unmarshallByte(in));
     power     = unmarshallShort(in);
 }
 
@@ -681,7 +681,7 @@ string map_malign_gateway_marker::debug_describe() const
 
 map_phoenix_marker::map_phoenix_marker(const coord_def& p,
                     int dur, int mnum, beh_type bh, mon_attitude_type at,
-                    god_type gd, coord_def cp)
+                    EGodType gd, coord_def cp)
     : map_marker(MAT_PHOENIX, p), duration(dur), mon_num(mnum),
             behaviour(bh), attitude(at), god(gd), corpse_pos(cp)
 {
@@ -706,7 +706,7 @@ void map_phoenix_marker::read(reader &in)
     mon_num = unmarshallShort(in);
     behaviour = static_cast<beh_type>(unmarshallUByte(in));
     attitude = static_cast<mon_attitude_type>(unmarshallUByte(in));
-    god       = static_cast<god_type>(unmarshallByte(in));
+    god       = static_cast<EGodType>(unmarshallByte(in));
     corpse_pos = unmarshallCoord(in);
 }
 
@@ -871,7 +871,7 @@ bool map_terrain_change_marker::any_at(coord_def pos, function<bool(map_terrain_
 
 map_cloud_spreader_marker::map_cloud_spreader_marker(const coord_def &p,
                               cloud_type cloud, int spd, int amt,
-                              int max_radius, int dur, actor* agent)
+                              int max_radius, int dur, Actor* agent)
 : map_marker(MAT_CLOUD_SPREADER, p), ctype(cloud), speed(spd),
   remaining(amt), max_rad(max_radius), duration(dur), speed_increment(0)
 {

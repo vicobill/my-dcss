@@ -767,7 +767,7 @@ unsigned int item_value(item_def item, bool ident)
             return 800;
         else if (book == BOOK_PARCHMENT)
         {
-            int level = spell_difficulty(static_cast<spell_type>(item.plus));
+            int level = spell_difficulty(static_cast<ESpellType>(item.plus));
             // more expensive per spell than books
             valued = level * level * 7 + 33;
         }
@@ -777,8 +777,8 @@ unsigned int item_value(item_def item, bool ident)
 #endif
         else
         {
-            const vector<spell_type> spells = spells_in_book(item);
-            for (spell_type spell : spells)
+            const vector<ESpellType> spells = spells_in_book(item);
+            for (ESpellType spell : spells)
             {
                 const int lv = spell_difficulty(spell);
                 valued += pow(lv, 1.75) * 6 + 30;
@@ -2131,7 +2131,7 @@ void ShoppingList::item_type_identified(object_class_type base_type,
     refresh();
 }
 
-void ShoppingList::spells_added_to_library(const vector<spell_type>& spells, bool quiet)
+void ShoppingList::spells_added_to_library(const vector<ESpellType>& spells, bool quiet)
 {
     if (!list) /* let's not make book starts crash instantly... */
         return;
@@ -2146,7 +2146,7 @@ void ShoppingList::spells_added_to_library(const vector<spell_type>& spells, boo
             continue;
 
         const auto item_spells = spells_in_book(book);
-        if (any_of(item_spells.begin(), item_spells.end(), [&spells](const spell_type st) {
+        if (any_of(item_spells.begin(), item_spells.end(), [&spells](const ESpellType st) {
                     return find(spells.begin(), spells.end(), st) != spells.end();
                 }) && is_useless_item(book, false))
         {

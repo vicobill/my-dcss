@@ -946,7 +946,7 @@ static void _handle_potion_fungus(potion_type potion)
 
     // Now check if there are any monsters in sight which could benefit from
     // this potion.
-    vector<monster*> targs;
+    vector<Monster*> targs;
     for (monster_near_iterator mi(you.pos()); mi; ++mi)
         if (mons_benefits_from_potion(**mi, potion))
             targs.push_back(*mi);
@@ -1034,7 +1034,7 @@ int _xom_factor(bool was_known)
 
 // Returns true if a given monster could currently gain some benefit from a
 // given potion effect. (Among those implemented for monsters).
-bool mons_benefits_from_potion(const monster& mon, potion_type potion)
+bool mons_benefits_from_potion(const Monster& mon, potion_type potion)
 {
     switch (potion)
     {
@@ -1075,7 +1075,7 @@ bool mons_benefits_from_potion(const monster& mon, potion_type potion)
     }
 }
 
-void mons_potion_effect(monster& mon, potion_type potion, const actor& source)
+void mons_potion_effect(Monster& mon, potion_type potion, const Actor& source)
 {
     switch (potion)
     {

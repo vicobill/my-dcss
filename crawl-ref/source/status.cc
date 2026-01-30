@@ -521,7 +521,7 @@ bool fill_status_info(int status, status_info& inf)
             if (you.has_invalid_constrictor())
                 return false;
 
-            const monster * const cstr = monster_by_mid(you.constricted_by);
+            const Monster * const cstr = monster_by_mid(you.constricted_by);
             ASSERT(cstr);
 
             inf.light_colour = YELLOW;
@@ -1329,7 +1329,7 @@ static string _charge_text()
 
 static void _describe_channelled_spell(status_info& inf)
 {
-    const spell_type spell = (spell_type)you.attribute[ATTR_CHANNELLED_SPELL];
+    const ESpellType spell = (ESpellType)you.attribute[ATTR_CHANNELLED_SPELL];
     if (spell == SPELL_NO_SPELL)
         return;
 

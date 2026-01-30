@@ -24,31 +24,31 @@ bool book_exists(book_type which_book);
 #ifdef DEBUG
 void validate_spellbooks();
 #endif
-bool is_player_spell(spell_type which_spell);
-bool is_player_book_spell(spell_type which_spell);
-bool is_wand_spell(spell_type spell);
+bool is_player_spell(ESpellType which_spell);
+bool is_player_book_spell(ESpellType which_spell);
+bool is_wand_spell(ESpellType spell);
 
 bool book_has_title(const item_def &book);
 
 bool can_learn_spell(bool silent = false);
 bool player_has_available_spells();
 bool learn_spell();
-bool learn_spell(spell_type spell, bool wizard = false, bool interactive = true);
+bool learn_spell(ESpellType spell, bool wizard = false, bool interactive = true);
 
-bool library_add_spells(vector<spell_type> spells, bool quiet = false);
+bool library_add_spells(vector<ESpellType> spells, bool quiet = false);
 
-string desc_cannot_memorise_reason(spell_type spell);
+string desc_cannot_memorise_reason(ESpellType spell);
 
-spell_type spell_in_wand(wand_type wand);
-vector<spell_type> spellbook_template(book_type book);
-vector<spell_type> spells_in_book(const item_def &book);
+ESpellType spell_in_wand(wand_type wand);
+vector<ESpellType> spellbook_template(book_type book);
+vector<ESpellType> spells_in_book(const item_def &book);
 
-bool you_can_memorise(spell_type spell) PURE;
+bool you_can_memorise(ESpellType spell) PURE;
 bool has_spells_to_memorise(bool silent = true);
-vector<spell_type> get_sorted_spell_list(bool silent = false,
+vector<ESpellType> get_sorted_spell_list(bool silent = false,
                                          bool memorise_only = true);
-spret divine_exegesis(bool fail);
+ESpret divine_exegesis(bool fail);
 
-spret imbue_servitor();
+ESpret imbue_servitor();
 
 book_type choose_book_type(int item_level);

@@ -275,7 +275,7 @@ static string __get_speak_string(const vector<string> &prefixes,
 
 static string _get_speak_string(const vector<string> &prefixes,
                                 string key,
-                                const monster* mons,
+                                const Monster* mons,
                                 bool no_player, bool no_foe,
                                 bool no_foe_name, bool no_god,
                                 bool unseen)
@@ -337,7 +337,7 @@ static string _get_speak_string(const vector<string> &prefixes,
  *
  * @param mons The monster in question.
  */
-void maybe_mons_speaks(monster* mons)
+void maybe_mons_speaks(Monster* mons)
 {
     // Very fast wandering/patrolling monsters might, in one monster turn,
     // move into the player's LOS and then back out (or the player
@@ -411,7 +411,7 @@ void maybe_mons_speaks(monster* mons)
     // Okay then, don't speak.
 }
 
-static actor* _get_foe(const monster &mon)
+static Actor* _get_foe(const Monster &mon)
 {
     if (!crawl_state.game_is_arena()
         && mon.wont_attack()
@@ -423,7 +423,7 @@ static actor* _get_foe(const monster &mon)
 }
 
 // Returns true if something is said.
-bool mons_speaks(monster* mons)
+bool mons_speaks(Monster* mons)
 {
     ASSERT(mons); // XXX: change to monster &mons
     ASSERT(!invalid_monster_type(mons->type));
@@ -506,8 +506,8 @@ bool mons_speaks(monster* mons)
     if (mons->props.exists(SPEECH_PREFIX_KEY))
         prefixes.push_back(mons->props[SPEECH_PREFIX_KEY].get_string());
 
-    const actor*    foe  = _get_foe(*mons);
-    const monster* m_foe = foe ? foe->as_monster() : nullptr;
+    const Actor*    foe  = _get_foe(*mons);
+    const Monster* m_foe = foe ? foe->as_monster() : nullptr;
 
     if (!foe || foe->is_player() || mons->wont_attack())
     {
@@ -528,7 +528,7 @@ bool mons_speaks(monster* mons)
         }
     }
 
-    const god_type god = foe               ? foe->deity() :
+    const EGodType god = foe               ? foe->deity() :
                          crawl_state.game_is_arena() ? GOD_NO_GOD
                                            : you.religion;
 
@@ -803,10 +803,10 @@ bool mons_speaks(monster* mons)
     return mons_speaks_msg(mons, msg, MSGCH_TALK, silence);
 }
 
-bool invalid_msg(const monster &mon, string msg)
+bool invalid_msg(const Monster &mon, string msg)
 {
-    const actor*    foe    = _get_foe(mon);
-    const monster* m_foe   = foe ? foe->as_monster() : nullptr;
+    const Actor*    foe    = _get_foe(mon);
+    const Monster* m_foe   = foe ? foe->as_monster() : nullptr;
     // TODO: dedup with mons_speaks()
     const bool no_foe      = (foe == nullptr);
     const bool no_player   = crawl_state.game_is_arena()
@@ -823,7 +823,7 @@ bool invalid_msg(const monster &mon, string msg)
 
 }
 
-bool mons_speaks_msg(monster* mons, const string &msg,
+bool mons_speaks_msg(Monster* mons, const string &msg,
                      const msg_channel_type def_chan, bool silence)
 {
     if (!you.see_cell(mons->pos()))

@@ -21,11 +21,11 @@ enum ench_aura_type
     AURA_HOSTILE,       // From a hostile aura effect
 };
 
-bool mons_has_aura(const monster& mon);
-bool mons_has_aura_of_type(const monster& mon, enchant_type type);
-bool mons_has_aura_of_type(const monster& mon, duration_type type);
+bool mons_has_aura(const Monster& mon);
+bool mons_has_aura_of_type(const Monster& mon, enchant_type type);
+bool mons_has_aura_of_type(const Monster& mon, duration_type type);
 
-bool aura_is_active(const monster& affected, enchant_type type);
+bool aura_is_active(const Monster& affected, enchant_type type);
 bool aura_is_active_on_player(string player_key);
 
-void mons_update_aura(const monster& mon);
+void mons_update_aura(const Monster& mon);

@@ -15,9 +15,9 @@
 #include "game-type.h"
 #include "player.h"
 
-class monster;
+class Monster;
 class mon_acting;
-class targeter;
+class Targeter;
 struct activity_interrupt_data;
 
 struct god_act_state
@@ -27,7 +27,7 @@ public:
     god_act_state();
     void reset();
 
-    god_type which_god;
+    EGodType which_god;
     bool     retribution;
     int      depth;
 };
@@ -138,13 +138,13 @@ struct game_state
     bool invisible_targeting;
 
     // Area beyond which view should be darkened,  0 = disabled.
-    targeter *darken_range;
+    Targeter *darken_range;
 
     // Monsters to highlight on the screen, 0 = disabled.
-    vector<monster *> *flash_monsters;
+    vector<Monster *> *flash_monsters;
 
     // monsters which saw the player retreating.
-    set<monster*> potential_pursuers;
+    set<Monster*> potential_pursuers;
 
     // Any changes to macros that need to be changed?
     bool unsaved_macros;
@@ -173,8 +173,8 @@ protected:
     god_act_state         god_act;
     vector<god_act_state> god_act_stack;
 
-    monster*          mon_act;
-    vector<monster* > mon_act_stack;
+    Monster*          mon_act;
+    vector<Monster* > mon_act_stack;
 
 public:
     game_state();
@@ -205,21 +205,21 @@ public:
 
     bool     is_god_acting() const;
     bool     is_god_retribution() const;
-    god_type which_god_acting() const;
+    EGodType which_god_acting() const;
     void     inc_god_acting(bool is_retribution = false);
-    void     inc_god_acting(god_type which_god, bool is_retribution = false);
+    void     inc_god_acting(EGodType which_god, bool is_retribution = false);
     void     dec_god_acting();
-    void     dec_god_acting(god_type which_god);
+    void     dec_god_acting(EGodType which_god);
     void     clear_god_acting();
 
     vector<god_act_state> other_gods_acting() const;
 
     bool      is_mon_acting() const;
-    monster* which_mon_acting() const;
-    void      inc_mon_acting(monster* mon);
-    void      dec_mon_acting(monster* mon);
+    Monster* which_mon_acting() const;
+    void      inc_mon_acting(Monster* mon);
+    void      dec_mon_acting(Monster* mon);
     void      clear_mon_acting();
-    void      mon_gone(monster* mon);
+    void      mon_gone(Monster* mon);
 
     void dump();
     bool player_is_dead() const;
@@ -266,7 +266,7 @@ public:
     {
         crawl_state.inc_god_acting(god, is_retribution);
     }
-    god_acting(god_type who, bool is_retribution = false)
+    god_acting(EGodType who, bool is_retribution = false)
         : god(who)
     {
         crawl_state.inc_god_acting(god, is_retribution);
@@ -276,13 +276,13 @@ public:
         crawl_state.dec_god_acting(god);
     }
 private:
-    god_type god;
+    EGodType god;
 };
 
 class mon_acting
 {
 public:
-    mon_acting(monster* _mon) : mon(_mon)
+    mon_acting(Monster* _mon) : mon(_mon)
     {
         crawl_state.inc_mon_acting(_mon);
     }
@@ -295,7 +295,7 @@ public:
     }
 
 private:
-    monster* mon;
+    Monster* mon;
 };
 
 bool interrupt_cmd_repeat(activity_interrupt ai,

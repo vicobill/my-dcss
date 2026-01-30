@@ -2,8 +2,8 @@
 
 struct sacrifice_def
 {
-    ability_type  sacrifice;        // The ability that executes the sacrifice.
-    mutation_type mutation;         // The mutation that will be inflicted.
+    EAbilityType  sacrifice;        // The ability that executes the sacrifice.
+    EMutationType mutation;         // The mutation that will be inflicted.
                                     // See also god-abil.cc:sacrifice_vector_map.
     const char*   sacrifice_text;   // Format: "sacrifice your hand"
                                     // in case of variable sacrifices or sac
@@ -13,7 +13,7 @@ struct sacrifice_def
                                     // be extended later
     int           base_piety;       // The piety that will be gained, modified
                                     // by the skill points in the skill below.
-    skill_type    sacrifice_skill;  // This skill will be eliminated.
+    ESkillType    sacrifice_skill;  // This skill will be eliminated.
     const char*   sacrifice_vector; // This is used for sacrifices which give
                                     // multiple mutations. It is a key into
                                     // you.props, yielding a list of mutations

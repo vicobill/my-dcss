@@ -170,7 +170,7 @@ CLua dlua(false);      // Lua interpreter for the dungeon builder.
 crawl_environment env; // Requires dlua.
 crawl_tile_environment tile_env;
 
-player you;
+Player you;
 
 game_state crawl_state;
 
@@ -362,7 +362,7 @@ static void _reset_game()
     crawl_state.show_more_prompt = true;
     the_lost_ones.clear();
     shopping_list = ShoppingList();
-    you = player();
+    you = Player();
     reset_hud();
     StashTrack = StashTracker();
     travel_cache = TravelCache();
@@ -623,13 +623,13 @@ static string _wanderer_equip_str()
 static string _wanderer_spell_str()
 {
     return comma_separated_fn(begin(you.spells), end(you.spells),
-                              [] (const spell_type spell) -> string
+                              [] (const ESpellType spell) -> string
                               {
                                   return spell_title(spell);
                               },
                               ", ", ", ",
                               // Don't include empty spell slots
-                              [] (const spell_type spell) -> bool
+                              [] (const ESpellType spell) -> bool
                               {
                                   return spell != SPELL_NO_SPELL;
                               });
@@ -681,7 +681,7 @@ static void _wanderer_note_equipment()
         !library.size() ? "" :
         spell_spacer + "the following spells available to memorise: "
         + comma_separated_fn(library.begin(), library.end(),
-                             [] (const spell_type spell) -> string
+                             [] (const ESpellType spell) -> string
                              {
                                  return spell_title(spell);
                              }, ", ", ", ");
@@ -1389,7 +1389,7 @@ static bool _can_take_stairs(dungeon_feature_type ftype, bool down,
     // Mesmerised
     if (you.beheld() && !you.confused())
     {
-        const monster* beholder = you.get_any_beholder();
+        const Monster* beholder = you.get_any_beholder();
         mprf("You cannot move away from %s!",
              beholder->name(DESC_THE, true).c_str());
         return false;
@@ -1648,7 +1648,7 @@ static void _take_transporter()
         return;
     }
 
-    monster *mon = monster_at(dest);
+    Monster *mon = monster_at(dest);
     if (mon)
     {
         // Generally the monster won't fail to relocate unless the destination
@@ -2825,7 +2825,7 @@ static void _swing_at_target(coord_def move)
     dist target;
     target.target = you.pos() + move;
 
-    if (monster* mon = monster_at(target.target))
+    if (Monster* mon = monster_at(target.target))
         if (!could_harm(&you, mon, true, true))
         {
             if (!you.can_see(*mon))

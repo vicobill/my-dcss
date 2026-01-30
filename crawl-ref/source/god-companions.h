@@ -22,7 +22,7 @@ struct companion
     int timestamp;
 
     companion() : mons(), level() { }
-    companion(const monster& m);
+    companion(const Monster& m);
 };
 
 extern map<mid_t, companion> companion_list;
@@ -49,11 +49,11 @@ struct apostle_data
     // Piety this follower will contribute when we resolve vengeance for them
     int vengeance_bonus;
 
-    apostle_data(const monster& apostle);
+    apostle_data(const Monster& apostle);
     apostle_data() : apostle(), state(), corpse_location(), vengeance_bonus() { }
 
     // Returns a follower to life and tries to place them near the player
-    monster* restore();
+    Monster* restore();
 };
 
 // List of currently recruited apostles for a Beogh worshipper
@@ -67,11 +67,11 @@ extern vector<apostle_data> apostles;
 #define BEOGH_BFB_VALID_KEY "beogh_bfb_valid"
 
 void init_companions();
-void add_companion(monster* mons);
-void remove_companion(monster* mons);
+void add_companion(Monster* mons);
+void remove_companion(Monster* mons);
 void remove_bound_soul_companion();
-void remove_all_companions(god_type god);
-void move_companion_to(const monster* mons, const level_id lid);
+void remove_all_companions(EGodType god);
+void move_companion_to(const Monster* mons, const level_id lid);
 
 void update_companions();
 
@@ -82,12 +82,12 @@ bool recall_offlevel_ally(mid_t mid);
 void wizard_list_companions();
 
 mid_t hepliaklqana_ancestor();
-monster* hepliaklqana_ancestor_mon();
+Monster* hepliaklqana_ancestor_mon();
 bool ancestor_full_hp();
 
 bool maybe_generate_apostle_challenge();
 void flee_apostle_challenge();
-void win_apostle_challenge(monster& apostle);
+void win_apostle_challenge(Monster& apostle);
 void end_beogh_recruit_window();
 
 void beogh_do_ostracism();
@@ -98,10 +98,10 @@ void beogh_dismiss_apostle(int slot);
 string get_apostle_name(int slot, bool with_title = false);
 bool beogh_apostle_is_alive(int slot);
 int get_num_apostles();
-bool apostle_has_unique_name(const monster& apostle);
+bool apostle_has_unique_name(const Monster& apostle);
 
-void beogh_swear_vengeance(const monster& apostle);
-void beogh_follower_banished(monster& apostle);
+void beogh_swear_vengeance(const Monster& apostle);
+void beogh_follower_banished(Monster& apostle);
 void beogh_progress_vengeance();
 void beogh_progress_resurrection(int amount);
 void beogh_resurrect_followers(bool end_ostracism_only = false);
@@ -112,6 +112,6 @@ string apostle_short_description(int slot);
 
 #if TAG_MAJOR_VERSION == 34
 void fixup_bad_companions();
-bool maybe_bad_priest_monster(const monster &mons);
-void fixup_bad_priest_monster(monster &mons);
+bool maybe_bad_priest_monster(const Monster &mons);
+void fixup_bad_priest_monster(Monster &mons);
 #endif

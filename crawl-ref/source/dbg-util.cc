@@ -25,7 +25,7 @@
 #include "stringutil.h"
 #include "syscalls.h"
 
-monster_type debug_prompt_for_monster()
+EMonsterType debug_prompt_for_monster()
 {
     char specs[1024];
 
@@ -149,7 +149,7 @@ string debug_coord_str(const coord_def &pos)
                         !in_bounds(pos) ? " <OoB>" : "");
 }
 
-string debug_mon_str(const monster* mon)
+string debug_mon_str(const Monster* mon)
 {
     const int midx = mon->mindex();
     if (invalid_monster_index(midx))
@@ -168,7 +168,7 @@ static string _debug_mid_name(mid_t mid)
         return make_stringf("player %s", debug_coord_str(you.pos()).c_str());
     else
     {
-        monster * const mons = monster_by_mid(mid);
+        Monster * const mons = monster_by_mid(mid);
         if (mons)
             return debug_mon_str(mons);
         else
@@ -176,7 +176,7 @@ static string _debug_mid_name(mid_t mid)
     }
 }
 
-string debug_constriction_string(const actor *act)
+string debug_constriction_string(const Actor *act)
 {
     string s;
     if (act->constricting)
@@ -193,14 +193,14 @@ string debug_constriction_string(const actor *act)
     return s;
 }
 
-void debug_dump_constriction(const actor *act)
+void debug_dump_constriction(const Actor *act)
 {
     string desc = debug_constriction_string(act);
     if (!desc.empty())
         fprintf(stderr, "%s", desc.c_str());
 }
 
-void debug_dump_mon(const monster* mon, bool recurse)
+void debug_dump_mon(const Monster* mon, bool recurse)
 {
     const int midx = mon->mindex();
     if (invalid_monster_index(midx) || invalid_monster_type(mon->type))
@@ -342,7 +342,7 @@ void debug_dump_mon(const monster* mon, bool recurse)
     bool found_spells = false;
     for (unsigned i = 0; i < mon->spells.size(); ++i)
     {
-        spell_type spell = mon->spells[i].spell;
+        ESpellType spell = mon->spells[i].spell;
 
         if (!found_spells)
         {
@@ -420,7 +420,7 @@ void debug_dump_item(const char *name, int num, const item_def &item,
     crawl_state.cancel_cmd_repeat();
 }
 
-skill_type debug_prompt_for_skill(const char *prompt)
+ESkillType debug_prompt_for_skill(const char *prompt)
 {
     char specs[80];
     msgwin_get_line_autohist(prompt, specs, sizeof(specs));
@@ -435,11 +435,11 @@ skill_type debug_prompt_for_skill(const char *prompt)
  *
  * @see str_to_skill for an exact version.
  */
-skill_type skill_from_name(const char *name)
+ESkillType skill_from_name(const char *name)
 {
-    skill_type skill = SK_NONE;
+    ESkillType skill = SK_NONE;
 
-    for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+    for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
     {
         string sk_name = lowercase_string(skill_name(sk));
 

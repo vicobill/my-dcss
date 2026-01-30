@@ -24,6 +24,6 @@ void notify_stat_change();
 
 bool have_stat_zero();
 void update_stat_zero(int time);
-bool mutation_causes_stat_zero(mutation_type mut);
+bool mutation_causes_stat_zero(EMutationType mut);
 
 int innate_stat(stat_type s);

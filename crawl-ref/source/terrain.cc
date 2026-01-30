@@ -60,7 +60,7 @@
 
 static bool _revert_terrain_to(coord_def pos, dungeon_feature_type feat);
 
-actor* actor_at(const coord_def& c)
+Actor* actor_at(const coord_def& c)
 {
     if (!in_bounds(c))
         return nullptr;
@@ -557,7 +557,7 @@ bool feat_is_lava(dungeon_feature_type feat)
     return feat == DNGN_LAVA || feat == DNGN_LAVA_SEA;
 }
 
-static const pair<god_type, dungeon_feature_type> _god_altars[] =
+static const pair<EGodType, dungeon_feature_type> _god_altars[] =
 {
     { GOD_ZIN, DNGN_ALTAR_ZIN },
     { GOD_SHINING_ONE, DNGN_ALTAR_SHINING_ONE },
@@ -596,9 +596,9 @@ COMPILE_CHECK(ARRAYSZ(_god_altars) == NUM_GODS );
 /** Whose altar is this feature?
  *
  *  @param feat the feature.
- *  @returns GOD_NO_GOD if not an altar, otherwise the god_type of the god.
+ *  @returns GOD_NO_GOD if not an altar, otherwise the EGodType of the god.
  */
-god_type feat_altar_god(dungeon_feature_type feat)
+EGodType feat_altar_god(dungeon_feature_type feat)
 {
     for (const auto &altar : _god_altars)
         if (altar.second == feat)
@@ -612,7 +612,7 @@ god_type feat_altar_god(dungeon_feature_type feat)
  *  @param god the god.
  *  @returns DNGN_FLOOR for an invalid god, the god's altar otherwise.
  */
-dungeon_feature_type altar_for_god(god_type god)
+dungeon_feature_type altar_for_god(EGodType god)
 {
     for (const auto &altar : _god_altars)
         if (altar.first == god)
@@ -909,7 +909,7 @@ int count_adjacent_slime_walls(const coord_def &pos)
     return count;
 }
 
-int slime_wall_corrosion(actor* act)
+int slime_wall_corrosion(Actor* act)
 {
     ASSERT(act);
 
@@ -920,7 +920,7 @@ int slime_wall_corrosion(actor* act)
 }
 
 // slime wall damage under Jiyva's oozemancy; this should only affect monsters
-void slime_wall_damage(actor* act, int delay)
+void slime_wall_damage(Actor* act, int delay)
 {
     ASSERT(act);
 
@@ -1170,7 +1170,7 @@ void dgn_move_entities_at(coord_def src, coord_def dst,
 
     if (move_monster)
     {
-        if (monster* mon = monster_at(src))
+        if (Monster* mon = monster_at(src))
         {
             mon->move_to(dst, MV_INTERNAL);
             if (mon->type == MONS_ELDRITCH_TENTACLE)
@@ -1267,7 +1267,7 @@ void dgn_check_terrain_items(const coord_def &pos, bool preserve_items,
 
 static void _dgn_check_terrain_monsters(const coord_def &pos)
 {
-    if (monster* m = monster_at(pos))
+    if (Monster* m = monster_at(pos))
         m->trigger_movement_effects();
 }
 
@@ -1366,7 +1366,7 @@ static void _current_terrain_changed(coord_def pos,
     tile_init_flavour(pos);
 
     // If we just placed a trap under an actor, trigger it immediately.
-    if (actor* act = actor_at(pos))
+    if (Actor* act = actor_at(pos))
         if (feat_is_trap(nfeat))
             if (trap_def* ptrap = trap_at(pos))
                 ptrap->trigger(*act);
@@ -1442,7 +1442,7 @@ static void _announce_swap_real(coord_def orig_pos, coord_def dest_pos)
     string orig_actor, dest_actor;
     if (orig_pos == you.pos())
         orig_actor = "you";
-    else if (const monster* m = monster_at(orig_pos))
+    else if (const Monster* m = monster_at(orig_pos))
     {
         if (you.can_see(*m))
             orig_actor = m->name(DESC_THE);
@@ -1450,7 +1450,7 @@ static void _announce_swap_real(coord_def orig_pos, coord_def dest_pos)
 
     if (dest_pos == you.pos())
         dest_actor = "you";
-    else if (const monster* m = monster_at(dest_pos))
+    else if (const Monster* m = monster_at(dest_pos))
     {
         if (you.can_see(*m))
             dest_actor = m->name(DESC_THE);
@@ -1716,7 +1716,7 @@ bool swap_features(const coord_def &pos1, const coord_def &pos2,
     return true;
 }
 
-static bool _ok_dest_cell(const actor* orig_actor,
+static bool _ok_dest_cell(const Actor* orig_actor,
                           const dungeon_feature_type orig_feat,
                           const coord_def dest_pos)
 {
@@ -1731,7 +1731,7 @@ static bool _ok_dest_cell(const actor* orig_actor,
     if (trap_at(dest_pos))
         return false;
 
-    actor* dest_actor = actor_at(dest_pos);
+    Actor* dest_actor = actor_at(dest_pos);
 
     if (orig_actor && !orig_actor->is_habitable_feat(dest_feat))
         return false;
@@ -1747,7 +1747,7 @@ bool slide_feature_over(const coord_def &src, coord_def preferred_dest,
     ASSERT_IN_BOUNDS(src);
 
     const dungeon_feature_type orig_feat = env.grid(src);
-    const actor* orig_actor = actor_at(src);
+    const Actor* orig_actor = actor_at(src);
 
     if (in_bounds(preferred_dest)
         && _ok_dest_cell(orig_actor, orig_feat, preferred_dest))
@@ -1830,7 +1830,7 @@ dungeon_feature_type feat_by_desc(string desc)
 // message: "<feature> slides away as you move <prep> it!"
 // Else, the actor is already on the feature:
 // "<feature> moves from <prep origin> to <prep destination>!"
-string feat_preposition(dungeon_feature_type feat, bool active, const actor* who)
+string feat_preposition(dungeon_feature_type feat, bool active, const Actor* who)
 {
     const bool         airborne = !who || who->airborne();
     const command_type dir      = feat_stair_direction(feat);
@@ -2387,7 +2387,7 @@ vector<coord_def> get_push_spaces(const coord_def& pos, bool push_actor,
                     const vector<coord_def>* excluded)
 {
     vector<coord_def> results;
-    actor *act = nullptr;
+    Actor *act = nullptr;
     if (push_actor)
     {
         act = actor_at(pos);
@@ -2488,7 +2488,7 @@ bool push_items_from(const coord_def& pos, const vector<coord_def>* excluded)
 coord_def push_actor_from(const coord_def& pos,
                           const vector<coord_def>* excluded, bool random)
 {
-    actor* act = actor_at(pos);
+    Actor* act = actor_at(pos);
     if (!act)
         return coord_def(0,0);
     vector<coord_def> targets = get_push_spaces(pos, true, excluded);
@@ -2515,7 +2515,7 @@ coord_def push_actor_from(const coord_def& pos,
  */
 coord_def push_or_teleport_actor_from(const coord_def& pos)
 {
-    actor* act = actor_at(pos);
+    Actor* act = actor_at(pos);
     if (!act)
         return coord_def(0,0);
 
@@ -2596,7 +2596,7 @@ void dgn_break_door(const coord_def &dest)
 }
 
 
-void ice_wall_damage(monster &mons, int delay)
+void ice_wall_damage(Monster &mons, int delay)
 {
     if (!you.duration[DUR_FROZEN_RAMPARTS]
         || !you.see_cell_no_trans(mons.pos())
@@ -2614,7 +2614,7 @@ void ice_wall_damage(monster &mons, int delay)
     const int post_ac_dam = mons.apply_ac(undelayed_dam);
     const int orig_dam = div_rand_round(delay * post_ac_dam, BASELINE_DELAY);
 
-    bolt beam;
+    Bolt beam;
     beam.flavour = BEAM_COLD;
     beam.thrower = KILL_YOU;
     int dam = mons_adjust_flavoured(&mons, beam, orig_dam);
@@ -2657,7 +2657,7 @@ void frigid_walls_damage(int delay)
         const int post_ac_dam = mi->apply_ac(base_dmg);
         const int orig_dam = div_rand_round(delay * post_ac_dam, BASELINE_DELAY);
 
-        bolt beam;
+        Bolt beam;
         beam.flavour = BEAM_COLD;
         beam.thrower = KILL_YOU;
         int dam = mons_adjust_flavoured(*mi, beam, orig_dam);
@@ -2725,7 +2725,7 @@ static void _descent_reveal_around(coord_def p)
     {
         if (cell_see_cell_nocache(p, *ri))
         {
-            monster* mons = monster_at(*ri);
+            Monster* mons = monster_at(*ri);
             if (mons)
                 view_monster_equipment(mons);
 

@@ -30,7 +30,7 @@ opacity_type opacity_default::operator()(const coord_def& p) const
         return OPC_OPAQUE;
     else if (is_opaque_cloud(cloud_type_at(p)))
         return OPC_HALF;
-    else if (const monster *mon = monster_at(p))
+    else if (const Monster *mon = monster_at(p))
         return mons_opacity(mon, LOS_DEFAULT);
     return OPC_CLEAR;
 }
@@ -50,7 +50,7 @@ opacity_type opacity_no_trans::operator()(const coord_def& p) const
         return OPC_OPAQUE;
     else if (is_opaque_cloud(cloud_type_at(p)))
         return OPC_HALF;
-    else if (const monster *mon = monster_at(p))
+    else if (const Monster *mon = monster_at(p))
         return mons_opacity(mon, LOS_NO_TRANS);
     return OPC_CLEAR;
 }
@@ -65,13 +65,13 @@ opacity_type opacity_fully_no_trans::operator()(const coord_def& p) const
 
 opacity_type opacity_immob::operator()(const coord_def& p) const
 {
-    const monster* mons = monster_at(p);
+    const Monster* mons = monster_at(p);
     return (mons && mons->is_stationary()) ? OPC_OPAQUE : opc_no_trans(p);
 }
 
 opacity_type opacity_mons_immob::operator()(const coord_def& p) const
 {
-    const monster* other_mons = monster_at(p);
+    const Monster* other_mons = monster_at(p);
     const bool impassable = other_mons
                             && other_mons->is_stationary()
                             && mons_aligned(mon, other_mons);
@@ -96,7 +96,7 @@ opacity_type opacity_solid_see::operator()(const coord_def& p) const
         return OPC_OPAQUE;
     else if (is_opaque_cloud(cloud_type_at(p)))
         return OPC_HALF;
-    else if (const monster *mon = monster_at(p))
+    else if (const Monster *mon = monster_at(p))
         return mons_opacity(mon, LOS_SOLID_SEE);
 
     return OPC_CLEAR;

@@ -26,7 +26,7 @@ DEF_BITFIELD(species_flags, species_flag);
 
 struct level_up_mutation
 {
-    mutation_type mut; ///< What mutation to give
+    EMutationType mut; ///< What mutation to give
     int mut_level; ///< How much to give
     int xp_level; ///< When to give it (if 1, is a starting mutation)
 };
@@ -44,7 +44,7 @@ struct species_def
     int hp_mod; ///< HP modifier (in tenths)
     int mp_mod; ///< MP modifier
     int wl_mod; ///< WL modifier (multiplied by XL for base WL)
-    monster_type monster_species; ///< Corresponding monster (for display)
+    EMonsterType monster_species; ///< Corresponding monster (for display)
     habitat_type habitat; ///< Where it can live; HT_WATER -> no penalties
     undead_state_type undeadness; ///< What kind of undead (if any)
     size_type size; ///< Size of body
@@ -57,7 +57,7 @@ struct species_def
     /// Which jobs are "good" for the species.
     /// No recommended jobs = species is disabled.
     vector<job_type> recommended_jobs;
-    vector<skill_type> recommended_weapons; ///< Which weapons types are "good"
+    vector<ESkillType> recommended_weapons; ///< Which weapons types are "good"
     const char* walking_verb; ///<a "word" to which "-er" or "-ing" can be
                               /// appended. If null, use "Walk"
     const char* altar_action; ///<"You %s the altar of foo.". If null, use

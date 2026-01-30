@@ -50,7 +50,7 @@
 
 struct sortable_spell
 {
-    sortable_spell(spell_type s) : spell(s),
+    sortable_spell(ESpellType s) : spell(s),
                 raw_fail(raw_spell_fail(s)),
                 fail_rate(failure_rate_to_int(raw_fail)),
                 fail_rate_colour(failure_rate_colour(s)),
@@ -61,7 +61,7 @@ struct sortable_spell
     {
     }
 
-    spell_type spell;
+    ESpellType spell;
     int raw_fail;
     int fail_rate;
     int fail_rate_colour;
@@ -79,16 +79,16 @@ struct sortable_spell
 
 struct hash_sortable_spell
 {
-    spell_type operator()(const sortable_spell& s) const
+    ESpellType operator()(const sortable_spell& s) const
     {
         return s.spell;
     }
 };
 
 typedef vector<sortable_spell>                 spell_list;
-typedef unordered_set<spell_type, hash<int>>   spell_set;
+typedef unordered_set<ESpellType, hash<int>>   spell_set;
 
-static const map<wand_type, spell_type> _wand_spells =
+static const map<wand_type, ESpellType> _wand_spells =
 {
     { WAND_FLAME, SPELL_THROW_FLAME },
     { WAND_PARALYSIS, SPELL_PARALYSE },
@@ -105,18 +105,18 @@ static const map<wand_type, spell_type> _wand_spells =
 };
 
 
-spell_type spell_in_wand(wand_type wand)
+ESpellType spell_in_wand(wand_type wand)
 {
     if (item_type_removed(OBJ_WANDS, wand))
         return SPELL_NO_SPELL;
 
-    if (const spell_type* const spl = map_find(_wand_spells, wand))
+    if (const ESpellType* const spl = map_find(_wand_spells, wand))
         return *spl;
 
     die("Unknown wand: %d", wand);
 }
 
-bool is_wand_spell(spell_type spell)
+bool is_wand_spell(ESpellType spell)
 {
     for (auto p : _wand_spells)
         if (spell == p.second)
@@ -124,15 +124,15 @@ bool is_wand_spell(spell_type spell)
     return false;
 }
 
-vector<spell_type> spells_in_book(const item_def &book)
+vector<ESpellType> spells_in_book(const item_def &book)
 {
     ASSERT(book.base_type == OBJ_BOOKS);
 
-    vector<spell_type> ret;
+    vector<ESpellType> ret;
 
     if (book.sub_type == BOOK_PARCHMENT && book.plus > 0)
     {
-        ret.emplace_back(static_cast<spell_type>(book.plus));
+        ret.emplace_back(static_cast<ESpellType>(book.plus));
         return ret;
     }
 
@@ -148,12 +148,12 @@ vector<spell_type> spells_in_book(const item_def &book)
     for (int spell : spells)
         //TODO: don't put SPELL_NO_SPELL in them in the first place.
         if (spell != SPELL_NO_SPELL)
-            ret.emplace_back(static_cast<spell_type>(spell));
+            ret.emplace_back(static_cast<ESpellType>(spell));
 
     return ret;
 }
 
-vector<spell_type> spellbook_template(book_type book)
+vector<ESpellType> spellbook_template(book_type book)
 {
     ASSERT_RANGE(book, 0, (int)ARRAYSZ(spellbook_templates));
     return spellbook_templates[book];
@@ -183,8 +183,8 @@ void validate_spellbooks()
         if (!book_exists(book))
             continue;
 
-        spell_type last = SPELL_NO_SPELL;
-        for (spell_type spell : spellbook_template(book))
+        ESpellType last = SPELL_NO_SPELL;
+        for (ESpellType spell : spellbook_template(book))
         {
             ASSERT(spell != SPELL_NO_SPELL);
             if (last != SPELL_NO_SPELL
@@ -220,14 +220,14 @@ void validate_spellbooks()
 }
 #endif
 
-bool is_player_book_spell(spell_type which_spell)
+bool is_player_book_spell(ESpellType which_spell)
 {
     for (int i = 0; i < NUM_BOOKS; ++i)
     {
         auto bt = static_cast<book_type>(i);
         if (!book_exists(bt))
             continue;
-        for (spell_type spell : spellbook_template(bt))
+        for (ESpellType spell : spellbook_template(bt))
             if (spell == which_spell)
                 return true;
     }
@@ -267,7 +267,7 @@ static unordered_set<int> _player_nonbook_spells =
     SPELL_GOLDEN_BREATH,
 };
 
-bool is_player_spell(spell_type which_spell)
+bool is_player_spell(ESpellType which_spell)
 {
     return !spell_removed(which_spell)
         && (is_player_book_spell(which_spell)
@@ -282,7 +282,7 @@ bool is_player_spell(spell_type which_spell)
  * @param spell     The type of spell in question.
  * @return          Whether the the player is allowed to memorise the spell.
  */
-bool you_can_memorise(spell_type spell)
+bool you_can_memorise(ESpellType spell)
 {
     return !spell_is_useless(spell, false, true);
 }
@@ -296,7 +296,7 @@ bool you_can_memorise(spell_type spell)
  */
 static void _list_available_spells(spell_set &available_spells)
 {
-    for (spell_type st = SPELL_NO_SPELL; st < NUM_SPELLS; st++)
+    for (ESpellType st = SPELL_NO_SPELL; st < NUM_SPELLS; st++)
     {
         if (you.spell_library[st])
             available_spells.insert(st);
@@ -307,7 +307,7 @@ static void _list_available_spells(spell_set &available_spells)
         available_spells.insert(gift);
 }
 
-static bool _spell_available_to_memorize(spell_type which_spell)
+static bool _spell_available_to_memorize(ESpellType which_spell)
 {
     spell_set available_spells;
     _list_available_spells(available_spells);
@@ -321,7 +321,7 @@ bool player_has_available_spells()
 
     const int avail_slots = player_spell_levels();
 
-    for (const spell_type spell : available_spells)
+    for (const ESpellType spell : available_spells)
     {
         if (!you.has_spell(spell) && you_can_memorise(spell)
             && spell_difficulty(spell) <= avail_slots
@@ -359,7 +359,7 @@ static spell_list _get_spell_list(bool just_check = false,
     int num_low_levels = 0;
     int num_memable    = 0;
 
-    for (const spell_type spell : available_spells)
+    for (const ESpellType spell : available_spells)
     {
         if (you.has_spell(spell))
         {
@@ -428,10 +428,10 @@ static spell_list _get_spell_list(bool just_check = false,
     return mem_spells;
 }
 
-bool library_add_spells(vector<spell_type> spells, bool quiet)
+bool library_add_spells(vector<ESpellType> spells, bool quiet)
 {
-    vector<spell_type> new_spells;
-    for (spell_type st : spells)
+    vector<ESpellType> new_spells;
+    for (ESpellType st : spells)
     {
         if (!you.spell_library[st])
         {
@@ -511,7 +511,7 @@ static bool _sort_divine_spells(const sortable_spell &a, const sortable_spell &b
     return strcasecmp(spell_title(a.spell), spell_title(b.spell)) < 0;
 }
 
-vector<spell_type> get_sorted_spell_list(bool silent, bool memorise_only)
+vector<ESpellType> get_sorted_spell_list(bool silent, bool memorise_only)
 {
     spell_list mem_spells(_get_spell_list(silent, memorise_only));
 
@@ -520,7 +520,7 @@ vector<spell_type> get_sorted_spell_list(bool silent, bool memorise_only)
     else
         sort(mem_spells.begin(), mem_spells.end(), _sort_mem_spells);
 
-    vector<spell_type> result;
+    vector<ESpellType> result;
     for (auto s : mem_spells)
         result.push_back(s.spell);
 
@@ -754,9 +754,9 @@ private:
         // complicated?)
         ASSERT(last_hovered < static_cast<int>(items.size()));
         int new_hover = last_hovered;
-        const spell_type hovered_spell =
+        const ESpellType hovered_spell =
             last_hovered >= 0 && items[last_hovered]->data
-                ? *static_cast<spell_type *>(items[last_hovered]->data)
+                ? *static_cast<ESpellType *>(items[last_hovered]->data)
                 : SPELL_NO_SPELL;
         clear();
         hidden_count = 0;
@@ -896,7 +896,7 @@ public:
 
         on_examine = [](const MenuEntry& item)
         {
-            const spell_type spell = *static_cast<spell_type*>(item.data);
+            const ESpellType spell = *static_cast<ESpellType*>(item.data);
             ASSERT(is_valid_spell(spell));
             describe_spell(spell, nullptr);
             return true;
@@ -904,7 +904,7 @@ public:
 
         on_single_selection = [this](const MenuEntry& item)
         {
-            const spell_type spell = *static_cast<spell_type*>(item.data);
+            const ESpellType spell = *static_cast<ESpellType*>(item.data);
             ASSERT(is_valid_spell(spell));
 
             switch (current_action)
@@ -933,7 +933,7 @@ public:
     }
 };
 
-static spell_type _choose_mem_spell(spell_list &spells)
+static ESpellType _choose_mem_spell(spell_list &spells)
 {
     // If we've gotten this far, we know that at least one spell here is
     // memorisable, which is enough.
@@ -948,7 +948,7 @@ static spell_type _choose_mem_spell(spell_list &spells)
     }
     if (sel.empty())
         return SPELL_NO_SPELL;
-    const spell_type spell = *static_cast<spell_type*>(sel[0]->data);
+    const ESpellType spell = *static_cast<ESpellType*>(sel[0]->data);
     ASSERT(is_valid_spell(spell));
     return spell;
 }
@@ -980,7 +980,7 @@ bool learn_spell()
 
     sort(spells.begin(), spells.end(), _sort_mem_spells);
 
-    spell_type specspell = _choose_mem_spell(spells);
+    ESpellType specspell = _choose_mem_spell(spells);
 
     if (specspell == SPELL_NO_SPELL)
     {
@@ -998,7 +998,7 @@ bool learn_spell()
  * @return          A string describing (one of) the reason(s) the player
  *                  can't memorise this spell.
  */
-string desc_cannot_memorise_reason(spell_type spell)
+string desc_cannot_memorise_reason(ESpellType spell)
 {
     return spell_uselessness_reason(spell, false, true);
 }
@@ -1011,7 +1011,7 @@ string desc_cannot_memorise_reason(spell_type spell)
  * @return             false if the player can't learn the spell for any
  *                     reason, true otherwise.
 */
-static bool _learn_spell_checks(spell_type specspell, bool wizard = false)
+static bool _learn_spell_checks(ESpellType specspell, bool wizard = false)
 {
     if (spell_removed(specspell))
     {
@@ -1074,7 +1074,7 @@ static bool _learn_spell_checks(spell_type specspell, bool wizard = false)
  * @return             true if the player learned the spell, false
  *                     otherwise.
 */
-bool learn_spell(spell_type specspell, bool wizard, bool interactive)
+bool learn_spell(ESpellType specspell, bool wizard, bool interactive)
 {
     if (!_learn_spell_checks(specspell, wizard))
         return false;
@@ -1157,7 +1157,7 @@ bool book_has_title(const item_def &book)
            && book.props[BOOK_TITLED_KEY].get_bool() == true;
 }
 
-spret divine_exegesis(bool fail)
+ESpret divine_exegesis(bool fail)
 {
     unwind_var<bool> dk(you.divine_exegesis, true);
 
@@ -1165,7 +1165,7 @@ spret divine_exegesis(bool fail)
     if (spells.empty())
     {
         mpr("You don't know of any spells!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     sort(spells.begin(), spells.end(), _sort_divine_spells);
@@ -1181,11 +1181,11 @@ spret divine_exegesis(bool fail)
     }
 
     if (sel.empty())
-        return spret::abort;
+        return ESpret::abort;
 
-    const spell_type spell = *static_cast<spell_type*>(sel[0]->data);
+    const ESpellType spell = *static_cast<ESpellType*>(sel[0]->data);
     if (spell == SPELL_NO_SPELL)
-        return spret::abort;
+        return ESpret::abort;
 
     ASSERT(is_valid_spell(spell));
 
@@ -1195,20 +1195,20 @@ spret divine_exegesis(bool fail)
 static spell_list _get_player_servitor_spells()
 {
     spell_list spells;
-    for (const spell_type spell : you.spells)
+    for (const ESpellType spell : you.spells)
         if (spell_servitorable(spell) && failure_rate_to_int(raw_spell_fail(spell)) <= 20)
             spells.push_back(spell);
 
     return spells;
 }
 
-spret imbue_servitor()
+ESpret imbue_servitor()
 {
     spell_list spells(_get_player_servitor_spells());
     if (spells.empty())
     {
         mpr("You don't know any spells that your servitor could cast!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     SpellLibraryMenu spell_menu(spells, SpellLibraryMenu::action::imbue);
@@ -1221,11 +1221,11 @@ spret imbue_servitor()
     }
 
     if (sel.empty())
-        return spret::abort;
+        return ESpret::abort;
 
-    const spell_type spell = *static_cast<spell_type*>(sel[0]->data);
+    const ESpellType spell = *static_cast<ESpellType*>(sel[0]->data);
     if (spell == SPELL_NO_SPELL)
-        return spret::abort;
+        return ESpret::abort;
 
     ASSERT(is_valid_spell(spell));
 
@@ -1233,7 +1233,7 @@ spret imbue_servitor()
     remove_player_servitor();
     start_delay<ImbueDelay>(5, spell);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 /// For a given dungeon depth (or item level), how much weight should we give
@@ -1274,7 +1274,7 @@ static int _book_weight(book_type book, int item_level, int scale)
     random_picker<int, 9> spell_weighter;
     int n_spells = 0;
     int weight = 0;
-    for (spell_type spell : spellbook_template(book))
+    for (ESpellType spell : spellbook_template(book))
     {
         const int lvl = spell_difficulty(spell);
         const int spell_weight =

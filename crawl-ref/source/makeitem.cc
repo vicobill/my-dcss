@@ -1422,25 +1422,25 @@ static void _generate_scroll_item(item_def& item, int force_type, int agent)
 }
 
 /// Choose a random skill for a manual to be generated for.
-static skill_type _choose_manual_skill()
+static ESkillType _choose_manual_skill()
 {
     // spell skill (or invo/evo)
     if (one_chance_in(4))
     {
-        skill_type skill;
+        ESkillType skill;
         do
         {
-            skill = static_cast<skill_type>(
+            skill = static_cast<ESkillType>(
                 SK_SPELLCASTING + random2(NUM_SKILLS - SK_SPELLCASTING));
         } while (is_removed_skill(skill));
         return skill;
     }
 
     // mundane skill
-    skill_type skill;
+    ESkillType skill;
     do
     {
-        skill = static_cast<skill_type>(random2(SK_LAST_MUNDANE+1));
+        skill = static_cast<ESkillType>(random2(SK_LAST_MUNDANE+1));
     } while (is_removed_skill(skill));
     return skill;
 }
@@ -1448,7 +1448,7 @@ static skill_type _choose_manual_skill()
 // Largely used to boost the drop rate of low-level 'utility' spells that are
 // of interest all game long (when low-level spells in general get much less
 // common as one gets deeper in the game).
-static int _spell_base_weight(spell_type spell)
+static int _spell_base_weight(ESpellType spell)
 {
     switch (spell)
     {
@@ -1475,7 +1475,7 @@ static int _spell_base_weight(spell_type spell)
     }
 }
 
-spell_type choose_parchment_spell(int item_level, spschool school,
+ESpellType choose_parchment_spell(int item_level, spschool school,
                                   int fixed_spell_level)
 {
     // Keep ISPEC_GOOD_ITEM from being absurdly overweighted to the top end.
@@ -1486,10 +1486,10 @@ spell_type choose_parchment_spell(int item_level, spschool school,
     for (int i = 0; i < 9; ++i)
         lv_weight[i] = 100 - min(90, (int)(floor(pow(abs(i - item_level / 5) * 2, 2)) + (i * 5)));
 
-    vector<pair<spell_type, int>> weights;
+    vector<pair<ESpellType, int>> weights;
     for (int i = 0; i < NUM_SPELLS; ++i)
     {
-        const spell_type spell = (spell_type) i;
+        const ESpellType spell = (ESpellType) i;
 
         if (!is_player_book_spell(spell)
             || school != spschool::none && !spell_typematch(spell, school)
@@ -1500,7 +1500,7 @@ spell_type choose_parchment_spell(int item_level, spschool school,
 
         const int splevel = spell_difficulty(spell);
         const int weight = _spell_base_weight(spell) * lv_weight[splevel-1];
-        const pair <spell_type, int> weight_pair = { spell, weight };
+        const pair <ESpellType, int> weight_pair = { spell, weight };
         weights.push_back(weight_pair);
     }
 

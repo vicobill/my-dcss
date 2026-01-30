@@ -522,7 +522,7 @@ static void _fill_item_info(InventoryTile &desc, const item_def &item)
     }
     else if (type == OBJ_BOOKS && item.sub_type == BOOK_PARCHMENT)
     {
-        const spell_type spell = static_cast<spell_type>(item.plus);
+        const ESpellType spell = static_cast<ESpellType>(item.plus);
         desc.special = tileidx_parchment_overlay(spell, 0);
         desc.special2 = tileidx_parchment_overlay(spell, 1);
     }

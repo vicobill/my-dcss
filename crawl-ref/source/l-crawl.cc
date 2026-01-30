@@ -475,7 +475,7 @@ static int crawl_do_targeted_command(lua_State *ls)
  * The first key of the first argument must be a command key in the default key
  * context. The subsequent keys are processed as in sendkeys().
  * @tparam string keys
- * @tparam[opt=false] boolean hide hide targeter while processing
+ * @tparam[opt=false] boolean hide hide Targeter while processing
  * @function process_keys
  */
 static int crawl_process_keys(lua_State *ls)
@@ -541,7 +541,7 @@ static int crawl_set_sendkeys_errors(lua_State *ls)
  * processed in order by the macro internal command buffer. The input buffer is
  * flushed before execution.
  * @tparam array commands
- * @tparam[opt=false] boolean hide hide targeter while processing
+ * @tparam[opt=false] boolean hide hide Targeter while processing
  * @function do_commands
  */
 static int crawl_do_commands(lua_State *ls)
@@ -1742,7 +1742,7 @@ LUARET1(crawl_make_name, string, _crawl_make_name(ls).c_str())
  */
 LUAFN(_crawl_unavailable_god)
 {
-    god_type god = GOD_NO_GOD;
+    EGodType god = GOD_NO_GOD;
     CHECK_GOD_ARG(1, god, unavailable_god);
     lua_pushboolean(ls, is_unavailable_god(god));
     return 1;
@@ -1759,7 +1759,7 @@ LUAFN(_crawl_god_speaks)
     if (!crawl_state.io_inited)
         return 0;
 
-    god_type god = GOD_NO_GOD;
+    EGodType god = GOD_NO_GOD;
     CHECK_GOD_ARG(1, god, god_speaks);
 
     const char *message = luaL_checkstring(ls, 2);

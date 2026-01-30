@@ -53,7 +53,7 @@ void save_abyss_uniques();
 bool is_level_incorruptible(bool quiet = false);
 bool is_level_incorruptible_monster();
 void lugonu_corrupt_level(int power);
-void lugonu_corrupt_level_monster(const monster &who);
+void lugonu_corrupt_level_monster(const Monster &who);
 void run_corruption_effects(int duration);
 void splash_corruption(coord_def centre);
 void set_abyss_state(coord_def coord, uint32_t depth);

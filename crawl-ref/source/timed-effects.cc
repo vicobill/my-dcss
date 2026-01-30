@@ -93,7 +93,7 @@ static void _magic_contamination_effects()
     // radius and damage.
     if (x_chance_in_y(min(2000, you.magic_contamination), 3200))
     {
-        bolt beam;
+        Bolt beam;
 
         const int pow = severe ? you.experience_level * 3 / 2
                                : you.experience_level;
@@ -230,7 +230,7 @@ static void _evolve(int /*time_delta*/)
     set_evolution_mut_xp(malignant);
 
     mpr("You feel a genetic drift.");
-    const mutation_type typ = malignant ? RANDOM_BAD_MUTATION : RANDOM_GOOD_MUTATION;
+    const EMutationType typ = malignant ? RANDOM_BAD_MUTATION : RANDOM_GOOD_MUTATION;
     const char* const reason = malignant ? "hidden defects" : "hidden potential";
     if (!mutate(typ, reason, false, false, false, false, MUTCLASS_NORMAL))
         return;
@@ -248,13 +248,13 @@ static void _evolve(int /*time_delta*/)
     more();
 }
 
-static bool _multiplicity_clone(monster* mon)
+static bool _multiplicity_clone(Monster* mon)
 {
     coord_def spot = find_newmons_square(mon->type, mon->pos(), 1, 2);
     if (!spot.origin())
     {
         bool obviousness; // dummy argument
-        monster *clone = clone_mons(mon, true, &obviousness,
+        Monster *clone = clone_mons(mon, true, &obviousness,
                                     mon->attitude, spot);
         if (!clone)
             return false;
@@ -300,7 +300,7 @@ static void _maybe_mortality_summon()
 
     for (int i = 0; i < num; ++i)
     {
-        if (monster* mon = create_monster(mg))
+        if (Monster* mon = create_monster(mg))
         {
             created = true;
             mon->add_ench(mon_enchant(ENCH_WARDING, nullptr, INFINITE_DURATION));
@@ -322,7 +322,7 @@ static void _bane_triggers(int /*time_delta*/)
         && you.elapsed_time > you.props[MULTIPLICITY_TIME_KEY].get_int()
         && coinflip())
     {
-        vector<monster*> to_clone;
+        vector<Monster*> to_clone;
         for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
         {
             if (!mons_aligned(&you, *mi) && !mi->is_summoned()
@@ -339,7 +339,7 @@ static void _bane_triggers(int /*time_delta*/)
         if (to_clone.empty())
             return;
 
-        monster* mon = to_clone[random2(to_clone.size())];
+        Monster* mon = to_clone[random2(to_clone.size())];
 
         bool did_clone = false;
         bool seen = false;
@@ -478,7 +478,7 @@ void handle_time()
     }
 }
 
-static void _timeout_enchantment(monster& mon, mon_enchant& ench, int time)
+static void _timeout_enchantment(Monster& mon, mon_enchant& ench, int time)
 {
     if (ench.duration <= time)
         mon.del_ench(ench.ench, true);
@@ -503,7 +503,7 @@ static void _timeout_enchantment(monster& mon, mon_enchant& ench, int time)
  *
  * @param time  How many aut to simulate passing.
  */
-void monster::timeout_enchantments(int time)
+void Monster::timeout_enchantments(int time)
 {
     if (enchantments.empty())
         return;
@@ -649,7 +649,7 @@ void update_level(int elapsedTime)
  * @returns     Returns nullptr if monster was destroyed by the update;
  *              Returns the updated monster if it still exists.
  */
-monster* update_monster(monster& mon, int time)
+Monster* update_monster(Monster& mon, int time)
 {
     // Pacified monsters often leave the level now.
     if (mon.pacified() && time > random_range(210, 400))
@@ -667,7 +667,7 @@ monster* update_monster(monster& mon, int time)
 static void _drop_tomb(const coord_def& pos, bool premature, bool zin)
 {
     int count = 0;
-    monster* mon = monster_at(pos);
+    Monster* mon = monster_at(pos);
 
     // Don't wander on duty!
     if (mon)
@@ -769,7 +769,7 @@ void timeout_malign_gateways(int duration)
         }
         else
         {
-            monster* mons = monster_at(mmark->pos);
+            Monster* mons = monster_at(mmark->pos);
             if (mmark->monster_summoned && !mons)
             {
                 // The marker hangs around until later.
@@ -781,7 +781,7 @@ void timeout_malign_gateways(int duration)
             else if (!mmark->monster_summoned && !mons)
             {
                 bool is_player = mmark->is_player;
-                actor* caster = 0;
+                Actor* caster = 0;
                 if (is_player)
                     caster = &you;
 
@@ -795,7 +795,7 @@ void timeout_malign_gateways(int duration)
                 if (!is_player)
                     mg.non_actor_summoner = mmark->summoner_string;
 
-                if (monster *tentacle = create_monster(mg))
+                if (Monster *tentacle = create_monster(mg))
                 {
                     tentacle->flags |= MF_NO_REWARD;
                     tentacle->add_ench(ENCH_PORTAL_TIMER);
@@ -829,7 +829,7 @@ void timeout_tombs(int duration)
         cmark->duration -= duration;
 
         // Empty tombs disappear early.
-        monster* mon_entombed = monster_at(cmark->pos);
+        Monster* mon_entombed = monster_at(cmark->pos);
         bool empty_tomb = !(mon_entombed || you.pos() == cmark->pos);
         bool zin = (cmark->source == -GOD_ZIN);
 
@@ -837,7 +837,7 @@ void timeout_tombs(int duration)
         {
             _drop_tomb(cmark->pos, empty_tomb, zin);
 
-            monster* mon_src =
+            Monster* mon_src =
                 !invalid_monster_index(cmark->source) ? &env.mons[cmark->source]
                                                       : nullptr;
             // A monster's Tomb of Doroklohe spell.
@@ -934,7 +934,7 @@ void timeout_terrain_changes(int duration, bool force)
             marker->duration = 0;
         }
 
-        actor* src = actor_by_mid(marker->mon_num);
+        Actor* src = actor_by_mid(marker->mon_num);
         if (marker->duration <= 0
             || (marker->mon_num != 0
                 && (!src || !src->alive()

@@ -600,7 +600,7 @@ static string _sdump_rank_piety_info(RankPietyInfo r)
 }
 
 
-static string _sdump_god_conduct_info(god_type god, const map<int, ConductPietyInfo> &conduct_info_by_xl)
+static string _sdump_god_conduct_info(EGodType god, const map<int, ConductPietyInfo> &conduct_info_by_xl)
 {
     string out;
 
@@ -1063,7 +1063,7 @@ static void _sdump_spells(dump_params &par)
         for (int j = 0; j < 52; j++)
         {
             const char letter = index_to_letter(j);
-            const spell_type spell  = get_spell_by_letter(letter);
+            const ESpellType spell  = get_spell_by_letter(letter);
 
             if (spell != SPELL_NO_SPELL)
             {
@@ -1125,7 +1125,7 @@ static void _sdump_spells(dump_params &par)
 
         auto const library = get_sorted_spell_list(true, false);
 
-        for (const spell_type spell : library)
+        for (const ESpellType spell : library)
         {
             const bool memorisable = you_can_memorise(spell);
 
@@ -1531,10 +1531,10 @@ static string _describe_action_subtype(caction_type type, int compound_subtype)
         }
     }
     case CACT_CAST:
-        return spell_title((spell_type)subtype);
+        return spell_title((ESpellType)subtype);
     case CACT_INVOKE:
     case CACT_ABIL:
-        return ability_name((ability_type)subtype, true);
+        return ability_name((EAbilityType)subtype, true);
     case CACT_EVOKE:
         if (subtype >= UNRAND_START && subtype <= UNRAND_LAST)
             return uppercase_first(get_unrand_entry(subtype)->name);
@@ -1681,8 +1681,8 @@ static void _sdump_action_counts(dump_params &par)
 static void _sdump_skill_gains(dump_params &par)
 {
     typedef map<int, int> XlToSkillLevelMap;
-    map<skill_type, XlToSkillLevelMap> skill_gains;
-    vector<skill_type> skill_order;
+    map<ESkillType, XlToSkillLevelMap> skill_gains;
+    vector<ESkillType> skill_order;
     int xl = 0;
     int max_xl = 0;
     for (const Note &note : note_list)
@@ -1691,7 +1691,7 @@ static void _sdump_skill_gains(dump_params &par)
             xl = note.first;
         else if (note.type == NOTE_GAIN_SKILL || note.type == NOTE_LOSE_SKILL)
         {
-            skill_type skill = static_cast<skill_type>(note.first);
+            ESkillType skill = static_cast<ESkillType>(note.first);
             int skill_level = note.second;
             if (skill_gains.find(skill) == skill_gains.end())
                 skill_order.push_back(skill);
@@ -1705,7 +1705,7 @@ static void _sdump_skill_gains(dump_params &par)
 
     for (int i = 0; i < NUM_SKILLS; i++)
     {
-        skill_type skill = static_cast<skill_type>(i);
+        ESkillType skill = static_cast<ESkillType>(i);
         if (you.skill(skill, 10, true) > 0
             && skill_gains.find(skill) == skill_gains.end())
         {
@@ -1722,7 +1722,7 @@ static void _sdump_skill_gains(dump_params &par)
         par.text += "---";
     par.text += "-+-----\n";
 
-    for (skill_type skill : skill_order)
+    for (ESkillType skill : skill_order)
     {
         par.text += make_stringf("%-14s |", skill_name(skill));
         const XlToSkillLevelMap &gains = skill_gains[skill];

@@ -11,22 +11,22 @@ class actor_near_iterator
 {
 public:
     actor_near_iterator(coord_def c, los_type los = LOS_DEFAULT);
-    actor_near_iterator(const actor* a, los_type los = LOS_DEFAULT);
+    actor_near_iterator(const Actor* a, los_type los = LOS_DEFAULT);
 
     operator bool() const;
-    actor* operator*() const;
-    actor* operator->() const;
+    Actor* operator*() const;
+    Actor* operator->() const;
     actor_near_iterator& operator++();
     actor_near_iterator operator++(int);
 
 protected:
     const coord_def center;
     los_type _los;
-    const actor* viewer;
+    const Actor* viewer;
     int i;
     const int max;
 
-    bool valid(const actor* a) const;
+    bool valid(const Actor* a) const;
     void advance();
 };
 
@@ -34,11 +34,11 @@ class monster_near_iterator
 {
 public:
     monster_near_iterator(coord_def c, los_type los = LOS_DEFAULT);
-    monster_near_iterator(const actor* a, los_type los = LOS_DEFAULT);
+    monster_near_iterator(const Actor* a, los_type los = LOS_DEFAULT);
 
     operator bool() const;
-    monster* operator*() const;
-    monster* operator->() const;
+    Monster* operator*() const;
+    Monster* operator->() const;
     monster_near_iterator& operator++();
     monster_near_iterator operator++(int);
     bool operator==(const monster_near_iterator &other);
@@ -49,12 +49,12 @@ public:
 protected:
     const coord_def center;
     los_type _los;
-    const actor* viewer;
+    const Actor* viewer;
     int i;
     const int max;
     int begin_point;
 
-    bool valid(const monster* a) const;
+    bool valid(const Monster* a) const;
     void advance();
 };
 
@@ -64,8 +64,8 @@ public:
     monster_iterator();
 
     operator bool() const;
-    monster* operator*() const;
-    monster* operator->() const;
+    Monster* operator*() const;
+    Monster* operator->() const;
     monster_iterator& operator++();
     monster_iterator operator++(int);
 
@@ -80,12 +80,12 @@ protected:
 struct far_to_near_sorter
 {
     coord_def pos;
-    bool operator()(const actor* a, const actor* b);
+    bool operator()(const Actor* a, const Actor* b);
 };
 
 // Compare two actors, sorting nearest to farthest from {pos}
 struct near_to_far_sorter
 {
     coord_def pos;
-    bool operator()(const actor* a, const actor* b);
+    bool operator()(const Actor* a, const Actor* b);
 };

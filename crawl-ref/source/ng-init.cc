@@ -71,7 +71,7 @@ void initialise_branch_depths()
         brdepth[BRANCH_DUNGEON] = 12;
 }
 
-static void _use_overflow_temple(vector<god_type> temple_gods)
+static void _use_overflow_temple(vector<EGodType> temple_gods)
 {
     CrawlVector &overflow_temples
         = you.props[OVERFLOW_TEMPLES_KEY].get_vector();
@@ -161,10 +161,10 @@ void initialise_temples()
     ///////////////////////////////////
     // Now set up the overflow temples.
 
-    vector<god_type> god_list = temple_god_list();
+    vector<EGodType> god_list = temple_god_list();
     shuffle_array(god_list);
 
-    vector<god_type> overflow_gods;
+    vector<EGodType> overflow_gods;
 
     while (god_list.size() > main_temple_size)
     {
@@ -229,7 +229,7 @@ void initialise_temples()
         if (overflow_gods.size() < 2)
             break;
         unsigned int num = 0;
-        vector<god_type> this_temple_gods;
+        vector<EGodType> this_temple_gods;
         for (const auto &tag : map->get_tags())
         {
             if (!starts_with(tag, "temple_overflow_"))
@@ -247,7 +247,7 @@ void initialise_temples()
             else
             {
                 replace(temple_tag.begin(), temple_tag.end(), '_', ' ');
-                god_type this_god = str_to_god(temple_tag);
+                EGodType this_god = str_to_god(temple_tag);
                 if (this_god == GOD_NO_GOD)
                 {
                     mprf(MSGCH_ERROR, "Malformed temple tag '%s' in map %s",
@@ -294,7 +294,7 @@ void initialise_temples()
                                            MAX_OVERFLOW_LEVEL));
         if (x_chance_in_y(chance, overflow_weights[num] + chance))
         {
-            vector<god_type> new_overflow_gods;
+            vector<EGodType> new_overflow_gods;
             for (auto god : overflow_gods)
                 if (count(this_temple_gods.begin(), this_temple_gods.end(), god) == 0)
                     new_overflow_gods.push_back(god);
@@ -312,7 +312,7 @@ void initialise_temples()
     {
         unsigned int remaining_size = size - i;
         // At least one god.
-        vector<god_type> this_temple_gods;
+        vector<EGodType> this_temple_gods;
         this_temple_gods.push_back(overflow_gods[i]);
 
         // Maybe place a larger overflow temple.

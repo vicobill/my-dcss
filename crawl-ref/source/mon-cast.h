@@ -10,9 +10,9 @@
 #include "mon-ai-action.h"
 #include "spell-type.h"
 
-class actor;
-class monster;
-struct bolt;
+class Actor;
+class Monster;
+struct Bolt;
 struct dice_def;
 
 #define OLD_ARMS_KEY "old_arms"
@@ -20,51 +20,51 @@ struct dice_def;
 #define ARMS_COOLDOWN_KEY "bestow_arms_timer"
 
 void init_mons_spells();
-bool is_valid_mon_spell(spell_type spell);
+bool is_valid_mon_spell(ESpellType spell);
 
-void prayer_of_brilliance(monster* agent);
+void prayer_of_brilliance(Monster* agent);
 
-bool mons_should_cloud_cone(monster* agent, int power, const coord_def pos);
+bool mons_should_cloud_cone(Monster* agent, int power, const coord_def pos);
 
 dice_def waterstrike_damage(int spell_hd);
 dice_def resonance_strike_base_damage(int spell_hd);
 
 dice_def eruption_damage();
 
-bool handle_mon_spell(monster* mons);
+bool handle_mon_spell(Monster* mons);
 
-bool mons_spell_is_spell(spell_type spell);
-int mons_power_for_hd(spell_type spell, int hd);
-int mons_spellpower(const monster &mons, spell_type spell);
-int mons_spell_range(const monster &mons, spell_type spell);
-int mons_spell_range_for_hd(spell_type spell, int hd, bool use_veh_bonus = false);
-int mons_wand_power(int hd, spell_type spell);
-bolt mons_spell_beam(const monster* mons, spell_type spell_cast, int power,
+bool mons_spell_is_spell(ESpellType spell);
+int mons_power_for_hd(ESpellType spell, int hd);
+int mons_spellpower(const Monster &mons, ESpellType spell);
+int mons_spell_range(const Monster &mons, ESpellType spell);
+int mons_spell_range_for_hd(ESpellType spell, int hd, bool use_veh_bonus = false);
+int mons_wand_power(int hd, ESpellType spell);
+Bolt mons_spell_beam(const Monster* mons, ESpellType spell_cast, int power,
                      bool check_validity = false);
-void mons_cast(monster* mons, bolt pbolt, spell_type spell_cast,
+void mons_cast(Monster* mons, Bolt pbolt, ESpellType spell_cast,
                mon_spell_slot_flags slot_flags, bool do_noise = true);
-bool is_mons_cast_possible(monster& mons, spell_type spell);
-bool try_mons_cast(monster& mons, spell_type spell);
-void mons_cast_noise(monster* mons, const bolt &pbolt,
-                     spell_type spell_cast, mon_spell_slot_flags slot_flags);
-bool setup_mons_cast(const monster* mons, bolt &pbolt, spell_type spell_cast,
+bool is_mons_cast_possible(Monster& mons, ESpellType spell);
+bool try_mons_cast(Monster& mons, ESpellType spell);
+void mons_cast_noise(Monster* mons, const Bolt &pbolt,
+                     ESpellType spell_cast, mon_spell_slot_flags slot_flags);
+bool setup_mons_cast(const Monster* mons, Bolt &pbolt, ESpellType spell_cast,
                      bool evoke = false,
                      bool check_validity = false);
 
-void mons_cast_flay(monster &caster, mon_spell_slot, bolt&);
-bool _should_recall(monster* caller);
-bool mons_word_of_recall(monster* mons, int recall_target, int min_dist = 0);
-void setup_breath_timeout(monster* mons);
-bool mons_can_bind_soul(monster* binder, monster* bound);
+void mons_cast_flay(Monster &caster, mon_spell_slot, Bolt&);
+bool _should_recall(Monster* caller);
+bool mons_word_of_recall(Monster* mons, int recall_target, int min_dist = 0);
+void setup_breath_timeout(Monster* mons);
+bool mons_can_bind_soul(Monster* binder, Monster* bound);
 
-bool spell_has_marionette_override(spell_type spell);
+bool spell_has_marionette_override(ESpellType spell);
 
-int living_spell_count(spell_type spell, bool random);
-spell_type living_spell_type_for(monster_type mtyp);
+int living_spell_count(ESpellType spell, bool random);
+ESpellType living_spell_type_for(EMonsterType mtyp);
 
-monster* cast_phantom_mirror(monster* mons, monster* targ,
+Monster* cast_phantom_mirror(Monster* mons, Monster* targ,
                              int hp_perc = 35,
                              int summ_type = SPELL_PHANTOM_MIRROR,
                              int clone_index = 0);
 
-ai_action::goodness monster_spell_goodness(monster* mon, spell_type spell);
+ai_action::goodness monster_spell_goodness(Monster* mon, ESpellType spell);

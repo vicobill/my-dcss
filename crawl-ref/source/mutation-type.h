@@ -2,7 +2,7 @@
 
 #include "tag-version.h"
 
-enum mutation_type
+enum EMutationType
 {
     // body slot facets
     MUT_ANTENNAE,       // head

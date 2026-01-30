@@ -22,7 +22,7 @@ enum form_capability
     FC_ENABLE,
     FC_FORBID
 };
-
+/** @brief 攻击动词格式 */
 class FormAttackVerbs
 {
 public:
@@ -40,9 +40,9 @@ public:
     const char * const weak;
     const char * const medium;
     const char * const strong;
-    const char * const devastating;
+    const char * const devastating;/**< 毁灭 */
 };
-
+/** @brief 形态缩放 */
 class FormScaling {
 public:
     FormScaling() : base(0), scaling(0), xl_based(false) {}
@@ -80,9 +80,9 @@ public:
      *
      * Used for console player glyphs.
      *
-     * @return The monster_type corresponding to this form.
+     * @return The EMonsterType corresponding to this form.
      */
-    virtual monster_type get_equivalent_mons() const { return equivalent_mons; }
+    virtual EMonsterType get_equivalent_mons() const { return equivalent_mons; }
 
     /**
      * A name for the form longer than that used by the status light.
@@ -305,7 +305,7 @@ private:
     const string prayer_action;
 
     /// See Form::get_equivalent_mons().
-    const monster_type equivalent_mons;
+    const EMonsterType equivalent_mons;
 
     /// 100 * multiplier to hp/mhp (that is, 100 is base, 150 is 1.5x, etc)
     const int hp_mod;
@@ -355,7 +355,7 @@ void set_default_form(transformation t, const item_def *talisman);
 void set_form(transformation which_trans, int dur, bool scale_hp = true);
 void return_to_default_form(bool new_form = false);
 
-monster_type transform_mons();
+EMonsterType transform_mons();
 string hand_transform_parts(bool terse = false);
 const char* transform_name(transformation form = you.form);
 
@@ -366,16 +366,16 @@ void merfolk_stop_swimming();
 transformation form_for_talisman(const item_def &talisman);
 void clear_form_info_on_exit();
 
-void sphinx_notice_riddle_target(monster* mon);
+void sphinx_notice_riddle_target(Monster* mon);
 void sphinx_check_riddle();
 dice_def player_airstrike_melee_damage(int open_spaces, int skill = -1);
 
 void sun_scarab_spawn_ember(bool first_time);
-monster* get_solar_ember();
+Monster* get_solar_ember();
 
-bool maw_considers_appetising(const monster& mon);
-bool maw_hunger_check(monster* mon);
+bool maw_considers_appetising(const Monster& mon);
+bool maw_hunger_check(Monster* mon);
 
-bool vampire_mesmerism_check(monster& mon);
+bool vampire_mesmerism_check(Monster& mon);
 
 int walking_scroll_skill_bonus(int scale, int skill = -1);

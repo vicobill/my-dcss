@@ -57,8 +57,8 @@ public:
 
     species_type species;
     job_type job;
-    god_type religion;
-    skill_type best_skill;
+    EGodType religion;
+    ESkillType best_skill;
     short best_skill_level;
     short xl;
 
@@ -108,7 +108,7 @@ private:
 
 private:
     void add_spells();
-    spell_type translate_spell(spell_type playerspell) const;
+    ESpellType translate_spell(ESpellType playerspell) const;
     void ugly_thing_add_resistance(bool very_ugly,
                                    attack_flavour u_att_flav);
     void set_pan_lord_special_attack();

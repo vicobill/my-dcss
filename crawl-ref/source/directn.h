@@ -22,14 +22,14 @@ struct describe_info;
 class range_view_annotator
 {
 public:
-    range_view_annotator(targeter *range);
+    range_view_annotator(Targeter *range);
     virtual ~range_view_annotator();
 };
 
 class monster_view_annotator
 {
 public:
-    monster_view_annotator(vector<monster *> *monsters);
+    monster_view_annotator(vector<Monster *> *monsters);
     virtual ~monster_view_annotator();
 };
 
@@ -67,7 +67,7 @@ public:
 
 struct direction_chooser_args
 {
-    targeter *hitfunc;
+    Targeter *hitfunc;
     targeting_type restricts;
     targ_mode_type mode;
     int range;
@@ -181,8 +181,8 @@ private:
     const coord_def& target() const;
     void set_target(const coord_def& new_target);
 
-    actor* targeted_actor() const;
-    monster* targeted_monster() const;
+    Actor* targeted_actor() const;
+    Monster* targeted_monster() const;
 
     // Calculates all friends/foes/other relevant points of interest in sight
     // and determines our cycle points.
@@ -196,7 +196,7 @@ private:
 
     // Tries to find a more acceptable default spot to target a given monster
     // (for when targeting it correctly may harm the player or an ally)
-    coord_def find_acceptable_aim(const monster* focus);
+    coord_def find_acceptable_aim(const Monster* focus);
 
     // Functions which print things to the user.
     // Each one is commented with a sample output.
@@ -280,7 +280,7 @@ private:
     targeting_behaviour *behaviour; // Can be nullptr for default
     bool show_floor_desc;       // Describe the floor of the current target
     bool show_boring_feats;
-    targeter *hitfunc;         // Determine what would be hit.
+    Targeter *hitfunc;         // Determine what would be hit.
     coord_def default_place;    // Start somewhere other than you.pos()?
 
     // Internal data.
@@ -303,14 +303,14 @@ private:
 
     // All visible monster targets that could theoretically be affected by what
     // we are aiming (whether they are actually in range or not)
-    vector<monster*> valid_targs;
+    vector<Monster*> valid_targs;
 
     // For certain spells (like Magnavolt) a list of aimable spots that should
     // be prioritized about others when picking a default target.
     vector<coord_def> preferred_targs;
 
     // All friends in sight.
-    vector<monster*> valid_friends;
+    vector<Monster*> valid_friends;
 
     // What we need to redraw.
     bool need_viewport_redraw;

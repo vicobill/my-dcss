@@ -13,17 +13,17 @@
 
 struct follower
 {
-    monster mons;
+    Monster mons;
     FixedVector<item_def, NUM_MONSTER_SLOTS> items;
     int transit_start_time;
 
     follower() : mons(), items() { }
-    follower(const monster& m);
+    follower(const Monster& m);
 
     // if placement was successful, returns a pointer to the placed monster
-    monster* place(bool near_player = false);
+    Monster* place(bool near_player = false);
     void load_mons_items();
-    void restore_mons_items(monster& m);
+    void restore_mons_items(Monster& m);
 
     // Serialize piecemeal, to allow storing in a CrawlStoreValue
     void write_to_prop(CrawlVector& vec);
@@ -32,7 +32,7 @@ struct follower
     // Reconstitutes the monster and their equipment, but does NOT place the
     // monster onto the floor. Use to examine stats that include equipment,
     // but may not be safe for other purposes.
-    monster* peek();
+    Monster* peek();
 };
 
 // Several erase() calls rely on this being a linked list (so erasing does not
@@ -51,7 +51,7 @@ extern monsters_in_transit the_lost_ones;
 void transit_lists_clear();
 
 m_transit_list *get_transit_list(const level_id &where);
-void add_monster_to_transit(const level_id &dest, const monster& m);
+void add_monster_to_transit(const level_id &dest, const Monster& m);
 
 void remove_monster_from_transit(const level_id &lid, mid_t mid);
 

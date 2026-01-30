@@ -8,7 +8,7 @@
 #include "god-type.h"
 #include "species-type.h"
 
-int god_favour_rank(god_type which_god);
-string god_title(god_type which_god, species_type which_species, int piety);
-void describe_god(god_type which_god);
-bool describe_god_with_join(god_type which_god);
+int god_favour_rank(EGodType which_god);
+string god_title(EGodType which_god, species_type which_species, int piety);
+void describe_god(EGodType which_god);
+bool describe_god_with_join(EGodType which_god);

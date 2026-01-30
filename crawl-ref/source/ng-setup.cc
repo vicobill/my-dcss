@@ -36,7 +36,7 @@
 
 static void _init_player()
 {
-    you = player();
+    you = Player();
     dlua.callfn("dgn_clear_persistant_data", "");
 }
 
@@ -199,13 +199,13 @@ void give_throwing_ammo(int n)
 
 static void _give_job_spells(job_type job)
 {
-    vector<spell_type> spells = get_job_spells(job);
+    vector<ESpellType> spells = get_job_spells(job);
     if (spells.empty())
         return;
 
     if (you.has_mutation(MUT_INNATE_CASTER))
     {
-        for (spell_type s : spells)
+        for (ESpellType s : spells)
             if (you.spell_no < MAX_DJINN_SPELLS && !spell_is_useless(s, false))
                 add_spell_to_memory(s);
         return;
@@ -213,7 +213,7 @@ static void _give_job_spells(job_type job)
 
     library_add_spells(spells, true);
 
-    const spell_type first_spell = spells[0];
+    const ESpellType first_spell = spells[0];
     if (!spell_is_useless(first_spell, false, true)
         && spell_difficulty(first_spell) <= 1)
     {
@@ -414,7 +414,7 @@ void setup_game(const newgame_def& ng,
     _setup_generic(ng, normal_dungeon_setup);
 }
 
-static bool _spell_triggered_by(spell_type to_trigger, spell_type trigger)
+static bool _spell_triggered_by(ESpellType to_trigger, ESpellType trigger)
 {
     switch (to_trigger)
     {
@@ -438,10 +438,10 @@ static bool _spell_triggered_by(spell_type to_trigger, spell_type trigger)
     }
 }
 
-static bool _spell_has_trigger(spell_type to_trigger,
-                               const set<spell_type> &triggers)
+static bool _spell_has_trigger(ESpellType to_trigger,
+                               const set<ESpellType> &triggers)
 {
-    for (spell_type trigger : triggers)
+    for (ESpellType trigger : triggers)
         if (_spell_triggered_by(to_trigger, trigger))
             return true;
     return _spell_triggered_by(to_trigger, SPELL_NO_SPELL);
@@ -449,23 +449,23 @@ static bool _spell_has_trigger(spell_type to_trigger,
 
 static void _setup_innate_spells()
 {
-    set<spell_type> spellset;
+    set<ESpellType> spellset;
     // Start with all spells from your job.
-    for (spell_type sp : you.spells)
+    for (ESpellType sp : you.spells)
         if (sp != SPELL_NO_SPELL)
             spellset.insert(sp);
 
     // Get spells at XL 3 and every odd level thereafter.
-    vector<spell_type> chosen_spells;
+    vector<ESpellType> chosen_spells;
     int const min_lev[] = {1,2, 2,3,4, 5,6,6, 6,7,7, 8,9};
     int const max_lev[] = {1,2, 3,4,5, 5,6,7, 7,8,8, 9,9};
     for (int i = 0; i < 27 / 2; i++)
     {
-        spell_type next_spell = SPELL_NO_SPELL;
+        ESpellType next_spell = SPELL_NO_SPELL;
         int seen = 0;
         for (int s = 0; s < NUM_SPELLS; ++s)
         {
-            const spell_type spell = static_cast<spell_type>(s);
+            const ESpellType spell = static_cast<ESpellType>(s);
 
             if (!is_player_book_spell(spell)
                 || spellset.find(spell) != spellset.end()
@@ -487,7 +487,7 @@ static void _setup_innate_spells()
         chosen_spells.push_back(next_spell);
     }
 
-    for (spell_type s : chosen_spells)
+    for (ESpellType s : chosen_spells)
         you.props[INNATE_SPELLS_KEY].get_vector().push_back(s);
 }
 

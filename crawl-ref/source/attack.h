@@ -29,10 +29,10 @@ class attack
 public:
     // General attack properties, set on instantiation or through a normal
     // thread of execution
-    actor   *attacker, *defender;
+    Actor   *attacker, *defender;
     // Who is morally responsible for the attack? Could be YOU_FAULTLESS
     // or a monster if this is a reflected ranged attack.
-    actor *responsible;
+    Actor *responsible;
 
     bool    cancel_attack;
     bool    did_hit;
@@ -46,7 +46,7 @@ public:
     int     special_damage; // TODO: We'll see if we can remove this
     int     aux_damage;     // TODO: And this too
 
-    beam_type special_damage_flavour;
+    EBeamType special_damage_flavour;
 
     bool    stab_attempt;
     int     stab_bonus;
@@ -64,7 +64,7 @@ public:
 
     const item_def  *weapon;
     brand_type      damage_brand;
-    skill_type      wpn_skill;
+    ESkillType      wpn_skill;
 
     // If a weapon is an unrandart, its unrandart entry.
     const unrandart_entry *unrand_entry;
@@ -83,7 +83,7 @@ public:
 
 // Public Methods
 public:
-    attack(actor *attk, actor *defn, actor *blame = 0);
+    attack(Actor *attk, Actor *defn, Actor *blame = 0);
 
     // To-hit is a function of attacker/defender, defined in sub-classes
     virtual int calc_to_hit(bool random);
@@ -91,9 +91,9 @@ public:
     virtual int post_roll_to_hit_modifiers(int mhit, bool random);
 
     // Exact copies of their melee_attack predecessors
-    string actor_name(const actor *a, description_level_type desc,
+    string actor_name(const Actor *a, description_level_type desc,
                       bool actor_visible);
-    string actor_pronoun(const actor *a, pronoun_type ptyp, bool actor_visible);
+    string actor_pronoun(const Actor *a, pronoun_type ptyp, bool actor_visible);
     string anon_name(description_level_type desc);
     string anon_pronoun(pronoun_type ptyp);
 
@@ -140,7 +140,7 @@ protected:
         return false;
     }
     virtual bool apply_damage_brand(const char *what = nullptr);
-    void calc_elemental_brand_damage(beam_type flavour,
+    void calc_elemental_brand_damage(EBeamType flavour,
                                      const char *verb,
                                      const char *what = nullptr);
 
@@ -162,7 +162,7 @@ protected:
 
     bool paragon_defends_player();
 
-    virtual int inflict_damage(int dam, beam_type flavour = NUM_BEAMS,
+    virtual int inflict_damage(int dam, EBeamType flavour = NUM_BEAMS,
                                bool clean = false);
 
     /* Output */
@@ -196,7 +196,7 @@ protected:
     virtual void player_stab_check();
 
 private:
-    actor &stat_source() const;
+    Actor &stat_source() const;
 };
 
 string attack_strength_punctuation(int dmg);

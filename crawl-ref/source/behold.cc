@@ -19,7 +19,7 @@
 #include "stringutil.h"
 
 // Add a monster to the list of beholders.
-void player::add_beholder(monster& mon, bool forced, int dur)
+void Player::add_beholder(Monster& mon, bool forced, int dur)
 {
     if (!duration[DUR_MESMERISED])
     {
@@ -49,25 +49,25 @@ void player::add_beholder(monster& mon, bool forced, int dur)
 }
 
 // Whether player is mesmerised.
-bool player::beheld() const
+bool Player::beheld() const
 {
     ASSERT((duration[DUR_MESMERISED] > 0) == !beholders.empty());
     return duration[DUR_MESMERISED] > 0;
 }
 
 // Whether player is mesmerised by the given monster.
-bool player::beheld_by(const monster &mon) const
+bool Player::beheld_by(const Monster &mon) const
 {
     return find(begin(beholders), end(beholders), mon.mid) != end(beholders);
 }
 
 // Checks whether a beholder keeps you from moving to
 // target, and returns one if it exists.
-monster* player::get_beholder(const coord_def &target) const
+Monster* Player::get_beholder(const coord_def &target) const
 {
     for (mid_t beh : beholders)
     {
-        monster* mon = monster_by_mid(beh);
+        Monster* mon = monster_by_mid(beh);
         // The monster may have died.
         if (!mon)
             continue;
@@ -80,7 +80,7 @@ monster* player::get_beholder(const coord_def &target) const
     return nullptr;
 }
 
-monster* player::get_any_beholder() const
+Monster* Player::get_any_beholder() const
 {
     if (!beholders.empty())
         return monster_by_mid(beholders[0]);
@@ -89,7 +89,7 @@ monster* player::get_any_beholder() const
 }
 
 // Removes a monster from the list of beholders if present.
-void player::remove_beholder(monster& mon)
+void Player::remove_beholder(Monster& mon)
 {
     for (unsigned int i = 0; i < beholders.size(); i++)
         if (beholders[i] == mon.mid)
@@ -102,19 +102,19 @@ void player::remove_beholder(monster& mon)
 }
 
 // Clear the list of beholders. Doesn't message.
-void player::clear_beholders()
+void Player::clear_beholders()
 {
     beholders.clear();
     duration[DUR_MESMERISED] = 0;
     you.duration[DUR_MESMERISE_IMMUNE] = random_range(21, 40);
 }
 
-static void _removed_beholder_msg(const monster *mons)
+static void _removed_beholder_msg(const Monster *mons)
 {
     if (!mons)
         return;
 
-    const monster &mon = *mons;
+    const Monster &mon = *mons;
     if (!mon.alive() || !you.see_cell(mon.pos()))
         return;
 
@@ -146,14 +146,14 @@ static void _removed_beholder_msg(const monster *mons)
 }
 
 // Update all beholders' status after changes.
-void player::update_beholders()
+void Player::update_beholders()
 {
     if (!beheld())
         return;
     bool removed = false;
     for (int i = beholders.size() - 1; i >= 0; i--)
     {
-        monster* mon = monster_by_mid(beholders[i]);
+        Monster* mon = monster_by_mid(beholders[i]);
         if (!possible_beholder(mon))
         {
             beholders.erase(beholders.begin() + i);
@@ -172,7 +172,7 @@ void player::update_beholders()
 }
 
 // Update a single beholder.
-void player::update_beholder(monster* mon)
+void Player::update_beholder(Monster* mon)
 {
     if (possible_beholder(mon))
         return;
@@ -192,7 +192,7 @@ void player::update_beholder(monster* mon)
 
 // Helper function that resets the duration and messages if the player
 // is no longer mesmerised.
-void player::_removed_beholder(bool quiet)
+void Player::_removed_beholder(bool quiet)
 {
     if (beholders.empty())
     {
@@ -205,7 +205,7 @@ void player::_removed_beholder(bool quiet)
 
 // Helper function that checks whether the given monster is a possible
 // beholder.
-bool player::possible_beholder(const monster* mon) const
+bool Player::possible_beholder(const Monster* mon) const
 {
     if (crawl_state.game_is_arena())
         return false;

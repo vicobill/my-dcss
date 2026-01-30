@@ -49,7 +49,7 @@ int branch_ood_cap(branch_type branch)
 }
 
 // only Pan currently
-monster_type pick_monster_no_rarity(branch_type branch)
+EMonsterType pick_monster_no_rarity(branch_type branch)
 {
     if (!population[branch].size())
         return MONS_0;
@@ -57,7 +57,7 @@ monster_type pick_monster_no_rarity(branch_type branch)
     return population[branch][random2(population[branch].size())].value;
 }
 
-monster_type pick_monster_by_hash(branch_type branch, uint32_t hash)
+EMonsterType pick_monster_by_hash(branch_type branch, uint32_t hash)
 {
     if (!population[branch].size())
         return MONS_0;
@@ -65,7 +65,7 @@ monster_type pick_monster_by_hash(branch_type branch, uint32_t hash)
     return population[branch][hash % population[branch].size()].value;
 }
 
-monster_type pick_monster(level_id place, mon_pick_vetoer veto)
+EMonsterType pick_monster(level_id place, mon_pick_vetoer veto)
 {
 #ifdef ASSERTS
     if (!place.is_valid())
@@ -74,13 +74,13 @@ monster_type pick_monster(level_id place, mon_pick_vetoer veto)
     return pick_monster_from(population[place.branch], place.depth, veto);
 }
 
-monster_type pick_monster(level_id place, monster_picker &picker, mon_pick_vetoer veto)
+EMonsterType pick_monster(level_id place, monster_picker &picker, mon_pick_vetoer veto)
 {
     ASSERT(place.is_valid());
     return picker.pick_with_veto(population[place.branch], place.depth, MONS_0, veto);
 }
 
-monster_type pick_monster_from(const vector<pop_entry>& fpop, int depth,
+EMonsterType pick_monster_from(const vector<PopEntry>& fpop, int depth,
                                mon_pick_vetoer veto)
 {
     // XXX: If creating/destroying instances has performance issues, cache a
@@ -89,8 +89,8 @@ monster_type pick_monster_from(const vector<pop_entry>& fpop, int depth,
     return picker.pick_with_veto(fpop, depth, MONS_0, veto);
 }
 
-monster_type monster_picker::pick_with_veto(const vector<pop_entry>& weights,
-                                            int level, monster_type none,
+EMonsterType monster_picker::pick_with_veto(const vector<PopEntry>& weights,
+                                            int level, EMonsterType none,
                                             mon_pick_vetoer vetoer)
 {
     _veto = vetoer;
@@ -99,12 +99,12 @@ monster_type monster_picker::pick_with_veto(const vector<pop_entry>& weights,
 
 // Veto specialisation for the monster_picker class; this simply calls the
 // stored veto function. Can subclass further for more complex veto behaviour.
-bool monster_picker::veto(monster_type mon)
+bool monster_picker::veto(EMonsterType mon)
 {
     return _veto && (invalid_monster_type(mon) || _veto(mon));
 }
 
-bool positioned_monster_picker::veto(monster_type mon)
+bool positioned_monster_picker::veto(EMonsterType mon)
 {
     // Actually pick a monster that is happy where we want to put it.
     // Fish zombies on land are helpless and uncool.
@@ -116,7 +116,7 @@ bool positioned_monster_picker::veto(monster_type mon)
     return monster_picker::veto(mon);
 }
 
-monster_type pick_monster_all_branches(int absdepth0, mon_pick_vetoer veto)
+EMonsterType pick_monster_all_branches(int absdepth0, mon_pick_vetoer veto)
 {
     monster_picker picker = monster_picker();
     return pick_monster_all_branches(absdepth0, picker, veto);
@@ -126,10 +126,10 @@ monster_type pick_monster_all_branches(int absdepth0, mon_pick_vetoer veto)
 // TODO: cache potential zombifiables for the given level/size, with a
 // second pass to select ones that have a skeleton/etc and can be placed in
 // a given spot.
-monster_type pick_monster_all_branches(int absdepth0, monster_picker &picker,
+EMonsterType pick_monster_all_branches(int absdepth0, monster_picker &picker,
                                        mon_pick_vetoer veto)
 {
-    monster_type valid[NUM_MONSTERS];
+    EMonsterType valid[NUM_MONSTERS];
     int rarities[NUM_MONSTERS];
     memset(rarities, 0, sizeof(rarities));
     int nvalid = 0;
@@ -140,7 +140,7 @@ monster_type pick_monster_all_branches(int absdepth0, monster_picker &picker,
         if (depth < 1 || depth > branch_ood_cap(it->id))
             continue;
 
-        for (const pop_entry& pop : population[it->id])
+        for (const PopEntry& pop : population[it->id])
         {
             if (depth < pop.minr || depth > pop.maxr)
                 continue;
@@ -151,7 +151,7 @@ monster_type pick_monster_all_branches(int absdepth0, monster_picker &picker,
             int rar = picker.rarity_at(pop, depth);
             ASSERT(rar > 0);
 
-            monster_type mons = pop.value;
+            EMonsterType mons = pop.value;
             if (!rarities[mons])
                 valid[nvalid++] = pop.value;
             if (rarities[mons] < rar)
@@ -181,7 +181,7 @@ bool branch_has_monsters(branch_type branch)
     return population[branch].size();
 }
 
-const vector<pop_entry>& fish_population(branch_type br, bool lava)
+const vector<PopEntry>& fish_population(branch_type br, bool lava)
 {
     ASSERT_RANGE(br, 0, NUM_BRANCHES);
     return (lava ? population_lava : population_water)[br];
@@ -203,7 +203,7 @@ int branch_zombie_cap(branch_type br)
         return branch_ood_cap(br);
 }
 
-const vector<pop_entry>& zombie_population(branch_type br)
+const vector<PopEntry>& zombie_population(branch_type br)
 {
     ASSERT_RANGE(br, 0, NUM_BRANCHES);
     if (_branch_uses_generic_late_zombies(br))
@@ -211,28 +211,28 @@ const vector<pop_entry>& zombie_population(branch_type br)
     return population[br];
 }
 
-bool monster_in_population(branch_type branch, monster_type m, bool check_noncore)
+bool monster_in_population(branch_type branch, EMonsterType m, bool check_noncore)
 {
-    for (const pop_entry& pop : population[branch])
+    for (const PopEntry& pop : population[branch])
         if (pop.value == m)
             return true;
     if (check_noncore)
     {
-        for (const pop_entry& pop : population_water[branch])
+        for (const PopEntry& pop : population_water[branch])
             if (pop.value == m)
                 return true;
-        for (const pop_entry& pop : population_lava[branch])
+        for (const PopEntry& pop : population_lava[branch])
             if (pop.value == m)
                 return true;
         if (_branch_uses_generic_late_zombies(branch))
-            for (const pop_entry& pop : pop_generic_late_zombie)
+            for (const PopEntry& pop : pop_generic_late_zombie)
                 if (pop.value == m)
                     return true;
     }
     return false;
 }
 
-int monster_probability(level_id place, monster_type m)
+int monster_probability(level_id place, EMonsterType m)
 {
     // TODO: does not check fish, zombies etc...
     if (!monster_in_population(place.branch, m, false))
@@ -241,9 +241,9 @@ int monster_probability(level_id place, monster_type m)
     return picker.probability_at(m, population[place.branch], place.depth);
 }
 
-int monster_pop_depth_avg(branch_type branch, monster_type m)
+int monster_pop_depth_avg(branch_type branch, EMonsterType m)
 {
-    for (const pop_entry& pop : population[branch])
+    for (const PopEntry& pop : population[branch])
         if (pop.value == m)
             return max(0, (pop.minr + pop.maxr) / 2);
     // negative values *are* sometimes used in the data, but the above max will
@@ -253,16 +253,16 @@ int monster_pop_depth_avg(branch_type branch, monster_type m)
 
 // if a monster is ood, how far ood is it? If it's not ood but in the branch
 // data, return 0. If it's not in the branch data, return -1.
-int monster_how_ood(branch_type branch, int depth, monster_type m)
+int monster_how_ood(branch_type branch, int depth, EMonsterType m)
 {
-    for (const pop_entry& pop : population[branch])
+    for (const PopEntry& pop : population[branch])
         if (pop.value == m)
             return max(0, pop.minr - depth);
     return -1;
 }
 
 #if defined(DEBUG_DIAGNOSTICS) || defined(DEBUG_TESTS)
-static bool _not_skeletonable(monster_type mt)
+static bool _not_skeletonable(EMonsterType mt)
 {
     // Zombifiability in general.
     if (mons_species(mt) != mt)

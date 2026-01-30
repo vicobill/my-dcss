@@ -120,7 +120,7 @@ static bool _player_sacrificed_arcana();
 /**
 * What piety rank do you need to unlock your capstone?
 */
-int capstone_piety_rank(god_type god)
+int capstone_piety_rank(EGodType god)
 {
     // Worshippers of Ignis can use their capstone with any amount of piety
     return (god == GOD_IGNIS) ? -1 : 6;
@@ -129,13 +129,13 @@ int capstone_piety_rank(god_type god)
 /** Would a god currently allow using a one-time six-star ability?
  * Does not check whether the god actually grants such an ability.
  */
-bool can_do_capstone_ability(god_type god)
+bool can_do_capstone_ability(EGodType god)
 {
     int pbreak = capstone_piety_rank(god) - 1;
     return in_good_standing(god, pbreak) && !you.one_time_ability_used[god];
 }
 
-static const char *_god_blessing_description(god_type god)
+static const char *_god_blessing_description(EGodType god)
 {
     switch (god)
     {
@@ -159,7 +159,7 @@ static const char *_god_blessing_description(god_type god)
  * @param colour The colour to flash when the weapon is branded.
  * @returns True if the weapon was successfully branded, false otherwise.
 */
-bool bless_weapon(god_type god, brand_type brand, colour_t colour)
+bool bless_weapon(EGodType god, brand_type brand, colour_t colour)
 {
     ASSERT(can_do_capstone_ability(god));
 
@@ -331,7 +331,7 @@ bool zin_donate_gold()
     return true;
 }
 
-static void _zin_saltify(monster* mon);
+static void _zin_saltify(Monster* mon);
 
 static const char * const book_of_zin[][3] =
 {
@@ -638,7 +638,7 @@ string zin_recite_text(const int seed, const int prayertype, int step)
  * @param[in] mon The monster to check.
  * @returns the susceptibility.
  */
-static int _heretic_recite_weakness(const monster *mon)
+static int _heretic_recite_weakness(const Monster *mon)
 {
     int degree = 0;
 
@@ -692,7 +692,7 @@ static int _heretic_recite_weakness(const monster *mon)
  *          recited to, the eligibility vector indicates the valid types of
  *          recite.
  */
-recite_eligibility zin_check_recite_to_single_monster(const monster *mon,
+recite_eligibility zin_check_recite_to_single_monster(const Monster *mon,
                                                   recite_counts &eligibility,
                                                   bool quiet)
 {
@@ -817,7 +817,7 @@ int zin_check_recite_to_monsters(bool quiet)
 
     for (radius_iterator ri(you.pos(), LOS_DEFAULT); ri; ++ri)
     {
-        const monster *mon = monster_at(*ri);
+        const Monster *mon = monster_at(*ri);
         if (!mon || !you.can_see(*mon))
             continue;
 
@@ -875,7 +875,7 @@ bool zin_recite_to_single_monster(const coord_def& where)
     // That's a pretty good sanity check, I guess.
     ASSERT(you_worship(GOD_ZIN));
 
-    monster* mon = monster_at(where);
+    Monster* mon = monster_at(where);
 
     // Once you're already reciting, invis is ok.
     if (!mon || !cell_see_cell(where, you.pos(), LOS_DEFAULT))
@@ -1163,7 +1163,7 @@ bool zin_recite_to_single_monster(const coord_def& where)
     case zin_eff::ignite_chaos:
         ASSERT(prayertype == RECITE_CHAOTIC);
         {
-            bolt beam;
+            Bolt beam;
             dice_def dam_dice(0, 5 + spellpower/7);  // Dice added below if applicable.
             dam_dice.num = degree;
 
@@ -1222,10 +1222,10 @@ bool zin_recite_to_single_monster(const coord_def& where)
     return true;
 }
 
-static void _zin_saltify(monster* mon)
+static void _zin_saltify(Monster* mon)
 {
     const coord_def where = mon->pos();
-    const monster_type pillar_type = mons_species(mons_base_type(*mon));
+    const EMonsterType pillar_type = mons_species(mons_base_type(*mon));
     const int hd = mon->get_hit_dice();
 
     simple_monster_message(*mon, " is turned into a pillar of salt by the wrath of Zin!");
@@ -1235,7 +1235,7 @@ static void _zin_saltify(monster* mon)
     if (corpse)
         destroy_item(corpse->index());
 
-    if (monster *pillar = create_monster(
+    if (Monster *pillar = create_monster(
                         mgen_data(MONS_PILLAR_OF_SALT,
                                   BEH_HOSTILE,
                                   where,
@@ -1277,25 +1277,25 @@ void zin_remove_divine_stamina()
     you.attribute[ATTR_DIVINE_STAMINA] = 0;
 }
 
-spret zin_imprison(const coord_def& target, bool fail)
+ESpret zin_imprison(const coord_def& target, bool fail)
 {
-    monster* mons = monster_at(target);
+    Monster* mons = monster_at(target);
     if (mons == nullptr || !you.can_see(*mons))
     {
         mpr("You can see no monster there to imprison!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (mons->is_peripheral())
     {
         mpr("You cannot imprison that!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (mons->friendly() || mons->good_neutral())
     {
         mpr("You cannot imprison a law-abiding creature!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     int power = 3 + (roll_dice(5, you.skill(SK_INVOCATIONS, 5) + 12) / 26);
@@ -1391,7 +1391,7 @@ void elyvilon_remove_divine_vigour()
     calc_mp();
 }
 
-bool vehumet_supports_spell(spell_type spell)
+bool vehumet_supports_spell(ESpellType spell)
 {
     // Conjurations work by conjuring up a chunk of short-lived matter and
     // propelling it towards the victim. This is the most popular way, but
@@ -1551,7 +1551,7 @@ int yred_get_torch_power()
 }
 
 // Feed a slain enemy to fuel our torch (maybe)
-void yred_feed_torch(const monster* mons)
+void yred_feed_torch(const Monster* mons)
 {
     if (!mons_can_be_spectralised(*mons, true))
         return;
@@ -1576,11 +1576,11 @@ void yred_feed_torch(const monster* mons)
 }
 
 // Determine if this enemy is adjacent to at least one ally
-static bool _is_isolated_soul(monster* mons)
+static bool _is_isolated_soul(Monster* mons)
 {
     for (adjacent_iterator ai(mons->pos()); ai; ++ai)
     {
-        const actor* act = actor_at(*ai);
+        const Actor* act = actor_at(*ai);
         if (!act || !act->is_monster())
             continue;
 
@@ -1680,14 +1680,14 @@ void yred_fathomless_shackles_effect(int delay)
     you.heal(min(total_drained / 2, delay * 2));
 }
 
-bool yred_can_bind_soul(monster* mon)
+bool yred_can_bind_soul(Monster* mon)
 {
     return mons_can_be_spectralised(*mon, true, true)
            && !mon->has_ench(ENCH_SOUL_RIPE)
            && mon->attitude != ATT_FRIENDLY;
 }
 
-int yred_get_bound_soul_hp(monster_type mt, bool estimate_only)
+int yred_get_bound_soul_hp(EMonsterType mt, bool estimate_only)
 {
     return get_monster_data(mt)->avg_hp_10x
            * (7 + (estimate_only ? (you.skill(SK_INVOCATIONS) / 5)
@@ -1695,7 +1695,7 @@ int yred_get_bound_soul_hp(monster_type mt, bool estimate_only)
            + 15;
 }
 
-void yred_make_bound_soul(monster* mon, bool force_hostile)
+void yred_make_bound_soul(Monster* mon, bool force_hostile)
 {
     ASSERT(mon); // XXX: change to monster &mon
     ASSERT(mon->has_ench(ENCH_SOUL_RIPE));
@@ -1738,7 +1738,7 @@ void yred_make_bound_soul(monster* mon, bool force_hostile)
     handle_monster_dies_lua(*mon, KILL_BOUND);
     fire_monster_death_event(mon, KILL_BOUND, false);
 
-    const monster orig = *mon;
+    const Monster orig = *mon;
 
     // Use the original monster type as the zombified type here, to get
     // the proper stats from it.
@@ -1795,8 +1795,8 @@ bool kiku_gift_capstone_spells()
 {
     ASSERT(can_do_capstone_ability(you.religion));
 
-    vector<spell_type> spells;
-    vector<spell_type> candidates = { SPELL_HAUNT,
+    vector<ESpellType> spells;
+    vector<ESpellType> candidates = { SPELL_HAUNT,
                                       SPELL_BORGNJORS_REVIVIFICATION,
                                       SPELL_INFESTATION,
                                       SPELL_DEATHS_DOOR };
@@ -1832,7 +1832,7 @@ bool kiku_gift_capstone_spells()
     return true;
 }
 
-bool fedhas_passthrough_class(const monster_type mc)
+bool fedhas_passthrough_class(const EMonsterType mc)
 {
     return have_passive(passive_t::pass_through_plants)
            && mons_class_is_plant(mc)
@@ -1843,7 +1843,7 @@ bool fedhas_passthrough_class(const monster_type mc)
 
 // Fedhas allows worshipers to walk on top of stationary plants and
 // fungi.
-bool fedhas_passthrough(const monster* target)
+bool fedhas_passthrough(const Monster* target)
 {
     return target
            && fedhas_passthrough_class(target->type)
@@ -1865,7 +1865,7 @@ void cheibriados_time_bend(int pow)
 
     for (adjacent_iterator ai(you.pos()); ai; ++ai)
     {
-        monster* mon = monster_at(*ai);
+        Monster* mon = monster_at(*ai);
         if (mon && !mon->is_stationary())
         {
             int res_margin = roll_dice(mon->get_hit_dice(), 3);
@@ -1888,7 +1888,7 @@ void cheibriados_time_bend(int pow)
 }
 
 // So that we can display a damage number for slouch to the player
-// TODO Add slouch damage to the targeter
+// TODO Add slouch damage to the Targeter
 int slouch_damage_for_speed(int mon_speed, int mon_action_energy, int jerk_num,
                             int jerk_denom)
 {
@@ -1898,7 +1898,7 @@ int slouch_damage_for_speed(int mon_speed, int mon_action_energy, int jerk_num,
                 - player_number / player_movement_speed() / player_speed());
 }
 
-int slouch_damage(monster *victim)
+int slouch_damage(Monster *victim)
 {
     // Please change handle_monster_move in mon-act.cc to match.
     const int jerk_num = victim->type == MONS_SIXFIRHY ? 8
@@ -1916,7 +1916,7 @@ int slouch_damage(monster *victim)
 
 bool is_slouchable(coord_def where)
 {
-    monster* mon = monster_at(where);
+    Monster* mon = monster_at(where);
     if (mon == nullptr || mon->is_stationary() || mon->helpless()
         || mons_is_projectile(mon->type)
         || mon->asleep() && !mons_is_confused(*mon))
@@ -1927,7 +1927,7 @@ bool is_slouchable(coord_def where)
     return slouch_damage(mon) > 0;
 }
 
-static bool _act_slouchable(const actor *act)
+static bool _act_slouchable(const Actor *act)
 {
     if (act->is_player())
         return false;  // too slow-witted
@@ -1939,7 +1939,7 @@ static int _slouch_monsters(coord_def where)
     if (!is_slouchable(where))
         return 0;
 
-    monster* mon = monster_at(where);
+    Monster* mon = monster_at(where);
     ASSERT(mon);
 
     // Between 1/2 and 3/2 of slouch_damage(), but weighted strongly
@@ -1950,7 +1950,7 @@ static int _slouch_monsters(coord_def where)
     return 1;
 }
 
-spret cheibriados_slouch(bool fail)
+ESpret cheibriados_slouch(bool fail)
 {
     int count = apply_area_visible(is_slouchable, you.pos());
     if (!count)
@@ -1958,12 +1958,12 @@ spret cheibriados_slouch(bool fail)
                    true, 'n'))
         {
             canned_msg(MSG_OK);
-            return spret::abort;
+            return ESpret::abort;
         }
 
-    targeter_radius hitfunc(&you, LOS_DEFAULT);
+    TargeterRadius hitfunc(&you, LOS_DEFAULT);
     if (stop_attack_prompt(hitfunc, "Slouch", _act_slouchable))
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -1971,7 +1971,7 @@ spret cheibriados_slouch(bool fail)
     dprf("your speed is %d", player_movement_speed());
 
     apply_area_visible(_slouch_monsters, you.pos());
-    return spret::success;
+    return ESpret::success;
 }
 
 static void _run_time_step()
@@ -2019,7 +2019,7 @@ void cheibriados_temporal_distortion()
     mpr("You warp the flow of time around you!");
 }
 
-static coord_def _find_displace_space(const monster* mon, coord_def start_pos)
+static coord_def _find_displace_space(const Monster* mon, coord_def start_pos)
 {
     coord_def pos = start_pos + coord_def(random_range(-30, 30), random_range(-30, 30));
 
@@ -2038,7 +2038,7 @@ static coord_def _find_displace_space(const monster* mon, coord_def start_pos)
 }
 
 // Move a monster to somewhere in the wider vacinity, not in the player's LoS.
-static void _cheibriados_displace_monster(monster* mon)
+static void _cheibriados_displace_monster(Monster* mon)
 {
     int attempts = 0;
     while (attempts < 10)
@@ -2093,10 +2093,10 @@ void cheibriados_time_step(int pow)
     //
     // We check slightly beyond LoS range here so that we can catch things
     // immediately around corners who might show up on our very next move anyway.
-    vector<monster*> mons;
+    vector<Monster*> mons;
     for (distance_iterator di(you.pos(), false, false, 9); di; ++di)
     {
-        monster* mon = monster_at(*di);
+        Monster* mon = monster_at(*di);
         if (mon && !mon->asleep() && !mon->is_stationary() && !mon->wont_attack())
             mons.push_back(mon);
     }
@@ -2137,7 +2137,7 @@ struct curse_data
 {
     string name;
     string abbr;
-    vector<skill_type> boosted;
+    vector<ESkillType> boosted;
 };
 
 static map<curse_type, curse_data> _ashenzari_curses =
@@ -2187,7 +2187,7 @@ static map<curse_type, curse_data> _ashenzari_curses =
 
 static bool _can_use_curse(const curse_data& c)
 {
-    for (skill_type sk : c.boosted)
+    for (ESkillType sk : c.boosted)
         if (you.can_currently_train[sk])
             return true;
 
@@ -2207,7 +2207,7 @@ string curse_abbr(const CrawlStoreValue& curse)
     return c.abbr;
 }
 
-const vector<skill_type>& curse_skills(const CrawlStoreValue& curse)
+const vector<ESkillType>& curse_skills(const CrawlStoreValue& curse)
 {
     const curse_data& c =
         _ashenzari_curses[static_cast<curse_type>(curse.get_int())];
@@ -2231,9 +2231,9 @@ string desc_curse_skills(const CrawlStoreValue& curse)
     const curse_data& c =
         _ashenzari_curses[static_cast<curse_type>(curse.get_int())];
 
-    vector<skill_type> trainable;
+    vector<ESkillType> trainable;
 
-    for (skill_type sk : c.boosted)
+    for (ESkillType sk : c.boosted)
         if (you.can_currently_train[sk])
             trainable.push_back(sk);
 
@@ -2444,7 +2444,7 @@ bool can_convert_to_beogh()
         return false;
     }
 
-    for (monster* m : monster_near_iterator(you.pos(), LOS_NO_TRANS))
+    for (Monster* m : monster_near_iterator(you.pos(), LOS_NO_TRANS))
         if (mons_offers_beogh_conversion_now(*m))
             return true;
 
@@ -2462,7 +2462,7 @@ void announce_beogh_conversion_offer()
         return;
     }
 
-    for (monster* m : monster_near_iterator(you.pos(), LOS_NO_TRANS))
+    for (Monster* m : monster_near_iterator(you.pos(), LOS_NO_TRANS))
     {
         if (mons_offers_beogh_conversion_now(*m))
         {
@@ -2494,7 +2494,7 @@ void spare_beogh_convert()
 
     for (radius_iterator ri(you.pos(), LOS_DEFAULT); ri; ++ri)
     {
-        const monster *mon = monster_at(*ri);
+        const Monster *mon = monster_at(*ri);
         // An invis player converting is ok, for simplicity.
         if (!mon || !cell_see_cell(you.pos(), *ri, LOS_DEFAULT))
             continue;
@@ -2510,7 +2510,7 @@ void spare_beogh_convert()
         {
             for (radius_iterator pi(you.pos(), LOS_DEFAULT); pi; ++pi)
             {
-                const monster *orc = monster_at(*pi);
+                const Monster *orc = monster_at(*pi);
                 if (!orc || !cell_see_cell(*ri, *pi, LOS_DEFAULT))
                     continue;
                 if (mons_genus(orc->type) != MONS_ORC)
@@ -2534,7 +2534,7 @@ void spare_beogh_convert()
 
     for (auto wit : witnesses)
     {
-        monster *orc = monster_by_mid(wit);
+        Monster *orc = monster_by_mid(wit);
         if (!orc || !orc->alive())
             continue;
 
@@ -2543,7 +2543,7 @@ void spare_beogh_convert()
     }
 }
 
-static monster_type _get_orc_reinforcement_type(int pow)
+static EMonsterType _get_orc_reinforcement_type(int pow)
 {
     // 2/7 split between priests and fighters.
     // (Sorcerers tend to be less useful in among such a swarm)
@@ -2603,7 +2603,7 @@ void beogh_blood_for_blood()
         mgen_data mg(_get_orc_reinforcement_type(pow), BEH_FRIENDLY, *di,
                      MHITNOT, MG_AUTOFOE | MG_FORCE_PLACE, GOD_BEOGH);
         mg.set_summoned(&you, MON_SUMM_AID);
-        monster* orc = create_monster(mg);
+        Monster* orc = create_monster(mg);
         if (orc)
         {
             orc->flags |= MF_HARD_RESET;
@@ -2621,7 +2621,7 @@ void beogh_blood_for_blood()
     }
 }
 
-bool mons_is_blood_for_blood_orc(const monster& mon)
+bool mons_is_blood_for_blood_orc(const Monster& mon)
 {
     return mon.was_created_by(MON_SUMM_AID)
             && mons_genus(mon.type) == MONS_ORC;
@@ -2676,7 +2676,7 @@ static void _place_orcish_reinforcement()
     mg.set_summoned(&you, MON_SUMM_AID);
     mg.cls = _get_orc_reinforcement_type(you.skill_rdiv(SK_INVOCATIONS, 7, 2));
 
-    monster* orc = create_monster(mg);
+    Monster* orc = create_monster(mg);
     if (orc)
     {
         orc->flags |= MF_HARD_RESET;
@@ -2744,7 +2744,7 @@ void beogh_ally_healing()
     if (value < 5)
         return;
 
-    vector<monster*> heal_list;
+    vector<Monster*> heal_list;
     for (monster_near_iterator mi(you.pos()); mi; ++mi)
     {
         if (mi->is_divine_companion() && mi->hit_points < mi->max_hit_points)
@@ -2817,7 +2817,7 @@ void beogh_increase_orcification()
     you.props[ORCIFICATION_LEVEL_KEY] = 1;
 }
 
-void dithmenos_change_shadow_appearance(monster& shadow, int dur)
+void dithmenos_change_shadow_appearance(Monster& shadow, int dur)
 {
 #ifdef USE_TILE
     // Delete old enchantment, if one exists, so that it won't give a
@@ -2834,7 +2834,7 @@ void dithmenos_change_shadow_appearance(monster& shadow, int dur)
 
 string dithmenos_cannot_shadowslip_reason()
 {
-    const monster* shadow = dithmenos_get_player_shadow();
+    const Monster* shadow = dithmenos_get_player_shadow();
     if (!shadow)
         return "Your shadow is still firmly attached to your body.";
     else if (!you.can_see(*shadow))
@@ -2849,11 +2849,11 @@ string dithmenos_cannot_shadowslip_reason()
     return "";
 }
 
-spret dithmenos_shadowslip(bool fail)
+ESpret dithmenos_shadowslip(bool fail)
 {
     fail_check();
 
-    monster* shadow = dithmenos_get_player_shadow();
+    Monster* shadow = dithmenos_get_player_shadow();
     ASSERT(shadow && shadow->alive());
 
     you.stop_being_constricted(false, "slip");
@@ -2871,7 +2871,7 @@ spret dithmenos_shadowslip(bool fail)
     // Paranoia, in case swapping somehow killed our shadow entirely
     // (But clouds don't trigger without time passing? Maybe there's some way...)
     if (!shadow || !shadow->alive())
-        return spret::success;
+        return ESpret::success;
 
     // Mislead all hostiles around the shadow's new location
     int dur = random_range(40, 60 + you.skill(SK_INVOCATIONS, 2));
@@ -2922,10 +2922,10 @@ spret dithmenos_shadowslip(bool fail)
 
     dithmenos_change_shadow_appearance(*shadow, dur);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret dithmenos_nightfall(bool fail)
+ESpret dithmenos_nightfall(bool fail)
 {
     fail_check();
 
@@ -2936,10 +2936,10 @@ spret dithmenos_nightfall(bool fail)
     you.duration[DUR_PRIMORDIAL_NIGHTFALL] = dur;
     you.props[NIGHTFALL_INITIAL_DUR_KEY] = dur;
 
-    return spret::success;
+    return ESpret::success;
 }
 
-bool valid_marionette_spell(spell_type spell)
+bool valid_marionette_spell(ESpellType spell)
 {
     switch (spell)
     {
@@ -2989,13 +2989,13 @@ bool valid_marionette_spell(spell_type spell)
     }
 }
 
-static bool _marionette_spell_attempt(monster& caster, spell_type spell,
-                                      vector<monster*>& targs,
+static bool _marionette_spell_attempt(Monster& caster, ESpellType spell,
+                                      vector<Monster*>& targs,
                                       bool check_only = false)
 {
     shuffle_array(targs);
 
-    for (monster* targ : targs)
+    for (Monster* targ : targs)
     {
         if (!targ->alive())
             continue;
@@ -3011,9 +3011,9 @@ static bool _marionette_spell_attempt(monster& caster, spell_type spell,
     return false;
 }
 
-static vector<monster*> _get_marionette_targets()
+static vector<Monster*> _get_marionette_targets()
 {
-    vector<monster*> valid_targs;
+    vector<Monster*> valid_targs;
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
     {
         if (you.can_see(**mi) && !mi->wont_attack() && !mi->is_firewood())
@@ -3028,9 +3028,9 @@ static vector<monster*> _get_marionette_targets()
 //
 // (This is a fairly heavy-weight function, so it is called only once when the
 // player starts to aim the ability, and then cached for each possible target.)
-static int _dithmenos_marionette_spells_possible(monster& target)
+static int _dithmenos_marionette_spells_possible(Monster& target)
 {
-    vector<spell_type> mon_spells;
+    vector<ESpellType> mon_spells;
     for (const mon_spell_slot slot : target.spells)
     {
         if (valid_marionette_spell(slot.spell))
@@ -3040,7 +3040,7 @@ static int _dithmenos_marionette_spells_possible(monster& target)
     if (mon_spells.empty())
         return 0;
 
-    vector<monster*> valid_targs = _get_marionette_targets();
+    vector<Monster*> valid_targs = _get_marionette_targets();
 
     // Save target state, so we can restore after we test.
     const int old_foe = target.foe;
@@ -3049,7 +3049,7 @@ static int _dithmenos_marionette_spells_possible(monster& target)
     target.attitude = ATT_MARIONETTE;
 
     int valid_count = 0;
-    for (spell_type spell : mon_spells)
+    for (ESpellType spell : mon_spells)
         if (_marionette_spell_attempt(target, spell, valid_targs, true))
             ++valid_count;
 
@@ -3103,9 +3103,9 @@ string dithmenos_cannot_marionette_reason()
     return "There isn't a suitable marionette in sight.";
 }
 
-spret dithmenos_marionette(monster& target, bool fail)
+ESpret dithmenos_marionette(Monster& target, bool fail)
 {
-    vector<spell_type> mon_spells;
+    vector<ESpellType> mon_spells;
     for (const mon_spell_slot slot : target.spells)
     {
         if (valid_marionette_spell(slot.spell))
@@ -3114,7 +3114,7 @@ spret dithmenos_marionette(monster& target, bool fail)
 
     // Should be impossible, I think.
     if (mon_spells.empty())
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
 
@@ -3123,7 +3123,7 @@ spret dithmenos_marionette(monster& target, bool fail)
 
     behaviour_event(&target, ME_WHACK, &you);
 
-    vector<monster*> valid_targs = _get_marionette_targets();
+    vector<Monster*> valid_targs = _get_marionette_targets();
 
     int num_casts = 3 + max(0, you.skill_rdiv(SK_INVOCATIONS, 1, 6) - 2);
     int num_successful_casts = 0;
@@ -3175,7 +3175,7 @@ spret dithmenos_marionette(monster& target, bool fail)
     if (!target.alive())
     {
         mpr("Your performance comes to an abrupt end.");
-        return spret::success;
+        return ESpret::success;
     }
 
     target.add_ench(ENCH_SHADOWLESS);
@@ -3187,7 +3187,7 @@ spret dithmenos_marionette(monster& target, bool fail)
     if (!msg.empty() && (mons_is_unique(target.type) || one_chance_in(4)))
         mons_speaks_msg(&target, msg, MSGCH_TALK);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static potion_type _gozag_potion_list[][4] =
@@ -3706,7 +3706,7 @@ static const map<branch_type, int> branch_bribability_factor =
 
 // An x-in-8 chance of a monster of the given type being bribed.
 // Tougher monsters have a stronger chance of being bribed.
-int gozag_type_bribable(monster_type type)
+int gozag_type_bribable(EMonsterType type)
 {
     if (!you_worship(GOD_GOZAG))
         return 0;
@@ -3866,7 +3866,7 @@ static int _upheaval_radius(int pow)
 
 static bool _qazlal_affected(coord_def pos)
 {
-    const actor *act = actor_at(pos);
+    const Actor *act = actor_at(pos);
 
     if (act)
     {
@@ -3875,7 +3875,7 @@ static bool _qazlal_affected(coord_def pos)
 
         if (act->is_monster())
         {
-            const monster *mon = act->as_monster();
+            const Monster *mon = act->as_monster();
             // Never fire at elemental forces.
             if (mon && mon->was_created_by(MON_SUMM_AID))
                 return false;
@@ -3899,12 +3899,12 @@ dice_def qazlal_upheaval_damage(bool allow_random)
         return calc_dice(3, 27 + 2 * pow / 5, false);
 }
 
-spret qazlal_upheaval(coord_def target, bool quiet, bool fail, dist *player_target)
+ESpret qazlal_upheaval(coord_def target, bool quiet, bool fail, dist *player_target)
 {
     const int pow = _qazlal_upheaval_power();
     const int max_radius = _upheaval_radius(pow);
 
-    bolt beam;
+    Bolt beam;
     beam.name        = "****";
     beam.source_id   = MID_PLAYER;
     beam.source_name = "you";
@@ -3921,7 +3921,7 @@ spret qazlal_upheaval(coord_def target, bool quiet, bool fail, dist *player_targ
         if (!player_target)
             player_target = &target_local;
 
-        targeter_smite tgt(&you, LOS_RADIUS, max_radius-1, max_radius, true);
+        TargeterSmite tgt(&you, LOS_RADIUS, max_radius-1, max_radius, true);
         direction_chooser_args args;
         args.restricts = DIR_TARGET;
         args.mode = TARG_HOSTILE;
@@ -3930,16 +3930,16 @@ spret qazlal_upheaval(coord_def target, bool quiet, bool fail, dist *player_targ
         args.self = confirm_prompt_type::none;
         args.hitfunc = &tgt;
         if (!spell_direction(*player_target, beam, &args))
-            return spret::abort;
+            return ESpret::abort;
 
         if (cell_is_invalid_target(beam.target))
         {
             mprf("There is %s there.",
                  article_a(feat_type_name(env.grid(beam.target))).c_str());
-            return spret::abort;
+            return ESpret::abort;
         }
 
-        bolt tempbeam;
+        Bolt tempbeam;
         tempbeam.source    = beam.target;
         tempbeam.target    = beam.target;
         tempbeam.flavour   = BEAM_QAZLAL;
@@ -3950,7 +3950,7 @@ spret qazlal_upheaval(coord_def target, bool quiet, bool fail, dist *player_targ
         player_beam_tracer tracer;
         tempbeam.explode(tracer, false);
         if (cancel_beam_prompt(tempbeam, tracer))
-            return spret::abort;
+            return ESpret::abort;
     }
     else
         beam.target = target;
@@ -4069,10 +4069,10 @@ spret qazlal_upheaval(coord_def target, bool quiet, bool fail, dist *player_targ
         }
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static const map<cloud_type, monster_type> elemental_clouds = {
+static const map<cloud_type, EMonsterType> elemental_clouds = {
     { CLOUD_FIRE,           MONS_FIRE_ELEMENTAL },
     { CLOUD_FOREST_FIRE,    MONS_FIRE_ELEMENTAL },
     { CLOUD_COLD,           MONS_WATER_ELEMENTAL },
@@ -4095,7 +4095,7 @@ vector<coord_def> find_elemental_targets()
         if (!cloud || !elemental_clouds.count(cloud->type))
             continue;
 
-        const actor *agent = actor_by_mid(cloud->source);
+        const Actor *agent = actor_by_mid(cloud->source);
         if (agent && agent->is_player())
             targets.push_back(*ri);
     }
@@ -4103,13 +4103,13 @@ vector<coord_def> find_elemental_targets()
     return targets;
 }
 
-spret qazlal_elemental_force(bool fail)
+ESpret qazlal_elemental_force(bool fail)
 {
     vector<coord_def> targets = find_elemental_targets();
     if (targets.empty())
     {
         mpr("You can't see any clouds you can empower.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -4148,10 +4148,10 @@ spret qazlal_elemental_force(bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS); // can this ever happen?
 
-    return spret::success;
+    return ESpret::success;
 }
 
-spret qazlal_disaster_area(bool fail)
+ESpret qazlal_disaster_area(bool fail)
 {
     bool friendlies = false;
     vector<coord_def> targets;
@@ -4167,7 +4167,7 @@ spret qazlal_disaster_area(bool fail)
         if (!_qazlal_affected(*ri))
             continue;
 
-        const monster *mon = monster_at(*ri);
+        const Monster *mon = monster_at(*ri);
         if (mon && mons_att_wont_attack(mon->attitude)
             && !mons_is_projectile(mon->type))
         {
@@ -4192,7 +4192,7 @@ spret qazlal_disaster_area(bool fail)
     if (targets.empty())
     {
         mpr("There isn't enough space here!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (friendlies
@@ -4200,7 +4200,7 @@ spret qazlal_disaster_area(bool fail)
                   "them?", true, 'n'))
     {
         canned_msg(MSG_OK);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -4230,21 +4230,21 @@ spret qazlal_disaster_area(bool fail)
     // true?
     animation_delay(200, Options.reduce_animations);
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static map<ability_type, const sacrifice_def *> sacrifice_data_map;
+static map<EAbilityType, const sacrifice_def *> sacrifice_data_map;
 
 void init_sac_index()
 {
     for (unsigned int i = ABIL_FIRST_SACRIFICE; i <= ABIL_FINAL_SACRIFICE; ++i)
     {
         unsigned int sac_index = i - ABIL_FIRST_SACRIFICE;
-        sacrifice_data_map[static_cast<ability_type>(i)] = &sac_data[sac_index];
+        sacrifice_data_map[static_cast<EAbilityType>(i)] = &sac_data[sac_index];
     }
 }
 
-static const sacrifice_def &_get_sacrifice_def(ability_type sac)
+static const sacrifice_def &_get_sacrifice_def(EAbilityType sac)
 {
     ASSERT_RANGE(sac, ABIL_FIRST_SACRIFICE, ABIL_FINAL_SACRIFICE+1);
     return *sacrifice_data_map[sac];
@@ -4252,7 +4252,7 @@ static const sacrifice_def &_get_sacrifice_def(ability_type sac)
 
 /// A map between sacrifice_def.sacrifice_vector strings & possible mut lists.
 /// Abilities that map to a single mutation are not here!
-static map<const char*, vector<mutation_type>> sacrifice_vector_map =
+static map<const char*, vector<EMutationType>> sacrifice_vector_map =
 {
     /// Mutations granted by ABIL_RU_SACRIFICE_HEALTH
     { HEALTH_SAC_KEY, {
@@ -4279,7 +4279,7 @@ static map<const char*, vector<mutation_type>> sacrifice_vector_map =
 };
 
 /// School-disabling mutations that will be painful for most characters.
-static const vector<mutation_type> _major_arcane_sacrifices =
+static const vector<EMutationType> _major_arcane_sacrifices =
 {
     MUT_NO_CONJURATION_MAGIC,
     MUT_NO_NECROMANCY_MAGIC,
@@ -4288,7 +4288,7 @@ static const vector<mutation_type> _major_arcane_sacrifices =
 };
 
 /// School-disabling mutations that are unfortunate for most characters.
-static const vector<mutation_type> _moderate_arcane_sacrifices =
+static const vector<EMutationType> _moderate_arcane_sacrifices =
 {
     MUT_NO_ALCHEMY_MAGIC,
     MUT_NO_HEXES_MAGIC,
@@ -4296,7 +4296,7 @@ static const vector<mutation_type> _moderate_arcane_sacrifices =
 };
 
 /// School-disabling mutations that are mostly easy to deal with.
-static const vector<mutation_type> _minor_arcane_sacrifices =
+static const vector<EMutationType> _minor_arcane_sacrifices =
 {
     MUT_NO_AIR_MAGIC,
     MUT_NO_FIRE_MAGIC,
@@ -4305,15 +4305,15 @@ static const vector<mutation_type> _minor_arcane_sacrifices =
 };
 
 /// The list of all lists of arcana sacrifice mutations.
-static const vector<mutation_type> _arcane_sacrifice_lists[] =
+static const vector<EMutationType> _arcane_sacrifice_lists[] =
 {
     _minor_arcane_sacrifices,
     _moderate_arcane_sacrifices,
     _major_arcane_sacrifices,
 };
 
-// this function is for checks that can be done with the mutation_type alone.
-static bool _sac_mut_maybe_valid(mutation_type mut)
+// this function is for checks that can be done with the EMutationType alone.
+static bool _sac_mut_maybe_valid(EMutationType mut)
 {
     // can't give the player this if they're already at max
     if (you.get_mutation_level(mut) >= mutation_max_levels(mut))
@@ -4339,7 +4339,7 @@ static bool _sac_mut_maybe_valid(mutation_type mut)
     // demonspawn can't get frail if they have a robust facet
     if (you.species == SP_DEMONSPAWN && mut == MUT_FRAIL
         && any_of(begin(you.demonic_traits), end(you.demonic_traits),
-                  [] (player::demon_trait t)
+                  [] (Player::demon_trait t)
                   { return t.mutation == MUT_ROBUST; }))
     {
         return false;
@@ -4367,10 +4367,10 @@ static bool _sac_mut_maybe_valid(mutation_type mut)
  * @return          A mutation from the list, or MUT_NON_MUTATION if no valid
  *                  result was found.
  */
-static mutation_type _random_valid_sacrifice(const vector<mutation_type> &muts)
+static EMutationType _random_valid_sacrifice(const vector<EMutationType> &muts)
 {
     int valid_sacrifices = 0;
-    mutation_type chosen_sacrifice = MUT_NON_MUTATION;
+    EMutationType chosen_sacrifice = MUT_NON_MUTATION;
     for (auto mut : muts)
     {
         if (!_sac_mut_maybe_valid(mut))
@@ -4401,7 +4401,7 @@ static void _choose_sacrifice_mutation(const char *key)
     CrawlVector &current_sacrifice = you.props[key].get_vector();
     ASSERT(current_sacrifice.empty());
 
-    const mutation_type mut
+    const EMutationType mut
         = _random_valid_sacrifice(sacrifice_vector_map[key]);
     if (mut != MUT_NON_MUTATION)
     {
@@ -4421,10 +4421,10 @@ static void _choose_arcana_mutations()
         = you.props[ARCANA_SAC_KEY].get_vector();
     ASSERT(current_arcane_sacrifices.empty());
 
-    for (const vector<mutation_type> &arcane_sacrifice_list :
+    for (const vector<EMutationType> &arcane_sacrifice_list :
                                     _arcane_sacrifice_lists)
     {
-        const mutation_type sacrifice =
+        const EMutationType sacrifice =
             _random_valid_sacrifice(arcane_sacrifice_list);
 
         if (sacrifice == MUT_NON_MUTATION)
@@ -4441,10 +4441,10 @@ static void _choose_arcana_mutations()
  */
 static bool _player_sacrificed_arcana()
 {
-    for (const vector<mutation_type> &arcane_sacrifice_list :
+    for (const vector<EMutationType> &arcane_sacrifice_list :
                                     _arcane_sacrifice_lists)
     {
-        for (mutation_type sacrifice : arcane_sacrifice_list)
+        for (EMutationType sacrifice : arcane_sacrifice_list)
             if (you.get_mutation_level(sacrifice))
                 return true;
     }
@@ -4462,7 +4462,7 @@ static bool _player_sacrificed_arcana()
 static bool _sacrifice_is_possible(sacrifice_def &sacrifice)
 {
     // for sacrifices other than health, essence, and arcana there is a
-    // deterministic mapping between the sacrifice_def and a mutation_type.
+    // deterministic mapping between the sacrifice_def and a EMutationType.
     if (sacrifice.mutation != MUT_NON_MUTATION
         && !_sac_mut_maybe_valid(sacrifice.mutation))
     {
@@ -4496,9 +4496,9 @@ static bool _sacrifice_is_possible(sacrifice_def &sacrifice)
  *
  * @return      A list of potential sacrifices (e.g. ABIL_RU_SACRIFICE_WORDS).
  */
-static vector<ability_type> _get_possible_sacrifices()
+static vector<EAbilityType> _get_possible_sacrifices()
 {
-    vector<ability_type> possible_sacrifices;
+    vector<EAbilityType> possible_sacrifices;
 
     for (auto sacrifice : sac_data)
         if (_sacrifice_is_possible(sacrifice))
@@ -4513,11 +4513,11 @@ static vector<ability_type> _get_possible_sacrifices()
  * @param mutation  The variety of MUT_NO_*_MAGIC in question.
  * @return          A long school name ("Summoning", "Translocations", etc.)
  */
-static const char* _arcane_mutation_to_school_name(mutation_type mutation)
+static const char* _arcane_mutation_to_school_name(EMutationType mutation)
 {
     // XXX: this does a really silly dance back and forth between school &
     // spelltype.
-    const skill_type sk = arcane_mutation_to_skill(mutation);
+    const ESkillType sk = arcane_mutation_to_skill(mutation);
     const spschool school = skill2spell_type(sk);
     return spelltype_long_name(school);
 }
@@ -4529,12 +4529,12 @@ static const char* _arcane_mutation_to_school_name(mutation_type mutation)
  * @param mutation  The variety of MUT_NO_*_MAGIC in question.
  * @return          A school abbreviation ("Summ", "Tloc", etc.)
  */
-static const char* _arcane_mutation_to_school_abbr(mutation_type mutation)
+static const char* _arcane_mutation_to_school_abbr(EMutationType mutation)
 {
     return skill_abbr(arcane_mutation_to_skill(mutation));
 }
 
-static int _piety_for_skill(skill_type skill)
+static int _piety_for_skill(ESkillType skill)
 {
     // Gnolls didn't have a choice about training the skill, so don't give
     // them more piety for waiting longer before taking the sacrifice.
@@ -4549,7 +4549,7 @@ static int _piety_for_skill(skill_type skill)
     return skill_exp_needed(you.skills[skill], skill, you.species) / 500;
 }
 
-static int _piety_for_skill_by_sacrifice(ability_type sacrifice)
+static int _piety_for_skill_by_sacrifice(EAbilityType sacrifice)
 {
     int piety_gain = 0;
     const sacrifice_def &sac_def = _get_sacrifice_def(sacrifice);
@@ -4559,7 +4559,7 @@ static int _piety_for_skill_by_sacrifice(ability_type sacrifice)
     return piety_gain;
 }
 
-#define AS_MUT(csv) (static_cast<mutation_type>((csv).get_int()))
+#define AS_MUT(csv) (static_cast<EMutationType>((csv).get_int()))
 
 /**
  * Adjust piety based on stat ranking. You get less piety if you're looking at
@@ -4581,15 +4581,15 @@ static int _get_stat_piety(stat_type input_stat, int multiplier)
     return stat_val * multiplier;
 }
 
-int get_sacrifice_piety(ability_type sac, bool include_skill)
+int get_sacrifice_piety(EAbilityType sac, bool include_skill)
 {
     if (sac == ABIL_RU_REJECT_SACRIFICES)
         return INT_MAX; // used as the null sacrifice
 
     const sacrifice_def &sac_def = _get_sacrifice_def(sac);
     int piety_gain = sac_def.base_piety;
-    ability_type sacrifice = sac_def.sacrifice;
-    mutation_type mut = MUT_NON_MUTATION;
+    EAbilityType sacrifice = sac_def.sacrifice;
+    EMutationType mut = MUT_NON_MUTATION;
     int num_sacrifices = 0;
 
     // Initialize data
@@ -4609,8 +4609,8 @@ int get_sacrifice_piety(ability_type sac, bool include_skill)
     // Increase piety each skill point removed.
     if (sacrifice == ABIL_RU_SACRIFICE_ARCANA)
     {
-        skill_type arcane_skill;
-        mutation_type arcane_mut;
+        ESkillType arcane_skill;
+        EMutationType arcane_mut;
         CrawlVector &sacrifice_muts =
             you.props[sac_def.sacrifice_vector].get_vector();
         for (int i = 0; i < num_sacrifices; i++)
@@ -4778,16 +4778,16 @@ static void _ru_expire_sacrifices()
  *
  * @param possible_sacrifices   The list of sacrifices to choose from.
  * @param min_piety             The maximum sac piety cost to accept.
- * @return                      The ability_type of a valid sacrifice, or
+ * @return                      The EAbilityType of a valid sacrifice, or
  *                              ABIL_RU_REJECT_SACRIFICES if none were found
  *                              (should never happen!)
  */
-static ability_type _random_cheap_sacrifice(
-        const vector<ability_type> &possible_sacrifices,
+static EAbilityType _random_cheap_sacrifice(
+        const vector<EAbilityType> &possible_sacrifices,
                                             int piety_cap)
 {
     // XXX: replace this with random_if when that's merged
-    ability_type chosen_sacrifice = ABIL_RU_REJECT_SACRIFICES;
+    EAbilityType chosen_sacrifice = ABIL_RU_REJECT_SACRIFICES;
     int valid_sacrifices = 0;
     for (auto sacrifice : possible_sacrifices)
     {
@@ -4811,14 +4811,14 @@ static ability_type _random_cheap_sacrifice(
  * options.
  *
  * @param possible_sacrifices   The list of sacrifices to choose from.
- * @return                      The ability_type of the cheapest remaining
+ * @return                      The EAbilityType of the cheapest remaining
  *                              sacrifice.
  */
-static ability_type _get_cheapest_sacrifice(
-        const vector<ability_type> &possible_sacrifices)
+static EAbilityType _get_cheapest_sacrifice(
+        const vector<EAbilityType> &possible_sacrifices)
 {
     // XXX: replace this with random_if when that's merged
-    ability_type chosen_sacrifice = ABIL_RU_REJECT_SACRIFICES;
+    EAbilityType chosen_sacrifice = ABIL_RU_REJECT_SACRIFICES;
     int last_piety = 999;
     int cheapest_sacrifices = 0;
     for (auto sacrifice : possible_sacrifices)
@@ -4850,7 +4850,7 @@ void ru_offer_new_sacrifices()
 {
     _ru_expire_sacrifices();
 
-    vector<ability_type> possible_sacrifices = _get_possible_sacrifices();
+    vector<EAbilityType> possible_sacrifices = _get_possible_sacrifices();
 
     // for now we'll just pick three at random
     int num_sacrifices = possible_sacrifices.size();
@@ -4869,11 +4869,11 @@ void ru_offer_new_sacrifices()
     {
         // find the cheapest available sacrifice, in case we're close to ru's
         // max piety. (minimize 'wasted' piety in those cases.)
-        const ability_type min_piety_sacrifice
+        const EAbilityType min_piety_sacrifice
             = accumulate(possible_sacrifices.begin(),
                          possible_sacrifices.end(),
                          ABIL_RU_REJECT_SACRIFICES,
-                         [](ability_type a, ability_type b) {
+                         [](EAbilityType a, EAbilityType b) {
                              return get_sacrifice_piety(a)
                                   < get_sacrifice_piety(b) ? a : b;
                          });
@@ -4884,7 +4884,7 @@ void ru_offer_new_sacrifices()
              min_piety_sacrifice, min_piety, piety_cap);
 
         // XXX: replace this with random_if when that's merged
-        ability_type chosen_sacrifice
+        EAbilityType chosen_sacrifice
             = _random_cheap_sacrifice(possible_sacrifices, piety_cap);
 
         if (chosen_sacrifice < ABIL_FIRST_SACRIFICE ||
@@ -4920,7 +4920,7 @@ void ru_offer_new_sacrifices()
 }
 
 /// What key corresponds to the potential/chosen mut(s) for this sacrifice?
-string ru_sacrifice_vector(ability_type sac)
+string ru_sacrifice_vector(EAbilityType sac)
 {
     const sacrifice_def &sac_def = _get_sacrifice_def(sac);
     return sac_def.sacrifice_vector ? sac_def.sacrifice_vector : "";
@@ -4946,13 +4946,13 @@ static const string _piety_asterisks(int piety)
     return string(prank, '*') + string(NUM_PIETY_STARS - prank, '.');
 }
 
-static void _apply_ru_sacrifice(mutation_type sacrifice)
+static void _apply_ru_sacrifice(EMutationType sacrifice)
 {
     perma_mutate(sacrifice, 1, "Ru sacrifice");
     you.sacrifices[sacrifice] += 1;
 }
 
-static bool _execute_sacrifice(ability_type sac, const char* message)
+static bool _execute_sacrifice(EAbilityType sac, const char* message)
 {
     mprf("Ru asks you to %s.", message);
     mpr(ru_sacrifice_description(sac));
@@ -4965,7 +4965,7 @@ static bool _execute_sacrifice(ability_type sac, const char* message)
     return true;
 }
 
-static void _ru_kill_skill(skill_type skill)
+static void _ru_kill_skill(ESkillType skill)
 {
     change_skill_points(skill, -you.skill_points[skill], true);
     you.can_currently_train.set(skill, false);
@@ -4973,7 +4973,7 @@ static void _ru_kill_skill(skill_type skill)
     check_selected_skills();
 }
 
-static void _extra_sacrifice_code(ability_type sac)
+static void _extra_sacrifice_code(EAbilityType sac)
 {
     switch (_get_sacrifice_def(sac).sacrifice)
     {
@@ -4983,7 +4983,7 @@ static void _extra_sacrifice_code(ability_type sac)
     case ABIL_RU_SACRIFICE_SKILL:
     {
         uint8_t saved_skills[NUM_SKILLS];
-        for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+        for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
         {
             saved_skills[sk] = you.skills[sk];
             check_skill_level_change(sk, false);
@@ -4992,7 +4992,7 @@ static void _extra_sacrifice_code(ability_type sac)
         // Produce messages about skill increases/decreases. We
         // restore one skill level at a time so that at most the
         // skill being checked is at the wrong level.
-        for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+        for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
         {
             you.skills[sk] = saved_skills[sk];
             check_skill_level_change(sk);
@@ -5025,7 +5025,7 @@ static void _extra_sacrifice_code(ability_type sac)
  *                  For other variable muts: e.g. " (frail)"
  *                  Otherwise, "".
  */
-string ru_sac_text(ability_type sac)
+string ru_sac_text(EAbilityType sac)
 {
     const sacrifice_def &sac_def = _get_sacrifice_def(sac);
     if (!sac_def.sacrifice_vector)
@@ -5038,7 +5038,7 @@ string ru_sac_text(ability_type sac)
     if (sac != ABIL_RU_SACRIFICE_ARCANA)
     {
         ASSERT(sacrifice_muts.size() == 1);
-        const mutation_type mut = AS_MUT(sacrifice_muts[0]);
+        const EMutationType mut = AS_MUT(sacrifice_muts[0]);
         return make_stringf(" (%s)", mutation_name(mut));
     }
 
@@ -5052,7 +5052,7 @@ string ru_sac_text(ability_type sac)
     return make_stringf(" (%s)", school_names.c_str());
 }
 
-static int _ru_get_sac_piety_gain(ability_type sac)
+static int _ru_get_sac_piety_gain(EAbilityType sac)
 {
     const sacrifice_def &sac_def = _get_sacrifice_def(sac);
 
@@ -5070,7 +5070,7 @@ static int _ru_get_sac_piety_gain(ability_type sac)
     return base_piety_gain;
 }
 
-string ru_sacrifice_description(ability_type sac)
+string ru_sacrifice_description(EAbilityType sac)
 {
     if (!you_worship(GOD_RU))
         return "";
@@ -5082,11 +5082,11 @@ string ru_sacrifice_description(ability_type sac)
 }
 
 
-bool ru_do_sacrifice(ability_type sac)
+bool ru_do_sacrifice(EAbilityType sac)
 {
     const sacrifice_def &sac_def = _get_sacrifice_def(sac);
     bool variable_sac;
-    mutation_type mut = MUT_NON_MUTATION;
+    EMutationType mut = MUT_NON_MUTATION;
     int num_sacrifices;
     string offer_text;
     string mile_text;
@@ -5165,8 +5165,8 @@ bool ru_do_sacrifice(ability_type sac)
     // Remove any no-longer-usable skills.
     if (is_sac_arcana)
     {
-        skill_type arcane_skill;
-        mutation_type arcane_mut;
+        ESkillType arcane_skill;
+        EMutationType arcane_mut;
         CrawlVector &sacrifice_muts =
             you.props[sac_def.sacrifice_vector].get_vector();
         for (int i = 0; i < num_sacrifices; i++)
@@ -5306,11 +5306,11 @@ bool will_ru_retaliate()
 }
 
 // Power of retribution increases with damage, decreases with monster HD.
-void ru_do_retribution(monster* mons, int damage)
+void ru_do_retribution(Monster* mons, int damage)
 {
     int power = max(0, random2(div_rand_round(you.piety()*10, 32))
         + damage - (2 * mons->get_hit_dice()));
-    const actor* act = &you;
+    const Actor* act = &you;
 
     if (power > 50 && (mons->antimagic_susceptible()))
     {
@@ -5419,7 +5419,7 @@ bool ru_power_leap()
         args.top_prompt = "Aiming: <white>Power Leap</white>";
         args.self = confirm_prompt_type::cancel;
         const int explosion_size = 1;
-        targeter_smite tgt(&you, args.range, explosion_size, explosion_size);
+        TargeterSmite tgt(&you, args.range, explosion_size, explosion_size);
         tgt.obeys_mesmerise = true;
         args.hitfunc = &tgt;
         direction(beam, args);
@@ -5436,7 +5436,7 @@ bool ru_power_leap()
             return false;         // early return
         }
 
-        monster* beholder = you.get_beholder(beam.target);
+        Monster* beholder = you.get_beholder(beam.target);
         if (beholder)
         {
             clear_messages();
@@ -5445,7 +5445,7 @@ bool ru_power_leap()
             continue;
         }
 
-        monster* fearmonger = you.get_fearmonger(beam.target);
+        Monster* fearmonger = you.get_fearmonger(beam.target);
         if (fearmonger)
         {
             clear_messages();
@@ -5454,7 +5454,7 @@ bool ru_power_leap()
             continue;
         }
 
-        monster* mons = monster_at(beam.target);
+        Monster* mons = monster_at(beam.target);
         if (mons && you.can_see(*mons))
         {
             clear_messages();
@@ -5509,7 +5509,7 @@ bool ru_power_leap()
     crawl_state.cancel_cmd_again();
     crawl_state.cancel_cmd_repeat();
 
-    bolt wave;
+    Bolt wave;
     wave.thrower = KILL_YOU;
     wave.name = "power leap";
     wave.source_name = "you";
@@ -5529,14 +5529,14 @@ bool ru_power_leap()
     // we need to exempt the player from damage.
     for (adjacent_iterator ai(you.pos(), false); ai; ++ai)
     {
-        monster* mon = monster_at(*ai);
+        Monster* mon = monster_at(*ai);
         if (mon == nullptr || mons_is_projectile(mon->type) || mon->friendly())
             continue;
         ASSERT(mon);
 
         const dice_def dam = ru_power_leap_damage();
 
-        mon->hurt((actor*)&you, dam.roll(),
+        mon->hurt((Actor*)&you, dam.roll(),
             BEAM_ENERGY, KILLED_BY_BEAM, "", "", true);
     }
 
@@ -5545,7 +5545,7 @@ bool ru_power_leap()
 
 int cell_has_valid_target(coord_def where)
 {
-    monster* mon = monster_at(where);
+    Monster* mon = monster_at(where);
     if (mon == nullptr || mons_is_projectile(mon->type) || mon->friendly())
         return 0;
     return 1;
@@ -5563,7 +5563,7 @@ static int _apply_apocalypse(coord_def where)
 {
     if (!cell_has_valid_target(where))
         return 0;
-    monster* mons = monster_at(where);
+    Monster* mons = monster_at(where);
     ASSERT(mons);
 
     int duration = 0;
@@ -5647,7 +5647,7 @@ dice_def uskayaw_stomp_extra_damage(bool allow_random)
         return dice_def(2, 2 + you.skill(SK_INVOCATIONS) / 2);
 }
 
-static bool _get_stomped(monster& mons)
+static bool _get_stomped(Monster& mons)
 {
     if (!could_harm(&you, &mons))
         return false;
@@ -5671,7 +5671,7 @@ static bool _get_stomped(monster& mons)
 bool uskayaw_stomp()
 {
     // Demonic guardians are immune but check for other friendlies
-    const bool friendlies = apply_monsters_around_square([] (monster& mons) {
+    const bool friendlies = apply_monsters_around_square([] (Monster& mons) {
         return could_harm(&you, &mons) && mons_att_wont_attack(mons.attitude);
     }, you.pos());
 
@@ -5707,7 +5707,7 @@ bool uskayaw_line_pass()
     int invo_skill = you.skill(SK_INVOCATIONS);
     int pow = (25 + invo_skill + random2(invo_skill));
     dist beam;
-    bolt line_pass;
+    Bolt line_pass;
     line_pass.thrower = KILL_YOU;
     line_pass.name = "line pass";
     line_pass.source_name = "you";
@@ -5722,7 +5722,7 @@ bool uskayaw_line_pass()
 
     while (1)
     {
-        unique_ptr<targeter> hitfunc;
+        unique_ptr<Targeter> hitfunc;
         hitfunc = make_unique<targeter_monster_sequence>(&you, pow, range);
 
         direction_chooser_args args;
@@ -5746,7 +5746,7 @@ bool uskayaw_line_pass()
         if (!beam.isValid || beam.target == you.pos())
             return false;         // early return
 
-        monster* beholder = you.get_beholder(beam.target);
+        Monster* beholder = you.get_beholder(beam.target);
         if (beholder)
         {
             clear_messages();
@@ -5755,7 +5755,7 @@ bool uskayaw_line_pass()
             continue;
         }
 
-        monster* fearmonger = you.get_fearmonger(beam.target);
+        Monster* fearmonger = you.get_fearmonger(beam.target);
         if (fearmonger)
         {
             clear_messages();
@@ -5764,7 +5764,7 @@ bool uskayaw_line_pass()
             continue;
         }
 
-        monster* mons = monster_at(beam.target);
+        Monster* mons = monster_at(beam.target);
         if (mons && you.can_see(*mons))
         {
             clear_messages();
@@ -5826,20 +5826,20 @@ bool uskayaw_line_pass()
     return true;
 }
 
-spret uskayaw_grand_finale(bool fail)
+ESpret uskayaw_grand_finale(bool fail)
 {
     ASSERT(!crawl_state.game_is_arena());
 
     if (crawl_state.is_replaying_keys())
     {
         crawl_state.cancel_cmd_all("No encores!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     // query for location:
     dist beam;
 
-    monster* mons;
+    Monster* mons;
 
     while (1)
     {
@@ -5848,20 +5848,20 @@ spret uskayaw_grand_finale(bool fail)
         args.needs_path = false;
         args.top_prompt = "Aiming: <white>Grand Finale</white>";
         args.self = confirm_prompt_type::cancel;
-        targeter_smite tgt(&you);
+        TargeterSmite tgt(&you);
         args.hitfunc = &tgt;
         direction(beam, args);
         if (crawl_state.seen_hups)
         {
             clear_messages();
             mpr("Cancelling grand finale due to HUP.");
-            return spret::abort;
+            return ESpret::abort;
         }
 
         if (!beam.isValid || beam.target == you.pos())
         {
             canned_msg(MSG_OK);
-            return spret::abort;   // early return
+            return ESpret::abort;   // early return
         }
 
         mons = monster_at(beam.target);
@@ -5937,7 +5937,7 @@ spret uskayaw_grand_finale(bool fail)
 
     set_piety(piety_breakpoint(0)); // Reset piety to 1*.
 
-    return spret::success;
+    return ESpret::success;
 }
 
 /**
@@ -5957,7 +5957,7 @@ bool hepliaklqana_choose_ancestor_type(int ancestor_choice)
         return false;
     }
 
-    static const map<int, monster_type> ancestor_types = {
+    static const map<int, EMonsterType> ancestor_types = {
         { ABIL_HEPLIAKLQANA_TYPE_KNIGHT, MONS_ANCESTOR_KNIGHT },
         { ABIL_HEPLIAKLQANA_TYPE_BATTLEMAGE, MONS_ANCESTOR_BATTLEMAGE },
         { ABIL_HEPLIAKLQANA_TYPE_HEXER, MONS_ANCESTOR_HEXER },
@@ -5978,7 +5978,7 @@ bool hepliaklqana_choose_ancestor_type(int ancestor_choice)
 
     you.props[HEPLIAKLQANA_ALLY_TYPE_KEY] = ancestor_type;
 
-    if (monster* ancestor = hepliaklqana_ancestor_mon())
+    if (Monster* ancestor = hepliaklqana_ancestor_mon())
     {
         ancestor->type = ancestor_type;
         give_weapon(ancestor, -1);
@@ -6005,20 +6005,20 @@ bool hepliaklqana_choose_ancestor_type(int ancestor_choice)
  * @param fail      Whether the effect should fail after checking validity.
  * @return          Whether the healing succeeded, failed, or was aborted.
  */
-spret hepliaklqana_idealise(bool fail)
+ESpret hepliaklqana_idealise(bool fail)
 {
     const mid_t ancestor_mid = hepliaklqana_ancestor();
     if (ancestor_mid == MID_NOBODY)
     {
         mpr("You have no ancestor to preserve!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    monster *ancestor = monster_by_mid(ancestor_mid);
+    Monster *ancestor = monster_by_mid(ancestor_mid);
     if (!ancestor || !you.can_see(*ancestor))
     {
         mprf("%s is not nearby!", hepliaklqana_ally_name().c_str());
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -6041,7 +6041,7 @@ spret hepliaklqana_idealise(bool fail)
     const int dur = random_range(50, 80)
                     + random2avg(you.skill(SK_INVOCATIONS, 20), 2);
     ancestor->add_ench({ ENCH_IDEALISED, &you, dur});
-    return spret::success;
+    return ESpret::success;
 }
 
 /**
@@ -6077,7 +6077,7 @@ static void _transfer_drain_nearby(coord_def destination)
 {
     for (adjacent_iterator it(destination); it; ++it)
     {
-        monster* mon = monster_at(*it);
+        Monster* mon = monster_at(*it);
         if (!mon || mon->is_firewood() || !could_harm(&you, mon))
             continue;
 
@@ -6099,37 +6099,37 @@ static void _transfer_drain_nearby(coord_def destination)
  * @param fail      Whether the effect should fail after checking validity.
  * @return          Whether the ability succeeded, failed, or was aborted.
  */
-spret hepliaklqana_transference(bool fail)
+ESpret hepliaklqana_transference(bool fail)
 {
-    monster *ancestor = hepliaklqana_ancestor_mon();
+    Monster *ancestor = hepliaklqana_ancestor_mon();
     if (!ancestor || !you.can_see(*ancestor))
     {
         mprf("%s is not nearby!", hepliaklqana_ally_name().c_str());
-        return spret::abort;
+        return ESpret::abort;
     }
 
     coord_def target = _get_transference_target();
     if (target.origin())
     {
         canned_msg(MSG_OK);
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    actor* victim = actor_at(target);
+    Actor* victim = actor_at(target);
     const bool victim_visible = victim && you.can_see(*victim);
     if ((!victim || !victim_visible)
         && !yesno("You can't see anything there. Try transferring anyway?",
                   true, 'n'))
     {
         canned_msg(MSG_OK);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (victim == ancestor)
     {
         mprf("You can't transfer your ancestor with %s.",
              ancestor->pronoun(PRONOUN_REFLEXIVE).c_str());
-        return spret::abort;
+        return ESpret::abort;
     }
 
     const bool victim_immovable
@@ -6139,18 +6139,18 @@ spret hepliaklqana_transference(bool fail)
     if (victim_visible && victim_immovable)
     {
         mpr("You can't transfer that.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     const coord_def destination = ancestor->pos();
     if (victim == &you && !check_moveto(destination, "transfer", false))
-        return spret::abort;
+        return ESpret::abort;
 
     const bool uninhabitable = victim && !victim->is_habitable(destination);
     if (uninhabitable && victim_visible)
     {
         mprf("%s can't be transferred there.", victim->name(DESC_THE).c_str());
-        return spret::abort;
+        return ESpret::abort;
     }
 
     // we assume the ancestor flies & so can survive anywhere anything can.
@@ -6160,13 +6160,13 @@ spret hepliaklqana_transference(bool fail)
     if (!victim || uninhabitable || victim_immovable)
     {
         canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::success;
+        return ESpret::success;
     }
 
     if (victim->is_player())
     {
         if (cancel_harmful_move(false))
-            return spret::abort;
+            return ESpret::abort;
         ancestor->move_to(target, MV_ALLOW_OVERLAP | MV_TRANSLOCATION, true);
         victim->move_to(destination, MV_ALLOW_OVERLAP | MV_TRANSLOCATION, true);
     }
@@ -6189,7 +6189,7 @@ spret hepliaklqana_transference(bool fail)
     if (have_passive(passive_t::transfer_drain))
         _transfer_drain_nearby(target);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 /// Prompt to rename your ancestor.
@@ -6315,7 +6315,7 @@ bool wu_jian_can_wall_jump(const coord_def& target, string &error_ret)
     auto wall_jump_landing_spot = (you.pos() + wall_jump_direction
                                    + wall_jump_direction);
 
-    monster* beholder = you.get_beholder(wall_jump_landing_spot);
+    Monster* beholder = you.get_beholder(wall_jump_landing_spot);
     if (beholder)
     {
         error_ret = make_stringf("You cannot wall jump away from %s!",
@@ -6323,7 +6323,7 @@ bool wu_jian_can_wall_jump(const coord_def& target, string &error_ret)
         return false;
     }
 
-    monster* fearmonger = you.get_fearmonger(wall_jump_landing_spot);
+    Monster* fearmonger = you.get_fearmonger(wall_jump_landing_spot);
     if (fearmonger)
     {
         error_ret = make_stringf("You cannot wall jump closer to %s!",
@@ -6331,7 +6331,7 @@ bool wu_jian_can_wall_jump(const coord_def& target, string &error_ret)
         return false;
     }
 
-    const actor* landing_actor = actor_at(wall_jump_landing_spot);
+    const Actor* landing_actor = actor_at(wall_jump_landing_spot);
     if (feat_is_solid(env.grid(you.pos() + wall_jump_direction))
         || !in_bounds(wall_jump_landing_spot)
         || !you.is_habitable(wall_jump_landing_spot)
@@ -6400,14 +6400,14 @@ bool wu_jian_do_wall_jump(coord_def targ)
     return true;
 }
 
-spret wu_jian_wall_jump_ability()
+ESpret wu_jian_wall_jump_ability()
 {
     ASSERT(!crawl_state.game_is_arena());
 
     if (crawl_state.is_replaying_keys())
     {
         crawl_state.cancel_cmd_all("You can't repeat a wall jump.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     string wj_error;
@@ -6423,20 +6423,20 @@ spret wu_jian_wall_jump_ability()
     if (!has_targets)
     {
         mpr("There is nothing to wall jump against here.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (you.is_nervous())
     {
         mpr("You are too terrified to wall jump!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (you.attribute[ATTR_HELD])
     {
         mprf("You cannot wall jump while caught in a %s.",
              you.caught_by() == CAUGHT_WEB ? "web" : "net");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     // query for location:
@@ -6464,13 +6464,13 @@ spret wu_jian_wall_jump_ability()
         {
             clear_messages();
             mpr("Cancelling wall jump due to HUP.");
-            return spret::abort;
+            return ESpret::abort;
         }
 
         if (!beam.isValid || beam.target == you.pos())
         {
             canned_msg(MSG_OK);
-            return spret::abort; // early return
+            return ESpret::abort; // early return
         }
 
         if (wu_jian_can_wall_jump(beam.target, wj_error))
@@ -6478,12 +6478,12 @@ spret wu_jian_wall_jump_ability()
     }
 
     if (!wu_jian_do_wall_jump(beam.target))
-        return spret::abort;
+        return ESpret::abort;
 
     crawl_state.cancel_cmd_again();
     crawl_state.cancel_cmd_repeat();
 
-    return spret::success;
+    return ESpret::success;
 }
 
 void wu_jian_heavenly_storm()
@@ -6511,13 +6511,13 @@ bool okawaru_duel_active()
     return false;
 }
 
-spret okawaru_duel(const coord_def& target, bool fail)
+ESpret okawaru_duel(const coord_def& target, bool fail)
 {
-    monster* mons = monster_at(target);
+    Monster* mons = monster_at(target);
     if (!mons || !you.can_see(*mons))
     {
         mpr("You can see no monster there to duel!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (mons->is_peripheral()
@@ -6526,13 +6526,13 @@ spret okawaru_duel(const coord_def& target, bool fail)
         || mons->type == MONS_BOUNDLESS_TESSERACT)
     {
         mpr("You cannot duel that!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (mons_threat_level(*mons) < MTHRT_TOUGH)
     {
         simple_monster_message(*mons, " is not worthy to be dueled!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (mons->is_illusion())
@@ -6542,14 +6542,14 @@ spret okawaru_duel(const coord_def& target, bool fail)
              mons->name(DESC_THE).c_str(),
              mons->pronoun(PRONOUN_SUBJECTIVE).c_str());
         // Still costs a turn to gain the information.
-        return spret::success;
+        return ESpret::success;
     }
     // Check this after everything else so as not to waste a turn when trying
     // to duel a clone that's already invalid to be dueled for other reasons.
     else if (mons->is_summoned())
     {
         mpr("You cannot duel that!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -6573,7 +6573,7 @@ spret okawaru_duel(const coord_def& target, bool fail)
     stop_delay(true);
     down_stairs(DNGN_ENTER_ARENA);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 void okawaru_duel_healing()
@@ -6664,14 +6664,14 @@ vector<coord_def> find_slimeable_walls()
     return walls;
 }
 
-spret jiyva_oozemancy(bool fail)
+ESpret jiyva_oozemancy(bool fail)
 {
     vector<coord_def> walls = find_slimeable_walls();
 
     if (walls.empty())
     {
         mpr("There are no walls around you to affect.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -6687,7 +6687,7 @@ spret jiyva_oozemancy(bool fail)
     you.increase_duration(DUR_OOZEMANCY, dur);
     mpr("Slime begins to ooze from the nearby walls!");
 
-    return spret::success;
+    return ESpret::success;
 }
 
 void jiyva_end_oozemancy()
@@ -6706,7 +6706,7 @@ static bool _has_upgraded_destruction()
            || you.has_mutation(MUT_MAKHLEB_DESTRUCTION_DIS);
 }
 
-void makhleb_setup_destruction_beam(bolt& beam, int power, bool signature_only)
+void makhleb_setup_destruction_beam(Bolt& beam, int power, bool signature_only)
 {
     zappy(ZAP_UNLEASH_DESTRUCTION, power, false, beam);
     beam.origin_spell = SPELL_UNLEASH_DESTRUCTION;
@@ -6781,7 +6781,7 @@ void makhleb_setup_destruction_beam(bolt& beam, int power, bool signature_only)
             break;
 
         case BEAM_DEVASTATION:
-            beam.name = "bolt of devastation";
+            beam.name = "Bolt of devastation";
             beam.colour = MAGENTA;
             break;
 
@@ -6800,7 +6800,7 @@ void makhleb_setup_destruction_beam(bolt& beam, int power, bool signature_only)
 
 static void _makhleb_atrocity_trigger(int power)
 {
-    vector<monster*> targs;
+    vector<Monster*> targs;
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
     {
         if (!mi->wont_attack() && !mi->is_firewood())
@@ -6815,7 +6815,7 @@ static void _makhleb_atrocity_trigger(int power)
 
     mpr("Your destruction surges wildly!");
 
-    bolt beam;
+    Bolt beam;
     beam.range = you.current_vision;
     beam.source = you.pos();
     beam.thrower = KILL_YOU;
@@ -6860,14 +6860,14 @@ int makhleb_get_atrocity_stacks()
     return 0;
 }
 
-spret makhleb_unleash_destruction(int power, bolt& beam, bool fail)
+ESpret makhleb_unleash_destruction(int power, Bolt& beam, bool fail)
 {
     // Since the actual beam is random, check with BEAM_MMISSILE.
     if (!player_tracer(_has_upgraded_destruction() ? ZAP_UNLEASH_DESTRUCTION_PIERCING
                                                    : ZAP_UNLEASH_DESTRUCTION,
                         100, beam, beam.range))
     {
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -6893,10 +6893,10 @@ spret makhleb_unleash_destruction(int power, bolt& beam, bool fail)
         }
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static const vector<random_pick_entry<monster_type>> _makhleb_servants =
+static const vector<random_pick_entry<EMonsterType>> _makhleb_servants =
 {
   {  0,  7,  100, SEMI, MONS_ICE_DEVIL },
   {  0,  9,  120, SEMI, MONS_ORANGE_DEMON },
@@ -6921,10 +6921,10 @@ static const vector<random_pick_entry<monster_type>> _makhleb_servants =
   { 26,  27,  150, SEMI, MONS_HELL_SENTINEL },
 };
 
-static monster* _find_carnage_target(monster_type demon_type, coord_def& demon_spot)
+static Monster* _find_carnage_target(EMonsterType demon_type, coord_def& demon_spot)
 {
     // First, find all possible valid enemies
-    vector<monster*> targs;
+    vector<Monster*> targs;
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
         if (!mi->wont_attack() && !mi->is_firewood() && you.can_see(**mi))
             targs.push_back(*mi);
@@ -6975,14 +6975,14 @@ void makhleb_infernal_servant()
         pow = min(pow, 18);
 
     monster_picker servant_picker;
-    monster_type mon_type = servant_picker.pick(_makhleb_servants, pow, MONS_RED_DEVIL);
+    EMonsterType mon_type = servant_picker.pick(_makhleb_servants, pow, MONS_RED_DEVIL);
 
     mgen_data mg(mon_type, BEH_FRIENDLY, you.pos(), MHITYOU, MG_AUTOFOE, GOD_MAKHLEB);
     mg.set_summoned(&you, MON_SUMM_AID, summ_dur(tyrant ? 6 : 4));
 
     if (carnage)
     {
-        if (monster* targ = _find_carnage_target(mon_type, mg.pos))
+        if (Monster* targ = _find_carnage_target(mon_type, mg.pos))
         {
             mg.foe = targ->mindex();
             mg.flags |= MG_FORCE_PLACE;
@@ -6995,11 +6995,11 @@ void makhleb_infernal_servant()
         }
     }
 
-    if (monster* demon = create_monster(mg))
+    if (Monster* demon = create_monster(mg))
     {
         if (carnage)
         {
-            bolt beam;
+            Bolt beam;
             beam.thrower = KILL_YOU;
             beam.source = demon->pos();
             beam.target = demon->pos();
@@ -7041,7 +7041,7 @@ void makhleb_infernal_servant()
             mon_type = servant_picker.pick(_makhleb_servants, pow - 3, MONS_RED_DEVIL);
             mgen_data mg2(mon_type, BEH_HOSTILE, you.pos(), MHITYOU, MG_AUTOFOE);
             mg2.extra_flags |= (MF_NO_REWARD | MF_HARD_RESET | MF_WAS_IN_VIEW);
-            if (monster* bad_demon = create_monster(mg2))
+            if (Monster* bad_demon = create_monster(mg2))
             {
                 if (tyrant)
                 {
@@ -7063,7 +7063,7 @@ void makhleb_infernal_servant()
     }
 }
 
-void makhleb_inscribe_mark(mutation_type mark)
+void makhleb_inscribe_mark(EMutationType mark)
 {
     string prompt = make_stringf("Really brand yourself with the %s?",
                                     mutation_name(mark));
@@ -7095,23 +7095,23 @@ static void _summon_legion_demon()
 {
     const int pow = you.skill_rdiv(SK_INVOCATIONS, 1, 2);
     monster_picker servant_picker;
-    monster_type mon_type = servant_picker.pick(_makhleb_servants, pow, MONS_RED_DEVIL);
+    EMonsterType mon_type = servant_picker.pick(_makhleb_servants, pow, MONS_RED_DEVIL);
 
     mgen_data mg(mon_type, BEH_FRIENDLY, you.pos(), MHITYOU, MG_AUTOFOE, GOD_MAKHLEB);
     mg.set_summoned(&you, MON_SUMM_AID, summ_dur(1));
     create_monster(mg);
 }
 
-spret makhleb_infernal_legion(bool fail)
+ESpret makhleb_infernal_legion(bool fail)
 {
     if (you.duration[DUR_INFERNAL_LEGION])
     {
         mpr("You are already unleashing the legions of chaos!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (stop_summoning_prompt())
-        return spret::abort;
+        return ESpret::abort;
 
     fail_check();
     mpr("You carve a gateway into yourself and beckon forth the legions of chaos!");
@@ -7129,7 +7129,7 @@ spret makhleb_infernal_legion(bool fail)
             _summon_legion_demon();
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
 void makhleb_infernal_legion_tick(int delay)
@@ -7159,7 +7159,7 @@ void makhleb_vessel_of_slaughter()
     transform(random_range(70, 110), transformation::slaughter);
     you.transform_uncancellable = true;
 
-    bolt damnation;
+    Bolt damnation;
     zappy(ZAP_HURL_DAMNATION, 100, false, damnation);
     damnation.thrower = KILL_YOU;
     damnation.source_id = MID_PLAYER;
@@ -7174,7 +7174,7 @@ void makhleb_vessel_of_slaughter()
 // Similar to servant list, but weights of lategame options are a bit tweaks,
 // and there are no cacodemons (mutations are annoying and they tear up the
 // Crucible). (Also there are some weak demons for earlygame)
-static const vector<random_pick_entry<monster_type>> _makhleb_torturers =
+static const vector<random_pick_entry<EMonsterType>> _makhleb_torturers =
 {
   {  -5,  3, 200, FALL, MONS_WHITE_IMP },
   {  -4,  3, 200, SEMI, MONS_IRON_IMP },
@@ -7212,7 +7212,7 @@ static void _spawn_crucible_demon(bool allow_in_sight)
         pow += 3;
 
     monster_picker picker;
-    monster_type mon_type = picker.pick(_makhleb_torturers, pow, MONS_RED_DEVIL);
+    EMonsterType mon_type = picker.pick(_makhleb_torturers, pow, MONS_RED_DEVIL);
 
     mgen_data mg(mon_type, BEH_HOSTILE, coord_def(-1, -1), MHITNOT,
                   MG_FORBID_BANDS, GOD_MAKHLEB);
@@ -7228,7 +7228,7 @@ static void _spawn_crucible_demon(bool allow_in_sight)
 
 // Just to gently prevent overly strong species monsters from spawning very early
 // (since the player does want to actually kill them reasonably quickly)
-static const vector<random_pick_entry<monster_type>> _crucible_victims =
+static const vector<random_pick_entry<EMonsterType>> _crucible_victims =
 {
   {  0,  27, 500, FALL, MONS_KOBOLD },
   {  0,  27, 500, FALL, MONS_GOBLIN },
@@ -7250,7 +7250,7 @@ static const vector<random_pick_entry<monster_type>> _crucible_victims =
 static void _spawn_crucible_victim(bool near_player_okay = false)
 {
     monster_picker servant_picker;
-    monster_type victim_type = servant_picker.pick(_crucible_victims,
+    EMonsterType victim_type = servant_picker.pick(_crucible_victims,
                                                    you.experience_level, MONS_HUMAN);
     if (victim_type == MONS_DRACONIAN)
         victim_type = random_draconian_monster_species();
@@ -7262,7 +7262,7 @@ static void _spawn_crucible_victim(bool near_player_okay = false)
     if (!near_player_okay)
         mg.proximity = PROX_AWAY_FROM_PLAYER;
 
-    if (monster* victim = mons_place(mg))
+    if (Monster* victim = mons_place(mg))
     {
         victim->destroy_inventory();
         victim->add_ench(mon_enchant(ENCH_PARALYSIS, nullptr, INFINITE_DURATION));
@@ -7340,7 +7340,7 @@ void makhleb_handle_crucible_of_flesh()
     }
 }
 
-void makhleb_crucible_kill(monster& victim)
+void makhleb_crucible_kill(Monster& victim)
 {
     // Immediately replace victims as they are killed, so that the player can
     // go hunt more.

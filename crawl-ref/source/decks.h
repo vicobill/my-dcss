@@ -64,16 +64,16 @@ const string deck_contents(deck_type deck);
 int deck_cards(deck_type deck);
 string which_decks(card_type card);
 const string deck_flavour(deck_type deck);
-deck_type ability_deck(ability_type abil);
+deck_type ability_deck(EAbilityType abil);
 
 bool gift_cards();
 void reset_cards();
 string deck_summary();
 
 bool deck_draw(deck_type deck);
-spret deck_triple_draw(bool fail);
-spret deck_deal(bool fail);
-spret deck_stack(bool fail);
+ESpret deck_triple_draw(bool fail);
+ESpret deck_deal(bool fail);
+ESpret deck_stack(bool fail);
 
 bool draw_three();
 bool stack_five(int slot);

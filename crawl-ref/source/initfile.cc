@@ -1797,7 +1797,7 @@ void game_options::set_fire_order_ability(const string &s, bool append, bool rem
     vector<string> slots = split_string(",", s);
     for (const string &slot : slots)
     {
-        ability_type abil = ability_by_name(slot);
+        EAbilityType abil = ability_by_name(slot);
         if (abil == ABIL_NON_ABILITY)
         {
             report_error("Unknown ability '%s'\n", slot.c_str());
@@ -1822,15 +1822,15 @@ void game_options::set_fire_order_spell(const string &s, bool append, bool remov
             fire_order_ability.clear();
         else
             for (int i = SPELL_NO_SPELL; i < NUM_SPELLS; i++)
-                if (is_valid_spell(static_cast<spell_type>(i)))
-                    fire_order_spell.insert(static_cast<spell_type>(i));
+                if (is_valid_spell(static_cast<ESpellType>(i)))
+                    fire_order_spell.insert(static_cast<ESpellType>(i));
         return;
     }
     if (s == "attack")
     {
         for (int i = SPELL_NO_SPELL; i < NUM_SPELLS; i++)
         {
-            auto sp = static_cast<spell_type>(i);
+            auto sp = static_cast<ESpellType>(i);
             if (quiver::is_autofight_combat_spell(sp))
                 if (remove)
                     fire_order_spell.erase(sp);
@@ -1842,7 +1842,7 @@ void game_options::set_fire_order_spell(const string &s, bool append, bool remov
     vector<string> slots = split_string(",", s);
     for (const string &slot : slots)
     {
-        spell_type spell = spell_by_name(slot);
+        ESpellType spell = spell_by_name(slot);
         if (is_valid_spell(spell))
         {
             if (remove)
@@ -1979,10 +1979,10 @@ void game_options::remove_force_scroll_targeter(const string &s)
         report_error("Unknown scroll '%s'\n", s.c_str());
 }
 
-static monster_type _mons_class_by_string(const string &name)
+static EMonsterType _mons_class_by_string(const string &name)
 {
     const string match = lowercase_string(name);
-    for (monster_type i = MONS_0; i < NUM_MONSTERS; ++i)
+    for (EMonsterType i = MONS_0; i < NUM_MONSTERS; ++i)
     {
         const monsterentry *me = get_monster_data(i);
         if (!me || me->mc == MONS_PROGRAM_BUG)
@@ -1994,10 +1994,10 @@ static monster_type _mons_class_by_string(const string &name)
     return MONS_0;
 }
 
-static set<monster_type> _mons_classes_by_glyph(const char letter)
+static set<EMonsterType> _mons_classes_by_glyph(const char letter)
 {
-    set<monster_type> matches;
-    for (monster_type i = MONS_0; i < NUM_MONSTERS; ++i)
+    set<EMonsterType> matches;
+    for (EMonsterType i = MONS_0; i < NUM_MONSTERS; ++i)
     {
         const monsterentry *me = get_monster_data(i);
         if (!me || me->mc == MONS_PROGRAM_BUG)
@@ -2029,12 +2029,12 @@ void game_options::remove_mon_glyph_override(const string &text)
 {
     vector<string> override = split_string(":", text);
 
-    set<monster_type> matches;
+    set<EMonsterType> matches;
     if (override[0].length() == 1)
         matches = _mons_classes_by_glyph(override[0][0]);
     else
     {
-        const monster_type m = _mons_class_by_string(override[0]);
+        const EMonsterType m = _mons_class_by_string(override[0]);
         if (m == MONS_0)
         {
             report_error("Unknown monster: \"%s\"", text.c_str());
@@ -2042,7 +2042,7 @@ void game_options::remove_mon_glyph_override(const string &text)
         }
         matches.insert(m);
     }
-    for (monster_type m : matches)
+    for (EMonsterType m : matches)
         mon_glyph_overrides.erase(m);;
 }
 
@@ -2052,12 +2052,12 @@ void game_options::add_mon_glyph_override(const string &text, bool /*prepend*/)
     if (override.size() != 2u)
         return;
 
-    set<monster_type> matches;
+    set<EMonsterType> matches;
     if (override[0].length() == 1)
         matches = _mons_classes_by_glyph(override[0][0]);
     else
     {
-        const monster_type m = _mons_class_by_string(override[0]);
+        const EMonsterType m = _mons_class_by_string(override[0]);
         if (m == MONS_0)
         {
             report_error("Unknown monster: \"%s\"", text.c_str());
@@ -2069,7 +2069,7 @@ void game_options::add_mon_glyph_override(const string &text, bool /*prepend*/)
     cglyph_t mdisp;
 
     // Look for monsters first so that "blue devil" works right.
-    const monster_type n = _mons_class_by_string(override[1]);
+    const EMonsterType n = _mons_class_by_string(override[1]);
     if (n != MONS_0)
     {
         const monsterentry *me = get_monster_data(n);
@@ -2080,7 +2080,7 @@ void game_options::add_mon_glyph_override(const string &text, bool /*prepend*/)
         mdisp = parse_mon_glyph(override[1]);
 
     if (mdisp.ch || mdisp.col)
-        for (monster_type m : matches)
+        for (EMonsterType m : matches)
             mon_glyph_overrides[m] = mdisp;
 }
 
@@ -3042,7 +3042,7 @@ void game_options::set_player_tile(const string &field)
     else if (fields.size() == 2 && fields[0] == "mons")
     {
         // Handle mons:<monster-name> values
-        const monster_type m = _mons_class_by_string(fields[1]);
+        const EMonsterType m = _mons_class_by_string(fields[1]);
         if (m == MONS_0)
             report_error("Unknown monster: \"%s\"", fields[1].c_str());
         else if (mons_class_is_animated_object(m) || mons_is_sensed(m))
@@ -3216,7 +3216,7 @@ void game_options::update_monster_alerts()
             monster_alert_unusual = true;
         else
         {
-            monster_type type = get_monster_by_name(str);
+            EMonsterType type = get_monster_by_name(str);
             if (type != MONS_PROGRAM_BUG)
                 monster_alert[type] = true;
         }
@@ -5213,7 +5213,7 @@ static void _bones_ls(const string &filename, const string name_match,
     cout << "Bones file '" << filename << "', version " << v.major << "."
          << v.minor << ":\n";
     const vector<ghost_demon> ghosts = load_bones_file(filename, false);
-    monster m;
+    Monster m;
     if (long_output)
     {
         init_monsters(); // no monster is valid without this

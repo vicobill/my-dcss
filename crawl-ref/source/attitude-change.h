@@ -2,12 +2,12 @@
 
 #include "god-type.h"
 
-void mons_att_changed(monster* mons);
+void mons_att_changed(Monster* mons);
 
-void fedhas_neutralise(monster* mons);
-void beogh_follower_convert(monster* mons, bool orc_hit = false);
-void slime_convert(monster* mons);
-void dismiss_god_summons(god_type god);
+void fedhas_neutralise(Monster* mons);
+void beogh_follower_convert(Monster* mons, bool orc_hit = false);
+void slime_convert(Monster* mons);
+void dismiss_god_summons(EGodType god);
 enum class conv_t
 {
     sight,
@@ -17,8 +17,8 @@ enum class conv_t
     vengeance_follower,
     resurrection,
 };
-void beogh_convert_orc(monster* orc, conv_t conv);
-void gozag_set_bribe(monster* traitor);
-void gozag_check_bribe(monster* traitor);
-void gozag_break_bribe(monster* victim);
-void do_conversions(monster* target);
+void beogh_convert_orc(Monster* orc, conv_t conv);
+void gozag_set_bribe(Monster* traitor);
+void gozag_check_bribe(Monster* traitor);
+void gozag_break_bribe(Monster* victim);
+void do_conversions(Monster* target);

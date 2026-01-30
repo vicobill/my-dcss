@@ -50,10 +50,10 @@
 #define MAX_COST_LIMIT           265
 #define MAX_SPENDING_LIMIT       265
 
-static int _train(skill_type exsk, int &max_exp,
+static int _train(ESkillType exsk, int &max_exp,
                   bool simu = false, bool check_targets = true);
 static void _train_skills(int exp, const int cost, const bool simu);
-static int _training_target_skill_point_diff(skill_type exsk, int training_target);
+static int _training_target_skill_point_diff(ESkillType exsk, int training_target);
 
 // Basic goals for titles:
 // The higher titles must come last.
@@ -130,11 +130,11 @@ static const char *claw_and_tooth_titles[6] =
 struct species_skill_aptitude
 {
     species_type species;
-    skill_type   skill;
+    ESkillType   skill;
     int aptitude;          // -50..50, with 0 for humans
 
     species_skill_aptitude(species_type _species,
-                           skill_type _skill,
+                           ESkillType _skill,
                            int _aptitude)
         : species(_species), skill(_skill), aptitude(_aptitude)
     {
@@ -194,7 +194,7 @@ int skill_cost_baseline()
  * @param sk the skill to check the player's level of
  * @returns the XP needed to increase from floor(level) to ceiling(level)
  */
-int one_level_cost(skill_type sk)
+int one_level_cost(ESkillType sk)
 {
     if (you.skills[sk] >= MAX_SKILL_LEVEL)
         return 0;
@@ -209,7 +209,7 @@ int one_level_cost(skill_type sk)
  * @returns the cost of raising sk from floor(level) to ceiling(level),
  *          as a multiple of skill_cost_baseline()
  */
-float scaled_skill_cost(skill_type sk)
+float scaled_skill_cost(ESkillType sk)
 {
     if (you.skills[sk] == MAX_SKILL_LEVEL || is_useless_skill(sk))
         return 0;
@@ -226,7 +226,7 @@ void cleanup_innate_magic_skills()
 {
     unsigned int magic_xp = 0;
     unsigned int n_skills = 0;
-    for (skill_type sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; sk++)
+    for (ESkillType sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; sk++)
     {
         if (is_useless_skill(sk))
             continue;
@@ -240,7 +240,7 @@ void cleanup_innate_magic_skills()
     while (xp_per > skill_exp_needed(lvl + 1, SK_SPELLCASTING))
         ++lvl;
 
-    for (skill_type sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; sk++)
+    for (ESkillType sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; sk++)
     {
         if (is_useless_skill(sk))
             continue;
@@ -256,9 +256,9 @@ void reassess_starting_skills(bool balance_djinn)
 {
     // go backwards, need to do Dodging before Armour
     // "sk >= SK_FIRST_SKILL" might be optimised away, so do this differently.
-    for (skill_type next = NUM_SKILLS; next > SK_FIRST_SKILL; )
+    for (ESkillType next = NUM_SKILLS; next > SK_FIRST_SKILL; )
     {
-        skill_type sk = --next;
+        ESkillType sk = --next;
         ASSERT(you.skills[sk] == 0 || !is_useless_skill(sk));
 
         // Grant the amount of skill points required for a human.
@@ -316,7 +316,7 @@ void reassess_starting_skills(bool balance_djinn)
         cleanup_innate_magic_skills();
 }
 
-static void _change_skill_level(skill_type exsk, int n)
+static void _change_skill_level(ESkillType exsk, int n)
 {
     ASSERT(n != 0);
     bool need_reset = false;
@@ -372,7 +372,7 @@ static void _change_skill_level(skill_type exsk, int n)
 }
 
 // Called whenever a skill is trained.
-void redraw_skill(skill_type exsk, skill_type old_best_skill, bool recalculate_order)
+void redraw_skill(ESkillType exsk, ESkillType old_best_skill, bool recalculate_order)
 {
     const bool trained_form = exsk == SK_SHAPESHIFTING && you.form != transformation::none;
     if (exsk == SK_FIGHTING || trained_form)
@@ -399,13 +399,13 @@ void redraw_skill(skill_type exsk, skill_type old_best_skill, bool recalculate_o
         // at its new level.   See skills.cc::init_skill_order()
         // for more details.  -- bwr
         you.skill_order[exsk] = 0;
-        for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+        for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
         {
             if (sk != exsk && you.skill(sk, 10, true) >= you.skill(exsk, 10, true))
                 you.skill_order[exsk]++;
         }
 
-        const skill_type best = best_skill(SK_FIRST_SKILL, SK_LAST_SKILL);
+        const ESkillType best = best_skill(SK_FIRST_SKILL, SK_LAST_SKILL);
         if (best != old_best_skill || old_best_skill == exsk)
         {
             you.redraw_title = true;
@@ -415,7 +415,7 @@ void redraw_skill(skill_type exsk, skill_type old_best_skill, bool recalculate_o
     }
 }
 
-int calc_skill_level_change(skill_type sk, int starting_level, int sk_points)
+int calc_skill_level_change(ESkillType sk, int starting_level, int sk_points)
 {
     int new_level = starting_level;
     while (1)
@@ -436,7 +436,7 @@ int calc_skill_level_change(skill_type sk, int starting_level, int sk_points)
     return new_level;
 }
 
-void check_skill_level_change(skill_type sk, bool do_level_up)
+void check_skill_level_change(ESkillType sk, bool do_level_up)
 {
     const int new_level = calc_skill_level_change(sk, you.skills[sk], you.skill_points[sk]);
 
@@ -451,13 +451,13 @@ void check_skill_level_change(skill_type sk, bool do_level_up)
 
 // Fill a queue in random order with the values of the array.
 template <typename T, int SIZE>
-static void _init_queue(list<skill_type> &queue, FixedVector<T, SIZE> &array)
+static void _init_queue(list<ESkillType> &queue, FixedVector<T, SIZE> &array)
 {
     ASSERT(queue.empty());
 
     while (1)
     {
-        skill_type sk = (skill_type)random_choose_weighted(array);
+        ESkillType sk = (ESkillType)random_choose_weighted(array);
         if (is_invalid_skill(sk))
             break;
         queue.push_back(sk);
@@ -469,7 +469,7 @@ static void _init_queue(list<skill_type> &queue, FixedVector<T, SIZE> &array)
 
 static void _erase_from_skills_to_hide(const skill_set &can_train)
 {
-    for (skill_type sk : can_train)
+    for (ESkillType sk : can_train)
         you.skills_to_hide.erase(sk);
 }
 
@@ -496,7 +496,7 @@ static void _check_inventory_skills()
 
 static void _check_spell_skills()
 {
-    for (spell_type spell : you.spells)
+    for (ESpellType spell : you.spells)
     {
         // Exit early if there's no more skill to check.
         if (you.skills_to_hide.empty())
@@ -513,7 +513,7 @@ static void _check_spell_skills()
 
 static void _check_abil_skills()
 {
-    for (ability_type abil : get_god_abilities())
+    for (EAbilityType abil : get_god_abilities())
     {
         // Exit early if there's no more skill to check.
         if (you.skills_to_hide.empty())
@@ -541,13 +541,13 @@ static void _check_innate_magic_skills()
         return;
 
     bool any_magic = false;
-    for (skill_type sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
+    for (ESkillType sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
         if (!is_removed_skill(sk) && !you.skills_to_hide.count(sk))
             any_magic = true;
     if (!any_magic)
         return;
 
-    for (skill_type sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
+    for (ESkillType sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
         you.skills_to_hide.erase(sk);
 }
 
@@ -558,7 +558,7 @@ string skill_names(const skill_set &skills)
 
 static void _check_skills_to_show()
 {
-    for (skill_type sk : you.skills_to_show)
+    for (ESkillType sk : you.skills_to_show)
     {
         if (is_invalid_skill(sk) || is_useless_skill(sk))
             continue;
@@ -586,7 +586,7 @@ static void _check_skills_to_hide()
         return;
 
     skill_set skills;
-    for (skill_type sk : you.skills_to_hide)
+    for (ESkillType sk : you.skills_to_hide)
     {
         if (is_invalid_skill(sk))
             continue;
@@ -611,7 +611,7 @@ void update_can_currently_train()
         _check_skills_to_hide();
 }
 
-bool skill_default_shown(skill_type sk)
+bool skill_default_shown(ESkillType sk)
 {
     if (you.has_mutation(MUT_DISTRIBUTED_TRAINING))
         return true;
@@ -643,7 +643,7 @@ void init_can_currently_train()
 
     for (int i = 0; i < NUM_SKILLS; ++i)
     {
-        const skill_type sk = skill_type(i);
+        const ESkillType sk = ESkillType(i);
 
         if (is_useless_skill(sk))
             continue;
@@ -666,18 +666,18 @@ void init_train()
         else
         {
             const bool gnoll_enable = you.has_mutation(MUT_DISTRIBUTED_TRAINING)
-                                        && !is_removed_skill((skill_type) i);
+                                        && !is_removed_skill((ESkillType) i);
             // Skills are on by default in auto mode and off in manual.
-            you.train[i] = (training_status) (gnoll_enable
+            you.train[i] = (ETrainingStatus) (gnoll_enable
                                                 || you.auto_training);
             you.train_alt[i] =
-                (training_status) (gnoll_enable || !you.auto_training);
+                (ETrainingStatus) (gnoll_enable || !you.auto_training);
         }
     }
 }
 
-static bool _cmp_rest(const pair<skill_type, int64_t>& a,
-                      const pair<skill_type, int64_t>& b)
+static bool _cmp_rest(const pair<ESkillType, int64_t>& a,
+                      const pair<ESkillType, int64_t>& b)
 {
     return a.second < b.second;
 }
@@ -698,7 +698,7 @@ static void _scale_array(FixedVector<T, SIZE> &array, int scale, bool exact)
     for (int i = 0; i < NUM_SKILLS; ++i)
         total += array[i];
 
-    vector<pair<skill_type, int64_t> > rests;
+    vector<pair<ESkillType, int64_t> > rests;
     int scaled_total = 0;
 
     // All skills disabled, nothing to do.
@@ -712,7 +712,7 @@ static void _scale_array(FixedVector<T, SIZE> &array, int scale, bool exact)
             int64_t result = (int64_t)array[i] * (int64_t)scale;
             const int64_t rest = result % total;
             if (rest)
-                rests.emplace_back(skill_type(i), rest);
+                rests.emplace_back(ESkillType(i), rest);
             array[i] = (int)(result / total);
             scaled_total += array[i];
         }
@@ -780,7 +780,7 @@ bool skills_being_trained()
 {
     for (int i = 0; i < NUM_SKILLS; ++i)
     {
-        skill_type sk = static_cast<skill_type>(i);
+        ESkillType sk = static_cast<ESkillType>(i);
         if (skill_trained(sk))
             return true;
     }
@@ -842,7 +842,7 @@ static void _balance_magic_training()
 
     int n_skills = 0;
     int train_total = 0;
-    for (skill_type sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
+    for (ESkillType sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
     {
         if (is_removed_skill(sk) || you.skills[sk] >= MAX_SKILL_LEVEL)
         {
@@ -859,7 +859,7 @@ static void _balance_magic_training()
     // Total training for all magic skills should be the base average,
     // divided between each skill.
     const int to_train = max(train_total / n_skills, 1);
-    for (skill_type sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
+    for (ESkillType sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
         if (!is_removed_skill(sk) && you.skills[sk] < MAX_SKILL_LEVEL)
             you.training[sk] = to_train;
 }
@@ -950,12 +950,12 @@ void reset_training()
         // we use the full set of skills to calculate gnoll/dj percentages,
         // but they don't actually get to train sacrificed skills.
         for (int i = 0; i < NUM_SKILLS; ++i)
-            if (is_useless_skill((skill_type) i))
+            if (is_useless_skill((ESkillType) i))
                 you.training[i] = 0;
     }
 }
 
-void exercise(skill_type exsk, int deg)
+void exercise(ESkillType exsk, int deg)
 {
     if (you.skills[exsk] >= MAX_SKILL_LEVEL)
         return;
@@ -979,7 +979,7 @@ void exercise(skill_type exsk, int deg)
 
 // Check if we should stop training this skill immediately.
 // We look at skill points because actual level up comes later.
-static bool _level_up_check(skill_type sk, bool simu)
+static bool _level_up_check(ESkillType sk, bool simu)
 {
     // Don't train past level 27.
     if (you.skill_points[sk] >= skill_exp_needed(MAX_SKILL_LEVEL, sk))
@@ -996,12 +996,12 @@ static bool _level_up_check(skill_type sk, bool simu)
     return false;
 }
 
-bool is_mundane_skill(skill_type sk)
+bool is_mundane_skill(ESkillType sk)
 {
     return sk <= SK_LAST_MUNDANE;
 }
 
-bool is_magic_skill(skill_type sk)
+bool is_magic_skill(ESkillType sk)
 {
     return sk > SK_LAST_MUNDANE && sk <= SK_LAST_MAGIC;
 }
@@ -1010,7 +1010,7 @@ int _gnoll_total_skill_cost();
 
 static int _magic_training()
 {
-    for (skill_type sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
+    for (ESkillType sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
         if (you.training[sk])
             return you.training[sk];
     return 0;
@@ -1022,20 +1022,20 @@ static const int NO_TRAINING = 10000;
 static unsigned int _min_training_level()
 {
     unsigned int min = NO_TRAINING;
-    for (skill_type i = SK_FIRST_SKILL; i < NUM_SKILLS; ++i)
+    for (ESkillType i = SK_FIRST_SKILL; i < NUM_SKILLS; ++i)
         if (you.training[i] && you.training[i] < min)
             min = you.training[i];
     return min;
 }
 
-static bool _is_sacrificed_skill(skill_type skill);
+static bool _is_sacrificed_skill(ESkillType skill);
 
 /// If you want to raise each currently-trained skill by an amount
 /// proportionate to their training %s, how many points do you need total?
 static int _min_points_to_raise_all(int min_training)
 {
     int points = 0;
-    for (skill_type i = SK_FIRST_SKILL; i < NUM_SKILLS; ++i)
+    for (ESkillType i = SK_FIRST_SKILL; i < NUM_SKILLS; ++i)
         if (you.training[i])
             points += you.training[i] / min_training;
 
@@ -1043,7 +1043,7 @@ static int _min_points_to_raise_all(int min_training)
     // waste skill point(s) on that skill.
     const int magic_training = _magic_training();
     if (magic_training)
-        for (skill_type sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
+        for (ESkillType sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
             if (_is_sacrificed_skill(sk))
                 points += magic_training / min_training;
 
@@ -1078,7 +1078,7 @@ static bool _xp_available_for_skill_points(int points)
 static int _innate_casting_magic_max_spend_for_target()
 {
     int max_training = INT_MAX;
-    for (skill_type sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
+    for (ESkillType sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
     {
         if (!you.training[sk] || !you.training_targets[sk])
             continue;
@@ -1121,12 +1121,12 @@ static void _train_with_innate_casting(bool simu)
             if (!you.training[i])
                 continue;
             int p = you.training[i] / min;
-            if (is_magic_skill((skill_type)i) && p > max_magic_skill_spend)
+            if (is_magic_skill((ESkillType)i) && p > max_magic_skill_spend)
                 p = max_magic_skill_spend;
             int xp = calc_skill_cost(you.skill_cost_level) * p;
             // We don't want to disable training for magic skills midway.
             // Finish training all skills and check targets afterward.
-            const auto sk = static_cast<skill_type>(i);
+            const auto sk = static_cast<ESkillType>(i);
             _train(sk, xp, simu, false);
             _level_up_check(sk, simu);
         }
@@ -1136,7 +1136,7 @@ static void _train_with_innate_casting(bool simu)
         const int magic_training = _magic_training();
         if (magic_training)
         {
-            for (skill_type sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
+            for (ESkillType sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
             {
                 if (!_is_sacrificed_skill(sk))
                     continue;
@@ -1192,7 +1192,7 @@ void train_skills(bool simu)
     }
 
     for (int i = 0; i < NUM_SKILLS; ++i)
-        check_skill_level_change(static_cast<skill_type>(i), !simu);
+        check_skill_level_change(static_cast<ESkillType>(i), !simu);
 
     // We might have disabled some skills on level up.
     reset_training();
@@ -1205,7 +1205,7 @@ static void _train_skills(int exp, const int cost, const bool simu)
     int magic_gain = 0;
     FixedVector<int, NUM_SKILLS> sk_exp;
     sk_exp.init(0);
-    vector<skill_type> training_order;
+    vector<ESkillType> training_order;
 #ifdef DEBUG_DIAGNOSTICS
     FixedVector<int, NUM_SKILLS> total_gain;
     total_gain.init(0);
@@ -1236,7 +1236,7 @@ static void _train_skills(int exp, const int cost, const bool simu)
                 skip_first_phase = true;
                 break;
             }
-            training_order.push_back(static_cast<skill_type>(i));
+            training_order.push_back(static_cast<ESkillType>(i));
         }
     }
 
@@ -1281,11 +1281,11 @@ static void _train_skills(int exp, const int cost, const bool simu)
         if (you.has_mutation(MUT_DISTRIBUTED_TRAINING))
             break;
         int gain;
-        skill_type sk = SK_NONE;
+        ESkillType sk = SK_NONE;
         if (!skip_first_phase)
-            sk = static_cast<skill_type>(random_choose_weighted(sk_exp));
+            sk = static_cast<ESkillType>(random_choose_weighted(sk_exp));
         if (is_invalid_skill(sk) || !you.train[sk])
-            sk = static_cast<skill_type>(random_choose_weighted(you.training));
+            sk = static_cast<ESkillType>(random_choose_weighted(you.training));
         if (!is_invalid_skill(sk))
         {
             gain = _train(sk, exp, simu);
@@ -1320,7 +1320,7 @@ static void _train_skills(int exp, const int cost, const bool simu)
 #endif
         for (int i = 0; i < NUM_SKILLS; ++i)
         {
-            skill_type sk = static_cast<skill_type>(i);
+            ESkillType sk = static_cast<ESkillType>(i);
             if (total_gain[sk] && !simu
                 && !you.has_mutation(MUT_DISTRIBUTED_TRAINING))
             {
@@ -1361,12 +1361,12 @@ bool skill_trained(int i)
  *
  * @return whether the skill target has been met.
  */
-bool target_met(skill_type sk, unsigned int target)
+bool target_met(ESkillType sk, unsigned int target)
 {
     return you.skill(sk, 10, false, false) >= (int) target;
 }
 
-bool target_met(skill_type sk)
+bool target_met(ESkillType sk)
 {
     return target_met(sk, you.training_targets[sk]);
 }
@@ -1381,7 +1381,7 @@ bool target_met(skill_type sk)
  * @param sk the skill to check.
  * @return whether a target was reached.
  */
-bool check_training_target(skill_type sk)
+bool check_training_target(ESkillType sk)
 {
     if (you.training_targets[sk] && target_met(sk))
     {
@@ -1410,7 +1410,7 @@ bool check_training_target(skill_type sk)
 bool check_training_targets()
 {
     bool change = false;
-    for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+    for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
         change |= check_training_target(sk);
     if (change)
         reset_training();
@@ -1436,7 +1436,7 @@ void check_skill_cost_change(bool quiet)
 static int _useless_skill_count()
 {
     int count = 0;
-    for (skill_type skill = SK_FIRST_SKILL; skill < NUM_SKILLS; ++skill)
+    for (ESkillType skill = SK_FIRST_SKILL; skill < NUM_SKILLS; ++skill)
     {
         if (is_removed_skill(skill))
             continue;
@@ -1449,7 +1449,7 @@ static int _useless_skill_count()
 static int _total_skill_count()
 {
     int count = 0;
-    for (skill_type skill = SK_FIRST_SKILL; skill < NUM_SKILLS; ++skill)
+    for (ESkillType skill = SK_FIRST_SKILL; skill < NUM_SKILLS; ++skill)
     {
         if (is_removed_skill(skill))
             continue;
@@ -1484,7 +1484,7 @@ int _gnoll_total_skill_cost()
     return total_cost;
 }
 
-void change_skill_points(skill_type sk, int points, bool do_level_up)
+void change_skill_points(ESkillType sk, int points, bool do_level_up)
 {
     if (static_cast<int>(you.skill_points[sk]) < -points)
         points = -(int)you.skill_points[sk];
@@ -1497,7 +1497,7 @@ void change_skill_points(skill_type sk, int points, bool do_level_up)
 // Calculates the skill points required to reach the training target
 // Does not currently consider Ashenzari skill boost for experience currently being gained
 // so this may still result in some overtraining
-static int _training_target_skill_point_diff(skill_type exsk, int training_target)
+static int _training_target_skill_point_diff(ESkillType exsk, int training_target)
 {
     int target_level = training_target / 10;
     int target_fractional = training_target % 10;
@@ -1528,7 +1528,7 @@ static int _training_target_skill_point_diff(skill_type exsk, int training_targe
     return target_skill_point_diff;
 }
 
-static int _train(skill_type exsk, int &max_exp, bool simu, bool check_targets)
+static int _train(ESkillType exsk, int &max_exp, bool simu, bool check_targets)
 {
     // This will be added to you.skill_points[exsk];
     int skill_inc = 1;
@@ -1579,7 +1579,7 @@ static int _train(skill_type exsk, int &max_exp, bool simu, bool check_targets)
         }
     }
 
-    const skill_type old_best_skill = best_skill(SK_FIRST_SKILL, SK_LAST_SKILL);
+    const ESkillType old_best_skill = best_skill(SK_FIRST_SKILL, SK_LAST_SKILL);
     const int old_level = you.skill(exsk, 10, true);
     you.skill_points[exsk] += skill_inc;
     you.exp_available -= cost;
@@ -1620,7 +1620,7 @@ static int _train(skill_type exsk, int &max_exp, bool simu, bool check_targets)
  * @return a pair consisting of the difference in skill points, and the
  *          difference in xp.
  */
-skill_diff skill_level_to_diffs(skill_type skill, double amount,
+skill_diff skill_level_to_diffs(ESkillType skill, double amount,
                             int scaled_training,
                             bool base_only)
 {
@@ -1738,7 +1738,7 @@ skill_diff skill_level_to_diffs(skill_type skill, double amount,
                                 you_xp - you.total_experience);
 }
 
-void set_skill_level(skill_type skill, double amount, bool quiet)
+void set_skill_level(ESkillType skill, double amount, bool quiet)
 {
     double level;
     modf(amount, &level);
@@ -1764,7 +1764,7 @@ void set_skill_level(skill_type skill, double amount, bool quiet)
         check_training_targets();
 }
 
-int get_skill_progress(skill_type sk, int level, int points, int scale)
+int get_skill_progress(ESkillType sk, int level, int points, int scale)
 {
     if (level >= MAX_SKILL_LEVEL)
         return 0;
@@ -1783,12 +1783,12 @@ int get_skill_progress(skill_type sk, int level, int points, int scale)
     return prog;
 }
 
-int get_skill_progress(skill_type sk, int scale)
+int get_skill_progress(ESkillType sk, int scale)
 {
     return get_skill_progress(sk, you.skills[sk], you.skill_points[sk], scale);
 }
 
-int get_skill_percentage(const skill_type x)
+int get_skill_percentage(const ESkillType x)
 {
     return get_skill_progress(x, 100);
 }
@@ -1800,7 +1800,7 @@ int get_skill_percentage(const skill_type x)
  * @return the current target, scaled by 10 -- so between 0 and 270.
  *         0 means no target.
  */
-int player::get_training_target(const skill_type sk) const
+int Player::get_training_target(const ESkillType sk) const
 {
     ASSERT_LESS(training_targets[sk], 271);
     return training_targets[sk];
@@ -1812,14 +1812,14 @@ int player::get_training_target(const skill_type sk) const
  * @param sk the skill to set
  * @param target the new target, between 0.0 and 27.0.  0.0 means no target.
  */
-bool player::set_training_target(const skill_type sk, const double target, bool announce)
+bool Player::set_training_target(const ESkillType sk, const double target, bool announce)
 {
     return set_training_target(sk, (int) round(target * 10), announce);
 }
 
-void player::clear_training_targets()
+void Player::clear_training_targets()
 {
-    for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+    for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
         set_training_target(sk, 0);
 }
 
@@ -1832,7 +1832,7 @@ void player::clear_training_targets()
  *
  * @return whether setting the target succeeded.
  */
-bool player::set_training_target(const skill_type sk, const int target, bool announce)
+bool Player::set_training_target(const ESkillType sk, const int target, bool announce)
 {
     if (target > 270) // if target is above 270, reject with an error
     {
@@ -1861,28 +1861,28 @@ bool player::set_training_target(const skill_type sk, const int target, bool ann
     return true;
 }
 
-const char *skill_name(skill_type which_skill)
+const char *skill_name(ESkillType which_skill)
 {
     ASSERT(which_skill < NUM_SKILLS);
     return skill_titles[which_skill][0];
 }
 
-const char * skill_abbr(skill_type which_skill)
+const char * skill_abbr(ESkillType which_skill)
 {
     ASSERT(which_skill < NUM_SKILLS);
     return skill_titles[which_skill][6];
 }
 
 /**
- * Get a skill_type from an (exact, case-insensitive) skill name.
+ * Get a ESkillType from an (exact, case-insensitive) skill name.
  *
- * @return a valid skill_type, or SK_NONE on failure.
+ * @return a valid ESkillType, or SK_NONE on failure.
  *
  * @see skill_from_name for a non-exact version.
  */
-skill_type str_to_skill(const string &skill)
+ESkillType str_to_skill(const string &skill)
 {
-    for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+    for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
         if (lowercase_string(skill) == lowercase_string(skill_titles[sk][0]))
             return sk;
 
@@ -1890,14 +1890,14 @@ skill_type str_to_skill(const string &skill)
 }
 
 /**
- * Get a skill_type from a skill name.
+ * Get a ESkillType from a skill name.
  *
- * @return a valid skill_type, or SK_FIGHTING on failure.
+ * @return a valid ESkillType, or SK_FIGHTING on failure.
  */
-skill_type str_to_skill_safe(const string &skill)
+ESkillType str_to_skill_safe(const string &skill)
 {
     // legacy behaviour -- ensure that a valid skill is returned.
-    skill_type sk = str_to_skill(skill);
+    ESkillType sk = str_to_skill(skill);
     if (sk == SK_NONE)
         return SK_FIGHTING;
     else
@@ -1944,7 +1944,7 @@ unsigned get_skill_rank(unsigned skill_lev)
  * Also, try to make the conducts interesting and challenging, not annoying,
  * since some players like to chase titles.
  */
-string special_conduct_title(skill_type best_skill, uint8_t skill_rank)
+string special_conduct_title(ESkillType best_skill, uint8_t skill_rank)
 {
     string title;
 
@@ -2009,14 +2009,14 @@ string special_conduct_title(skill_type best_skill, uint8_t skill_rank)
  * @param dex           The player's base dexterity
  * @param str           The player's base strength
  * @param intel         The player's base intelligence
- * @param god           The god_type of the god the player follows.
+ * @param god           The EGodType of the god the player follows.
  * @param piety         The player's piety with the given god.
  * @param conducts      Whether or not to check "special" conduct titles
  * @return              An appropriate and/or humorous title.
  */
-string skill_title_by_rank(skill_type best_skill, uint8_t skill_rank,
+string skill_title_by_rank(ESkillType best_skill, uint8_t skill_rank,
                            species_type species, int dex, int str, int intel,
-                           god_type god, int piety, bool conducts)
+                           EGodType god, int piety, bool conducts)
 {
 
     // paranoia
@@ -2268,7 +2268,7 @@ string skill_title_by_rank(skill_type best_skill, uint8_t skill_rank,
         // Make sure the traitor induced title overrides under penance
         if (you.attribute[ATTR_TRAITOR] > 0)
         {
-            god_type betrayed_god = static_cast<god_type>(
+            EGodType betrayed_god = static_cast<EGodType>(
                 you.attribute[ATTR_TRAITOR]);
             result = god_title(betrayed_god, species, 0);
         }
@@ -2305,7 +2305,7 @@ string skill_title_by_rank(skill_type best_skill, uint8_t skill_rank,
  */
 string player_title(bool the)
 {
-    const skill_type best = best_skill(SK_FIRST_SKILL, SK_LAST_SKILL);
+    const ESkillType best = best_skill(SK_FIRST_SKILL, SK_LAST_SKILL);
     const string title =
             skill_title_by_rank(best, get_skill_rank(you.skills[best]));
     const string article = !the ? ""
@@ -2315,18 +2315,18 @@ string player_title(bool the)
     return article + title;
 }
 
-skill_type best_skill(skill_type min_skill, skill_type max_skill,
-                      skill_type excl_skill)
+ESkillType best_skill(ESkillType min_skill, ESkillType max_skill,
+                      ESkillType excl_skill)
 {
     ASSERT(min_skill < NUM_SKILLS);
     ASSERT(max_skill < NUM_SKILLS);
-    skill_type ret = SK_FIGHTING;
+    ESkillType ret = SK_FIGHTING;
     unsigned int best_skill_level = 0;
     unsigned int best_position = 1000;
 
     for (int i = min_skill; i <= max_skill; i++)
     {
-        skill_type sk = static_cast<skill_type>(i);
+        ESkillType sk = static_cast<ESkillType>(i);
         if (sk == excl_skill)
             continue;
 
@@ -2363,14 +2363,14 @@ skill_type best_skill(skill_type min_skill, skill_type max_skill,
 // becomes the characters final nickname). -- bwr
 void init_skill_order()
 {
-    for (skill_type si = SK_FIRST_SKILL; si < NUM_SKILLS; ++si)
+    for (ESkillType si = SK_FIRST_SKILL; si < NUM_SKILLS; ++si)
     {
         const unsigned int i_points = you.skill_points[si]
                                       / species_apt_factor(si);
 
         you.skill_order[si] = 0;
 
-        for (skill_type sj = SK_FIRST_SKILL; sj < NUM_SKILLS; ++sj)
+        for (ESkillType sj = SK_FIRST_SKILL; sj < NUM_SKILLS; ++sj)
         {
             if (si == sj)
                 continue;
@@ -2388,7 +2388,7 @@ void init_skill_order()
     }
 }
 
-bool is_removed_skill(skill_type skill)
+bool is_removed_skill(ESkillType skill)
 {
 #if TAG_MAJOR_VERSION == 34
     switch (skill)
@@ -2408,21 +2408,21 @@ bool is_removed_skill(skill_type skill)
     return false;
 }
 
-skill_type random_skill()
+ESkillType random_skill()
 {
-    skill_type skill;
+    ESkillType skill;
 
     do
     {
         skill =
-            static_cast<skill_type>(random2(NUM_SKILLS));
+            static_cast<ESkillType>(random2(NUM_SKILLS));
     }
     while (is_removed_skill(skill));
 
     return skill;
 }
 
-static map<skill_type, mutation_type> skill_sac_muts = {
+static map<ESkillType, EMutationType> skill_sac_muts = {
     { SK_AIR_MAGIC,      MUT_NO_AIR_MAGIC },
     { SK_FIRE_MAGIC,     MUT_NO_FIRE_MAGIC },
     { SK_EARTH_MAGIC,    MUT_NO_EARTH_MAGIC },
@@ -2442,7 +2442,7 @@ static map<skill_type, mutation_type> skill_sac_muts = {
     { SK_SHAPESHIFTING,  MUT_NO_FORMS },
 };
 
-bool can_sacrifice_skill(mutation_type mut)
+bool can_sacrifice_skill(EMutationType mut)
 {
     for (auto sac : skill_sac_muts)
         if (sac.second == mut)
@@ -2450,7 +2450,7 @@ bool can_sacrifice_skill(mutation_type mut)
     return true;
 }
 
-static bool _is_sacrificed_skill(skill_type skill)
+static bool _is_sacrificed_skill(ESkillType skill)
 {
     auto mut = skill_sac_muts.find(skill);
     if (mut != skill_sac_muts.end() && you.has_mutation(mut->second))
@@ -2466,14 +2466,14 @@ static bool _is_sacrificed_skill(skill_type skill)
     return false;
 }
 
-bool is_useless_skill(skill_type skill)
+bool is_useless_skill(ESkillType skill)
 {
     return is_removed_skill(skill)
        || _is_sacrificed_skill(skill)
        || species_apt(skill) == UNUSABLE_SKILL;
 }
 
-bool is_harmful_skill(skill_type skill)
+bool is_harmful_skill(ESkillType skill)
 {
     return is_magic_skill(skill) && you_worship(GOD_TROG);
 }
@@ -2487,9 +2487,9 @@ bool is_harmful_skill(skill_type skill)
  */
 bool trainable_skills(bool check_all)
 {
-    for (skill_type i = SK_FIRST_SKILL; i < NUM_SKILLS; ++i)
+    for (ESkillType i = SK_FIRST_SKILL; i < NUM_SKILLS; ++i)
     {
-        skill_type sk = static_cast<skill_type>(i);
+        ESkillType sk = static_cast<ESkillType>(i);
         if (can_enable_skill(sk, check_all))
             return true;
     }
@@ -2498,7 +2498,7 @@ bool trainable_skills(bool check_all)
 }
 
 // Currently only for ABIL_BEOGH_SMITING, see ability.cc::_beogh_smiting_power
-int skill_bump(skill_type skill, int scale, bool allow_random)
+int skill_bump(ESkillType skill, int scale, bool allow_random)
 {
     const int sk = allow_random ? you.skill_rdiv(skill, scale)
                                 : you.skill(skill, scale);
@@ -2542,13 +2542,13 @@ static int _get_skill_cost_for(int level)
     return skill_cost_table[level];
 }
 
-unsigned int skill_exp_needed(int lev, skill_type sk, species_type sp)
+unsigned int skill_exp_needed(int lev, ESkillType sk, species_type sp)
 {
     ASSERT_RANGE(lev, 0, MAX_SKILL_LEVEL + 1);
     return _get_skill_cost_for(lev) * species_apt_factor(sk, sp);
 }
 
-int species_apt(skill_type skill, species_type species)
+int species_apt(ESkillType skill, species_type species)
 {
     static bool spec_skills_initialised = false;
 
@@ -2573,12 +2573,12 @@ int species_apt(skill_type skill, species_type species)
                                - you.get_mutation_level(MUT_UNSKILLED));
 }
 
-float species_apt_factor(skill_type sk, species_type sp)
+float species_apt_factor(ESkillType sk, species_type sp)
 {
     return apt_to_factor(species_apt(sk, sp));
 }
 
-vector<skill_type> get_crosstrain_skills(skill_type sk)
+vector<ESkillType> get_crosstrain_skills(ESkillType sk)
 {
     // Gnolls do not have crosstraining.
     if (you.has_mutation(MUT_DISTRIBUTED_TRAINING))
@@ -2604,10 +2604,10 @@ vector<skill_type> get_crosstrain_skills(skill_type sk)
 /**
  * Calculate the current crosstraining bonus for skill `sk`, in skill points.
  */
-int get_crosstrain_points(skill_type sk)
+int get_crosstrain_points(ESkillType sk)
 {
     int points = 0;
-    for (skill_type cross : get_crosstrain_skills(sk))
+    for (ESkillType cross : get_crosstrain_skills(sk))
         points += you.skill_points[cross] * 2 / 5;
     return points;
 
@@ -2617,8 +2617,8 @@ void dump_skills(string &text)
 {
     for (uint8_t i = 0; i < NUM_SKILLS; i++)
     {
-        int real = you.skill((skill_type)i, 10, true);
-        int cur  = you.skill((skill_type)i, 10);
+        int real = you.skill((ESkillType)i, 10, true);
+        int cur  = you.skill((ESkillType)i, 10);
         if (real > 0 || (!you.auto_training && you.train[i] > 0))
         {
             text += make_stringf(" %c Level %.*f%s %s\n",
@@ -2634,7 +2634,7 @@ void dump_skills(string &text)
                                            cur == 270 ? 0 : 1,
                                            cur * 0.1).c_str()
                                      : "",
-                                 skill_name(static_cast<skill_type>(i)));
+                                 skill_name(static_cast<ESkillType>(i)));
         }
     }
 }
@@ -2661,8 +2661,8 @@ void skill_state::save()
     skill_manual_points = you.skill_manual_points;
     for (int i = 0; i < NUM_SKILLS; i++)
     {
-        real_skills[i] = you.skill((skill_type)i, 10, true);
-        changed_skills[i] = you.skill((skill_type)i, 10);
+        real_skills[i] = you.skill((ESkillType)i, 10, true);
+        changed_skills[i] = you.skill((ESkillType)i, 10);
     }
     saved = true;
 }
@@ -2685,7 +2685,7 @@ void skill_state::restore_levels()
 
 void skill_state::restore_training()
 {
-    for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+    for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
     {
         // Don't resume training if it's impossible or a target was met
         // after our backup was made.
@@ -2705,7 +2705,7 @@ void skill_state::restore_training()
 // Sanitize skills after an upgrade, racechange, etc.
 void fixup_skills()
 {
-    for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+    for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
     {
         if (is_useless_skill(sk))
         {
@@ -2747,7 +2747,7 @@ void fixup_skills()
  *                 untrainable / harmful.
  * @returns True if the skill can be enabled for training, false otherwise.
  */
-bool can_enable_skill(skill_type sk, bool override)
+bool can_enable_skill(ESkillType sk, bool override)
 {
     // TODO: should this check you.skill_points or you.skills?
     return !you.has_mutation(MUT_DISTRIBUTED_TRAINING)
@@ -2756,7 +2756,7 @@ bool can_enable_skill(skill_type sk, bool override)
        && (override || (you.can_currently_train[sk] && !is_harmful_skill(sk)));
 }
 
-void set_training_status(skill_type sk, training_status st)
+void set_training_status(ESkillType sk, ETrainingStatus st)
 {
     if (you.has_mutation(MUT_INNATE_CASTER) && is_magic_skill(sk))
         set_magic_training(st);
@@ -2764,9 +2764,9 @@ void set_training_status(skill_type sk, training_status st)
         you.train[sk] = st;
 }
 
-void set_magic_training(training_status st)
+void set_magic_training(ETrainingStatus st)
 {
-    for (skill_type sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
+    for (ESkillType sk = SK_SPELLCASTING; sk <= SK_LAST_MAGIC; ++sk)
         if (!is_removed_skill(sk))
             you.train[sk] = you.train_alt[sk] = st;
 }

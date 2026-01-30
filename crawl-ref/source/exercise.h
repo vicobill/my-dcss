@@ -14,8 +14,8 @@ void practise_launching(const item_def &weapon);
 void practise_throwing(missile_type mi_type);
 void practise_stabbing();
 
-void practise_using_ability(ability_type abil);
-void practise_casting(spell_type spell, bool success);
+void practise_using_ability(EAbilityType abil);
+void practise_casting(ESpellType spell, bool success);
 void practise_evoking(int degree = 1);
 
 void practise_being_hit();

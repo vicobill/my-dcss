@@ -72,7 +72,7 @@ bool mimic_at(const coord_def &c)
     return current_feature_is_mimic_at(c) || item_mimic_at(c);
 }
 
-void monster_drop_things(monster* mons,
+void monster_drop_things(Monster* mons,
                           bool mark_item_origins,
                           bool (*suitable)(const item_def& item))
 {
@@ -135,7 +135,7 @@ void monster_drop_things(monster* mons,
         dgn_check_terrain_items(mons->pos(), true, you.see_cell(mons->pos()));
 }
 
-static bool _valid_type_morph(const monster &mons, monster_type new_mclass)
+static bool _valid_type_morph(const Monster &mons, EMonsterType new_mclass)
 {
     // Shapeshifters cannot polymorph into glowing shapeshifters or
     // vice versa.
@@ -188,7 +188,7 @@ static bool _valid_type_morph(const monster &mons, monster_type new_mclass)
 
 
 
-static bool _valid_morph(monster* mons, monster_type new_mclass)
+static bool _valid_morph(Monster* mons, EMonsterType new_mclass)
 {
     if (!_valid_type_morph(*mons, new_mclass))
         return false;
@@ -206,7 +206,7 @@ static bool _valid_morph(monster* mons, monster_type new_mclass)
     return monster_habitable_grid(new_mclass, mons->pos());
 }
 
-static bool _jiyva_slime_target(monster_type targetc)
+static bool _jiyva_slime_target(EMonsterType targetc)
 {
     return you_worship(GOD_JIYVA)
            && (targetc == MONS_ENDOPLASM
@@ -216,7 +216,7 @@ static bool _jiyva_slime_target(monster_type targetc)
               || targetc == MONS_AZURE_JELLY);
 }
 
-void change_monster_type(monster* mons, monster_type targetc, bool do_seen)
+void change_monster_type(Monster* mons, EMonsterType targetc, bool do_seen)
 {
     ASSERT(mons); // XXX: change to monster &mons
     bool could_see     = you.can_see(*mons);
@@ -303,7 +303,7 @@ void change_monster_type(monster* mons, monster_type targetc, bool do_seen)
             name = name.substr(0, the_pos);
     }
 
-    const god_type old_god        = mons->god;
+    const EGodType old_god        = mons->god;
     const int  old_hp             = mons->hit_points;
     const int  old_hp_max         = mons->max_hit_points;
     const char old_ench_countdown = mons->ench_countdown;
@@ -315,7 +315,7 @@ void change_monster_type(monster* mons, monster_type targetc, bool do_seen)
 
     if (!mons->props.exists(ORIGINAL_TYPE_KEY))
     {
-        const monster_type type = mons_is_draconian_job(mons->type)
+        const EMonsterType type = mons_is_draconian_job(mons->type)
                                 ? draconian_subspecies(*mons)
                                 : mons->type;
         mons->props[ORIGINAL_TYPE_KEY].get_int() = type;
@@ -447,7 +447,7 @@ void change_monster_type(monster* mons, monster_type targetc, bool do_seen)
 // around this and it's a very very niche case.
 // Also assumes the monster is not a derived (zombie etc) monster.
 static bool _habitat_matches(bool orig_flies, habitat_type orig_hab,
-                             monster_type new_type)
+                             EMonsterType new_type)
 {
     if (monster_class_flies(new_type))
         return true;
@@ -473,7 +473,7 @@ static int _goal_hd(int orig_hd, poly_power_type ppt)
     }
 }
 
-static int _poly_weight(int orig_hd, int orig_tier, monster_type new_species,
+static int _poly_weight(int orig_hd, int orig_tier, EMonsterType new_species,
                         poly_power_type ppt)
 {
     const int new_tier = mons_demon_tier(new_species);
@@ -493,9 +493,9 @@ static int _poly_weight(int orig_hd, int orig_tier, monster_type new_species,
     return 1 << (max_delta - total_delta);
 }
 
-static void _fill_poly_weights(const monster &mons, poly_power_type ppt,
+static void _fill_poly_weights(const Monster &mons, poly_power_type ppt,
                                bool hab_match,
-                               map<monster_type, int> &weights)
+                               map<EMonsterType, int> &weights)
 {
     const int orig_tier = mons_demon_tier(mons.type);
     if (orig_tier == -1)
@@ -512,12 +512,12 @@ static void _fill_poly_weights(const monster &mons, poly_power_type ppt,
     const habitat_type orig_hab
         = mons_habitat_type(mons.type, mons_base_type(mons), false);
 
-    for (monster_type mt = MONS_0; mt < NUM_MONSTERS; ++mt)
+    for (EMonsterType mt = MONS_0; mt < NUM_MONSTERS; ++mt)
     {
         if (invalid_monster_type(mt))
             continue; // no polying into bugs
 
-        const monster_type species = mons_species(mt);
+        const EMonsterType species = mons_species(mt);
         if (weights.find(species) != weights.end())
             continue; // already saw this one
         if (!_valid_type_morph(mons, species))
@@ -532,7 +532,7 @@ static void _fill_poly_weights(const monster &mons, poly_power_type ppt,
     }
 }
 
-void init_poly_set(monster *mons)
+void init_poly_set(Monster *mons)
 {
     rng::subgenerator poly_rng;
 
@@ -547,31 +547,31 @@ void init_poly_set(monster *mons)
         return;
     }
 
-    map<monster_type, int> weights;
+    map<EMonsterType, int> weights;
     _fill_poly_weights(*mons, PPT_SAME, true, weights);
     CrawlVector &set = mons->props[POLY_SET_KEY];
     for (int i = 0; i < 3; i++)
     {
         if (weights.empty())
             return; // can't choose any more
-        const monster_type *chosen = random_choose_weighted<map<monster_type,int>>(weights);
+        const EMonsterType *chosen = random_choose_weighted<map<EMonsterType,int>>(weights);
         ASSERT(chosen);
         set.push_back(*chosen);
         weights.erase(*chosen);
     }
 }
 
-static monster_type _poly_from_set(monster &mons)
+static EMonsterType _poly_from_set(Monster &mons)
 {
     if (!mons.props.exists(POLY_SET_KEY))
         return MONS_NO_MONSTER;
     const CrawlVector &set = mons.props[POLY_SET_KEY];
     if (set.size() <= 0)
         return MONS_NO_MONSTER;
-    return (monster_type)set[random2(set.size())].get_int();
+    return (EMonsterType)set[random2(set.size())].get_int();
 }
 
-static monster_type _concretize_target(monster &mons, monster_type target,
+static EMonsterType _concretize_target(Monster &mons, EMonsterType target,
                                        poly_power_type ppt)
 {
     switch (target)
@@ -580,11 +580,11 @@ static monster_type _concretize_target(monster &mons, monster_type target,
         return _poly_from_set(mons);
     case RANDOM_MONSTER:
     {
-        map<monster_type, int> weights;
+        map<EMonsterType, int> weights;
         _fill_poly_weights(mons, ppt, false, weights);
         if (weights.empty())
             return MONS_NO_MONSTER;
-        const monster_type *chosen = random_choose_weighted<map<monster_type,int>>(weights);
+        const EMonsterType *chosen = random_choose_weighted<map<EMonsterType,int>>(weights);
         ASSERT(chosen);
         return *chosen;
     }
@@ -597,7 +597,7 @@ static monster_type _concretize_target(monster &mons, monster_type target,
 // power of the new monster, relative to the current monster.
 // Relaxation still takes effect when needed, no matter what relpower
 // says.
-bool monster_polymorph(monster* mons, monster_type targetc,
+bool monster_polymorph(Monster* mons, EMonsterType targetc,
                        poly_power_type power)
 {
     // Don't attempt to polymorph a monster that is busy using the stairs.
@@ -622,7 +622,7 @@ bool monster_polymorph(monster* mons, monster_type targetc,
     bool need_note = could_see && mons_is_notable(*mons);
     string old_name_a = mons->full_name(DESC_A);
     string old_name_the = mons->full_name(DESC_THE);
-    monster_type oldc = mons->type;
+    EMonsterType oldc = mons->type;
 
     if (power != PPT_SLIME && !_valid_morph(mons, targetc))
         return simple_monster_message(*mons, " looks momentarily different.");
@@ -699,7 +699,7 @@ bool monster_polymorph(monster* mons, monster_type targetc,
     return player_messaged;
 }
 
-bool mon_can_be_slimified(const monster* mons)
+bool mon_can_be_slimified(const Monster* mons)
 {
     const mon_holy_type holi = mons->holiness();
 
@@ -708,7 +708,7 @@ bool mon_can_be_slimified(const monster* mons)
            && (holi & (MH_UNDEAD | MH_NATURAL) && !mons_is_slime(*mons));
 }
 
-static monster_type _slime_target(const monster &mon)
+static EMonsterType _slime_target(const Monster &mon)
 {
     // Easter egg!
     if (mons_genus(mon.type) == MONS_HYDRA)
@@ -734,9 +734,9 @@ static monster_type _slime_target(const monster &mon)
         return royal_jelly_ejectable_monster();
 }
 
-void slimify_monster(monster* mon)
+void slimify_monster(Monster* mon)
 {
-    const monster_type target = _slime_target(*mon);
+    const EMonsterType target = _slime_target(*mon);
 
     // Bail out if jellies can't live here.
     if (!monster_habitable_grid(target, mon->pos()))

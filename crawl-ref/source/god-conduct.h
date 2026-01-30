@@ -16,36 +16,36 @@ struct god_conduct_trigger
     conduct_type conduct;
     int pgain;
     bool known;
-    unique_ptr<monster> victim;
+    unique_ptr<Monster> victim;
 
     god_conduct_trigger(conduct_type c = NUM_CONDUCTS,
                         int pg = 0,
                         bool kn = true,
-                        const monster* vict = nullptr);
+                        const Monster* vict = nullptr);
 
     void set(conduct_type c = NUM_CONDUCTS,
              int pg = 0,
              bool kn = true,
-             const monster* vict = nullptr);
+             const Monster* vict = nullptr);
 
     ~god_conduct_trigger();
 };
 
-void did_kill_conduct(conduct_type thing_done, const monster &victim);
+void did_kill_conduct(conduct_type thing_done, const Monster &victim);
 void did_god_conduct(conduct_type thing_done, int level, bool known = true,
-                     const monster* victim = nullptr);
-void set_attack_conducts(god_conduct_trigger conduct[3], const monster &mon,
+                     const Monster* victim = nullptr);
+void set_attack_conducts(god_conduct_trigger conduct[3], const Monster &mon,
                          bool known = true);
-void did_hurt_monster(const monster &victim, int damage_done,
-                      beam_type flavour, kill_method_type kill_type);
+void did_hurt_monster(const Monster &victim, int damage_done,
+                      EBeamType flavour, kill_method_type kill_type);
 
 void god_conduct_turn_start();
 
-bool god_punishes_memorising_spells(god_type god);
-bool god_punishes_spell(spell_type spell, god_type god);
+bool god_punishes_memorising_spells(EGodType god);
+bool god_punishes_spell(ESpellType spell, EGodType god);
 
 conduct_type god_hates_item_handling(const item_def& item);
 
-string get_god_likes(god_type which_god);
-string get_god_dislikes(god_type which_god);
+string get_god_likes(EGodType which_god);
+string get_god_dislikes(EGodType which_god);
 string conduct_description(conduct_type conduct);

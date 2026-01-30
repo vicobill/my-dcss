@@ -43,7 +43,7 @@ show_type::show_type()
 {
 }
 
-show_type::show_type(monster_type montype)
+show_type::show_type(EMonsterType montype)
     : cls(SH_MONSTER),
       feat(DNGN_UNSEEN),
       item(SHOW_ITEM_NONE),
@@ -319,7 +319,7 @@ static void _update_cloud(cloud_struct& cloud)
     env.map_knowledge(gp).set_cloud(ci);
 }
 
-static void _check_monster_pos(const monster* mons)
+static void _check_monster_pos(const Monster* mons)
 {
     int s = mons->mindex();
     ASSERT(env.mgrid(mons->pos()) == s);
@@ -341,7 +341,7 @@ static void _check_monster_pos(const monster* mons)
     }
 }
 
-static int _hashed_rand(const monster* mons, uint32_t id, uint32_t die)
+static int _hashed_rand(const Monster* mons, uint32_t id, uint32_t die)
 {
     if (die <= 1)
         return 0;
@@ -367,7 +367,7 @@ static int _hashed_rand(const monster* mons, uint32_t id, uint32_t die)
  * be updated with a disturbance if necessary.
  * @param mons  The monster at the relevant location.
 **/
-static void _update_monster(monster* mons)
+static void _update_monster(Monster* mons)
 {
     _check_monster_pos(mons);
     const coord_def gp = mons->pos();
@@ -463,7 +463,7 @@ void force_show_update_at(const coord_def &gp, layers_type layers)
 
     if (layers & Layer::MONSTERS)
     {
-        monster* mons = monster_at(gp);
+        Monster* mons = monster_at(gp);
         if (mons && mons->alive())
             _update_monster(mons);
     }

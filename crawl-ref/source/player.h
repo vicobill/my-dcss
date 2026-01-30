@@ -102,14 +102,14 @@ static const int FASTEST_PLAYER_THROWING_SPEED = 7;
 /// At this percent rev, Coglins' attacks do full damage.
 static const int FULL_REV_PERCENT = 66;
 
-class targeter;
+class Targeter;
 class Delay;
 struct player_save_info;
 
 int player_stealth();
 
 /// used for you.train[] & for rendering skill tiles (tileidx_skill)
-enum training_status
+enum ETrainingStatus
 {
     TRAINING_DISABLED = 0,
     TRAINING_ENABLED,
@@ -126,7 +126,7 @@ enum reprisal_type
     REPRISAL_FENCER,    // Fencer's Glove riposte
 };
 
-enum player_trigger_type
+enum EPlayerTriggerType
 {
     DID_PARAGON,        // Platinum Paragon follow-up attack
     DID_DITH_SHADOW,    // Dithmenos shadow mimic
@@ -140,10 +140,10 @@ enum player_trigger_type
 #ifdef DEBUG_GLOBALS
 #define you (*real_you)
 #endif
-extern player you;
+extern Player you;
 
 typedef FixedVector<int, NUM_DURATIONS> durations_t;
-class player : public actor
+class Player : public Actor
 {
 public:
     // ---------------
@@ -203,7 +203,7 @@ public:
     FixedArray<int, NUM_OBJECT_CLASSES, MAX_SUBTYPES> force_autopickup;
 
     // PC's symbol (usually @) and colour.
-    monster_type symbol;
+    EMonsterType symbol;
     transformation form;
     transformation default_form;
     // Index into inv[] of the player's current talisman. (-1 if none.)
@@ -225,8 +225,8 @@ public:
 
     FixedBitVector<NUM_SPELLS> spell_library;
     FixedBitVector<NUM_SPELLS> hidden_spells;
-    FixedVector<spell_type, MAX_KNOWN_SPELLS> spells;
-    set<spell_type> old_vehumet_gifts, vehumet_gifts;
+    FixedVector<ESpellType, MAX_KNOWN_SPELLS> spells;
+    set<ESpellType> old_vehumet_gifts, vehumet_gifts;
 
     uint8_t spell_no;
     game_chapter chapter;
@@ -250,8 +250,8 @@ public:
     int deaths;
 
     FixedVector<uint8_t, NUM_SKILLS> skills; ///< skill level
-    FixedVector<training_status, NUM_SKILLS> train; ///< see enum def
-    FixedVector<training_status, NUM_SKILLS> train_alt; ///< config of other mode
+    FixedVector<ETrainingStatus, NUM_SKILLS> train; ///< see enum def
+    FixedVector<ETrainingStatus, NUM_SKILLS> train_alt; ///< config of other mode
     FixedVector<unsigned int, NUM_SKILLS>  training; ///< percentage of XP used
     FixedBitVector<NUM_SKILLS> can_currently_train; ///< Is training this skill allowed?
     FixedBitVector<NUM_SKILLS> should_show_skill; ///< Is this skill shown by default?
@@ -264,10 +264,10 @@ public:
 
 
     bool auto_training;
-    list<skill_type> exercises;     ///< recent practise events
-    list<skill_type> exercises_all; ///< also include events for disabled skills
-    set<skill_type> skills_to_hide;     ///< need to check if it should still be shown in the skill menu
-    set<skill_type> skills_to_show;    ///< we can un-hide in the skill menu
+    list<ESkillType> exercises;     ///< recent practise events
+    list<ESkillType> exercises_all; ///< also include events for disabled skills
+    set<ESkillType> skills_to_hide;     ///< need to check if it should still be shown in the skill menu
+    set<ESkillType> skills_to_show;    ///< we can un-hide in the skill menu
 
     // Skill menu states
     skill_menu_state skill_menu_do;
@@ -289,13 +289,13 @@ public:
     branch_type where_are_you;
     int depth;
 
-    god_type religion;
+    EGodType religion;
     string jiyva_second_name;       // Random second name of Jiyva
     uint8_t raw_piety;
     uint8_t piety_hysteresis;       // amount of stored-up docking
     uint8_t gift_timeout;
     uint8_t saved_good_god_piety;   // for if you "switch" between E/Z/1 by abandoning one first
-    god_type previous_good_god;
+    EGodType previous_good_god;
     FixedVector<uint8_t, NUM_GODS>  penance;
     FixedVector<uint8_t, NUM_GODS>  worshipped;
     FixedVector<short,   NUM_GODS>  num_current_gifts;
@@ -315,7 +315,7 @@ public:
     struct demon_trait
     {
         int           level_gained;
-        mutation_type mutation;
+        EMutationType mutation;
     };
 
     vector<demon_trait> demonic_traits;
@@ -349,7 +349,7 @@ public:
     // In other words, the spell table contains hard links and the ability
     // table contains soft links.
     FixedVector<int, 52>           spell_letter_table;   // ref to spell by slot
-    FixedVector<ability_type, 52>  ability_letter_table; // ref to abil by enum
+    FixedVector<EAbilityType, 52>  ability_letter_table; // ref to abil by enum
 
     // Maps without allow_dup that have been already used.
     set<string> uniq_map_tags;
@@ -360,7 +360,7 @@ public:
     map<level_id, vector<string> > vault_list;
 
     // The randomly chosen orb type to populate Zot with on this seed.
-    monster_type zot_orb_monster;
+    EMonsterType zot_orb_monster;
     // And whether the player has gained knowledge of this by seeing a Zot statue.
     bool zot_orb_monster_known;
 
@@ -442,11 +442,11 @@ public:
     chrono::time_point<chrono::system_clock> last_keypress_time;
 
     bool wizard_vision;
-    map<skill_type, int8_t> skill_boost; // Skill bonuses.
+    map<ESkillType, int8_t> skill_boost; // Skill bonuses.
     bool digging;
 
     // The last spell cast by the player.
-    spell_type last_cast_spell;
+    ESpellType last_cast_spell;
     map<int,int> last_pickup;
     int last_unequip;
 
@@ -487,7 +487,7 @@ public:
     bool redraw_status_lights;
 
     colour_t flash_colour;
-    targeter *flash_where;
+    Targeter *flash_where;
 
     int time_taken;
 
@@ -540,8 +540,8 @@ protected:
     map<level_id, LevelXPInfo> level_xp_info;
 
 public:
-    player();
-    virtual ~player();
+    Player();
+    virtual ~Player();
 
     void init_from_save_info(const player_save_info &s);
 
@@ -552,7 +552,7 @@ public:
 
     bool move_to(const coord_def& newpos, movement_type flags = MV_DEFAULT,
                  bool defer_finalisation = false) override;
-    void finalise_movement(const actor* to_blame = nullptr) override;
+    void finalise_movement(const Actor* to_blame = nullptr) override;
 
     // Move the player during an abyss shift.
     void shiftto(const coord_def &c);
@@ -582,8 +582,8 @@ public:
     bool invisible() const override;
     bool can_see_invisible() const override;
     bool innate_sinv() const;
-    bool visible_to(const actor *looker) const override;
-    bool can_see(const actor& a) const override;
+    bool visible_to(const Actor *looker) const override;
+    bool can_see(const Actor& a) const override;
     undead_state_type undead_state(bool temp = true) const;
     bool nightvision() const override;
     bool may_pruneify() const;
@@ -602,34 +602,34 @@ public:
     bool spellcasting_unholy() const;
 
     // Dealing with beholders. Implemented in behold.cc.
-    void add_beholder(monster& mon, bool forced = false, int dur = 0);
+    void add_beholder(Monster& mon, bool forced = false, int dur = 0);
     bool beheld() const;
-    bool beheld_by(const monster& mon) const;
-    monster* get_beholder(const coord_def &pos) const;
-    monster* get_any_beholder() const;
-    void remove_beholder(monster& mon);
+    bool beheld_by(const Monster& mon) const;
+    Monster* get_beholder(const coord_def &pos) const;
+    Monster* get_any_beholder() const;
+    void remove_beholder(Monster& mon);
     void clear_beholders();
     void update_beholders();
-    void update_beholder(monster* mon);
-    bool possible_beholder(const monster* mon) const;
+    void update_beholder(Monster* mon);
+    bool possible_beholder(const Monster* mon) const;
 
     // Dealing with fearmongers. Implemented in fearmonger.cc.
-    bool add_fearmonger(const monster* mon);
+    bool add_fearmonger(const Monster* mon);
     bool afraid() const;
-    bool afraid_of(const monster* mon) const;
-    monster* get_fearmonger(const coord_def &pos) const;
-    monster* get_any_fearmonger() const;
-    void remove_fearmonger(const monster* mon);
+    bool afraid_of(const Monster* mon) const;
+    Monster* get_fearmonger(const coord_def &pos) const;
+    Monster* get_any_fearmonger() const;
+    void remove_fearmonger(const Monster* mon);
     void clear_fearmongers();
     void update_fearmongers();
-    void update_fearmonger(const monster* mon);
+    void update_fearmonger(const Monster* mon);
 
-    bool made_nervous_by(const monster *mons);
+    bool made_nervous_by(const Monster *mons);
     bool is_nervous();
 
     kill_category kill_alignment() const override;
 
-    bool has_spell(spell_type spell) const override;
+    bool has_spell(ESpellType spell) const override;
     bool has_any_spells() const;
 
     string shout_verb(bool directed = false) const;
@@ -650,21 +650,21 @@ public:
     bool is_player() const override
     {
 #ifndef DEBUG_GLOBALS
-        ASSERT(this == (actor*)&you); // there can be only one
+        ASSERT(this == (Actor*)&you); // there can be only one
 #endif
         return true;
     }
-    monster* as_monster() override { return nullptr; }
-    player* as_player() override { return this; }
-    const monster* as_monster() const override { return nullptr; }
-    const player* as_player() const override { return this; }
+    Monster* as_monster() override { return nullptr; }
+    Player* as_player() override { return this; }
+    const Monster* as_monster() const override { return nullptr; }
+    const Player* as_player() const override { return this; }
 
-    god_type  deity() const override;
+    EGodType  deity() const override;
     bool      alive() const override;
     bool      alive_or_reviving() const override;
     bool      is_summoned() const override { return false; };
     bool      was_created_by(int) const override { return false; };
-    bool      was_created_by(const actor&, int = SPELL_NO_SPELL) const override
+    bool      was_created_by(const Actor&, int = SPELL_NO_SPELL) const override
                              { return false; };
     bool      is_firewood() const override { return false; };
     bool      is_peripheral() const override { return false; };
@@ -702,19 +702,19 @@ public:
     int       has_usable_tentacles(bool allow_tran = true) const;
 
     // Information about player mutations. Implemented in mutation.cc
-    int       get_base_mutation_level(mutation_type mut, bool innate=true, bool temp=true, bool normal=true) const;
-    int       get_mutation_level(mutation_type mut, bool active_only=true) const;
-    int       get_innate_mutation_level(mutation_type mut) const;
-    int       get_temp_mutation_level(mutation_type mut) const;
+    int       get_base_mutation_level(EMutationType mut, bool innate=true, bool temp=true, bool normal=true) const;
+    int       get_mutation_level(EMutationType mut, bool active_only=true) const;
+    int       get_innate_mutation_level(EMutationType mut) const;
+    int       get_temp_mutation_level(EMutationType mut) const;
 
-    int       get_training_target(const skill_type sk) const;
-    bool      set_training_target(const skill_type sk, const double target, bool announce=false);
-    bool      set_training_target(const skill_type sk, const int target, bool announce=false);
+    int       get_training_target(const ESkillType sk) const;
+    bool      set_training_target(const ESkillType sk, const double target, bool announce=false);
+    bool      set_training_target(const ESkillType sk, const int target, bool announce=false);
     void      clear_training_targets();
 
-    bool      has_temporary_mutation(mutation_type mut) const;
-    bool      has_innate_mutation(mutation_type mut) const;
-    bool      has_mutation(mutation_type mut, bool active_only=true) const;
+    bool      has_temporary_mutation(EMutationType mut) const;
+    bool      has_innate_mutation(EMutationType mut) const;
+    bool      has_mutation(EMutationType mut, bool active_only=true) const;
     bool      has_bane(bane_type bane) const;
 
     bool      has_any_mutations() const;
@@ -760,7 +760,7 @@ public:
 
     bool fumbles_attack() override;
 
-    void attacking(actor *other) override;
+    void attacking(Actor *other) override;
     bool can_go_berserk() const override;
     bool can_go_berserk(bool intentional, bool potion = false,
                         bool quiet = false, string *reason = nullptr,
@@ -775,47 +775,47 @@ public:
     bool has_bones(bool temp = true) const override;
     bool can_drink(bool temp = true) const;
     bool is_stationary() const override;
-    bool malmutate(const actor* source, const string &reason = "") override;
+    bool malmutate(const Actor* source, const string &reason = "") override;
     bool polymorph(int dur) override;
     bool doom(int amount) override;
     void backlight();
-    void banish(const actor* /*agent*/, const string &who = "",
+    void banish(const Actor* /*agent*/, const string &who = "",
                 bool force = false) override;
     void blink(bool ignore_stasis = false) override;
     void teleport(bool right_now = false,
                   bool wizard_tele = false) override;
 
-    void expose_to_element(beam_type element, int strength = 0,
-                           const actor* source = nullptr,
+    void expose_to_element(EBeamType element, int strength = 0,
+                           const Actor* source = nullptr,
                            bool slow_cold_blood = true) override;
     void god_conduct(conduct_type thing_done, int level) override;
 
-    bool poison(actor *agent, int amount = 1, bool force = false) override;
+    bool poison(Actor *agent, int amount = 1, bool force = false) override;
     bool sicken(int amount) override;
-    void paralyse(const actor *, int str, string source = "") override;
-    void petrify(const actor *, bool force = false) override;
+    void paralyse(const Actor *, int str, string source = "") override;
+    void petrify(const Actor *, bool force = false) override;
     bool fully_petrify(bool quiet = false) override;
-    bool vex(const actor* who, int dur, string source = "", string special_msg = "") override;
+    bool vex(const Actor* who, int dur, string source = "", string special_msg = "") override;
     void give_stun_immunity(int duration);
-    void slow_down(actor *, int str) override;
-    void confuse(actor *, int strength) override;
-    void weaken(const actor *attacker, int pow) override;
-    void diminish(const actor *attacker, int pow) override;
-    bool strip_willpower(actor *attacker, int dur, bool quiet = false) override;
-    bool drain_magic(actor *attacker, int pow) override;
+    void slow_down(Actor *, int str) override;
+    void confuse(Actor *, int strength) override;
+    void weaken(const Actor *attacker, int pow) override;
+    void diminish(const Actor *attacker, int pow) override;
+    bool strip_willpower(Actor *attacker, int dur, bool quiet = false) override;
+    bool drain_magic(Actor *attacker, int pow) override;
     void daze(int duration) override;
     void end_daze();
-    void vitrify(const actor *attacker, int duration, bool quiet = false) override;
-    bool floodify(const actor *attacker, int duration, const char* substance = "water") override;
+    void vitrify(const Actor *attacker, int duration, bool quiet = false) override;
+    bool floodify(const Actor *attacker, int duration, const char* substance = "water") override;
     bool heal(int amount) override;
-    bool drain(const actor *, bool quiet = false, int pow = 3) override;
-    void splash_with_acid(actor *evildoer) override;
-    bool corrode(const actor* source = nullptr,
+    bool drain(const Actor *, bool quiet = false, int pow = 3) override;
+    void splash_with_acid(Actor *evildoer) override;
+    bool corrode(const Actor* source = nullptr,
                  const char* corrosion_msg = "the acid",
                  int amount = 4) override;
     void sentinel_mark(bool trap = false);
-    int hurt(const actor *attacker, int amount,
-             beam_type flavour = BEAM_MISSILE,
+    int hurt(const Actor *attacker, int amount,
+             EBeamType flavour = BEAM_MISSILE,
              kill_method_type kill_type = KILLED_BY_MONSTER,
              string source = "",
              string aux = "",
@@ -826,7 +826,7 @@ public:
     mon_attitude_type temp_attitude() const override { return ATT_FRIENDLY; };
     mon_attitude_type real_attitude() const override { return ATT_FRIENDLY; };
 
-    monster_type mons_species(bool zombie_base = false) const override;
+    EMonsterType mons_species(bool zombie_base = false) const override;
 
     mon_holy_type holiness(bool temp = true, bool incl_form = true) const override;
     bool undead_or_demonic(bool temp = true) const override;
@@ -900,14 +900,14 @@ public:
     bool liquefied_ground() const override;
     bool incapacitated() const override
     {
-        return actor::incapacitated();
+        return Actor::incapacitated();
     }
-    bool immune_to_hex(const spell_type hex) const;
+    bool immune_to_hex(const ESpellType hex) const;
 
     bool asleep() const override;
-    void put_to_sleep(actor* source, int duration = 0, bool hibernate = false) override;
+    void put_to_sleep(Actor* source, int duration = 0, bool hibernate = false) override;
     void wake_up(bool break_sleep = true, bool break_daze = true);
-    int beam_resists(bolt &beam, int hurted, bool doEffects, string source)
+    int beam_resists(Bolt &beam, int hurted, bool doEffects, string source)
         override;
     bool can_feel_fear(bool include_unknown) const override;
     bool resists_dislodge(string event = "") const override;
@@ -921,9 +921,9 @@ public:
     int armour_class() const override;
     int gdr_perc(bool random = true) const override;
     int evasion(bool ignore_temporary = false,
-                const actor *attacker = nullptr) const override;
+                const Actor *attacker = nullptr) const override;
     int evasion_scaled(int scale, bool ignore_temporary = false,
-                const actor *attacker = nullptr) const;
+                const Actor *attacker = nullptr) const;
 
     int stat_hp() const override     { return hp; }
     int stat_maxhp() const override  { return hp_max; }
@@ -932,7 +932,7 @@ public:
     bool shielded() const override;
     int shield_bonus() const override;
     int shield_bypass_ability(int tohit) const override;
-    void shield_block_succeeded(actor *attacker) override;
+    void shield_block_succeeded(Actor *attacker) override;
     int missile_repulsion() const override;
 
     // Combat-related adjusted penalty calculation methods
@@ -959,7 +959,7 @@ public:
                                         FixedVector<int, MAX_KNOWN_SPELLS> *fail);
 
     bool wearing_light_armour(bool with_skill = false) const;
-    int  skill(skill_type skill, int scale = 1, bool real = false,
+    int  skill(ESkillType skill, int scale = 1, bool real = false,
                bool temp = true) const override;
 
     bool do_shaft() override;
@@ -984,7 +984,7 @@ public:
     void track_reprisal(reprisal_type type, mid_t target_mid);
     bool did_reprisal(reprisal_type type, mid_t target_mid);
 
-    void did_trigger(player_trigger_type trigger);
+    void did_trigger(EPlayerTriggerType trigger);
 
     // TODO: move this somewhere else
     void refresh_rampage_hints();
@@ -1035,13 +1035,13 @@ public:
 
 protected:
     void _removed_beholder(bool quiet = false);
-    bool _possible_beholder(const monster* mon) const;
+    bool _possible_beholder(const Monster* mon) const;
 
     void _removed_fearmonger(bool quiet = false);
-    bool _possible_fearmonger(const monster* mon) const;
+    bool _possible_fearmonger(const Monster* mon) const;
 };
 
-class monster;
+class Monster;
 struct item_def;
 
 class player_vanishes
@@ -1069,7 +1069,7 @@ bool check_moveto_trap(const coord_def& p, const string &move_verb = "step",
 
 bool check_move_over(coord_def p, const string& move_verb);
 
-bool swap_check(monster* mons, coord_def &loc, bool quiet = false);
+bool swap_check(Monster* mons, coord_def &loc, bool quiet = false);
 
 void move_player_to_grid(const coord_def& p, bool stepped);
 
@@ -1111,7 +1111,7 @@ int player_channelling_chance(bool max = false);
 int player_prot_life(bool allow_random = true, bool temp = true,
                      bool items = true);
 
-bool regeneration_is_inhibited(const monster *m=nullptr);
+bool regeneration_is_inhibited(const Monster *m=nullptr);
 int player_regen();
 int player_mp_regen();
 
@@ -1177,8 +1177,8 @@ int xp_to_level_diff(int xp, int scale=1);
 void level_change(bool skip_attribute_increase = false);
 void adjust_level(int diff, bool just_xp = false);
 
-bool is_player_same_genus(const monster_type mon);
-monster_type player_mons(bool transform = true);
+bool is_player_same_genus(const EMonsterType mon);
+EMonsterType player_mons(bool transform = true);
 void update_player_symbol();
 void update_vision_range();
 
@@ -1249,7 +1249,7 @@ int get_player_poisoning();
 bool poison_is_lethal();
 int poison_survival();
 
-bool miasma_player(actor *who, string source_aux = "");
+bool miasma_player(Actor *who, string source_aux = "");
 
 bool sticky_flame_player(int intensity, int duration, string source, string source_aux = "");
 void dec_sticky_flame_player(int delay);
@@ -1276,10 +1276,10 @@ void dec_channel_player(int delay);
 void dec_frozen_ramparts(int delay);
 void reset_rampage_heal_duration();
 void apply_rampage_heal(int distance_moved);
-void trickster_trigger(const monster& victim, enchant_type ench);
+void trickster_trigger(const Monster& victim, enchant_type ench);
 int trickster_bonus();
 int enkindle_max_charges();
-void maybe_harvest_memory(const monster& victim);
+void maybe_harvest_memory(const Monster& victim);
 bool invis_allowed(bool quiet = false, string *fail_reason = nullptr,
                                                         bool temp = true);
 bool flight_allowed(bool quiet = false, string *fail_reason = nullptr);

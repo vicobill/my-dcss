@@ -121,12 +121,12 @@ MIRET1(string, mname, mname.c_str())
  * @function type
  */
 MIRET1(integer, last_seen_at_turn, last_seen_at_turn)
-/*** Monster type enum value as in monster_type.h.
+/*** Monster type enum value as in EMonsterType.h.
  * @treturn int
  * @function type
  */
 MIRET1(integer, type, type)
-/*** Monster base type as in monster_type.h.
+/*** Monster base type as in EMonsterType.h.
  * @treturn int
  * @function base_type
  */
@@ -270,7 +270,7 @@ static int moninf_get_wl(lua_State *ls)
 static int moninf_get_defeat_wl(lua_State *ls)
 {
     MONINF(ls, 1, mi);
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 2), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 2), false);
     bool is_evoked = lua_isboolean(ls, 3) ? lua_toboolean(ls, 3) : false;
     int power = is_evoked ?
         (15 + you.skill(SK_EVOCATIONS, 7) / 2) * (wand_mp_cost() + 9) / 9 :
@@ -363,7 +363,7 @@ static int moninf_get_target_weapon(lua_State *ls)
 static int moninf_get_target_spell(lua_State *ls)
 {
     MONINF(ls, 1, mi);
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 2), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 2), false);
     string desc = target_spell_desc(*mi, spell);
     lua_pushstring(ls, desc.c_str());
     return 1;
@@ -672,7 +672,7 @@ LUAFN(moninf_get_is_constricting_you)
 LUAFN(moninf_get_can_be_constricted)
 {
     MONINF(ls, 1, mi);
-    monster dummy;
+    Monster dummy;
     dummy.type = mi->type;
     dummy.base_monster = mi->base_type;
     lua_pushboolean(ls, !dummy.res_constrict());
@@ -975,7 +975,7 @@ LUAFN(mi_get_monster_at)
         return 0;
     if (env.mgrid(p) == NON_MONSTER)
         return 0;
-    monster* m = &env.mons[env.mgrid(p)];
+    Monster* m = &env.mons[env.mgrid(p)];
     if (!m->visible_to(&you))
         return 0;
     monster_info mi(m);

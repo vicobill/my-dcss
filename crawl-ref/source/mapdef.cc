@@ -2788,7 +2788,7 @@ string map_def::validate_temple_map()
             return "Can't change feat 'B' in temple (KFEAT)";
     }
 
-    vector<god_type> god_list = temple_god_list();
+    vector<EGodType> god_list = temple_god_list();
 
     if (altars.size() > god_list.size())
         return "Temple vault has too many altars";
@@ -3683,7 +3683,7 @@ mons_spec mons_list::pick_monster(mons_spec_slot &slot)
 #if TAG_MAJOR_VERSION == 34
     // Force rebuild of the des cache to drop this check.
     if ((int)pick.type < -1)
-        pick = (monster_type)(-100 - (int)pick.type);
+        pick = (EMonsterType)(-100 - (int)pick.type);
 #endif
 
     if (slot.fix_slot)
@@ -3757,7 +3757,7 @@ void mons_list::parse_mons_spells(mons_spec &spec, vector<string> &spells)
             else
             {
                 const vector<string> slot_vals = split_string(".", spname);
-                const spell_type sp(spell_by_name(slot_vals[0]));
+                const ESpellType sp(spell_by_name(slot_vals[0]));
                 if (sp == SPELL_NO_SPELL)
                 {
                     error = make_stringf("Unknown spell name: '%s' in '%s'",
@@ -4210,9 +4210,9 @@ mons_list::mons_spec_slot mons_list::parse_mons_spec(string spec)
             {
                 // Is this a modified monster?
                 if (nspec.monbase != MONS_PROGRAM_BUG
-                    && mons_class_is_zombified(static_cast<monster_type>(nspec.type)))
+                    && mons_class_is_zombified(static_cast<EMonsterType>(nspec.type)))
                 {
-                    mspec.monbase = static_cast<monster_type>(nspec.type);
+                    mspec.monbase = static_cast<EMonsterType>(nspec.type);
                 }
             }
         }
@@ -4255,7 +4255,7 @@ mons_list::mons_spec_slot mons_list::parse_mons_spec(string spec)
 
         if (!mspec.items.empty())
         {
-            monster_type type = (monster_type)mspec.type;
+            EMonsterType type = (EMonsterType)mspec.type;
             if (type == RANDOM_DRACONIAN
                 || type == RANDOM_BASE_DRACONIAN
                 || type == RANDOM_NONBASE_DRACONIAN)
@@ -4347,7 +4347,7 @@ string mons_list::set_mons(int index, const string &s)
     return error;
 }
 
-static monster_type _fixup_mon_type(monster_type orig)
+static EMonsterType _fixup_mon_type(EMonsterType orig)
 {
     if (mons_class_flag(orig, M_CANT_SPAWN))
         return MONS_PROGRAM_BUG;
@@ -4355,7 +4355,7 @@ static monster_type _fixup_mon_type(monster_type orig)
     if (orig < 0)
         orig = MONS_PROGRAM_BUG;
 
-    monster_type dummy_mons = MONS_PROGRAM_BUG;
+    EMonsterType dummy_mons = MONS_PROGRAM_BUG;
     coord_def dummy_pos;
     level_id place = level_id::current();
     return resolve_monster_type(orig, dummy_mons, PROX_ANYWHERE, &dummy_pos, 0,
@@ -4370,7 +4370,7 @@ void mons_list::get_zombie_type(string s, mons_spec &spec) const
     };
 
     // This order must match zombie_types, indexed from one.
-    static const monster_type zombie_montypes[] =
+    static const EMonsterType zombie_montypes[] =
     {
         MONS_PROGRAM_BUG, MONS_ZOMBIE, MONS_DRAUGR, MONS_SIMULACRUM,
         MONS_SPECTRAL_THING,
@@ -4403,7 +4403,7 @@ void mons_list::get_zombie_type(string s, mons_spec &spec) const
         return;
     }
 
-    spec.monbase = static_cast<monster_type>(base_monster.type);
+    spec.monbase = static_cast<EMonsterType>(base_monster.type);
     if (base_monster.props.exists(MGEN_NUM_HEADS))
         spec.props[MGEN_NUM_HEADS] = base_monster.props[MGEN_NUM_HEADS];
 
@@ -4429,7 +4429,7 @@ void mons_list::get_zombie_type(string s, mons_spec &spec) const
     spec.type = MONS_PROGRAM_BUG;
 }
 
-mons_spec mons_list::get_hydra_spec(const string &name, monster_type mtype) const
+mons_spec mons_list::get_hydra_spec(const string &name, EMonsterType mtype) const
 {
     string prefix = name.substr(0, name.find("-"));
 
@@ -4505,7 +4505,7 @@ mons_spec mons_list::get_slime_spec(const string &name) const
  * @param type      The base type of monster to create (eg: MONS_PILLAR_OF_SALT)
  * @return          A specifier for this monster.
  */
-mons_spec mons_list::get_shaped_spec(const string &name, monster_type type) const
+mons_spec mons_list::get_shaped_spec(const string &name, EMonsterType type) const
 {
     const string key = "-shaped " + mons_type_name(type, DESC_DBNAME);
     const string prefix = name.substr(0, name.find(key));
@@ -4570,7 +4570,7 @@ mons_spec mons_list::drac_monspec(string name) const
         return spec;
 
     // Check for recognition again to match any (nonbase) <colour> draconian.
-    const monster_type colour = get_monster_by_name(name);
+    const EMonsterType colour = get_monster_by_name(name);
     if (colour != MONS_PROGRAM_BUG)
     {
         spec.monbase = colour;
@@ -4591,7 +4591,7 @@ mons_spec mons_list::drac_monspec(string name) const
 
     // We should have a non-base draconian here.
     if (spec.type == MONS_PROGRAM_BUG
-        || mons_genus(static_cast<monster_type>(spec.type)) != MONS_DRACONIAN
+        || mons_genus(static_cast<EMonsterType>(spec.type)) != MONS_DRACONIAN
         || mons_is_base_draconian(spec.type))
     {
         return MONS_PROGRAM_BUG;
@@ -5160,13 +5160,13 @@ int str_to_ego(object_class_type item_type, string ego_str)
 int item_list::parse_acquirement_source(const string &source)
 {
     const string god_name(replace_all_of(source, "_", " "));
-    const god_type god(str_to_god(god_name));
+    const EGodType god(str_to_god(god_name));
     if (god == GOD_NO_GOD)
         error = make_stringf("unknown god name: '%s'", god_name.c_str());
     return god;
 }
 
-bool item_list::monster_corpse_is_valid(monster_type *mons,
+bool item_list::monster_corpse_is_valid(EMonsterType *mons,
                                         const string &name,
                                         bool need_skeleton)
 {
@@ -5225,7 +5225,7 @@ bool item_list::parse_corpse_spec(item_spec &result, string s)
 
     // Get the actual monster spec:
     mons_spec spec = mlist.get_monster(0);
-    monster_type mtype = static_cast<monster_type>(spec.type);
+    EMonsterType mtype = static_cast<EMonsterType>(spec.type);
     if (!monster_corpse_is_valid(&mtype, s, skeleton))
     {
         error = make_stringf("Requested corpse '%s' is invalid",
@@ -5518,7 +5518,7 @@ bool item_list::parse_single_spec(item_spec& result, string s)
         for (const string &spnam : spell_list)
         {
             string spell_name = replace_all_of(spnam, "_", " ");
-            spell_type spell = spell_by_name(spell_name);
+            ESpellType spell = spell_by_name(spell_name);
             if (spell == SPELL_NO_SPELL)
             {
                 error = make_stringf("Bad spell: %s", spnam.c_str());
@@ -5575,7 +5575,7 @@ bool item_list::parse_single_spec(item_spec& result, string s)
             result.props[RANDBK_SLVLS_KEY]=  slevel;
 
         string spell_name = replace_all_of(s, "_", " ");
-        spell_type spell = spell_by_name(spell_name);
+        ESpellType spell = spell_by_name(spell_name);
         // If we fail to find a spell, a normal one will be generated randomly later.
         if (spell != SPELL_NO_SPELL)
             result.plus = (int)spell;

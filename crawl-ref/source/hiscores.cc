@@ -800,7 +800,7 @@ void scorefile_entry::init_from(const scorefile_entry &se)
     raw_line          = se.raw_line;
 }
 
-actor* scorefile_entry::killer() const
+Actor* scorefile_entry::killer() const
 {
     return actor_by_mid(death_source);
 }
@@ -1347,7 +1347,7 @@ void scorefile_entry::init_death_cause(int dam, mid_t dsrc,
     damage       = dam;
 
     // Try searching for both a living monster and a dead-but-cached monster
-    const monster *source_monster = monster_by_mid(death_source)
+    const Monster *source_monster = monster_by_mid(death_source)
                                      ? monster_by_mid(death_source)
                                      : cached_monster_copy_by_mid(death_source);
     if (source_monster)
@@ -1381,7 +1381,7 @@ void scorefile_entry::init_death_cause(int dam, mid_t dsrc,
             || death_type == KILLED_BY_CONSTRICTION)
         && source_monster)
     {
-        const monster* mons = source_monster;
+        const Monster* mons = source_monster;
         ASSERT(mons);
 
         // Previously the weapon was only used for dancing weapons,
@@ -1724,7 +1724,7 @@ void scorefile_entry::init(time_t dt)
     title          = player_title(false);
 
     // Note all skills at level 27, and also all skills at level >= 15.
-    for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+    for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
     {
         if (you.skills[sk] == 27)
         {
@@ -2556,12 +2556,12 @@ string scorefile_entry::death_description(death_desc_verbosity verbosity) const
     case KILLED_BY_REFLECTION:
         needs_damage = true;
         if (terse)
-            desc += "reflected bolt";
+            desc += "reflected Bolt";
         else
         {
             desc += "Killed by a reflected ";
             if (auxkilldata.empty())
-                desc += "bolt";
+                desc += "Bolt";
             else
                 desc += auxkilldata;
 

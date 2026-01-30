@@ -72,7 +72,7 @@ static bool _armour_slot_seen(equipment_slot);
  *                  for a value of 10.9 will return 11 90% of the time &
  *                  10 the remainder.
  */
-static int _skill_rdiv(skill_type skill, int mult = 1)
+static int _skill_rdiv(ESkillType skill, int mult = 1)
 {
     const int scale = 256;
     return div_rand_round(you.skill(skill, mult * scale, true), scale);
@@ -367,12 +367,12 @@ static bool _regular_staves_useless()
  * @param agent     The source of the acquirement (e.g. a god)
  * @return          An appropriate weapon skill; e.g. SK_LONG_BLADES.
  */
-static skill_type _acquirement_weapon_skill(int agent)
+static ESkillType _acquirement_weapon_skill(int agent)
 {
     // reservoir sample.
     int count = 0;
-    skill_type skill = SK_FIGHTING;
-    for (skill_type sk = SK_FIRST_WEAPON;
+    ESkillType skill = SK_FIGHTING;
+    for (ESkillType sk = SK_FIRST_WEAPON;
          sk <= (agent == GOD_TROG ? SK_LAST_MELEE_WEAPON : SK_LAST_WEAPON);
          ++sk)
     {
@@ -400,7 +400,7 @@ static skill_type _acquirement_weapon_skill(int agent)
 
 static int _acquirement_weapon_subtype(int & /*quantity*/, int agent)
 {
-    const skill_type skill = _acquirement_weapon_skill(agent);
+    const ESkillType skill = _acquirement_weapon_skill(agent);
 
     // Now choose a subtype which uses that skill.
     int result = OBJ_RANDOM;
@@ -798,7 +798,7 @@ static int _find_acquirement_subtype(object_class_type &class_wanted,
 
         if (!is_useless_item(dummy, false) && !god_hates_item(dummy)
             && (agent >= NUM_GODS || god_likes_item_type(dummy,
-                                                         (god_type)agent)))
+                                                         (EGodType)agent)))
         {
             break;
         }
@@ -810,7 +810,7 @@ static int _find_acquirement_subtype(object_class_type &class_wanted,
 
 // The weight of a spell takes into account its disciplines' skill levels
 // and the spell difficulty.
-static int _spell_weight(spell_type spell)
+static int _spell_weight(ESpellType spell)
 {
     ASSERT(spell != SPELL_NO_SPELL);
 
@@ -844,7 +844,7 @@ static int _book_weight(book_type book)
     ASSERT(book != BOOK_RANDART_THEME);
 
     int total_weight = 0;
-    for (spell_type stype : spellbook_template(book))
+    for (ESpellType stype : spellbook_template(book))
     {
         // Skip over spells already in library.
         if (you.spell_library[stype])
@@ -905,7 +905,7 @@ static bool _should_acquire_manual(int agent)
     int magic_weights = 0;
     int other_weights = 0;
 
-    for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+    for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
     {
         const int weight = _skill_rdiv(sk);
 
@@ -934,7 +934,7 @@ static bool _acquire_manual(item_def &book)
     int weights[NUM_SKILLS] = { 0 };
     int total_weights = 0;
 
-    for (skill_type sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
+    for (ESkillType sk = SK_FIRST_SKILL; sk < NUM_SKILLS; ++sk)
     {
         const int skl = _skill_rdiv(sk);
 
@@ -952,7 +952,7 @@ static bool _acquire_manual(item_def &book)
         return false;
 
     book.sub_type = BOOK_MANUAL;
-    book.skill = static_cast<skill_type>(
+    book.skill = static_cast<ESkillType>(
                     choose_random_weighted(weights, end(weights)));
     // Set number of bonus skill points.
     book.skill_points = random_range(2000, 3000);

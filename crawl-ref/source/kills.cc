@@ -86,7 +86,7 @@ void KillMaster::load(reader& inf)
     }
 }
 
-void KillMaster::record_kill(const monster* mon, int killer, bool ispet)
+void KillMaster::record_kill(const Monster* mon, int killer, bool ispet)
 {
     const kill_category kc =
         YOU_KILL(killer) ? KC_YOU :
@@ -226,7 +226,7 @@ void KillMaster::add_kill_info(string &killtext,
     lua_pop(clua, 1);
 }
 
-int KillMaster::num_kills(const monster* mon, kill_category cat) const
+int KillMaster::num_kills(const Monster* mon, kill_category cat) const
 {
     return categorized_kills[cat].num_kills(mon);
 }
@@ -236,7 +236,7 @@ int KillMaster::num_kills(const monster_info& mon, kill_category cat) const
     return categorized_kills[cat].num_kills(mon);
 }
 
-int KillMaster::num_kills(const monster* mon) const
+int KillMaster::num_kills(const Monster* mon) const
 {
     int total = 0;
     for (int cat = 0; cat < KC_NCATEGORIES; cat++)
@@ -276,7 +276,7 @@ void Kills::merge(const Kills &k)
     }
 }
 
-void Kills::record_kill(const monster* mon)
+void Kills::record_kill(const Monster* mon)
 {
     // Handle player ghosts separately, but don't handle summoned
     // ghosts at all. {due}
@@ -357,7 +357,7 @@ void Kills::load(reader& inf)
     }
 }
 
-void Kills::record_ghost_kill(const monster* mon)
+void Kills::record_ghost_kill(const Monster* mon)
 {
     // We should never get to this point, but just in case... {due}
     if (mon->is_summoned())
@@ -365,7 +365,7 @@ void Kills::record_ghost_kill(const monster* mon)
     ghosts.emplace_back(mon);
 }
 
-int Kills::num_kills(const monster* mon) const
+int Kills::num_kills(const Monster* mon) const
 {
     kill_monster_desc desc(mon);
     return num_kills(desc);
@@ -392,7 +392,7 @@ int Kills::num_kills(kill_monster_desc desc) const
     return total;
 }
 
-kill_def::kill_def(const monster* mon) : kills(0), exp(0)
+kill_def::kill_def(const Monster* mon) : kills(0), exp(0)
 {
     exp = exp_value(*mon);
     add_kill(mon, level_id::current());
@@ -448,7 +448,7 @@ void kill_def::merge(const kill_def &k, bool uniq)
     }
 }
 
-void kill_def::add_kill(const monster* mon, level_id place)
+void kill_def::add_kill(const Monster* mon, level_id place)
 {
     kills++;
     // They're only unique if they aren't summoned.
@@ -585,7 +585,7 @@ void kill_def::load(reader& inf)
     }
 }
 
-kill_ghost::kill_ghost(const monster* mon)
+kill_ghost::kill_ghost(const Monster* mon)
 {
     exp = exp_value(*mon);
     place = level_id::current();
@@ -627,7 +627,7 @@ void kill_ghost::load(reader& inf)
     place.load(inf);
 }
 
-kill_monster_desc::kill_monster_desc(const monster* mon)
+kill_monster_desc::kill_monster_desc(const Monster* mon)
 {
     monnum = mon->type;
     modifier = M_NORMAL;
@@ -692,7 +692,7 @@ void kill_monster_desc::save(writer& outf) const
 
 void kill_monster_desc::load(reader& inf)
 {
-    monnum = static_cast<monster_type>(unmarshallShort(inf));
+    monnum = static_cast<EMonsterType>(unmarshallShort(inf));
     modifier = (name_modifier) unmarshallShort(inf);
 }
 

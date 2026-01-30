@@ -276,8 +276,8 @@ struct monster_info_base
     coord_def pos;
     FixedBitVector<NUM_MB_FLAGS> mb;
     string mname;
-    monster_type type;
-    monster_type base_type;
+    EMonsterType type;
+    EMonsterType base_type;
     union
     {
         // These must all be the same size!
@@ -338,9 +338,9 @@ struct monster_info : public monster_info_base
 #define MILEV_SKIP_SAFE -1
 #define MILEV_NAME -2
     monster_info() { client_id = 0; }
-    explicit monster_info(const monster* m, int level = MILEV_ALL);
-    explicit monster_info(monster_type p_type,
-                          monster_type p_base_type = MONS_NO_MONSTER);
+    explicit monster_info(const Monster* m, int level = MILEV_ALL);
+    explicit monster_info(EMonsterType p_type,
+                          EMonsterType p_base_type = MONS_NO_MONSTER);
 
     monster_info(const monster_info& mi)
     : monster_info_base(mi), i_ghost(mi.i_ghost)
@@ -373,8 +373,8 @@ struct monster_info : public monster_info_base
     {
         species_type species;
         job_type job;
-        god_type religion;
-        skill_type best_skill;
+        EGodType religion;
+        ESkillType best_skill;
         short best_skill_rank;
         short xl_rank;
         short damage;
@@ -417,7 +417,7 @@ struct monster_info : public monster_info_base
 
     string constriction_description() const;
 
-    monster_type draconian_subspecies() const;
+    EMonsterType draconian_subspecies() const;
 
     mon_intel_type intel() const
     {
@@ -491,15 +491,15 @@ struct monster_info : public monster_info_base
 
     bool has_spells() const;
     bool antimagic_susceptible() const;
-    int spell_hd(spell_type spell = SPELL_NO_SPELL) const;
-    spell_type get_wand_spell() const;
+    int spell_hd(ESpellType spell = SPELL_NO_SPELL) const;
+    ESpellType get_wand_spell() const;
     unsigned colour(bool base_colour = false) const;
     void set_colour(int colour);
 
     bool has_trivial_ench(enchant_type ench) const;
     bool unravellable() const;
 
-    monster* get_known_summoner() const;
+    Monster* get_known_summoner() const;
 
     bool is_stationary() const;
     int perception() const;

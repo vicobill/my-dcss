@@ -31,7 +31,7 @@ struct player_save_info
     job_type job;
     int experience_level;
     string class_name;
-    god_type religion;
+    EGodType religion;
     string jiyva_second_name;
     bool wizard;
     game_type saved_game_type;
@@ -47,7 +47,7 @@ struct player_save_info
     bool save_loadable;
     string filename;
 
-    player_save_info& operator=(const player& rhs);
+    player_save_info& operator=(const Player& rhs);
     bool operator<(const player_save_info& rhs) const;
     string short_desc(bool use_qualifier=true) const;
     string really_short_desc() const;

@@ -25,7 +25,7 @@
 // find a path, so we won't need to calculate again.
 // Should there be a direct path to the target for a monster thus marked, it
 // will still be able to come nearer (and the mark will then be cleared).
-static void _mark_neighbours_target_unreachable(monster* mon)
+static void _mark_neighbours_target_unreachable(Monster* mon)
 {
     const mon_intel_type intel = mons_intel(*mon);
     habitat_type habitat = mons_habitat(*mon);
@@ -40,7 +40,7 @@ static void _mark_neighbours_target_unreachable(monster* mon)
         if (!mon->see_cell(*ri))
             continue;
 
-        monster* const m = monster_at(*ri);
+        Monster* const m = monster_at(*ri);
         if (m == nullptr)
             continue;
 
@@ -62,7 +62,7 @@ static void _mark_neighbours_target_unreachable(monster* mon)
     }
 }
 
-static void _set_no_path_found(monster* mon)
+static void _set_no_path_found(Monster* mon)
 {
 #ifdef DEBUG_PATHFIND
     mpr("No path found!");
@@ -73,7 +73,7 @@ static void _set_no_path_found(monster* mon)
     _mark_neighbours_target_unreachable(mon);
 }
 
-bool target_is_unreachable(monster* mon)
+bool target_is_unreachable(Monster* mon)
 {
     return mon->travel_target == MTRAV_UNREACHABLE
            || mon->travel_target == MTRAV_KNOWN_UNREACHABLE;
@@ -84,7 +84,7 @@ bool target_is_unreachable(monster* mon)
 // Check whether there's an unobstructed path to our foe,
 // either by using an existing travel_path or calculating a new one.
 // Returns true if no further handling necessary, else false.
-bool try_pathfind(monster* mon)
+bool try_pathfind(Monster* mon)
 {
     // Just because we can *see* our target, that doesn't mean
     // we can actually get there.
@@ -93,7 +93,7 @@ bool try_pathfind(monster* mon)
     // next turn, and even extend that flag to neighbouring
     // monsters of similar movement restrictions.
 
-    const actor* foe = (mon->friendly() && mon->foe == MHITYOU ? &you
+    const Actor* foe = (mon->friendly() && mon->foe == MHITYOU ? &you
                                                                : mon->get_foe());
 
     // Trying to pathfind towards nothing in particular; bail out.
@@ -232,7 +232,7 @@ static bool _is_level_exit(const coord_def& pos)
 }
 
 // Returns true if a monster left the level.
-bool pacified_leave_level(monster* mon)
+bool pacified_leave_level(Monster* mon)
 {
     // If a pacified monster is leaving the level, and has reached an
     // exit (whether that exit was its target or not), handle it here.
@@ -290,7 +290,7 @@ static int _merfolk_avatar_water_score(coord_def p, bool& deep)
 
 // Pick the nearest water grid that is surrounded by the most
 // water squares within LoS.
-bool find_merfolk_avatar_water_target(monster* mon)
+bool find_merfolk_avatar_water_target(Monster* mon)
 {
     ASSERT(mon->type == MONS_MERFOLK_AVATAR);
 
@@ -414,7 +414,7 @@ bool find_merfolk_avatar_water_target(monster* mon)
 }
 
 // Returns true if further handling needed.
-static bool _handle_monster_travelling(monster* mon)
+static bool _handle_monster_travelling(Monster* mon)
 {
 #ifdef DEBUG_PATHFIND
     mprf("Monster %s reached target (%d, %d)",
@@ -525,7 +525,7 @@ static bool _handle_monster_travelling(monster* mon)
     return false;
 }
 
-static bool _choose_random_patrol_target_grid(monster* mon)
+static bool _choose_random_patrol_target_grid(Monster* mon)
 {
     const mon_intel_type intel = mons_intel(*mon);
 
@@ -638,7 +638,7 @@ static bool _choose_random_patrol_target_grid(monster* mon)
 
     return count_grids;
 }// Returns true if further handling needed.
-static bool _handle_monster_patrolling(monster* mon)
+static bool _handle_monster_patrolling(Monster* mon)
 {
     if (!_choose_random_patrol_target_grid(mon))
     {
@@ -694,7 +694,7 @@ static bool _handle_monster_patrolling(monster* mon)
     return false;
 }
 
-void set_random_target(monster* mon)
+void set_random_target(Monster* mon)
 {
     mon->target = random_in_bounds(); // If we don't find anything better.
     for (int tries = 0; tries < 150; ++tries)
@@ -722,10 +722,10 @@ void set_random_target(monster* mon)
 
 // Return true if a target still needs to be set. If returns false, mon->target
 // was set.
-static bool _band_wander_target(monster * mon)
+static bool _band_wander_target(Monster * mon)
 {
     int dist_thresh = LOS_DEFAULT_RANGE + HERD_COMFORT_RANGE;
-    monster * band_leader = mon->get_band_leader();
+    Monster * band_leader = mon->get_band_leader();
     if (band_leader == nullptr)
         return true;
 
@@ -781,7 +781,7 @@ static bool _band_wander_target(monster * mon)
 //
 // Return true if a target still needs to be set. If returns false, mon->target
 // was set.
-static bool _leader_wander_target(monster * mon)
+static bool _leader_wander_target(Monster * mon)
 {
     for (monster_iterator mi; mi; ++mi)
     {
@@ -813,7 +813,7 @@ static bool _leader_wander_target(monster * mon)
 }
 
 // Returns true if a movement target still needs to be set
-static bool _herd_wander_target(monster * mon)
+static bool _herd_wander_target(Monster * mon)
 {
     vector<monster_iterator> friends;
     map<int, vector<coord_def> > distance_positions;
@@ -865,7 +865,7 @@ static bool _herd_wander_target(monster * mon)
     return false;
 }
 
-static bool _herd_ok(monster * mon)
+static bool _herd_ok(Monster * mon)
 {
     bool in_bounds = false;
     bool intermediate_range = false;
@@ -896,11 +896,11 @@ static bool _herd_ok(monster * mon)
 
 // Return true if we don't have to do anything to keep within an ok distance
 // of our band leader. (If no leader exists we don't have to do anything).
-static bool _band_ok(monster * mon)
+static bool _band_ok(Monster * mon)
 {
     // Don't have to worry about being close to the leader if no leader can be
     // found.
-    monster * leader = mon->get_band_leader();
+    Monster * leader = mon->get_band_leader();
 
     if (!leader)
         return true;
@@ -918,9 +918,9 @@ static bool _band_ok(monster * mon)
     return false;
 }
 
-void check_wander_target(monster* mon, bool isPacified)
+void check_wander_target(Monster* mon, bool isPacified)
 {
-    const monster *band_leader = mon->get_band_leader();
+    const Monster *band_leader = mon->get_band_leader();
     // default wander behaviour
     if (mon->pos() == mon->target
             // for batty bands, we want the logic in _band_ok to take
@@ -997,7 +997,7 @@ static void _build_level_exit_cache()
     }
 }
 
-bool mons_path_to_nearest_level_exit(monster* mon)
+bool mons_path_to_nearest_level_exit(Monster* mon)
 {
     mon->travel_path.clear();
 
@@ -1037,7 +1037,7 @@ bool mons_path_to_nearest_level_exit(monster* mon)
     return false;
 }
 
-void set_random_slime_target(monster* mon)
+void set_random_slime_target(Monster* mon)
 {
     // Strictly neutral slimes will go for the nearest item.
     for (distance_iterator ri(mon->pos(), true, false, you.current_vision);
@@ -1063,7 +1063,7 @@ end:
         set_random_target(mon);
 }
 
-static bool _can_safely_go_through(const monster * mon, const coord_def p)
+static bool _can_safely_go_through(const Monster * mon, const coord_def p)
 {
     ASSERT(map_bounds(p));
 
@@ -1087,7 +1087,7 @@ static bool _can_safely_go_through(const monster * mon, const coord_def p)
 //        where opacity_monmove() is fixed to include opacity_immob.
 //        Additionally wall monsters should be allowed to pathfind past
 //        stationary monsters in the corridor.
-bool can_go_straight(const monster* mon, const coord_def& p1,
+bool can_go_straight(const Monster* mon, const coord_def& p1,
                      const coord_def& p2)
 {
     // If no distance, then trivially true

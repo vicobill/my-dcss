@@ -6,7 +6,7 @@
 #include "player.h"
 #include "religion.h"
 
-static bool god_is_tracked(god_type god)
+static bool god_is_tracked(EGodType god)
 {
     // Gods who have funny piety mechanics and so aren't tracked.
     if (god == GOD_NO_GOD

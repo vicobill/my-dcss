@@ -101,13 +101,13 @@ private:
 class vision_iterator : public radius_iterator
 {
 public:
-    explicit vision_iterator(const actor& _who) :
+    explicit vision_iterator(const Actor& _who) :
         radius_iterator(_who.pos(), LOS_NONE), who(_who) {};
 
     void operator ++ ();
     void operator ++ (int);
 private:
-    const actor& who;
+    const Actor& who;
 };
 
 class adjacent_iterator : public iterator<forward_iterator_tag, coord_def>

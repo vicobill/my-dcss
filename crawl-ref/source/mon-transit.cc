@@ -69,7 +69,7 @@ m_transit_list *get_transit_list(const level_id &lid)
  * @param lid    The level.
  * @param m      The monster to add.
  **/
-void add_monster_to_transit(const level_id &lid, const monster& m)
+void add_monster_to_transit(const level_id &lid, const Monster& m)
 {
     ASSERT(m.alive());
 
@@ -107,7 +107,7 @@ void remove_monster_from_transit(const level_id &lid, mid_t mid)
     }
 }
 
-static void _handle_monster_leashing(monster& mon, bool using_stairs)
+static void _handle_monster_leashing(Monster& mon, bool using_stairs)
 {
     // Summoned monsters might have 'died' immediately upon being placed across floors.
     if (!mon.alive())
@@ -152,7 +152,7 @@ static void _level_place_followers(m_transit_list &m)
             }
 
             // Now that the monster is onlevel, we can safely apply traps to it.
-            if (monster* new_mon = monster_by_mid(mon->mons.mid))
+            if (Monster* new_mon = monster_by_mid(mon->mons.mid))
             {
                 _handle_monster_leashing(*new_mon, using_stairs);
                 new_mon->trigger_movement_effects();
@@ -187,7 +187,7 @@ void place_followers()
     _place_lost_ones(_level_place_followers);
 }
 
-static void _place_oka_duel_target(monster* mons)
+static void _place_oka_duel_target(Monster* mons)
 {
     // It's possible for kobolds to have shorter LoS than the default min
     // placement distance, so place enemies closer to them.
@@ -211,7 +211,7 @@ static void _place_oka_duel_target(monster* mons)
         mons->move_to(targ);
 }
 
-static monster* _place_lost_monster(follower &f)
+static Monster* _place_lost_monster(follower &f)
 {
     dprf("Placing lost one: %s", f.mons.name(DESC_PLAIN, true).c_str());
 
@@ -222,7 +222,7 @@ static monster* _place_lost_monster(follower &f)
     bool near_player = f.mons.props.exists(OKAWARU_DUEL_ABANDONED_KEY)
                        || f.mons.props.exists(OKAWARU_DUEL_CURRENT_KEY);
 
-    if (monster* mons = f.place(near_player))
+    if (Monster* mons = f.place(near_player))
     {
         // Try to place current duel targets 3-5 spaces away from the player
         if (f.mons.props.exists(OKAWARU_DUEL_CURRENT_KEY))
@@ -265,7 +265,7 @@ static void _level_place_lost_monsters(m_transit_list &m)
             continue;
         }
 
-        if (monster* new_mon =_place_lost_monster(*mon))
+        if (Monster* new_mon =_place_lost_monster(*mon))
         {
             _handle_monster_leashing(*new_mon, using_stairs);
             new_mon->trigger_movement_effects();
@@ -290,7 +290,7 @@ void apply_daction_to_transit(daction_type act)
         m_transit_list* m = &entry.second;
         for (auto j = m->begin(); j != m->end(); ++j)
         {
-            monster* mon = &j->mons;
+            Monster* mon = &j->mons;
             if (mons_matches_daction(mon, act))
                 apply_daction_to_mons(mon, act, false, true);
 
@@ -319,7 +319,7 @@ int count_daction_in_transit(daction_type act)
 //////////////////////////////////////////////////////////////////////////
 // follower
 
-follower::follower(const monster& m) : mons(m), items()
+follower::follower(const Monster& m) : mons(m), items()
 {
     ASSERT(m.alive());
     load_mons_items();
@@ -334,11 +334,11 @@ void follower::load_mons_items()
             items[i].clear();
 }
 
-monster* follower::place(bool near_player)
+Monster* follower::place(bool near_player)
 {
     ASSERT(mons.alive());
 
-    monster *m = get_free_monster();
+    Monster *m = get_free_monster();
     if (!m)
         return nullptr;
 
@@ -357,7 +357,7 @@ monster* follower::place(bool near_player)
 #if TAG_MAJOR_VERSION == 34
         // fix up some potential cloned monsters for beogh chars.
         // see comments on maybe_bad_priest monster and in tags.cc for details
-        monster *dup_m = monster_by_mid(m->mid);
+        Monster *dup_m = monster_by_mid(m->mid);
         if (dup_m && maybe_bad_priest_monster(*dup_m))
             fixup_bad_priest_monster(*dup_m);
         // any clones not covered under maybe_bad_priest_monster will result
@@ -377,11 +377,11 @@ monster* follower::place(bool near_player)
     return nullptr;
 }
 
-monster* follower::peek()
+Monster* follower::peek()
 {
     ASSERT(mons.alive());
 
-    monster *m = get_free_monster();
+    Monster *m = get_free_monster();
     if (!m)
         return nullptr;
 
@@ -392,7 +392,7 @@ monster* follower::peek()
     return m;
 }
 
-void follower::restore_mons_items(monster& m)
+void follower::restore_mons_items(Monster& m)
 {
     for (int i = 0; i < NUM_MONSTER_SLOTS; ++i)
     {
@@ -429,7 +429,7 @@ void follower::read_from_prop(CrawlVector& vec)
     transit_start_time = vec[NUM_MONSTER_SLOTS + 1].get_int();
 }
 
-static bool _mons_can_follow_player_from(const monster &mons,
+static bool _mons_can_follow_player_from(const Monster &mons,
                                          const coord_def from,
                                          bool within_level = false)
 {
@@ -476,7 +476,7 @@ static bool _tag_follower_at(const coord_def &pos, const coord_def &from)
     if (!in_bounds(pos) || pos == from)
         return false;
 
-    monster* fol = monster_at(pos);
+    Monster* fol = monster_at(pos);
     if (fol == nullptr)
         return false;
 
@@ -541,7 +541,7 @@ static bool _transport_follower_at(const coord_def &pos, const coord_def &from)
     if (!in_bounds(pos) || pos == from)
         return false;
 
-    monster* fol = monster_at(pos);
+    Monster* fol = monster_at(pos);
     if (fol == nullptr)
         return false;
 

@@ -24,7 +24,7 @@
 struct mgen_data
 {
     // Monster type.
-    monster_type    cls;
+    EMonsterType    cls;
 
     // Determines the behaviour of the monster after it is generated. This
     // behaviour is an unholy combination of monster attitude
@@ -34,7 +34,7 @@ struct mgen_data
 
     // Who summoned this monster?  Important to know for death accounting
     // and the summon cap. nullptr is no summoner.
-    const actor*    summoner;
+    const Actor*    summoner;
 
     // For summoned monsters, this is a measure of how long the summon will
     // hang around, measured in aut. Use 0 for monsters that aren't summoned
@@ -72,12 +72,12 @@ struct mgen_data
     // What god the monster worships, if any. Used for monsters that
     // are god gifts, to indicate which god sent them, and by priest
     // monsters, to indicate whose priest they are.
-    god_type        god;
+    EGodType        god;
 
     // If the monster is zombie-like, or a specialised draconian, this
     // is the base monster that the monster is based on - should be
     // set to MONS_NO_MONSTER when not used.
-    monster_type    base_type;
+    EMonsterType    base_type;
 
     // The colour of the monster, or COLOUR_UNDEF for col:any
     int             colour;
@@ -104,7 +104,7 @@ struct mgen_data
     string          non_actor_summoner;
 
     // This simply stores the initial shape-shifter type.
-    monster_type    initial_shifter;
+    EMonsterType    initial_shifter;
 
     // Some predefined vaults (aka maps) include flags to suppress random
     // generation of monsters. When generating monsters, this is a mask of
@@ -123,12 +123,12 @@ struct mgen_data
 
     seen_context_type announce_type;
 
-    mgen_data(monster_type mt = RANDOM_MONSTER,
+    mgen_data(EMonsterType mt = RANDOM_MONSTER,
               beh_type beh = BEH_HOSTILE,
               const coord_def &p = coord_def(-1, -1),
               unsigned short mfoe = MHITNOT,
               mgen_flags genflags = MG_NONE,
-              god_type which_god = GOD_NO_GOD)
+              EGodType which_god = GOD_NO_GOD)
 
         : cls(mt), behaviour(beh), summoner(nullptr), summon_duration(0),
           summon_type(0), pos(p), foe(mfoe), flags(genflags), god(which_god),
@@ -163,7 +163,7 @@ struct mgen_data
         return *this;
     }
 
-    mgen_data &set_base(monster_type base)
+    mgen_data &set_base(EMonsterType base)
     {
         base_type = base;
         return *this;
@@ -179,7 +179,7 @@ struct mgen_data
         return *this;
     }
 
-    mgen_data &set_summoned(const actor* _summoner, int _summon_type,
+    mgen_data &set_summoned(const Actor* _summoner, int _summon_type,
                             int duration = 0, bool abjurable = true,
                             bool dependent = true)
     {
@@ -237,7 +237,7 @@ struct mgen_data
     // Mark this monster as copying the summon/charm status of another monster.
     // (For instance, to ensure that you can't get permanently friendly
     // monsters by charming certain things.)
-    mgen_data &copy_from_parent(const actor* mon)
+    mgen_data &copy_from_parent(const Actor* mon)
     {
         // XXX: Otherwise charmed monsters will produce unrewarding children since
         //      they were 'created friendly'.
@@ -266,17 +266,17 @@ struct mgen_data
                                       || summon_duration > 0
                                       || (summoner != nullptr && !(flags & (MG_BAND_MINION | MG_COPY_PARENT))); }
 
-    static mgen_data sleeper_at(monster_type what,
+    static mgen_data sleeper_at(EMonsterType what,
                                 const coord_def &where,
                                 mgen_flags genflags = MG_NONE)
     {
         return mgen_data(what, BEH_SLEEP, where, MHITNOT, genflags);
     }
 
-    static mgen_data hostile_at(monster_type mt,
+    static mgen_data hostile_at(EMonsterType mt,
                                 bool alert = false,
                                 const coord_def &p = coord_def(-1, -1),
-                                god_type god = GOD_NO_GOD)
+                                EGodType god = GOD_NO_GOD)
 
     {
         return mgen_data(mt, BEH_HOSTILE, p, alert ? MHITYOU : MHITNOT,

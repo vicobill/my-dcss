@@ -492,7 +492,7 @@ void DungeonCellBuffer::pack_foreground(int x, int y, const packed_cell &cell)
         const item_def* item = cell.map_knowledge.item();
         if (item)
         {
-            spell_type spell = static_cast<spell_type>(item->plus);
+            ESpellType spell = static_cast<ESpellType>(item->plus);
             const tileidx_t school1 = tileidx_parchment_overlay(spell, 0);
             const tileidx_t school2 = tileidx_parchment_overlay(spell, 1);
 

@@ -201,7 +201,7 @@ namespace arena
 
     static int  summon_throttle     = INT_MAX;
 
-    static vector<monster_type> uniques_list;
+    static vector<EMonsterType> uniques_list;
     static vector<int> a_spawners;
     static vector<int> b_spawners;
     static int8_t           to_respawn[MAX_MONSTERS];
@@ -222,7 +222,7 @@ namespace arena
     static level_id place(BRANCH_DEPTHS, 1);
     static string arena_log;
 
-    static void adjust_spells(monster* mons, bool no_summons, bool no_animate)
+    static void adjust_spells(Monster* mons, bool no_summons, bool no_animate)
     {
         monster_spells &spells(mons->spells);
         erase_if(spells, [&](const mon_spell_slot &t) {
@@ -241,7 +241,7 @@ namespace arena
         }
     }
 
-    static void list_eq(const monster *mon)
+    static void list_eq(const Monster *mon)
     {
         if (!Options.arena_list_eq || file == nullptr)
             return;
@@ -280,7 +280,7 @@ namespace arena
                 if (!in_bounds(loc))
                     break;
 
-                const monster* mon = dgn_place_monster(spec, loc, false, true, false);
+                const Monster* mon = dgn_place_monster(spec, loc, false, true, false);
                 if (!mon)
                 {
                     game_ended_with_error(
@@ -771,14 +771,14 @@ namespace arena
             if (fac.friendly)
                 spec.attitude = ATT_FRIENDLY;
 
-            monster *mon = dgn_place_monster(spec, pos, false, true);
+            Monster *mon = dgn_place_monster(spec, pos, false, true);
 
             if (!mon && fac.active_members == 0 && monster_at(pos))
             {
                 // We have no members left, so to prevent the round
                 // from ending attempt to displace whatever is in
                 // our position.
-                monster& other = *monster_at(pos);
+                Monster& other = *monster_at(pos);
 
                 if (to_respawn[other.mindex()] == -1)
                 {
@@ -966,7 +966,7 @@ namespace arena
         crawl_view.init_geometry();
         expand_mlist(5);
 
-        for (monster_type i = MONS_0; i < NUM_MONSTERS; ++i)
+        for (EMonsterType i = MONS_0; i < NUM_MONSTERS; ++i)
         {
             if (i == MONS_PLAYER_GHOST)
                 continue;
@@ -1092,13 +1092,13 @@ namespace arena
 
 // Various arena callbacks
 
-monster_type arena_pick_random_monster(const level_id &place)
+EMonsterType arena_pick_random_monster(const level_id &place)
 {
     if (arena::random_uniques)
     {
-        const vector<monster_type> &uniques = arena::uniques_list;
+        const vector<EMonsterType> &uniques = arena::uniques_list;
 
-        const monster_type type = uniques[random2(uniques.size())];
+        const EMonsterType type = uniques[random2(uniques.size())];
         you.unique_creatures.set(type, false);
 
         return type;
@@ -1109,7 +1109,7 @@ monster_type arena_pick_random_monster(const level_id &place)
 
     for (int tries = 0; tries <= NUM_MONSTERS; tries++)
     {
-        monster_type mons = pick_monster_by_hash(place.branch,
+        EMonsterType mons = pick_monster_by_hash(place.branch,
             ++arena::cycle_random_pos);
 
         if (arena_veto_random_monster(mons))
@@ -1123,7 +1123,7 @@ monster_type arena_pick_random_monster(const level_id &place)
                      arena::place.describe().c_str()));
 }
 
-bool arena_veto_random_monster(monster_type type)
+bool arena_veto_random_monster(EMonsterType type)
 {
     if (mons_is_tentacle_or_tentacle_segment(type))
         return true;
@@ -1166,7 +1166,7 @@ bool arena_veto_place_monster(const mgen_data &mg, bool first_band_member,
 
 // XXX: Still having some trouble with book-keeping if a slime creature
 // is placed via splitting.
-void arena_placed_monster(monster* mons)
+void arena_placed_monster(Monster* mons)
 {
     if (mons_is_tentacle_or_tentacle_segment(mons->type))
         ; // we don't count tentacles or tentacle segments, even free-standing
@@ -1236,7 +1236,7 @@ void arena_placed_monster(monster* mons)
 }
 
 // Take care of respawning slime creatures merging and then splitting.
-void arena_split_monster(monster* split_from, monster* split_to)
+void arena_split_monster(Monster* split_from, Monster* split_to)
 {
     if (!arena::respawn)
         return;
@@ -1250,7 +1250,7 @@ void arena_split_monster(monster* split_from, monster* split_to)
     arena::to_respawn[split_to->mindex()] = member_idx;
 }
 
-void arena_monster_died(monster* mons, killer_type killer,
+void arena_monster_died(Monster* mons, killer_type killer,
                         int killer_index, bool silent, const item_def* corpse)
 {
     if (mons_is_tentacle_or_tentacle_segment(mons->type))

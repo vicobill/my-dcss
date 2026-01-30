@@ -8,6 +8,6 @@ void catchup_dactions();
 void update_daction_counters(LevelInfo *lev);
 unsigned int query_daction_counter(daction_type c);
 
-bool mons_matches_daction(const monster* mon, daction_type act);
-void apply_daction_to_mons(monster* mons, daction_type act, bool local,
+bool mons_matches_daction(const Monster* mon, daction_type act);
+void apply_daction_to_mons(Monster* mons, daction_type act, bool local,
                            bool in_transit);

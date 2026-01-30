@@ -91,7 +91,7 @@ void invalidate_agrid(bool recheck_new)
         no_areas = false;
 }
 
-void areas_actor_moved(const actor* act, const coord_def& oldpos)
+void areas_actor_moved(const Actor* act, const coord_def& oldpos)
 {
     UNUSED(oldpos);
     if (act->alive() &&
@@ -110,7 +110,7 @@ void areas_actor_moved(const actor* act, const coord_def& oldpos)
 /// \details Adds some but not all of an actor's area effects (e.g. silence)
 /// to the area grid (\ref _agrid) and center (\ref _agrid_centres) caches.
 /// Sets \ref no_areas to false if the actor generates those area effects.
-static void _actor_areas(actor *a)
+static void _actor_areas(Actor *a)
 {
     int r;
 
@@ -385,7 +385,7 @@ void create_sanctuary(const coord_def& center, int time)
     int       blood_count = 0;
     int       scare_count = 0;
     int       cloud_count = 0;
-    monster* seen_mon    = nullptr;
+    Monster* seen_mon    = nullptr;
 
     int shape = random2(4);
     for (radius_iterator ri(center, radius, C_SQUARE); ri; ++ri)
@@ -435,7 +435,7 @@ void create_sanctuary(const coord_def& center, int time)
         // Scare all attacking monsters inside sanctuary, and make
         // all friendly monsters inside sanctuary stop attacking and
         // move towards the player.
-        if (monster* mon = monster_at(pos))
+        if (Monster* mon = monster_at(pos))
         {
             if (mon->friendly())
             {
@@ -502,19 +502,19 @@ int shrinking_aoe_range(int dur)
 /////////////
 // Silence
 
-int player::silence_radius() const
+int Player::silence_radius() const
 {
     return shrinking_aoe_range(duration[DUR_SILENCE]);
 }
 
-int player::demon_silence_radius() const
+int Player::demon_silence_radius() const
 {
     if (you.get_mutation_level(MUT_SILENCE_AURA))
         return 1;
     return -1;
 }
 
-int monster::silence_radius() const
+int Monster::silence_radius() const
 {
     if (type == MONS_SILENT_SPECTRE)
         return 10;
@@ -529,7 +529,7 @@ int monster::silence_radius() const
     return shrinking_aoe_range(moddur);
 }
 
-int monster::demon_silence_radius() const
+int Monster::demon_silence_radius() const
 {
     return -1;
 }
@@ -556,12 +556,12 @@ bool haloed(const coord_def& p)
     return _check_agrid_flag(p, areaprop::halo);
 }
 
-bool actor::haloed() const
+bool Actor::haloed() const
 {
     return ::haloed(pos());
 }
 
-int player::halo_radius() const
+int Player::halo_radius() const
 {
     int size = -1;
 
@@ -584,7 +584,7 @@ int player::halo_radius() const
     return size;
 }
 
-static int _mons_class_halo_radius(monster_type type)
+static int _mons_class_halo_radius(EMonsterType type)
 {
     // The values here depend on 1. power, 2. sentience. Thus, high-ranked
     // sentient celestials have really big haloes, while holy animals get
@@ -612,7 +612,7 @@ static int _mons_class_halo_radius(monster_type type)
     }
 }
 
-int monster::halo_radius() const
+int Monster::halo_radius() const
 {
     int size = -1;
 
@@ -640,12 +640,12 @@ int monster::halo_radius() const
 // Leda's Liquefaction
 //
 
-int player::liquefying_radius() const
+int Player::liquefying_radius() const
 {
     return shrinking_aoe_range(duration[DUR_LIQUEFYING]);
 }
 
-int monster::liquefying_radius() const
+int Monster::liquefying_radius() const
 {
     if (!has_ench(ENCH_LIQUEFYING))
         return -1;
@@ -730,12 +730,12 @@ bool umbraed(const coord_def& p)
 }
 
 // Whether actor is in an umbra.
-bool actor::umbraed() const
+bool Actor::umbraed() const
 {
     return ::umbraed(pos());
 }
 
-int player::umbra_radius() const
+int Player::umbra_radius() const
 {
     int size = -1;
 
@@ -761,7 +761,7 @@ int player::umbra_radius() const
     return size;
 }
 
-int monster::umbra_radius() const
+int Monster::umbra_radius() const
 {
     int size = -1;
 

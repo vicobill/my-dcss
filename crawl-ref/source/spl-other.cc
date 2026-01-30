@@ -28,7 +28,7 @@
 #include "timed-effects.h"
 #include "view.h"
 
-spret cast_sublimation_of_blood(int pow, bool fail)
+ESpret cast_sublimation_of_blood(int pow, bool fail)
 {
     bool success = false;
 
@@ -64,10 +64,10 @@ spret cast_sublimation_of_blood(int pow, bool fail)
             mpr("Your attempt to draw power from your own body fails.");
     }
 
-    return success ? spret::success : spret::abort;
+    return success ? ESpret::success : ESpret::abort;
 }
 
-spret cast_death_channel(int pow, god_type god, bool fail)
+ESpret cast_death_channel(int pow, EGodType god, bool fail)
 {
     fail_check();
     mpr("Malign forces permeate your being, awaiting release.");
@@ -78,7 +78,7 @@ spret cast_death_channel(int pow, god_type god, bool fail)
     if (god != GOD_NO_GOD)
         you.attribute[ATTR_DIVINE_DEATH_CHANNEL] = static_cast<int>(god);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 static bool _dismiss_dead()
@@ -89,7 +89,7 @@ static bool _dismiss_dead()
         if (!*mi)
             continue;
 
-        monster &mon = **mi;
+        Monster &mon = **mi;
         if (!mon.was_created_by(you, SPELL_ANIMATE_DEAD))
             continue;
 
@@ -100,7 +100,7 @@ static bool _dismiss_dead()
     return found;
 }
 
-spret cast_animate_dead(int pow, bool fail)
+ESpret cast_animate_dead(int pow, bool fail)
 {
     fail_check();
 
@@ -112,7 +112,7 @@ spret cast_animate_dead(int pow, bool fail)
     you.increase_duration(DUR_ANIMATE_DEAD, 20 + random2(1 + pow), 100);
     you.props[ANIMATE_DEAD_POWER_KEY] = pow;
 
-    return spret::success;
+    return ESpret::success;
 }
 
 void do_player_recall(recall_t type)
@@ -157,7 +157,7 @@ void do_player_recall(recall_t type)
 
 // Remind a recalled ally (or one skipped due to proximity) not to run
 // away or wander off.
-void recall_orders(monster *mons)
+void recall_orders(Monster *mons)
 {
     // FIXME: is this okay for berserk monsters? We still want them to
     // stick around...
@@ -170,7 +170,7 @@ void recall_orders(monster *mons)
     mons->behaviour = BEH_SEEK;
 
     // Don't pursue distant enemies
-    const actor *foe = mons->get_foe();
+    const Actor *foe = mons->get_foe();
     if (foe && !you.can_see(*foe))
         mons->foe = MHITYOU;
 }
@@ -179,7 +179,7 @@ void recall_orders(monster *mons)
 // our current level. Returns whether this monster was successfully recalled.
 bool try_recall(mid_t mid)
 {
-    monster* mons = monster_by_mid(mid);
+    Monster* mons = monster_by_mid(mid);
     // Either it's dead or off-level.
     if (!mons)
         return recall_offlevel_ally(mid);
@@ -227,7 +227,7 @@ static bool _grid_is_passwallable(coord_def pos)
             && !is_temp_terrain(pos);
 }
 
-bool passwall_simplified_check(const actor &act)
+bool passwall_simplified_check(const Actor &act)
 {
     for (adjacent_iterator ai(act.pos(), true); ai; ++ai)
         if (_grid_is_passwallable(*ai))
@@ -235,7 +235,7 @@ bool passwall_simplified_check(const actor &act)
     return false;
 }
 
-passwall_path::passwall_path(const actor &act, const coord_def& dir, int max_range)
+passwall_path::passwall_path(const Actor &act, const coord_def& dir, int max_range)
     : start(act.pos()), delta(dir.sgn()),
       range(max_range),
       dest_found(false)
@@ -325,7 +325,7 @@ bool passwall_path::is_valid(string *fail_msg) const
             *fail_msg = "You sense an overwhelming volume of rock.";
         return false;
     }
-    const monster *mon = monster_at(actual_dest);
+    const Monster *mon = monster_at(actual_dest);
     if (cell_is_solid(actual_dest) || (mon && mon->is_stationary()))
     {
         if (fail_msg)
@@ -372,15 +372,15 @@ bool passwall_path::check_moveto() const
 
 }
 
-spret cast_passwall(const coord_def& c, int pow, bool fail)
+ESpret cast_passwall(const coord_def& c, int pow, bool fail)
 {
     // prompt player to end position-based ice spells
     if (cancel_harmful_move(false))
-        return spret::abort;
+        return ESpret::abort;
 
     // held away from the wall
     if (you.is_constricted())
-        return spret::abort;
+        return ESpret::abort;
 
     coord_def delta = c - you.pos();
     passwall_path p(you, delta, spell_range(SPELL_PASSWALL, &you));
@@ -390,7 +390,7 @@ spret cast_passwall(const coord_def& c, int pow, bool fail)
     {
         if (fail_msg.size())
             mpr(fail_msg);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -408,7 +408,7 @@ spret cast_passwall(const coord_def& c, int pow, bool fail)
         you.props[PASSWALL_ARMOUR_KEY].get_int() = 5 + div_rand_round(pow, 10);
         you.redraw_armour_class = true;
 
-        return spret::success;
+        return ESpret::success;
     }
 
     // at this point, the spell failed or was cancelled. Does it cost MP?
@@ -422,14 +422,14 @@ spret cast_passwall(const coord_def& c, int pow, bool fail)
         // are standing next to the map edge, which is a leak of sorts, but
         // already apparent from the targeting (and we leak this info all over
         // the place, really).
-        return spret::abort;
+        return ESpret::abort;
     }
-    return spret::success;
+    return ESpret::success;
 }
 
 static int _intoxicate_monsters(coord_def where, int pow, bool tracer)
 {
-    monster* mons = monster_at(where);
+    Monster* mons = monster_at(where);
     if (mons == nullptr
         || mons_intel(*mons) < I_HUMAN
         || mons->clarity()
@@ -454,7 +454,7 @@ static int _intoxicate_monsters(coord_def where, int pow, bool tracer)
     return tracer ? 1 : 0;
 }
 
-spret cast_intoxicate(int pow, bool fail, bool tracer)
+ESpret cast_intoxicate(int pow, bool fail, bool tracer)
 {
     if (tracer)
     {
@@ -462,7 +462,7 @@ spret cast_intoxicate(int pow, bool fail, bool tracer)
             return _intoxicate_monsters(where, 0, true);
         }, you.pos());
 
-        return work > 0 ? spret::success : spret::abort;
+        return work > 0 ? ESpret::success : ESpret::abort;
     }
 
     fail_check();
@@ -479,7 +479,7 @@ spret cast_intoxicate(int pow, bool fail, bool tracer)
         you.redraw_evasion = true;
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
 vector<coord_def> find_sigil_locations(bool tracer)
@@ -498,7 +498,7 @@ vector<coord_def> find_sigil_locations(bool tracer)
     return positions;
 }
 
-spret cast_sigil_of_binding(int pow, bool fail, bool tracer)
+ESpret cast_sigil_of_binding(int pow, bool fail, bool tracer)
 {
     // Fill list of viable locations to create the sigil (keeping separate lists
     // for distance 1 and 2)
@@ -518,13 +518,13 @@ spret cast_sigil_of_binding(int pow, bool fail, bool tracer)
     // to simply fail at cast time.
     bool success = !(sigil_pos_d1.empty() && sigil_pos_d2.empty());
     if (tracer)
-        return success ? spret::success : spret::abort;
+        return success ? ESpret::success : ESpret::abort;
 
     fail_check();
     if (!success)
     {
         mpr("There was nowhere nearby to inscribe sigils!");
-        return spret::success;
+        return ESpret::success;
     }
 
     // Remove any old sigil that may still be active.
@@ -578,10 +578,10 @@ spret cast_sigil_of_binding(int pow, bool fail, bool tracer)
     else
         mpr("You inscribe a binding sigil.");
 
-    return spret::success;
+    return ESpret::success;
 }
 
-void trigger_binding_sigil(actor& actor)
+void trigger_binding_sigil(Actor& actor)
 {
     if (actor.is_binding_sigil_immune())
     {
@@ -603,7 +603,7 @@ void trigger_binding_sigil(actor& actor)
         return;
     }
 
-    monster* m = actor.as_monster();
+    Monster* m = actor.as_monster();
     const int pow = calc_spell_power(SPELL_SIGIL_OF_BINDING);
     const int dur = max(2, random_range(4 + div_rand_round(pow, 12),
                                         7 + div_rand_round(pow, 8))
@@ -623,7 +623,7 @@ void trigger_binding_sigil(actor& actor)
     revert_terrain_change(actor.pos(), TERRAIN_CHANGE_BINDING_SIGIL);
 }
 
-spret cast_spike_launcher(int pow, bool fail)
+ESpret cast_spike_launcher(int pow, bool fail)
 {
     fail_check();
 
@@ -640,7 +640,7 @@ spret cast_spike_launcher(int pow, bool fail)
 
     // Targeter should prevent this from happening.
     if (spot.origin())
-        return spret::abort;
+        return ESpret::abort;
 
     // Remove any existing spike launcher, if we have one
     if (you.duration[DUR_SPIKE_LAUNCHER_ACTIVE])
@@ -664,12 +664,12 @@ spret cast_spike_launcher(int pow, bool fail)
 
     mpr("You shape a spike launcher from a nearby wall.");
 
-    return spret::success;
+    return ESpret::success;
 }
 
-static void _fire_spike_launcher(monster* target, const coord_def& origin)
+static void _fire_spike_launcher(Monster* target, const coord_def& origin)
 {
-    bolt spike;
+    Bolt spike;
     zappy(ZAP_SPIKE_LAUNCHER, you.props[SPIKE_LAUNCHER_POWER].get_int(),
             false, spike);
     spike.source = target->pos();
@@ -750,10 +750,10 @@ void handle_spike_launcher(int delay)
         // the SPIKE_LAUNCHER_TIMER prop
         if (no_targets)
             continue;
-        vector<monster*> targets;
+        vector<Monster*> targets;
         for (adjacent_iterator ai(pos, false); ai; ++ai)
         {
-            if (monster* targ = monster_at(*ai))
+            if (Monster* targ = monster_at(*ai))
             {
                 if (!you.see_cell_no_trans(*ai) || targ->wont_attack()
                     || targ->is_firewood())

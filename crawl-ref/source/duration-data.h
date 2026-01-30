@@ -57,7 +57,7 @@ static void _end_bullseye()
 {
     if (you.props.exists(BULLSEYE_TARGET_KEY))
     {
-        monster* targ = monster_by_mid(you.props[BULLSEYE_TARGET_KEY].get_int());
+        Monster* targ = monster_by_mid(you.props[BULLSEYE_TARGET_KEY].get_int());
         if (targ)
             targ->del_ench(ENCH_BULLSEYE_TARGET);
 

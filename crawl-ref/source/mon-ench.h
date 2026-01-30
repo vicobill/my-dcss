@@ -12,10 +12,10 @@
 #define SIMULACRUM_POWER_KEY "simulacrum power"
 #define FROZEN_IN_FEAR_KEY "mon_frozen_in_fear"
 
-class actor;
-class monster;
+class Actor;
+class Monster;
 
-void update_mons_cloud_ring(monster* mons);
+void update_mons_cloud_ring(Monster* mons);
 
 class mon_enchant
 {
@@ -34,20 +34,20 @@ public:
 
 public:
     mon_enchant(enchant_type e = ENCH_NONE,
-                const actor *whose = 0,
+                const Actor *whose = 0,
                 int dur = 0, int deg = 0,
                 ench_aura_type ench_is_aura = AURA_NO);
 
     killer_type killer() const;
     int kill_agent() const;
-    actor* agent() const;
+    Actor* agent() const;
 
     operator string () const;
     const char *kill_category_desc(kill_category) const;
     void merge_killer(kill_category who, mid_t whos);
     void cap_degree();
 
-    void set_duration(const monster* mons, const mon_enchant *exist);
+    void set_duration(const Monster* mons, const mon_enchant *exist);
 
     bool operator < (const mon_enchant &other) const
     {
@@ -64,8 +64,8 @@ public:
     mon_enchant operator + (const mon_enchant &other) const;
 
 private:
-    int modded_speed(const monster* mons, int hdplus) const;
-    int calc_duration(const monster* mons, const mon_enchant *added) const;
+    int modded_speed(const Monster* mons, int hdplus) const;
+    int calc_duration(const Monster* mons, const mon_enchant *added) const;
 };
 
 enchant_type name_to_ench(const char *name);

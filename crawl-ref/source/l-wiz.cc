@@ -27,7 +27,7 @@ LUAFN(wiz_quick_fsim)
     // quick and dirty, get av effective damage. Will crash if
     // monster can't be placed.
     string mon_name = luaL_checkstring(ls, 1);
-    monster_type mtype = get_monster_by_name(mon_name, true);
+    EMonsterType mtype = get_monster_by_name(mon_name, true);
     if (mtype == MONS_PROGRAM_BUG)
     {
         string err = make_stringf("No such monster: '%s'.", mon_name.c_str());

@@ -22,31 +22,31 @@ enum aff_type // sign and non-zeroness matters
     AFF_MULTIPLE,    // Passes through multiple times
 };
 
-class targeter;
+class Targeter;
 
 // radius_iterator might be better, but the code is too incomprehensible
 // to subclass
 class targeting_iterator : public rectangle_iterator
 {
 public:
-    targeting_iterator(targeter &t, aff_type _threshold);
+    targeting_iterator(Targeter &t, aff_type _threshold);
     void operator ++() override;
     aff_type is_affected();
 
 private:
-    targeter &tgt;
+    Targeter &tgt;
     aff_type threshold;
 };
 
-class targeter
+class Targeter
 {
 public:
-    targeter() :  agent(nullptr), obeys_mesmerise(false) {};
-    virtual ~targeter() {};
+    Targeter() :  agent(nullptr), obeys_mesmerise(false) {};
+    virtual ~Targeter() {};
 
     coord_def origin;
     coord_def aim;
-    const actor* agent;
+    const Actor* agent;
     string why_not;
     bool obeys_mesmerise; // whether the rendering of ranges should take into account mesmerise effects
 
@@ -66,12 +66,12 @@ protected:
     bool anyone_there(coord_def loc);
 };
 
-class targeter_beam : public targeter
+class TargeterBeam : public Targeter
 {
 public:
-    targeter_beam(const actor *act, int range, zap_type zap, int pow,
+    TargeterBeam(const Actor *act, int range, zap_type zap, int pow,
                    int min_expl_rad, int max_expl_rad);
-    bolt beam;
+    Bolt beam;
     virtual bool set_aim(coord_def a) override;
     bool valid_aim(coord_def a) override;
     bool can_affect_outside_range() override;
@@ -80,8 +80,8 @@ public:
     bool harmful_to_player() override;
 protected:
     vector<coord_def> path_taken; // Path beam took.
-    void set_explosion_aim(bolt tempbeam);
-    void set_explosion_target(bolt &tempbeam);
+    void set_explosion_aim(Bolt tempbeam);
+    void set_explosion_target(Bolt &tempbeam);
     int min_expl_rad, max_expl_rad;
     int range;
 private:
@@ -89,7 +89,7 @@ private:
     explosion_map exp_map_min, exp_map_max;
 };
 
-class targeter_view : public targeter
+class targeter_view : public Targeter
 {
 public:
     targeter_view();
@@ -97,10 +97,10 @@ public:
     aff_type is_affected(coord_def loc) override;
 };
 
-class targeter_smite : public targeter
+class TargeterSmite : public Targeter
 {
 public:
-    targeter_smite(const actor *act, int range = LOS_RADIUS,
+    TargeterSmite(const Actor *act, int range = LOS_RADIUS,
                     int exp_min = 0, int exp_max = 0,
                     bool harmless_to_player = false,
                     bool wall_ok = false, bool monster_okay = true,
@@ -123,10 +123,10 @@ private:
     bool (*affects_pos)(const coord_def &);
 };
 
-class targeter_permafrost : public targeter_smite
+class targeter_permafrost : public TargeterSmite
 {
 public:
-    targeter_permafrost(const actor &act);
+    targeter_permafrost(const Actor &act);
     aff_type is_affected(coord_def loc) override;
 private:
     set<coord_def> targets;
@@ -134,7 +134,7 @@ private:
     bool single_target;
 };
 
-class targeter_walljump : public targeter_smite
+class targeter_walljump : public TargeterSmite
 {
 public:
     targeter_walljump();
@@ -142,29 +142,29 @@ public:
     bool valid_aim(coord_def a) override;
 };
 
-class targeter_transference : public targeter_smite
+class targeter_transference : public TargeterSmite
 {
 public:
-    targeter_transference(const actor *act, int aoe);
+    targeter_transference(const Actor *act, int aoe);
     bool valid_aim(coord_def a) override;
     bool affects_monster(const monster_info& mon) override;
 };
 
-class targeter_inner_flame : public targeter_smite
+class targeter_inner_flame : public TargeterSmite
 {
 public:
-    targeter_inner_flame(const actor *act, int range);
+    targeter_inner_flame(const Actor *act, int range);
     bool valid_aim(coord_def a) override;
 };
 
-class targeter_simulacrum : public targeter_smite
+class targeter_simulacrum : public TargeterSmite
 {
 public:
-    targeter_simulacrum(const actor *act, int range);
+    targeter_simulacrum(const Actor *act, int range);
     bool valid_aim(coord_def a) override;
 };
 
-class targeter_unravelling : public targeter_smite
+class targeter_unravelling : public TargeterSmite
 {
 public:
     targeter_unravelling();
@@ -172,17 +172,17 @@ public:
     bool set_aim(coord_def a) override;
 };
 
-class targeter_fragment : public targeter_smite
+class targeter_fragment : public TargeterSmite
 {
 public:
-    targeter_fragment(const actor *act, int power, int range = LOS_RADIUS);
+    targeter_fragment(const Actor *act, int power, int range = LOS_RADIUS);
     bool set_aim(coord_def a) override;
     bool valid_aim(coord_def a) override;
 private:
     int pow;
 };
 
-class targeter_airstrike : public targeter
+class targeter_airstrike : public Targeter
 {
 public:
     targeter_airstrike();
@@ -193,26 +193,26 @@ public:
     bool can_affect_unseen() override { return true; }; // show empty space outside LOS
 };
 
-class targeter_passage : public targeter_smite
+class targeter_passage : public TargeterSmite
 {
 public:
     targeter_passage(int _range);
     aff_type is_affected(coord_def loc) override;
 };
 
-class targeter_reach : public targeter
+class targeter_reach : public Targeter
 {
 public:
-    targeter_reach(const actor* act, int ran = 1);
+    targeter_reach(const Actor* act, int ran = 1);
     int range;
     bool valid_aim(coord_def a) override;
     aff_type is_affected(coord_def loc) override;
 };
 
-class targeter_cleave : public targeter
+class targeter_cleave : public Targeter
 {
 public:
-    targeter_cleave(const actor* act, coord_def target, int range);
+    targeter_cleave(const Actor* act, coord_def target, int range);
     aff_type is_affected(coord_def loc) override;
     bool valid_aim(coord_def) override;
     bool set_aim(coord_def a) override;
@@ -221,10 +221,10 @@ private:
     int range;
 };
 
-class targeter_cloud : public targeter
+class targeter_cloud : public Targeter
 {
 public:
-    targeter_cloud(const actor* act, cloud_type ctype, int range = LOS_RADIUS,
+    targeter_cloud(const Actor* act, cloud_type ctype, int range = LOS_RADIUS,
                    int count_min = 8, int count_max = 10);
     bool set_aim(coord_def a) override;
     bool valid_aim(coord_def a) override;
@@ -238,17 +238,17 @@ public:
     vector<vector<coord_def> > queue;
 };
 
-class targeter_splash : public targeter_beam
+class targeter_splash : public TargeterBeam
 {
 public:
-    targeter_splash(const actor *act, int ran, int pow);
+    targeter_splash(const Actor *act, int ran, int pow);
     aff_type is_affected(coord_def loc) override;
 };
 
-class targeter_radius : public targeter
+class TargeterRadius : public Targeter
 {
 public:
-    targeter_radius(const actor *act, los_type _los = LOS_DEFAULT,
+    TargeterRadius(const Actor *act, los_type _los = LOS_DEFAULT,
                     int ran = LOS_RADIUS, int ran_max = 0, int ran_min = 0,
                     int ran_maybe = 0);
     bool valid_aim(coord_def a) override;
@@ -258,52 +258,52 @@ private:
     int range, range_max, range_min, range_maybe;
 };
 
-// like targeter_radius, but converts all AFF_YESes to AFF_MAYBE
-class targeter_maybe_radius : public targeter_radius
+// like TargeterRadius, but converts all AFF_YESes to AFF_MAYBE
+class targeter_maybe_radius : public TargeterRadius
 {
 public:
-    targeter_maybe_radius(const actor *act, los_type _los = LOS_DEFAULT,
+    targeter_maybe_radius(const Actor *act, los_type _los = LOS_DEFAULT,
                   int ran = LOS_RADIUS, int ran_max = 0, int ran_min = 0)
-        : targeter_radius(act, _los, ran, ran_max, ran_min)
+        : TargeterRadius(act, _los, ran, ran_max, ran_min)
     { }
 
     virtual aff_type is_affected(coord_def loc) override
     {
-        if (targeter_radius::is_affected(loc))
+        if (TargeterRadius::is_affected(loc))
             return AFF_MAYBE;
         else
             return AFF_NO;
     }
 };
 
-class targeter_refrig : public targeter_radius
+class targeter_refrig : public TargeterRadius
 {
 public:
-    targeter_refrig(actor *act)
-        : targeter_radius(act, LOS_NO_TRANS, LOS_RADIUS, 0, 1)
+    targeter_refrig(Actor *act)
+        : TargeterRadius(act, LOS_NO_TRANS, LOS_RADIUS, 0, 1)
     { }
 
     aff_type is_affected(coord_def loc) override;
 };
 
-class targeter_flame_wave : public targeter_radius
+class targeter_flame_wave : public TargeterRadius
 {
 public:
     targeter_flame_wave(int _range);
     aff_type is_affected(coord_def loc) override;
 };
 
-class targeter_siphon_essence : public targeter_radius
+class targeter_siphon_essence : public TargeterRadius
 {
 public:
     targeter_siphon_essence();
     aff_type is_affected(coord_def loc) override;
 };
 
-class targeter_thunderbolt : public targeter
+class targeter_thunderbolt : public Targeter
 {
 public:
-    targeter_thunderbolt(const actor *act, int r, coord_def _prev);
+    targeter_thunderbolt(const Actor *act, int r, coord_def _prev);
 
     bool valid_aim(coord_def a) override;
     bool set_aim(coord_def a) override;
@@ -315,10 +315,10 @@ private:
     int range;
 };
 
-class targeter_cone : public targeter
+class targeter_cone : public Targeter
 {
 public:
-    targeter_cone(const actor *act, int r);
+    targeter_cone(const Actor *act, int r);
 
     bool valid_aim(coord_def a) override;
     bool set_aim(coord_def a) override;
@@ -331,10 +331,10 @@ private:
 
 #define CLOUD_CONE_BEAM_COUNT 11
 
-class targeter_monster_sequence : public targeter_beam
+class targeter_monster_sequence : public TargeterBeam
 {
 public:
-    targeter_monster_sequence(const actor *act, int pow, int range);
+    targeter_monster_sequence(const Actor *act, int pow, int range);
     bool set_aim(coord_def a);
     bool valid_aim(coord_def a);
     aff_type is_affected(coord_def loc);
@@ -342,7 +342,7 @@ private:
     explosion_map exp_map;
 };
 
-class targeter_passwall : public targeter_smite
+class targeter_passwall : public TargeterSmite
 {
 public:
     targeter_passwall(int max_range);
@@ -357,7 +357,7 @@ private:
     unique_ptr<passwall_path> cur_path;
 };
 
-class targeter_dig : public targeter_beam
+class targeter_dig : public TargeterBeam
 {
 public:
     targeter_dig(int max_range);
@@ -370,7 +370,7 @@ private:
     map<coord_def, int> aim_test_cache;
 };
 
-class targeter_overgrow: public targeter
+class targeter_overgrow: public Targeter
 {
 public:
     targeter_overgrow();
@@ -383,10 +383,10 @@ private:
     bool overgrow_affects_pos(const coord_def &p);
 };
 
-class targeter_charge : public targeter
+class targeter_charge : public Targeter
 {
 public:
-    targeter_charge(const actor *act, int range);
+    targeter_charge(const Actor *act, int range);
     bool valid_aim(coord_def a) override;
     bool set_aim(coord_def a) override;
     aff_type is_affected(coord_def loc) override;
@@ -395,27 +395,27 @@ private:
     vector<coord_def> path_taken; // Path the charge took.
 };
 
-// a fixed los targeter matching how it is called for shatter, with a custom
+// a fixed los Targeter matching how it is called for shatter, with a custom
 // tweak to affect walls.
-class targeter_shatter : public targeter_radius
+class targeter_shatter : public TargeterRadius
 {
 public:
-    targeter_shatter(const actor *act) : targeter_radius(act, LOS_ARENA) { }
+    targeter_shatter(const Actor *act) : TargeterRadius(act, LOS_ARENA) { }
     bool can_affect_walls() override { return true; }
     aff_type is_affected(coord_def loc) override;
 };
 
-// A fixed targeter for multi-position attacks, i.e. los stuff that
+// A fixed Targeter for multi-position attacks, i.e. los stuff that
 // affects various squares, or monsters non-locally. For los stuff that
 // affects only monsters on a per-monster case basis see targeter_multimonster
-class targeter_multiposition : public targeter
+class targeter_multiposition : public Targeter
 {
 public:
-    targeter_multiposition(const actor *a, vector<coord_def> seeds,
+    targeter_multiposition(const Actor *a, vector<coord_def> seeds,
                            aff_type _positive=AFF_MAYBE);
-    targeter_multiposition(const actor *a, vector<monster *> seeds,
+    targeter_multiposition(const Actor *a, vector<Monster *> seeds,
                            aff_type _positive=AFF_MAYBE);
-    targeter_multiposition(const actor *a, initializer_list<coord_def> seeds,
+    targeter_multiposition(const Actor *a, initializer_list<coord_def> seeds,
                            aff_type _positive=AFF_MAYBE);
 
     void add_position(const coord_def &c, bool force=false);
@@ -431,14 +431,14 @@ protected:
 class targeter_scorch : public targeter_multiposition
 {
 public:
-    targeter_scorch(const actor &a, int _range, bool affect_invis);
+    targeter_scorch(const Actor &a, int _range, bool affect_invis);
     bool valid_aim(coord_def c) override;
 
 protected:
     int range;
 };
 
-class targeter_chain_lightning : public targeter
+class targeter_chain_lightning : public Targeter
 {
 public:
     targeter_chain_lightning();
@@ -449,7 +449,7 @@ private:
     set<coord_def> closest_victims;
 };
 
-// A static targeter for Maxwell's Coupling
+// A static Targeter for Maxwell's Coupling
 // that finds the closest monster using the absolute zero code.
 class targeter_maxwells_coupling : public targeter_multiposition
 {
@@ -460,56 +460,56 @@ public:
 class targeter_multifireball : public targeter_multiposition
 {
 public:
-    targeter_multifireball(const actor *a, vector<coord_def> seeds);
+    targeter_multifireball(const Actor *a, vector<coord_def> seeds);
 };
 
 // this is implemented a bit like multifireball, but with some tweaks
 class targeter_walls : public targeter_multiposition
 {
 public:
-    targeter_walls(const actor *a, vector<coord_def> seeds);
+    targeter_walls(const Actor *a, vector<coord_def> seeds);
 
     aff_type is_affected(coord_def loc) override;
     bool can_affect_walls() override { return true; }
 };
 
 // a class for fixed beams at some offset from the player
-class targeter_starburst_beam : public targeter_beam
+class targeter_starburst_beam : public TargeterBeam
 {
 public:
-    targeter_starburst_beam(const actor *a, int _range, int pow, const coord_def &offset);
+    targeter_starburst_beam(const Actor *a, int _range, int pow, const coord_def &offset);
     // this is a bit of ui hack: lets us set starburst beams even when the
     // endpoint would be out of los
     bool can_affect_unseen() override { return true; }
     bool valid_aim(coord_def) override { return true; }
 };
 
-class targeter_starburst : public targeter
+class targeter_starburst : public Targeter
 {
 public:
-    targeter_starburst(const actor *a, int range, int pow);
+    targeter_starburst(const Actor *a, int range, int pow);
     bool valid_aim(coord_def) override { return true; }
     aff_type is_affected(coord_def loc) override;
     vector<targeter_starburst_beam> beams;
 };
 
-// A targeter for Eringya's Noxious Bog that finds cells that can be bogged.
+// A Targeter for Eringya's Noxious Bog that finds cells that can be bogged.
 class targeter_bog : public targeter_multiposition
 {
 public:
-    targeter_bog(const actor *a);
+    targeter_bog(const Actor *a);
 };
 
 class targeter_ignite_poison : public targeter_multiposition
 {
 public:
-    targeter_ignite_poison(actor *a);
+    targeter_ignite_poison(Actor *a);
 };
 
-class targeter_multimonster : public targeter
+class targeter_multimonster : public Targeter
 {
 public:
-    targeter_multimonster(const actor *a);
+    targeter_multimonster(const Actor *a);
 
     bool valid_aim(coord_def) override { return true; }
     aff_type is_affected(coord_def loc) override;
@@ -559,18 +559,18 @@ public:
     bool affects_monster(const monster_info& mon) override;
 };
 
-class targeter_poisonous_vapours : public targeter_smite
+class targeter_poisonous_vapours : public TargeterSmite
 {
 public:
-    targeter_poisonous_vapours(const actor *act, int range);
+    targeter_poisonous_vapours(const Actor *act, int range);
     bool affects_monster(const monster_info& mon) override;
     bool valid_aim(coord_def a) override;
 };
 
-class targeter_boulder : public targeter_beam
+class targeter_boulder : public TargeterBeam
 {
 public:
-    targeter_boulder(const actor* caster, int boulder_hp);
+    targeter_boulder(const Actor* caster, int boulder_hp);
     bool valid_aim(coord_def a) override;
     bool set_aim(coord_def a) override;
     aff_type is_affected(coord_def loc) override;
@@ -579,10 +579,10 @@ private:
     map<coord_def, aff_type> boulder_sim;
 };
 
-class targeter_chain : public targeter_beam
+class targeter_chain : public TargeterBeam
 {
 public:
-    targeter_chain(const actor *act, int r, zap_type ztype);
+    targeter_chain(const Actor *act, int r, zap_type ztype);
     bool set_aim(coord_def a) override;
     aff_type is_affected(coord_def loc) override;
 
@@ -590,17 +590,17 @@ private:
     set<coord_def> chain_targ;
 };
 
-class targeter_bind_soul : public targeter_smite
+class TargeterBindSoul : public TargeterSmite
 {
 public:
-    targeter_bind_soul();
+    TargeterBindSoul();
     bool valid_aim(coord_def a) override;
 };
 
-class targeter_explosive_beam : public targeter_beam
+class targeter_explosive_beam : public TargeterBeam
 {
 public:
-    targeter_explosive_beam(const actor *act, zap_type ztype,
+    targeter_explosive_beam(const Actor *act, zap_type ztype,
                             int pow, int range,
                             bool explode_on_monsters = true,
                             bool always_explode = false);
@@ -612,20 +612,20 @@ private:
     bool always_explode;
 };
 
-class targeter_galvanic : public targeter_beam
+class targeter_galvanic : public TargeterBeam
 {
 public:
-    targeter_galvanic(const actor *act, int pow, int range);
+    targeter_galvanic(const Actor *act, int pow, int range);
     bool set_aim(coord_def a) override;
     aff_type is_affected(coord_def loc) override;
 private:
     vector<coord_def> jolt_targets;
 };
 
-class targeter_gavotte : public targeter_beam
+class targeter_gavotte : public TargeterBeam
 {
 public:
-    targeter_gavotte(const actor* caster);
+    targeter_gavotte(const Actor* caster);
     bool valid_aim(coord_def a) override;
     bool set_aim(coord_def a) override;
     aff_type is_affected(coord_def loc) override;
@@ -634,10 +634,10 @@ private:
     vector<coord_def> affected_monsters;
 };
 
-class targeter_magnavolt : public targeter_smite
+class targeter_magnavolt : public TargeterSmite
 {
 public:
-    targeter_magnavolt(const actor *act, int range);
+    targeter_magnavolt(const Actor *act, int range);
     bool valid_aim(coord_def a) override;
     bool preferred_aim(coord_def a) override;
     bool set_aim(coord_def a) override;
@@ -647,10 +647,10 @@ private:
     vector<coord_def> beam_paths;
 };
 
-class targeter_mortar : public targeter_beam
+class targeter_mortar : public TargeterBeam
 {
 public:
-    targeter_mortar(const actor* act, int max_range);
+    targeter_mortar(const Actor* act, int max_range);
     bool valid_aim(coord_def a) override;
     aff_type is_affected(coord_def loc) override;
     bool can_affect_unseen() override;
@@ -658,38 +658,38 @@ public:
     bool affects_monster(const monster_info& mon) override;
 };
 
-class targeter_slouch : public targeter_radius
+class TargeterSlouch : public TargeterRadius
 {
 public:
-    targeter_slouch();
+    TargeterSlouch();
     virtual aff_type is_affected(coord_def loc) override;
 };
 
-class targeter_marionette : public targeter_smite
+class TargeterMarionette : public TargeterSmite
 {
 public:
-    targeter_marionette();
+    TargeterMarionette();
     bool valid_aim(coord_def a) override;
 };
 
-class targeter_putrefaction : public targeter_smite
+class targeter_putrefaction : public TargeterSmite
 {
 public:
     targeter_putrefaction(int range);
     bool valid_aim(coord_def a) override;
 };
 
-class targeter_soul_splinter : public targeter_beam
+class targeter_soul_splinter : public TargeterBeam
 {
 public:
-    targeter_soul_splinter(const actor *act, int r);
+    targeter_soul_splinter(const Actor *act, int r);
     bool affects_monster(const monster_info& mon) override;
 };
 
-class targeter_surprising_crocodile : public targeter_smite
+class targeter_surprising_crocodile : public TargeterSmite
 {
 public:
-    targeter_surprising_crocodile(const actor* caster);
+    targeter_surprising_crocodile(const Actor* caster);
     bool valid_aim(coord_def a) override;
     bool set_aim(coord_def a) override;
     aff_type is_affected(coord_def loc) override;
@@ -697,10 +697,10 @@ private:
     vector<coord_def> landing_spots;
 };
 
-class targeter_wall_arc : public targeter_smite
+class targeter_wall_arc : public TargeterSmite
 {
 public:
-    targeter_wall_arc(const actor* caster, int num_walls);
+    targeter_wall_arc(const Actor* caster, int num_walls);
     bool set_aim(coord_def a) override;
     aff_type is_affected(coord_def loc) override;
 private:
@@ -708,7 +708,7 @@ private:
     int num_walls;
 };
 
-class targeter_tempering : public targeter_smite
+class targeter_tempering : public TargeterSmite
 {
 public:
     targeter_tempering();
@@ -716,7 +716,7 @@ public:
     bool preferred_aim(coord_def a) override;
 };
 
-class targeter_piledriver : public targeter_smite
+class targeter_piledriver : public TargeterSmite
 {
 public:
     targeter_piledriver();
@@ -729,30 +729,30 @@ private:
     vector<coord_def> spots;
 };
 
-class targeter_teleport_other : public targeter_smite
+class targeter_teleport_other : public TargeterSmite
 {
 public:
-    targeter_teleport_other(const actor *act, int range);
+    targeter_teleport_other(const Actor *act, int range);
     bool valid_aim(coord_def a) override;
     bool preferred_aim(coord_def a) override;
 };
 
-class targeter_malign_gateway : public targeter
+class targeter_malign_gateway : public Targeter
 {
 public:
-    targeter_malign_gateway(actor& caster);
+    targeter_malign_gateway(Actor& caster);
     aff_type is_affected(coord_def loc) override;
     bool valid_aim(coord_def) override { return true; }
 };
 
-class targeter_watery_grave : public targeter_radius
+class targeter_watery_grave : public TargeterRadius
 {
 public:
     targeter_watery_grave();
     aff_type is_affected(coord_def loc) override;
 };
 
-class targeter_bestial_takedown : public targeter_smite
+class targeter_bestial_takedown : public TargeterSmite
 {
 public:
     targeter_bestial_takedown();
@@ -764,7 +764,7 @@ private:
     vector<coord_def> landing_spots;
 };
 
-class targeter_paragon_deploy : public targeter_smite
+class targeter_paragon_deploy : public TargeterSmite
 {
 public:
     targeter_paragon_deploy(int range);

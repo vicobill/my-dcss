@@ -84,10 +84,10 @@
 #include "view.h"
 #include "viewchar.h" // stringize_glyph
 
-static int _spell_enhancement(spell_type spell);
+static int _spell_enhancement(ESpellType spell);
 static int _apply_enhancement(const int initial_power,
                               const int enhancer_levels);
-static string _spell_failure_rate_description(spell_type spell);
+static string _spell_failure_rate_description(ESpellType spell);
 
 void surge_power(const int enhanced)
 {
@@ -117,7 +117,7 @@ void surge_power_wand(const int mp_cost)
     }
 }
 
-static string _spell_base_description(spell_type spell, bool transient)
+static string _spell_base_description(ESpellType spell, bool transient)
 {
     ostringstream desc;
 
@@ -158,7 +158,7 @@ static string _spell_base_description(spell_type spell, bool transient)
     return desc.str();
 }
 
-static string _spell_extra_description(spell_type spell, bool transient)
+static string _spell_extra_description(ESpellType spell, bool transient)
 {
     ostringstream desc;
 
@@ -310,7 +310,7 @@ int list_spells(bool toggle_with_I, bool transient, bool viewing,
     for (int i = 0; i < 52; ++i)
     {
         const char letter = index_to_letter(i);
-        const spell_type spell = get_spell_by_letter(letter);
+        const ESpellType spell = get_spell_by_letter(letter);
 
         if (!is_valid_spell(spell))
             continue;
@@ -351,7 +351,7 @@ int list_spells(bool toggle_with_I, bool transient, bool viewing,
 }
 
 // Effects that happen after spells which are otherwise simple zaps.
-static void _apply_post_zap_effect(spell_type spell, coord_def target)
+static void _apply_post_zap_effect(ESpellType spell, coord_def target)
 {
     switch (spell)
     {
@@ -370,7 +370,7 @@ static void _apply_post_zap_effect(spell_type spell, coord_def target)
     }
 }
 
-static int _apply_spellcasting_success_boosts(spell_type spell, int chance)
+static int _apply_spellcasting_success_boosts(ESpellType spell, int chance)
 {
     int fail_reduce = 100;
 
@@ -425,7 +425,7 @@ static int _stepdown_spellpower(int power)
     return result;
 }
 
-static int _skill_power(spell_type spell)
+static int _skill_power(ESpellType spell)
 {
     int power = 0;
     const spschools_type disciplines = get_spell_disciplines(spell);
@@ -452,7 +452,7 @@ static int _skill_power(spell_type spell)
  * @return          A failure rate. This is *not* a percentage - for a human-
  *                  readable version, call _get_true_fail_rate().
  */
-int raw_spell_fail(spell_type spell, bool enkindled)
+int raw_spell_fail(ESpellType spell, bool enkindled)
 {
     if (spell == SPELL_NO_SPELL)
         return 10000;
@@ -547,7 +547,7 @@ int raw_spell_fail(spell_type spell, bool enkindled)
  *
  * @return the resulting spell power.
  */
-int calc_spell_power(spell_type spell)
+int calc_spell_power(ESpellType spell)
 {
     int power = _skill_power(spell);
 
@@ -600,7 +600,7 @@ int calc_spell_power(spell_type spell)
     return power;
 }
 
-static int _spell_enhancement(spell_type spell)
+static int _spell_enhancement(ESpellType spell)
 {
     const spschools_type typeflags = get_spell_disciplines(spell);
     int enhanced = 0;
@@ -762,13 +762,13 @@ bool can_cast_spells(bool quiet)
 
 void do_cast_spell_cmd(bool force)
 {
-    if (cast_a_spell(!force) == spret::abort)
+    if (cast_a_spell(!force) == ESpret::abort)
         flush_input_buffer(FLUSH_ON_FAILURE);
 }
 
-static void _handle_energy_orb(int cost, spret cast_result)
+static void _handle_energy_orb(int cost, ESpret cast_result)
 {
-    if (cast_result == spret::abort || !you.wearing_ego(OBJ_ARMOUR, SPARM_ENERGY))
+    if (cast_result == ESpret::abort || !you.wearing_ego(OBJ_ARMOUR, SPARM_ENERGY))
         return;
 
     const int chance = player_channelling_chance();
@@ -776,12 +776,12 @@ static void _handle_energy_orb(int cost, spret cast_result)
         return;
 
     // Miscasts always get refunded, successes only sometimes do.
-    if (cast_result != spret::fail && !x_chance_in_y(chance, 100))
+    if (cast_result != ESpret::fail && !x_chance_in_y(chance, 100))
         return;
 
-    if (you.unrand_equipped(UNRAND_WUCAD_MU) && cast_result == spret::success)
+    if (you.unrand_equipped(UNRAND_WUCAD_MU) && cast_result == ESpret::success)
     {
-        vector<monster*> targs;
+        vector<Monster*> targs;
         for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
         {
             if (mi->antimagic_susceptible() && !mi->has_ench(ENCH_ANTIMAGIC)
@@ -814,7 +814,7 @@ static void _handle_energy_orb(int cost, spret cast_result)
  *
  * @param spell     The spell just successfully cast.
  */
-static void _majin_speak(spell_type spell)
+static void _majin_speak(ESpellType spell)
 {
     // since this isn't obviously mental communication, let it be silenced
     if (silenced(you.pos()))
@@ -832,7 +832,7 @@ static bool _majin_charge_hp()
     return you.unrand_equipped(UNRAND_MAJIN) && !you.duration[DUR_DEATHS_DOOR];
 }
 
-static bool _death_ego_charge_hp(spell_type spell)
+static bool _death_ego_charge_hp(ESpellType spell)
 {
     return you.wearing_ego(OBJ_ARMOUR, SPARM_DEATH)
             && !spell_typematch(spell, spschool::necromancy)
@@ -840,7 +840,7 @@ static bool _death_ego_charge_hp(spell_type spell)
 }
 
 
-static int _spell_addition_hp_cost(spell_type spell)
+static int _spell_addition_hp_cost(ESpellType spell)
 {
     const int spell_cost = spell_mana(spell);
     int hp_cost = 0;
@@ -864,7 +864,7 @@ static int _spell_addition_hp_cost(spell_type spell)
  *                      in advance (for spells being cast via Divine Exegesis).
  * @return              Whether the spell was successfully cast.
  **/
-spret cast_a_spell(bool check_range, spell_type spell, dist *_target,
+ESpret cast_a_spell(bool check_range, ESpellType spell, dist *_target,
                    bool force_failure)
 {
     // If you don't have any spells memorized (and aren't using exegesis),
@@ -872,13 +872,13 @@ spret cast_a_spell(bool check_range, spell_type spell, dist *_target,
     if (!you.spell_no && !you.divine_exegesis)
     {
         canned_msg(MSG_NO_SPELLS);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (!can_cast_spells())
     {
         crawl_state.zero_turns_taken();
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (crawl_state.game_is_hints())
@@ -897,7 +897,7 @@ spret cast_a_spell(bool check_range, spell_type spell, dist *_target,
         else if (!luachoice.empty() && isalpha(luachoice[0]))
         {
             keyin = luachoice[0];
-            const spell_type spl = get_spell_by_letter(keyin);
+            const ESpellType spl = get_spell_by_letter(keyin);
 
             // Bad entry from lua, defer to the user
             if (!is_valid_spell(spl))
@@ -914,7 +914,7 @@ spret cast_a_spell(bool check_range, spell_type spell, dist *_target,
                     for (int i = 0; i < 52; ++i)
                     {
                         const char letter = index_to_letter(i);
-                        const spell_type spl = get_spell_by_letter(letter);
+                        const ESpellType spl = get_spell_by_letter(letter);
 
                         if (!is_valid_spell(spl))
                             continue;
@@ -977,7 +977,7 @@ spret cast_a_spell(bool check_range, spell_type spell, dist *_target,
         {
             canned_msg(MSG_OK);
             crawl_state.zero_turns_taken();
-            return spret::abort;
+            return ESpret::abort;
         }
         else if (Options.enable_recast_spell
                  && (keyin == '.' || keyin == CK_ENTER))
@@ -988,7 +988,7 @@ spret cast_a_spell(bool check_range, spell_type spell, dist *_target,
         {
             mpr("You don't know that spell.");
             crawl_state.zero_turns_taken();
-            return spret::abort;
+            return ESpret::abort;
         }
         else
             spell = get_spell_by_letter(keyin);
@@ -998,7 +998,7 @@ spret cast_a_spell(bool check_range, spell_type spell, dist *_target,
     {
         mpr("You don't know that spell.");
         crawl_state.zero_turns_taken();
-        return spret::abort;
+        return ESpret::abort;
     }
 
     // MP, confusion, Ru sacs
@@ -1007,7 +1007,7 @@ spret cast_a_spell(bool check_range, spell_type spell, dist *_target,
     {
         mpr(reason);
         crawl_state.zero_turns_taken();
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (check_range && spell_no_hostile_in_range(spell))
@@ -1019,12 +1019,12 @@ spret cast_a_spell(bool check_range, spell_type spell, dist *_target,
 
         if ((Options.use_animations & UA_RANGE) && Options.darken_beyond_range)
         {
-            targeter_smite range(&you, spell_range(spell, &you), 0, 0, false, true);
+            TargeterSmite range(&you, spell_range(spell, &you), 0, 0, false, true);
             range_view_annotator show_range(&range);
             delay(50);
         }
         crawl_state.zero_turns_taken();
-        return spret::abort;
+        return ESpret::abort;
     }
 
     if (god_punishes_spell(spell, you.religion)
@@ -1036,7 +1036,7 @@ spret cast_a_spell(bool check_range, spell_type spell, dist *_target,
         {
             canned_msg(MSG_OK);
             crawl_state.zero_turns_taken();
-            return spret::abort;
+            return ESpret::abort;
         }
     }
 
@@ -1050,12 +1050,12 @@ spret cast_a_spell(bool check_range, spell_type spell, dist *_target,
     if (hp_cost)
         pay_hp(hp_cost);
 
-    const spret cast_result = your_spells(spell, 0, !you.divine_exegesis,
+    const ESpret cast_result = your_spells(spell, 0, !you.divine_exegesis,
                                           nullptr, _target, force_failure);
-    if (cast_result == spret::abort
-        || you.divine_exegesis && cast_result == spret::fail)
+    if (cast_result == ESpret::abort
+        || you.divine_exegesis && cast_result == ESpret::fail)
     {
-        if (cast_result == spret::abort)
+        if (cast_result == ESpret::abort)
             crawl_state.zero_turns_taken();
         // Return the MP since the spell is aborted.
         refund_mp(cost);
@@ -1069,9 +1069,9 @@ spret cast_a_spell(bool check_range, spell_type spell, dist *_target,
         return cast_result;
     }
 
-    practise_casting(spell, cast_result == spret::success);
+    practise_casting(spell, cast_result == ESpret::success);
     _handle_energy_orb(cost, cast_result);
-    if (cast_result == spret::success)
+    if (cast_result == ESpret::success)
     {
         stardust_orb_trigger(cost);
         if (you.unrand_equipped(UNRAND_MAJIN) && one_chance_in(500))
@@ -1095,7 +1095,7 @@ spret cast_a_spell(bool check_range, spell_type spell, dist *_target,
  *
  * @param spell         The type of spell just cast.
  */
-static void _spellcasting_god_conduct(spell_type spell)
+static void _spellcasting_god_conduct(ESpellType spell)
 {
     // If you are casting while a god is acting, then don't do conducts.
     // (Presumably Xom is forcing you to cast a spell.)
@@ -1128,7 +1128,7 @@ static void _spellcasting_god_conduct(spell_type spell)
  * @param fake_spell    true if the spell is evoked or from an innate or divine ability
  *                      false if it is a spell being cast normally.
  */
-static void _spellcasting_side_effects(spell_type spell, god_type god,
+static void _spellcasting_side_effects(ESpellType spell, EGodType god,
                                        bool fake_spell)
 {
     _spellcasting_god_conduct(spell);
@@ -1147,8 +1147,8 @@ static void _spellcasting_side_effects(spell_type spell, god_type god,
 }
 
 #ifdef WIZARD
-static void _try_monster_cast(spell_type spell, int /*powc*/,
-                              dist &spd, bolt &beam)
+static void _try_monster_cast(ESpellType spell, int /*powc*/,
+                              dist &spd, Bolt &beam)
 {
     if (monster_at(you.pos()))
     {
@@ -1157,7 +1157,7 @@ static void _try_monster_cast(spell_type spell, int /*powc*/,
         return;
     }
 
-    monster* mon = get_free_monster();
+    Monster* mon = get_free_monster();
     if (!mon)
     {
         mpr("Couldn't try casting monster spell because there is "
@@ -1199,8 +1199,8 @@ static void _try_monster_cast(spell_type spell, int /*powc*/,
 }
 #endif // WIZARD
 
-static spret _do_cast(spell_type spell, int powc, const dist& spd,
-                           bolt& beam, god_type god, bool fail,
+static ESpret _do_cast(ESpellType spell, int powc, const dist& spd,
+                           Bolt& beam, EGodType god, bool fail,
                            bool actual_spell);
 
 /**
@@ -1213,7 +1213,7 @@ static spret _do_cast(spell_type spell, int powc, const dist& spd,
  *                      false if it is a spell being cast normally.
  * @return              Whether the spellcasting should be aborted.
  */
-static bool _spellcasting_aborted(spell_type spell, bool fake_spell)
+static bool _spellcasting_aborted(ESpellType spell, bool fake_spell)
 {
     string msg;
 
@@ -1276,7 +1276,7 @@ static bool _spellcasting_aborted(spell_type spell, bool fake_spell)
     return false;
 }
 
-// this is a crude approximation used for the convenience UI targeter of
+// this is a crude approximation used for the convenience UI Targeter of
 // Dragon's call and Manifold Assault
 static vector<coord_def> _simple_find_all_hostiles()
 {
@@ -1295,7 +1295,7 @@ static vector<coord_def> _simple_find_all_hostiles()
 }
 
 // TODO: refactor into target.cc, move custom classes out of target.h
-unique_ptr<targeter> find_spell_targeter(spell_type spell, int pow, int range)
+unique_ptr<Targeter> find_spell_targeter(ESpellType spell, int pow, int range)
 {
     switch (spell)
     {
@@ -1303,22 +1303,22 @@ unique_ptr<targeter> find_spell_targeter(spell_type spell, int pow, int range)
     case SPELL_ICEBLAST:
     case SPELL_FASTROOT:
     case SPELL_WARP_SPACE:
-        return make_unique<targeter_beam>(&you, range, spell_to_zap(spell), pow,
+        return make_unique<TargeterBeam>(&you, range, spell_to_zap(spell), pow,
                                           1, 1);
     case SPELL_HURL_DAMNATION:
-        return make_unique<targeter_beam>(&you, range, ZAP_HURL_DAMNATION, pow,
+        return make_unique<TargeterBeam>(&you, range, ZAP_HURL_DAMNATION, pow,
                                           1, 1);
     case SPELL_HURL_TORCHLIGHT:
-        return make_unique<targeter_beam>(&you, range, ZAP_HURL_TORCHLIGHT, pow,
+        return make_unique<TargeterBeam>(&you, range, ZAP_HURL_TORCHLIGHT, pow,
                                           1, 1);
     case SPELL_MEPHITIC_CLOUD:
-        return make_unique<targeter_beam>(&you, range, ZAP_MEPHITIC, pow,
+        return make_unique<TargeterBeam>(&you, range, ZAP_MEPHITIC, pow,
                                           pow >= 100 ? 1 : 0, 1);
     case SPELL_RUST_BREATH:
-        return make_unique<targeter_beam>(&you, 4, ZAP_RUST_BREATH, pow,
+        return make_unique<TargeterBeam>(&you, 4, ZAP_RUST_BREATH, pow,
                                           pow >= 25 ? 2 : 1, 2);
     case SPELL_FIRE_STORM:
-        return make_unique<targeter_smite>(&you, range, 2, pow > 76 ? 3 : 2);
+        return make_unique<TargeterSmite>(&you, range, 2, pow > 76 ? 3 : 2);
     case SPELL_FREEZING_CLOUD:
         return make_unique<targeter_cloud>(&you, CLOUD_COLD, range);
     case SPELL_THUNDERBOLT:
@@ -1330,16 +1330,16 @@ unique_ptr<targeter> find_spell_targeter(spell_type spell, int pow, int range)
         return make_unique<targeter_airstrike>();
     case SPELL_MOMENTUM_STRIKE:
     case SPELL_DIMENSIONAL_BULLSEYE:
-        return make_unique<targeter_smite>(&you, range);
+        return make_unique<TargeterSmite>(&you, range);
     case SPELL_FULMINANT_PRISM:
-        return make_unique<targeter_smite>(&you, range, 0, 2);
+        return make_unique<TargeterSmite>(&you, range, 0, 2);
     case SPELL_GRAVITAS:
-        return make_unique<targeter_smite>(&you, range, gravitas_radius(pow),
+        return make_unique<TargeterSmite>(&you, range, gravitas_radius(pow),
                                                         gravitas_radius(pow));
     case SPELL_VIOLENT_UNRAVELLING:
         return make_unique<targeter_unravelling>();
     case SPELL_INFESTATION:
-        return make_unique<targeter_smite>(&you, range, 2, 2, true, false, true,
+        return make_unique<TargeterSmite>(&you, range, 2, 2, true, false, true,
                                            [](const coord_def& p) -> bool {
                                               return you.pos() != p; });
     case SPELL_PASSWALL:
@@ -1349,11 +1349,11 @@ unique_ptr<targeter> find_spell_targeter(spell_type spell, int pow, int range)
     case SPELL_ELECTRIC_CHARGE:
         return make_unique<targeter_charge>(&you, range);
 
-    // untargeted spells -- everything beyond here is a static targeter
+    // untargeted spells -- everything beyond here is a static Targeter
     case SPELL_HAILSTORM:
-        return make_unique<targeter_radius>(&you, LOS_NO_TRANS, range, 0, 2);
+        return make_unique<TargeterRadius>(&you, LOS_NO_TRANS, range, 0, 2);
     case SPELL_ISKENDERUNS_MYSTIC_BLAST:
-        return make_unique<targeter_radius>(&you, LOS_SOLID_SEE, range, 0, 1);
+        return make_unique<TargeterRadius>(&you, LOS_SOLID_SEE, range, 0, 1);
     case SPELL_STARBURST:
         return make_unique<targeter_starburst>(&you, range, pow);
     case SPELL_IRRADIATE:
@@ -1393,11 +1393,11 @@ unique_ptr<targeter> find_spell_targeter(spell_type spell, int pow, int range)
     case SPELL_SIMULACRUM:
         return make_unique<targeter_simulacrum>(&you, range);
     case SPELL_LEDAS_LIQUEFACTION:
-        return make_unique<targeter_radius>(&you, LOS_NO_TRANS,
+        return make_unique<TargeterRadius>(&you, LOS_NO_TRANS,
                                             liquefaction_max_range(pow),
                                             0, 0, 1);
     case SPELL_SILENCE:
-        return make_unique<targeter_radius>(&you, LOS_NO_TRANS,
+        return make_unique<TargeterRadius>(&you, LOS_NO_TRANS,
                                             silence_max_range(pow),
                                             0, 0,
                                             silence_min_range(pow));
@@ -1407,13 +1407,13 @@ unique_ptr<targeter> find_spell_targeter(spell_type spell, int pow, int range)
         return make_unique<targeter_explosive_beam>(&you, ZAP_MERCURY_ARROW, pow,
                                                     range, true, false);
     case SPELL_GRAVE_CLAW:
-        return make_unique<targeter_smite>(&you, range);
+        return make_unique<TargeterSmite>(&you, range);
 
     // at player's position only but not a selfench
     case SPELL_SUBLIMATION_OF_BLOOD:
     case SPELL_BORGNJORS_REVIVIFICATION:
     case SPELL_BLASTMOTE:
-        return make_unique<targeter_radius>(&you, LOS_SOLID_SEE, 0);
+        return make_unique<TargeterRadius>(&you, LOS_SOLID_SEE, 0);
 
     // LOS radius:
     case SPELL_OZOCUBUS_REFRIGERATION:
@@ -1422,7 +1422,7 @@ unique_ptr<targeter> find_spell_targeter(spell_type spell, int pow, int range)
         return make_unique<targeter_maybe_radius>(&you, LOS_NO_TRANS,
                                                   LOS_RADIUS, 0, 1);
     case SPELL_POLAR_VORTEX:
-        return make_unique<targeter_radius>(&you, LOS_NO_TRANS,
+        return make_unique<TargeterRadius>(&you, LOS_NO_TRANS,
                                             POLAR_VORTEX_RADIUS, 0, 1);
     case SPELL_SHATTER:
         return make_unique<targeter_shatter>(&you); // special version that
@@ -1468,7 +1468,7 @@ unique_ptr<targeter> find_spell_targeter(spell_type spell, int pow, int range)
         return make_unique<targeter_maybe_radius>(&you, LOS_NO_TRANS, 3, 0, 2);
     case SPELL_CALL_CANINE_FAMILIAR:
     {
-        const monster* dog = find_canine_familiar();
+        const Monster* dog = find_canine_familiar();
         if (!dog)
             return make_unique<targeter_maybe_radius>(&you, LOS_NO_TRANS, 2, 0, 1);
         vector<coord_def> targ = { dog->pos() };
@@ -1478,13 +1478,13 @@ unique_ptr<targeter> find_spell_targeter(spell_type spell, int pow, int range)
         return make_unique<targeter_surprising_crocodile>(&you);
     case SPELL_PLATINUM_PARAGON:
     {
-        const monster* paragon = find_player_paragon();
+        const Monster* paragon = find_player_paragon();
         if (!paragon)
             return make_unique<targeter_paragon_deploy>(range);
         else if (paragon_charge_level(*paragon) == 2)
-            return make_unique<targeter_smite>(paragon, 3, 3, 3, true, false, false);
+            return make_unique<TargeterSmite>(paragon, 3, 3, 3, true, false, false);
         else
-            return make_unique<targeter_smite>(paragon, 3, 2, 2, true, false, false);
+            return make_unique<TargeterSmite>(paragon, 3, 2, 2, true, false, false);
     }
     case SPELL_MONARCH_BOMB:
     {
@@ -1500,9 +1500,9 @@ unique_ptr<targeter> find_spell_targeter(spell_type spell, int pow, int range)
         return make_unique<targeter_malign_gateway>(you);
 
     // TODO: this actually has pretty wtf positioning that uses compass
-    // directions, so this targeter is not entirely accurate.
+    // directions, so this Targeter is not entirely accurate.
     case SPELL_SUMMON_FOREST:
-        return make_unique<targeter_radius>(&you, LOS_NO_TRANS, LOS_RADIUS,
+        return make_unique<TargeterRadius>(&you, LOS_NO_TRANS, LOS_RADIUS,
                                             0, 2);
 
     case SPELL_BLINK:
@@ -1542,7 +1542,7 @@ unique_ptr<targeter> find_spell_targeter(spell_type spell, int pow, int range)
     case SPELL_GALVANIC_BREATH:
         return make_unique<targeter_galvanic>(&you, pow, range);
     case SPELL_NULLIFYING_BREATH:
-        return make_unique<targeter_beam>(&you, range, ZAP_NULLIFYING_BREATH, pow,
+        return make_unique<TargeterBeam>(&you, range, ZAP_NULLIFYING_BREATH, pow,
                                           2, 2);
     case SPELL_GELLS_GAVOTTE:
         return make_unique<targeter_gavotte>(&you);
@@ -1567,7 +1567,7 @@ unique_ptr<targeter> find_spell_targeter(spell_type spell, int pow, int range)
         return make_unique<targeter_tempering>();
 
     case SPELL_FORTRESS_BLAST:
-        return make_unique<targeter_radius>(&you, LOS_NO_TRANS, range);
+        return make_unique<TargeterRadius>(&you, LOS_NO_TRANS, range);
 
     case SPELL_SPIKE_LAUNCHER:
     {
@@ -1583,7 +1583,7 @@ unique_ptr<targeter> find_spell_targeter(spell_type spell, int pow, int range)
 
     if (spell_to_zap(spell) != NUM_ZAPS)
     {
-        return make_unique<targeter_beam>(&you, range, spell_to_zap(spell),
+        return make_unique<TargeterBeam>(&you, range, spell_to_zap(spell),
                                           pow, 0, 0);
     }
 
@@ -1592,13 +1592,13 @@ unique_ptr<targeter> find_spell_targeter(spell_type spell, int pow, int range)
     if (get_spell_flags(spell) & spflag::selfench
         && !spell_typematch(spell, spschool::translocation)) // blink, passage
     {
-        return make_unique<targeter_radius>(&you, LOS_SOLID_SEE, 0);
+        return make_unique<TargeterRadius>(&you, LOS_SOLID_SEE, 0);
     }
 
     return nullptr;
 }
 
-bool spell_has_targeter(spell_type spell)
+bool spell_has_targeter(ESpellType spell)
 {
     return bool(find_spell_targeter(spell, 1, 1));
 }
@@ -1700,9 +1700,9 @@ static vector<string> _desc_hit_chance(const monster_info& mi, int acc)
     return vector<string>{result.str()};
 }
 
-vector<string> desc_beam_hit_chance(const monster_info& mi, targeter* hitfunc)
+vector<string> desc_beam_hit_chance(const monster_info& mi, Targeter* hitfunc)
 {
-    targeter_beam* beam_hitf = dynamic_cast<targeter_beam*>(hitfunc);
+    TargeterBeam* beam_hitf = dynamic_cast<TargeterBeam*>(hitfunc);
     if (!beam_hitf)
         return vector<string>{};
     return _desc_hit_chance(mi, beam_hitf->beam.hit);
@@ -1710,7 +1710,7 @@ vector<string> desc_beam_hit_chance(const monster_info& mi, targeter* hitfunc)
 
 static vector<string> _desc_plasma_hit_chance(const monster_info& mi, int powc)
 {
-    bolt beam;
+    Bolt beam;
     zappy(spell_to_zap(SPELL_PLASMA_BEAM), powc, false, beam);
     const int hit_pct = _to_hit_pct(mi, beam.hit);
     if (hit_pct == -1)
@@ -1723,7 +1723,7 @@ static vector<string> _desc_plasma_hit_chance(const monster_info& mi, int powc)
 }
 
 static vector<string> _desc_intoxicate_chance(const monster_info& mi,
-                                              targeter* hitfunc, int pow)
+                                              Targeter* hitfunc, int pow)
 {
     if (hitfunc && !hitfunc->affects_monster(mi))
         return vector<string>{"not susceptible"};
@@ -1737,7 +1737,7 @@ static vector<string> _desc_intoxicate_chance(const monster_info& mi,
 }
 
 static vector<string> _desc_englaciate_chance(const monster_info& mi,
-                                              targeter* hitfunc, int pow)
+                                              Targeter* hitfunc, int pow)
 {
     if (hitfunc && !hitfunc->affects_monster(mi))
         return vector<string>{"not susceptible"};
@@ -1808,14 +1808,14 @@ static vector<string> _desc_meph_chance(const monster_info& mi)
 
 static vector<string> _desc_hailstorm_hit_chance(const monster_info& mi, int pow)
 {
-    bolt beam;
+    Bolt beam;
     zappy(ZAP_HAILSTORM, pow, false, beam);
     return _desc_hit_chance(mi, beam.hit);
 }
 
 static vector<string> _desc_momentum_strike_hit_chance(const monster_info& mi, int pow)
 {
-    bolt beam;
+    Bolt beam;
     zappy(ZAP_MOMENTUM_STRIKE, pow, false, beam);
     return _desc_hit_chance(mi, beam.hit);
 }
@@ -1902,8 +1902,8 @@ static vector<string> _desc_enfeeble_chance(const monster_info& mi, int pow)
 
 static string _mon_threat_string(const CrawlStoreValue &mon_store)
 {
-    monster dummy;
-    dummy.type = static_cast<monster_type>(mon_store.get_int());
+    Monster dummy;
+    dummy.type = static_cast<EMonsterType>(mon_store.get_int());
     define_monster(dummy);
 
     int col;
@@ -1922,11 +1922,11 @@ static string _mon_threat_string(const CrawlStoreValue &mon_store)
     return "<" + col_name + ">" + article_a(desc) + "</" + col_name + ">";
 }
 
-// Include success chance in targeter for spells checking monster WL.
+// Include success chance in Targeter for spells checking monster WL.
 vector<string> desc_wl_success_chance(const monster_info& mi, int pow,
-                                      targeter* hitfunc)
+                                      Targeter* hitfunc)
 {
-    targeter_beam* beam_hitf = dynamic_cast<targeter_beam*>(hitfunc);
+    TargeterBeam* beam_hitf = dynamic_cast<TargeterBeam*>(hitfunc);
     int wl = mi.willpower();
     if (wl == WILL_INVULN)
         return vector<string>{"infinite will"};
@@ -1973,7 +1973,7 @@ static vector<string> _desc_beckoning_valid(const monster_info& mi)
 class spell_targeting_behaviour : public targeting_behaviour
 {
 public:
-    spell_targeting_behaviour(spell_type _spell)
+    spell_targeting_behaviour(ESpellType _spell)
         : targeting_behaviour(false), spell(_spell),
           err(spell_uselessness_reason(spell, true, false, true))
     {
@@ -1992,14 +1992,14 @@ public:
     // TODO: provide useful errors for specific targets via get_monster_desc?
 
 private:
-    spell_type spell;
+    ESpellType spell;
     string err;
 };
 
-// TODO: is there a way for this to be part of targeter objects, or
+// TODO: is there a way for this to be part of Targeter objects, or
 // direction_chooser itself?
-desc_filter targeter_addl_desc(spell_type spell, int powc, spell_flags flags,
-                                       targeter *hitfunc)
+desc_filter targeter_addl_desc(ESpellType spell, int powc, spell_flags flags,
+                                       Targeter *hitfunc)
 {
     // Add success chance to targeted spells checking monster WL
     const bool wl_check = testbits(flags, spflag::WL_check)
@@ -2073,7 +2073,7 @@ desc_filter targeter_addl_desc(spell_type spell, int powc, spell_flags flags,
         default:
             break;
     }
-    targeter_beam* beam_hitf = dynamic_cast<targeter_beam*>(hitfunc);
+    TargeterBeam* beam_hitf = dynamic_cast<TargeterBeam*>(hitfunc);
     if (beam_hitf && beam_hitf->beam.hit > 0 && !beam_hitf->beam.is_explosion)
         return bind(desc_beam_hit_chance, placeholders::_1, hitfunc);
     return nullptr;
@@ -2087,12 +2087,12 @@ desc_filter targeter_addl_desc(spell_type spell, int powc, spell_flags flags,
  * @param spell  The spell being cast.
  * @return       The displayed string.
  **/
-string target_spell_desc(const monster_info& mi, spell_type spell)
+string target_spell_desc(const monster_info& mi, ESpellType spell)
 {
     int powc = calc_spell_power(spell);
     const int range = spell_range(spell, &you);
 
-    unique_ptr<targeter> hitfunc = find_spell_targeter(spell, powc, range);
+    unique_ptr<Targeter> hitfunc = find_spell_targeter(spell, powc, range);
     if (!hitfunc)
         return "";
 
@@ -2122,11 +2122,11 @@ string target_spell_desc(const monster_info& mi, spell_type spell)
  * @param force_failure True if the spell's failure has already been determined
  *                      in advance (for spells being cast via an innate or
  *                      divine ability).
- * @return spret::success if spell is successfully cast for purposes of
- * exercising, spret::fail otherwise, or spret::abort if the player cancelled
+ * @return ESpret::success if spell is successfully cast for purposes of
+ * exercising, ESpret::fail otherwise, or ESpret::abort if the player cancelled
  * the casting.
  **/
-spret your_spells(spell_type spell, int powc, bool actual_spell,
+ESpret your_spells(ESpellType spell, int powc, bool actual_spell,
                   const item_def* const evoked_wand, dist *target,
                   bool force_failure)
 {
@@ -2142,13 +2142,13 @@ spret your_spells(spell_type spell, int powc, bool actual_spell,
     dist target_local;
     if (!target)
         target = &target_local;
-    bolt beam;
+    Bolt beam;
     beam.origin_spell = spell;
 
     // [dshaligram] Any action that depends on the spellcasting attempt to have
     // succeeded must be performed after the switch.
     if (!wiz_cast && _spellcasting_aborted(spell, !actual_spell))
-        return spret::abort;
+        return ESpret::abort;
 
     const spell_flags flags = get_spell_flags(spell);
 
@@ -2158,10 +2158,10 @@ spret your_spells(spell_type spell, int powc, bool actual_spell,
     const int range = calc_spell_range(spell, powc, actual_spell);
     beam.range = range;
 
-    unique_ptr<targeter> hitfunc = find_spell_targeter(spell, powc, range);
+    unique_ptr<Targeter> hitfunc = find_spell_targeter(spell, powc, range);
     const bool is_targeted = !!(flags & spflag::targeting_mask);
 
-    const god_type god =
+    const EGodType god =
         (crawl_state.is_god_acting()) ? crawl_state.which_god_acting()
                                       : GOD_NO_GOD;
 
@@ -2265,7 +2265,7 @@ spret your_spells(spell_type spell, int powc, bool actual_spell,
             args.self = confirm_prompt_type::none;
         args.get_desc_func = additional_desc;
         if (!spell_direction(*target, beam, &args))
-            return spret::abort;
+            return ESpret::abort;
 
         if (testbits(flags, spflag::not_self) && target->isMe())
         {
@@ -2274,7 +2274,7 @@ spret your_spells(spell_type spell, int powc, bool actual_spell,
             else
                 canned_msg(MSG_UNTHINKING_ACT);
 
-            return spret::abort;
+            return ESpret::abort;
         }
 
         if (spell == SPELL_BOMBARD)
@@ -2284,7 +2284,7 @@ spret your_spells(spell_type spell, int powc, bool actual_spell,
                 && back != you.pos()
                 && !check_moveto(back, "potentially stumble back", false))
             {
-                return spret::abort;
+                return ESpret::abort;
             }
         }
     }
@@ -2351,12 +2351,12 @@ spret your_spells(spell_type spell, int powc, bool actual_spell,
 
     const coord_def orig_target_pos = beam.target;
 
-    spret cast_result = _do_cast(spell, powc, *target, beam, god,
+    ESpret cast_result = _do_cast(spell, powc, *target, beam, god,
                                  force_failure || fail, actual_spell);
 
     switch (cast_result)
     {
-    case spret::success:
+    case ESpret::success:
     {
         _apply_post_zap_effect(spell, orig_target_pos);
 
@@ -2396,9 +2396,9 @@ spret your_spells(spell_type spell, int powc, bool actual_spell,
         if (enkindled && --you.props[ENKINDLE_CHARGES_KEY].get_int() == 0)
             end_enkindled_status();
 
-        return spret::success;
+        return ESpret::success;
     }
-    case spret::fail:
+    case ESpret::fail:
     {
         if (actual_spell)
         {
@@ -2408,19 +2408,19 @@ spret your_spells(spell_type spell, int powc, bool actual_spell,
             miscast_effect(spell, fail);
         }
 
-        return spret::fail;
+        return ESpret::fail;
     }
 
-    case spret::abort:
-        return spret::abort;
+    case ESpret::abort:
+        return ESpret::abort;
 
-    case spret::none:
+    case ESpret::none:
 #ifdef WIZARD
         if (you.wizard && !actual_spell && is_valid_spell(spell)
             && (flags & spflag::monster))
         {
             _try_monster_cast(spell, powc, *target, beam);
-            return spret::success;
+            return ESpret::success;
         }
 #endif
 
@@ -2432,29 +2432,29 @@ spret your_spells(spell_type spell, int powc, bool actual_spell,
         else
             mprf(MSGCH_ERROR, "Invalid spell!");
 
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
-// Returns spret::success, spret::abort, spret::fail
-// or spret::none (not a player spell).
-static spret _do_cast(spell_type spell, int powc, const dist& spd,
-                           bolt& beam, god_type god, bool fail,
+// Returns ESpret::success, ESpret::abort, ESpret::fail
+// or ESpret::none (not a player spell).
+static ESpret _do_cast(ESpellType spell, int powc, const dist& spd,
+                           Bolt& beam, EGodType god, bool fail,
                            bool actual_spell)
 {
     if (actual_spell && !you.wizard
         && (get_spell_flags(spell) & (spflag::monster | spflag::testing)))
     {
-        return spret::none;
+        return ESpret::none;
     }
 
     const coord_def target = spd.isTarget ? beam.target : you.pos() + spd.delta;
     if (spell == SPELL_FREEZE)
     {
         if (!adjacent(you.pos(), target))
-            return spret::abort;
+            return ESpret::abort;
     }
 
     switch (spell)
@@ -2474,7 +2474,7 @@ static spret _do_cast(spell_type spell, int powc, const dist& spd,
 
     // Demonspawn ability, no failure.
     case SPELL_CALL_DOWN_DAMNATION:
-        return cast_smitey_damnation(powc, beam) ? spret::success : spret::abort;
+        return cast_smitey_damnation(powc, beam) ? ESpret::success : ESpret::abort;
 
     // LOS spells
     case SPELL_SMITING:
@@ -2810,7 +2810,7 @@ static spret _do_cast(spell_type spell, int powc, const dist& spd,
     case SPELL_NULLIFYING_BREATH:
     case SPELL_NOXIOUS_BREATH:
     {
-        static map<spell_type, string> breath_message =
+        static map<ESpellType, string> breath_message =
         {
             { SPELL_COMBUSTION_BREATH, "You breathe a blast of explosive embers." },
             { SPELL_GLACIAL_BREATH, "You exhale a wave of glacial cold." },
@@ -2849,7 +2849,7 @@ static spret _do_cast(spell_type spell, int powc, const dist& spd,
         if (spell_removed(spell))
         {
             mprf("Sorry, the spell '%s' is gone!", spell_title(spell));
-            return spret::abort;
+            return ESpret::abort;
         }
         break;
     }
@@ -2859,7 +2859,7 @@ static spret _do_cast(spell_type spell, int powc, const dist& spd,
     if (zap != NUM_ZAPS)
         return zapping(zap, powc,  beam, true, nullptr, fail);
 
-    return spret::none;
+    return ESpret::none;
 }
 
 // get_true_fail_rate: Takes the raw failure to-beat number
@@ -2916,7 +2916,7 @@ const double fail_hp_fraction[] =
  * The miscast code uses
  *     dam = div_rand_round(roll_dice(level, level + raw_fail), MISCAST_DIVISOR)
  */
-int max_miscast_damage(spell_type spell)
+int max_miscast_damage(ESpellType spell)
 {
     int raw_fail = raw_spell_fail(spell);
     int level = spell_difficulty(spell);
@@ -2943,7 +2943,7 @@ int max_miscast_damage(spell_type spell)
  * - extremely dangerous, mdam <= 70% mhp
  * - potentially lethal, higher mdam
  */
-int fail_severity(spell_type spell)
+int fail_severity(ESpellType spell)
 {
     const int raw_fail = raw_spell_fail(spell);
     const int level = spell_difficulty(spell);
@@ -2974,7 +2974,7 @@ COMPILE_CHECK(ARRAYSZ(fail_severity_adjs) > 3);
 
 // Chooses a colour for the failure rate display for a spell. The colour is
 // based on the chance of getting a severity >= 2 miscast.
-int failure_rate_colour(spell_type spell)
+int failure_rate_colour(ESpellType spell)
 {
     const int severity = fail_severity(spell);
     return severity == 0 ? LIGHTGREY :
@@ -3007,7 +3007,7 @@ string failure_rate_to_string(int fail)
     return make_stringf("%d%%", failure_rate_to_int(fail));
 }
 
-string spell_failure_rate_string(spell_type spell, bool terse)
+string spell_failure_rate_string(ESpellType spell, bool terse)
 {
     const bool enkindled = you.duration[DUR_ENKINDLED] && spell_can_be_enkindled(spell);
     const string colour = colour_to_str(failure_rate_colour(spell));
@@ -3034,7 +3034,7 @@ string spell_failure_rate_string(spell_type spell, bool terse)
     }
 }
 
-static string _spell_failure_rate_description(spell_type spell)
+static string _spell_failure_rate_description(ESpellType spell)
 {
     const string failure = failure_rate_to_string(raw_spell_fail(spell));
     const char *severity_adj = fail_severity_adjs[fail_severity(spell)];
@@ -3045,7 +3045,7 @@ static string _spell_failure_rate_description(spell_type spell)
             col, severity_adj, col, col, failure.c_str(), col);
 }
 
-string spell_noise_string(spell_type spell, int chop_wiz_display_width)
+string spell_noise_string(ESpellType spell, int chop_wiz_display_width)
 {
     const int casting_noise = spell_noise(spell);
     int effect_noise = spell_effect_noise(spell);
@@ -3096,7 +3096,7 @@ int power_to_barcount(int power)
 }
 
 #ifdef WIZARD
-static string _wizard_spell_power_numeric_string(spell_type spell)
+static string _wizard_spell_power_numeric_string(ESpellType spell)
 {
     const int cap = spell_power_cap(spell);
     if (cap == 0)
@@ -3107,7 +3107,7 @@ static string _wizard_spell_power_numeric_string(spell_type spell)
 #endif
 
 // TODO: deduplicate with the same-named function in describe-spells.cc
-static dice_def _spell_damage(spell_type spell, int power)
+static dice_def _spell_damage(ESpellType spell, int power)
 {
     if (power < 0)
         return dice_def(0,0);
@@ -3164,7 +3164,7 @@ static dice_def _spell_damage(spell_type spell, int power)
     return zap_damage(zap, power, false, false);
 }
 
-string spell_max_damage_string(spell_type spell)
+string spell_max_damage_string(ESpellType spell)
 {
     switch (spell)
     {
@@ -3191,7 +3191,7 @@ string spell_max_damage_string(spell_type spell)
     return spell_damage_string(spell, false, max_pow);
 }
 
-string spell_damage_string(spell_type spell, bool evoked, int pow, bool terse)
+string spell_damage_string(ESpellType spell, bool evoked, int pow, bool terse)
 {
     if (pow == -1)
         pow = evoked ? wand_power(spell) : calc_spell_power(spell);
@@ -3280,7 +3280,7 @@ string spell_damage_string(spell_type spell, bool evoked, int pow, bool terse)
     return dam_str;
 }
 
-int spell_acc(spell_type spell)
+int spell_acc(ESpellType spell)
 {
     const zap_type zap = spell_to_zap(spell);
     if (zap == NUM_ZAPS)
@@ -3296,7 +3296,7 @@ int spell_acc(spell_type spell)
     return acc;
 }
 
-int spell_power_percent(spell_type spell)
+int spell_power_percent(ESpellType spell)
 {
     const int pow = calc_spell_power(spell);
     const int max_pow = spell_power_cap(spell);
@@ -3305,7 +3305,7 @@ int spell_power_percent(spell_type spell)
     return pow * 100 / max_pow;
 }
 
-string spell_power_string(spell_type spell)
+string spell_power_string(ESpellType spell)
 {
 #ifdef WIZARD
     if (you.wizard)
@@ -3325,7 +3325,7 @@ string spell_power_string(spell_type spell)
  * @param spell     The spell in question.
  * @return          See above.
  */
-string spell_range_string(spell_type spell)
+string spell_range_string(ESpellType spell)
 {
     const int range    = spell_range(spell, &you, -1, true);
     const int maxrange = spell_has_variable_range(spell)
@@ -3364,7 +3364,7 @@ string range_string(int range, int maxrange, int minrange)
     return ret;
 }
 
-string spell_schools_string(spell_type spell)
+string spell_schools_string(ESpellType spell)
 {
     string desc;
 
@@ -3383,7 +3383,7 @@ string spell_schools_string(spell_type spell)
     return desc;
 }
 
-void spell_skills(spell_type spell, set<skill_type> &skills)
+void spell_skills(ESpellType spell, set<ESkillType> &skills)
 {
     const spschools_type disciplines = get_spell_disciplines(spell);
     for (const auto bit : spschools_type::range())
@@ -3400,7 +3400,7 @@ void do_demonic_magic(int pow, int rank)
 
     for (radius_iterator ri(you.pos(), rank, C_SQUARE, LOS_NO_TRANS, true); ri; ++ri)
     {
-        monster *mons = monster_at(*ri);
+        Monster *mons = monster_at(*ri);
 
         if (!mons || mons->wont_attack() || !mons_is_threatening(*mons))
             continue;
@@ -3410,12 +3410,12 @@ void do_demonic_magic(int pow, int rank)
     }
 }
 
-bool channelled_spell_active(spell_type spell)
+bool channelled_spell_active(ESpellType spell)
 {
     return you.attribute[ATTR_CHANNELLED_SPELL] == spell;
 }
 
-void start_channelling_spell(spell_type spell, string reminder_msg, bool do_effect)
+void start_channelling_spell(ESpellType spell, string reminder_msg, bool do_effect)
 {
     you.attribute[ATTR_CHANNELLED_SPELL] = spell;
     you.attribute[ATTR_CHANNEL_DURATION] = -1;
@@ -3443,7 +3443,7 @@ void handle_channelled_spell()
     if (++you.attribute[ATTR_CHANNEL_DURATION] == 1)
         return;
 
-    const spell_type spell = (spell_type)you.attribute[ATTR_CHANNELLED_SPELL];
+    const ESpellType spell = (ESpellType)you.attribute[ATTR_CHANNELLED_SPELL];
 
     // This value is -1 at the moment the spell is started. 0 is 'skipped' as
     // the end of the turn it is started. 1+ represents subsequent turns.
@@ -3492,7 +3492,7 @@ void handle_channelled_spell()
 
 void stop_channelling_spells(bool quiet)
 {
-    const spell_type spell = (spell_type)you.attribute[ATTR_CHANNELLED_SPELL];
+    const ESpellType spell = (ESpellType)you.attribute[ATTR_CHANNELLED_SPELL];
 
     you.attribute[ATTR_CHANNELLED_SPELL] = 0;
     you.attribute[ATTR_CHANNEL_DURATION] = 0;

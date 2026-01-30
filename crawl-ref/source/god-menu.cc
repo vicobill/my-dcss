@@ -15,7 +15,7 @@
 #include "tilepick.h"
 #include "tileview.h"
 
-GodMenuEntry::GodMenuEntry(god_type god_, bool long_name) :
+GodMenuEntry::GodMenuEntry(EGodType god_, bool long_name) :
     MenuEntry(god_name(god_, long_name), MEL_ITEM, 1, 0),
     god(god_)
 {

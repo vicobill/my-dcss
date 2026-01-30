@@ -552,7 +552,7 @@ bool is_travelsafe_square(const coord_def& c, bool ignore_hostile,
 // about to move to is safe.
 static bool _is_safe_move(const coord_def& c)
 {
-    if (const monster* mon = monster_at(c))
+    if (const Monster* mon = monster_at(c))
     {
         // Stop before wasting energy on plants and fungi,
         // unless worshipping Fedhas.
@@ -2334,7 +2334,7 @@ public:
 
     bool seen_altars() const
     {
-        extern map<level_pos, god_type> altars_present;
+        extern map<level_pos, EGodType> altars_present;
 
         return !altars_present.empty();
     }
@@ -2343,7 +2343,7 @@ public:
     {
         array<level_pos, NUM_GODS> nearest_altars;
 
-        extern map<level_pos, god_type> altars_present;
+        extern map<level_pos, EGodType> altars_present;
         const level_id curr = level_id::current();
 
         for (const auto &entry : altars_present)
@@ -2398,11 +2398,11 @@ public:
             const auto nearest_altars = find_nearest_altars();
 
             // list gods in the same order as dgn-overview.cc lists them.
-            vector<god_type> god_list = temple_god_list();
-            vector<god_type> nt_god_list = nontemple_god_list();
+            vector<EGodType> god_list = temple_god_list();
+            vector<EGodType> nt_god_list = nontemple_god_list();
             god_list.insert(god_list.end(), nt_god_list.begin(), nt_god_list.end());
 
-            for (const god_type god : god_list)
+            for (const EGodType god : god_list)
             {
                 if (!nearest_altars[god].is_valid() || is_unavailable_god(god))
                     continue;
@@ -5037,7 +5037,7 @@ void explore_discoveries::add_item(const item_def &i)
     }
 
     string itemname = menu_colour_item_name(i, DESC_A);
-    monster* mon = monster_at(i.pos);
+    Monster* mon = monster_at(i.pos);
     if (mon && mons_species(mon->type) == MONS_BUSH)
         itemname += " (under bush)";
     else if (mon && mon->type == MONS_PLANT)

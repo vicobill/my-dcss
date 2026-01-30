@@ -89,9 +89,9 @@
 #define MIN_IGNIS_PIETY_KEY "min_ignis_piety"
 #define YRED_SEEN_ZOMBIE_KEY "yred_seen_zombie"
 
-static weapon_type _hepliaklqana_weapon_type(monster_type mc, int HD);
-static brand_type _hepliaklqana_weapon_brand(monster_type mc, int HD);
-static armour_type _hepliaklqana_shield_type(monster_type mc, int HD);
+static weapon_type _hepliaklqana_weapon_type(EMonsterType mc, int HD);
+static brand_type _hepliaklqana_weapon_brand(EMonsterType mc, int HD);
+static armour_type _hepliaklqana_shield_type(EMonsterType mc, int HD);
 static special_armour_type _hepliaklqana_shield_ego(int HD);
 
 const vector<vector<god_power>> & get_all_god_powers()
@@ -439,13 +439,13 @@ const vector<vector<god_power>> & get_all_god_powers()
         ASSERT(god_powers.size() == NUM_GODS);
         for (int i = 0; i < NUM_GODS; i++)
             for (auto &p : god_powers[i])
-                p.god = static_cast<god_type>(i);
+                p.god = static_cast<EGodType>(i);
         god_powers_init = true;
     }
     return god_powers;
 }
 
-vector<god_power> get_god_powers(god_type god)
+vector<god_power> get_god_powers(EGodType god)
 {
     vector<god_power> ret;
     for (const auto& power : get_all_god_powers()[god])
@@ -505,7 +505,7 @@ void god_power::display(bool gaining, const char* fmt) const
 
 static void _place_delayed_monsters();
 
-bool is_evil_god(god_type god)
+bool is_evil_god(EGodType god)
 {
     return god == GOD_KIKUBAAQUDGHA
            || god == GOD_MAKHLEB
@@ -514,14 +514,14 @@ bool is_evil_god(god_type god)
            || god == GOD_LUGONU;
 }
 
-bool is_good_god(god_type god)
+bool is_good_god(EGodType god)
 {
     return god == GOD_ZIN
            || god == GOD_SHINING_ONE
            || god == GOD_ELYVILON;
 }
 
-bool is_chaotic_god(god_type god)
+bool is_chaotic_god(EGodType god)
 {
     return god == GOD_XOM
            || god == GOD_MAKHLEB
@@ -530,13 +530,13 @@ bool is_chaotic_god(god_type god)
            || god == GOD_JIYVA;
 }
 
-bool is_unknown_god(god_type god)
+bool is_unknown_god(EGodType god)
 {
     return god == GOD_NAMELESS;
 }
 
 // Not appearing in new games, but still extant.
-static bool _is_disabled_god(god_type god)
+static bool _is_disabled_god(EGodType god)
 {
     switch (god)
     {
@@ -550,7 +550,7 @@ static bool _is_disabled_god(god_type god)
     }
 }
 
-bool is_unavailable_god(god_type god)
+bool is_unavailable_god(EGodType god)
 {
     if (_is_disabled_god(god))
         return true;
@@ -564,18 +564,18 @@ bool is_unavailable_god(god_type god)
     return false;
 }
 
-bool god_has_name(god_type god)
+bool god_has_name(EGodType god)
 {
     return god != GOD_NO_GOD && god != GOD_NAMELESS;
 }
 
-god_type random_god()
+EGodType random_god()
 {
-    god_type god;
+    EGodType god;
 
     do
     {
-        god = static_cast<god_type>(random2(NUM_GODS - 1) + 1);
+        god = static_cast<EGodType>(random2(NUM_GODS - 1) + 1);
     }
     while (is_unavailable_god(god));
 
@@ -591,15 +591,15 @@ god_iterator::operator bool() const
     return i < NUM_GODS;
 }
 
-god_type god_iterator::operator*() const
+EGodType god_iterator::operator*() const
 {
     if (i < NUM_GODS)
-        return (god_type)i;
+        return (EGodType)i;
     else
         return GOD_NO_GOD;
 }
 
-god_type god_iterator::operator->() const
+EGodType god_iterator::operator->() const
 {
     return **this;
 }
@@ -617,9 +617,9 @@ god_iterator god_iterator::operator++(int)
     return copy;
 }
 
-void maybe_clear_traitor(god_type god)
+void maybe_clear_traitor(EGodType god)
 {
-    const god_type betrayed_god = static_cast<god_type>(
+    const EGodType betrayed_god = static_cast<EGodType>(
                                     you.attribute[ATTR_TRAITOR]);
     if (betrayed_god == god ||
         is_good_god(betrayed_god) && is_good_god(god))
@@ -629,7 +629,7 @@ void maybe_clear_traitor(god_type god)
     }
 }
 
-bool active_penance(god_type god)
+bool active_penance(EGodType god)
 {
     // Good gods only have active wrath when they hate your current god.
     return player_under_penance(god)
@@ -647,7 +647,7 @@ bool active_penance(god_type god)
 }
 
 // True for gods whose wrath is passive and expires with XP gain.
-bool xp_penance(god_type god)
+bool xp_penance(EGodType god)
 {
     return player_under_penance(god)
            && !is_unavailable_god(god)
@@ -661,7 +661,7 @@ bool xp_penance(god_type god)
            && god_hates_your_god(god, you.religion);
 }
 
-void dec_penance(god_type god, int val)
+void dec_penance(EGodType god, int val)
 {
     if (val <= 0 || you.penance[god] <= 0)
         return;
@@ -863,7 +863,7 @@ void set_penance_xp_timeout()
             1);
 }
 
-static void _inc_penance(god_type god, int val)
+static void _inc_penance(EGodType god, int val)
 {
     if (val <= 0)
         return;
@@ -1020,12 +1020,12 @@ static void _inc_penance(int val)
     _inc_penance(you.religion, val);
 }
 
-static void _set_penance(god_type god, int val)
+static void _set_penance(EGodType god, int val)
 {
     you.penance[god] = val;
 }
 
-static void _set_wrath_penance(god_type god)
+static void _set_wrath_penance(EGodType god)
 {
     _set_penance(god, initial_wrath_penance_for(god));
 }
@@ -1043,7 +1043,7 @@ static void _inc_gift_timeout(int val)
 // - Vampire mages / bloodprinces / mummies are Kiku's scholarly / curse domain
 // - Curse foo, putrid mouths, bloated husks all cause too much collateral damage
 // - Whatever dead stars made cognitogaunts are out of Yred's grasp
-static const vector<random_pick_entry<monster_type>> _yred_servants =
+static const vector<random_pick_entry<EMonsterType>> _yred_servants =
 {
   { -2,  5,   40, PEAK, MONS_NECROPHAGE },
   { -1,  7,   70, PEAK, MONS_PHANTOM },
@@ -1076,7 +1076,7 @@ bool yred_random_servant(unsigned int pow, bool force_hostile, int num)
 {
     monster_picker yred_picker;
 
-    monster_type mon_type = yred_picker.pick(_yred_servants, pow, MONS_NECROPHAGE);
+    EMonsterType mon_type = yred_picker.pick(_yred_servants, pow, MONS_NECROPHAGE);
 
     if (mon_type == MONS_WIGHT && x_chance_in_y(pow, 8))
         num *= 2;
@@ -1186,7 +1186,7 @@ static bool _jiyva_mutate()
     // Which comes out to about 14.5 mut levels.
     for (int i = 0; i < NUM_MUTATIONS; ++i)
     {
-        const mutation_type mut = (mutation_type)i;
+        const EMutationType mut = (EMutationType)i;
         const int lvl = you.get_base_mutation_level(mut, false, false, true);
         if (!lvl)
             continue;
@@ -1204,10 +1204,10 @@ static bool _jiyva_mutate()
     int to_give = 4;
     for (int attempts = 0; to_give > 0 && attempts < 500; ++attempts)
     {
-        const mutation_type cat
+        const EMutationType cat
             = random_choose_weighted(6, RANDOM_GOOD_MUTATION,
                                      4, RANDOM_SLIME_MUTATION);
-        const mutation_type mut = concretize_mut(cat);
+        const EMutationType mut = concretize_mut(cat);
         while (to_give > 0 && mutate(mut, "Jiyva's grace", false, false, true))
                --to_give;
     }
@@ -1216,13 +1216,13 @@ static bool _jiyva_mutate()
 
 // Is Vehumet offering this? With "only" only return true if this is the only
 // reason the player can learn the spell now.
-bool vehumet_is_offering(spell_type spell, bool only)
+bool vehumet_is_offering(ESpellType spell, bool only)
 {
     return you.vehumet_gifts.count(spell)
            && !(only && you.spell_library[spell]);
 }
 
-void vehumet_accept_gift(spell_type spell)
+void vehumet_accept_gift(ESpellType spell)
 {
     if (vehumet_is_offering(spell))
     {
@@ -1231,19 +1231,19 @@ void vehumet_accept_gift(spell_type spell)
     }
 }
 
-static void _add_to_old_gifts(spell_type spell)
+static void _add_to_old_gifts(ESpellType spell)
 {
     you.old_vehumet_gifts.insert(spell);
 }
 
-static bool _is_old_gift(spell_type spell)
+static bool _is_old_gift(ESpellType spell)
 {
     return you.old_vehumet_gifts.count(spell);
 }
 
-static set<spell_type> _vehumet_eligible_gift_spells(set<spell_type> excluded_spells)
+static set<ESpellType> _vehumet_eligible_gift_spells(set<ESpellType> excluded_spells)
 {
-    set<spell_type> eligible_spells;
+    set<ESpellType> eligible_spells;
 
     const int gifts = you.num_total_gifts[you.religion];
     if (gifts >= NUM_VEHUMET_GIFTS)
@@ -1259,10 +1259,10 @@ static set<spell_type> _vehumet_eligible_gift_spells(set<spell_type> excluded_sp
     if (min_level > you.experience_level)
         return eligible_spells;
 
-    set<spell_type> backup_spells;
+    set<ESpellType> backup_spells;
     for (int i = 0; i < NUM_SPELLS; ++i)
     {
-        spell_type spell = static_cast<spell_type>(i);
+        ESpellType spell = static_cast<ESpellType>(i);
         if (!is_valid_spell(spell))
             continue;
 
@@ -1300,7 +1300,7 @@ static set<spell_type> _vehumet_eligible_gift_spells(set<spell_type> excluded_sp
     return eligible_spells;
 }
 
-static int _vehumet_weighting(spell_type spell)
+static int _vehumet_weighting(ESpellType spell)
 {
     skill_set skills;
     spell_skills(spell, skills);
@@ -1308,7 +1308,7 @@ static int _vehumet_weighting(spell_type spell)
         return 0;
 
     int weight = 0;
-    for (skill_type sk : skills)
+    for (ESkillType sk : skills)
         weight += you.skill(sk, 10);
 
     weight = weight / skills.size();
@@ -1316,10 +1316,10 @@ static int _vehumet_weighting(spell_type spell)
     return 70 + weight;
 }
 
-static spell_type _vehumet_find_spell_gift(set<spell_type> excluded_spells)
+static ESpellType _vehumet_find_spell_gift(set<ESpellType> excluded_spells)
 {
-    set<spell_type> eligible_spells = _vehumet_eligible_gift_spells(excluded_spells);
-    spell_type spell = SPELL_NO_SPELL;
+    set<ESpellType> eligible_spells = _vehumet_eligible_gift_spells(excluded_spells);
+    ESpellType spell = SPELL_NO_SPELL;
     int total_weight = 0;
     int this_weight = 0;
     for (auto elig : eligible_spells)
@@ -1332,13 +1332,13 @@ static spell_type _vehumet_find_spell_gift(set<spell_type> excluded_spells)
     return spell;
 }
 
-static set<spell_type> _vehumet_get_spell_gifts()
+static set<ESpellType> _vehumet_get_spell_gifts()
 {
-    set<spell_type> offers;
+    set<ESpellType> offers;
     unsigned int num_offers = you.num_total_gifts[you.religion] == 12 ? 3 : 1;
     while (offers.size() < num_offers)
     {
-        spell_type offer = _vehumet_find_spell_gift(offers);
+        ESpellType offer = _vehumet_find_spell_gift(offers);
         if (offer == SPELL_NO_SPELL)
             break;
         offers.insert(offer);
@@ -1488,7 +1488,7 @@ static bool _give_sif_gift(bool forced)
     return true;
 }
 
-static bool _sort_spell_level(spell_type spell1, spell_type spell2)
+static bool _sort_spell_level(ESpellType spell1, ESpellType spell2)
 {
     if (spell_difficulty(spell1) != spell_difficulty(spell2))
         return spell_difficulty(spell1) < spell_difficulty(spell2);
@@ -1512,8 +1512,8 @@ static bool _give_kiku_gift(bool forced)
         return false;
     }
 
-    vector<spell_type> spell_options;
-    vector<spell_type> chosen_spells;
+    vector<ESpellType> spell_options;
+    vector<ESpellType> chosen_spells;
 
     // The first set guarantees the player at least one mid-level spell that
     // benefits from wretches.
@@ -1544,7 +1544,7 @@ static bool _give_kiku_gift(bool forced)
     }
 
     shuffle_array(spell_options);
-    for (spell_type spell : spell_options)
+    for (ESpellType spell : spell_options)
     {
         if (spell_is_useless(spell, false))
             continue;
@@ -1585,7 +1585,7 @@ static bool _handle_veh_gift(bool forced)
                       || you.raw_piety >= piety_breakpoint(4) && gifts <= 11 && one_chance_in(20)
                       || you.raw_piety >= piety_breakpoint(5) && gifts <= 12 && one_chance_in(20)))
     {
-        set<spell_type> offers = _vehumet_get_spell_gifts();
+        set<ESpellType> offers = _vehumet_get_spell_gifts();
         if (!offers.empty())
         {
             you.vehumet_gifts = offers;
@@ -1628,9 +1628,9 @@ static bool _handle_veh_gift(bool forced)
     return success;
 }
 
-void mons_make_god_gift(monster& mon, god_type god)
+void mons_make_god_gift(Monster& mon, EGodType god)
 {
-    const god_type acting_god =
+    const EGodType acting_god =
         (crawl_state.is_god_acting()) ? crawl_state.which_god_acting()
                                       : GOD_NO_GOD;
 
@@ -1652,38 +1652,38 @@ void mons_make_god_gift(monster& mon, god_type god)
     mon.flags |= MF_GOD_GIFT;
 }
 
-bool mons_is_god_gift(const monster& mon, god_type god)
+bool mons_is_god_gift(const Monster& mon, EGodType god)
 {
     return (mon.flags & MF_GOD_GIFT) && mon.god == god;
 }
 
-bool is_yred_undead_follower(const monster& mon)
+bool is_yred_undead_follower(const Monster& mon)
 {
     return mon.alive() && mon.holiness() & MH_UNDEAD
            && mon.attitude == ATT_FRIENDLY
            && mons_is_god_gift(mon, GOD_YREDELEMNUL);
 }
 
-bool is_apostle_follower(const monster& mon)
+bool is_apostle_follower(const Monster& mon)
 {
     return mon.alive() && mon.attitude == ATT_FRIENDLY
            && mon.type == MONS_ORC_APOSTLE;
 }
 
-bool is_fellow_slime(const monster& mon)
+bool is_fellow_slime(const Monster& mon)
 {
     return mon.alive() && mons_is_slime(mon)
            && mon.attitude == ATT_GOOD_NEUTRAL
            && mons_is_god_gift(mon, GOD_JIYVA);
 }
 
-static bool _is_plant_follower(const monster* mon)
+static bool _is_plant_follower(const Monster* mon)
 {
     return mon->alive() && mons_is_plant(*mon)
            && mon->attitude == ATT_FRIENDLY;
 }
 
-bool is_follower(const monster& mon)
+bool is_follower(const Monster& mon)
 {
     if (you_worship(GOD_YREDELEMNUL))
         return is_yred_undead_follower(mon);
@@ -1778,8 +1778,8 @@ static void _setup_hepliaklqana_ancestor()
 mgen_data hepliaklqana_ancestor_gen_data()
 {
     _setup_hepliaklqana_ancestor();
-    const monster_type type = you.props.exists(HEPLIAKLQANA_ALLY_TYPE_KEY) ?
-        (monster_type)you.props[HEPLIAKLQANA_ALLY_TYPE_KEY].get_int() :
+    const EMonsterType type = you.props.exists(HEPLIAKLQANA_ALLY_TYPE_KEY) ?
+        (EMonsterType)you.props[HEPLIAKLQANA_ALLY_TYPE_KEY].get_int() :
         MONS_ANCESTOR;
     mgen_data mg(type, BEH_FRIENDLY, you.pos(), MHITYOU, MG_AUTOFOE,
                  GOD_HEPLIAKLQANA);
@@ -1793,7 +1793,7 @@ mgen_data hepliaklqana_ancestor_gen_data()
 }
 
 /// Print a message for an ancestor's *something* being gained.
-static void _regain_memory(const monster &ancestor, string memory)
+static void _regain_memory(const Monster &ancestor, string memory)
 {
     mprf("%s regains the memory of %s %s.",
          ancestor.name(DESC_YOUR, true).c_str(),
@@ -1822,7 +1822,7 @@ static string _item_ego_name(object_class_type base_type, int brand)
 }
 
 /// Print a message for an ancestor's item being gained/type upgraded.
-static void _regain_item_memory(const monster &ancestor,
+static void _regain_item_memory(const Monster &ancestor,
                                 object_class_type base_type,
                                 int sub_type,
                                 int brand)
@@ -1852,7 +1852,7 @@ static void _regain_item_memory(const monster &ancestor,
  */
 void upgrade_hepliaklqana_ancestor(bool quiet_force)
 {
-    monster* ancestor = hepliaklqana_ancestor_mon();
+    Monster* ancestor = hepliaklqana_ancestor_mon();
     if (!ancestor || !ancestor->alive())
         return;
 
@@ -1941,7 +1941,7 @@ void upgrade_hepliaklqana_ancestor(bool quiet_force)
  * @param HD   The HD of the ancestor in question.
  * @return     An appropriate weapon_type.
  */
-static weapon_type _hepliaklqana_weapon_type(monster_type mc, int HD)
+static weapon_type _hepliaklqana_weapon_type(EMonsterType mc, int HD)
 {
     switch (mc)
     {
@@ -1963,7 +1963,7 @@ static weapon_type _hepliaklqana_weapon_type(monster_type mc, int HD)
  * @param HD   The HD of the ancestor in question.
  * @return     An appropriate weapon_type.
  */
-static brand_type _hepliaklqana_weapon_brand(monster_type mc, int HD)
+static brand_type _hepliaklqana_weapon_brand(EMonsterType mc, int HD)
 {
     switch (mc)
     {
@@ -1991,7 +1991,7 @@ static brand_type _hepliaklqana_weapon_brand(monster_type mc, int HD)
  * @param       notify        Whether messages should be printed when something
  *                            changes. (Weapon type or brand.)
  */
-void upgrade_hepliaklqana_weapon(monster_type mtyp, item_def &item)
+void upgrade_hepliaklqana_weapon(EMonsterType mtyp, item_def &item)
 {
     ASSERT(mons_is_hepliaklqana_ancestor(mtyp));
     if (mtyp == MONS_ANCESTOR)
@@ -2013,7 +2013,7 @@ void upgrade_hepliaklqana_weapon(monster_type mtyp, item_def &item)
  * @param HD        The HD (XL) of the ancestor in question.
  * @return          An appropriate type of shield, or NUM_ARMOURS.
  */
-static armour_type _hepliaklqana_shield_type(monster_type mc, int HD)
+static armour_type _hepliaklqana_shield_type(EMonsterType mc, int HD)
 {
     if (mc != MONS_ANCESTOR_KNIGHT)
         return NUM_ARMOURS;
@@ -2035,7 +2035,7 @@ static special_armour_type _hepliaklqana_shield_ego(int HD)
  * @param[out]  item          The item to be configured.
  * @return                    True iff the ancestor should have a weapon.
  */
-void upgrade_hepliaklqana_shield(const monster &ancestor, item_def &item)
+void upgrade_hepliaklqana_shield(const Monster &ancestor, item_def &item)
 {
     ASSERT(mons_is_hepliaklqana_ancestor(ancestor.type));
     const int HD = ancestor.get_experience_level();
@@ -2124,7 +2124,7 @@ bool do_god_gift(bool forced)
     return success;
 }
 
-string god_name(god_type which_god, bool long_name)
+string god_name(EGodType which_god, bool long_name)
 {
     if (which_god == GOD_JIYVA)
     {
@@ -2203,7 +2203,7 @@ string wu_jian_random_sifu_name()
     }
 }
 
-god_type str_to_god(const string &_name, bool exact)
+EGodType str_to_god(const string &_name, bool exact)
 {
     string target(_name);
     trim_string(target);
@@ -2213,10 +2213,10 @@ god_type str_to_god(const string &_name, bool exact)
         return GOD_NO_GOD;
 
     int      num_partials = 0;
-    god_type partial      = GOD_NO_GOD;
+    EGodType partial      = GOD_NO_GOD;
     for (god_iterator it; it; ++it)
     {
-        god_type god = *it;
+        EGodType god = *it;
         string name = lowercase_string(god_name(god, false));
 
         if (name == target)
@@ -2238,13 +2238,13 @@ god_type str_to_god(const string &_name, bool exact)
     return GOD_NO_GOD;
 }
 
-void god_speaks(god_type god, const char *mesg)
+void god_speaks(EGodType god, const char *mesg)
 {
     ASSERT(!crawl_state.game_is_arena());
 
     int orig_mon = env.mgrid(you.pos());
 
-    monster fake_mon;
+    Monster fake_mon;
     fake_mon.type       = MONS_PROGRAM_BUG;
     fake_mon.mid        = MID_NOBODY;
     fake_mon.hit_points = 1;
@@ -2467,7 +2467,7 @@ static void _handle_piety_gain(int old_piety)
                 && !you.has_mutation(MUT_MAKHLEB_DESTRUCTION_TAR)
                 && !you.has_mutation(MUT_MAKHLEB_DESTRUCTION_DIS))
             {
-                mutation_type mut = random_choose(MUT_MAKHLEB_DESTRUCTION_GEH,
+                EMutationType mut = random_choose(MUT_MAKHLEB_DESTRUCTION_GEH,
                                                 MUT_MAKHLEB_DESTRUCTION_COC,
                                                 MUT_MAKHLEB_DESTRUCTION_TAR,
                                                 MUT_MAKHLEB_DESTRUCTION_DIS);
@@ -2748,7 +2748,7 @@ void lose_piety(int pgn)
 }
 
 /// Whether Fedhas would set `target` to a neutral attitude
-bool fedhas_neutralises(const monster& target)
+bool fedhas_neutralises(const Monster& target)
 {
     return mons_is_plant(target)
            && target.holiness() & MH_PLANT
@@ -2756,7 +2756,7 @@ bool fedhas_neutralises(const monster& target)
            && target.type != MONS_SNAPLASHER_VINE_SEGMENT;
 }
 
-static string _god_hates_your_god_reaction(god_type god, god_type your_god)
+static string _god_hates_your_god_reaction(EGodType god, EGodType your_god)
 {
     if (god_hates_your_god(god, your_god))
     {
@@ -2782,7 +2782,7 @@ static string _god_hates_your_god_reaction(god_type god, god_type your_god)
  * @param god   The god in question.
  * @return      The initial penance for the given god's wrath.
  */
-int initial_wrath_penance_for(god_type god)
+int initial_wrath_penance_for(EGodType god)
 {
     // TODO: transform to data (tables)
     switch (god)
@@ -2846,8 +2846,8 @@ static void _jiyva_remove_slime_mutations()
     string reason = "the all-consuming vengeance of Jiyva";
     for (int i = 0; i < NUM_MUTATIONS; ++i)
     {
-        if (is_slime_mutation(static_cast<mutation_type>(i))
-            && you.has_mutation(static_cast<mutation_type>(i)))
+        if (is_slime_mutation(static_cast<EMutationType>(i))
+            && you.has_mutation(static_cast<EMutationType>(i)))
         {
             if (!slimy)
             {
@@ -2855,8 +2855,8 @@ static void _jiyva_remove_slime_mutations()
                 simple_god_message(" gift of slime is revoked.", true, GOD_JIYVA);
             }
             // XXX: replicates _god_wrath_name()
-            while (_delete_single_mutation_level(static_cast<mutation_type>(i), reason, true));
-            delete_mutation(static_cast<mutation_type>(i),
+            while (_delete_single_mutation_level(static_cast<EMutationType>(i), reason, true));
+            delete_mutation(static_cast<EMutationType>(i),
                             reason, true, false, true);
         }
     }
@@ -2869,9 +2869,9 @@ int excom_xp_docked()
          - exp_needed(min<int>(you.max_level, max_xl));
 }
 
-void excommunication(bool voluntary, god_type new_god)
+void excommunication(bool voluntary, EGodType new_god)
 {
-    const god_type old_god = you.religion;
+    const EGodType old_god = you.religion;
     ASSERT(old_god != new_god);
     ASSERT(old_god != GOD_NO_GOD);
 
@@ -3209,7 +3209,7 @@ void excommunication(bool voluntary, god_type new_god)
     learned_something_new(HINT_EXCOMMUNICATE,
                           coord_def((int)new_god, old_piety));
 
-    for (ability_type abil : get_god_abilities())
+    for (EAbilityType abil : get_god_abilities())
         you.skills_to_hide.insert(abil_skill(abil));
 
     update_can_currently_train();
@@ -3240,12 +3240,12 @@ void nemelex_death_message()
     mpr((you.backlit() ? glowing_messages : messages)[rank]);
 }
 
-bool god_hates_attacking_friend(god_type god, const monster& fr)
+bool god_hates_attacking_friend(EGodType god, const Monster& fr)
 {
     if (fr.kill_alignment() != KC_FRIENDLY)
         return false;
 
-    monster_type species = fr.mons_species();
+    EMonsterType species = fr.mons_species();
 
     // Nobody minds you hurting inanimate objects
     if ((fr.holiness() & MH_NONLIVING) && mons_intel(fr) == I_BRAINLESS)
@@ -3263,7 +3263,7 @@ bool god_hates_attacking_friend(god_type god, const monster& fr)
     }
 }
 
-static bool _transformed_player_can_join_god(god_type which_god)
+static bool _transformed_player_can_join_god(EGodType which_god)
 {
     if (which_god == GOD_ZIN && you.form != transformation::none)
         return false; // zin hates everything
@@ -3292,7 +3292,7 @@ int gozag_service_fee()
     return fee;
 }
 
-static bool _god_rejects_loveless(god_type god)
+static bool _god_rejects_loveless(EGodType god)
 {
     switch (god)
     {
@@ -3315,7 +3315,7 @@ static bool _god_rejects_loveless(god_type god)
  *                   If false, test if you may ever be able to worship the god.
  * @return           Whether you can worship which_god.
  */
-bool player_can_join_god(god_type which_god, bool temp)
+bool player_can_join_god(EGodType which_god, bool temp)
 {
     if (you.has_mutation(MUT_FORLORN))
         return false;
@@ -3420,7 +3420,7 @@ void set_god_ability_slots()
     ASSERT(!you_worship(GOD_NO_GOD));
 
     // Clear out other god invocations.
-    for (ability_type& slot : you.ability_letter_table)
+    for (EAbilityType& slot : you.ability_letter_table)
     {
         for (god_iterator it; it; ++it)
         {
@@ -3484,7 +3484,7 @@ static void _transfer_good_god_piety()
     if (!is_good_god(you.religion))
         return;
 
-    const god_type old_god = you.previous_good_god;
+    const EGodType old_god = you.previous_good_god;
     const uint8_t old_piety = you.saved_good_god_piety;
 
     if (!is_good_god(old_god))
@@ -3492,7 +3492,7 @@ static void _transfer_good_god_piety()
 
     if (you.religion != old_god)
     {
-        static const map<god_type, const char*> farewell_messages = {
+        static const map<EGodType, const char*> farewell_messages = {
             { GOD_ELYVILON, "aid the meek" },
             { GOD_SHINING_ONE, "vanquish evil" },
             { GOD_ZIN, "enforce order" },
@@ -3520,7 +3520,7 @@ static void _transfer_good_god_piety()
  *
  * @param good_god    The good god in question.
  */
-static string _good_god_wrath_message(god_type good_god)
+static string _good_god_wrath_message(EGodType good_god)
 {
     switch (good_god)
     {
@@ -3543,9 +3543,9 @@ static string _good_god_wrath_message(god_type good_god)
  *
  * @param old_god    The previous god worshipped; may be GOD_NO_GOD.
  */
-static void _check_good_god_wrath(god_type old_god)
+static void _check_good_god_wrath(EGodType old_god)
 {
-    for (god_type good_god : { GOD_ELYVILON, GOD_SHINING_ONE, GOD_ZIN })
+    for (EGodType good_god : { GOD_ELYVILON, GOD_SHINING_ONE, GOD_ZIN })
     {
         if (old_god == good_god || !you.penance[good_god]
             || !god_hates_your_god(good_god, you.religion))
@@ -3765,8 +3765,8 @@ string makhleb_mark_name()
 {
     for (int i = 0; i < NUM_MUTATIONS; i++)
     {
-        if (you.innate_mutation[i] && is_makhleb_mark((mutation_type)i))
-            return mutation_name((mutation_type)i);
+        if (you.innate_mutation[i] && is_makhleb_mark((EMutationType)i))
+            return mutation_name((EMutationType)i);
     }
 
     return "";
@@ -3775,7 +3775,7 @@ string makhleb_mark_name()
 // Initialize what Marks the player will eventually the offered.
 void makhleb_initialize_marks()
 {
-    vector<mutation_type> muts =
+    vector<EMutationType> muts =
     {
         MUT_MAKHLEB_MARK_HAEMOCLASM,
         MUT_MAKHLEB_MARK_LEGION,
@@ -3795,7 +3795,7 @@ void makhleb_initialize_marks()
 }
 
 /// What special things happen when you join a god?
-static const map<god_type, function<void ()>> on_join = {
+static const map<EGodType, function<void ()>> on_join = {
     { GOD_BEOGH, update_player_symbol },
     { GOD_CHEIBRIADOS, _join_cheibriados },
     { GOD_FEDHAS, []() {
@@ -3840,7 +3840,7 @@ static void _print_good_god_brand_changes(item_def *weapon, bool joining_good)
     }
 }
 
-void join_religion(god_type which_god)
+void join_religion(EGodType which_god)
 {
     ASSERT(which_god != GOD_NO_GOD);
     ASSERT(which_god != GOD_ECUMENICAL);
@@ -3849,7 +3849,7 @@ void join_religion(god_type which_god)
     redraw_screen();
     update_screen();
 
-    const god_type old_god = you.religion;
+    const EGodType old_god = you.religion;
     if (you.previous_good_god == GOD_NO_GOD)
     {
         you.previous_good_god = old_god;
@@ -3863,7 +3863,7 @@ void join_religion(god_type which_god)
         excommunication(true, which_god);
 
     // Welcome to the fold!
-    you.religion = static_cast<god_type>(which_god);
+    you.religion = static_cast<EGodType>(which_god);
     set_god_ability_slots();    // remove old god's slots, reserve new god's
 
     // included in default force_more_message
@@ -3916,8 +3916,8 @@ void join_religion(god_type which_god)
         do_god_gift();
 
     // Allow training all divine ability skills immediately.
-    vector<ability_type> abilities = get_god_abilities();
-    for (ability_type abil : abilities)
+    vector<EAbilityType> abilities = get_god_abilities();
+    for (EAbilityType abil : abilities)
         you.skills_to_show.insert(abil_skill(abil));
     update_can_currently_train();
 
@@ -3936,7 +3936,7 @@ void join_religion(god_type which_god)
     learned_something_new(HINT_CONVERT);
 }
 
-void god_pitch(god_type which_god)
+void god_pitch(EGodType which_god)
 {
     if (which_god == GOD_BEOGH && env.grid(you.pos()) != DNGN_ALTAR_BEOGH)
         mpr("You bow before the missionary of Beogh.");
@@ -3977,7 +3977,7 @@ void god_pitch(god_type which_god)
     }
 }
 
-void print_god_rejection(god_type which_god)
+void print_god_rejection(EGodType which_god)
 {
 
     if (which_god == GOD_GOZAG)
@@ -4030,7 +4030,7 @@ void print_god_rejection(god_type which_god)
  *         pressed ENTER without providing input, or NUM_GODS if the
  *         user cancelled or there was no match.
  */
-god_type choose_god(god_type def_god)
+EGodType choose_god(EGodType def_god)
 {
     char specs[80];
 
@@ -4048,16 +4048,16 @@ god_type choose_god(god_type def_god)
     string spec = lowercase_string(specs);
 
     return find_earliest_match(spec, GOD_NO_GOD, NUM_GODS,
-                               always_true<god_type>,
+                               always_true<EGodType>,
                                bind(god_name, placeholders::_1, false));
 }
 
 static void _choose_ecu_gods(CrawlVector &gods)
 {
-    vector<god_type> possible_gods;
+    vector<EGodType> possible_gods;
     for (int i = GOD_NO_GOD + 1; i < NUM_GODS; ++i)
     {
-        const god_type god = static_cast<god_type>(i);
+        const EGodType god = static_cast<EGodType>(i);
         if (!is_unavailable_god(god) && player_can_join_god(god, false))
             possible_gods.push_back(god);
     }
@@ -4067,15 +4067,15 @@ static void _choose_ecu_gods(CrawlVector &gods)
 }
 
 /// Returns a list of gods the player might get from the ecu altar at the given position.
-vector<god_type> get_ecu_gods(coord_def pos)
+vector<EGodType> get_ecu_gods(coord_def pos)
 {
     const string key = make_stringf("ecu-%d,%d", pos.x, pos.y);
     CrawlVector &saved_gods = env.properties[key].get_vector();
     if (saved_gods.empty())
         _choose_ecu_gods(saved_gods);
-    vector<god_type> gods;
+    vector<EGodType> gods;
     for (int i = 0; i < int(saved_gods.size()); ++i)
-        gods.push_back(static_cast<god_type>(saved_gods[i].get_int()));
+        gods.push_back(static_cast<EGodType>(saved_gods[i].get_int()));
     return gods;
 }
 
@@ -4087,12 +4087,12 @@ int had_gods()
     return count;
 }
 
-bool god_likes_your_god(god_type god, god_type your_god)
+bool god_likes_your_god(EGodType god, EGodType your_god)
 {
     return is_good_god(god) && is_good_god(your_god);
 }
 
-bool god_hates_your_god(god_type god, god_type your_god)
+bool god_hates_your_god(EGodType god, EGodType your_god)
 {
     // Ru doesn't care.
     if (god == GOD_RU)
@@ -4113,7 +4113,7 @@ bool god_hates_your_god(god_type god, god_type your_god)
     return is_evil_god(your_god);
 }
 
-bool god_hates_killing(god_type god, const monster& mon)
+bool god_hates_killing(EGodType god, const Monster& mon)
 {
     if (invalid_monster(&mon))
         return false;
@@ -4133,7 +4133,7 @@ bool god_hates_killing(god_type god, const monster& mon)
     return retval;
 }
 
-bool god_likes_spell(spell_type spell, god_type god)
+bool god_likes_spell(ESpellType spell, EGodType god)
 {
     switch (god)
     {
@@ -4152,7 +4152,7 @@ bool god_likes_spell(spell_type spell, god_type god)
  * @param god           The god to check against
  * @return              Whether the god hates spellcasting
  */
-bool god_hates_spellcasting(god_type god)
+bool god_hates_spellcasting(EGodType god)
 {
     return god == GOD_TROG;
 }
@@ -4166,7 +4166,7 @@ bool god_hates_spellcasting(god_type god)
  *                      false if it is a spell being cast normally.
  * @return              true if the god hates the spell
  */
-bool god_hates_spell(spell_type spell, god_type god, bool fake_spell)
+bool god_hates_spell(ESpellType spell, EGodType god, bool fake_spell)
 {
     if (god_hates_spellcasting(god))
         return !fake_spell;
@@ -4187,7 +4187,7 @@ bool god_hates_spell(spell_type spell, god_type god, bool fake_spell)
  * @return              Warning string if god has strong opinions on spell
  *                      Empty string if god doesn't care about spell
  */
-string god_spell_warn_string(spell_type spell, god_type god)
+string god_spell_warn_string(ESpellType spell, EGodType god)
 {
     if (god_punishes_memorising_spells(god))
         return "This will place you under penance!";
@@ -4227,7 +4227,7 @@ void handle_god_time(int /*time_delta*/)
 {
     if (you.attribute[ATTR_GOD_WRATH_COUNT] > 0)
     {
-        vector<god_type> angry_gods;
+        vector<EGodType> angry_gods;
         // First count the number of gods to whom we owe penance.
         for (god_iterator it; it; ++it)
         {
@@ -4343,7 +4343,7 @@ void handle_god_time(int /*time_delta*/)
         makhleb_handle_crucible_of_flesh();
 }
 
-int god_colour(god_type god) // mv - added
+int god_colour(EGodType god) // mv - added
 {
     switch (god)
     {
@@ -4407,7 +4407,7 @@ int god_colour(god_type god) // mv - added
     return YELLOW;
 }
 
-colour_t god_message_altar_colour(god_type god)
+colour_t god_message_altar_colour(EGodType god)
 {
     int rnd;
 
@@ -4528,7 +4528,7 @@ int piety_breakpoint(int i)
         return breakpoints[i];
 }
 
-int get_monster_tension(const monster& mons, god_type god)
+int get_monster_tension(const Monster& mons, EGodType god)
 {
     if (!mons.alive())
         return 0;
@@ -4635,14 +4635,14 @@ int get_monster_tension(const monster& mons, god_type god)
     return exp;
 }
 
-int get_tension(god_type god)
+int get_tension(EGodType god)
 {
     int total = 0;
 
     bool nearby_monster = false;
     for (radius_iterator ri(you.pos(), LOS_NO_TRANS); ri; ++ri)
     {
-        const monster* mon = monster_at(*ri);
+        const Monster* mon = monster_at(*ri);
 
         if (mon && mon->alive() && you.can_see(*mon))
         {
@@ -4750,7 +4750,7 @@ int get_tension(god_type god)
     return max(tension_min, tension);
 }
 
-int get_fuzzied_monster_difficulty(const monster& mons)
+int get_fuzzied_monster_difficulty(const Monster& mons)
 {
     double factor = sqrt(exp_needed(you.experience_level) / 30.0);
     int exp = exp_value(mons) * 100;
@@ -4798,9 +4798,9 @@ static bool _needs_to_spawn_hepliaklqana_ancestor()
 static void _place_delayed_monsters()
 {
     // Last monster that was successfully placed (so far).
-    monster *lastmon  = nullptr;
+    Monster *lastmon  = nullptr;
     int      placed   = 0;
-    god_type prev_god = GOD_NO_GOD;
+    EGodType prev_god = GOD_NO_GOD;
 
     for (unsigned int i = 0; i < _delayed_data.size(); i++)
     {
@@ -4814,7 +4814,7 @@ static void _place_delayed_monsters()
             prev_god = mg.god;
         }
 
-        monster *mon = nullptr;
+        Monster *mon = nullptr;
         if (mons_is_hepliaklqana_ancestor(mg.cls))
         {
             // If the player gained enough piety to gain an ancestor on an
@@ -4895,12 +4895,12 @@ static void _place_delayed_monsters()
     _delayed_success.clear();
 }
 
-static bool _is_god(god_type god)
+static bool _is_god(EGodType god)
 {
     return god > GOD_NO_GOD && god < NUM_GODS;
 }
 
-static bool _is_temple_god(god_type god)
+static bool _is_temple_god(EGodType god)
 {
     if (!_is_god(god) || _is_disabled_god(god))
         return false;
@@ -4919,21 +4919,21 @@ static bool _is_temple_god(god_type god)
     }
 }
 
-static bool _is_nontemple_god(god_type god)
+static bool _is_nontemple_god(EGodType god)
 {
     return _is_god(god) && !_is_temple_god(god) && !_is_disabled_god(god);
 }
 
-static bool _cmp_god_by_name(god_type god1, god_type god2)
+static bool _cmp_god_by_name(EGodType god1, EGodType god2)
 {
     return god_name(god1, false) < god_name(god2, false);
 }
 
 // Vector of temple gods.
 // Sorted by name for the benefit of the overview.
-vector<god_type> temple_god_list()
+vector<EGodType> temple_god_list()
 {
-    vector<god_type> god_list;
+    vector<EGodType> god_list;
     for (god_iterator it; it; ++it)
         if (_is_temple_god(*it))
             god_list.push_back(*it);
@@ -4943,9 +4943,9 @@ vector<god_type> temple_god_list()
 
 // Vector of non-temple gods.
 // Sorted by name for the benefit of the overview.
-vector<god_type> nontemple_god_list()
+vector<EGodType> nontemple_god_list()
 {
-    vector<god_type> god_list;
+    vector<EGodType> god_list;
     for (god_iterator it; it; ++it)
         if (_is_nontemple_god(*it))
             god_list.push_back(*it);
@@ -4958,7 +4958,7 @@ bool god_power_usable(const god_power& power, bool ignore_piety, bool ignore_pen
     // not an activated power
     if (power.abil == ABIL_NON_ABILITY)
         return false;
-    const ability_type abil = fixup_ability(power.abil);
+    const EAbilityType abil = fixup_ability(power.abil);
     ASSERT(abil != ABIL_NON_ABILITY);
     return power.god == you.religion
             && (power.rank <= 0
@@ -4970,7 +4970,7 @@ bool god_power_usable(const god_power& power, bool ignore_piety, bool ignore_pen
                 || ignore_penance);
 }
 
-const god_power* god_power_from_ability(ability_type abil)
+const god_power* god_power_from_ability(EAbilityType abil)
 {
     for (int god = GOD_NO_GOD; god < NUM_GODS; god++)
     {
@@ -5040,7 +5040,7 @@ void player_change_ostracism(int amount)
     you.redraw_title = true;
 }
 
-bool god_cares_about_ostracism(god_type god)
+bool god_cares_about_ostracism(EGodType god)
 {
     return god != GOD_NO_GOD && god != GOD_XOM && god != GOD_GOZAG;
 }

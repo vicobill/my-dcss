@@ -378,7 +378,7 @@ static bool _can_shoot_with(const item_def *weapon)
 
 static void _do_medusa_stinger()
 {
-    vector<monster*> targs;
+    vector<Monster*> targs;
     for (monster_near_iterator mi(&you, LOS_NO_TRANS); mi; ++mi)
     {
         if (mi->temp_attitude() == ATT_HOSTILE && !mi->is_firewood()
@@ -421,7 +421,7 @@ static void _do_medusa_stinger()
  *
  * @return Whether the attack took time (i.e. wasn't cancelled).
  */
-bool fight_melee(actor *attacker, actor *defender, bool is_rampage,
+bool fight_melee(Actor *attacker, Actor *defender, bool is_rampage,
                  bool *did_hit, bool simu)
 {
     ASSERT(attacker); // XXX: change to actor &attacker
@@ -435,7 +435,7 @@ bool fight_melee(actor *attacker, actor *defender, bool is_rampage,
         if (defender->alive_or_reviving())
         {
             // Still consume energy so we don't cause an infinite loop
-            if (monster* mon = attacker->as_monster())
+            if (Monster* mon = attacker->as_monster())
                 mon->lose_energy(EUT_ATTACK);
             return true;
         }
@@ -591,7 +591,7 @@ bool fight_melee(actor *attacker, actor *defender, bool is_rampage,
  *                           have existed for things like WJC Whirlwind).
  */
 void player_attempted_attack(bool trigger_effects, bool maintain_statuses,
-                             actor* primary_target)
+                             Actor* primary_target)
 {
     // Berserking can be extended even by attacking firewood. (Other things cannot.)
     you.apply_berserk_penalty = false;
@@ -633,7 +633,7 @@ void player_attempted_attack(bool trigger_effects, bool maintain_statuses,
  * @return          The best (most damaging) kind of stab available against this
  *                  monser, or STAB_NO_STAB if none is available.
  */
-stab_type find_player_stab_type(const monster &victim)
+stab_type find_player_stab_type(const Monster &victim)
 {
     // No stabbing monsters that cannot fight (e.g. plants) or monsters
     // the attacker can't see (either due to invisibility or being behind
@@ -717,7 +717,7 @@ int stab_bonus_denom(stab_type stab)
     }
 }
 
-static bool _is_boolean_resist(beam_type flavour)
+static bool _is_boolean_resist(EBeamType flavour)
 {
     switch (flavour)
     {
@@ -735,7 +735,7 @@ static bool _is_boolean_resist(beam_type flavour)
 
 // Gets the percentage of the total damage of this damage flavour that can
 // be resisted.
-static inline int _get_resistible_fraction(beam_type flavour)
+static inline int _get_resistible_fraction(EBeamType flavour)
 {
     switch (flavour)
     {
@@ -753,7 +753,7 @@ static inline int _get_resistible_fraction(beam_type flavour)
 }
 
 // Converts a beam flavour into the 'basic' flavour that checks that resist.
-beam_type get_beam_resist_type(beam_type flavour)
+EBeamType get_beam_resist_type(EBeamType flavour)
 {
     switch (flavour)
     {
@@ -799,7 +799,7 @@ beam_type get_beam_resist_type(beam_type flavour)
     }
 }
 
-static int _beam_to_resist(const actor* defender, beam_type flavour)
+static int _beam_to_resist(const Actor* defender, EBeamType flavour)
 {
     switch (flavour)
     {
@@ -847,9 +847,9 @@ static int _beam_to_resist(const actor* defender, beam_type flavour)
  * @param rawdamage     The base damage, to be adjusted by resistance.
  * @return              The amount of damage done, after resists are applied.
  */
-int resist_adjust_damage(const actor* defender, beam_type flavour, int rawdamage)
+int resist_adjust_damage(const Actor* defender, EBeamType flavour, int rawdamage)
 {
-    const beam_type base_flavour = get_beam_resist_type(flavour);
+    const EBeamType base_flavour = get_beam_resist_type(flavour);
     const int res = _beam_to_resist(defender, base_flavour);
     if (!res)
         return rawdamage;
@@ -1002,17 +1002,17 @@ bool wielded_weapon_check(string attack_verb)
 }
 
 bool player_unrand_bad_attempt(const item_def &weapon,
-                               const actor *defender,
+                               const Actor *defender,
                                bool check_only)
 {
-    const monster* defending_monster = defender ? defender->as_monster() :
+    const Monster* defending_monster = defender ? defender->as_monster() :
         nullptr;
 
     if (is_unrandom_artefact(weapon, UNRAND_VARIABILITY)
              || is_unrandom_artefact(weapon, UNRAND_SINGING_SWORD)
                 && !silenced(you.pos()))
     {
-        targeter_radius hitfunc(&you, LOS_NO_TRANS);
+        TargeterRadius hitfunc(&you, LOS_NO_TRANS);
 
         return stop_attack_prompt(hitfunc, "attack",
                                nullptr, nullptr, defending_monster,
@@ -1020,10 +1020,10 @@ bool player_unrand_bad_attempt(const item_def &weapon,
     }
     if (is_unrandom_artefact(weapon, UNRAND_TORMENT))
     {
-        targeter_radius hitfunc(&you, LOS_NO_TRANS);
+        TargeterRadius hitfunc(&you, LOS_NO_TRANS);
 
         return stop_attack_prompt(hitfunc, "attack",
-                               [] (const actor *m)
+                               [] (const Actor *m)
                                {
                                    return !m->res_torment();
                                },
@@ -1039,7 +1039,7 @@ bool player_unrand_bad_attempt(const item_def &weapon,
 
 bool player_unrand_bad_attempt(const item_def *weapon,
     const item_def *offhand,
-    const actor *defender,
+    const Actor *defender,
     bool check_only)
 {
     return weapon && ::player_unrand_bad_attempt(*weapon, defender, check_only)
@@ -1047,14 +1047,14 @@ bool player_unrand_bad_attempt(const item_def *weapon,
 }
 
 bool player_unrand_bad_target(const item_def &weapon,
-    const actor &defender,
+    const Actor &defender,
     bool check_only)
 {
-    const monster* defending_monster = defender.as_monster();
+    const Monster* defending_monster = defender.as_monster();
 
     if (is_unrandom_artefact(weapon, UNRAND_DEVASTATOR))
     {
-        targeter_smite hitfunc(&you, LOS_RADIUS, 1, 1);
+        TargeterSmite hitfunc(&you, LOS_RADIUS, 1, 1);
         hitfunc.set_aim(defender.pos());
 
         return stop_attack_prompt(hitfunc, "attack near",
@@ -1073,7 +1073,7 @@ bool player_unrand_bad_target(const item_def &weapon,
 
 bool player_unrand_bad_target(const item_def *weapon,
     const item_def *offhand,
-    const actor &defender,
+    const Actor &defender,
     bool check_only)
 {
     return weapon && ::player_unrand_bad_target(*weapon, defender, check_only)
@@ -1088,7 +1088,7 @@ bool player_unrand_bad_target(const item_def *weapon,
  * @param defender  The potential cleave-ee.
  * @return          True if the attack should try to cleave into the defender.
  */
-bool should_cleave_into(const actor &attacker, const actor &defender)
+bool should_cleave_into(const Actor &attacker, const Actor &defender)
 {
     if (could_harm_enemy(&attacker, &defender))
         return true;
@@ -1104,7 +1104,7 @@ bool should_cleave_into(const actor &attacker, const actor &defender)
     return false;
 }
 
-bool _monster_has_reachcleave(const actor &attacker)
+bool _monster_has_reachcleave(const Actor &attacker)
 {
     if (attacker.is_monster()
         && attacker.as_monster()->has_attack_flavour(AF_REACH_CLEAVE_UGLY))
@@ -1124,7 +1124,7 @@ bool _monster_has_reachcleave(const actor &attacker)
  */
 bool force_player_cleave(coord_def target)
 {
-    list<actor*> cleave_targets;
+    list<Actor*> cleave_targets;
     get_cleave_targets(you, target, cleave_targets);
     if (item_def* offhand_weapon = you.offhand_weapon())
         get_cleave_targets(you, target, cleave_targets, -1, false, offhand_weapon);
@@ -1146,7 +1146,7 @@ bool force_player_cleave(coord_def target)
     return false;
 }
 
-bool attack_cleaves(const actor &attacker, const item_def *weap)
+bool attack_cleaves(const Actor &attacker, const item_def *weap)
 {
     if (attacker.is_player()
         && (you.form == transformation::storm || you.duration[DUR_CLEAVE]))
@@ -1198,8 +1198,8 @@ bool weapon_multihits(const item_def *weap)
  * @param weapon         The weapon being used to make this attack.
  * @param reach_bonus    Bonus radius to be added to this calculation.
  */
-void get_cleave_targets(const actor &attacker, const coord_def& def,
-                        list<actor*> &targets, int which_attack,
+void get_cleave_targets(const Actor &attacker, const coord_def& def,
+                        list<Actor*> &targets, int which_attack,
                         bool force_cleaving, const item_def *weapon,
                         int reach_bonus)
 {
@@ -1224,7 +1224,7 @@ void get_cleave_targets(const actor &attacker, const coord_def& def,
     for (distance_iterator di(atk, true, true, cleave_radius); di; ++di)
     {
         if (*di == def) continue; // no double jeopardy
-        actor *target = actor_at(*di);
+        Actor *target = actor_at(*di);
         if (!target || !should_cleave_into(attacker, *target))
             continue;
         if (di.radius() > 1 && !can_reach_attack_between(atk, *di, cleave_radius))
@@ -1303,7 +1303,7 @@ int mons_weapon_damage_rating(const item_def &launcher)
     return property(launcher, PWPN_DAMAGE) + launcher.plus;
 }
 
-bool bad_attack(const monster *mon, string& adj, string& suffix,
+bool bad_attack(const Monster *mon, string& adj, string& suffix,
                 bool& would_cause_penance, coord_def attack_pos)
 {
     ASSERT(mon); // XXX: change to const monster &mon
@@ -1383,7 +1383,7 @@ bool bad_attack(const monster *mon, string& adj, string& suffix,
     return !adj.empty() || !suffix.empty();
 }
 
-bool stop_attack_prompt(const monster* mon, bool beam_attack,
+bool stop_attack_prompt(const Monster* mon, bool beam_attack,
                         coord_def beam_target, bool *prompted,
                         coord_def attack_pos, bool check_only)
 {
@@ -1447,9 +1447,9 @@ bool stop_attack_prompt(const monster* mon, bool beam_attack,
     }
 }
 
-bool stop_attack_prompt(targeter &hitfunc, const char* verb,
-                        function<bool(const actor *victim)> affects,
-                        bool *prompted, const monster *defender,
+bool stop_attack_prompt(Targeter &hitfunc, const char* verb,
+                        function<bool(const Actor *victim)> affects,
+                        bool *prompted, const Monster *defender,
                         bool check_only)
 {
     if (crawl_state.disables[DIS_CONFIRMATIONS])
@@ -1471,7 +1471,7 @@ bool stop_attack_prompt(targeter &hitfunc, const char* verb,
         if (hitfunc.is_affected(*di) <= AFF_NO)
             continue;
 
-        const monster* mon = monster_at(*di);
+        const Monster* mon = monster_at(*di);
         if (!mon || !you.can_see(*mon))
             continue;
 
@@ -1533,21 +1533,21 @@ string stop_summoning_reason(resists_t resists, monclass_flags_t flags)
     return "";
 }
 
-bool warn_about_bad_targets(spell_type spell, vector<coord_def> targets,
-                            function<bool(const monster&)> should_ignore,
+bool warn_about_bad_targets(ESpellType spell, vector<coord_def> targets,
+                            function<bool(const Monster&)> should_ignore,
                             const char* msg)
 {
     return warn_about_bad_targets(spell_title(spell), targets, should_ignore, msg);
 }
 
 bool warn_about_bad_targets(const char* source_name, vector<coord_def> targets,
-                            function<bool(const monster&)> should_ignore,
+                            function<bool(const Monster&)> should_ignore,
                             const char* msg)
 {
-    vector<const monster*> bad_targets;
+    vector<const Monster*> bad_targets;
     for (coord_def p : targets)
     {
-        const monster* mon = monster_at(p);
+        const Monster* mon = monster_at(p);
         if (!mon)
             continue;
 
@@ -1568,7 +1568,7 @@ bool warn_about_bad_targets(const char* source_name, vector<coord_def> targets,
     if (bad_targets.empty())
         return false;
 
-    const monster* ex_mon = bad_targets.back();
+    const Monster* ex_mon = bad_targets.back();
     string adj, suffix;
     bool penance;
     bad_attack(ex_mon, adj, suffix, penance, you.pos());
@@ -1648,7 +1648,7 @@ bool can_reach_attack_between(coord_def source, coord_def target, int range)
                || feat_is_reachable_past(env.grid(second_middle)));
 }
 
-dice_def spines_damage(monster_type mon)
+dice_def spines_damage(EMonsterType mon)
 {
     if (mon == MONS_CACTUS_GIANT)
         return dice_def(5, 8);
@@ -1663,7 +1663,7 @@ int archer_bonus_damage(int hd)
 /**
  * Do weapons that use the given skill use strength or dex to increase damage?
  */
-bool weapon_uses_strength(skill_type wpn_skill)
+bool weapon_uses_strength(ESkillType wpn_skill)
 {
     switch (wpn_skill)
     {
@@ -1679,7 +1679,7 @@ bool weapon_uses_strength(skill_type wpn_skill)
 /**
  * Apply the player's attributes to multiply damage dealt with the given weapon skill.
  */
-int stat_modify_damage(int damage, skill_type wpn_skill)
+int stat_modify_damage(int damage, ESkillType wpn_skill)
 {
     // At 10 strength, damage is multiplied by 1.0
     // Each point of strength over 10 increases this by 0.025 (2.5%),
@@ -1694,7 +1694,7 @@ int stat_modify_damage(int damage, skill_type wpn_skill)
     return damage;
 }
 
-int apply_weapon_skill(int damage, skill_type wpn_skill, bool random)
+int apply_weapon_skill(int damage, ESkillType wpn_skill, bool random)
 {
     const int sklvl = you.skill(wpn_skill, 100);
     damage *= 2500 + maybe_random2(sklvl + 1, random);

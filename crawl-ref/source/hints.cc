@@ -555,7 +555,7 @@ void hints_death_screen()
 
         if (hint == 5)
         {
-            vector<monster* > visible =
+            vector<Monster* > visible =
                 get_nearby_monsters(false, true, true, false);
 
             if (visible.size() < 2)
@@ -733,7 +733,7 @@ void taken_new_item(object_class_type item_type)
 }
 
 // Give a special message if you gain a skill you didn't have before.
-void hints_gained_new_skill(skill_type skill)
+void hints_gained_new_skill(ESkillType skill)
 {
     if (!crawl_state.game_is_hints())
         return;
@@ -802,7 +802,7 @@ static bool _advise_use_wand()
     return false;
 }
 
-void hints_monster_seen(const monster& mon)
+void hints_monster_seen(const Monster& mon)
 {
     if (mon.is_firewood())
     {
@@ -1482,10 +1482,10 @@ void learned_something_new(hints_event_type seen_what, coord_def gc)
 
     case HINT_EXCOMMUNICATE:
     {
-        const god_type new_god   = (god_type) gc.x;
+        const EGodType new_god   = (EGodType) gc.x;
         const int      old_piety = gc.y;
 
-        god_type old_god = GOD_NO_GOD;
+        EGodType old_god = GOD_NO_GOD;
         for (god_iterator it; it; ++it)
             if (you.worshipped[*it] > 0)
             {
@@ -1593,7 +1593,7 @@ void learned_something_new(hints_event_type seen_what, coord_def gc)
     case HINT_MONSTER_UNUSUAL:
 #ifdef USE_TILE
         tiles.place_cursor(CURSOR_TUTORIAL, gc);
-        if (const monster* m = monster_at(gc))
+        if (const Monster* m = monster_at(gc))
             tiles.add_text_tag(TAG_TUTORIAL, m->name(DESC_A), gc);
 #endif
         print_hint("HINT_MONSTER_UNUSUAL");
@@ -1601,7 +1601,7 @@ void learned_something_new(hints_event_type seen_what, coord_def gc)
 
     case HINT_MONSTER_FRIENDLY:
     {
-        const monster* m = monster_at(gc);
+        const Monster* m = monster_at(gc);
 
         if (!m)
             DELAY_EVENT;
@@ -1620,7 +1620,7 @@ void learned_something_new(hints_event_type seen_what, coord_def gc)
 
     case HINT_MONSTER_SHOUT:
     {
-        const monster* m = monster_at(gc);
+        const Monster* m = monster_at(gc);
 
         if (!m)
             DELAY_EVENT;
@@ -1653,7 +1653,7 @@ void learned_something_new(hints_event_type seen_what, coord_def gc)
 
     case HINT_MONSTER_LEFT_LOS:
     {
-        const monster* m = monster_at(gc);
+        const Monster* m = monster_at(gc);
 
         if (!m || !you.can_see(*m))
             DELAY_EVENT;
@@ -2102,8 +2102,8 @@ string hints_describe_item(const item_def &item)
                 cmd.push_back(CMD_ADJUST_INVENTORY);
 
                 // Weapon skill used by this weapon and the best weapon skill.
-                skill_type curr_wpskill = item_attack_skill(item);
-                skill_type best_wpskill;
+                ESkillType curr_wpskill = item_attack_skill(item);
+                ESkillType best_wpskill;
 
                 // Maybe this is a launching weapon?
                 if (is_range_weapon(item))
@@ -2567,7 +2567,7 @@ static void _hints_describe_feature(int x, int y, ostringstream& ostr)
     default:
         if (feat_is_altar(feat))
         {
-            god_type altar_god = feat_altar_god(feat);
+            EGodType altar_god = feat_altar_god(feat);
 
             // TODO: mention Gozag here?
             if (you_worship(GOD_NO_GOD))
@@ -2689,7 +2689,7 @@ static void _hints_describe_cloud(int x, int y, ostringstream& ostr)
     }
 }
 
-bool hints_monster_interesting(const monster* mons)
+bool hints_monster_interesting(const Monster* mons)
 {
     if (mons_is_unique(mons->type) || mons->type == MONS_PLAYER_GHOST)
         return true;

@@ -57,7 +57,7 @@
 }
 
 // This list must be in the same order as the branch-type enum values.
-static const vector<pop_entry> population[] =
+static const vector<PopEntry> population[] =
 {
 
 { // Dungeon (OOD cap: 27)
@@ -1191,7 +1191,7 @@ POP_DEPTHS,
 
 COMPILE_CHECK(ARRAYSZ(population) == NUM_BRANCHES);
 
-static const vector<pop_entry> pop_generic_late_zombie =
+static const vector<PopEntry> pop_generic_late_zombie =
 { // Extended generic zombie bases. Pop range caps at 15 (for the deepest hell)
   // Due to how zombie picking works, this starts with Crypt:1 monsters
   // being picked from depth 5. Hells start picking from depth 7, though
@@ -1266,7 +1266,7 @@ static const vector<pop_entry> pop_generic_late_zombie =
 
 // This list must be in the same order as the branch-type enum values.
 // Shoals, Abyss, Pan, Zot, D:1-5 liquid monsters are blocked in dungeon.cc
-static const vector<pop_entry> population_water[] =
+static const vector<PopEntry> population_water[] =
 {
     { // Dungeon water monsters
       {  5,  13,   90, SEMI, MONS_MARROWCUDA },
@@ -1373,7 +1373,7 @@ COMPILE_CHECK(ARRAYSZ(population_water) == NUM_BRANCHES);
 }
 
 // This list must be in the same order as the branch-type enum values.
-static const vector<pop_entry> population_lava[] =
+static const vector<PopEntry> population_lava[] =
 {
     { // Dungeon lava monsters
       {  7,  27,   20, FLAT, MONS_FIRE_BAT },

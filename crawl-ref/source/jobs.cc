@@ -126,9 +126,9 @@ void give_job_equipment(job_type job)
 // Must be called after equipment is given for weapon skill to be given.
 void give_job_skills(job_type job)
 {
-    for (const pair<skill_type, int>& entry : _job_def(job).skills)
+    for (const pair<ESkillType, int>& entry : _job_def(job).skills)
     {
-        skill_type skill = entry.first;
+        ESkillType skill = entry.first;
         int amount = entry.second;
         if (skill == SK_WEAPON)
         {
@@ -142,7 +142,7 @@ void give_job_skills(job_type job)
     }
 }
 
-vector<spell_type> get_job_spells(job_type job)
+vector<ESpellType> get_job_spells(job_type job)
 {
     return _job_def(job).library;
 }

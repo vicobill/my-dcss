@@ -201,7 +201,7 @@ static void _dump_player(FILE *file)
                   " level | points | progress\n");
     for (size_t i = 0; i < NUM_SKILLS; ++i)
     {
-        const skill_type sk = skill_type(i);
+        const ESkillType sk = ESkillType(i);
         if (is_useless_skill(sk))
             continue;
 
@@ -226,7 +226,7 @@ static void _dump_player(FILE *file)
     fprintf(file, "Spell bugs:\n");
     for (size_t i = 0; i < you.spells.size(); ++i)
     {
-        const spell_type spell = you.spells[i];
+        const ESpellType spell = you.spells[i];
 
         if (spell == SPELL_NO_SPELL)
             continue;
@@ -271,7 +271,7 @@ static void _dump_player(FILE *file)
     fprintf(file, "Mutations:\n");
     for (int i = 0; i < NUM_MUTATIONS; ++i)
     {
-        mutation_type mut = static_cast<mutation_type>(i);
+        EMutationType mut = static_cast<EMutationType>(i);
         int normal = you.mutation[i];
         int innate = you.innate_mutation[i];
         int temp   = you.temp_mutation[i];
@@ -380,7 +380,7 @@ static void _dump_player(FILE *file)
             fprintf(file, "invalid monster index %d\n", (int) midx);
         else
         {
-            const monster* mon = &env.mons[midx];
+            const Monster* mon = &env.mons[midx];
             fprintf(file, "%s:\n", debug_mon_str(mon).c_str());
             debug_dump_mon(mon, true);
         }

@@ -51,7 +51,7 @@
 #include "viewchar.h"
 
 static void _print_holy_pacification_speech(const string &key,
-                                            const monster &mon,
+                                            const Monster &mon,
                                             msg_channel_type channel)
 {
     string full_key = "holy_being_pacification";
@@ -67,13 +67,13 @@ static void _print_holy_pacification_speech(const string &key,
     }
 }
 
-static bool _mons_hostile(const monster* mon)
+static bool _mons_hostile(const Monster* mon)
 {
     // Needs to be done this way because of friendly/neutral enchantments.
     return !mon->wont_attack() && !mon->neutral();
 }
 
-string unpacifiable_reason(const monster& mon)
+string unpacifiable_reason(const Monster& mon)
 {
     return unpacifiable_reason(monster_info(&mon));
 }
@@ -152,7 +152,7 @@ static int _pacification_heal_div(mon_holy_type holiness)
  * @param pow       The power of the pacification.
  * @return          The dice sides to roll against max hp
  */
-static int _pacification_sides(const monster_type mc, int pow)
+static int _pacification_sides(const EMonsterType mc, int pow)
 {
     const int heal_mult = (mons_class_intel(mc) < I_HUMAN) ? 3  // animals
                                                       : 1; // other
@@ -167,7 +167,7 @@ static int _pacification_sides(const monster_type mc, int pow)
 /**
  * Pan lords and player ghosts are beyond Elyvilon's light
  */
-static int _pacification_hp(monster_type mc)
+static int _pacification_hp(EMonsterType mc)
 {
     return mons_is_pghost(mc) || mc == MONS_PANDEMONIUM_LORD ? 1000
         : mons_avg_hp(mc);
@@ -180,13 +180,13 @@ static int _pacification_hp(monster_type mc)
  * @param healed        The amount of healing the pacification attempt uses.
  * @param pow           The healing power.
  * @param fail          Whether the healing invocation has failed (and will
- *                      return spret::failED after targeting checks finish).
+ *                      return ESpret::failED after targeting checks finish).
  * @return              Whether the pacification effect was aborted
- *                      (spret::abort) or the invocation failed (spret::fail);
- *                      returns spret::success otherwise, regardless of whether
+ *                      (ESpret::abort) or the invocation failed (ESpret::fail);
+ *                      returns ESpret::success otherwise, regardless of whether
  *                      the target was actually pacified.
  */
-static spret _try_to_pacify(monster &mon, int healed, int pow,
+static ESpret _try_to_pacify(Monster &mon, int healed, int pow,
                                  bool fail)
 {
     const monster_info mi(&mon);
@@ -194,7 +194,7 @@ static spret _try_to_pacify(monster &mon, int healed, int pow,
     if (!illegal_reason.empty())
     {
         mpr(illegal_reason);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -206,7 +206,7 @@ static spret _try_to_pacify(monster &mon, int healed, int pow,
         // monster avg hp too high to ever be pacified with your invo skill.
         mprf("%s would be completely unfazed by your meagre offer of peace.",
              mon.name(DESC_THE).c_str());
-        return spret::abort;
+        return ESpret::abort;
     }
 
     // Take the min of two rolls of 1d(_pacification_sides)
@@ -217,7 +217,7 @@ static spret _try_to_pacify(monster &mon, int healed, int pow,
         // not even close.
         mprf("The light of Elyvilon fails to reach %s.",
              mon.name(DESC_THE).c_str());
-        return spret::success;
+        return ESpret::success;
     }
 
     if (pacified_roll < mon_hp)
@@ -225,7 +225,7 @@ static spret _try_to_pacify(monster &mon, int healed, int pow,
         // closer! ...but not quite.
         mprf("The light of Elyvilon almost touches upon %s.",
              mon.name(DESC_THE).c_str());
-        return spret::success;
+        return ESpret::success;
     }
 
     // we did it!
@@ -255,7 +255,7 @@ static spret _try_to_pacify(monster &mon, int healed, int pow,
     mons_pacify(mon, ATT_NEUTRAL);
 
     heal_monster(mon, healed);
-    return spret::success;
+    return ESpret::success;
 }
 
 /**
@@ -266,7 +266,7 @@ static spret _try_to_pacify(monster &mon, int healed, int pow,
  * @param amount  how many HP to restore
  * @return whether the monster could be healed.
  */
-bool heal_monster(monster& patient, int amount)
+bool heal_monster(Monster& patient, int amount)
 {
     if (!patient.heal(amount))
         return false;
@@ -332,7 +332,7 @@ static vector<string> _desc_pacify_chance(const monster_info& mi, const int pow)
     return descs;
 }
 
-spret cast_healing(int pow, bool fail)
+ESpret cast_healing(int pow, bool fail)
 {
     // This arithmetic is to make the healing amount match Greater Healing
     const int base = div_rand_round(pow, 3);
@@ -351,21 +351,21 @@ spret cast_healing(int pow, bool fail)
     direction(spd, args);
 
     if (!spd.isValid)
-        return spret::abort;
+        return ESpret::abort;
     if (cell_is_invalid_target(spd.target))
     {
         canned_msg(MSG_NOTHING_THERE);
-        return spret::abort;
+        return ESpret::abort;
     }
 
-    monster* mons = monster_at(spd.target);
+    Monster* mons = monster_at(spd.target);
     if (!mons)
     {
         fail_check();
         canned_msg(MSG_NOTHING_THERE);
         // This isn't a cancel, to avoid leaking invisible monster
         // locations.
-        return spret::success;
+        return ESpret::success;
     }
 
     if (_mons_hostile(mons))
@@ -376,7 +376,7 @@ spret cast_healing(int pow, bool fail)
     if (!heal_monster(*mons, healed))
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 /**
@@ -559,7 +559,7 @@ void debuff_player(bool ignore_resistance)
   * @param[out] buffs   The dispellable effects that exist on that monster.
   *                     Assumed to be empty when passed in.
   */
-static void _dispellable_monster_buffs(const monster &mon,
+static void _dispellable_monster_buffs(const Monster &mon,
                                        vector<enchant_type> &buffs)
 {
     // Dispel all magical enchantments...
@@ -587,14 +587,14 @@ static void _dispellable_monster_buffs(const monster &mon,
  *
  * @param mon           The monster in question.
  */
-bool monster_is_debuffable(const monster &mon)
+bool monster_is_debuffable(const Monster &mon)
 {
     vector<enchant_type> buffs;
     _dispellable_monster_buffs(mon, buffs);
     return !buffs.empty();
 }
 
-bool monster_can_be_unravelled(const monster& mon)
+bool monster_can_be_unravelled(const Monster& mon)
 {
     return monster_is_debuffable(mon) || mon.is_abjurable();
 }
@@ -604,7 +604,7 @@ bool monster_can_be_unravelled(const monster& mon)
  *
  * @param mon           The monster to be debuffed.
  */
-void debuff_monster(monster &mon)
+void debuff_monster(Monster &mon)
 {
     vector<enchant_type> buffs;
     _dispellable_monster_buffs(mon, buffs);
@@ -681,7 +681,7 @@ static void _fuzz_detect_creatures(int pow, int *fuzz_radius, int *fuzz_chance)
         *fuzz_chance = 10;
 }
 
-static void _mark_detected_creature(coord_def where, const monster& mon,
+static void _mark_detected_creature(coord_def where, const Monster& mon,
                                     int fuzz_chance, int fuzz_radius)
 {
     if (fuzz_radius && x_chance_in_y(fuzz_chance, 100))
@@ -724,7 +724,7 @@ int detect_creatures(int pow, bool telepathic)
 
     for (radius_iterator ri(you.pos(), map_radius, C_SQUARE); ri; ++ri)
     {
-        if (monster* mon = monster_at(*ri))
+        if (Monster* mon = monster_at(*ri))
         {
             // If you can see the monster, don't "detect" it elsewhere.
             if (!you.can_see(*mon))
@@ -738,7 +738,7 @@ int detect_creatures(int pow, bool telepathic)
     return creatures_found;
 }
 
-spret cast_tomb(int pow, actor* victim, int source, bool fail)
+ESpret cast_tomb(int pow, Actor* victim, int source, bool fail)
 {
     const coord_def& where = victim->pos();
     int number_built = 0;
@@ -771,7 +771,7 @@ spret cast_tomb(int pow, actor* victim, int source, bool fail)
         for (adjacent_iterator ai(where); ai; ++ai)
         {
             // The tile is occupied.
-            if (actor *act = actor_at(*ai))
+            if (Actor *act = actor_at(*ai))
             {
                 // Can't push ourselves.
                 vector<coord_def> push_targets = get_push_spaces(*ai, true, &veto_spots);
@@ -813,11 +813,11 @@ spret cast_tomb(int pow, actor* victim, int source, bool fail)
                 fail_check();
                 mprf("You briefly glimpse something next to %s.",
                      targname.c_str());
-                return spret::success;
+                return ESpret::success;
             }
 
             mprf("You need more space to imprison %s.", targname.c_str());
-            return spret::abort;
+            return ESpret::abort;
         }
     }
 
@@ -927,7 +927,7 @@ spret cast_tomb(int pow, actor* victim, int source, bool fail)
     else
         canned_msg(MSG_NOTHING_HAPPENS);
 
-    return spret::success;
+    return ESpret::success;
 }
 
 // Add 6 to this. Damage ranges from 9-12 (avg 10) at 0 invo,
@@ -940,32 +940,32 @@ dice_def beogh_smiting_dice(int pow, bool allow_random)
         return dice_def(3, pow / 8);
 }
 
-spret cast_smiting(int pow, monster* mons, bool fail)
+ESpret cast_smiting(int pow, Monster* mons, bool fail)
 {
     if (mons == nullptr)
     {
         fail_check();
         canned_msg(MSG_NOTHING_THERE);
         // Counts as a real cast, due to invisible monsters.
-        return spret::success;
+        return ESpret::success;
     }
 
     if (mons->friendly())
     {
         mpr("Beogh will not strike down an ally of the cause.");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     // The above should prevent most cases of attack prompts, but just in case...
     if (stop_attack_prompt(mons, false, you.pos()))
-        return spret::abort;
+        return ESpret::abort;
 
     // No direct divine intervention during apostle challenges
     if (mons->has_ench(ENCH_TOUCH_OF_BEOGH))
     {
         simple_god_message(" booms: This is a trial of mortal prowess."
                            " Fight with your own strength!");
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
@@ -989,7 +989,7 @@ spret cast_smiting(int pow, monster* mons, bool fail)
         you.pet_target = mons->mindex();
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
 void holy_word_player(holy_word_source_type source)
@@ -1031,7 +1031,7 @@ void holy_word_player(holy_word_source_type source)
 }
 
 void holy_word_monsters(coord_def where, int pow, holy_word_source_type source,
-                        actor *attacker)
+                        Actor *attacker)
 {
     pow = min(300, pow);
 
@@ -1040,7 +1040,7 @@ void holy_word_monsters(coord_def where, int pow, holy_word_source_type source,
         holy_word_player(source);
 
     // Is a monster in this cell?
-    monster* mons = monster_at(where);
+    Monster* mons = monster_at(where);
     if (!mons || !mons->alive() || !mons->undead_or_demonic())
         return;
 
@@ -1068,7 +1068,7 @@ void holy_word_monsters(coord_def where, int pow, holy_word_source_type source,
 }
 
 void holy_word(int pow, holy_word_source_type source, const coord_def& where,
-               bool silent, actor *attacker)
+               bool silent, Actor *attacker)
 {
     if (!silent && attacker)
     {
@@ -1086,7 +1086,7 @@ void holy_word(int pow, holy_word_source_type source, const coord_def& where,
     holy_word_monsters(where, pow, source, attacker);
 }
 
-int torment_player(const actor *attacker, torment_source_type taux)
+int torment_player(const Actor *attacker, torment_source_type taux)
 {
     ASSERT(!crawl_state.game_is_arena());
 
@@ -1192,7 +1192,7 @@ int torment_player(const actor *attacker, torment_source_type taux)
 }
 
 // Returns how much damage was done (if any).
-int torment_actor(actor* victim, actor *attacker, torment_source_type taux)
+int torment_actor(Actor* victim, Actor *attacker, torment_source_type taux)
 {
     // The Sceptre of Torment and pain card do not affect the user.
     if (victim == attacker
@@ -1208,7 +1208,7 @@ int torment_actor(actor* victim, actor *attacker, torment_source_type taux)
         return torment_player(attacker, taux);
 
     // The rest of this code only concerns monsters.
-    monster* mons = victim->as_monster();
+    Monster* mons = victim->as_monster();
     if (!victim->alive() || victim->res_torment())
         return 0;
 
@@ -1261,16 +1261,16 @@ int torment_actor(actor* victim, actor *attacker, torment_source_type taux)
     return hploss;
 }
 
-void torment(actor *attacker, torment_source_type taux, const coord_def& where)
+void torment(Actor *attacker, torment_source_type taux, const coord_def& where)
 {
     for (radius_iterator ri(where, LOS_NO_TRANS); ri; ++ri)
         if (actor_at(*ri))
             torment_actor(actor_at(*ri), attacker, taux);
 }
 
-void setup_cleansing_flame_beam(bolt &beam, int pow,
+void setup_cleansing_flame_beam(Bolt &beam, int pow,
                                 cleansing_flame_source caster,
-                                coord_def where, actor *attacker)
+                                coord_def where, Actor *attacker)
 {
     beam.flavour      = BEAM_HOLY;
     beam.glyph        = dchar_glyph(DCHAR_FIRED_BURST);
@@ -1307,14 +1307,14 @@ void setup_cleansing_flame_beam(bolt &beam, int pow,
 }
 
 void cleansing_flame(int pow, cleansing_flame_source caster, coord_def where,
-                     actor *attacker)
+                     Actor *attacker)
 {
-    bolt beam;
+    Bolt beam;
     setup_cleansing_flame_beam(beam, pow, caster, where, attacker);
     beam.explode(true, caster != cleansing_flame_source::tso);
 }
 
-void majin_bo_vampirism(monster &mon, int damage)
+void majin_bo_vampirism(Monster &mon, int damage)
 {
     if (!you.unrand_equipped(UNRAND_MAJIN) || crawl_state.is_god_acting())
         return;

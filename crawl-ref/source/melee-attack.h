@@ -47,7 +47,7 @@ public:
     // and aux attacks).
     int       total_damage_done;
 
-    list<actor*> cleave_targets;
+    list<Actor*> cleave_targets;
 
     // Important: any parameters that may be set from outside before attack()
     //            is called *must* be included in melee_attack::copy_params_to()
@@ -76,7 +76,7 @@ public:
     item_def *mutable_wpn;
 
 public:
-    melee_attack(actor *attacker, actor *defender,
+    melee_attack(Actor *attacker, Actor *defender,
                  int attack_num = 0, int effective_attack_num = 0);
     void set_weapon(item_def *weapon);
 
@@ -87,7 +87,7 @@ public:
 
     bool would_prompt_player();
 
-    static void chaos_affect_actor(actor *victim);
+    static void chaos_affect_actor(Actor *victim);
 
     bool player_do_aux_attack(unarmed_attack_type atk);
     bool do_drag();
@@ -228,7 +228,7 @@ private:
     // XXX: set up a copy constructor instead?
     void copy_params_to(melee_attack &other);
 
-    bool do_followup_attacks(list<actor*>& targets, bool is_cleaving);
+    bool do_followup_attacks(list<Actor*>& targets, bool is_cleaving);
 
     bool is_attacking_hostiles;
 
@@ -240,7 +240,7 @@ private:
 };
 
 string aux_attack_desc(unarmed_attack_type unat, int force_damage = -1);
-string mut_aux_attack_desc(mutation_type mut);
+string mut_aux_attack_desc(EMutationType mut);
 vector<string> get_player_aux_names();
 
 bool coglin_spellmotor_attack();

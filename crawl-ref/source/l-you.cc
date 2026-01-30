@@ -49,12 +49,12 @@
 
 
 /*** Helper function to get a skill by name or raise an error
- * @treturn skill_type
+ * @treturn ESkillType
  */
-static skill_type l_skill(lua_State *ls)
+static ESkillType l_skill(lua_State *ls)
 {
     string sk_name = luaL_checkstring(ls, 1);
-    skill_type sk = str_to_skill(lua_tostring(ls, 1));
+    ESkillType sk = str_to_skill(lua_tostring(ls, 1));
     if (sk > NUM_SKILLS)
     {
         string err = make_stringf("Unknown skill name `%s`.", sk_name.c_str());
@@ -234,7 +234,7 @@ LUARET1(you_xl_progress, integer, get_exp_progress())
  */
 LUAFN(you_skill_progress)
 {
-    skill_type sk = l_skill(ls);
+    ESkillType sk = l_skill(ls);
     if (sk > NUM_SKILLS)
         return 0;
     PLUARET(integer, get_skill_percentage(sk));
@@ -247,7 +247,7 @@ LUAFN(you_skill_progress)
  */
 LUAFN(you_can_train_skill)
 {
-    skill_type sk = l_skill(ls);
+    ESkillType sk = l_skill(ls);
     if (sk > NUM_SKILLS)
         return 0;
     PLUARET(boolean, you.can_currently_train[sk]);
@@ -260,7 +260,7 @@ LUAFN(you_can_train_skill)
  */
 LUAFN(you_is_useless_skill)
 {
-    skill_type sk = l_skill(ls);
+    ESkillType sk = l_skill(ls);
     if (sk > NUM_SKILLS)
         return 0;
     PLUARET(boolean, is_useless_skill(sk));
@@ -780,7 +780,7 @@ LUARET1(you_constricting, boolean, you.is_constricting())
  */
 static int l_you_monster(lua_State *ls)
 {
-    const monster_type mons = you.mons_species();
+    const EMonsterType mons = you.mons_species();
 
     string name = mons_type_name(mons, DESC_PLAIN);
     lowercase(name);
@@ -826,7 +826,7 @@ static int l_you_spells(lua_State *ls)
     int index = 0;
     for (int i = 0; i < 52; ++i)
     {
-        const spell_type spell = get_spell_by_letter(index_to_letter(i));
+        const ESpellType spell = get_spell_by_letter(index_to_letter(i));
         if (spell == SPELL_NO_SPELL)
             continue;
 
@@ -852,7 +852,7 @@ static int l_you_spell_letters(lua_State *ls)
     for (int i = 0; i < 52; ++i)
     {
         buf[0] = index_to_letter(i);
-        const spell_type spell = get_spell_by_letter(buf[0]);
+        const ESpellType spell = get_spell_by_letter(buf[0]);
         if (spell == SPELL_NO_SPELL)
             continue;
 
@@ -877,7 +877,7 @@ static int l_you_spell_table(lua_State *ls)
     for (int i = 0; i < 52; ++i)
     {
         buf[0] = index_to_letter(i);
-        const spell_type spell = get_spell_by_letter(buf[0]);
+        const ESpellType spell = get_spell_by_letter(buf[0]);
         if (spell == SPELL_NO_SPELL)
             continue;
 
@@ -897,7 +897,7 @@ static int l_you_mem_spells(lua_State *ls)
 {
     lua_newtable(ls);
 
-    vector<spell_type> mem_spells = get_sorted_spell_list(true);
+    vector<ESpellType> mem_spells = get_sorted_spell_list(true);
 
     for (size_t i = 0; i < mem_spells.size(); ++i)
     {
@@ -915,7 +915,7 @@ static int l_you_mem_spells(lua_State *ls)
 static int l_you_memorise(lua_State *ls)
 {
     string spellname = luaL_checkstring(ls, 1);
-    spell_type s = spell_by_name(spellname, true);
+    ESpellType s = spell_by_name(spellname, true);
     if (!is_valid_spell(s))
     {
         const string err = make_stringf("Invalid spell: '%s'.", spellname.c_str());
@@ -939,7 +939,7 @@ LUAFN(you_get_ability_info)
     if (lua_gettop(ls) >= 1)
         abil_name = luaL_checkstring(ls, 1);
 
-    const ability_type abil = ability_by_name(abil_name);
+    const EAbilityType abil = ability_by_name(abil_name);
     if (!abil_name.empty() && abil == ABIL_NON_ABILITY)
     {
         luaL_argerror(ls, 1, ("Invalid ability: " + abil_name).c_str());
@@ -950,7 +950,7 @@ LUAFN(you_get_ability_info)
 
     char buf[2];
     buf[1] = 0;
-    const vector<talent> talents = your_talents(true);
+    const vector<Talent> talents = your_talents(true);
     int index = 0;
     for (const auto &tal : talents)
     {
@@ -1020,7 +1020,7 @@ static int you_activate_ability(lua_State *ls)
         return 0;
     const string abil_name = luaL_checkstring(ls, 1);
 
-    ability_type abil = ability_by_name(abil_name);
+    EAbilityType abil = ability_by_name(abil_name);
     if (abil == ABIL_NON_ABILITY)
     {
         luaL_argerror(ls, 1, ("Invalid ability: " + abil_name).c_str());
@@ -1084,7 +1084,7 @@ static int you_have_rune(lua_State *ls)
  */
 static int you_immune_to_hex(lua_State *ls)
 {
-    spell_type spell = spell_by_name(luaL_checkstring(ls, 1), false);
+    ESpellType spell = spell_by_name(luaL_checkstring(ls, 1), false);
     lua_pushboolean(ls, you.immune_to_hex(spell));
     return 1;
 }
@@ -1147,7 +1147,7 @@ LUAFN(you_get_base_mutation_level)
         temp = lua_toboolean(ls, 3);
     if (!lua_isnoneornil(ls, 4))
         normal = lua_toboolean(ls, 4);
-    mutation_type mut = mutation_from_name(mutname, false);
+    EMutationType mut = mutation_from_name(mutname, false);
     if (mut != NUM_MUTATIONS)
         PLUARET(integer, you.get_base_mutation_level(mut, innate, temp, normal)); // includes innate mutations
 
@@ -1185,7 +1185,7 @@ LUAFN(you_how_mutated)
 LUAFN(you_mutation)
 {
     string mutname = luaL_checkstring(ls, 1);
-    mutation_type mut = mutation_from_name(mutname, false);
+    EMutationType mut = mutation_from_name(mutname, false);
     if (mut != NUM_MUTATIONS)
         PLUARET(integer, you.get_base_mutation_level(mut, true, true, true)); // includes innate, temp mutations. I'm not sure if this is what was intended but this was the old behaviour.
 
@@ -1203,7 +1203,7 @@ LUAFN(you_mutation)
 LUAFN(you_temp_mutation)
 {
     string mutname = luaL_checkstring(ls, 1);
-    mutation_type mut = mutation_from_name(mutname, false);
+    EMutationType mut = mutation_from_name(mutname, false);
     if (mut != NUM_MUTATIONS)
         PLUARET(integer, you.get_base_mutation_level(mut, false, true, false));
 
@@ -1242,7 +1242,7 @@ LUAFN(you_is_level_on_stack)
  */
 LUAFN(you_skill)
 {
-    skill_type sk = l_skill(ls);
+    ESkillType sk = l_skill(ls);
     if (sk > NUM_SKILLS)
         return 0;
     PLUARET(number, you.skill(sk, 10) * 0.1);
@@ -1255,7 +1255,7 @@ LUAFN(you_skill)
  */
 LUAFN(you_base_skill)
 {
-    skill_type sk = l_skill(ls);
+    ESkillType sk = l_skill(ls);
     if (sk > NUM_SKILLS)
         return 0;
     PLUARET(number, you.skill(sk, 10, true) * 0.1);
@@ -1276,12 +1276,12 @@ LUAFN(you_base_skill)
  */
 LUAFN(you_train_skill)
 {
-    skill_type sk = l_skill(ls);
+    ESkillType sk = l_skill(ls);
     if (sk > NUM_SKILLS)
         return 0;
     if (lua_gettop(ls) >= 2 && can_enable_skill(sk))
     {
-        set_training_status(sk, min(max((training_status)luaL_safe_checkint(ls, 2),
+        set_training_status(sk, min(max((ETrainingStatus)luaL_safe_checkint(ls, 2),
                                                  TRAINING_DISABLED),
                                              TRAINING_FOCUSED));
         reset_training();
@@ -1297,7 +1297,7 @@ LUAFN(you_train_skill)
  */
 LUAFN(you_get_training_target)
 {
-    skill_type sk = l_skill(ls);
+    ESkillType sk = l_skill(ls);
     if (sk > NUM_SKILLS)
         return 0;
     PLUARET(number, (double) you.get_training_target(sk) * 0.1);
@@ -1311,7 +1311,7 @@ LUAFN(you_get_training_target)
  */
 LUAFN(you_set_training_target)
 {
-    skill_type sk = l_skill(ls);
+    ESkillType sk = l_skill(ls);
     if (sk > NUM_SKILLS)
         return 0;
     if (!you.set_training_target(sk, luaL_checknumber(ls, 2), true))
@@ -1326,7 +1326,7 @@ LUAFN(you_set_training_target)
  */
 LUAFN(you_skill_cost)
 {
-    skill_type sk = l_skill(ls);
+    ESkillType sk = l_skill(ls);
     if (sk > NUM_SKILLS)
         return 0;
     float cost = scaled_skill_cost(sk);
@@ -1735,7 +1735,7 @@ LUAFN(you_mutate)
     if (!lua_isnoneornil(ls, 4))
         force = lua_toboolean(ls, 4);
     const mutation_permanence_class mutclass = temp ? MUTCLASS_TEMPORARY : MUTCLASS_NORMAL;
-    mutation_type mut = mutation_from_name(mutname, true); // requires exact match
+    EMutationType mut = mutation_from_name(mutname, true); // requires exact match
     if (mut != NUM_MUTATIONS)
         PLUARET(boolean, mutate(mut, reason, true, force, false, false, mutclass));
 
@@ -1747,7 +1747,7 @@ LUAFN(you_delete_mutation)
 {
     string mutname = luaL_checkstring(ls, 1);
     string reason = luaL_checkstring(ls, 2);
-    mutation_type mut = mutation_from_name(mutname, true); // requires exact match
+    EMutationType mut = mutation_from_name(mutname, true); // requires exact match
     if (mut != NUM_MUTATIONS)
         PLUARET(boolean, delete_mutation(mut, reason, false));
 

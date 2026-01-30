@@ -55,7 +55,7 @@
  *             BEGIN PUBLIC FUNCTIONS             *
  **************************************************
 */
-attack::attack(actor *attk, actor *defn, actor *blame)
+attack::attack(Actor *attk, Actor *defn, Actor *blame)
     : attacker(attk), defender(defn), responsible(blame ? blame : attk),
       cancel_attack(false), did_hit(false),
       needs_message(false), attacker_visible(false), defender_visible(false),
@@ -135,7 +135,7 @@ bool attack::handle_phase_damaged()
 
 void attack::handle_phase_killed()
 {
-    monster* mon = defender->as_monster();
+    Monster* mon = defender->as_monster();
     if (!invalid_monster(mon))
     {
         // Was this a reflected missile from the player?
@@ -292,7 +292,7 @@ int attack::calc_to_hit(bool random)
         return AUTOMATIC_HIT;
 
     // hit roll
-    const actor &src = stat_source();
+    const Actor &src = stat_source();
     if (src.is_player())
         mhit = maybe_random2(mhit, random);
 
@@ -313,7 +313,7 @@ int attack::calc_to_hit(bool random)
  * Takes into account actor visibility/invisibility and the type of description
  * to be used (capitalization, possessiveness, etc.)
  */
-string attack::actor_name(const actor *a, description_level_type desc,
+string attack::actor_name(const Actor *a, description_level_type desc,
                           bool actor_visible)
 {
     return actor_visible ? a->name(desc) : anon_name(desc);
@@ -323,7 +323,7 @@ string attack::actor_name(const actor *a, description_level_type desc,
  *
  * Takes into account actor visibility
  */
-string attack::actor_pronoun(const actor *a, pronoun_type pron,
+string attack::actor_pronoun(const Actor *a, pronoun_type pron,
                              bool actor_visible)
 {
     return actor_visible ? a->pronoun(pron) : anon_pronoun(pron);
@@ -520,7 +520,7 @@ void attack::antimagic_affects_defender(int pow)
 
 void attack::pain_affects_defender()
 {
-    actor &user = stat_source();
+    Actor &user = stat_source();
     if (!one_chance_in(user.skill_rdiv(SK_NECROMANCY) + 1))
     {
         special_damage += resist_adjust_damage(defender, BEAM_NEG,
@@ -542,7 +542,7 @@ struct chaos_attack_type
     attack_flavour flavour;
     brand_type brand;
     int chance;
-    function<bool(const actor& def)> valid;
+    function<bool(const Actor& def)> valid;
 };
 
 // Chaos melee attacks randomly choose a brand from here, with brands that
@@ -551,27 +551,27 @@ struct chaos_attack_type
 // instead of a normal attack brand when selected.
 static const vector<chaos_attack_type> chaos_types = {
     { AF_FIRE,      SPWPN_FLAMING,       10,
-      [](const actor &d) { return d.is_player() || d.res_fire() < 3; } },
+      [](const Actor &d) { return d.is_player() || d.res_fire() < 3; } },
     { AF_COLD,      SPWPN_FREEZING,      10,
-      [](const actor &d) { return d.is_player() || d.res_cold() < 3; } },
+      [](const Actor &d) { return d.is_player() || d.res_cold() < 3; } },
     { AF_ELEC,      SPWPN_ELECTROCUTION, 10,
-      [](const actor &d) { return d.is_player() || d.res_elec() <= 0; } },
+      [](const Actor &d) { return d.is_player() || d.res_elec() <= 0; } },
     { AF_POISON,    SPWPN_VENOM,         10,
-      [](const actor &d) {
+      [](const Actor &d) {
           return !(d.holiness() & (MH_UNDEAD | MH_NONLIVING)); } },
     { AF_CHAOTIC,   SPWPN_CHAOS,         13,
       nullptr },
     { AF_DRAIN,  SPWPN_DRAINING,         5,
-      [](const actor &d) { return d.res_negative_energy() < 3; } },
+      [](const Actor &d) { return d.res_negative_energy() < 3; } },
     { AF_VAMPIRIC,  SPWPN_VAMPIRISM,     5,
-      [](const actor &d) {
+      [](const Actor &d) {
           return actor_is_susceptible_to_vampirism(d); } },
     { AF_HOLY,      SPWPN_HOLY_WRATH,    5,
-      [](const actor &d) { return d.holy_wrath_susceptible(); } },
+      [](const Actor &d) { return d.holy_wrath_susceptible(); } },
     { AF_ANTIMAGIC, SPWPN_ANTIMAGIC,     5,
-      [](const actor &d) { return d.antimagic_susceptible(); } },
+      [](const Actor &d) { return d.antimagic_susceptible(); } },
     { AF_FOUL_FLAME, SPWPN_FOUL_FLAME,   2,
-      [](const actor &d) { return d.res_foul_flame() < 3; } },
+      [](const Actor &d) { return d.res_foul_flame() < 3; } },
 };
 
 brand_type attack::random_chaos_brand()
@@ -676,7 +676,7 @@ void attack::drain_defender_speed()
     defender->slow_down(attacker, 5 + random2(7));
 }
 
-int attack::inflict_damage(int dam, beam_type flavour, bool clean)
+int attack::inflict_damage(int dam, EBeamType flavour, bool clean)
 {
     if (flavour == NUM_BEAMS)
         flavour = special_damage_flavour;
@@ -1298,7 +1298,7 @@ bool attack::apply_damage_brand(const char *what)
         }
 
         // Declaring these just to pass to the enchant function.
-        bolt beam_temp;
+        Bolt beam_temp;
         beam_temp.thrower   = attacker->is_player() ? KILL_YOU : KILL_MON;
         beam_temp.flavour   = BEAM_CONFUSION;
         beam_temp.source_id = attacker->mid;
@@ -1308,7 +1308,7 @@ bool attack::apply_damage_brand(const char *what)
         {
             beam_temp.ench_power = you.props[CONFUSING_TOUCH_KEY].get_int();
             int margin;
-            monster* mon = defender->as_monster();
+            Monster* mon = defender->as_monster();
             if (beam_temp.try_enchant_monster(mon, margin) == MON_AFFECTED)
             {
                 you.duration[DUR_CONFUSING_TOUCH] = 0;
@@ -1399,7 +1399,7 @@ bool attack::apply_damage_brand(const char *what)
  * calculation of base damage and other effects varies based on the type
  * of attack, but the calculation of elemental damage should be consistent.
  */
-void attack::calc_elemental_brand_damage(beam_type flavour,
+void attack::calc_elemental_brand_damage(EBeamType flavour,
                                          const char *verb,
                                          const char *what)
 {
@@ -1564,7 +1564,7 @@ void attack::handle_noise(const coord_def & pos)
     noisy(loudness, pos, attacker->mid);
 }
 
-actor &attack::stat_source() const
+Actor &attack::stat_source() const
 {
     if (attacker->type != MONS_SPECTRAL_WEAPON)
         return *attacker;
@@ -1573,7 +1573,7 @@ actor &attack::stat_source() const
     if (summoner_mid == MID_NOBODY)
         return *attacker;
 
-    actor* summoner = actor_by_mid(summoner_mid);
+    Actor* summoner = actor_by_mid(summoner_mid);
     if (!summoner || !summoner->alive_or_reviving())
         return *attacker;
     return *summoner;
@@ -1599,7 +1599,7 @@ void attack::maybe_trigger_autodazzler()
     if (defender->is_player() && you.wearing_ego(OBJ_GIZMOS, SPGIZMO_AUTODAZZLE)
         && one_chance_in(20))
     {
-        bolt proj;
+        Bolt proj;
         zappy(ZAP_AUTODAZZLE, you.get_experience_level(), false, proj);
 
         proj.target = attacker->pos();

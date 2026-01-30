@@ -7,6 +7,6 @@
 
 #include "player.h"
 
-bool bless_follower(monster* follower = nullptr,
-                    god_type god = you.religion,
+bool bless_follower(Monster* follower = nullptr,
+                    EGodType god = you.religion,
                     bool force = false);

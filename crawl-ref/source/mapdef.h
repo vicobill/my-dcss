@@ -637,7 +637,7 @@ private:
     void parse_random_by_class(string c, item_spec &spec);
     item_spec pick_item(item_spec_slot &slot);
     bool parse_corpse_spec(item_spec &result, string s);
-    bool monster_corpse_is_valid(monster_type *, const string &name,
+    bool monster_corpse_is_valid(EMonsterType *, const string &name,
                                  bool need_skeleton);
 
 private:
@@ -648,9 +648,9 @@ private:
 class mons_spec
 {
 public:
-    monster_type type;
+    EMonsterType type;
     level_id place;
-    monster_type monbase;     // Base monster for zombies and dracs.
+    EMonsterType monbase;     // Base monster for zombies and dracs.
     mon_attitude_type attitude;
     int quantity;             // Number of monsters (usually 1).
     int genweight;
@@ -660,7 +660,7 @@ public:
     int colour; // either COLOUR_INHERIT for "default", COLOUR_UNDEF for any
                 // colour upon creation, or an otherwise valid colour_t value.
 
-    god_type god;
+    EGodType god;
     bool god_gift;
 
     int hd;
@@ -678,12 +678,12 @@ public:
     monster_flags_t extra_monster_flags;
     vector<mon_enchant> ench;
 
-    monster_type initial_shifter;
+    EMonsterType initial_shifter;
 
     CrawlHashTable props;
 
-    mons_spec(monster_type t = RANDOM_MONSTER,
-              monster_type base = MONS_NO_MONSTER)
+    mons_spec(EMonsterType t = RANDOM_MONSTER,
+              EMonsterType base = MONS_NO_MONSTER)
         : type(t), place(), monbase(base), attitude(ATT_HOSTILE),
           quantity(1), genweight(10),
           generate_awake(false), patrolling(false), band(false),
@@ -740,11 +740,11 @@ private:
     mons_spec drac_monspec(string name) const;
     mons_spec soh_monspec(string name) const;
     void get_zombie_type(string s, mons_spec &spec) const;
-    mons_spec get_hydra_spec(const string &name, monster_type type) const;
+    mons_spec get_hydra_spec(const string &name, EMonsterType type) const;
     mons_spec get_slime_spec(const string &name) const;
-    mons_spec get_shaped_spec(const string &name, monster_type type) const;
+    mons_spec get_shaped_spec(const string &name, EMonsterType type) const;
     mons_spec get_zombified_monster(const string &name,
-                                    monster_type zomb) const;
+                                    EMonsterType zomb) const;
     mons_spec_slot parse_mons_spec(string spec);
     void parse_mons_spells(mons_spec &slot, vector<string> &spells);
     mon_enchant parse_ench(string &ench_str, bool perm);

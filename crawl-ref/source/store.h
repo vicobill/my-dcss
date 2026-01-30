@@ -20,7 +20,7 @@ struct coord_def;
 struct level_pos;
 class  level_id;
 class  dlua_chunk;
-class monster;
+class Monster;
 
 #include "tags.h"
 
@@ -96,7 +96,7 @@ public:
     CrawlStoreValue(const CrawlVector &val);
     CrawlStoreValue(const level_id &val);
     CrawlStoreValue(const level_pos &val);
-    CrawlStoreValue(const monster& val);
+    CrawlStoreValue(const Monster& val);
     CrawlStoreValue(const dlua_chunk &val);
 
     CrawlStoreValue &operator = (const CrawlStoreValue &other);
@@ -132,7 +132,7 @@ public:
     item_def       &get_item();
     level_id       &get_level_id();
     level_pos      &get_level_pos();
-    monster        &get_monster();
+    Monster        &get_monster();
     dlua_chunk     &get_lua();
 
     bool           get_bool()      const;
@@ -149,7 +149,7 @@ public:
     const CrawlHashTable& get_table()  const;
     const CrawlVector&    get_vector() const;
     const item_def&       get_item()   const;
-    const monster&        get_monster() const;
+    const Monster&        get_monster() const;
     const dlua_chunk&     get_lua() const;
 
 public:
@@ -185,7 +185,7 @@ public:
     operator item_def&();
     operator level_id&();
     operator level_pos&();
-    operator monster& ();
+    operator Monster& ();
     operator dlua_chunk&();
 
     operator bool()        const;
@@ -214,7 +214,7 @@ public:
     CrawlStoreValue &operator = (const item_def &val);
     CrawlStoreValue &operator = (const level_id &val);
     CrawlStoreValue &operator = (const level_pos &val);
-    CrawlStoreValue &operator = (const monster& val);
+    CrawlStoreValue &operator = (const Monster& val);
     CrawlStoreValue &operator = (const dlua_chunk &val);
 
     // Misc operators

@@ -45,7 +45,7 @@ public:
     static bool get_shield_offset(tileidx_t mon_tile, int *ofs_x, int *ofs_y);
 
 protected:
-    monster_type mtype;
+    EMonsterType mtype;
     tileidx_t m_mon_tile;
     tileidx_t m_equ_tile;
     tileidx_t m_shd_tile;

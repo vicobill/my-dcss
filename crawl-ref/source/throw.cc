@@ -106,7 +106,7 @@ private:
     bool need_redraw;
 };
 
-// This function handles a default "just looking" targeter for untargeted
+// This function handles a default "just looking" Targeter for untargeted
 // spells/actions that don't have something custom
 // Maybe should be a method of action, it's in throw.cc for historical reasons;
 // could be moved out of here if fire_target_behaviour is exposed.
@@ -162,7 +162,7 @@ void fire_target_behaviour::set_prompt()
     else
     {
         // TODO: might be nice to use colors here, but there's a wonky interaction
-        // with the direction targeter's colors that would need to be fixed
+        // with the direction Targeter's colors that would need to be fixed
         internal_prompt = action.quiver_description().tostring();
 
         if (!targeted())
@@ -434,13 +434,13 @@ static bool _returning(const item_def &item)
     return item.is_type(OBJ_MISSILES, MI_BOOMERANG);
 }
 
-ranged_attack_beam::ranged_attack_beam(actor& agent, item_def& item)
+ranged_attack_beam::ranged_attack_beam(Actor& agent, item_def& item)
     : atk(ranged_attack(&agent, nullptr, &item))
 {
     initialise_beam(agent, item);
 }
 
-ranged_attack_beam::ranged_attack_beam(actor& agent, item_def& item, bolt& _beam)
+ranged_attack_beam::ranged_attack_beam(Actor& agent, item_def& item, Bolt& _beam)
     : beam(_beam), atk(ranged_attack(&agent, nullptr, &item))
 {
     initialise_beam(agent, item);
@@ -451,7 +451,7 @@ void ranged_attack_beam::fire()
     beam.fire_as_ranged_attack(atk);
 }
 
-void ranged_attack_beam::initialise_beam(actor &agent, item_def &item)
+void ranged_attack_beam::initialise_beam(Actor &agent, item_def &item)
 {
     const auto cglyph = get_item_glyph(item);
     beam.glyph  = cglyph.ch;
@@ -467,7 +467,7 @@ void ranged_attack_beam::initialise_beam(actor &agent, item_def &item)
     }
     else
     {
-        const monster* mon = agent.as_monster();
+        const Monster* mon = agent.as_monster();
 
         beam.attitude      = mons_attitude(*mon);
         beam.thrower       = KILL_MON_MISSILE;
@@ -491,7 +491,7 @@ void ranged_attack_beam::initialise_beam(actor &agent, item_def &item)
         entry->launch(&beam);
 }
 
-static void _handle_cannon_fx(actor &act, const item_def &weapon, coord_def targ)
+static void _handle_cannon_fx(Actor &act, const item_def &weapon, coord_def targ)
 {
     if (!weapon.is_type(OBJ_WEAPONS, WPN_HAND_CANNON))
         return;
@@ -509,7 +509,7 @@ static void _handle_cannon_fx(actor &act, const item_def &weapon, coord_def targ
         act.stumble_away_from(targ, "Mule's kick");
 }
 
-static void _throw_noise(actor* act, const item_def &ammo)
+static void _throw_noise(Actor* act, const item_def &ammo)
 {
     ASSERT(act); // XXX: change to actor &act
 
@@ -767,7 +767,7 @@ static void _player_shoot(ranged_attack_beam &pbolt)
     //      during the start of Primordial Nightfall
     if (you.current_vision == 0)
     {
-        monster* mon = monster_at(target);
+        Monster* mon = monster_at(target);
         if (mon && mon->alive())
         {
             ranged_attack attk(&you, mon, &item, false, &you);
@@ -808,10 +808,10 @@ static void _player_shoot(ranged_attack_beam &pbolt)
         dec_inv_item_quantity(item.link, 1);
 }
 
-bool mons_throw(monster* mons, ranged_attack_beam& ratk, bool teleport, bool was_redirected)
+bool mons_throw(Monster* mons, ranged_attack_beam& ratk, bool teleport, bool was_redirected)
 {
     const item_def &weapon = *ratk.atk.weapon;
-    bolt& beam = ratk.beam;
+    Bolt& beam = ratk.beam;
 
     // Energy is already deducted for the spell cast, if using portal projectile
     // FIXME: should it use this delay and not the spell delay?

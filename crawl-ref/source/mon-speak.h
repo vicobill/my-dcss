@@ -7,9 +7,9 @@
 
 #include "mpr.h"
 
-void maybe_mons_speaks(monster* mons);
-bool mons_speaks(monster* mons);
-bool mons_speaks_msg(monster* mons, const string &msg,
+void maybe_mons_speaks(Monster* mons);
+bool mons_speaks(Monster* mons);
+bool mons_speaks_msg(Monster* mons, const string &msg,
                      const msg_channel_type def_chan = MSGCH_TALK,
                      const bool silence = false);
-bool invalid_msg(const monster &mon, string msg);
+bool invalid_msg(const Monster &mon, string msg);

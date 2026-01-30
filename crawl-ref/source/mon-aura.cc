@@ -10,22 +10,22 @@
 
 struct mon_aura_data
 {
-    monster_type mon_source;
+    EMonsterType mon_source;
     enchant_type ench_type;
     int base_duration;
     bool is_hostile;
     duration_type dur_type;
     string player_key;
-    function<bool(const actor& targ, const monster& source)> valid_target;
-    function<void(const monster& source)> player_msg;
+    function<bool(const Actor& targ, const Monster& source)> valid_target;
+    function<void(const Monster& source)> player_msg;
     bool adjacent_only;
 
-    mon_aura_data(monster_type _mon_source, enchant_type _ench_type,
+    mon_aura_data(EMonsterType _mon_source, enchant_type _ench_type,
                   int _base_duration, bool _is_hostile,
                   duration_type _dur_type = NUM_DURATIONS,
                   string _player_key = "",
-                  function<bool(const actor& targ, const monster& source)> _valid_target = nullptr,
-                  function<void(const monster& source)> _player_msg = nullptr,
+                  function<bool(const Actor& targ, const Monster& source)> _valid_target = nullptr,
+                  function<void(const Monster& source)> _player_msg = nullptr,
                   bool _adjacent_only = false):
                   mon_source(_mon_source), ench_type(_ench_type),
                   base_duration(_base_duration), is_hostile(_is_hostile),
@@ -40,8 +40,8 @@ static const vector<mon_aura_data> aura_map =
 {
     {MONS_TORPOR_SNAIL,
         ENCH_SLOW, 1, true, DUR_SLOW, TORPOR_SLOWED_KEY,
-         [](const actor& targ, const monster&) { return !targ.stasis();},
-         [](const monster& source)
+         [](const Actor& targ, const Monster&) { return !targ.stasis();},
+         [](const Monster& source)
             {  mprf("Being near %s leaves you feeling lethargic.",
                         source.name(DESC_THE).c_str());
             }},
@@ -49,7 +49,7 @@ static const vector<mon_aura_data> aura_map =
     {MONS_OPHAN,
         ENCH_NONE, 1, true, DUR_SENTINEL_MARK, OPHAN_MARK_KEY,
          nullptr,
-         [](const monster& source)
+         [](const Monster& source)
             {  mprf("%s gaze reveals you to all!",
                         source.name(DESC_ITS).c_str());
             }},
@@ -63,28 +63,28 @@ static const vector<mon_aura_data> aura_map =
     {MONS_GLOWING_ORANGE_BRAIN,
         ENCH_EMPOWERED_SPELLS, 1, false,
         NUM_DURATIONS, "",
-        [](const actor& targ, const monster&) { return targ.antimagic_susceptible() ;}},
+        [](const Actor& targ, const Monster&) { return targ.antimagic_susceptible() ;}},
 
     {MONS_APIS,
         ENCH_DOUBLED_VIGOUR, 1, false,
         NUM_DURATIONS, "",
-        [](const actor& targ, const monster&) { return targ.type != MONS_APIS ;}},
+        [](const Actor& targ, const Monster&) { return targ.type != MONS_APIS ;}},
 
     {MONS_IRONBOUND_BEASTMASTER,
         ENCH_HASTE, 1, false,
         NUM_DURATIONS, "",
-        [](const actor& targ, const monster&) { return (targ.holiness() & MH_NATURAL)
+        [](const Actor& targ, const Monster&) { return (targ.holiness() & MH_NATURAL)
         && targ.is_monster() && (mons_intel(*targ.as_monster()) != I_HUMAN) ;}},
 
     {MONS_PHALANX_BEETLE,
         ENCH_PHALANX_BARRIER, 1, false, DUR_PHALANX_BARRIER, PHALANX_BARRIER_KEY,
-        [](const actor& targ, const monster& source)
+        [](const Actor& targ, const Monster& source)
             { return targ.mid == source.summoner;}, nullptr, true},
 };
 
-static mon_aura_data _get_aura_for(const monster& mon)
+static mon_aura_data _get_aura_for(const Monster& mon)
 {
-    const monster_type mtype = (mon.type == MONS_BOUND_SOUL ? mon.base_monster
+    const EMonsterType mtype = (mon.type == MONS_BOUND_SOUL ? mon.base_monster
                                                             : mon.type);
 
     for (mon_aura_data aura : aura_map)
@@ -107,7 +107,7 @@ static mon_aura_data _get_aura_from_key(string player_key)
     die("aura %s not found", player_key.c_str());
 }
 
-bool mons_has_aura(const monster& mon)
+bool mons_has_aura(const Monster& mon)
 {
     if (mon.type == MONS_BOUND_SOUL)
         return mons_class_flag(mon.base_monster, M_HAS_AURA);
@@ -118,12 +118,12 @@ bool mons_has_aura(const monster& mon)
     }
 }
 
-bool mons_has_aura_of_type(const monster& mon, enchant_type type)
+bool mons_has_aura_of_type(const Monster& mon, enchant_type type)
 {
     if (!mons_has_aura(mon))
         return false;
 
-    const monster_type mtype = (mon.type == MONS_BOUND_SOUL ? mon.base_monster
+    const EMonsterType mtype = (mon.type == MONS_BOUND_SOUL ? mon.base_monster
                                                             : mon.type);
 
     for (mon_aura_data aura : aura_map)
@@ -135,12 +135,12 @@ bool mons_has_aura_of_type(const monster& mon, enchant_type type)
     return false;
 }
 
-bool mons_has_aura_of_type(const monster& mon, duration_type type)
+bool mons_has_aura_of_type(const Monster& mon, duration_type type)
 {
     if (!mons_has_aura(mon))
         return false;
 
-    const monster_type mtype = (mon.type == MONS_BOUND_SOUL ? mon.base_monster
+    const EMonsterType mtype = (mon.type == MONS_BOUND_SOUL ? mon.base_monster
                                                             : mon.type);
 
     for (mon_aura_data aura : aura_map)
@@ -154,8 +154,8 @@ bool mons_has_aura_of_type(const monster& mon, duration_type type)
 
 // Accounting for monster attitude and other aura properties, could this aura
 // affect a given actor?
-static bool _aura_could_affect(const mon_aura_data& aura, const monster& source,
-                               const actor& victim)
+static bool _aura_could_affect(const mon_aura_data& aura, const Monster& source,
+                               const Actor& victim)
 {
     if (aura.adjacent_only && !adjacent(source.pos(), victim.pos()))
         return false;
@@ -186,7 +186,7 @@ static bool _aura_could_affect(const mon_aura_data& aura, const monster& source,
     return true;
 }
 
-void mons_update_aura(const monster& mon)
+void mons_update_aura(const Monster& mon)
 {
     if (!mons_has_aura(mon))
         return;
@@ -247,7 +247,7 @@ void mons_update_aura(const monster& mon)
     you.props[aura.player_key].get_bool() = true;
 }
 
-bool aura_is_active(const monster& affected, enchant_type type)
+bool aura_is_active(const Monster& affected, enchant_type type)
 {
     for (monster_near_iterator mi(affected.pos(), LOS_NO_TRANS); mi; ++mi)
     {

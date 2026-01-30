@@ -1195,7 +1195,7 @@ static void _clear_env_map()
     env.map_forgotten.reset();
 }
 
-static void _grab_follower(monster* fol)
+static void _grab_follower(Monster* fol)
 {
     level_id dest = level_id::current();
 
@@ -1229,15 +1229,15 @@ static void _grab_followers_and_expire_summons()
     int non_stair_using_undead = 0;
     int non_stair_using_summons = 0;
 
-    monster* dowan = nullptr;
-    monster* duvessa = nullptr;
+    Monster* dowan = nullptr;
+    Monster* duvessa = nullptr;
 
     // Do a first pass to account for Dowan/Duvessa refusing to leave a floor
     // without the other, as well as printing a message if the player is leaving
     // summoned allies behind.
     for (radius_iterator ri(you.pos(), 3, C_SQUARE, LOS_NO_TRANS, true); ri; ++ri)
     {
-        monster* fol = monster_at(*ri);
+        Monster* fol = monster_at(*ri);
         if (fol == nullptr)
             continue;
 
@@ -1313,7 +1313,7 @@ static void _grab_followers_and_expire_summons()
 
     for (radius_iterator ri(you.pos(), 3, C_SQUARE, LOS_NO_TRANS, true); ri; ++ri)
     {
-        monster* fol = monster_at(*ri);
+        Monster* fol = monster_at(*ri);
         if (!fol)
             continue;
 
@@ -1434,7 +1434,7 @@ static void _place_player_randomly()
         die("couldn't find a rising flame destination");
 
     // outta the way!
-    monster* const mons = monster_at(newpos);
+    Monster* const mons = monster_at(newpos);
     if (mons)
         mons->teleport(true);
     you.move_to(newpos, MV_INTERNAL);
@@ -1478,7 +1478,7 @@ static void _place_player(dungeon_feature_type stair_taken,
     }
 
     // This should fix the "monster occurring under the player" bug.
-    monster *mon = monster_at(you.pos());
+    Monster *mon = monster_at(you.pos());
     if (mon && !fedhas_passthrough(mon))
     {
         for (distance_iterator di(you.pos()); di; ++di)
@@ -1569,7 +1569,7 @@ static void _fixup_visited_from_package()
 }
 #endif
 
-void player::set_level_visited(const level_id &level)
+void Player::set_level_visited(const level_id &level)
 {
     auto &visited = props[VISITED_LEVELS_KEY].get_table();
     visited[level.describe()] = true;
@@ -1583,7 +1583,7 @@ void player::set_level_visited(const level_id &level)
  * This distinction matters mainly for portal branches, especially ones that can
  * be revisited, e.g. Pan levels and zigs.
  */
-bool player::level_visited(const level_id &level)
+bool Player::level_visited(const level_id &level)
 {
     // `is_existing_level` is not reliable after the game end, because the
     // save no longer exists, so we ignore it for printing morgues
@@ -2041,7 +2041,7 @@ static void _rescue_player_from_wall()
 #if TAG_MAJOR_VERSION == 34
 static void _fixup_transmuters()
 {
-    vector<pair<spell_type, talisman_type>> forms = {
+    vector<pair<ESpellType, talisman_type>> forms = {
         { SPELL_BEASTLY_APPENDAGE, TALISMAN_QUILL },
         { SPELL_SPIDER_FORM,       TALISMAN_SPIDER },
         { SPELL_ICE_FORM,          TALISMAN_SERPENT },
@@ -3059,7 +3059,7 @@ static vector<ghost_demon> _load_permastore_ghosts(bool backup_on_upgrade=false)
  *
  * @return whether there was a saved ghost that could be used.
  */
-bool define_ghost_from_bones(monster& mons)
+bool define_ghost_from_bones(Monster& mons)
 {
     rng::generator rng(rng::SYSTEM_SPECIFIC);
 
@@ -3140,7 +3140,7 @@ bool load_ghosts(int max_ghosts, bool creating_level)
     // Translate ghost to monster and place.
     while (!loaded_ghosts.empty() && placed_ghosts < max_ghosts)
     {
-        monster * const mons = get_free_monster();
+        Monster * const mons = get_free_monster();
         if (!mons)
             break;
 

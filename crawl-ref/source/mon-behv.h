@@ -14,7 +14,7 @@
 
 #define MON_SPELL_USABLE_KEY "mon_spell_usable"
 
-class actor;
+class Actor;
 
 enum mon_event_type
 {
@@ -27,32 +27,32 @@ enum mon_event_type
     ME_CORNERED,                        // cannot flee
 };
 
-class monster;
+class Monster;
 struct coord_def;
 
-void behaviour_event(monster* mon, mon_event_type event_type,
-                     const actor *agent = 0, coord_def src_pos = coord_def(),
+void behaviour_event(Monster* mon, mon_event_type event_type,
+                     const Actor *agent = 0, coord_def src_pos = coord_def(),
                      bool allow_shout = true);
 
 // This function is somewhat low level; you should probably use
 // behaviour_event(mon, ME_EVAL) instead.
-void handle_behaviour(monster* mon);
+void handle_behaviour(Monster* mon);
 
 beh_type attitude_creation_behavior(mon_attitude_type att);
 
-void make_mons_stop_fleeing(monster* mon);
+void make_mons_stop_fleeing(Monster* mon);
 
-void make_mons_leave_level(monster* mon);
+void make_mons_leave_level(Monster* mon);
 
-bool monster_needs_los(const monster* mons);
-bool monster_los_is_valid(const monster* mons, const coord_def &p);
-bool monster_los_is_valid(const monster* mons, const actor* targ);
+bool monster_needs_los(const Monster* mons);
+bool monster_los_is_valid(const Monster* mons, const coord_def &p);
+bool monster_los_is_valid(const Monster* mons, const Actor* targ);
 
-void shake_off_monsters(const actor* target);
+void shake_off_monsters(const Actor* target);
 
-void set_nearest_monster_foe(monster* mon, bool near_player = false);
+void set_nearest_monster_foe(Monster* mon, bool near_player = false);
 
-vector<monster *> find_allies_targeting(const actor &a);
-bool is_ally_target(const actor &a);
+vector<Monster *> find_allies_targeting(const Actor &a);
+bool is_ally_target(const Actor &a);
 
-void mons_end_withdraw_order(monster& mons);
+void mons_end_withdraw_order(Monster& mons);

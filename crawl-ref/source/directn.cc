@@ -71,15 +71,15 @@
 #include "wiz-mon.h"
 
 #ifdef WIZARD
-static void _wizard_make_friendly(monster* m);
+static void _wizard_make_friendly(Monster* m);
 #endif
 static dist _look_around_target(const coord_def &whence);
 static void _describe_oos_feature(const coord_def& where);
 static string _get_cloud_desc(const coord_def& where);
 
 static bool _blocked_ray(const coord_def &where);
-static bool _want_target_monster(const monster *mon, targ_mode_type mode,
-                                 targeter* hitfunc);
+static bool _want_target_monster(const Monster *mon, targ_mode_type mode,
+                                 Targeter* hitfunc);
 
 typedef function<bool (const coord_def& where)> target_checker;
 
@@ -93,7 +93,7 @@ static void _debug_describe_feature_at(const coord_def &where);
 #endif
 
 #ifdef WIZARD
-static void _wizard_make_friendly(monster* m)
+static void _wizard_make_friendly(Monster* m)
 {
     if (m == nullptr)
         return;
@@ -207,7 +207,7 @@ static command_type shift_direction(command_type cmd)
     }
 }
 
-actor* direction_chooser::targeted_actor() const
+Actor* direction_chooser::targeted_actor() const
 {
     if (target() == you.pos())
         return &you;
@@ -215,9 +215,9 @@ actor* direction_chooser::targeted_actor() const
         return targeted_monster();
 }
 
-monster* direction_chooser::targeted_monster() const
+Monster* direction_chooser::targeted_monster() const
 {
-    monster* m = monster_at(target());
+    Monster* m = monster_at(target());
     if (m && you.can_see(*m))
         return m;
     else
@@ -225,9 +225,9 @@ monster* direction_chooser::targeted_monster() const
 }
 
 // Return your target, if it still exists and is visible to you.
-static monster* _get_current_target()
+static Monster* _get_current_target()
 {
-    monster* mon = monster_by_mid(you.prev_targ);
+    Monster* mon = monster_by_mid(you.prev_targ);
     if (mon && mon->alive() && you.can_see(*mon))
         return mon;
     else
@@ -346,7 +346,7 @@ void direction_chooser::describe_cell() const
 static cglyph_t _get_ray_glyph(const coord_def& pos, int colour, int glych,
                                int mcol)
 {
-    if (const monster* mons = monster_at(pos))
+    if (const Monster* mons = monster_at(pos))
     {
         if (mons->alive() && mons->visible_to(&you))
         {
@@ -366,20 +366,20 @@ static cglyph_t _get_ray_glyph(const coord_def& pos, int colour, int glych,
 // Unseen monsters in shallow water show a "strange disturbance".
 // (Unless flying!)
 // These should match tests in show.cc's _update_monster
-static bool _mon_exposed_in_water(const monster* mon)
+static bool _mon_exposed_in_water(const Monster* mon)
 {
     return env.grid(mon->pos()) == DNGN_SHALLOW_WATER && !mon->airborne()
            && !cloud_at(mon->pos());
 }
 
-static bool _mon_exposed_in_cloud(const monster* mon)
+static bool _mon_exposed_in_cloud(const Monster* mon)
 {
     return cloud_at(mon->pos())
            && is_opaque_cloud(cloud_at(mon->pos())->type)
            && !mon->is_insubstantial();
 }
 
-static bool _mon_exposed(const monster* mon)
+static bool _mon_exposed(const Monster* mon)
 {
     if (!mon || !you.see_cell(mon->pos()) || mon->visible_to(&you))
         return false;
@@ -387,7 +387,7 @@ static bool _mon_exposed(const monster* mon)
     return _mon_exposed_in_water(mon) || _mon_exposed_in_cloud(mon);
 }
 
-static bool _is_target_in_range(const coord_def& where, int range, targeter *hitfunc)
+static bool _is_target_in_range(const coord_def& where, int range, Targeter *hitfunc)
 {
     if (hitfunc)
         return hitfunc->valid_aim(where);
@@ -812,7 +812,7 @@ static coord_def _full_describe_menu(vector<monster_info> const &list_mons,
 }
 
 static void _get_nearby_items(vector<item_def *> &list_items,
-                                bool need_path, int range, targeter *hitfunc)
+                                bool need_path, int range, Targeter *hitfunc)
 {
     // Grab all items known (or thought) to be in the stashes in view.
     for (vision_iterator ri(you); ri; ++ri)
@@ -836,7 +836,7 @@ static void _get_nearby_items(vector<item_def *> &list_items,
 }
 
 static void _get_nearby_features(vector<coord_def> &list_features,
-                          bool need_path, int range, targeter *hitfunc)
+                          bool need_path, int range, Targeter *hitfunc)
 {
     vector <text_pattern> &filters = Options.monster_item_view_features;
     for (vision_iterator ri(you); ri; ++ri)
@@ -853,7 +853,7 @@ static void _get_nearby_features(vector<coord_def> &list_features,
         // place.
         if (hitfunc && !monster_at(*ri))
             list_features.push_back(*ri);
-        // Not using a targeter, list features according to user preferences.
+        // Not using a Targeter, list features according to user preferences.
         else if (!hitfunc)
         {
             if (!filters.empty())
@@ -935,7 +935,7 @@ static dist _look_around_target(const coord_def &whence)
     return lmove;
 }
 
-range_view_annotator::range_view_annotator(targeter *range)
+range_view_annotator::range_view_annotator(Targeter *range)
 {
     if (range && Options.darken_beyond_range)
         crawl_state.darken_range = range;
@@ -946,7 +946,7 @@ range_view_annotator::~range_view_annotator()
     crawl_state.darken_range = nullptr;
 }
 
-monster_view_annotator::monster_view_annotator(vector<monster *> *monsters)
+monster_view_annotator::monster_view_annotator(vector<Monster *> *monsters)
 {
     if ((Options.use_animations & UA_MONSTER_IN_SIGHT) && monsters->size())
     {
@@ -1056,7 +1056,7 @@ static bool _blocked_ray(const coord_def &where)
 // allies). If that is not possible, returns the 'best' position found,
 // priotizing (in order): can affect the monster, doesn't harm the player, and
 // finally doesn't harm allies.
-coord_def direction_chooser::find_acceptable_aim(const monster* focus)
+coord_def direction_chooser::find_acceptable_aim(const Monster* focus)
 {
     if (!hitfunc)
         return coord_def();
@@ -1097,7 +1097,7 @@ coord_def direction_chooser::find_acceptable_aim(const monster* focus)
         // For all friends that could be affected by this spell, determine if
         // any will be hit from this position.
         aff_type friend_aff = AFF_NO;
-        for (monster* mon : valid_friends)
+        for (Monster* mon : valid_friends)
         {
             aff_type ret = hitfunc->is_affected(mon->pos());
             if (ret > friend_aff)
@@ -1205,7 +1205,7 @@ void direction_chooser::calculate_target_info()
     // Find all foes that could be affected by what we're aiming. For those we
     // can aim at directly, put their coordinates into the list. For those we
     // can't, try to find a nearby square that can hit them, if one exists.
-    for (monster* foe : valid_targs)
+    for (Monster* foe : valid_targs)
     {
         const bool in_range = range > -1 ? grid_distance(foe->pos(), you.pos()) <= range : true;
         const bool can_aim = (!hitfunc || hitfunc->valid_aim(foe->pos()))
@@ -1262,7 +1262,7 @@ coord_def direction_chooser::find_default_monster_target()
     }
 
     // If there was a previous target that is still in range, try to use that.
-    if (monster* targ = _get_current_target())
+    if (Monster* targ = _get_current_target())
     {
         // Our previous target may not be valid for whatever we're aiming now,
         // so verify it first.
@@ -1296,7 +1296,7 @@ coord_def direction_chooser::find_default_monster_target()
 
     // If we're targeting some monster directly, see if we need to adjust our
     // aim to avoid hitting the player or nearby allies.
-    if (monster* mon = monster_at(pos))
+    if (Monster* mon = monster_at(pos))
         pos = find_acceptable_aim(mon);
 
     // If we've found no enemy target, but this can fall back on empty space,
@@ -1570,7 +1570,7 @@ void direction_chooser::update_previous_target() const
     if (mode == TARG_NON_ACTOR)
         return;
 
-    const monster* old_m = _get_current_target();
+    const Monster* old_m = _get_current_target();
 
     // Reset memory.
     you.prev_targ = MID_NOBODY;
@@ -1581,7 +1581,7 @@ void direction_chooser::update_previous_target() const
         return;
 
     // If directly targeting a monster, remember that monster.
-    const monster* m = monster_at(target());
+    const Monster* m = monster_at(target());
     if (m && you.can_see(*m))
         you.prev_targ = m->mid;
     else if (looking_at_you())
@@ -1609,7 +1609,7 @@ void direction_chooser::update_previous_target() const
             if (!you.see_cell(*ri))
                 continue;
 
-            if (monster* mon = monster_at(*ri))
+            if (Monster* mon = monster_at(*ri))
             {
                 if (you.can_see(*mon)
                     && _want_target_monster(mon, mode, hitfunc)
@@ -1632,7 +1632,7 @@ void direction_chooser::update_previous_target() const
 
 bool direction_chooser::select(bool allow_out_of_range, bool endpoint)
 {
-    const monster* mons = monster_at(target());
+    const Monster* mons = monster_at(target());
 
     // leap never allows selecting from past the target point
     if ((restricts == DIR_ENFORCE_RANGE
@@ -1843,7 +1843,7 @@ vector<string> get_monster_status_descriptors(const monster_info& mi)
 string cell_monster_description(const coord_def& pos, bool include_areas, targeting_behaviour* behavior)
 {
     // Do we see anything?
-    const monster* mon = monster_at(pos);
+    const Monster* mon = monster_at(pos);
     if (!mon)
         return "";
 
@@ -2055,7 +2055,7 @@ void direction_chooser::handle_wizard_command(command_type key_command,
     if (!you.wizard)
         return;
 
-    monster* const m = monster_at(target());
+    Monster* const m = monster_at(target());
     string marker_result = "";
 
     // These commands do something even if there's no monster there.
@@ -2223,7 +2223,7 @@ coord_def direction_chooser::find_summoner()
     if (mon && mon->is_summoned() && you.can_see(*mon))
     {
         monster_info mi(mon);
-        const monster *summ = mi.get_known_summoner();
+        const Monster *summ = mi.get_known_summoner();
         if (summ)
             return summ->pos();
     }
@@ -2272,7 +2272,7 @@ void direction_chooser::full_describe()
     vector<item_def *> list_items;
     vector<coord_def> list_features;
 
-    vector <monster *> nearby_mons = get_nearby_monsters(true, false, false,
+    vector <Monster *> nearby_mons = get_nearby_monsters(true, false, false,
                                                          false, true, true,
                                                          range);
     for (auto m : nearby_mons)
@@ -2679,7 +2679,7 @@ bool direction_chooser::choose_direction()
 
     mouse_control mc(needs_path && !just_looking ? MOUSE_MODE_TARGET_PATH
                                                  : MOUSE_MODE_TARGET);
-    targeter_smite legacy_range(&you, range, 0, 0, false, true);
+    TargeterSmite legacy_range(&you, range, 0, 0, false, true);
     range_view_annotator rva(hitfunc ? hitfunc :
                              (range >= 0) ? &legacy_range : nullptr);
 
@@ -2895,8 +2895,8 @@ static void _describe_oos_square(const coord_def& where)
 #endif
 }
 
-static bool _want_target_monster(const monster *mon, targ_mode_type mode,
-                                 targeter* hitfunc)
+static bool _want_target_monster(const Monster *mon, targ_mode_type mode,
+                                 Targeter* hitfunc)
 {
     if (!mons_is_threatening(*mon) && mode != TARG_FRIEND)
         return false;
@@ -3404,7 +3404,7 @@ static vector<string> _get_monster_desc_vector(const monster_info& mi)
 
     if (mi.type == MONS_ASPIRING_FLESH && mi.props.exists(PROTEAN_TARGET_KEY))
     {
-        const monster_type mtype = (monster_type)mi.props[PROTEAN_TARGET_KEY].get_int();
+        const EMonsterType mtype = (EMonsterType)mi.props[PROTEAN_TARGET_KEY].get_int();
         descs.emplace_back(make_stringf("becoming %s", mons_type_name(mtype, DESC_A).c_str()));
     }
 

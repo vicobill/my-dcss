@@ -1744,7 +1744,7 @@ static tileidx_t _zombie_tile_to_skeleton(const tileidx_t z_tile)
  */
 static tileidx_t _mon_to_zombie_tile(const monster_info &mon)
 {
-    const monster_type subtype = mon.base_type;
+    const EMonsterType subtype = mon.base_type;
 
     // hydras get special casing
 
@@ -1763,7 +1763,7 @@ static tileidx_t _mon_to_zombie_tile(const monster_info &mon)
         return TILEP_MONS_ZOMBIE_HYDRA + min(mon.num_heads, 5) - 1;
 
     // specific per-species zombies - use to override genuses
-    static const map<monster_type, tileidx_t> species_tiles = {
+    static const map<EMonsterType, tileidx_t> species_tiles = {
         // XXX: Prince Ribbit is in his human shape after he dies.
         { MONS_PRINCE_RIBBIT,           TILEP_MONS_ZOMBIE_HUMAN, },
         { MONS_JUGGERNAUT,              TILEP_MONS_ZOMBIE_JUGGERNAUT },
@@ -1786,7 +1786,7 @@ static tileidx_t _mon_to_zombie_tile(const monster_info &mon)
         { MONS_DREAM_SHEEP,             TILEP_MONS_ZOMBIE_DREAM_SHEEP, },
     };
     // per-genus zombies - use by default
-    static const map<monster_type, tileidx_t> genus_tiles = {
+    static const map<EMonsterType, tileidx_t> genus_tiles = {
         { MONS_GOBLIN,                  TILEP_MONS_ZOMBIE_GOBLIN },
         { MONS_HOBGOBLIN,               TILEP_MONS_ZOMBIE_HOBGOBLIN },
         { MONS_GNOLL,                   TILEP_MONS_ZOMBIE_GNOLL },
@@ -2026,7 +2026,7 @@ tileidx_t tileidx_monster_base(int type, int mon_id, bool in_water, int colour,
     }
     }
 
-    const monster_type mtype = static_cast<monster_type>(type);
+    const EMonsterType mtype = static_cast<EMonsterType>(type);
     const tileidx_t base_tile = get_mon_base_tile(mtype);
     const mon_type_tile_variation vary_type = vary ? get_mon_tile_variation(mtype) : TVARY_NONE;
     switch (vary_type)
@@ -2835,7 +2835,7 @@ set<tileidx_t> status_icons_for_player()
     return icons;
 }
 
-static tileidx_t tileidx_draco_base(monster_type draco)
+static tileidx_t tileidx_draco_base(EMonsterType draco)
 {
     return TILEP_DRACO_BASE + (draco - MONS_DRACONIAN);
 }
@@ -2881,7 +2881,7 @@ tileidx_t tileidx_player_mons()
     if (you.may_pruneify() && you.helpless())
         return TILEP_MONS_PRUNE;
 
-    monster_type mons;
+    EMonsterType mons;
     if (Options.tile_player_tile)
         return Options.tile_player_tile;
 
@@ -3201,7 +3201,7 @@ static tileidx_t _tileidx_armour(const item_def &item)
 // Parameter item holds the skeleton.
 static tileidx_t _tileidx_bone(const item_def &item)
 {
-    const monster_type mc = item.mon_type;
+    const EMonsterType mc = item.mon_type;
     const size_type st = get_monster_data(mc)->size;
     const int cs = max(0, st - SIZE_MEDIUM + 1);
 
@@ -3222,7 +3222,7 @@ static tileidx_t _tileidx_bone(const item_def &item)
 static tileidx_t _tileidx_corpse(const item_def &item)
 {
     const int type = item.plus;
-    const tileidx_t base = get_mon_base_corpse_tile((monster_type)type);
+    const tileidx_t base = get_mon_base_corpse_tile((EMonsterType)type);
 
     switch (type)
     {
@@ -3563,7 +3563,7 @@ tileidx_t tileidx_item(const item_def &item)
             tile = TILE_BOOK_MANUAL;
         else if (item.sub_type == BOOK_PARCHMENT)
         {
-            const int lvl = spell_difficulty(static_cast<spell_type>(item.plus));
+            const int lvl = spell_difficulty(static_cast<ESpellType>(item.plus));
             if (lvl >= 8)
                 return TILE_PARCHMENT_HIGH;
             else if (lvl >= 5)
@@ -3917,7 +3917,7 @@ tileidx_t tileidx_zap(int colour, coord_def pos)
 }
 #endif // USE_TILE
 
-tileidx_t tileidx_spell(spell_type spell)
+tileidx_t tileidx_spell(ESpellType spell)
 {
     if (spell == NUM_SPELLS)
         return TILEG_MEMORISE; // XXX: Hack!
@@ -3928,10 +3928,10 @@ tileidx_t tileidx_spell(spell_type spell)
  * Get the appropriate tile for the given skill @ the given training level.
  *
  * @param skill     The skill in question; e.g. SK_FIGHTING.
- * @param train     The training_status to render at; e.g. TRAINING_DISABLED.
+ * @param train     The ETrainingStatus to render at; e.g. TRAINING_DISABLED.
  * @return          An appropriate tile; e.g. TILEG_FIGHTING_OFF>
  */
-tileidx_t tileidx_skill(skill_type skill, int train)
+tileidx_t tileidx_skill(ESkillType skill, int train)
 {
     tileidx_t ch;
     switch (skill)
@@ -4176,7 +4176,7 @@ tileidx_t tileidx_gametype(const game_type gtype)
 }
 #endif
 
-tileidx_t tileidx_ability(const ability_type ability)
+tileidx_t tileidx_ability(const EAbilityType ability)
 {
     switch (ability)
     {
@@ -5103,7 +5103,7 @@ void bind_item_tile(item_def &item)
     }
 }
 
-void tile_init_props(monster* mon)
+void tile_init_props(Monster* mon)
 {
     // Only monsters using mon_mod or mon_cycle need a tile_num.
     switch (get_mon_tile_variation(mon->type))
@@ -5164,7 +5164,7 @@ void init_parchment_overlays()
         _parchment_overlays[i][0] = 0;
         _parchment_overlays[i][1] = 0;
 
-        const spell_type spell = static_cast<spell_type>(i);
+        const ESpellType spell = static_cast<ESpellType>(i);
 
         if (!is_player_book_spell(spell))
             continue;
@@ -5218,7 +5218,7 @@ tileidx_t tileidx_parchment_overlay(int spell, int index)
     return _parchment_overlays[spell][index];
 }
 
-colour_t parchment_colour(spell_type spell)
+colour_t parchment_colour(ESpellType spell)
 {
     return _parchment_colours[spell];
 }

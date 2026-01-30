@@ -12,7 +12,7 @@ struct cloud_info;
 struct coord_def;
 struct dolls_data;
 struct item_def;
-class monster;
+class Monster;
 struct tile_flavour;
 struct packed_cell;
 

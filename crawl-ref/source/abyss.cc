@@ -73,11 +73,11 @@ typedef priority_queue<ProceduralSample, vector<ProceduralSample>, ProceduralSam
 
 static sample_queue abyss_sample_queue;
 static vector<dungeon_feature_type> abyssal_features;
-static list<monster*> displaced_monsters;
+static list<Monster*> displaced_monsters;
 
 static void abyss_area_shift();
 static void _push_items();
-static void _push_displaced_monster(monster* mon);
+static void _push_displaced_monster(Monster* mon);
 
 // If not_seen is true, don't place the feature where it can be seen from
 // the centre. Returns the chosen location, or INVALID_COORD if it
@@ -88,6 +88,7 @@ static coord_def _place_feature_near(const coord_def &centre,
                                      dungeon_feature_type replacement,
                                      int tries)
 {
+    /** 尝试多次，在指定范围内随机选择一个位置来放置 */
     coord_def cp = INVALID_COORD;
     for (int i = 0; i < tries; ++i)
     {
@@ -149,7 +150,7 @@ static void _write_abyssal_features()
                         env.level_map_mask(p) = MMT_VAULT;
                         if (cell_is_solid(p))
                             delete_cloud(p);
-                        if (monster* mon = monster_at(p))
+                        if (Monster* mon = monster_at(p))
                             _push_displaced_monster(mon);
                     }
                 }
@@ -533,7 +534,7 @@ static dungeon_feature_type _abyss_pick_altar()
     if (!one_chance_in(10))
         return DNGN_ALTAR_LUGONU;
 
-    god_type god;
+    EGodType god;
 
     do
     {
@@ -607,7 +608,7 @@ public:
     }
 };
 
-static void _abyss_lose_monster(monster& mons)
+static void _abyss_lose_monster(Monster& mons)
 {
     if (mons.needs_abyss_transit())
         mons.set_transit(level_id(BRANCH_ABYSS));
@@ -642,14 +643,14 @@ static void _abyss_move_sanctuary(const coord_def abyss_shift_start_centre,
     }
 }
 
-static void _push_displaced_monster(monster* mon)
+static void _push_displaced_monster(Monster* mon)
 {
     displaced_monsters.push_back(mon);
 }
 
 static void _place_displaced_monsters()
 {
-    for (monster *mon : displaced_monsters)
+    for (Monster *mon : displaced_monsters)
     {
         if (mon->alive() && !mon->find_home_near_place(mon->pos()))
         {
@@ -746,7 +747,7 @@ static void _abyss_wipe_square_at(coord_def p, bool saveMonsters=false)
     lose_item_stack(p);
 
     // Nuke monster.
-    if (monster* mon = monster_at(p))
+    if (Monster* mon = monster_at(p))
     {
         ASSERT(mon->alive());
 
@@ -1302,7 +1303,7 @@ static void _update_abyss_terrain(const coord_def &p,
         }
         else if (feat_is_solid(feat))
             delete_cloud(rp);
-        monster* mon = monster_at(rp);
+        Monster* mon = monster_at(rp);
         if (mon && !monster_habitable_feat(mon, feat))
             _push_displaced_monster(mon);
     }
@@ -1846,7 +1847,7 @@ static void _initialise_level_corrupt_seeds(int power)
     }
 }
 
-static bool _incorruptible(monster_type mt)
+static bool _incorruptible(EMonsterType mt)
 {
     return mt == MONS_ANCIENT_ZYME
             || mt == MONS_LURKING_HORROR
@@ -1876,7 +1877,7 @@ static bool _spawn_corrupted_servant_near(const coord_def &pos)
         if (!in_bounds(p) || actor_at(p))
             continue;
 
-        monster_type mons = pick_monster(level_id(BRANCH_ABYSS), _incorruptible);
+        EMonsterType mons = pick_monster(level_id(BRANCH_ABYSS), _incorruptible);
         ASSERT(mons);
         if (!monster_habitable_grid(mons, p))
             continue;
@@ -1889,7 +1890,7 @@ static bool _spawn_corrupted_servant_near(const coord_def &pos)
     return false;
 }
 
-static void _spawn_corrupted_servant_near_monster(const monster &who)
+static void _spawn_corrupted_servant_near_monster(const Monster &who)
 {
     const coord_def pos = who.pos();
 
@@ -1901,7 +1902,7 @@ static void _spawn_corrupted_servant_near_monster(const monster &who)
         p.y = pos.y + random_choose(3, -3);
         if (!in_bounds(p) || actor_at(p) || !cell_see_cell(pos, p, LOS_SOLID))
             continue;
-        monster_type mons = pick_monster(level_id(BRANCH_ABYSS), _incorruptible);
+        EMonsterType mons = pick_monster(level_id(BRANCH_ABYSS), _incorruptible);
         ASSERT(mons);
         if (!monster_habitable_grid(mons, p))
             continue;
@@ -2119,7 +2120,7 @@ static void _corrupt_square(const corrupt_env &cenv, const coord_def &c)
 
     // If we are trying to place a wall on top of a creature or item, try to
     // move it aside. If this fails, simply place floor instead.
-    actor* act = actor_at(c);
+    Actor* act = actor_at(c);
     if (feat_is_solid(feat) && (env.igrid(c) != NON_ITEM || act))
     {
         push_items_from(c, nullptr);
@@ -2161,7 +2162,7 @@ static void _corrupt_square_monster(const corrupt_env &cenv, const coord_def &c)
 
     // If we are trying to place a wall on top of a creature or item, try to
     // move it aside. If this fails, simply place floor instead.
-    actor* act = actor_at(c);
+    Actor* act = actor_at(c);
     if (feat_is_solid(feat) && (env.igrid(c) != NON_ITEM || act))
     {
         push_items_from(c, nullptr);
@@ -2213,7 +2214,7 @@ static void _corrupt_level_features(const corrupt_env &cenv)
     }
 }
 
-static void _corrupt_level_features_monster(const corrupt_env &cenv, monster mons)
+static void _corrupt_level_features_monster(const corrupt_env &cenv, Monster mons)
 {
     // the only "corruption seed" in the monster version is the casting monster
     for (radius_iterator ri(mons.pos(), LOS_DEFAULT); ri; ++ri)
@@ -2327,7 +2328,7 @@ void lugonu_corrupt_level(int power)
     scaled_delay(1000);
 }
 
-void lugonu_corrupt_level_monster(const monster &who)
+void lugonu_corrupt_level_monster(const Monster &who)
 {
     if (is_level_incorruptible_monster())
         return;

@@ -1,6 +1,6 @@
 #pragma once
 
-enum beam_type                  // bolt::flavour
+enum EBeamType                  // Bolt::flavour
 {
     BEAM_NONE,
 

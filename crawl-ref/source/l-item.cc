@@ -550,7 +550,7 @@ IDEF(weap_skill)
     if (!item || !item->defined())
         return 0;
 
-    const skill_type skill = item_attack_skill(*item);
+    const ESkillType skill = item_attack_skill(*item);
     if (skill == SK_FIGHTING)
         return 0;
 
@@ -819,7 +819,7 @@ IDEF(spells)
     int index = 0;
     lua_newtable(ls);
 
-    for (spell_type stype : spells_in_book(*item))
+    for (ESpellType stype : spells_in_book(*item))
     {
         lua_pushstring(ls, spell_title(stype));
         lua_rawseti(ls, -2, ++index);

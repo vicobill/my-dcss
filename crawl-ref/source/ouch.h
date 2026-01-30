@@ -18,12 +18,12 @@
  */
 #define MELT_ARMOUR_KEY "melt_armour"
 
-void maybe_melt_player_enchantments(beam_type flavour, int damage);
-int check_your_resists(int hurted, beam_type flavour, string source,
-                       bolt *beam = 0, bool doEffects = true);
+void maybe_melt_player_enchantments(EBeamType flavour, int damage);
+int check_your_resists(int hurted, EBeamType flavour, string source,
+                       Bolt *beam = 0, bool doEffects = true);
 
-class actor;
-int actor_to_death_source(const actor* agent);
+class Actor;
+int actor_to_death_source(const Actor* agent);
 
 string morgue_name(string char_name, time_t when_crawl_got_even);
 
@@ -43,10 +43,10 @@ void lose_level();
 bool drain_player(int power = 25, bool announce_full = true,
                   bool ignore_protection = false, bool quiet = false);
 
-void expose_player_to_element(beam_type flavour, int strength = 0,
+void expose_player_to_element(EBeamType flavour, int strength = 0,
                               bool slow_cold_blooded = true);
 
-int timescale_damage(const actor *act, int damage);
+int timescale_damage(const Actor *act, int damage);
 void _maybe_blood_hastes_allies();
 #if TAG_MAJOR_VERSION == 34
 bool can_shave_damage();

@@ -26,7 +26,7 @@ struct zap_info
 */
 
 /// Boilerplate monster hex.
-static zap_info _mon_hex_zap(zap_type ztype, beam_type beam,
+static zap_info _mon_hex_zap(zap_type ztype, EBeamType beam,
                              colour_t colour = BLACK)
 {
     return {
@@ -80,7 +80,7 @@ static const zap_info zap_data[] =
 
 {
     ZAP_BOLT_OF_DEVASTATION,
-    "bolt of devastation",
+    "Bolt of devastation",
     nullptr,
     nullptr,
     new dicedef_calculator<3, 24, 0, 1>,
@@ -95,7 +95,7 @@ static const zap_info zap_data[] =
 
 {
     ZAP_DOOM_BOLT,
-    "doom bolt",
+    "doom Bolt",
     nullptr,
     nullptr,
     new dicedef_calculator<3, 3, 1, 9>,
@@ -111,7 +111,7 @@ static const zap_info zap_data[] =
 
 {
     ZAP_BOLT_OF_FLESH,
-    "bolt of flesh",
+    "Bolt of flesh",
     nullptr,
     nullptr,
     new dicedef_calculator<3, 3, 1, 10>,
@@ -450,7 +450,7 @@ static const zap_info zap_data[] =
 
 {
     ZAP_ELECTRICAL_BOLT,
-    "bolt of electricity",
+    "Bolt of electricity",
     nullptr,
     nullptr,
     new dicedef_calculator<3, 3, 1, 12>,
@@ -580,7 +580,7 @@ _mon_hex_zap(ZAP_VEX, BEAM_VEX),
 
 {
     ZAP_BOLT_OF_FIRE,
-    "bolt of fire",
+    "Bolt of fire",
     new calcdice_calculator<6, 18, 2, 3>,
     new tohit_calculator<10, 1, 25>,
     new dicedef_calculator<3, 8, 1, 11>,
@@ -595,7 +595,7 @@ _mon_hex_zap(ZAP_VEX, BEAM_VEX),
 
 {
     ZAP_BOLT_OF_COLD,
-    "bolt of cold",
+    "Bolt of cold",
     new calcdice_calculator<6, 18, 2, 3>,
     new tohit_calculator<10, 1, 25>,
     new dicedef_calculator<3, 8, 1, 11>,
@@ -769,7 +769,7 @@ _mon_hex_zap(ZAP_TUKIMAS_DANCE, BEAM_TUKIMAS_DANCE),
 
 {
     ZAP_LIGHTNING_BOLT,
-    "bolt of lightning",
+    "Bolt of lightning",
     new calcdice_calculator<1, 11, 3, 5>,
     new tohit_calculator<7, 1, 40>,
     new dicedef_calculator<3, 10, 1, 17>,
@@ -786,7 +786,7 @@ _mon_hex_zap(ZAP_POLYMORPH, BEAM_POLYMORPH),
 
 {
     ZAP_VENOM_BOLT,
-    "bolt of poison",
+    "Bolt of poison",
     new calcdice_calculator<4, 16, 3, 5>,
     new tohit_calculator<8, 1, 20>,
     new dicedef_calculator<3, 6, 1, 13>,
@@ -801,7 +801,7 @@ _mon_hex_zap(ZAP_POLYMORPH, BEAM_POLYMORPH),
 
 {
     ZAP_BOLT_OF_DRAINING,
-    "bolt of negative energy",
+    "Bolt of negative energy",
     new calcdice_calculator<4, 15, 3, 5>,
     new tohit_calculator<8, 1, 20>,
     new dicedef_calculator<3, 9, 1, 13>,
@@ -1283,7 +1283,7 @@ _mon_hex_zap(ZAP_HIBERNATION, BEAM_HIBERNATION),
 
 {
     ZAP_BOLT_OF_MAGMA,
-    "bolt of magma",
+    "Bolt of magma",
     new calcdice_calculator<4, 16, 2, 3>,
     new tohit_calculator<8, 1, 25>,
     new dicedef_calculator<3, 8, 1, 11>,
@@ -1342,7 +1342,7 @@ _mon_hex_zap(ZAP_SLEEP, BEAM_SLEEP),
     WHITE,
     false,
     BEAM_DESTRUCTION,
-    NUM_DCHAR_TYPES, // no dchar, to get bolt.glyph == 0,
+    NUM_DCHAR_TYPES, // no dchar, to get Bolt.glyph == 0,
                      // hence invisible
     true,
     false,
@@ -1412,7 +1412,7 @@ _mon_hex_zap(ZAP_SLEEP, BEAM_SLEEP),
 
 {
     ZAP_REBOUNDING_BLAZE,
-    "rebounding bolt of fire",
+    "rebounding Bolt of fire",
     new calcdice_calculator<6, 18, 2, 3>,
     new tohit_calculator<10, 1, 25>,
     new dicedef_calculator<3, 11, 1, 11>,
@@ -1427,7 +1427,7 @@ _mon_hex_zap(ZAP_SLEEP, BEAM_SLEEP),
 
 {
     ZAP_REBOUNDING_CHILL,
-    "rebounding bolt of cold",
+    "rebounding Bolt of cold",
     new calcdice_calculator<6, 18, 2, 3>,
     new tohit_calculator<10, 1, 25>,
     new dicedef_calculator<3, 11, 1, 11>,
@@ -1443,7 +1443,7 @@ _mon_hex_zap(ZAP_SLEEP, BEAM_SLEEP),
 
 {
     ZAP_QUICKSILVER_BOLT,
-    "bolt of dispelling energy",
+    "Bolt of dispelling energy",
     new calcdice_calculator<6, 15, 2, 3>,
     new tohit_calculator<10, 1, 25>,
     new dicedef_calculator<3, 7, 1, 14>,
@@ -1458,7 +1458,7 @@ _mon_hex_zap(ZAP_SLEEP, BEAM_SLEEP),
 
 {
     ZAP_CORROSIVE_BOLT,
-    "bolt of acid",
+    "Bolt of acid",
     new calcdice_calculator<4, 13, 3, 5>,
     new tohit_calculator<10, 1, 25>,
     new dicedef_calculator<3, 7, 1, 10>,
@@ -1473,7 +1473,7 @@ _mon_hex_zap(ZAP_SLEEP, BEAM_SLEEP),
 
 {
     ZAP_BOLT_OF_LIGHT,
-    "bolt of light",
+    "Bolt of light",
     new calcdice_calculator<4, 13, 3, 5>,
     new tohit_calculator<10, 1, 25>,
     new dicedef_calculator<3, 7, 1, 12>,
@@ -1538,7 +1538,7 @@ _mon_hex_zap(ZAP_SLEEP, BEAM_SLEEP),
 
 {
     ZAP_CHAIN_LIGHTNING,
-    "bolt of lightning",
+    "Bolt of lightning",
     new calcdice_calculator<3, 0, 2, 1>,
     new tohit_calculator<AUTOMATIC_HIT>,
     new dicedef_calculator<3, 27, 1, 12>,
@@ -1821,7 +1821,7 @@ _mon_hex_zap(ZAP_VITRIFY, BEAM_VITRIFY),
 
 {
     ZAP_SWORD_BEAM,
-    "bolt of energy",
+    "Bolt of energy",
     new calcdice_calculator<1, 40, 0, 1>,
     new tohit_calculator<5>,
     new calcdice_calculator<1, 40, 0, 1>,
@@ -1896,7 +1896,7 @@ _mon_hex_zap(ZAP_VITRIFY, BEAM_VITRIFY),
 
 {
     ZAP_PLASMA_LIGHTNING, // please keep damage dice identical to ZAP_PLASMA
-    "bolt of lightning",
+    "Bolt of lightning",
     new dicedef_calculator<1, 10, 11, 20>,
     new tohit_calculator<7, 1, 40>,
     new dicedef_calculator<3, 10, 1, 17>,
@@ -2543,7 +2543,7 @@ _mon_hex_zap(ZAP_VITRIFY, BEAM_VITRIFY),
 
 {
     ZAP_MAGMA_BARRAGE,
-    "bolt of magma",
+    "Bolt of magma",
     nullptr,
     nullptr,
     new dicedef_calculator<4, 4, 2, 21>,

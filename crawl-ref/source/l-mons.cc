@@ -29,9 +29,9 @@
     {                                                                \
         luaL_argerror(ls, 1, "Invalid monster wrapper");             \
     } \
-    monster *name(___mw ? ___mw->mons : nullptr)
+    Monster *name(___mw ? ___mw->mons : nullptr)
 
-void push_monster(lua_State *ls, monster* mons)
+void push_monster(lua_State *ls, Monster* mons)
 {
     MonsterWrap *mw = clua_new_userdata< MonsterWrap >(ls, MONS_METATABLE);
     mw->turn = you.num_turns;
@@ -39,10 +39,10 @@ void push_monster(lua_State *ls, monster* mons)
 }
 
 #define MDEF(name)                                                      \
-    static int l_mons_##name(lua_State *ls, monster* mons)             \
+    static int l_mons_##name(lua_State *ls, Monster* mons)             \
 
 #define MDEFN(name, closure)                    \
-    static int l_mons_##name(lua_State *ls, monster* mons) \
+    static int l_mons_##name(lua_State *ls, Monster* mons) \
     {                                                                   \
     lua_pushlightuserdata(ls, mons);                                    \
     lua_pushcclosure(ls, l_mons_##closure, 1);                          \
@@ -134,7 +134,7 @@ MDEF(in_local_population)
 LUAFN(l_mons_add_energy)
 {
     ASSERT_DLUA;
-    monster* mons = clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1));
+    Monster* mons = clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
     mons->speed_increment += luaL_safe_checkint(ls, 1);
     return 0;
 }
@@ -143,8 +143,8 @@ MDEFN(add_energy, add_energy)
 #define LUANAMEFN(name, expr)                     \
     static int l_mons_##name##_fn(lua_State *ls) {      \
        ASSERT_DLUA;                              \
-       const monster* mons =                                    \
-           clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1)); \
+       const Monster* mons =                                    \
+           clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1)); \
        const description_level_type dtype =                          \
            lua_isstring(ls, 1)?                                      \
            description_type_by_name(luaL_checkstring(ls, 1))         \
@@ -223,7 +223,7 @@ MDEF(muse)
 
 static int l_mons_get_inventory(lua_State *ls)
 {
-    monster* mons = clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1));
+    Monster* mons = clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
     lua_newtable(ls);
     int index = 0;
     for (mon_inv_iterator ii(*mons); ii; ++ii)
@@ -243,7 +243,7 @@ static int l_mons_do_dismiss(lua_State *ls)
     // dismiss is only callable from dlua, not from managed VMs (i.e.
     // end-user scripts cannot dismiss monsters).
     ASSERT_DLUA;
-    monster* mons = clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1));
+    Monster* mons = clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
 
     if (mons->alive())
         monster_die(*mons, KILL_RESET, NON_MONSTER);
@@ -255,8 +255,8 @@ static int l_mons_set_hp(lua_State *ls)
 {
     ASSERT_DLUA;
 
-    monster* mons =
-        clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1));
+    Monster* mons =
+        clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
 
     int hp = luaL_safe_checkint(ls, 1);
     if (hp <= 0)
@@ -274,8 +274,8 @@ static int l_mons_set_max_hp(lua_State *ls)
 {
     ASSERT_DLUA;
 
-    monster* mons =
-        clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1));
+    Monster* mons =
+        clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
 
     int maxhp = luaL_safe_checkint(ls, 1);
     if (maxhp <= 0)
@@ -293,7 +293,7 @@ MDEFN(set_max_hp, set_max_hp)
 static int l_mons_do_run_ai(lua_State *ls)
 {
     ASSERT_DLUA;
-    monster* mons = clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1));
+    Monster* mons = clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
     if (mons->alive())
         handle_monster_move(mons);
     return 0;
@@ -303,7 +303,7 @@ MDEFN(run_ai, do_run_ai)
 static int l_mons_do_handle_behaviour(lua_State *ls)
 {
     ASSERT_DLUA;
-    monster* mons = clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1));
+    Monster* mons = clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
     if (mons->alive())
         handle_behaviour(mons);
     return 0;
@@ -315,7 +315,7 @@ static int l_mons_do_random_teleport(lua_State *ls)
     // We should only be able to teleport monsters from dlua.
     ASSERT_DLUA;
 
-    monster* mons = clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1));
+    Monster* mons = clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
 
     if (mons->alive())
         mons->teleport(true);
@@ -336,8 +336,8 @@ static int l_mons_do_set_prop(lua_State *ls)
     // We should only be able to set properties from dlua.
     ASSERT_DLUA;
 
-    monster* mons =
-        clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1));
+    Monster* mons =
+        clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
 
     const char *prop_name = luaL_checkstring(ls, 1);
 
@@ -374,8 +374,8 @@ static int l_mons_do_get_prop(lua_State *ls)
     // We should only be able to set properties from dlua.
     ASSERT_DLUA;
 
-    monster* mons =
-        clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1));
+    Monster* mons =
+        clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
 
     const char *prop_name = luaL_checkstring(ls, 1);
 
@@ -423,8 +423,8 @@ static int l_mons_do_has_prop(lua_State *ls)
     // We should only be able to get properties from dlua.
     ASSERT_DLUA;
 
-    monster* mons =
-        clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1));
+    Monster* mons =
+        clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
 
     const char *prop_name = luaL_checkstring(ls, 1);
 
@@ -438,8 +438,8 @@ static int l_mons_do_add_ench(lua_State *ls)
 {
     ASSERT_DLUA;
 
-    monster* mons =
-        clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1));
+    Monster* mons =
+        clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
 
     const char *ench_name = luaL_checkstring(ls, 1);
     enchant_type met = name_to_ench(ench_name);
@@ -463,8 +463,8 @@ static int l_mons_do_del_ench(lua_State *ls)
 {
     ASSERT_DLUA;
 
-    monster* mons =
-        clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1));
+    Monster* mons =
+        clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
 
     const char *ench_name = luaL_checkstring(ls, 1);
     enchant_type met = name_to_ench(ench_name);
@@ -492,7 +492,7 @@ static int l_mons_do_speak(lua_State *ls)
     // We should only be able to get monsters to speak from dlua.
     ASSERT_DLUA;
 
-    monster* mons = clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1));
+    Monster* mons = clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
 
     const char *speech_key = luaL_checkstring(ls, 1);
 
@@ -508,7 +508,7 @@ static int l_mons_do_get_info(lua_State *ls)
 {
     // for a non-dlua version, see monster.get_monster_at
     ASSERT_DLUA;
-    monster* m = clua_get_lightuserdata<monster>(ls, lua_upvalueindex(1));
+    Monster* m = clua_get_lightuserdata<Monster>(ls, lua_upvalueindex(1));
     monster_info mi(m);
     lua_push_moninf(ls, &mi);
     return 1;
@@ -519,7 +519,7 @@ MDEFN(get_info, do_get_info)
 struct MonsAccessor
 {
     const char *attribute;
-    int (*accessor)(lua_State *ls, monster* mons);
+    int (*accessor)(lua_State *ls, Monster* mons);
 };
 
 static MonsAccessor mons_attrs[] =

@@ -1144,8 +1144,8 @@ static msg_colour_type channel_to_msgcol(msg_channel_type channel, int param)
         {
         case MSGCH_GOD:
             ret = (Options.channels[channel] == MSGCOL_DEFAULT)
-                   ? msg_colour(god_colour(static_cast<god_type>(param)))
-                   : msg_colour(god_message_altar_colour(static_cast<god_type>(param)));
+                   ? msg_colour(god_colour(static_cast<EGodType>(param)))
+                   : msg_colour(god_message_altar_colour(static_cast<EGodType>(param)));
             break;
 
         case MSGCH_DURATION:
@@ -2095,7 +2095,7 @@ void canned_msg(canned_message_type which_message)
 // distant or invisible to the player ... look elsewhere for a function
 // permitting output of "It" messages for the invisible {dlb}
 // Intentionally avoids info and str_pass now. - bwr
-bool simple_monster_message(const monster& mons, const char *event,
+bool simple_monster_message(const Monster& mons, const char *event,
                             bool need_possessive,
                             msg_channel_type channel,
                             int param,
@@ -2120,7 +2120,7 @@ bool simple_monster_message(const monster& mons, const char *event,
     return false;
 }
 
-string god_speaker(god_type which_deity)
+string god_speaker(EGodType which_deity)
 {
     if (which_deity == GOD_WU_JIAN)
        return "The Council";
@@ -2130,7 +2130,7 @@ string god_speaker(god_type which_deity)
 
 // yet another wrapper for mpr() {dlb}:
 void simple_god_message(const char *event, bool need_possessive,
-                        god_type which_deity)
+                        EGodType which_deity)
 {
     string msg = god_speaker(which_deity);
     if (need_possessive)

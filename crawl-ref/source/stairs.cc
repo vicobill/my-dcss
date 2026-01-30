@@ -539,7 +539,7 @@ static void _hell_effects()
 
 static void _vainglory_arrival()
 {
-    vector<monster*> mons;
+    vector<Monster*> mons;
     for (monster_near_iterator mi(you.pos()); mi; ++mi)
     {
         if (!mi->is_firewood() && !mi->wont_attack())
@@ -549,7 +549,7 @@ static void _vainglory_arrival()
     if (!mons.empty())
     {
         mprf(MSGCH_WARN, "You announce your regal presence to all who would look upon you.");
-        for (monster* mon : mons)
+        for (Monster* mon : mons)
             behaviour_event(mon, ME_ANNOY, &you);
 
         you.duration[DUR_VAINGLORY] = random_range(120, 220);
@@ -810,7 +810,7 @@ void floor_transition(dungeon_feature_type how,
         you.duration[DUR_NOXIOUS_BOG] = 0;
     if (you.duration[DUR_DIMENSIONAL_BULLSEYE])
     {
-        monster* targ = monster_by_mid(you.props[BULLSEYE_TARGET_KEY].get_int());
+        Monster* targ = monster_by_mid(you.props[BULLSEYE_TARGET_KEY].get_int());
         if (targ)
             targ->del_ench(ENCH_BULLSEYE_TARGET);
     }

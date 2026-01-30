@@ -116,7 +116,7 @@ static void _adjust_spell()
 
     const int input_1 = keyin;
     const int index_1 = letter_to_index(input_1);
-    spell_type spell  = get_spell_by_letter(input_1);
+    ESpellType spell  = get_spell_by_letter(input_1);
 
     if (spell == SPELL_NO_SPELL)
     {
@@ -175,7 +175,7 @@ static void _adjust_spell()
 
 static void _adjust_ability()
 {
-    const vector<talent> talents = your_talents();
+    const vector<Talent> talents = your_talents();
 
     if (talents.empty())
     {

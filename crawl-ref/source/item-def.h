@@ -27,8 +27,8 @@ struct item_def
     {
         // These must all be the same size!
         short plus;                 ///< + to hit/dam (weapons)
-        monster_type mon_type:16;   ///< corpse/chunk monster type
-        skill_type skill:16;        ///< the skill provided by a manual
+        EMonsterType mon_type:16;   ///< corpse/chunk monster type
+        ESkillType skill:16;        ///< the skill provided by a manual
         short charges;              ///< # of charges held by a wand, etc
         short tithe_state;          ///< tithe state of a stack of gold
     };
@@ -123,14 +123,14 @@ public:
      *
      * @param mon The monster. Must be in env.mons!
      */
-    void set_holding_monster(const monster& mon);
+    void set_holding_monster(const Monster& mon);
 
     /**
      * Get the monster holding this item.
      *
      * @return A pointer to the monster holding this item, null if none.
      */
-    monster* holding_monster() const;
+    Monster* holding_monster() const;
 
     /** Is this item being held by a monster? */
     bool held_by_monster() const;

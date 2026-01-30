@@ -162,7 +162,7 @@ static void _maybe_bloodify_square(const coord_def& where, int amount,
 
 // Colour ground (and possibly adjacent squares) red. "damage" depends on damage
 // taken (or hitpoints, if damage higher).
-void bleed_onto_floor(const coord_def& where, monster_type montype,
+void bleed_onto_floor(const coord_def& where, EMonsterType montype,
                       int damage, bool spatter, const coord_def& from,
                       const bool old_blood)
 {
@@ -173,7 +173,7 @@ void bleed_onto_floor(const coord_def& where, monster_type montype,
 
     if (montype != NUM_MONSTERS && montype != MONS_PLAYER)
     {
-        monster m;
+        Monster m;
         m.type = montype;
         if (!m.has_blood())
             return;
@@ -182,7 +182,7 @@ void bleed_onto_floor(const coord_def& where, monster_type montype,
     _maybe_bloodify_square(where, damage, spatter, from, old_blood);
 }
 
-void blood_spray(const coord_def& origin, monster_type montype, int level,
+void blood_spray(const coord_def& origin, EMonsterType montype, int level,
                  int max_ranged)
 {
     int tries = 0;
@@ -269,7 +269,7 @@ void generate_random_blood_spatter_on_level(const map_bitmask *susceptible_area)
 
 // Always produce one puddle of blood, at an increasingly large radius as nearby
 // tiles become filled.
-void bleed_for_makhleb(const actor& actor)
+void bleed_for_makhleb(const Actor& actor)
 {
     for (distance_iterator di(actor.pos(), true, false, 2); di; ++di)
     {

@@ -39,7 +39,7 @@
 #include "viewchar.h"
 
 static noise_grid _noise_grid;
-static void _monster_apply_noise(monster *mons,
+static void _monster_apply_noise(Monster *mons,
                                  const coord_def &apparent_source,
                                  int noise_intensity_millis);
 
@@ -81,7 +81,7 @@ static const map<shout_type, string> default_msg_keys = {
  * @return          A name for the monster; e.g. "orc", "Kirke", "pandemonium
  *                  lord", "Fire Elementalist player ghost".
  */
-static string _shout_key(const monster &mons)
+static string _shout_key(const Monster &mons)
 {
     // Pandemonium demons have random names, so use "pandemonium lord"
     if (mons.type == MONS_PANDEMONIUM_LORD)
@@ -104,7 +104,7 @@ static string _shout_key(const monster &mons)
  *
  * @param mon       The monster in question.
  */
-void monster_consider_shouting(monster &mon)
+void monster_consider_shouting(Monster &mon)
 {
     if (one_chance_in(5))
         return;
@@ -123,7 +123,7 @@ void monster_consider_shouting(monster &mon)
  * @param mon       The monster in question.
  * @return          Whether a shout occurred.
  */
-bool monster_attempt_shout(monster &mon)
+bool monster_attempt_shout(Monster &mon)
 {
     if (mon.cannot_act() || mon.asleep() || mon.has_ench(ENCH_DUMB))
         return false;
@@ -150,7 +150,7 @@ bool monster_attempt_shout(monster &mon)
  * @param mons      The monster in question.
  * @param shout    The shout_type to use.
  */
-void monster_shout(monster &mons, int shout)
+void monster_shout(Monster &mons, int shout)
 {
     shout_type s_type = static_cast<shout_type>(shout);
     mon_acting mact(&mons);
@@ -241,7 +241,7 @@ void monster_shout(monster &mons, int shout)
         learned_something_new(HINT_MONSTER_SHOUT, mons.pos());
 }
 
-int monster_perception(monster* mons)
+int monster_perception(Monster* mons)
 {
     if (!you.visible_to(mons))
         return 5;
@@ -261,7 +261,7 @@ int monster_perception(int HD, mon_intel_type intel, bool is_asleep)
     return max(12, perc);
 }
 
-bool check_awaken(monster* mons, int stealth)
+bool check_awaken(Monster* mons, int stealth)
 {
     // Usually redundant because we iterate over player LOS.
     // Maybe can be removed now that xray_vision is gone?
@@ -299,7 +299,7 @@ bool check_awaken(monster* mons, int stealth)
     return false;
 }
 
-void item_noise(const item_def &item, actor &act, string msg, int loudness)
+void item_noise(const item_def &item, Actor &act, string msg, int loudness)
 {
     // TODO: messaging for cases where act != you. (This doesn't come up right
     // now.)
@@ -403,7 +403,7 @@ void noisy_equipment(const item_def &weapon)
 }
 
 // Berserking monsters cannot be ordered around.
-static bool _follows_orders(monster* mon)
+static bool _follows_orders(Monster* mon)
 {
     return mon->friendly()
            && !mon->berserk_or_frenzied()
@@ -494,7 +494,7 @@ static int _issue_orders_prompt()
 }
 
 /// If the monster is invisible, can at least one of your allies see them?
-static bool _allies_can_see(const monster &mon)
+static bool _allies_can_see(const Monster &mon)
 {
     if (!mon.invisible())
         return true; // XXX: even if we have no allies?
@@ -564,7 +564,7 @@ static bool _issue_order(int keyn, int &mons_targd)
                 return false;
             }
 
-            const monster* m = monster_at(targ.target);
+            const Monster* m = monster_at(targ.target);
             if (!m || !you.can_see(*m))
             {
                 canned_msg(MSG_NOTHING_THERE);
@@ -621,7 +621,7 @@ static string _allies_who_cant_see_invis()
 {
     // We assume that at least some of your allies can see the target, since we
     // forbid giving attack orders for a target none of your allies can see.
-    monster *non_sinv_ally = nullptr;
+    Monster *non_sinv_ally = nullptr;
     for (monster_near_iterator mi(you.pos()); mi; ++mi)
     {
         if (!_follows_orders(*mi) || mi->can_see_invisible())
@@ -638,7 +638,7 @@ static string _allies_who_cant_see_invis()
 
 static void _check_unseen_target(int mindex)
 {
-    const monster &target = env.mons[mindex];
+    const Monster &target = env.mons[mindex];
     if (!target.invisible())
         return;
 
@@ -696,7 +696,7 @@ void issue_orders()
  *
  * @target     The target to yell at; may be null.
  */
-void yell(const actor* target)
+void yell(const Actor* target)
 {
     ASSERT(!crawl_state.game_is_arena());
 
@@ -1064,7 +1064,7 @@ void noise_grid::apply_noise_effects(const coord_def &pos,
         you.los_noise_level = max(you.los_noise_level, noise_intensity_millis);
     }
 
-    if (monster *mons = monster_at(pos))
+    if (Monster *mons = monster_at(pos))
     {
         if (mons->alive()
             && !mons_is_deep_asleep(*mons)
@@ -1101,7 +1101,7 @@ void noise_grid::apply_noise_effects(const coord_def &pos,
 //    Thus, if the noise has travelled in a straight line, the observer
 //    will know the exact origin, 100% of the time, even if the
 //    observer is all the way across the level.
-coord_def noise_grid::noise_perceived_position(actor *act,
+coord_def noise_grid::noise_perceived_position(Actor *act,
                                                const coord_def &affected_pos,
                                                const noise_t &noise) const
 {
@@ -1264,7 +1264,7 @@ void noise_grid::dump_noise_grid(const string &filename) const
 }
 #endif
 
-static void _monster_apply_noise(monster *mons,
+static void _monster_apply_noise(Monster *mons,
                                  const coord_def &apparent_source,
                                  int noise_intensity_millis)
 {

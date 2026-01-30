@@ -16,7 +16,7 @@
 #include "size-type.h"
 #include "tag-version.h"
 
-struct bolt;
+struct Bolt;
 
 void init_properties();
 
@@ -96,8 +96,8 @@ brand_type get_special_brand_for(weapon_type wpn_type) PURE;
 
 // staff functions:
 const char* staff_type_name(stave_type staff) PURE;
-skill_type staff_skill(stave_type staff) PURE;
-beam_type staff_damage_type(stave_type staff) PURE;
+ESkillType staff_skill(stave_type staff) PURE;
+EBeamType staff_damage_type(stave_type staff) PURE;
 int staff_damage_mult(stave_type staff) PURE;
 ac_type staff_ac_check(stave_type staff) PURE;
 
@@ -116,8 +116,8 @@ equipment_slot get_armour_slot(armour_type arm) IMMUTABLE;
 bool jewellery_is_amulet(const item_def &item) PURE;
 bool jewellery_is_amulet(int sub_type) IMMUTABLE;
 
-armour_type hide_for_monster(monster_type mc) PURE;
-monster_type monster_for_hide(armour_type arm) PURE;
+armour_type hide_for_monster(EMonsterType mc) PURE;
+EMonsterType monster_for_hide(armour_type arm) PURE;
 
 int fit_armour_size(const item_def &item, size_type size) PURE;
 bool check_armour_size(const item_def &item, size_type size) PURE;
@@ -149,7 +149,7 @@ int weapon_rarity(int w_type) IMMUTABLE;
 bool is_weapon_too_large(const item_def &item, size_type size) PURE;
 
 hands_reqd_type basic_hands_reqd(const item_def &item, size_type size) PURE;
-hands_reqd_type hands_reqd(const actor* ac, object_class_type base_type, int sub_type);
+hands_reqd_type hands_reqd(const Actor* ac, object_class_type base_type, int sub_type);
 
 bool is_giant_club_type(int wpn_type) IMMUTABLE;
 bool is_ranged_weapon_type(int wpn_type) IMMUTABLE;
@@ -169,10 +169,10 @@ int single_damage_type(const item_def &item) PURE;
 
 bool is_brandable_weapon(const item_def &wpn, bool allow_ranged, bool divine = false);
 
-skill_type item_attack_skill(const item_def &item) PURE;
-skill_type item_attack_skill(object_class_type wclass, int wtype) IMMUTABLE;
+ESkillType item_attack_skill(const item_def &item) PURE;
+ESkillType item_attack_skill(object_class_type wclass, int wtype) IMMUTABLE;
 
-bool item_skills(const item_def &item, set<skill_type> &skills);
+bool item_skills(const item_def &item, set<ESkillType> &skills);
 
 // launcher and ammo functions:
 bool is_range_weapon(const item_def &item) PURE;
@@ -180,7 +180,7 @@ bool is_crossbow(const item_def &item) PURE;
 bool is_slowed_by_armour(const item_def *item) PURE;
 const char *missile_name(missile_type ammo) IMMUTABLE;
 string launched_projectile_name(const item_def &item);
-bool is_throwable(const actor *actor, const item_def &wpn) PURE;
+bool is_throwable(const Actor *actor, const item_def &wpn) PURE;
 
 bool ammo_always_destroyed(const item_def &missile) PURE;
 bool ammo_never_destroyed(const item_def &missile) PURE;

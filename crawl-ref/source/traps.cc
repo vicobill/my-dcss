@@ -143,7 +143,7 @@ bool trap_def::is_bad_for_player() const
            || type == TRAP_DEVOURER;
 }
 
-bool trap_def::is_safe(actor* act) const
+bool trap_def::is_safe(Actor* act) const
 {
     if (!act)
         act = &you;
@@ -183,7 +183,7 @@ bool trap_def::is_safe(actor* act) const
 
 // When giving AF_CHAOTIC to monsters, skip holy monsters due to potential vamp
 // or draining attacks. They also need attacks that aren't already chaos brand.
-bool chaos_lace_criteria (monster* mon) {
+bool chaos_lace_criteria (Monster* mon) {
     return mons_has_attacks(*mon) && !(mon->is_peripheral())
             && !(mon->is_holy()) && !(is_good_god(mon->god))
             && (mons_attack_spec(*mon, 0, true).flavour != AF_CHAOTIC);
@@ -193,11 +193,11 @@ bool chaos_lace_criteria (monster* mon) {
 // get a buff, look for the two or three highest-HD valid monsters without the
 // buff, then give it to each of them. Returns the affected monsters the
 // player can see for messaging purposes per-trap afterwards.
-static vector<monster*> _find_and_buff_trap_targets(enchant_type enchant,
+static vector<Monster*> _find_and_buff_trap_targets(enchant_type enchant,
                                                     coord_def pos, int time)
 {
-    vector<monster*> options;
-    vector<monster*> buffed;
+    vector<Monster*> options;
+    vector<Monster*> buffed;
 
     for (monster_near_iterator mi(pos, LOS_NO_TRANS); mi; ++mi)
     {
@@ -214,7 +214,7 @@ static vector<monster*> _find_and_buff_trap_targets(enchant_type enchant,
     }
 
     shuffle_array(options);
-    sort(options.begin( ), options.end( ), [](actor* a, actor* b)
+    sort(options.begin( ), options.end( ), [](Actor* a, Actor* b)
     { return a->get_hit_dice() > b->get_hit_dice(); });
 
     if (!(options.empty()))
@@ -223,7 +223,7 @@ static vector<monster*> _find_and_buff_trap_targets(enchant_type enchant,
         int cap = (int(options.size()) > fuzz) ? fuzz : options.size();
         int affected = 0;
 
-        for (monster *mons : options)
+        for (Monster *mons : options)
         {
             if (affected < cap)
             {
@@ -255,7 +255,7 @@ static vector<monster*> _find_and_buff_trap_targets(enchant_type enchant,
  * @param actor     The ensnared actor.
  * @return          Either 'held in a net' or 'caught in a web'.
  */
-const char* held_status(actor *act)
+const char* held_status(Actor *act)
 {
     act = act ? act : &you;
 
@@ -348,7 +348,7 @@ static void _zot_trap()
     (*random_choose_weighted(zot_effects))();
 }
 
-void trap_def::trigger(actor& triggerer)
+void trap_def::trigger(Actor& triggerer)
 {
     const bool you_trigger = triggerer.is_player();
 
@@ -364,7 +364,7 @@ void trap_def::trigger(actor& triggerer)
     // triggering process.
     bool trap_destroyed = false, know_trap_destroyed = false;
 
-    monster* m = triggerer.as_monster();
+    Monster* m = triggerer.as_monster();
 
     // Tentacles aren't real monsters, and shouldn't invoke traps.
     if (m && mons_is_tentacle_or_tentacle_segment(m->type))
@@ -451,12 +451,12 @@ void trap_def::trigger(actor& triggerer)
         int debuff_time = 10 + random2(5);
         you.increase_duration(DUR_WEAK, debuff_time, 50);
 
-        vector<monster*> buffed_mons = _find_and_buff_trap_targets(ENCH_MIGHT, pos,
+        vector<Monster*> buffed_mons = _find_and_buff_trap_targets(ENCH_MIGHT, pos,
                                                                    debuff_time * 20);
 
         // Subject-verb agreement versus plurality is a pain.
         int visible_mons = 0;
-        for (monster* mon : buffed_mons)
+        for (Monster* mon : buffed_mons)
              if (you.can_see(*mon))
                  visible_mons++;
 
@@ -488,7 +488,7 @@ void trap_def::trigger(actor& triggerer)
         if (drain > 0)
             drain_mp(drain);
 
-        vector<monster*> buffed_mons = _find_and_buff_trap_targets(ENCH_EMPOWERED_SPELLS,
+        vector<Monster*> buffed_mons = _find_and_buff_trap_targets(ENCH_EMPOWERED_SPELLS,
                                                                    pos, buff_time);
 
         if (buffed_mons.size() == 0)
@@ -515,7 +515,7 @@ void trap_def::trigger(actor& triggerer)
 
         int buff_time = 200 + random2(80);
 
-        vector<monster*> buffed_mons = _find_and_buff_trap_targets(ENCH_CHAOS_LACE,
+        vector<Monster*> buffed_mons = _find_and_buff_trap_targets(ENCH_CHAOS_LACE,
                                                                    pos, buff_time);
 
         if (buffed_mons.size() > 0)
@@ -1221,7 +1221,7 @@ void place_webs(int num)
     }
 }
 
-bool player::trap_in_web()
+bool Player::trap_in_web()
 {
    if (is_web_immune() || caught())
         return false;
@@ -1236,7 +1236,7 @@ bool player::trap_in_web()
     return true;
 }
 
-bool monster::trap_in_web()
+bool Monster::trap_in_web()
 {
     if (is_web_immune() || caught())
         return false;
@@ -1247,7 +1247,7 @@ bool monster::trap_in_web()
     return true;
 }
 
-bool player::trap_in_net(bool real, bool quiet)
+bool Player::trap_in_net(bool real, bool quiet)
 {
     if (!_net_immune_reason().empty() || caught())
         return false;
@@ -1274,7 +1274,7 @@ bool player::trap_in_net(bool real, bool quiet)
  * @param  quiet Whether to silence any messages caused by doing this.
  * @return       Whether the monster was successfully trapped.
  */
-bool monster::trap_in_net(bool real, bool quiet)
+bool Monster::trap_in_net(bool real, bool quiet)
 {
     if (caught())
         return false;
@@ -1310,7 +1310,7 @@ bool monster::trap_in_net(bool real, bool quiet)
     return true;
 }
 
-void player::struggle_against_net()
+void Player::struggle_against_net()
 {
     if (caught_by() == CAUGHT_WEB)
     {
@@ -1345,7 +1345,7 @@ void player::struggle_against_net()
     you.attribute[ATTR_HELD] -= damage;
 }
 
-void player::stop_being_caught(bool drop_net)
+void Player::stop_being_caught(bool drop_net)
 {
     const caught_type ctype = caught_by();
 

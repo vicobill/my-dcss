@@ -42,10 +42,10 @@
 
 // Just-generated monsters which are slated to be announced together with
 // special messages.
-static vector<monster*> to_notice;
+static vector<Monster*> to_notice;
 seen_context_type special_announce_context;
 
-static bool _try_seen_interrupt(monster& mons, seen_context_type sc)
+static bool _try_seen_interrupt(Monster& mons, seen_context_type sc)
 {
     if (mons_is_safe(&mons))
         return false;
@@ -54,7 +54,7 @@ static bool _try_seen_interrupt(monster& mons, seen_context_type sc)
     return interrupt_activity(activity_interrupt::see_monster, aid);
 }
 
-static bool _check_monster_alert(const monster& mon)
+static bool _check_monster_alert(const Monster& mon)
 {
     // Beogh-converted orcs may have left the floor on the turn they were encountered.
     if (!mon.alive())
@@ -87,7 +87,7 @@ static bool _check_monster_alert(const monster& mon)
 // Observe a monster that may have potentially moved into the player's LoS,
 // printing messages and performing other effects if this is the first time the
 // player has seen them, and firing activity interrupts even if it isn't.
-void maybe_notice_monster(monster& mons, bool stepped)
+void maybe_notice_monster(Monster& mons, bool stepped)
 {
     // Already noticed or unable to be noticed.
     if ((mons.flags & MF_WAS_IN_VIEW) || !you.can_see(mons))
@@ -109,7 +109,7 @@ void maybe_notice_monster(monster& mons, bool stepped)
     }
 }
 
-static monster_type _mons_merge_genus(monster_type mc)
+static EMonsterType _mons_merge_genus(EMonsterType mc)
 {
     switch (mc)
     {
@@ -125,7 +125,7 @@ static monster_type _mons_merge_genus(monster_type mc)
 
 typedef struct
 {
-    const monster *mon;
+    const Monster *mon;
     string name;
     int count;
     bool genus;
@@ -141,9 +141,9 @@ typedef struct
  * @param genera monster genera and the number of monster for each genus.
  */
 static void _genus_factoring(map<const string, details> &types,
-                             map<monster_type, int> &genera)
+                             map<EMonsterType, int> &genera)
 {
-    monster_type genus = MONS_NO_MONSTER;
+    EMonsterType genus = MONS_NO_MONSTER;
     int num = 0;
     // Find the most represented genus.
     for (const auto &entry : genera)
@@ -163,7 +163,7 @@ static void _genus_factoring(map<const string, details> &types,
 
     genera.erase(genus);
 
-    const monster *mon = nullptr;
+    const Monster *mon = nullptr;
 
     auto it = types.begin();
     do
@@ -207,19 +207,19 @@ static bool _is_mon_equipment_worth_listing(const monster_info &mi, bool any_wea
 
 /// Return whether or not monster_info::_core_name() describes the inventory
 /// for the monster "mon".
-static bool _does_core_name_include_inventory(const monster *mon)
+static bool _does_core_name_include_inventory(const Monster *mon)
 {
     return mon->type == MONS_DANCING_WEAPON || mon->type == MONS_SPECTRAL_WEAPON
            || mon->type == MONS_ARMOUR_ECHO;
 }
 
 /// Output an equipment warning for newly-seen monsters to 'out'.
-static void _monster_headsup(const vector<monster*> &monsters,
-                               const unordered_set<const monster*> &single,
+static void _monster_headsup(const vector<Monster*> &monsters,
+                               const unordered_set<const Monster*> &single,
                                ostringstream& out)
 {
     int listed = 0;
-    for (const monster* mon : monsters)
+    for (const Monster* mon : monsters)
     {
         monster_info mi(mon);
         if (!_is_mon_equipment_worth_listing(mi, monsters.size() == 1))
@@ -276,15 +276,15 @@ static void _monster_headsup(const vector<monster*> &monsters,
  *                      of monsters to be included, and whether to refer to the
  *                      monster using the genus rather than the monster details.
  */
-static void _count_monster_types(const vector<monster*> &monsters,
-                                    unordered_set<const monster*> &single,
+static void _count_monster_types(const vector<Monster*> &monsters,
+                                    unordered_set<const Monster*> &single,
                                  vector<details> &species)
 {
     const unsigned int max_types = 4;
 
-    map<monster_type, int> genera; // This is the plural for genus!
+    map<EMonsterType, int> genera; // This is the plural for genus!
     map<const string, details> species_s; // select which species to show
-    for (const monster *mon : monsters)
+    for (const Monster *mon : monsters)
     {
         const string name = mon->name(DESC_PLAIN);
         auto &det = species_s[name];
@@ -296,7 +296,7 @@ static void _count_monster_types(const vector<monster*> &monsters,
     while (species_s.size() > max_types && !genera.empty())
         _genus_factoring(species_s, genera);
 
-    map <const monster*, details> species_o; // put species in an order
+    map <const Monster*, details> species_o; // put species in an order
     for (const auto &sp : species_s)
     {
         const auto det = sp.second;
@@ -317,7 +317,7 @@ static string _describe_monsters_from_species(const vector<details> &species)
         [] (const details &det)
         {
             string name = det.name;
-            const monster_type base_type =
+            const EMonsterType base_type =
                 mons_is_zombified(*(det.mon)) ? det.mon->base_monster
                                               : det.mon->type;
             // Treat all monsters with unique base types as named, since zombified
@@ -351,16 +351,16 @@ static string _describe_monsters_from_species(const vector<details> &species)
  *
  * @param monsters      A list of monsters that just became visible.
  */
-string describe_monsters_condensed(const vector<monster*>& monsters)
+string describe_monsters_condensed(const vector<Monster*>& monsters)
 {
-    unordered_set<const monster*> single;
+    unordered_set<const Monster*> single;
     vector<details> species;
     _count_monster_types(monsters, single, species);
 
     return _describe_monsters_from_species(species);
 }
 
-static string _abyss_monster_creation_message(const monster* mon)
+static string _abyss_monster_creation_message(const Monster* mon)
 {
     if (mon->type == MONS_DEATH_COB)
     {
@@ -402,13 +402,13 @@ static string _abyss_monster_creation_message(const monster* mon)
  * @param sc            Any special context for how these monsters came into
  *                      view (or existence).
  */
-static void _handle_encounter_messages(const vector<monster*> monsters,
+static void _handle_encounter_messages(const vector<Monster*> monsters,
                                        seen_context_type sc = SC_NONE)
 {
-    unordered_set<const monster*> single;
+    unordered_set<const Monster*> single;
     vector<details> species;
 
-    for (monster* mon : monsters)
+    for (Monster* mon : monsters)
         if (!(mon->flags & MF_WAS_IN_VIEW))
             view_monster_equipment(mon);
 
@@ -449,7 +449,7 @@ static void _handle_encounter_messages(const vector<monster*> monsters,
         mprf(MSGCH_MONSTER_WARNING, "%s", out.str().c_str());
 }
 
-static bool _monster_needs_warning(const monster& mon)
+static bool _monster_needs_warning(const Monster& mon)
 {
     return !mon.is_firewood() && !mon.is_summoned() && !mons_is_always_safe(&mon);
 }
@@ -464,7 +464,7 @@ static bool _monster_needs_warning(const monster& mon)
  *                        be printed (which may not include all monsters in the
  *                        previous list).
  */
-void notice_new_monsters(vector<monster*>& monsters, vector<monster*>& to_announce,
+void notice_new_monsters(vector<Monster*>& monsters, vector<Monster*>& to_announce,
                          seen_context_type sc)
 {
     // We may only wish to announce a subset of monsters seen.
@@ -472,13 +472,13 @@ void notice_new_monsters(vector<monster*>& monsters, vector<monster*>& to_announ
         _handle_encounter_messages(to_announce, sc);
 
     // Potentially stop the player for warnings.
-    for (monster* mon : monsters)
+    for (Monster* mon : monsters)
         if (!(mon->flags & MF_SEEN))
             if (_check_monster_alert(*mon))
                 break;
 
     // But should flag all of them as seen, even if they're harmless.
-    for (monster* mon : monsters)
+    for (Monster* mon : monsters)
     {
         // A summoned monster can be killed by its summoner becoming friendly
         // to the player upon being seen (e.g. when the summoner accepts a
@@ -490,11 +490,11 @@ void notice_new_monsters(vector<monster*>& monsters, vector<monster*>& to_announ
 
 
     if (crawl_state.is_repeating_cmd() || you_are_delayed())
-        for (monster* mon : monsters)
+        for (Monster* mon : monsters)
             _try_seen_interrupt(*mon, to_announce.empty() ? SC_NONE : SC_NEWLY_SEEN);
 }
 
-void queue_monster_announcement(monster& mons, seen_context_type sc)
+void queue_monster_announcement(Monster& mons, seen_context_type sc)
 {
     special_announce_context = sc;
     to_notice.push_back(&mons);
@@ -505,7 +505,7 @@ void notice_queued_monsters()
     // Remove any not still in the player's LoS. (Clouds created when Abyss
     // monsters spawn may conceal some of these between creation and announcement.)
     to_notice.erase(std::remove_if(to_notice.begin(), to_notice.end(),
-                    [](const monster * m) { return !you.can_see(*m); }),
+                    [](const Monster * m) { return !you.can_see(*m); }),
                     to_notice.end());
 
     notice_new_monsters(to_notice, to_notice, special_announce_context);
@@ -513,9 +513,9 @@ void notice_queued_monsters()
 }
 
 // Returns a string describing the names of multiple monsters, nicely organized.
-string multimonster_name_string(vector<monster*> monsters)
+string multimonster_name_string(vector<Monster*> monsters)
 {
-    unordered_set<const monster*> single;
+    unordered_set<const Monster*> single;
     vector<details> species;
     _count_monster_types(monsters, single, species);
     return _describe_monsters_from_species(species);
@@ -526,8 +526,8 @@ void update_monsters_in_view()
     int num_hostile = 0;
 
     // Newly-spotted monsters.
-    vector<monster*> monsters;
-    vector<monster*> to_announce;
+    vector<Monster*> monsters;
+    vector<Monster*> to_announce;
 
     for (monster_iterator mi; mi; ++mi)
     {
@@ -578,13 +578,13 @@ void update_monsters_in_view()
     }
 }
 
-void monster_encounter_message(monster& mon)
+void monster_encounter_message(Monster& mon)
 {
     if (_monster_needs_warning(mon))
         _handle_encounter_messages({&mon});
 }
 
-void seen_monster(monster* mons, bool do_encounter_message)
+void seen_monster(Monster* mons, bool do_encounter_message)
 {
     if (!(mons->flags & MF_WAS_IN_VIEW))
     {

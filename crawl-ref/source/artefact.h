@@ -27,11 +27,11 @@
 #define VICTORY_STAT_KEY    "victory_stat"
 #define VICTORY_CONDUCT_KEY "victory_conduct"
 
-struct bolt;
+struct Bolt;
 struct item_def;
-class actor;
+class Actor;
 class CrawlVector;
-class monster;
+class Monster;
 
 enum unrand_flag_type
 {
@@ -79,10 +79,10 @@ struct unrandart_entry
     void (*equip_func)(item_def* item, bool* show_msgs, bool unmeld);
     void (*unequip_func)(item_def* item, bool* show_msgs);
     void (*world_reacts_func)(item_def* item);
-    void (*melee_effects)(item_def* item, actor* attacker,
-                          actor* defender, bool mondied, int damage);
-    void (*launch)(bolt* beam);
-    void (*death_effects)(item_def* item, monster* mons, killer_type killer);
+    void (*melee_effects)(item_def* item, Actor* attacker,
+                          Actor* defender, bool mondied, int damage);
+    void (*launch)(Bolt* beam);
+    void (*death_effects)(item_def* item, Monster* mons, killer_type killer);
 };
 
 bool is_artefact(const item_def &item);
@@ -159,7 +159,7 @@ int get_unrandart_num(const char *name);
 int extant_unrandart_by_exact_name(string name);
 
 void unrand_reacts();
-void unrand_death_effects(monster* mons, killer_type killer);
+void unrand_death_effects(Monster* mons, killer_type killer);
 
 bool item_type_can_be_artefact(object_class_type typ);
 

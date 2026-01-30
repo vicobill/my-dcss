@@ -21,13 +21,13 @@ using std::vector;
 
 #define NET_STARTING_DURABILITY 8
 
-struct bolt;
-class monster;
+struct Bolt;
+class Monster;
 struct trap_def;
 
-bool chaos_lace_criteria(monster* mon);
+bool chaos_lace_criteria(Monster* mon);
 
-const char* held_status(actor *act = nullptr);
+const char* held_status(Actor *act = nullptr);
 vector<coord_def> find_golubria_on_level();
 
 dungeon_feature_type trap_feature(trap_type type) IMMUTABLE;

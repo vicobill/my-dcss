@@ -100,25 +100,25 @@
 #include "view.h"
 #include "wiz-dgn.h"
 
-struct generic_cost
+struct GenericCost
 {
     int base, add, rolls;
 
-    generic_cost(int num)
+    GenericCost(int num)
         : base(num), add(num == 0 ? 0 : (num + 1) / 2 + 1), rolls(1)
     {
     }
-    generic_cost(int num, int _add, int _rolls = 1)
+    GenericCost(int num, int _add, int _rolls = 1)
         : base(num), add(_add), rolls(_rolls)
     {
     }
-    static generic_cost fixed(int fixed)
+    static GenericCost fixed(int fixed)
     {
-        return generic_cost(fixed, 0, 1);
+        return GenericCost(fixed, 0, 1);
     }
-    static generic_cost range(int low, int high, int _rolls = 1)
+    static GenericCost range(int low, int high, int _rolls = 1)
     {
-        return generic_cost(low, high - low + 1, _rolls);
+        return GenericCost(low, high - low + 1, _rolls);
     }
 
     int cost() const PURE;
@@ -126,17 +126,17 @@ struct generic_cost
     operator bool () const { return base > 0 || add > 0; }
 };
 
-struct scaling_cost
+struct ScalingCost
 {
     int scaling_val;
     int fixed_val;
 
-    scaling_cost(int permille, int fixed = 0)
+    ScalingCost(int permille, int fixed = 0)
         : scaling_val(permille), fixed_val(fixed) {}
 
-    static scaling_cost fixed(int fixed)
+    static ScalingCost fixed(int fixed)
     {
-        return scaling_cost(0, fixed);
+        return ScalingCost(0, fixed);
     }
 
     int cost(int max) const;
@@ -145,7 +145,7 @@ struct scaling_cost
 };
 
 /// What affects the failure chance of the ability?
-enum class fail_basis
+enum class EFailBasis
 {
     xl,
     evo,
@@ -164,7 +164,7 @@ enum class fail_basis
  *
  * @return      The appropriate skill type; e.g. SK_INVOCATIONS.
  */
-skill_type invo_skill(god_type god)
+ESkillType invo_skill(EGodType god)
 {
     switch (god)
     {
@@ -191,10 +191,10 @@ skill_type invo_skill(god_type god)
 }
 
 /// How to determine the odds of the ability failing?
-struct failure_info
+struct FailureInfo
 {
     /// what determines the variable portion of failure: e.g. xl, evo, invo
-    fail_basis basis;
+    EFailBasis basis;
     /// base failure chance
     int base_chance;
     /// multiplier to skill/xl; subtracted from base fail chance
@@ -215,11 +215,11 @@ struct failure_info
     {
         switch (basis)
         {
-        case fail_basis::xl:
+        case EFailBasis::xl:
             return base_chance - you.experience_level * variable_fail_mult;
-        case fail_basis::evo:
+        case EFailBasis::evo:
             return base_chance - you.skill(SK_EVOCATIONS, variable_fail_mult);
-        case fail_basis::invo:
+        case EFailBasis::invo:
         {
             const int sk_mod = invo_skill() == SK_NONE ? 0 :
                                  you.skill(invo_skill(), variable_fail_mult);
@@ -233,15 +233,15 @@ struct failure_info
     }
 
     /// What skill governs the use of this ability, if any?
-    skill_type skill() const
+    ESkillType skill() const
     {
         switch (basis)
         {
-        case fail_basis::evo:
+        case EFailBasis::evo:
             return SK_EVOCATIONS;
-        case fail_basis::invo:
+        case EFailBasis::invo:
             return invo_skill();
-        case fail_basis::xl:
+        case EFailBasis::xl:
         default:
             return SK_NONE;
         }
@@ -249,15 +249,15 @@ struct failure_info
 };
 
 // Structure for representing an ability:
-struct ability_def
+struct AbilityDef
 {
-    ability_type        ability;
+    EAbilityType        ability;
     const char *        name;
     unsigned int        mp_cost;        // magic cost of ability
-    scaling_cost        hp_cost;        // hit point cost of ability
-    generic_cost        piety_cost;     // + random2((piety_cost + 1) / 2 + 1)
+    ScalingCost        hp_cost;        // hit point cost of ability
+    GenericCost        piety_cost;     // + random2((piety_cost + 1) / 2 + 1)
     int                 range;          // ability range
-    failure_info        failure;        // calculator for failure odds
+    FailureInfo        failure;        // calculator for failure odds
     ability_flags       flags;          // used for additional cost notices
 
     int get_mp_cost() const
@@ -319,12 +319,12 @@ struct ability_def
     }
 };
 
-static int _lookup_ability_slot(ability_type abil);
-static spret _do_ability(const ability_def& abil, bool fail, dist *target,
-                         bolt& beam);
-static void _finalize_ability_costs(const ability_def& abil, int mp_cost, int hp_cost);
+static int _lookup_ability_slot(EAbilityType abil);
+static ESpret _do_ability(const AbilityDef& abil, bool fail, dist *target,
+                         Bolt& beam);
+static void _finalize_ability_costs(const AbilityDef& abil, int mp_cost, int hp_cost);
 
-static vector<ability_def> &_get_ability_list()
+static vector<AbilityDef> &_get_ability_list()
 {
     // construct on initialization v2:
     // https://isocpp.org/wiki/faq/ctors#construct-on-first-use-v2
@@ -335,434 +335,434 @@ static vector<ability_def> &_get_ability_list()
     // The four numerical fields are: MP, HP, piety, and range.
     // Note:  piety_cost = val + random2((val + 1) / 2 + 1);
     //        hp cost is in per-mil of maxhp (i.e. 20 = 2% of hp, rounded up)
-    static vector<ability_def> Ability_List =
+    static vector<AbilityDef> Ability_List =
     {
         // NON_ABILITY should always come first
-        { ABIL_NON_ABILITY, "No ability", 0, 0, 0, -1, {}, abflag::none },
+        { ABIL_NON_ABILITY, "No ability", 0, 0, 0, -1, {}, EAbilityFlags::none },
         // Innate abilities:
         { ABIL_SPIT_POISON, "Spit Poison",
-            0, 0, 0, 5, {fail_basis::xl, 20, 1},
-            abflag::breath | abflag::dir_or_target | abflag::not_self },
+            0, 0, 0, 5, {EFailBasis::xl, 20, 1},
+            EAbilityFlags::breath | EAbilityFlags::dir_or_target | EAbilityFlags::not_self },
         { ABIL_GOLDEN_BREATH, "Golden Breath",
-            0, 0, 0, 5, {}, abflag::drac_charges },
+            0, 0, 0, 5, {}, EAbilityFlags::drac_charges },
         { ABIL_COMBUSTION_BREATH, "Combustion Breath",
-            0, 0, 0, 5, {fail_basis::xl, 30, 1},
-            abflag::drac_charges },
+            0, 0, 0, 5, {EFailBasis::xl, 30, 1},
+            EAbilityFlags::drac_charges },
         { ABIL_GLACIAL_BREATH, "Glacial Breath",
-            0, 0, 0, 5, {fail_basis::xl, 30, 1},
-            abflag::drac_charges },
+            0, 0, 0, 5, {EFailBasis::xl, 30, 1},
+            EAbilityFlags::drac_charges },
         { ABIL_BREATHE_POISON, "Breathe Poison Gas",
-            0, 0, 0, 6, {fail_basis::xl, 30, 1},
-            abflag::breath | abflag::dir_or_target },
+            0, 0, 0, 6, {EFailBasis::xl, 30, 1},
+            EAbilityFlags::breath | EAbilityFlags::dir_or_target },
         { ABIL_NOXIOUS_BREATH, "Noxious Breath",
-            0, 0, 0, 6, {fail_basis::xl, 30, 1},
-            abflag::drac_charges },
+            0, 0, 0, 6, {EFailBasis::xl, 30, 1},
+            EAbilityFlags::drac_charges },
         { ABIL_GALVANIC_BREATH, "Galvanic Breath",
-            0, 0, 0, LOS_MAX_RANGE, {fail_basis::xl, 30, 1},
-            abflag::drac_charges },
+            0, 0, 0, LOS_MAX_RANGE, {EFailBasis::xl, 30, 1},
+            EAbilityFlags::drac_charges },
         { ABIL_NULLIFYING_BREATH, "Nullifying Breath",
-            0, 0, 0, LOS_MAX_RANGE, {fail_basis::xl, 30, 1},
-            abflag::drac_charges },
+            0, 0, 0, LOS_MAX_RANGE, {EFailBasis::xl, 30, 1},
+            EAbilityFlags::drac_charges },
         { ABIL_STEAM_BREATH, "Steam Breath",
-            0, 0, 0, 6, {fail_basis::xl, 20, 1},
-            abflag::drac_charges },
+            0, 0, 0, 6, {EFailBasis::xl, 20, 1},
+            EAbilityFlags::drac_charges },
         { ABIL_CAUSTIC_BREATH, "Caustic Breath",
-            0, 0, 0, 3, {fail_basis::xl, 30, 1},
-            abflag::drac_charges },
+            0, 0, 0, 3, {EFailBasis::xl, 30, 1},
+            EAbilityFlags::drac_charges },
         { ABIL_MUD_BREATH, "Mud Breath",
-            0, 0, 0, 3, {fail_basis::xl, 30, 1},
-            abflag::drac_charges },
+            0, 0, 0, 3, {EFailBasis::xl, 30, 1},
+            EAbilityFlags::drac_charges },
         { ABIL_DAMNATION, "Hurl Damnation",
-            0, 150, 0, 6, {fail_basis::xl, 50, 1}, abflag::none },
+            0, 150, 0, 6, {EFailBasis::xl, 50, 1}, EAbilityFlags::none },
         { ABIL_WORD_OF_CHAOS, "Word of Chaos",
-            6, 0, 0, -1, {fail_basis::xl, 50, 1}, abflag::max_hp_drain },
+            6, 0, 0, -1, {EFailBasis::xl, 50, 1}, EAbilityFlags::max_hp_drain },
         { ABIL_DIG, "Dig",
-            0, 0, 0, -1, {}, abflag::instant | abflag::max_hp_drain },
+            0, 0, 0, -1, {}, EAbilityFlags::instant | EAbilityFlags::max_hp_drain },
         { ABIL_SHAFT_SELF, "Shaft Self",
-            0, 0, 0, -1, {}, abflag::delay },
+            0, 0, 0, -1, {}, EAbilityFlags::delay },
         { ABIL_HOP, "Hop",
-            0, 0, 0, -1, {}, abflag::none }, // range special-cased
+            0, 0, 0, -1, {}, EAbilityFlags::none }, // range special-cased
         { ABIL_BLINKBOLT, "Blinkbolt",
-            0, 0, 0, LOS_MAX_RANGE, {}, abflag::none },
+            0, 0, 0, LOS_MAX_RANGE, {}, EAbilityFlags::none },
         { ABIL_SIPHON_ESSENCE, "Siphon Essence",
-            20, 0, 0, -1, {}, abflag::none },
+            20, 0, 0, -1, {}, EAbilityFlags::none },
 #if TAG_MAJOR_VERSION == 34
         { ABIL_HEAL_WOUNDS, "Heal Wounds",
-            0, 0, 0, -1, {fail_basis::xl, 45, 2}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::xl, 45, 2}, EAbilityFlags::none },
 #endif
         { ABIL_IMBUE_SERVITOR, "Imbue Servitor",
-            0, 0, 0, -1, {}, abflag::delay },
+            0, 0, 0, -1, {}, EAbilityFlags::delay },
         { ABIL_IMPRINT_WEAPON, "Imprint Weapon",
-            0, 0, 0, -1, {}, abflag::delay },
+            0, 0, 0, -1, {}, EAbilityFlags::delay },
         { ABIL_END_TRANSFORMATION, "End Transformation",
-            0, 0, 0, -1, {}, abflag::none },
+            0, 0, 0, -1, {}, EAbilityFlags::none },
         { ABIL_INVENT_GIZMO, "Invent Gizmo",
-            0, 0, 0, -1, {}, abflag::none },
+            0, 0, 0, -1, {}, EAbilityFlags::none },
 
         { ABIL_CACOPHONY, "Cacophony",
-            4, 0, 0, -1, {}, abflag::none },
+            4, 0, 0, -1, {}, EAbilityFlags::none },
 
         { ABIL_BAT_SWARM, "Bat Swarm",
-            6, 0, 0, -1, {}, abflag::instant },
+            6, 0, 0, -1, {}, EAbilityFlags::instant },
 
         { ABIL_ENKINDLE, "Enkindle",
-                0, 0, 0, -1, {}, abflag::instant },
+                0, 0, 0, -1, {}, EAbilityFlags::instant },
 
         { ABIL_SPIDER_JUMP, "Jump",
-                0, 0, 0, -1, {}, abflag::none },
+                0, 0, 0, -1, {}, EAbilityFlags::none },
 
         { ABIL_WATERY_GRAVE, "Watery Grave",
-                    6, 0, 0, -1, {}, abflag::none },
+                    6, 0, 0, -1, {}, EAbilityFlags::none },
 
         { ABIL_BESTIAL_TAKEDOWN, "Bestial Takedown",
-            4, 0, 0, 5, {}, abflag::target },
+            4, 0, 0, 5, {}, EAbilityFlags::target },
 
         { ABIL_BREATHE_RUST, "Breathe Rust",
-                0, scaling_cost(100, 12), 0, 4, {}, abflag::none },
+                0, ScalingCost(100, 12), 0, 4, {}, EAbilityFlags::none },
 
         // EVOKE abilities use Evocations and come from items.
         { ABIL_EVOKE_BLINK, "Evoke Blink",
-            0, 0, 0, -1, {fail_basis::evo, 40, 2}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::evo, 40, 2}, EAbilityFlags::none },
         { ABIL_EVOKE_TURN_INVISIBLE, "Evoke Invisibility",
-            0, 0, 0, -1, {fail_basis::evo, 40, 2}, abflag::max_hp_drain },
+            0, 0, 0, -1, {EFailBasis::evo, 40, 2}, EAbilityFlags::max_hp_drain },
         // TODO: any way to automatically derive these from the artefact name?
         { ABIL_EVOKE_DISPATER, "Evoke Damnation",
-            4, 100, 0, 6, {}, abflag::none },
+            4, 100, 0, 6, {}, EAbilityFlags::none },
         { ABIL_EVOKE_OLGREB, "Evoke the Staff of Olgreb",
-            4, 0, 0, -1, {}, abflag::none },
+            4, 0, 0, -1, {}, EAbilityFlags::none },
 
         // INVOCATIONS:
         // Zin
         { ABIL_ZIN_RECITE, "Recite",
-            0, 0, 0, -1, {fail_basis::invo, 30, 6, 20}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo, 30, 6, 20}, EAbilityFlags::none },
         { ABIL_ZIN_VITALISATION, "Vitalisation",
-            2, 0, 1, -1, {fail_basis::invo, 40, 5, 20}, abflag::none },
+            2, 0, 1, -1, {EFailBasis::invo, 40, 5, 20}, EAbilityFlags::none },
         { ABIL_ZIN_IMPRISON, "Imprison",
-            5, 0, 4, LOS_MAX_RANGE, {fail_basis::invo, 60, 5, 20},
-            abflag::target | abflag::not_self },
+            5, 0, 4, LOS_MAX_RANGE, {EFailBasis::invo, 60, 5, 20},
+            EAbilityFlags::target | EAbilityFlags::not_self },
         { ABIL_ZIN_SANCTUARY, "Sanctuary",
-            7, 0, 15, -1, {fail_basis::invo, 80, 4, 25}, abflag::none },
+            7, 0, 15, -1, {EFailBasis::invo, 80, 4, 25}, EAbilityFlags::none },
         { ABIL_ZIN_DONATE_GOLD, "Donate Gold",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
 
         // The Shining One
         { ABIL_TSO_DIVINE_SHIELD, "Divine Shield",
-            3, 0, 3, -1, {fail_basis::invo, 35, 5, 20}, abflag::none },
+            3, 0, 3, -1, {EFailBasis::invo, 35, 5, 20}, EAbilityFlags::none },
         { ABIL_TSO_CLEANSING_FLAME, "Cleansing Flame",
-            5, 0, 2, -1, {fail_basis::invo, 70, 4, 25}, abflag::none },
+            5, 0, 2, -1, {EFailBasis::invo, 70, 4, 25}, EAbilityFlags::none },
         { ABIL_TSO_SUMMON_DIVINE_WARRIOR, "Summon Divine Warrior",
-            8, 0, 5, -1, {fail_basis::invo, 80, 4, 25}, abflag::none },
+            8, 0, 5, -1, {EFailBasis::invo, 80, 4, 25}, EAbilityFlags::none },
         { ABIL_TSO_BLESS_WEAPON, "Brand Weapon With Holy Wrath",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
 
         // Kikubaaqudgha
         { ABIL_KIKU_UNEARTH_WRETCHES, "Unearth Wretches",
-            3, 0, 5, -1, {fail_basis::invo, 40, 5, 20}, abflag::none },
+            3, 0, 5, -1, {EFailBasis::invo, 40, 5, 20}, EAbilityFlags::none },
         { ABIL_KIKU_SIGN_OF_RUIN, "Sign of Ruin",
-            5, 0, 4, -1, {fail_basis::invo, 60, 5, 20}, abflag::target },
+            5, 0, 4, -1, {EFailBasis::invo, 60, 5, 20}, EAbilityFlags::target },
         { ABIL_KIKU_GIFT_CAPSTONE_SPELLS, "Receive Forbidden Knowledge",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
         { ABIL_KIKU_BLESS_WEAPON, "Brand Weapon With Pain",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::torment },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::torment },
 
         // Yredelemnul
         { ABIL_YRED_LIGHT_THE_TORCH, "Light the Black Torch",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
         { ABIL_YRED_RECALL_UNDEAD_HARVEST, "Recall Undead Harvest",
-            2, 0, 0, -1, {fail_basis::invo, 20, 4, 25}, abflag::none },
+            2, 0, 0, -1, {EFailBasis::invo, 20, 4, 25}, EAbilityFlags::none },
         { ABIL_YRED_HURL_TORCHLIGHT, "Hurl Torchlight",
-            4, 0, 2, 4, {fail_basis::invo, 30, 5, 25}, abflag::torchlight },
+            4, 0, 2, 4, {EFailBasis::invo, 30, 5, 25}, EAbilityFlags::torchlight },
         { ABIL_YRED_BIND_SOUL, "Bind Soul",
-            6, 0, 8, LOS_MAX_RANGE, {fail_basis::invo, 50, 5, 25},
-            abflag::target | abflag::injury },
+            6, 0, 8, LOS_MAX_RANGE, {EFailBasis::invo, 50, 5, 25},
+            EAbilityFlags::target | EAbilityFlags::injury },
         { ABIL_YRED_FATHOMLESS_SHACKLES, "Fathomless Shackles",
-            8, 0, 20, -1, {fail_basis::invo, 80, 4, 25}, abflag::none },
+            8, 0, 20, -1, {EFailBasis::invo, 80, 4, 25}, EAbilityFlags::none },
 
         // Okawaru
         { ABIL_OKAWARU_HEROISM, "Heroism",
-            2, 0, 3, -1, {fail_basis::invo, 30, 6, 20}, abflag::none },
+            2, 0, 3, -1, {EFailBasis::invo, 30, 6, 20}, EAbilityFlags::none },
         { ABIL_OKAWARU_FINESSE, "Finesse",
-            5, 0, 5, -1, {fail_basis::invo, 60, 4, 25}, abflag::none },
+            5, 0, 5, -1, {EFailBasis::invo, 60, 4, 25}, EAbilityFlags::none },
         { ABIL_OKAWARU_DUEL, "Duel",
-            7, 0, 5, LOS_MAX_RANGE, {fail_basis::invo, 80, 4, 20},
-            abflag::target | abflag::not_self },
+            7, 0, 5, LOS_MAX_RANGE, {EFailBasis::invo, 80, 4, 20},
+            EAbilityFlags::target | EAbilityFlags::not_self },
         { ABIL_OKAWARU_GIFT_WEAPON, "Receive Weapon",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
         { ABIL_OKAWARU_GIFT_ARMOUR, "Receive Armour",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
 
 
         // Makhleb
         { ABIL_MAKHLEB_DESTRUCTION, "Unleash Destruction",
-            0, scaling_cost(65, 2), 0, LOS_MAX_RANGE, {fail_basis::invo, 20, 5, 20},
-            abflag::dir_or_target | abflag::not_self },
+            0, ScalingCost(65, 2), 0, LOS_MAX_RANGE, {EFailBasis::invo, 20, 5, 20},
+            EAbilityFlags::dir_or_target | EAbilityFlags::not_self },
         { ABIL_MAKHLEB_ANNIHILATION, "Globe of Annihilation",
-            0, scaling_cost::fixed(6), 2, LOS_MAX_RANGE,
-            {fail_basis::invo, 20, 5, 20}, abflag::dir_or_target },
+            0, ScalingCost::fixed(6), 2, LOS_MAX_RANGE,
+            {EFailBasis::invo, 20, 5, 20}, EAbilityFlags::dir_or_target },
         { ABIL_MAKHLEB_INFERNAL_SERVANT, "Infernal Servant",
-            0, scaling_cost::fixed(8), 4, -1, {fail_basis::invo, 40, 5, 20}},
+            0, ScalingCost::fixed(8), 4, -1, {EFailBasis::invo, 40, 5, 20}},
         { ABIL_MAKHLEB_INFERNAL_LEGION, "Infernal Legion",
-            0, scaling_cost::fixed(10), 8, -1, {fail_basis::invo, 55, 5, 20}},
+            0, ScalingCost::fixed(10), 8, -1, {EFailBasis::invo, 55, 5, 20}},
         { ABIL_MAKHLEB_BRAND_SELF_1, "Brand Self #1",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::injury },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::injury },
         { ABIL_MAKHLEB_BRAND_SELF_2, "Brand Self #2",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::injury },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::injury },
         { ABIL_MAKHLEB_BRAND_SELF_3, "Brand Self #3",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::injury },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::injury },
         { ABIL_MAKHLEB_VESSEL_OF_SLAUGHTER, "Vessel of Slaughter",
             0, 0, 12, -1,
-            {fail_basis::invo, 75, 5, 25}, abflag::none },
+            {EFailBasis::invo, 75, 5, 25}, EAbilityFlags::none },
 
         // Sif Muna
         { ABIL_SIF_MUNA_CHANNEL_ENERGY, "Channel Magic",
-            0, 0, 2, -1, {fail_basis::invo, 60, 4, 25}, abflag::none },
+            0, 0, 2, -1, {EFailBasis::invo, 60, 4, 25}, EAbilityFlags::none },
         { ABIL_SIF_MUNA_FORGET_SPELL, "Forget Spell",
-            0, 0, 8, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 8, -1, {EFailBasis::invo}, EAbilityFlags::none },
         { ABIL_SIF_MUNA_DIVINE_EXEGESIS, "Divine Exegesis",
-            0, 0, 12, -1, {fail_basis::invo, 80, 4, 25}, abflag::none },
+            0, 0, 12, -1, {EFailBasis::invo, 80, 4, 25}, EAbilityFlags::none },
 
         // Trog
         { ABIL_TROG_BERSERK, "Berserk",
-            0, 0, 1, -1, {fail_basis::invo, 45, 0, 2}, abflag::none },
+            0, 0, 1, -1, {EFailBasis::invo, 45, 0, 2}, EAbilityFlags::none },
         { ABIL_TROG_HAND, "Trog's Hand",
-            0, 0, 2, -1, {fail_basis::invo, piety_breakpoint(2), 0, 1},
-            abflag::none },
+            0, 0, 2, -1, {EFailBasis::invo, piety_breakpoint(2), 0, 1},
+            EAbilityFlags::none },
         { ABIL_TROG_BROTHERS_IN_ARMS, "Brothers in Arms",
-            0, 0, 5, -1, {fail_basis::invo, piety_breakpoint(5), 0, 1},
-            abflag::none },
+            0, 0, 5, -1, {EFailBasis::invo, piety_breakpoint(5), 0, 1},
+            EAbilityFlags::none },
 
         // Elyvilon
         { ABIL_ELYVILON_PURIFICATION, "Purification",
-            2, 0, 2, -1, {fail_basis::invo, 20, 5, 20}, abflag::conf_ok },
+            2, 0, 2, -1, {EFailBasis::invo, 20, 5, 20}, EAbilityFlags::conf_ok },
         { ABIL_ELYVILON_HEAL_OTHER, "Heal Other",
-            2, 0, 2, -1, {fail_basis::invo, 40, 5, 20}, abflag::none },
+            2, 0, 2, -1, {EFailBasis::invo, 40, 5, 20}, EAbilityFlags::none },
         { ABIL_ELYVILON_HEAL_SELF, "Heal Self",
-            2, 0, 3, -1, {fail_basis::invo, 40, 5, 20}, abflag::none },
+            2, 0, 3, -1, {EFailBasis::invo, 40, 5, 20}, EAbilityFlags::none },
         { ABIL_ELYVILON_DIVINE_VIGOUR, "Divine Vigour",
-            0, 0, 6, -1, {fail_basis::invo, 80, 4, 25}, abflag::none },
+            0, 0, 6, -1, {EFailBasis::invo, 80, 4, 25}, EAbilityFlags::none },
 
         // Lugonu
         { ABIL_LUGONU_ABYSS_EXIT, "Depart the Abyss",
-            1, 0, 10, -1, {fail_basis::invo, 30, 6, 20}, abflag::none },
+            1, 0, 10, -1, {EFailBasis::invo, 30, 6, 20}, EAbilityFlags::none },
         { ABIL_LUGONU_BANISH, "Banish",
-            4, 0, generic_cost::range(3, 4), LOS_MAX_RANGE,
-            {fail_basis::invo, 65, 7, 20}, abflag::none },
+            4, 0, GenericCost::range(3, 4), LOS_MAX_RANGE,
+            {EFailBasis::invo, 65, 7, 20}, EAbilityFlags::none },
         { ABIL_LUGONU_CORRUPT, "Corrupt",
-            7, scaling_cost::fixed(5), 10, -1, {fail_basis::invo, 70, 4, 25},
-            abflag::none },
+            7, ScalingCost::fixed(5), 10, -1, {EFailBasis::invo, 70, 4, 25},
+            EAbilityFlags::none },
         { ABIL_LUGONU_ABYSS_ENTER, "Enter the Abyss",
-            10, 0, 28, -1, {fail_basis::invo, 80, 4, 25}, abflag::injury },
+            10, 0, 28, -1, {EFailBasis::invo, 80, 4, 25}, EAbilityFlags::injury },
         { ABIL_LUGONU_BLESS_WEAPON, "Brand Weapon With Distortion",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
 
         // Nemelex
         { ABIL_NEMELEX_DRAW_DESTRUCTION, "Draw Destruction",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::card },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::card },
         { ABIL_NEMELEX_DRAW_ESCAPE, "Draw Escape",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::card },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::card },
         { ABIL_NEMELEX_DRAW_SUMMONING, "Draw Summoning",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::card },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::card },
         { ABIL_NEMELEX_DRAW_STACK, "Draw Stack",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::card },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::card },
         { ABIL_NEMELEX_TRIPLE_DRAW, "Triple Draw",
-            2, 0, 6, -1, {fail_basis::invo, 60, 5, 20}, abflag::none },
+            2, 0, 6, -1, {EFailBasis::invo, 60, 5, 20}, EAbilityFlags::none },
         { ABIL_NEMELEX_DEAL_FOUR, "Deal Four",
-            8, 0, 8, -1, {fail_basis::invo, -1}, // failure special-cased
-            abflag::none },
+            8, 0, 8, -1, {EFailBasis::invo, -1}, // failure special-cased
+            EAbilityFlags::none },
         { ABIL_NEMELEX_STACK_FIVE, "Stack Five",
-            5, 0, 10, -1, {fail_basis::invo, 80, 4, 25}, abflag::none },
+            5, 0, 10, -1, {EFailBasis::invo, 80, 4, 25}, EAbilityFlags::none },
 
         // Beogh
         { ABIL_BEOGH_DISMISS_APOSTLE_1, "Dismiss Apostle #1",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
         { ABIL_BEOGH_DISMISS_APOSTLE_2, "Dismiss Apostle #2",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
         { ABIL_BEOGH_DISMISS_APOSTLE_3, "Dismiss Apostle #3",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
         { ABIL_BEOGH_SMITING, "Smiting",
             3, 0, 2, LOS_MAX_RANGE,
-            {fail_basis::invo, 40, 5, 20}, abflag::none },
+            {EFailBasis::invo, 40, 5, 20}, EAbilityFlags::none },
         { ABIL_BEOGH_RECALL_APOSTLES, "Recall Apostles",
-            2, 0, 0, -1, {fail_basis::invo, 30, 6, 20}, abflag::none },
+            2, 0, 0, -1, {EFailBasis::invo, 30, 6, 20}, EAbilityFlags::none },
         { ABIL_BEOGH_RECRUIT_APOSTLE, "Recruit Apostle",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
         { ABIL_BEOGH_BLOOD_FOR_BLOOD, "Blood for Blood",
-            8, 0, 20, -1, {fail_basis::invo, 70, 4, 25}, abflag::none },
+            8, 0, 20, -1, {EFailBasis::invo, 70, 4, 25}, EAbilityFlags::none },
 
         // Jiyva
         { ABIL_JIYVA_OOZEMANCY, "Oozemancy",
-            3, 0, 8, -1, {fail_basis::invo, 80, 0, 2}, abflag::none },
+            3, 0, 8, -1, {EFailBasis::invo, 80, 0, 2}, EAbilityFlags::none },
         { ABIL_JIYVA_SLIMIFY, "Slimify",
-            5, 0, 10, -1, {fail_basis::invo, 90, 0, 2}, abflag::none },
+            5, 0, 10, -1, {EFailBasis::invo, 90, 0, 2}, EAbilityFlags::none },
 
         // Fedhas
         { ABIL_FEDHAS_WALL_OF_BRIARS, "Wall of Briars",
-            3, 0, 2, -1, {fail_basis::invo, 30, 6, 20}, abflag::none },
+            3, 0, 2, -1, {EFailBasis::invo, 30, 6, 20}, EAbilityFlags::none },
         { ABIL_FEDHAS_GROW_BALLISTOMYCETE, "Grow Ballistomycete",
-            4, 0, 4, 2, {fail_basis::invo, 60, 4, 25}, abflag::target },
+            4, 0, 4, 2, {EFailBasis::invo, 60, 4, 25}, EAbilityFlags::target },
         { ABIL_FEDHAS_OVERGROW, "Overgrow",
-            8, 0, 12, LOS_MAX_RANGE, {fail_basis::invo, 70, 5, 20},
-            abflag::none },
+            8, 0, 12, LOS_MAX_RANGE, {EFailBasis::invo, 70, 5, 20},
+            EAbilityFlags::none },
         { ABIL_FEDHAS_GROW_OKLOB, "Grow Oklob",
-            6, 0, 6, 2, {fail_basis::invo, 80, 4, 25}, abflag::target },
+            6, 0, 6, 2, {EFailBasis::invo, 80, 4, 25}, EAbilityFlags::target },
 
         // Cheibriados
         { ABIL_CHEIBRIADOS_TIME_BEND, "Bend Time",
-            3, 0, 1, -1, {fail_basis::invo, 40, 4, 20}, abflag::none },
+            3, 0, 1, -1, {EFailBasis::invo, 40, 4, 20}, EAbilityFlags::none },
         { ABIL_CHEIBRIADOS_DISTORTION, "Temporal Distortion",
-            4, 0, 3, -1, {fail_basis::invo, 60, 5, 20}, abflag::instant },
+            4, 0, 3, -1, {EFailBasis::invo, 60, 5, 20}, EAbilityFlags::instant },
         { ABIL_CHEIBRIADOS_SLOUCH, "Slouch",
-            5, 0, 8, -1, {fail_basis::invo, 60, 4, 25}, abflag::none },
+            5, 0, 8, -1, {EFailBasis::invo, 60, 4, 25}, EAbilityFlags::none },
         { ABIL_CHEIBRIADOS_TIME_STEP, "Step From Time",
-            10, 0, 12, -1, {fail_basis::invo, 80, 4, 25}, abflag::none },
+            10, 0, 12, -1, {EFailBasis::invo, 80, 4, 25}, EAbilityFlags::none },
 
         // Ashenzari
         { ABIL_ASHENZARI_CURSE, "Curse Item",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
         { ABIL_ASHENZARI_UNCURSE, "Shatter the Chains",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::curse },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::curse },
 
         // Dithmenos
         { ABIL_DITHMENOS_SHADOWSLIP, "Shadowslip",
-            4, 60, 4, -1, {fail_basis::invo, 50, 6, 30}, abflag::instant },
+            4, 60, 4, -1, {EFailBasis::invo, 50, 6, 30}, EAbilityFlags::instant },
         { ABIL_DITHMENOS_APHOTIC_MARIONETTE, "Aphotic Marionette",
-            5, 0, 3, -1, {fail_basis::invo, 60, 4, 25}, abflag::target },
+            5, 0, 3, -1, {EFailBasis::invo, 60, 4, 25}, EAbilityFlags::target },
         { ABIL_DITHMENOS_PRIMORDIAL_NIGHTFALL, "Primordial Nightfall",
-            8, 0, 13, -1, {fail_basis::invo, 80, 4, 25}, abflag::none },
+            8, 0, 13, -1, {EFailBasis::invo, 80, 4, 25}, EAbilityFlags::none },
 
         // Ru
         { ABIL_RU_DRAW_OUT_POWER, "Draw Out Power",
-            0, 0, 0, -1, {fail_basis::invo},
-            abflag::exhaustion | abflag::max_hp_drain | abflag::conf_ok },
+            0, 0, 0, -1, {EFailBasis::invo},
+            EAbilityFlags::exhaustion | EAbilityFlags::max_hp_drain | EAbilityFlags::conf_ok },
         { ABIL_RU_POWER_LEAP, "Power Leap",
-            5, 0, 0, 3, {fail_basis::invo}, abflag::exhaustion },
+            5, 0, 0, 3, {EFailBasis::invo}, EAbilityFlags::exhaustion },
         { ABIL_RU_APOCALYPSE, "Apocalypse",
-            8, 0, 0, -1, {fail_basis::invo},
-            abflag::exhaustion | abflag::max_hp_drain },
+            8, 0, 0, -1, {EFailBasis::invo},
+            EAbilityFlags::exhaustion | EAbilityFlags::max_hp_drain },
 
         { ABIL_RU_SACRIFICE_PURITY, "Sacrifice Purity",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_WORDS, "Sacrifice Words",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_DRINK, "Sacrifice Drink",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_ESSENCE, "Sacrifice Essence",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_HEALTH, "Sacrifice Health",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_STEALTH, "Sacrifice Stealth",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_ARTIFICE, "Sacrifice Artifice",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_LOVE, "Sacrifice Love",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_COURAGE, "Sacrifice Courage",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_ARCANA, "Sacrifice Arcana",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_NIMBLENESS, "Sacrifice Nimbleness",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_DURABILITY, "Sacrifice Durability",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_HAND, "Sacrifice a Hand",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_EXPERIENCE, "Sacrifice Experience",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_SKILL, "Sacrifice Skill",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_EYE, "Sacrifice an Eye",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_RESISTANCE, "Sacrifice Resistance",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_SACRIFICE_FORMS, "Sacrifice Forms",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::sacrifice },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::sacrifice },
         { ABIL_RU_REJECT_SACRIFICES, "Reject Sacrifices",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
 
         // Gozag
         { ABIL_GOZAG_POTION_PETITION, "Potion Petition",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::gold },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::gold },
         { ABIL_GOZAG_CALL_MERCHANT, "Call Merchant",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::gold },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::gold },
         { ABIL_GOZAG_BRIBE_BRANCH, "Bribe Branch",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::gold },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::gold },
 
         // Qazlal
         { ABIL_QAZLAL_UPHEAVAL, "Upheaval",
-            3, 0, generic_cost::range(3, 4), LOS_MAX_RANGE,
-            {fail_basis::invo, 40, 5, 20},
-            abflag::none },
+            3, 0, GenericCost::range(3, 4), LOS_MAX_RANGE,
+            {EFailBasis::invo, 40, 5, 20},
+            EAbilityFlags::none },
         { ABIL_QAZLAL_ELEMENTAL_FORCE, "Elemental Force",
-            5, 0, 6, -1, {fail_basis::invo, 60, 5, 20}, abflag::none },
+            5, 0, 6, -1, {EFailBasis::invo, 60, 5, 20}, EAbilityFlags::none },
         { ABIL_QAZLAL_DISASTER_AREA, "Disaster Area",
-            8, 0, 10, -1, {fail_basis::invo, 70, 4, 25}, abflag::none },
+            8, 0, 10, -1, {EFailBasis::invo, 70, 4, 25}, EAbilityFlags::none },
 
         // Uskayaw
         { ABIL_USKAYAW_STOMP, "Stomp",
-            3, 0, generic_cost::fixed(20), -1, {fail_basis::invo},
-            abflag::none },
+            3, 0, GenericCost::fixed(20), -1, {EFailBasis::invo},
+            EAbilityFlags::none },
         { ABIL_USKAYAW_LINE_PASS, "Line Pass",
-            4, 0, generic_cost::fixed(20), -1,
-            {fail_basis::invo}, abflag::none },
+            4, 0, GenericCost::fixed(20), -1,
+            {EFailBasis::invo}, EAbilityFlags::none },
         { ABIL_USKAYAW_GRAND_FINALE, "Grand Finale",
-            8, 0, generic_cost::fixed(0), LOS_MAX_RANGE,
-            {fail_basis::invo, 120 + piety_breakpoint(4), 5, 1}, abflag::none },
+            8, 0, GenericCost::fixed(0), LOS_MAX_RANGE,
+            {EFailBasis::invo, 120 + piety_breakpoint(4), 5, 1}, EAbilityFlags::none },
 
         // Hepliaklqana
         { ABIL_HEPLIAKLQANA_RECALL, "Recall Ancestor",
-            2, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            2, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
         { ABIL_HEPLIAKLQANA_TRANSFERENCE, "Transference",
-            2, 0, 3, LOS_MAX_RANGE, {fail_basis::invo, 40, 5, 20},
-            abflag::none },
+            2, 0, 3, LOS_MAX_RANGE, {EFailBasis::invo, 40, 5, 20},
+            EAbilityFlags::none },
         { ABIL_HEPLIAKLQANA_IDEALISE, "Idealise",
-            4, 0, 4, -1, {fail_basis::invo, 60, 4, 25}, abflag::none },
+            4, 0, 4, -1, {EFailBasis::invo, 60, 4, 25}, EAbilityFlags::none },
 
         { ABIL_HEPLIAKLQANA_TYPE_KNIGHT, "Ancestor Life: Knight",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
         { ABIL_HEPLIAKLQANA_TYPE_BATTLEMAGE, "Ancestor Life: Battlemage",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
         { ABIL_HEPLIAKLQANA_TYPE_HEXER, "Ancestor Life: Hexer",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
 
         { ABIL_HEPLIAKLQANA_IDENTITY, "Ancestor Identity",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::instant },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::instant },
 
         // Wu Jian
         { ABIL_WU_JIAN_SERPENTS_LASH, "Serpent's Lash",
-            0, 0, 2, -1, {fail_basis::invo},
-            abflag::exhaustion | abflag::instant },
+            0, 0, 2, -1, {EFailBasis::invo},
+            EAbilityFlags::exhaustion | EAbilityFlags::instant },
         { ABIL_WU_JIAN_HEAVENLY_STORM, "Heavenly Storm",
-            0, 0, 20, -1, {fail_basis::invo, piety_breakpoint(5), 0, 1},
-            abflag::none },
+            0, 0, 20, -1, {EFailBasis::invo, piety_breakpoint(5), 0, 1},
+            EAbilityFlags::none },
         { ABIL_WU_JIAN_WALLJUMP, "Wall Jump",
-            0, 0, 0, -1, {}, abflag::berserk_ok },
+            0, 0, 0, -1, {}, EAbilityFlags::berserk_ok },
 
         // Ignis
         { ABIL_IGNIS_FIERY_ARMOUR, "Fiery Armour",
-            0, 0, 8, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 8, -1, {EFailBasis::invo}, EAbilityFlags::none },
         { ABIL_IGNIS_FOXFIRE, "Foxfire Swarm",
-            0, 0, 12, -1, {fail_basis::invo}, abflag::quiet_fail },
+            0, 0, 12, -1, {EFailBasis::invo}, EAbilityFlags::quiet_fail },
         { ABIL_IGNIS_RISING_FLAME, "Rising Flame",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
 
         { ABIL_RENOUNCE_RELIGION, "Renounce Religion",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::none },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::none },
         { ABIL_CONVERT_TO_BEOGH, "Convert to Beogh",
-            0, 0, 0, -1, {fail_basis::invo}, abflag::conf_ok },
+            0, 0, 0, -1, {EFailBasis::invo}, EAbilityFlags::conf_ok },
 #ifdef WIZARD
         { ABIL_WIZ_BUILD_TERRAIN, "Build terrain",
-            0, 0, 0, LOS_MAX_RANGE, {}, abflag::instant },
+            0, 0, 0, LOS_MAX_RANGE, {}, EAbilityFlags::instant },
         { ABIL_WIZ_SET_TERRAIN, "Set terrain to build",
-            0, 0, 0, -1, {}, abflag::instant },
+            0, 0, 0, -1, {}, EAbilityFlags::instant },
         { ABIL_WIZ_CLEAR_TERRAIN, "Clear terrain to floor",
-            0, 0, 0, LOS_MAX_RANGE, {}, abflag::instant },
+            0, 0, 0, LOS_MAX_RANGE, {}, EAbilityFlags::instant },
 #endif
 
     };
     return Ability_List;
 }
 
-static map<ability_type, spell_type> breath_to_spell =
+static map<EAbilityType, ESpellType> breath_to_spell =
 {
     { ABIL_GOLDEN_BREATH, SPELL_GOLDEN_BREATH },
     { ABIL_COMBUSTION_BREATH, SPELL_COMBUSTION_BREATH },
@@ -775,34 +775,34 @@ static map<ability_type, spell_type> breath_to_spell =
     { ABIL_GALVANIC_BREATH, SPELL_GALVANIC_BREATH },
 };
 
-spell_type draconian_breath_to_spell(ability_type abil)
+ESpellType draconian_breath_to_spell(EAbilityType abil)
 {
     return breath_to_spell[abil];
 }
 
-static const ability_def& get_ability_def(ability_type abil)
+static const AbilityDef& get_ability_def(EAbilityType abil)
 {
-    for (const ability_def &ab_def : _get_ability_list())
+    for (const AbilityDef &ab_def : _get_ability_list())
         if (ab_def.ability == abil)
             return ab_def;
 
     return _get_ability_list()[0];
 }
 
-vector<ability_type> get_defined_abilities()
+vector<EAbilityType> get_defined_abilities()
 {
-    vector<ability_type> r;
-    for (const ability_def &ab_def : _get_ability_list())
+    vector<EAbilityType> r;
+    for (const AbilityDef &ab_def : _get_ability_list())
         r.push_back(ab_def.ability);
     return r;
 }
 
-unsigned int ability_mp_cost(ability_type abil)
+unsigned int ability_mp_cost(EAbilityType abil)
 {
     return get_ability_def(abil).get_mp_cost();
 }
 
-int ability_range(ability_type abil)
+int ability_range(EAbilityType abil)
 {
     int range = get_ability_def(abil).range;
 
@@ -835,7 +835,7 @@ static int _makhleb_annihilation_power()
     return you.skill_rdiv(SK_INVOCATIONS, 9, 3);
 }
 
-static int _ability_zap_pow(ability_type abil)
+static int _ability_zap_pow(EAbilityType abil)
 {
     switch (abil)
     {
@@ -851,9 +851,9 @@ static int _ability_zap_pow(ability_type abil)
     }
 }
 
-ability_flags get_ability_flags(ability_type ability)
+ability_flags get_ability_flags(EAbilityType ability)
 {
-    const ability_def& abil = get_ability_def(ability);
+    const AbilityDef& abil = get_ability_def(ability);
     return abil.flags;
 }
 
@@ -881,7 +881,7 @@ static bool _invis_causes_drain()
  * @return          The enum of the relevant ability, if there was one; else
  *                  ABIL_NON_ABILITY.
  */
-ability_type ability_by_name(const string &key)
+EAbilityType ability_by_name(const string &key)
 {
     for (const auto &abil : _get_ability_list())
     {
@@ -900,7 +900,7 @@ string print_abilities()
 {
     string text = "\n<w>a:</w> ";
 
-    const vector<talent> talents = your_talents();
+    const vector<Talent> talents = your_talents();
 
     if (talents.empty())
         text += "no special abilities";
@@ -917,7 +917,7 @@ string print_abilities()
     return text;
 }
 
-int get_gold_cost(ability_type ability)
+int get_gold_cost(EAbilityType ability)
 {
     switch (ability)
     {
@@ -932,7 +932,7 @@ int get_gold_cost(ability_type ability)
     }
 }
 
-string nemelex_card_text(ability_type ability)
+string nemelex_card_text(EAbilityType ability)
 {
     int cards = deck_cards(ability_deck(ability));
 
@@ -951,14 +951,14 @@ static string _ashenzari_curse_text()
            + ")";
 }
 
-const string make_cost_description(ability_type ability)
+const string make_cost_description(EAbilityType ability)
 {
-    const ability_def& abil = get_ability_def(ability);
+    const AbilityDef& abil = get_ability_def(ability);
     string ret;
     if (abil.get_mp_cost())
         ret += make_stringf(", %d MP", abil.get_mp_cost());
 
-    if (abil.flags & abflag::variable_mp)
+    if (abil.flags & EAbilityFlags::variable_mp)
         ret += ", MP";
 
 #if TAG_MAJOR_VERSION == 34
@@ -983,41 +983,41 @@ const string make_cost_description(ability_type ability)
     if (abil.piety_cost)
         ret += make_stringf(", Piety%s", abil.piety_pips().c_str());
 
-    if (abil.flags & abflag::breath)
+    if (abil.flags & EAbilityFlags::breath)
         ret += ", Breath";
 
-    if (abil.flags & abflag::drac_charges)
+    if (abil.flags & EAbilityFlags::drac_charges)
     {
         ret += make_stringf(", %d/%d uses available",
                     draconian_breath_uses_available(),
                     MAX_DRACONIAN_BREATH);
     }
 
-    if (abil.flags & abflag::delay)
+    if (abil.flags & EAbilityFlags::delay)
         ret += ", Delay";
 
-    if (abil.flags & abflag::torment)
+    if (abil.flags & EAbilityFlags::torment)
         ret += ", Torment";
 
-    if (abil.flags & abflag::injury)
+    if (abil.flags & EAbilityFlags::injury)
         ret += ", Injury";
 
-    if (abil.flags & abflag::exhaustion)
+    if (abil.flags & EAbilityFlags::exhaustion)
         ret += ", Exhaustion";
 
-    if (abil.flags & abflag::instant)
+    if (abil.flags & EAbilityFlags::instant)
         ret += ", Instant"; // not really a cost, more of a bonus - bwr
 
-    if (abil.flags & abflag::max_hp_drain
+    if (abil.flags & EAbilityFlags::max_hp_drain
         && (ability != ABIL_EVOKE_TURN_INVISIBLE || _invis_causes_drain()))
     {
         ret += ", Drain";
     }
 
-    if (abil.flags & abflag::curse)
+    if (abil.flags & EAbilityFlags::curse)
         ret += ", Cursed item";
 
-    if (abil.flags & abflag::gold)
+    if (abil.flags & EAbilityFlags::gold)
     {
         const int amount = get_gold_cost(ability);
         if (amount)
@@ -1028,7 +1028,7 @@ const string make_cost_description(ability_type ability)
             ret += ", Gold";
     }
 
-    if (abil.flags & abflag::sacrifice)
+    if (abil.flags & EAbilityFlags::sacrifice)
     {
         ret += ", ";
         const string prefix = "Sacrifice ";
@@ -1036,14 +1036,14 @@ const string make_cost_description(ability_type ability)
         ret += ru_sac_text(ability);
     }
 
-    if (abil.flags & abflag::card)
+    if (abil.flags & EAbilityFlags::card)
     {
         ret += ", ";
         ret += "A Card ";
         ret += nemelex_card_text(ability);
     }
 
-    if (abil.flags & abflag::torchlight)
+    if (abil.flags & EAbilityFlags::torchlight)
         ret += ", Torchlight";
 
     // If we haven't output anything so far, then the effect has no cost
@@ -1054,9 +1054,9 @@ const string make_cost_description(ability_type ability)
     return ret;
 }
 
-static const string _detailed_cost_description(ability_type ability)
+static const string _detailed_cost_description(EAbilityType ability)
 {
-    const ability_def& abil = get_ability_def(ability);
+    const AbilityDef& abil = get_ability_def(ability);
     ostringstream ret;
 
     bool have_cost = false;
@@ -1082,7 +1082,7 @@ static const string _detailed_cost_description(ability_type ability)
         ret << abil.piety_pips() << abil.piety_desc();
     }
 
-    if (abil.flags & abflag::gold)
+    if (abil.flags & EAbilityFlags::gold)
     {
         have_cost = true;
         ret << "\nGold   : ";
@@ -1095,13 +1095,13 @@ static const string _detailed_cost_description(ability_type ability)
             ret << "variable";
     }
 
-    if (abil.flags & abflag::curse)
+    if (abil.flags & EAbilityFlags::curse)
     {
         have_cost = true;
         ret << "\nOne cursed item";
     }
 
-    if (abil.flags & abflag::torchlight)
+    if (abil.flags & EAbilityFlags::torchlight)
     {
         have_cost = true;
         ret << "\nTorchlight";
@@ -1109,28 +1109,28 @@ static const string _detailed_cost_description(ability_type ability)
     if (!have_cost)
         ret << "nothing.";
 
-    if (abil.flags & abflag::breath)
+    if (abil.flags & EAbilityFlags::breath)
         ret << "\nYou must catch your breath between uses of this ability.";
 
-    if (abil.flags & abflag::delay)
+    if (abil.flags & EAbilityFlags::delay)
         ret << "\nThis ability takes some time before being effective.";
 
-    if (abil.flags & abflag::injury)
+    if (abil.flags & EAbilityFlags::injury)
         ret << "\nUsing this ability will hurt you for a large fraction of your current HP.";
 
-    if (abil.flags & abflag::torment)
+    if (abil.flags & EAbilityFlags::torment)
         ret << "\nUsing this ability invokes torment.";
 
-    if (abil.flags & abflag::exhaustion)
+    if (abil.flags & EAbilityFlags::exhaustion)
         ret << "\nThis ability causes exhaustion, and cannot be used when exhausted.";
 
-    if (abil.flags & abflag::instant)
+    if (abil.flags & EAbilityFlags::instant)
         ret << "\nThis ability is instantaneous.";
 
-    if (abil.flags & abflag::conf_ok)
+    if (abil.flags & EAbilityFlags::conf_ok)
         ret << "\nYou can use this ability even if confused.";
 
-    if (abil.flags & abflag::max_hp_drain
+    if (abil.flags & EAbilityFlags::max_hp_drain
         && (ability != ABIL_EVOKE_TURN_INVISIBLE || _invis_causes_drain()))
     {
         ret << "\nThis ability will temporarily drain your maximum health when used";
@@ -1139,7 +1139,7 @@ static const string _detailed_cost_description(ability_type ability)
         ret << ".";
     }
 
-    if (abil.flags & abflag::drac_charges)
+    if (abil.flags & EAbilityFlags::drac_charges)
         ret << "\nGaining experience will replenish charges of this ability.";
 
 #if TAG_MAJOR_VERSION == 34
@@ -1155,7 +1155,7 @@ static const string _detailed_cost_description(ability_type ability)
 }
 
 // TODO: consolidate with player_has_ability?
-ability_type fixup_ability(ability_type ability)
+EAbilityType fixup_ability(EAbilityType ability)
 {
     switch (ability)
     {
@@ -1264,7 +1264,7 @@ ability_type fixup_ability(ability_type ability)
 }
 
 /// Handle special cases for ability failure chances.
-static int _adjusted_failure_chance(ability_type ability, int base_chance)
+static int _adjusted_failure_chance(EAbilityType ability, int base_chance)
 {
     switch (ability)
     {
@@ -1287,15 +1287,15 @@ static int _adjusted_failure_chance(ability_type ability, int base_chance)
     }
 }
 
-talent get_talent(ability_type ability)
+Talent get_talent(EAbilityType ability)
 {
     ASSERT(ability != ABIL_NON_ABILITY);
 
     // Placeholder handling, part 1: The ability we have might be a
     // placeholder, so convert it into its corresponding ability before
     // doing anything else, so that we'll handle its flags properly.
-    talent result { fixup_ability(ability), 0, 0, false };
-    const ability_def &abil = get_ability_def(result.which);
+    Talent result { fixup_ability(ability), 0, 0, false };
+    const AbilityDef &abil = get_ability_def(result.which);
 
     // Look through the table to see if there's a preference, else find
     // a new empty slot for this ability. - bwr
@@ -1306,12 +1306,12 @@ talent get_talent(ability_type ability)
     const int failure = _adjusted_failure_chance(ability, base_chance);
     result.fail = max(0, min(100, failure));
 
-    result.is_invocation = abil.failure.basis == fail_basis::invo;
+    result.is_invocation = abil.failure.basis == EFailBasis::invo;
 
     return result;
 }
 
-mutation_type makhleb_ability_to_mutation(ability_type abil)
+EMutationType makhleb_ability_to_mutation(EAbilityType abil)
 {
     // XXX: The list of marks the player will be offered is generated as soon
     //      as the player first joins Makhleb, but internally their ability
@@ -1321,12 +1321,12 @@ mutation_type makhleb_ability_to_mutation(ability_type abil)
     if (!you.props.exists(MAKHLEB_OFFERED_MARKS_KEY))
         return MUT_NON_MUTATION;
 
-    return (mutation_type)you.props[MAKHLEB_OFFERED_MARKS_KEY]
+    return (EMutationType)you.props[MAKHLEB_OFFERED_MARKS_KEY]
                             .get_vector()[abil - ABIL_MAKHLEB_BRAND_SELF_1].get_int();
 }
 
 
-string ability_name(ability_type ability, bool dbname)
+string ability_name(EAbilityType ability, bool dbname)
 {
     // Special-case some dynamic names
     switch (ability)
@@ -1374,7 +1374,7 @@ string ability_name(ability_type ability, bool dbname)
 vector<string> get_ability_names()
 {
     vector<string> result;
-    for (const talent &tal : your_talents())
+    for (const Talent &tal : your_talents())
         result.push_back(ability_name(tal.which));
     return result;
 }
@@ -1397,10 +1397,10 @@ static string _curse_desc()
 
 static string _desc_sac_mut(const CrawlStoreValue &mut_store)
 {
-    return mut_upgrade_summary(static_cast<mutation_type>(mut_store.get_int()));
+    return mut_upgrade_summary(static_cast<EMutationType>(mut_store.get_int()));
 }
 
-static string _sacrifice_desc(const ability_type ability)
+static string _sacrifice_desc(const EAbilityType ability)
 {
     const string boilerplate =
         "\nIf you make this sacrifice, your powers granted by Ru "
@@ -1425,7 +1425,7 @@ static string _sacrifice_desc(const ability_type ability)
             + ".\n" + desc;
 }
 
-static string _nemelex_desc(ability_type ability)
+static string _nemelex_desc(EAbilityType ability)
 {
     ostringstream desc;
     deck_type deck = ability_deck(ability);
@@ -1461,7 +1461,7 @@ static int _orb_of_dispater_power();
 
 // XXX This is a mess, caused by abilities doing damage via various
 // different in-house and outsourced methods.
-static string _ability_damage_string(ability_type ability)
+static string _ability_damage_string(EAbilityType ability)
 {
     // TODO The following abilities have effects that would be nice to show
     //      but which don't fit neatly into the "Damage: dice" format.
@@ -1557,13 +1557,13 @@ static string _ability_damage_string(ability_type ability)
 }
 
 // XXX: should this be in describe.cc?
-string get_ability_desc(const ability_type ability, bool need_title)
+string get_ability_desc(const EAbilityType ability, bool need_title)
 {
     const string& name = ability_name(ability, true);
 
     string lookup;
 
-    if (testbits(get_ability_def(ability).flags, abflag::card))
+    if (testbits(get_ability_def(ability).flags, EAbilityFlags::card))
         lookup = _nemelex_desc(ability);
     else
         lookup = getLongDescription(name + " ability");
@@ -1590,7 +1590,7 @@ string get_ability_desc(const ability_type ability, bool need_title)
         case ABIL_MAKHLEB_BRAND_SELF_2:
         case ABIL_MAKHLEB_BRAND_SELF_3:
         {
-            const mutation_type mut = makhleb_ability_to_mutation(ability);
+            const EMutationType mut = makhleb_ability_to_mutation(ability);
             lookup += "\n" + get_mutation_desc(mut);
         }
         break;
@@ -1599,7 +1599,7 @@ string get_ability_desc(const ability_type ability, bool need_title)
         break;
     }
 
-    if (testbits(get_ability_def(ability).flags, abflag::sacrifice))
+    if (testbits(get_ability_def(ability).flags, EAbilityFlags::sacrifice))
         lookup += _sacrifice_desc(ability);
 
     const string damage_str = _ability_damage_string(ability);
@@ -1624,7 +1624,7 @@ string get_ability_desc(const ability_type ability, bool need_title)
     return res.str();
 }
 
-static void _print_talent_description(const talent& tal)
+static void _print_talent_description(const Talent& tal)
 {
     describe_ability(tal.which);
 }
@@ -1638,7 +1638,7 @@ void no_ability_msg()
 // c_choose_ability
 bool activate_ability()
 {
-    vector<talent> talents = your_talents();
+    vector<Talent> talents = your_talents();
 
     if (talents.empty())
     {
@@ -1800,20 +1800,20 @@ static bool _can_rising_flame(bool quiet)
 // Check prerequisites for a number of abilities.
 // Abort any attempt if these cannot be met, without losing the turn.
 // TODO: Many more cases need to be added!
-static bool _check_ability_possible(const ability_def& abil, bool quiet = false)
+static bool _check_ability_possible(const AbilityDef& abil, bool quiet = false)
 {
 #ifdef WIZARD
     if (abil.ability >= ABIL_FIRST_WIZ)
         return you.wizard;
 #endif
-    if (you.confused() && !testbits(abil.flags, abflag::conf_ok))
+    if (you.confused() && !testbits(abil.flags, EAbilityFlags::conf_ok))
     {
         if (!quiet)
             canned_msg(MSG_TOO_CONFUSED);
         return false;
     }
 
-    if (you.berserk() && !testbits(abil.flags, abflag::berserk_ok))
+    if (you.berserk() && !testbits(abil.flags, EAbilityFlags::berserk_ok))
     {
         if (!quiet)
             canned_msg(MSG_TOO_BERSERK);
@@ -1826,7 +1826,7 @@ static bool _check_ability_possible(const ability_def& abil, bool quiet = false)
         return false;
     }
 
-    if (you.confused() && !testbits(abil.flags, abflag::conf_ok))
+    if (you.confused() && !testbits(abil.flags, EAbilityFlags::conf_ok))
     {
         if (!quiet)
             canned_msg(MSG_TOO_CONFUSED);
@@ -1836,7 +1836,7 @@ static bool _check_ability_possible(const ability_def& abil, bool quiet = false)
     // Silence and engulf
     if (you.is_silenced())
     {
-        talent tal = get_talent(abil.ability);
+        Talent tal = get_talent(abil.ability);
         if (tal.is_invocation && abil.ability != ABIL_RENOUNCE_RELIGION)
         {
             if (!quiet)
@@ -1862,7 +1862,7 @@ static bool _check_ability_possible(const ability_def& abil, bool quiet = false)
         return false;
     }
 
-    if (testbits(abil.flags, abflag::card) && !deck_cards(ability_deck(abil.ability)))
+    if (testbits(abil.flags, EAbilityFlags::card) && !deck_cards(ability_deck(abil.ability)))
     {
         if (!quiet)
             mpr("That deck is empty!");
@@ -2539,7 +2539,7 @@ static bool _check_ability_possible(const ability_def& abil, bool quiet = false)
     }
 }
 
-bool check_ability_possible(const ability_type ability, bool quiet)
+bool check_ability_possible(const EAbilityType ability, bool quiet)
 {
     return _check_ability_possible(get_ability_def(ability), quiet);
 }
@@ -2547,17 +2547,17 @@ bool check_ability_possible(const ability_type ability, bool quiet)
 class ability_targeting_behaviour : public targeting_behaviour
 {
 public:
-    ability_targeting_behaviour(ability_type _abil)
+    ability_targeting_behaviour(EAbilityType _abil)
         : targeting_behaviour(false), abil(_abil)
     {
     }
 
     bool targeted() override
     {
-        return !!(get_ability_flags(abil) & abflag::targeting_mask);
+        return !!(get_ability_flags(abil) & EAbilityFlags::targeting_mask);
     }
 private:
-    ability_type abil;
+    EAbilityType abil;
 };
 
 static vector<string> _desc_slouch_damage(const monster_info& mi)
@@ -2593,7 +2593,7 @@ static vector<coord_def> _find_shadowslip_affected()
 {
     vector<coord_def> targs;
 
-    monster* shadow = dithmenos_get_player_shadow();
+    Monster* shadow = dithmenos_get_player_shadow();
 
     // XXX: It is possible for this code to be called by attempting to use a
     //      quivvered Shadowslip with no shadow active. The targets would never
@@ -2627,17 +2627,17 @@ static vector<coord_def> _find_carnage_servant_targets()
     return targs;
 }
 
-unique_ptr<targeter> find_ability_targeter(ability_type ability)
+unique_ptr<Targeter> find_ability_targeter(EAbilityType ability)
 {
     switch (ability)
     {
     // Limited radius:
     case ABIL_ZIN_SANCTUARY:
     case ABIL_YRED_FATHOMLESS_SHACKLES:
-        return make_unique<targeter_radius>(&you, LOS_DEFAULT, 4);
+        return make_unique<TargeterRadius>(&you, LOS_DEFAULT, 4);
     case ABIL_TSO_CLEANSING_FLAME:
     case ABIL_WU_JIAN_HEAVENLY_STORM:
-        return make_unique<targeter_radius>(&you, LOS_SOLID, 2);
+        return make_unique<TargeterRadius>(&you, LOS_SOLID, 2);
     case ABIL_CHEIBRIADOS_TIME_BEND:
     case ABIL_USKAYAW_STOMP:
         return make_unique<targeter_maybe_radius>(&you, LOS_NO_TRANS, 1, 0, 1);
@@ -2679,7 +2679,7 @@ unique_ptr<targeter> find_ability_targeter(ability_type ability)
     case ABIL_KIKU_UNEARTH_WRETCHES:
         return make_unique<targeter_maybe_radius>(&you, LOS_NO_TRANS, 2, 0, 1);
     case ABIL_IGNIS_FOXFIRE:
-        return make_unique<targeter_radius>(&you, LOS_NO_TRANS, 2, 0, 1);
+        return make_unique<TargeterRadius>(&you, LOS_NO_TRANS, 2, 0, 1);
     case ABIL_MAKHLEB_INFERNAL_SERVANT:
         if (you.has_mutation(MUT_MAKHLEB_MARK_CARNAGE))
             return make_unique<targeter_multiposition>(&you, _find_carnage_servant_targets(), AFF_MAYBE);
@@ -2722,28 +2722,28 @@ unique_ptr<targeter> find_ability_targeter(ability_type ability)
     case ABIL_WU_JIAN_SERPENTS_LASH:
     case ABIL_IGNIS_FIERY_ARMOUR:
     case ABIL_IGNIS_RISING_FLAME:
-        return make_unique<targeter_radius>(&you, LOS_SOLID_SEE, 0);
+        return make_unique<TargeterRadius>(&you, LOS_SOLID_SEE, 0);
 
     case ABIL_HEPLIAKLQANA_IDEALISE:
     {
-        monster *ancestor = hepliaklqana_ancestor_mon();
+        Monster *ancestor = hepliaklqana_ancestor_mon();
         if (ancestor && you.can_see(*ancestor))
-            return make_unique<targeter_radius>(ancestor, LOS_SOLID_SEE, 0);
+            return make_unique<TargeterRadius>(ancestor, LOS_SOLID_SEE, 0);
         else
-            return make_unique<targeter_radius>(&you, LOS_SOLID_SEE, 0);
+            return make_unique<TargeterRadius>(&you, LOS_SOLID_SEE, 0);
     }
 
     case ABIL_YRED_BIND_SOUL:
-        return make_unique<targeter_bind_soul>();
+        return make_unique<TargeterBindSoul>();
 
     case ABIL_CHEIBRIADOS_SLOUCH:
-        return make_unique<targeter_slouch>();
+        return make_unique<TargeterSlouch>();
 
     case ABIL_DITHMENOS_APHOTIC_MARIONETTE:
-        return make_unique<targeter_marionette>();
+        return make_unique<TargeterMarionette>();
 
     case ABIL_KIKU_SIGN_OF_RUIN:
-        return make_unique<targeter_smite>(&you, LOS_RADIUS, 2, 2);
+        return make_unique<TargeterSmite>(&you, LOS_RADIUS, 2, 2);
 
     default:
         break;
@@ -2751,7 +2751,7 @@ unique_ptr<targeter> find_ability_targeter(ability_type ability)
 
     if (ability_to_zap(ability) != NUM_ZAPS)
     {
-        return make_unique<targeter_beam>(&you, ability_range(ability),
+        return make_unique<TargeterBeam>(&you, ability_range(ability),
                                           ability_to_zap(ability),
                                           _ability_zap_pow(ability), 0, 0);
     }
@@ -2759,7 +2759,7 @@ unique_ptr<targeter> find_ability_targeter(ability_type ability)
     return nullptr;
 }
 
-static const vector<pop_entry> pop_dragons =
+static const vector<PopEntry> pop_dragons =
 {
   {  0,  13,  100, FALL, MONS_STEAM_DRAGON },
   {  0,  15,  100, PEAK, MONS_ACID_DRAGON },
@@ -2778,7 +2778,7 @@ static const vector<pop_entry> pop_dragons =
   { 24,  30,  100, RISE, MONS_GOLDEN_DRAGON },
 };
 
-static bool _dragon_mask_veto_mon(monster_type mon)
+static bool _dragon_mask_veto_mon(EMonsterType mon)
 {
    // Don't summon any beast that would anger your god.
     return god_hates_monster(mon);
@@ -2788,7 +2788,7 @@ static bool _invoke_dragons()
 {
     bool made_mons = false;
     // Invoke mon-pick with our custom list
-    monster_type mon = pick_monster_from(pop_dragons,
+    EMonsterType mon = pick_monster_from(pop_dragons,
                                          you.get_experience_level(),
                                          _dragon_mask_veto_mon);
     mgen_data mg(mon, BEH_FRIENDLY, you.pos(), MHITYOU, MG_AUTOFOE);
@@ -2801,30 +2801,30 @@ static bool _invoke_dragons()
     return made_mons;
 }
 
-bool ability_has_targeter(ability_type abil)
+bool ability_has_targeter(EAbilityType abil)
 {
     return bool(find_ability_targeter(abil));
 }
 
-static bool _not_free_religious_ability(ability_type ability)
+static bool _not_free_religious_ability(EAbilityType ability)
 {
-    const ability_def& abil = get_ability_def(ability);
+    const AbilityDef& abil = get_ability_def(ability);
     return is_religious_ability(abil.ability)
-               && (abil.piety_cost || (abil.flags & abflag::exhaustion)
-                   || (abil.flags & abflag::max_hp_drain)
+               && (abil.piety_cost || (abil.flags & EAbilityFlags::exhaustion)
+                   || (abil.flags & EAbilityFlags::max_hp_drain)
                    || (abil.ability == ABIL_ZIN_RECITE)
-                   || (abil.flags & abflag::card) || (abil.flags & abflag::gold)
-                   || (abil.flags & abflag::sacrifice)
-                   || (abil.flags & abflag::torment)
-                   || (abil.flags & abflag::injury) || abil.get_hp_cost() > 0
+                   || (abil.flags & EAbilityFlags::card) || (abil.flags & EAbilityFlags::gold)
+                   || (abil.flags & EAbilityFlags::sacrifice)
+                   || (abil.flags & EAbilityFlags::torment)
+                   || (abil.flags & EAbilityFlags::injury) || abil.get_hp_cost() > 0
                    || abil.get_mp_cost() > 0);
 }
 
-bool activate_talent(const talent& tal, dist *target)
+bool activate_talent(const Talent& tal, dist *target)
 {
-    const ability_def& abil = get_ability_def(tal.which);
+    const AbilityDef& abil = get_ability_def(tal.which);
 
-    bolt beam;
+    Bolt beam;
     dist target_local;
     if (!target)
         target = &target_local;
@@ -2838,8 +2838,8 @@ bool activate_talent(const talent& tal, dist *target)
     const int range = ability_range(abil.ability);
     beam.range = range;
 
-    bool is_targeted = !!(abil.flags & abflag::targeting_mask);
-    unique_ptr<targeter> hitfunc = find_ability_targeter(abil.ability);
+    bool is_targeted = !!(abil.flags & EAbilityFlags::targeting_mask);
+    unique_ptr<Targeter> hitfunc = find_ability_targeter(abil.ability);
 
     if (is_targeted
         || hitfunc
@@ -2851,15 +2851,15 @@ bool activate_talent(const talent& tal, dist *target)
         direction_chooser_args args;
 
         args.hitfunc = hitfunc.get();
-        args.restricts = testbits(abil.flags, abflag::target) ? DIR_ENFORCE_RANGE
+        args.restricts = testbits(abil.flags, EAbilityFlags::target) ? DIR_ENFORCE_RANGE
                                                               : DIR_NONE;
         args.mode = TARG_HOSTILE;
         args.range = range;
-        args.needs_path = !testbits(abil.flags, abflag::target);
+        args.needs_path = !testbits(abil.flags, EAbilityFlags::target);
         args.top_prompt = make_stringf("%s: <w>%s</w>",
                                        is_targeted ? "Aiming" : "Activating",
                                        ability_name(abil.ability).c_str());
-        targeter_beam* beamfunc = dynamic_cast<targeter_beam*>(hitfunc.get());
+        TargeterBeam* beamfunc = dynamic_cast<TargeterBeam*>(hitfunc.get());
         if (beamfunc && beamfunc->beam.hit > 0 && !beamfunc->beam.is_explosion)
             args.get_desc_func = bind(desc_beam_hit_chance, placeholders::_1, hitfunc.get());
         else if (abil.ability == ABIL_YRED_BIND_SOUL)
@@ -2871,7 +2871,7 @@ bool activate_talent(const talent& tal, dist *target)
             args.get_desc_func = bind(_desc_marionette_spells, placeholders::_1);
             // Calculate and cache what spells are usable by each target in
             // screen so that this doesn't get recalculated numerous times as
-            // the player interacts with the targeter.
+            // the player interacts with the Targeter.
             dithmenos_cache_marionette_viability();
         }
 
@@ -2889,7 +2889,7 @@ bool activate_talent(const talent& tal, dist *target)
             args.show_floor_desc = true;
             args.show_boring_feats = false;
         }
-        args.self = testbits(abil.flags, abflag::not_self) ?
+        args.self = testbits(abil.flags, EAbilityFlags::not_self) ?
             confirm_prompt_type::cancel : confirm_prompt_type::none;
 
         if (!spell_direction(*target, beam, &args))
@@ -2898,7 +2898,7 @@ bool activate_talent(const talent& tal, dist *target)
             return false;
         }
 
-        if (testbits(abil.flags, abflag::not_self) && target->isMe())
+        if (testbits(abil.flags, EAbilityFlags::not_self) && target->isMe())
         {
             canned_msg(MSG_UNTHINKING_ACT);
             crawl_state.zero_turns_taken();
@@ -2922,10 +2922,10 @@ bool activate_talent(const talent& tal, dist *target)
     if (hp_cost)
         pay_hp(hp_cost);
 
-    const spret ability_result = _do_ability(abil, fail, target, beam);
+    const ESpret ability_result = _do_ability(abil, fail, target, beam);
     switch (ability_result)
     {
-        case spret::success:
+        case ESpret::success:
         {
             ASSERT(!fail);
             practise_using_ability(abil.ability);
@@ -2950,7 +2950,7 @@ bool activate_talent(const talent& tal, dist *target)
             }
 
             // XXX: Merge Dismiss Apostle #1/2/3 into a single count
-            ability_type log_type = abil.ability;
+            EAbilityType log_type = abil.ability;
             if (log_type == ABIL_BEOGH_DISMISS_APOSTLE_2
                 || log_type == ABIL_BEOGH_DISMISS_APOSTLE_3)
             {
@@ -2960,8 +2960,8 @@ bool activate_talent(const talent& tal, dist *target)
             count_action(tal.is_invocation ? CACT_INVOKE : CACT_ABIL, log_type);
             return true;
         }
-        case spret::fail:
-            if (!testbits(abil.flags, abflag::quiet_fail))
+        case ESpret::fail:
+            if (!testbits(abil.flags, EAbilityFlags::quiet_fail))
                 mpr("You fail to use your ability.");
             you.turn_is_over = true;
             if (mp_cost)
@@ -2969,14 +2969,14 @@ bool activate_talent(const talent& tal, dist *target)
             if (hp_cost)
                 refund_hp(hp_cost);
             return false;
-        case spret::abort:
+        case ESpret::abort:
             crawl_state.zero_turns_taken();
             if (mp_cost)
                 refund_mp(mp_cost);
             if (hp_cost)
                 refund_hp(hp_cost);
             return false;
-        case spret::none:
+        case ESpret::none:
         default:
             die("Weird ability return type");
             return false;
@@ -3005,7 +3005,7 @@ static bool _evoke_orb_of_dispater(dist *target)
     int power = _orb_of_dispater_power();
 
     if (your_spells(SPELL_HURL_DAMNATION, power, false, nullptr, target)
-        == spret::abort)
+        == ESpret::abort)
     {
         return false;
     }
@@ -3018,7 +3018,7 @@ static bool _evoke_staff_of_olgreb(dist *target)
     int power = div_rand_round(20 + you.skill(SK_EVOCATIONS, 20), 4);
 
     if (your_spells(SPELL_OLGREBS_TOXIC_RADIANCE, power, false, nullptr, target)
-        == spret::abort)
+        == ESpret::abort)
     {
         return false;
     }
@@ -3026,9 +3026,9 @@ static bool _evoke_staff_of_olgreb(dist *target)
     return true;
 }
 
-static vector<monster*> _get_siphon_victims(bool known)
+static vector<Monster*> _get_siphon_victims(bool known)
 {
-    vector<monster*> victims;
+    vector<Monster*> victims;
     for (monster_near_iterator mi(you.pos(), LOS_NO_TRANS); mi; ++mi)
     {
         if (grid_distance(you.pos(), mi->pos()) <= siphon_essence_range()
@@ -3041,20 +3041,20 @@ static vector<monster*> _get_siphon_victims(bool known)
     return victims;
 }
 
-static spret _siphon_essence(bool fail)
+static ESpret _siphon_essence(bool fail)
 {
     if (_get_siphon_victims(true).empty()
         && !yesno("There are no victims visible. Siphon anyway?", true, 'n'))
     {
         canned_msg(MSG_OK);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     fail_check();
 
     int damage = 0;
     bool seen = false;
-    for (monster* mon : _get_siphon_victims(false))
+    for (Monster* mon : _get_siphon_victims(false))
     {
         const int dam = mon->hit_points / 2;
         mon->hurt(&you, dam, BEAM_TORMENT_DAMAGE /*dubious*/);
@@ -3072,7 +3072,7 @@ static spret _siphon_essence(bool fail)
     if (!damage)
     {
         canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::success;
+        return ESpret::success;
     }
 
     if (seen)
@@ -3081,7 +3081,7 @@ static spret _siphon_essence(bool fail)
         mpr("You feel stolen life flooding into you from an unseen source!");
 
     if (you.hp == you.hp_max)
-        return spret::success;
+        return ESpret::success;
 
     // no death's door check because death form is incompatible with doors
     // TODO: move this into transform.cc, use proper scaling and scale meaningfully
@@ -3089,7 +3089,7 @@ static spret _siphon_essence(bool fail)
     const int healing = div_rand_round(min(damage, skillcap) * 2, 3); // max 67
     inc_hp(healing);
     canned_msg(MSG_GAIN_HEALTH);
-    return spret::success;
+    return ESpret::success;
 }
 
 /**
@@ -3122,22 +3122,22 @@ int draconian_breath_power(int shapeshifting_skill)
     return power;
 }
 
-static spret _do_draconian_breath(const ability_def& abil, dist *target, bool fail)
+static ESpret _do_draconian_breath(const AbilityDef& abil, dist *target, bool fail)
 {
-    spret result = spret::abort;
+    ESpret result = ESpret::abort;
 
     const int pow = draconian_breath_power();
 
     result = your_spells(breath_to_spell[abil.ability], pow,
                             false, nullptr, target, fail);
 
-    if (result == spret::success)
+    if (result == ESpret::success)
         you.props[DRACONIAN_BREATH_USES_KEY].get_int() -= 1;
 
     return result;
 }
 
-static spret _do_cacophony()
+static ESpret _do_cacophony()
 {
     vector<item_def*> eq = you.equipment.get_slot_items(SLOT_HAUNTED_AUX);
 
@@ -3154,7 +3154,7 @@ static spret _do_cacophony()
             if (!did_something)
             {
                 canned_msg(MSG_NOTHING_HAPPENS);
-                return spret::abort;
+                return ESpret::abort;
             }
         }
 
@@ -3163,7 +3163,7 @@ static spret _do_cacophony()
         mg.set_summoned(&you, MON_SUMM_CACOPHONY, 0, false);
         mg.set_range(1, 3);
         mg.hd = you.experience_level * 2 / 3 + (item->plus * 2);
-        monster* armour = create_monster(mg);
+        Monster* armour = create_monster(mg);
         if (!armour)
             continue;
 
@@ -3180,14 +3180,14 @@ static spret _do_cacophony()
     if (!did_something)
     {
         canned_msg(MSG_NOTHING_HAPPENS);
-        return spret::abort;
+        return ESpret::abort;
     }
 
     you.duration[DUR_CACOPHONY] = random_range(300, 400);
     you.props[CACOPHONY_XP_KEY] = 150;
     mpr("You send your armour flying and begin to make an unholy cacophony!");
 
-    return spret::success;
+    return ESpret::success;
 }
 
 class targeter_banishment : public targeter_multimonster
@@ -3208,13 +3208,13 @@ public:
  * Use an ability.
  *
  * @param abil The actual ability used.
- * @param fail If true, the ability is doomed to fail, and spret::fail will
- * be returned if the ability is not spret::aborted.
- * @returns Whether the spell succeeded (spret::success), failed (spret::fail),
- *  or was canceled (spret::abort). Never returns spret::none.
+ * @param fail If true, the ability is doomed to fail, and ESpret::fail will
+ * be returned if the ability is not ESpret::aborted.
+ * @returns Whether the spell succeeded (ESpret::success), failed (ESpret::fail),
+ *  or was canceled (ESpret::abort). Never returns ESpret::none.
  */
-static spret _do_ability(const ability_def& abil, bool fail, dist *target,
-                         bolt& beam)
+static ESpret _do_ability(const AbilityDef& abil, bool fail, dist *target,
+                         Bolt& beam)
 {
     // Note: the costs will not be applied until after this switch
     // statement... it's assumed that only failures have returned! - bwr
@@ -3249,32 +3249,32 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
         if (you.can_do_shaft_ability(false))
         {
             if (cancel_harmful_move())
-                return spret::abort;
+                return ESpret::abort;
 
             if (beogh_cancel_leaving_floor())
-                return spret::abort;
+                return ESpret::abort;
 
             if (yesno("Are you sure you want to shaft yourself?", true, 'n'))
                 start_delay<ShaftSelfDelay>(1);
             else
             {
                 canned_msg(MSG_OK);
-                return spret::abort;
+                return ESpret::abort;
             }
         }
         else
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_HOP:
         if (_can_hop(false))
             return frog_hop(fail, target);
         else
-            return spret::abort;
+            return ESpret::abort;
 
     case ABIL_BLINKBOLT:
         if (!_can_blinkbolt(false))
-            return spret::abort;
+            return ESpret::abort;
         {
             const int power = get_form()->get_level(200) / 27;
             return your_spells(SPELL_BLINKBOLT, power, false, nullptr, target);
@@ -3288,7 +3288,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
         int power = 10 + you.experience_level;
 
         if (!player_tracer(ZAP_SPIT_POISON, power, beam))
-            return spret::abort;
+            return ESpret::abort;
         else
         {
             fail_check();
@@ -3309,20 +3309,20 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
                                 [=](){return true;});
 
             if (success == OPER_NONE)
-                return spret::abort;
+                return ESpret::abort;
 
             if (god_hates_item(*wpn))
             {
                 mprf(MSGCH_WARN, "%s forbids using such a weapon!",
                      god_name(you.religion).c_str());
-                return spret::abort;
+                return ESpret::abort;
             }
 
             // Currently allowing all unrand weapons, though some are *unsafe*.
             // Is it okay if the player knowingly imprints something
             // dangerous-but-fun? Maybe?
 
-            if (monster* paragon = find_player_paragon())
+            if (Monster* paragon = find_player_paragon())
                 paragon->del_ench(ENCH_SUMMON_TIMER);
 
             item_def replica = item_def(*wpn);
@@ -3343,14 +3343,14 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
 
     case ABIL_BREATHE_POISON:
     {
-        spret result = spret::abort;
+        ESpret result = ESpret::abort;
         int cooldown = 3 + random2(10) + random2(30 - you.experience_level);
 
         result = zapping(ability_to_zap(abil.ability),
                          _ability_zap_pow(abil.ability), beam, true,
                          "You exhale a blast of poison gas.", fail);
 
-        if (result == spret::success)
+        if (result == ESpret::success)
             you.increase_duration(DUR_BREATH_WEAPON, cooldown);
 
         return result;
@@ -3373,12 +3373,12 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
 
     case ABIL_EVOKE_DISPATER:
         if (!_evoke_orb_of_dispater(target))
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_EVOKE_OLGREB:
         if (!_evoke_staff_of_olgreb(target))
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     // DEMONIC POWERS:
@@ -3391,9 +3391,9 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
 
     case ABIL_EVOKE_TURN_INVISIBLE:     // cloaks, randarts
         if (!invis_allowed())
-            return spret::abort;
+            return ESpret::abort;
         if (Options.show_invis_targeter && !invisibility_target_check("Confirm evoke"))
-            return spret::abort;
+            return ESpret::abort;
         if (_invis_causes_drain())
             drain_player(40, false, true); // yes, before the fail check!
         fail_check();
@@ -3402,13 +3402,13 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
 
     case ABIL_END_TRANSFORMATION:
         if (transforming_is_unsafe(you.default_form))
-            return spret::abort;
+            return ESpret::abort;
         return_to_default_form();
         break;
 
     case ABIL_INVENT_GIZMO:
         if (!coglin_invent_gizmo())
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_CACOPHONY:
@@ -3449,7 +3449,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
         else
         {
             canned_msg(MSG_OK);
-            return spret::abort;
+            return ESpret::abort;
         }
         break;
     }
@@ -3468,7 +3468,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
 
     case ABIL_ZIN_DONATE_GOLD:
         if (!zin_donate_gold())
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_TSO_DIVINE_SHIELD:
@@ -3478,15 +3478,15 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
 
     case ABIL_TSO_CLEANSING_FLAME:
     {
-        targeter_radius hitfunc(&you, LOS_SOLID, 2);
+        TargeterRadius hitfunc(&you, LOS_SOLID, 2);
         {
             if (stop_attack_prompt(hitfunc, "invoke Cleansing Flame",
-                                   [](const actor *act)
+                                   [](const Actor *act)
                                      {
                                         return act->res_holy_energy() < 3;
                                      }))
             {
-                return spret::abort;
+                return ESpret::abort;
             }
         }
         fail_check();
@@ -3502,7 +3502,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
         simple_god_message(" will bless one of your weapons.");
         // included in default force_more_message
         if (!bless_weapon(GOD_SHINING_ONE, SPWPN_HOLY_WRATH, YELLOW))
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_KIKU_UNEARTH_WRETCHES:
@@ -3519,12 +3519,12 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
         simple_god_message(" will bloody one of your weapons with pain.");
         // included in default force_more_message
         if (!bless_weapon(GOD_KIKUBAAQUDGHA, SPWPN_PAIN, RED))
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_KIKU_GIFT_CAPSTONE_SPELLS:
         if (!kiku_gift_capstone_spells())
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_YRED_RECALL_UNDEAD_HARVEST:
@@ -3538,11 +3538,11 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
 
     case ABIL_YRED_HURL_TORCHLIGHT:
     {
-        spret result = your_spells(SPELL_HURL_TORCHLIGHT,
+        ESpret result = your_spells(SPELL_HURL_TORCHLIGHT,
                                    _yred_hurl_torchlight_power(),
                                    false, nullptr, target, fail);
 
-        if (result == spret::success)
+        if (result == ESpret::success)
             you.props[YRED_TORCH_POWER_KEY].get_int() -= 1;
 
         return result;
@@ -3559,7 +3559,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
 
     case ABIL_YRED_BIND_SOUL:
     {
-        monster* mons = monster_at(beam.target);
+        Monster* mons = monster_at(beam.target);
 
         if (mons && you.can_see(*mons) && mons->is_illusion())
         {
@@ -3568,7 +3568,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
                  mons->name(DESC_ITS).c_str(),
                  mons->pronoun(PRONOUN_SUBJECTIVE).c_str());
             // Still costs a turn to gain the information.
-            return spret::success;
+            return ESpret::success;
         }
 
         fail_check();
@@ -3617,12 +3617,12 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
 
     case ABIL_OKAWARU_GIFT_WEAPON:
         if (!okawaru_gift_weapon())
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_OKAWARU_GIFT_ARMOUR:
         if (!okawaru_gift_armour())
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_MAKHLEB_ANNIHILATION:
@@ -3637,7 +3637,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
             && get_dist_to_nearest_monster() > you.current_vision)
         {
             mprf("You can't see any nearby targets.");
-            return spret::abort;
+            return ESpret::abort;
         }
 
         // XXX: Chosen as representative 'neither flies nor resists poison'
@@ -3647,7 +3647,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
         if (!you.has_mutation(MUT_MAKHLEB_MARK_CARNAGE)
             && !player_summon_check({MONS_ORANGE_DEMON, MONS_BLIZZARD_DEMON}))
         {
-            return spret::abort;
+            return ESpret::abort;
         }
 
         fail_check();
@@ -3692,7 +3692,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
         if (cast_selective_amnesia() <= 0)
         {
             canned_msg(MSG_OK);
-            return spret::abort;
+            return ESpret::abort;
         }
         break;
 
@@ -3734,7 +3734,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
 
     case ABIL_LUGONU_ABYSS_EXIT:
         if (cancel_harmful_move(false))
-            return spret::abort;
+            return ESpret::abort;
         fail_check();
         down_stairs(DNGN_EXIT_ABYSS);
         break;
@@ -3751,12 +3751,12 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
                                   zap_ench_power(ZAP_BANISHMENT, pow, false),
                                   &btarg);
         if (!spell_direction(*target, beam, &args))
-            return spret::abort;
+            return ESpret::abort;
 
         if (beam.target == you.pos())
         {
             mpr("You cannot banish yourself!");
-            return spret::abort;
+            return ESpret::abort;
         }
 
         fail_check();
@@ -3772,7 +3772,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
     case ABIL_LUGONU_ABYSS_ENTER:
     {
         if (cancel_harmful_move(false))
-            return spret::abort;
+            return ESpret::abort;
         fail_check();
         // Deflate HP.
         dec_hp(random2avg(you.hp, 2), false);
@@ -3787,27 +3787,27 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
                            "corruption of the Abyss.");
         // included in default force_more_message
         if (!bless_weapon(GOD_LUGONU, SPWPN_DISTORTION, MAGENTA))
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_NEMELEX_DRAW_DESTRUCTION:
         if (!deck_draw(DECK_OF_DESTRUCTION))
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_NEMELEX_DRAW_ESCAPE:
         if (!deck_draw(DECK_OF_ESCAPE))
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_NEMELEX_DRAW_SUMMONING:
         if (!deck_draw(DECK_OF_SUMMONING))
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_NEMELEX_DRAW_STACK:
         if (!deck_draw(DECK_STACK))
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_NEMELEX_TRIPLE_DRAW:
@@ -3846,7 +3846,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
 
     case ABIL_BEOGH_BLOOD_FOR_BLOOD:
         if (stop_summoning_prompt())
-            return spret::abort;
+            return ESpret::abort;
         fail_check();
         beogh_blood_for_blood();
         break;
@@ -3900,12 +3900,12 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
 
     case ABIL_ASHENZARI_CURSE:
         if (!ashenzari_curse_item())
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_ASHENZARI_UNCURSE:
         if (!ashenzari_uncurse_item())
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_DITHMENOS_SHADOWSLIP:
@@ -3927,7 +3927,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
 
     case ABIL_GOZAG_BRIBE_BRANCH:
         if (!gozag_bribe_branch())
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_QAZLAL_UPHEAVAL:
@@ -3958,12 +3958,12 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
     case ABIL_RU_SACRIFICE_RESISTANCE:
     case ABIL_RU_SACRIFICE_FORMS:
         if (!ru_do_sacrifice(abil.ability))
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_RU_REJECT_SACRIFICES:
         if (!ru_reject_sacrifices())
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_RU_DRAW_OUT_POWER:
@@ -3973,33 +3973,33 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
 
     case ABIL_RU_POWER_LEAP:
         if (_abort_if_stationary() || cancel_harmful_move())
-            return spret::abort;
+            return ESpret::abort;
         if (!ru_power_leap()) // TODO dist arg
-            return spret::abort;
+            return ESpret::abort;
         you.increase_duration(DUR_EXHAUSTED, 18 + random2(8));
         break;
 
     case ABIL_RU_APOCALYPSE:
         if (!ru_apocalypse())
-            return spret::abort;
+            return ESpret::abort;
         you.increase_duration(DUR_EXHAUSTED, 30 + random2(20));
         break;
 
     case ABIL_USKAYAW_STOMP:
         if (!uskayaw_stomp())
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_USKAYAW_LINE_PASS:
         if (_abort_if_stationary() || cancel_harmful_move())
-            return spret::abort;
+            return ESpret::abort;
         if (!uskayaw_line_pass()) // TODO dist arg
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_USKAYAW_GRAND_FINALE:
         if (cancel_harmful_move(false))
-            return spret::abort;
+            return ESpret::abort;
         return uskayaw_grand_finale(fail); // TODO dist arg
 
     case ABIL_HEPLIAKLQANA_IDEALISE:
@@ -4017,7 +4017,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
     case ABIL_HEPLIAKLQANA_TYPE_BATTLEMAGE:
     case ABIL_HEPLIAKLQANA_TYPE_HEXER:
         if (!hepliaklqana_choose_ancestor_type(abil.ability))
-            return spret::abort;
+            return ESpret::abort;
         break;
 
     case ABIL_HEPLIAKLQANA_IDENTITY:
@@ -4028,7 +4028,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
         mprf(MSGCH_GOD, "Your muscles tense, ready for explosive movement...");
         you.attribute[ATTR_SERPENTS_LASH] = 2;
         you.redraw_status_lights = true;
-        return spret::success;
+        return ESpret::success;
 
     case ABIL_WU_JIAN_HEAVENLY_STORM:
         fail_check();
@@ -4040,19 +4040,19 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
 
     case ABIL_IGNIS_FIERY_ARMOUR:
         fiery_armour();
-        return spret::success;
+        return ESpret::success;
 
     case ABIL_IGNIS_FOXFIRE:
         return foxfire_swarm();
 
     case ABIL_IGNIS_RISING_FLAME:
         if (!_can_rising_flame(false))
-            return spret::abort;
+            return ESpret::abort;
         mpr("You begin to rise into the air.");
         // slightly faster than teleport
         you.set_duration(DUR_RISING_FLAME, 2 + random2(3));
         you.one_time_ability_used.set(GOD_IGNIS);
-        return spret::success;
+        return ESpret::success;
 
     case ABIL_RENOUNCE_RELIGION:
         if (yesno("Really renounce your faith, foregoing its fabulous benefits?",
@@ -4064,7 +4064,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
         else
         {
             canned_msg(MSG_OK);
-            return spret::abort;
+            return ESpret::abort;
         }
         break;
 
@@ -4075,7 +4075,7 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
             spare_beogh_convert();
             break;
         }
-        return spret::abort;
+        return ESpret::abort;
 
 #ifdef WIZARD
     case ABIL_WIZ_BUILD_TERRAIN:
@@ -4084,19 +4084,19 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
         if (!wizard_create_feature(*target,
                         static_cast<dungeon_feature_type>(last_feat), false))
         {
-            return spret::abort;
+            return ESpret::abort;
         }
         break;
     }
     case ABIL_WIZ_CLEAR_TERRAIN:
         if (!wizard_create_feature(*target, DNGN_FLOOR, false))
-            return spret::abort;
+            return ESpret::abort;
         break;
     case ABIL_WIZ_SET_TERRAIN:
     {
         auto feat = wizard_select_feature(false);
         if (feat == DNGN_UNSEEN)
-            return spret::abort;
+            return ESpret::abort;
         you.props[WIZ_LAST_FEATURE_TYPE_PROP] = static_cast<int>(feat);
         mprf("Now building '%s'", dungeon_feature_name(feat));
         break;
@@ -4110,12 +4110,12 @@ static spret _do_ability(const ability_def& abil, bool fail, dist *target,
         die("invalid ability");
     }
 
-    return spret::success;
+    return ESpret::success;
 }
 
 // Pay piety and time costs, and flush UI for HP/MP costs which have already
 // been paid.
-static void _finalize_ability_costs(const ability_def& abil, int mp_cost, int hp_cost)
+static void _finalize_ability_costs(const AbilityDef& abil, int mp_cost, int hp_cost)
 {
     const int piety_cost = abil.piety_cost.cost();
 
@@ -4137,7 +4137,7 @@ static void _finalize_ability_costs(const ability_def& abil, int mp_cost, int hp
 
     // wall jump handles its own timing, because it can be instant if
     // serpent's lash is activated.
-    if (abil.flags & abflag::instant)
+    if (abil.flags & EAbilityFlags::instant)
     {
         you.turn_is_over = false;
         you.elapsed_time_at_last_input = you.elapsed_time;
@@ -4148,7 +4148,7 @@ static void _finalize_ability_costs(const ability_def& abil, int mp_cost, int hp
         you.turn_is_over = true;
 }
 
-int choose_ability_menu(const vector<talent>& talents)
+int choose_ability_menu(const vector<Talent>& talents)
 {
     // TODO: refactor this into a proper subclass
     ToggleableMenu abil_menu(MF_SINGLESELECT | MF_ANYPRINTABLE
@@ -4278,7 +4278,7 @@ int choose_ability_menu(const vector<talent>& talents)
 }
 
 
-string describe_talent(const talent& tal)
+string describe_talent(const Talent& tal)
 {
     ASSERT(tal.which != ABIL_NON_ABILITY);
 
@@ -4292,26 +4292,26 @@ string describe_talent(const talent& tal)
     return trimmed_string(desc.str());
 }
 
-static void _add_talent(vector<talent>& vec, const ability_type ability)
+static void _add_talent(vector<Talent>& vec, const EAbilityType ability)
 {
-    const talent t = get_talent(ability);
+    const Talent t = get_talent(ability);
     if (t.which != ABIL_NON_ABILITY)
         vec.push_back(t);
 }
 
-bool is_religious_ability(ability_type abil)
+bool is_religious_ability(EAbilityType abil)
 {
     // ignores abandon religion / convert to beogh
     return abil >= ABIL_FIRST_RELIGIOUS_ABILITY
         && abil <= ABIL_LAST_RELIGIOUS_ABILITY;
 }
 
-bool is_card_ability(ability_type abil)
+bool is_card_ability(EAbilityType abil)
 {
-    return testbits(get_ability_def(abil).flags, abflag::card);
+    return testbits(get_ability_def(abil).flags, EAbilityFlags::card);
 }
 
-bool player_has_ability(ability_type abil, bool include_unusable)
+bool player_has_ability(EAbilityType abil, bool include_unusable)
 {
 #ifdef WIZARD
     if (abil >= ABIL_FIRST_WIZ)
@@ -4420,14 +4420,14 @@ bool player_has_ability(ability_type abil, bool include_unusable)
  * abilities (affect by e.g. penance or silence).
  * @param include_unusable If true, abilities that are currently unusable will
  *                         be included.
- * @return  A vector of talent structs.
+ * @return  A vector of Talent structs.
  */
-vector<talent> your_talents(bool include_unusable, bool ignore_piety)
+vector<Talent> your_talents(bool include_unusable, bool ignore_piety)
 {
-    vector<talent> talents;
+    vector<Talent> talents;
 
-    // TODO: can we just iterate over ability_type?
-    vector<ability_type> check_order =
+    // TODO: can we just iterate over EAbilityType?
+    vector<EAbilityType> check_order =
         {
 #if TAG_MAJOR_VERSION == 34
             ABIL_HEAL_WOUNDS,
@@ -4480,7 +4480,7 @@ vector<talent> your_talents(bool include_unusable, bool ignore_piety)
 
 
     // player_has_ability will just brute force these anyways (TODO)
-    for (ability_type abil : get_god_abilities(include_unusable, ignore_piety,
+    for (EAbilityType abil : get_god_abilities(include_unusable, ignore_piety,
                                                include_unusable))
     {
         _add_talent(talents, abil);
@@ -4489,7 +4489,7 @@ vector<talent> your_talents(bool include_unusable, bool ignore_piety)
     // Side effect alert!
     // Find hotkeys for the non-hotkeyed talents. (XX: how does this relate
     // to the hotkey code in find_ability_slot??)
-    for (talent &tal : talents)
+    for (Talent &tal : talents)
     {
         const int index = _lookup_ability_slot(tal.which);
         if (index > -1)
@@ -4505,7 +4505,7 @@ vector<talent> your_talents(bool include_unusable, bool ignore_piety)
             bool good_key = true;
 
             // Check that it doesn't conflict with other hotkeys.
-            for (const talent &other : talents)
+            for (const Talent &other : talents)
                 if (other.hotkey == kkey)
                 {
                     good_key = false;
@@ -4535,7 +4535,7 @@ vector<talent> your_talents(bool include_unusable, bool ignore_piety)
  */
 int auto_assign_ability_slot(int slot)
 {
-    const ability_type abil_type = you.ability_letter_table[slot];
+    const EAbilityType abil_type = you.ability_letter_table[slot];
     const string abilname = lowercase_string(ability_name(abil_type));
     bool overwrite = false;
     // check to see whether we've chosen an automatic label:
@@ -4553,7 +4553,7 @@ int auto_assign_ability_slot(int slot)
             else if (isaalpha(i))
             {
                 const int index = letter_to_index(i);
-                ability_type existing_ability = you.ability_letter_table[index];
+                EAbilityType existing_ability = you.ability_letter_table[index];
 
                 if (existing_ability == ABIL_NON_ABILITY
                     || existing_ability == abil_type)
@@ -4582,7 +4582,7 @@ int auto_assign_ability_slot(int slot)
 }
 
 // Returns an index (0-51) if already assigned, -1 if not.
-static int _lookup_ability_slot(const ability_type abil)
+static int _lookup_ability_slot(const EAbilityType abil)
 {
     // Placeholder handling, part 2: The ability we have might
     // correspond to a placeholder, in which case the ability letter
@@ -4597,7 +4597,7 @@ static int _lookup_ability_slot(const ability_type abil)
 
 // Assign a new ability slot if necessary. Returns an index (0-51) if
 // successful, -1 if you should just use the next one.
-int find_ability_slot(const ability_type abil, char firstletter)
+int find_ability_slot(const EAbilityType abil, char firstletter)
 {
     // If we were already assigned a slot, use it.
     int had_slot = _lookup_ability_slot(abil);
@@ -4721,17 +4721,17 @@ int find_ability_slot(const ability_type abil, char firstletter)
 }
 
 
-vector<ability_type> get_god_abilities(bool ignore_silence, bool ignore_piety,
+vector<EAbilityType> get_god_abilities(bool ignore_silence, bool ignore_piety,
                                        bool ignore_penance)
 {
-    vector<ability_type> abilities;
+    vector<EAbilityType> abilities;
     if (you_worship(GOD_RU) && you.props.exists(AVAILABLE_SAC_KEY))
     {
         bool any_sacrifices = false;
         for (const auto& store : you.props[AVAILABLE_SAC_KEY].get_vector())
         {
             any_sacrifices = true;
-            abilities.push_back(static_cast<ability_type>(store.get_int()));
+            abilities.push_back(static_cast<EAbilityType>(store.get_int()));
         }
         if (any_sacrifices)
             abilities.push_back(ABIL_RU_REJECT_SACRIFICES);
@@ -4751,7 +4751,7 @@ vector<ability_type> get_god_abilities(bool ignore_silence, bool ignore_piety,
              anc_type <= ABIL_HEPLIAKLQANA_LAST_TYPE;
              ++anc_type)
         {
-            abilities.push_back(static_cast<ability_type>(anc_type));
+            abilities.push_back(static_cast<EAbilityType>(anc_type));
         }
     }
 
@@ -4769,7 +4769,7 @@ vector<ability_type> get_god_abilities(bool ignore_silence, bool ignore_piety,
              deck <= ABIL_NEMELEX_LAST_DECK;
              ++deck)
         {
-            abilities.push_back(static_cast<ability_type>(deck));
+            abilities.push_back(static_cast<EAbilityType>(deck));
         }
         if (!you.props[NEMELEX_STACK_KEY].get_vector().empty())
             abilities.push_back(ABIL_NEMELEX_DRAW_STACK);
@@ -4779,7 +4779,7 @@ vector<ability_type> get_god_abilities(bool ignore_silence, bool ignore_piety,
     {
         if (god_power_usable(power, ignore_piety, ignore_penance))
         {
-            const ability_type abil = fixup_ability(power.abil);
+            const EAbilityType abil = fixup_ability(power.abil);
             ASSERT(abil != ABIL_NON_ABILITY);
             abilities.push_back(abil);
         }
@@ -4791,7 +4791,7 @@ vector<ability_type> get_god_abilities(bool ignore_silence, bool ignore_piety,
 void swap_ability_slots(int index1, int index2, bool silent)
 {
     // Swap references in the letter table.
-    ability_type tmp = you.ability_letter_table[index2];
+    EAbilityType tmp = you.ability_letter_table[index2];
     you.ability_letter_table[index2] = you.ability_letter_table[index1];
     you.ability_letter_table[index1] = tmp;
 
@@ -4809,7 +4809,7 @@ void swap_ability_slots(int index1, int index2, bool silent)
  * @param ability       The ability in question.
  * @return              The skill that governs the ability, or SK_NONE.
  */
-skill_type abil_skill(ability_type ability)
+ESkillType abil_skill(EAbilityType ability)
 {
     ASSERT(ability != ABIL_NON_ABILITY);
     return get_ability_def(ability).failure.skill();
@@ -4822,7 +4822,7 @@ skill_type abil_skill(ability_type ability)
  * @param ability       The ability in question.
  * @return              A 'magnitude' for the ability, probably < 10.
  */
-int abil_skill_weight(ability_type ability)
+int abil_skill_weight(EAbilityType ability)
 {
     ASSERT(ability != ABIL_NON_ABILITY);
     // This is very loosely modelled on a legacy model; fairly arbitrary.
@@ -4833,14 +4833,14 @@ int abil_skill_weight(ability_type ability)
 
 
 ////////////////////////////////////////////////////////////////////////
-// generic_cost
+// GenericCost
 
-int generic_cost::cost() const
+int GenericCost::cost() const
 {
     return base + (add > 0 ? random2avg(add, rolls) : 0);
 }
 
-int scaling_cost::cost(int max) const
+int ScalingCost::cost(int max) const
 {
     return fixed_val + ((scaling_val * max + 500) / 1000);
 }

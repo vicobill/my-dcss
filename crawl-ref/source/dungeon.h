@@ -252,7 +252,7 @@ coord_def dgn_find_nearby_stair(dungeon_feature_type stair_to_find,
                                 string hatch_name = "");
 
 class mons_spec;
-monster *dgn_place_monster(mons_spec &mspec, coord_def where,
+Monster *dgn_place_monster(mons_spec &mspec, coord_def where,
                            bool force_pos = false, bool generate_awake = false,
                            bool patrolling = false);
 int dgn_place_item(const item_spec &spec,
