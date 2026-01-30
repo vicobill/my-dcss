@@ -1,0 +1,96 @@
+namespace Hmls.Gameplay
+{
+
+    // Be sure to update artp_data[] in artefact.cc. Also, _randart_propnames() in
+    // describe.cc, but order doesn't matter there. Also util/art-data.pl.
+    // Also wiz-item.cc rap_names.
+    public enum EArtefactPropType
+    {
+        ARTP_BRAND,
+        ARTP_AC,
+        ARTP_EVASION,
+        ARTP_STRENGTH,
+        ARTP_INTELLIGENCE,
+        ARTP_DEXTERITY,
+        ARTP_FIRE,
+        ARTP_COLD,
+        ARTP_ELECTRICITY,
+        ARTP_POISON,
+        ARTP_NEGATIVE_ENERGY,
+        ARTP_WILLPOWER,
+        ARTP_SEE_INVISIBLE,
+        ARTP_INVISIBLE,
+        ARTP_FLY,
+        ARTP_BLINK,
+
+        ARTP_BERSERK,
+
+        ARTP_NOISE,
+        ARTP_PREVENT_SPELLCASTING,
+
+        ARTP_CAUSE_TELEPORTATION,
+
+        ARTP_PREVENT_TELEPORTATION,
+        ARTP_ANGRY,
+
+        ARTP_METABOLISM,
+
+        ARTP_CONTAM,
+
+        ARTP_ACCURACY,
+
+        ARTP_SLAYING,
+
+        ARTP_CURSE,
+
+        ARTP_STEALTH,
+        ARTP_MAGICAL_POWER,
+        ARTP_BASE_DELAY,
+        ARTP_HP,
+        ARTP_CLARITY,
+        ARTP_BASE_ACC,
+        ARTP_BASE_DAM,
+        ARTP_RMSL,
+
+        ARTP_FOG,
+
+        ARTP_REGENERATION,
+
+        ARTP_SUSTAT,
+
+        ARTP_NO_UPGRADE,
+        ARTP_RCORR,
+        ARTP_RMUT,
+
+        ARTP_TWISTER,
+
+        ARTP_CORRODE,
+        ARTP_DRAIN,
+        ARTP_SLOW,
+        ARTP_FRAGILE,
+        ARTP_SHIELDING,
+        ARTP_HARM,
+        ARTP_RAMPAGING,
+        ARTP_ARCHMAGI,
+        ARTP_ENHANCE_CONJ,
+        ARTP_ENHANCE_HEXES,
+        ARTP_ENHANCE_SUMM,
+        ARTP_ENHANCE_NECRO,
+        ARTP_ENHANCE_TLOC,
+
+        ARTP_ENHANCE_TMUT,
+
+        ARTP_ENHANCE_FIRE,
+        ARTP_ENHANCE_ICE,
+        ARTP_ENHANCE_AIR,
+        ARTP_ENHANCE_EARTH,
+        ARTP_ENHANCE_ALCHEMY,
+        ARTP_ACROBAT,
+        ARTP_MANA_REGENERATION,
+        ARTP_WIZARDRY,
+        ARTP_ENHANCE_FORGECRAFT,
+        ARTP_SILENCE,
+        ARTP_BANE,
+        ARTP_NUM_PROPERTIES
+    };
+}

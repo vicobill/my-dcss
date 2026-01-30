@@ -1,0 +1,311 @@
+namespace Hmls.Gameplay
+{
+
+    public enum EDurationType
+    {
+        DUR_INVIS,
+        DUR_CONF,
+        DUR_PARALYSIS,
+        DUR_SLOW,
+        DUR_MESMERISED,
+        DUR_HASTE,
+        DUR_MIGHT,
+        DUR_BRILLIANCE,
+        DUR_AGILITY,
+        DUR_FLIGHT,
+        DUR_BERSERK,
+        DUR_POISONING,
+
+        DUR_CONFUSING_TOUCH,
+
+        DUR_SURE_BLADE,
+
+        DUR_CORONA,
+        DUR_DEATHS_DOOR,
+
+
+        DUR_FIRE_SHIELD,
+        DUR_BUILDING_RAGE,
+
+        DUR_EXHAUSTED,              // fatigue counter for berserk
+
+        DUR_STICKY_FLAME,
+        DUR_ICY_ARMOUR,
+
+        DUR_REPEL_MISSILES,
+        DUR_JELLY_PRAYER,
+
+        DUR_PIETY_POOL,             // distribute piety over time
+        DUR_DIVINE_VIGOUR,          // duration of Ely's Divine Vigour
+        DUR_DIVINE_STAMINA,         // duration of Zin's Divine Stamina
+        DUR_DIVINE_SHIELD,          // remaining charges of TSO's Divine Shield
+
+        DUR_REGENERATION,
+
+        DUR_SWIFTNESS,
+
+        DUR_CONTROLLED_FLIGHT,
+
+        DUR_TELEPORT,
+
+        DUR_CONTROL_TELEPORT,
+
+        DUR_BREATH_WEAPON,
+        DUR_TRANSFORMATION,
+        DUR_DEATH_CHANNEL,
+
+        DUR_DEFLECT_MISSILES,
+        DUR_PHASE_SHIFT,
+        DUR_SEE_INVISIBLE,
+        DUR_EXCRUCIATING_WOUNDS,
+
+        DUR_DEMONIC_GUARDIAN,       // demonic guardian timeout
+        DUR_POWERED_BY_DEATH,
+        DUR_SILENCE,
+
+        DUR_CONDENSATION_SHIELD,
+        DUR_MAGIC_ARMOUR,
+        DUR_GOURMAND,
+        DUR_BARGAIN,
+        DUR_INSULATION,
+
+        DUR_RESISTANCE,
+
+        DUR_SLAYING,
+
+        DUR_STEALTH,
+
+        DUR_MAGIC_SHIELD,
+
+        DUR_SLEEP,
+
+        DUR_TELEPATHY,
+
+        DUR_PETRIFIED,
+        DUR_LOWERED_WL,
+        DUR_REPEL_STAIRS_MOVE,
+        DUR_REPEL_STAIRS_CLIMB,
+        DUR_CLOUD_TRAIL,
+        DUR_SLIMIFY,
+        DUR_TIME_STEP,
+        DUR_ICEMAIL_DEPLETED,       // Wait this many turns for Icemail to return
+
+        DUR_MISLED,
+
+        DUR_QUAD_DAMAGE,
+        DUR_AFRAID,
+
+        DUR_MIRROR_DAMAGE,
+        DUR_SCRYING,
+
+        DUR_VORTEX,
+        DUR_LIQUEFYING,
+        DUR_HEROISM,
+        DUR_FINESSE,
+
+        DUR_LIFESAVING,
+
+        DUR_STUN_IMMUNITY,
+
+        DUR_DARKNESS,
+
+        DUR_PETRIFYING,
+
+        DUR_SHROUD_OF_GOLUBRIA,
+
+        DUR_VORTEX_COOLDOWN,
+
+        DUR_NAUSEA,
+
+        DUR_AMBROSIA,
+
+        DUR_TEMP_MUTATIONS,
+
+        DUR_DISJUNCTION,
+        DUR_VEHUMET_GIFT,
+
+        DUR_BATTLESPHERE,
+
+        DUR_SENTINEL_MARK,
+        DUR_SICKENING,
+        DUR_FLOODED,
+
+        DUR_WATER_HOLD_IMMUNITY,
+
+        DUR_FLAYED,
+
+        DUR_RETCHING,
+
+        DUR_WEAK,
+        DUR_DIMENSION_ANCHOR,
+
+        DUR_ANTIMAGIC,
+        DUR_SPIRIT_HOWL,
+        DUR_INFUSION,
+
+        DUR_FUGUE,
+
+        DUR_SONG_OF_SHIELDING,
+
+        DUR_TOXIC_RADIANCE,
+        DUR_RECITE,
+        DUR_CONSTRICTED,
+
+        DUR_SLEEP_IMMUNITY,
+
+        DUR_FIRE_VULN,
+        DUR_ELIXIR,
+
+        DUR_ELIXIR_MAGIC,
+        DUR_ANTENNAE_EXTEND,
+
+        DUR_TROGS_HAND,
+        DUR_BARBS,
+        DUR_POISON_VULN,
+        DUR_FROZEN,
+        DUR_SAP_MAGIC,
+
+        DUR_MAGIC_SAPPED,
+
+        DUR_DIMENSIONAL_BULLSEYE,
+        DUR_FORESTED,
+        DUR_DRAGON_CALL,
+        DUR_DRAGON_CALL_COOLDOWN,
+
+        DUR_ABJURATION_AURA,
+
+        DUR_MESMERISE_IMMUNE,
+        DUR_NO_POTIONS,
+        DUR_QAZLAL_FIRE_RES,
+        DUR_QAZLAL_COLD_RES,
+        DUR_QAZLAL_ELEC_RES,
+        DUR_QAZLAL_AC,
+        DUR_CORROSION,
+
+        DUR_FORTITUDE,
+
+        DUR_HORROR,
+        DUR_NO_SCROLLS,
+
+        DUR_NEGATIVE_VULN,
+
+        DUR_CLEAVE,
+        DUR_GOZAG_GOLD_AURA,
+
+        DUR_COLLAPSE,
+        DUR_BRAINLESS,
+        DUR_CLUMSY,
+        DUR_DEVICE_SURGE,
+
+        DUR_OBLIVION_HOWL,
+
+        DUR_OBLIVION_HOWL_IMMUNITY,
+
+        DUR_VERTIGO,
+        DUR_ANCESTOR_DELAY,
+        DUR_SANGUINE_ARMOUR,
+        DUR_NO_CAST,
+        DUR_CHANNEL_ENERGY,
+        DUR_SPWPN_PROTECTION,
+        DUR_NO_HOP,
+        DUR_HEAVENLY_STORM,
+        DUR_DEATHS_DOOR_COOLDOWN,
+        DUR_BERSERK_COOLDOWN,
+        DUR_RECITE_COOLDOWN,
+        DUR_ACROBAT,
+
+        DUR_SHAFT_IMMUNITY,
+
+        DUR_NOXIOUS_BOG,
+        DUR_FROZEN_RAMPARTS,
+
+        DUR_STABBING,
+
+        DUR_ATTRACTIVE,
+
+        DUR_LOCKED_DOWN,
+
+        DUR_WORD_OF_CHAOS_COOLDOWN,
+        DUR_SICKNESS,
+        DUR_BLINKBOLT_COOLDOWN,
+
+        DUR_DUEL_COMPLETE,
+
+        DUR_RISING_FLAME,
+        DUR_BLINK_COOLDOWN,
+        DUR_OOZEMANCY,
+        DUR_FIERY_ARMOUR,
+        DUR_ANIMATE_DEAD,
+
+        DUR_CORPSE_ROT,
+
+        DUR_NO_MOMENTUM,
+        DUR_ENLIGHTENED,
+        DUR_REVELATION,
+        DUR_SIPHON_COOLDOWN,
+        DUR_JINXBITE,
+
+        DUR_BINDING_SIGIL_WARNING,
+
+        DUR_JINXBITE_LOST_INTEREST,
+        DUR_VITRIFIED,
+        DUR_RAMPAGE_HEAL,
+        DUR_CANINE_FAMILIAR_DEAD,
+        DUR_TEMP_CLOUD_IMMUNITY,
+
+        DUR_VILE_CLUTCH_OLD,
+
+        DUR_ALLY_RESET_TIMER,       // 5-turn buffer to cancel 'stop attack' order
+        DUR_BEOGH_DIVINE_CHALLENGE,
+        DUR_BEOGH_CAN_RECRUIT,
+        DUR_BEOGH_SEEKING_VENGEANCE,
+        DUR_BLOOD_FOR_BLOOD,
+        DUR_FATHOMLESS_SHACKLES,
+        DUR_CONSTRICTION_IMMUNITY,
+        DUR_GAVOTTE_COOLDOWN,
+        DUR_FUSILLADE,
+        DUR_PRIMORDIAL_NIGHTFALL,
+        DUR_BLIND,
+        DUR_SIGN_OF_RUIN,
+        DUR_GRAVE_CLAW_RECHARGE,
+        DUR_INFERNAL_LEGION,
+        DUR_CELEBRANT_COOLDOWN,
+        DUR_EXECUTION,
+        DUR_GROWING_DESTRUCTION,
+        DUR_EPHEMERAL_SHIELD,
+        DUR_TIME_WARPED_BLOOD_COOLDOWN,
+        DUR_SPIKE_LAUNCHER_ACTIVE,
+        DUR_PARAGON_ACTIVE,
+        DUR_FORTRESS_BLAST_TIMER,
+        DUR_PHALANX_BARRIER,
+        DUR_BLINKITIS,
+        DUR_VAINGLORY,
+        DUR_VEXED,
+        DUR_TRICKSTER_GRACE,
+        DUR_CACOPHONY,
+        DUR_DROWSY,
+        DUR_ENKINDLED,
+        DUR_SHROUD_TIMEOUT,
+        DUR_DETONATION_CATALYST,
+        DUR_RIME_YAK_AURA,
+        DUR_AUTODODGE,
+        DUR_HIVE_COOLDOWN,
+        DUR_WEREFURY,
+        DUR_MEDUSA_COOLDOWN,
+        DUR_DIMINISHED_SPELLS,
+        DUR_DAZED,
+        DUR_PARRYING,
+        DUR_STARDUST_COOLDOWN,
+        DUR_MESMERISM_COOLDOWN,
+        DUR_SPITEFUL_BLOOD_COOLDOWN,
+        DUR_FLOODED_IMMUNITY,
+        DUR_DEVIOUS,
+        DUR_SLIMIFYING,
+        DUR_OOZE_REGEN,
+        DUR_HELLFIRE_MORTAR_COOLDOWN,
+        DUR_ENGORGED,
+        DUR_EELJOLT_COOLDOWN,
+        NUM_DURATIONS
+    };
+
+}
