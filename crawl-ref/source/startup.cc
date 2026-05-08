@@ -89,15 +89,15 @@ static void _initialize()
 
     rng::seed(); // don't use any chosen seed yet
 
-    clua.init_libraries();
+    clua.init_libraries(); /**! 初始化LUA脚本环境 */
 
     init_char_table(Options.char_set);
     init_show_table();
     init_monster_symbols();
     init_spell_descs();        // This needs to be way up top. {dlb}
     init_zap_index();
-    init_mut_index();
-    init_sac_index();
+    init_mut_index();           /**< MUTATION */
+    init_sac_index();           /**< SACRIFICE */
     init_duration_index();
     init_mon_name_cache();
     init_mons_spells();

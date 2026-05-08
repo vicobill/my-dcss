@@ -1,3 +1,10 @@
+/**
+ * @file
+ * @brief OpenGL 状态管理和形状缓冲区实现。
+ * @details 提供了 OGLStateManager 和 OGLShapeBuffer 类，分别负责 OpenGL
+ *          渲染状态管理和几何形状缓冲区操作。
+ */
+
 #pragma once
 
 #ifdef USE_TILE_LOCAL
@@ -9,6 +16,10 @@
 
 using std::vector;
 
+/**
+ * @brief OpenGL 状态管理器，继承自 GLStateManager。
+ * @details 负责 OpenGL 状态设置、纹理操作、视口变换和裁剪等底层渲染操作。
+ */
 class OGLStateManager : public GLStateManager
 {
 public:

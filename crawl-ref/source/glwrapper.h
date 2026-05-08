@@ -1,3 +1,11 @@
+/**
+ * @file
+ * @brief OpenGL 渲染封装抽象层。
+ * @details 定义了 OpenGL 渲染的基本数据结构（GLW_2VF、GLW_3VF、GLWPrim、GLState）
+ *          以及抽象基类 GLStateManager 和 GLShapeBuffer，为不同 OpenGL 版本
+ *          （OpenGL 1.x/2.x/3+）提供统一接口。
+ */
+
 #pragma once
 
 #ifdef USE_TILE_LOCAL

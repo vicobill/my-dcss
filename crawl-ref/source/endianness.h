@@ -1,3 +1,11 @@
+/**
+ * @file
+ * @brief 字节序（Endianness）处理宏定义。
+ *
+ * 定义 htole32 和 htole64 宏，用于将主机字节序（大端或小端）转换为小端字节序，
+ * 确保跨平台数据序列化的一致性。
+ **/
+
 #pragma once
 
 #include <sys/types.h>

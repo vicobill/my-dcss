@@ -1,13 +1,15 @@
-/**
- * @file
- * @brief Kill method enum.
-**/
+/** @file kill-method-type.h
+ * @brief 击杀方式枚举
+ * @details 定义角色死亡的各种原因和方式。注意：该列表中的条目不能移除（即使在大版本升级时），否则会导致排行榜记录损坏。
+ */
 
 #pragma once
 
-// Keep in sync with names in hiscores.cc.
-// Note that you can't ever remove entries from here -- not even when a major
-// save tag is bumped, or listing scores will break. The order doesn't matter.
+// 必须与 hiscores.cc 中的名称保持同步。
+/** @brief 击杀方式
+ *  @details 枚举角色的各种死亡原因。不可移除已有条目（即使大版本升级），否则排行榜显示会出错。
+ *  顺序无关紧要。
+ */
 enum kill_method_type
 {
     KILLED_BY_MONSTER,

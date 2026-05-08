@@ -1,6 +1,8 @@
 /**
- * @file
- * @brief Representation of a coordinate pair (usually an on-map location).
+ * @file coord-def.h
+ * @brief 坐标点（x, y）数据结构定义
+ * @details 定义 coord_def 结构体及其相关操作符重载、坐标哈希函数，
+ *          用于表示地图上的二维坐标位置。
 **/
 
 #pragma once
@@ -25,10 +27,13 @@ template <typename Z> static constexpr Z abs_ce(Z x)
     return x < 0 ? -x : x;
 }
 
+/**
+ * 二维坐标结构体，表示地图上的一个位置。
+ */
 struct coord_def
 {
-    int         x;
-    int         y;
+    int         x; /**< 横坐标 */
+    int         y; /**< 纵坐标 */
 
     constexpr coord_def(int x_in, int y_in) : x(x_in), y(y_in) { }
     constexpr coord_def() : coord_def(0,0) { }
@@ -198,6 +203,7 @@ struct coord_def
     }
 };
 
+/** 带权重的坐标，用于 A* 等路径搜索算法 */
 typedef pair<coord_def, int> coord_weight;
 
 inline ostream& operator << (ostream& ostr, coord_def const& value)
@@ -207,6 +213,7 @@ inline ostream& operator << (ostream& ostr, coord_def const& value)
 }
 
 namespace std {
+    /** coord_def 的哈希函数特例化 */
     template <>
     struct hash<coord_def>
     {

@@ -1,3 +1,10 @@
+/**
+ * @file
+ * @brief 哈希函数工具。
+ * @details 提供了 FNV-1a 风格的哈希函数，包括 64 位三元组哈希和 32 位数据哈希，
+ *          用于生成确定性随机数和键值映射。
+ */
+
 #pragma once
 
 #include <cstdint>

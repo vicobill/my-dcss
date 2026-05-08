@@ -1,202 +1,214 @@
+/** @file zap-type.h
+ * @brief 法术/效果投射类型枚举
+ * @details 定义 zap_type 枚举，涵盖游戏中所有可通过投射物、射线或远程方式
+ *          释放的法术效果类型。包括玩家法术、怪物特殊攻击、龙息等。
+ *          每个枚举值对应一种特定的投射效果，具有独立的动画、伤害和状态效果。
+ */
+
 #pragma once
 
+/** 投射效果类型
+ * @details 表示游戏中所有投射物、射线和远程攻击的效果类型。
+ *          从基础法术（火焰箭、冰霜箭）到怪物龙息（火焰吐息、寒冰吐息）
+ *          再到特殊效果（放逐、变形），涵盖所有可通过 Zap 系统处理的效果。
+ */
 enum zap_type
 {
-    ZAP_THROW_FLAME,
-    ZAP_THROW_FROST,
-    ZAP_SLOW,
-    ZAP_HASTE,
-    ZAP_MAGIC_DART,
-    ZAP_PARALYSE,
-    ZAP_BOLT_OF_FIRE,
-    ZAP_BOLT_OF_COLD,
-    ZAP_CONFUSE,
-    ZAP_INVISIBILITY,
-    ZAP_DIG,
-    ZAP_FIREBALL,
-    ZAP_TELEPORT_OTHER,
-    ZAP_LIGHTNING_BOLT,
-    ZAP_POLYMORPH,
-    ZAP_VENOM_BOLT,
-    ZAP_BOLT_OF_DRAINING,
-    ZAP_LEHUDIBS_CRYSTAL_SPEAR,
-    ZAP_CHARMING,
-    ZAP_PAIN,
-    ZAP_STICKY_FLAME,
-    ZAP_PYRE_ARROW,
-    ZAP_DISPEL_UNDEAD,
-    ZAP_BANISHMENT,
-    ZAP_STING,
-    ZAP_HURL_DAMNATION,
-    ZAP_IRON_SHOT,
-    ZAP_STONE_ARROW,
-    ZAP_SHOCK,
-    ZAP_ORB_OF_ELECTRICITY,
-    ZAP_SPIT_POISON,
-    ZAP_DEBUGGING_RAY,
-    ZAP_BREATHE_FIRE,
-    ZAP_GLACIAL_BREATH,
-    ZAP_BREATHE_ACID,
-    ZAP_BREATHE_POISON,
-    ZAP_AGONY,
-    ZAP_MINDBURST,
-    ZAP_BREATHE_STEAM,
-    ZAP_THROW_ICICLE,
-    ZAP_CORONA,
-    ZAP_HIBERNATION,
-    ZAP_SANDBLAST,
-    ZAP_BOLT_OF_MAGMA,
-    ZAP_POISON_ARROW,
-    ZAP_PETRIFY,
-    ZAP_PORKALATOR,
-    ZAP_SLEEP,
-    ZAP_PRIMAL_WAVE,
-    ZAP_IOOD,
-    ZAP_NOXIOUS_BREATH,
-    ZAP_INNER_FLAME,
-    ZAP_FORCE_LANCE,
-    ZAP_SEARING_RAY,
-    ZAP_REBOUNDING_BLAZE,
-    ZAP_REBOUNDING_CHILL,
-    ZAP_TUKIMAS_DANCE,
-    ZAP_QUICKSILVER_BOLT,
-    ZAP_CORROSIVE_BOLT,
-    ZAP_MEPHITIC,
-    ZAP_UNRAVELLING,
-    ZAP_ICEBLAST,
-    ZAP_SLUG_DART,
-    ZAP_BLINKBOLT,
-    ZAP_FREEZING_GUST,
-    ZAP_DIMENSION_ANCHOR,
-    ZAP_VULNERABILITY,
-    ZAP_SENTINEL_MARK,
-    ZAP_SAP_MAGIC,
-    ZAP_VIRULENCE,
-    ZAP_BECKONING,
-    ZAP_FIRE_STORM,
-    ZAP_MALMUTATE,
-    ZAP_VILE_CLUTCH,
-    ZAP_HARPOON_SHOT,
-    ZAP_REFRIGERATE,
-    ZAP_DRAIN_LIFE,
-    ZAP_SONIC_WAVE,
-    ZAP_THROW_PIE,
-    ZAP_FOXFIRE,
-    ZAP_DISPEL_UNDEAD_RANGE,
-    ZAP_TREMORSTONE,
-    ZAP_NOXIOUS_CLOUD,
-    ZAP_POISONOUS_CLOUD,
-    ZAP_BOLT_OF_DEVASTATION,
-    ZAP_METAL_SPLINTERS,
-    ZAP_SPLINTERSPRAY,
-    ZAP_THORN_VOLLEY,
-    ZAP_CALL_DOWN_DAMNATION,
-    ZAP_MIASMA_BREATH,
-    ZAP_PETRIFYING_CLOUD,
-    ZAP_GHOSTLY_FIREBALL,
-    ZAP_FLASH_FREEZE,
-    ZAP_CREEPING_FROST,
-    ZAP_SPIT_LAVA,
-    ZAP_THROW_BARBS,
-    ZAP_HURL_SLUDGE,
-    ZAP_HOLY_BREATH,
-    ZAP_SPIT_ACID,
-    ZAP_CHAOS_BREATH,
-    ZAP_COLD_BREATH,
-    ZAP_FIRE_BREATH,
-    ZAP_SEARING_BREATH,
-    ZAP_ELECTRICAL_BOLT,
-    ZAP_FLAMING_CLOUD,
-    ZAP_IGNITION,
-    ZAP_HAILSTORM,
-    ZAP_MYSTIC_BLAST,
-    ZAP_SWORD_BEAM,
-    ZAP_MIGHT,
-    ZAP_VAMPIRIC_DRAINING,
-    ZAP_CHAIN_LIGHTNING,
-    ZAP_STUNNING_BURST,
-    ZAP_FLAME_WAVE,
-    ZAP_ENFEEBLE,
-    ZAP_SOUL_SPLINTER,
-    ZAP_BOLT_OF_LIGHT,
-    ZAP_FASTROOT,
-    ZAP_BLASTMOTE,
-    ZAP_KISS_OF_DEATH,
-    ZAP_MOMENTUM_STRIKE,
-    ZAP_PLASMA,
-    ZAP_BOMBARD,
-    ZAP_PLASMA_LIGHTNING,
-    ZAP_VITRIFY,
-    ZAP_MALIGN_OFFERING,
-    ZAP_CURSE_OF_AGONY,
-    ZAP_HURL_TORCHLIGHT,
-    ZAP_CRYSTALLISING_SHOT,
-    ZAP_WARP_SPACE,
-    ZAP_COMBUSTION_BREATH,
-    ZAP_NULLIFYING_BREATH,
-    ZAP_MUD_BREATH,
-    ZAP_GALVANIC_BREATH,
-    ZAP_CAUSTIC_BREATH,
-    ZAP_AUTODAZZLE,
-    ZAP_PERMAFROST_ERUPTION_COLD,
-    ZAP_PERMAFROST_ERUPTION_EARTH,
-    ZAP_GRAVITAS,
-    ZAP_MAGNAVOLT,
-    ZAP_FULSOME_FUSILLADE,
-    ZAP_RIMEBLIGHT,
-    ZAP_RIMEBLIGHT_SHARDS,
-    ZAP_HOARFROST_BULLET,
-    ZAP_HOARFROST_BULLET_FINALE,
-    ZAP_FLASHING_BALESTRA,
-    ZAP_HELLFIRE_MORTAR_DIG,
-    ZAP_SHADOW_SHARD,
-    ZAP_SHADOW_BOLT,
-    ZAP_SHADOWBALL,
-    ZAP_CREEPING_SHADOW,
-    ZAP_SHADOW_JOLT,
-    ZAP_SHADOW_DRAIN,
-    ZAP_SHADOW_TORPOR,
-    ZAP_GRAVE_CLAW,
-    ZAP_UNLEASH_DESTRUCTION,
-    ZAP_UNLEASH_DESTRUCTION_PIERCING,
-    ZAP_BLOOD_ARROW,
-    ZAP_PHANTOM_BLITZ,
-    ZAP_SPIKE_LAUNCHER,
-    ZAP_KINETIC_GRAPNEL,
-    ZAP_SHRED,
-    ZAP_PARAGON_IMPACT,
-    ZAP_MONARCH_DETONATION,
-    ZAP_DEPLOY_BOMBLET,
-    ZAP_SPLINTERFROST_FRAGMENT,
-    ZAP_PERCUSSIVE_TEMPERING,
-    ZAP_FORTRESS_BLAST,
-    ZAP_SEISMIC_STOMP,
-    ZAP_RENDING_SLASH,
-    ZAP_MAGMA_BARRAGE,
-    ZAP_SHADOW_SHOT,
-    ZAP_BOLAS,
-    ZAP_MERCURY_ARROW,
-    ZAP_SOJOURNING,
-    ZAP_FREEZE,
-    ZAP_VEX,
-    ZAP_RAVENOUS_SWARM,
-    ZAP_WATERY_GRAVE,
-    ZAP_RUST_BREATH,
-    ZAP_GOLDEN_BREATH,
-    ZAP_BECKONING_GALE,
-    ZAP_GHOSTLY_SACRIFICE,
-    ZAP_BOLT_OF_FLESH,
-    ZAP_AWAKEN_FLESH,
-    ZAP_ILL_OMEN,
-    ZAP_DOOM_BOLT,
-    ZAP_WARP_BODY,
-    ZAP_CONTAM_EXPLOSION,
-    ZAP_ACID_BALL,
-    ZAP_SHOOTING_STAR,
-    ZAP_DIMINISH_SPELLS,
-    ZAP_VALOUR_BEAM,
-    ZAP_LANDBREAKER,
-    ZAP_BURSTSPORE,
-    ZAP_ANTIMAGIC,
-    NUM_ZAPS
+    ZAP_THROW_FLAME,                    /**< 投掷火焰：基础火焰魔法 */
+    ZAP_THROW_FROST,                    /**< 投掷冰霜：基础冰霜魔法 */
+    ZAP_SLOW,                           /**< 减速术：降低目标速度 */
+    ZAP_HASTE,                          /**< 加速术：提升自身速度 */
+    ZAP_MAGIC_DART,                     /**< 魔法飞弹：基础魔法攻击 */
+    ZAP_PARALYSE,                       /**< 麻痹术：使目标完全无法行动 */
+    ZAP_BOLT_OF_FIRE,                   /**< 火焰箭：强力火焰投射物 */
+    ZAP_BOLT_OF_COLD,                   /**< 冰霜箭：强力冰霜投射物 */
+    ZAP_CONFUSE,                        /**< 混乱术：使目标陷入混乱 */
+    ZAP_INVISIBILITY,                   /**< 隐形术：使目标隐形 */
+    ZAP_DIG,                            /**< 挖掘术：挖掘地形 */
+    ZAP_FIREBALL,                       /**< 火球术：范围火焰爆炸 */
+    ZAP_TELEPORT_OTHER,                 /**< 传送他人：将目标随机传送 */
+    ZAP_LIGHTNING_BOLT,                 /**< 闪电箭：强雷电攻击 */
+    ZAP_POLYMORPH,                      /**< 变形术：将目标变为其他生物 */
+    ZAP_VENOM_BOLT,                     /**< 毒液箭：附带剧毒的投射物 */
+    ZAP_BOLT_OF_DRAINING,               /**< 能量吸取箭：吸取目标生命能量 */
+    ZAP_LEHUDIBS_CRYSTAL_SPEAR,         /**< 莱胡迪布的水晶矛：强力的地系法术 */
+    ZAP_CHARMING,                       /**< 魅惑术：使目标成为友军 */
+    ZAP_PAIN,                           /**< 痛苦术：对不死生物造成伤害 */
+    ZAP_STICKY_FLAME,                   /**< 粘性火焰：附着并持续燃烧 */
+    ZAP_PYRE_ARROW,                     /**< 烈火箭：高伤害火焰投射物 */
+    ZAP_DISPEL_UNDEAD,                  /**< 驱散亡灵：对亡灵造成大量伤害 */
+    ZAP_BANISHMENT,                     /**< 放逐术：将目标放逐到深渊 */
+    ZAP_STING,                          /**< 蛰刺：基础毒系魔法 */
+    ZAP_HURL_DAMNATION,                 /**< 投掷诅咒：造成高额伤害 */
+    ZAP_IRON_SHOT,                      /**< 铁弹射击：地系伤害法术 */
+    ZAP_STONE_ARROW,                    /**< 石箭术：基础地系法术 */
+    ZAP_SHOCK,                          /**< 电击：基础雷电法术 */
+    ZAP_ORB_OF_ELECTRICITY,             /**< 闪电球：强力的电系范围攻击 */
+    ZAP_SPIT_POISON,                    /**< 喷吐毒液：怪物毒液攻击 */
+    ZAP_DEBUGGING_RAY,                  /**< 调试射线：开发调试用 */
+    ZAP_BREATHE_FIRE,                   /**< 火焰吐息：巨龙等怪物喷火 */
+    ZAP_GLACIAL_BREATH,                 /**< 冰川吐息：极寒吐息攻击 */
+    ZAP_BREATHE_ACID,                   /**< 吐酸：酸性吐息攻击 */
+    ZAP_BREATHE_POISON,                 /**< 毒气吐息：毒系吐息攻击 */
+    ZAP_AGONY,                          /**< 折磨术：对非恶魔/不死生物造成痛苦 */
+    ZAP_MINDBURST,                      /**< 心灵爆破：精神系伤害 */
+    ZAP_BREATHE_STEAM,                  /**< 蒸汽吐息：蒸汽系吐息 */
+    ZAP_THROW_ICICLE,                   /**< 投掷冰锥：冰系投射物 */
+    ZAP_CORONA,                         /**< 光冠术：标记目标，降低闪避 */
+    ZAP_HIBERNATION,                    /**< 冬眠术：使目标陷入沉睡 */
+    ZAP_SANDBLAST,                      /**< 喷沙术：基础地系攻击 */
+    ZAP_BOLT_OF_MAGMA,                  /**< 熔岩箭：火/地双系投射物 */
+    ZAP_POISON_ARROW,                   /**< 毒箭术：强力毒系投射物 */
+    ZAP_PETRIFY,                        /**< 石化术：使目标逐渐石化 */
+    ZAP_PORKALATOR,                     /**< 猪化术：将目标变成猪 */
+    ZAP_SLEEP,                          /**< 沉睡术：使目标陷入深层睡眠 */
+    ZAP_PRIMAL_WAVE,                    /**< 原始浪潮：水系的强力攻击 */
+    ZAP_IOOD,                           /**< 伊奥德之球：召唤追踪能量球 */
+    ZAP_NOXIOUS_BREATH,                 /**< 毒气吐息：范围有害气体攻击 */
+    ZAP_INNER_FLAME,                    /**< 内焰术：使目标在死亡时爆炸 */
+    ZAP_FORCE_LANCE,                    /**< 力场长枪：击退效果的力量攻击 */
+    ZAP_SEARING_RAY,                    /**< 灼热射线：持续输出的火系法术 */
+    ZAP_REBOUNDING_BLAZE,               /**< 弹射烈焰：可在墙壁间反弹的火球 */
+    ZAP_REBOUNDING_CHILL,               /**< 弹射寒冰：可在墙壁间反弹的冰弹 */
+    ZAP_TUKIMAS_DANCE,                  /**< 图基玛之舞：使武器自行攻击 */
+    ZAP_QUICKSILVER_BOLT,               /**< 水银箭：高穿透力的投射物 */
+    ZAP_CORROSIVE_BOLT,                 /**< 腐蚀箭：降低目标护甲的投射物 */
+    ZAP_MEPHITIC,                       /**< 恶臭云雾：产生窒息毒气云 */
+    ZAP_UNRAVELLING,                    /**< 瓦解术：驱散魔法效果 */
+    ZAP_ICEBLAST,                       /**< 冰爆术：范围冰霜爆炸 */
+    ZAP_SLUG_DART,                      /**< 慢速弹：减速型投射攻击 */
+    ZAP_BLINKBOLT,                      /**< 闪现箭：传送至目标附近的投射物 */
+    ZAP_FREEZING_GUST,                  /**< 冰冻强风：击退并冻结敌人 */
+    ZAP_DIMENSION_ANCHOR,               /**< 次元锚：阻止目标传送 */
+    ZAP_VULNERABILITY,                  /**< 易伤术：降低目标魔法抗性 */
+    ZAP_SENTINEL_MARK,                  /**< 哨兵标记：标记目标使其无法潜行 */
+    ZAP_SAP_MAGIC,                      /**< 魔力抽取：降低目标魔法能力 */
+    ZAP_VIRULENCE,                      /**< 剧毒增幅：增强中毒效果 */
+    ZAP_BECKONING,                      /**< 召唤术：将目标拉向施法者 */
+    ZAP_FIRE_STORM,                     /**< 火焰风暴：大规模范围火系攻击 */
+    ZAP_MALMUTATE,                      /**< 恶性变异：造成恶性变异效果 */
+    ZAP_VILE_CLUTCH,                    /**< 邪恶之握：从地下伸出骨爪抓住目标 */
+    ZAP_HARPOON_SHOT,                   /**< 鱼叉射击：远程穿刺并拉近目标 */
+    ZAP_REFRIGERATE,                    /**< 急冻术：对周围所有敌人造成冰霜伤害 */
+    ZAP_DRAIN_LIFE,                     /**< 生命汲取：吸取周围所有生物的生命 */
+    ZAP_SONIC_WAVE,                     /**< 音波冲击：无视护甲的音波攻击 */
+    ZAP_THROW_PIE,                      /**< 掷派：娱乐性攻击（愚人节彩蛋） */
+    ZAP_FOXFIRE,                        /**< 狐火：自动追踪的小型火焰弹 */
+    ZAP_DISPEL_UNDEAD_RANGE,            /**< 远程驱散亡灵：远距离版驱散亡灵 */
+    ZAP_TREMORSTONE,                    /**< 震碎石：地系范围攻击 */
+    ZAP_NOXIOUS_CLOUD,                  /**< 毒云雾：产生一片范围毒云 */
+    ZAP_POISONOUS_CLOUD,                /**< 剧毒云：产生一片范围剧毒云 */
+    ZAP_BOLT_OF_DEVASTATION,            /**< 毁灭箭：极高威力的投射攻击 */
+    ZAP_METAL_SPLINTERS,                /**< 金属碎片：金属碎片散射攻击 */
+    ZAP_SPLINTERSPRAY,                  /**< 碎片喷射：范围碎片攻击 */
+    ZAP_THORN_VOLLEY,                   /**< 荆棘齐射：范围穿刺攻击 */
+    ZAP_CALL_DOWN_DAMNATION,            /**< 召唤诅咒：远程高额伤害攻击 */
+    ZAP_MIASMA_BREATH,                  /**< 瘴气吐息：产生瘴气的吐息攻击 */
+    ZAP_PETRIFYING_CLOUD,               /**< 石化云雾：可石化目标的云雾 */
+    ZAP_GHOSTLY_FIREBALL,               /**< 幽灵火球：幽灵系火球攻击 */
+    ZAP_FLASH_FREEZE,                   /**< 急冻闪烁：瞬间冰冻目标 */
+    ZAP_CREEPING_FROST,                 /**< 蔓延冰霜：沿地面蔓延的冰霜 */
+    ZAP_SPIT_LAVA,                      /**< 喷吐熔岩：范围熔岩攻击 */
+    ZAP_THROW_BARBS,                    /**< 投掷尖刺：开花弹式尖刺陷阱 */
+    ZAP_HURL_SLUDGE,                    /**< 投掷泥浆：降低速度的泥浆攻击 */
+    ZAP_HOLY_BREATH,                    /**< 神圣吐息：对不死生物造成额外伤害 */
+    ZAP_SPIT_ACID,                      /**< 喷吐强酸：腐蚀护甲和生命 */
+    ZAP_CHAOS_BREATH,                   /**< 混沌吐息：随机效果的吐息 */
+    ZAP_COLD_BREATH,                    /**< 寒冷吐息：冰系龙息 */
+    ZAP_FIRE_BREATH,                    /**< 火焰吐息：火系龙息 */
+    ZAP_SEARING_BREATH,                 /**< 灼热吐息：高伤害火系吐息 */
+    ZAP_ELECTRICAL_BOLT,                /**< 电击箭：电系投射物 */
+    ZAP_FLAMING_CLOUD,                  /**< 火焰云：产生一片持续燃烧的火焰云 */
+    ZAP_IGNITION,                       /**< 点燃术：点燃所有可见敌人 */
+    ZAP_HAILSTORM,                      /**< 冰雹风暴：范围冰系攻击 */
+    ZAP_MYSTIC_BLAST,                   /**< 神秘爆破：基础范围奥术攻击 */
+    ZAP_SWORD_BEAM,                     /**< 剑气：剑类武器发出的远程剑气 */
+    ZAP_MIGHT,                          /**< 力量术：提升目标的力量 */
+    ZAP_VAMPIRIC_DRAINING,              /**< 吸血鬼汲取：吸取生命值 */
+    ZAP_CHAIN_LIGHTNING,                /**< 连锁闪电：在敌人间跳跃的闪电 */
+    ZAP_STUNNING_BURST,                 /**< 眩晕爆裂：可击晕目标的爆炸 */
+    ZAP_FLAME_WAVE,                     /**< 火焰波：扇形范围的火焰冲击 */
+    ZAP_ENFEEBLE,                       /**< 虚弱术：降低目标的战斗能力 */
+    ZAP_SOUL_SPLINTER,                  /**< 灵魂碎片：撕裂目标灵魂造成伤害 */
+    ZAP_BOLT_OF_LIGHT,                  /**< 光之箭：神圣系光属性投射物 */
+    ZAP_FASTROOT,                       /**< 快速扎根：迅速缠绕定身目标 */
+    ZAP_BLASTMOTE,                      /**< 爆能微粒：附着并延迟爆炸 */
+    ZAP_KISS_OF_DEATH,                  /**< 死亡之吻：高额单体伤害 */
+    ZAP_MOMENTUM_STRIKE,                /**< 动量打击：根据速度增益造成额外伤害 */
+    ZAP_PLASMA,                         /**< 等离子体：高能量投射攻击 */
+    ZAP_BOMBARD,                        /**< 轰炸术：连续范围轰击 */
+    ZAP_PLASMA_LIGHTNING,               /**< 等离子闪电：等离子与闪电混合攻击 */
+    ZAP_VITRIFY,                        /**< 玻璃化：将目标变为玻璃状态 */
+    ZAP_MALIGN_OFFERING,                /**< 恶意献祭：以自身生命为代价的攻击 */
+    ZAP_CURSE_OF_AGONY,                 /**< 痛苦诅咒：持续造成痛苦的法术 */
+    ZAP_HURL_TORCHLIGHT,                /**< 投掷火把光：发光标记并造成火焰伤害 */
+    ZAP_CRYSTALLISING_SHOT,             /**< 结晶射击：使目标逐渐结晶化 */
+    ZAP_WARP_SPACE,                     /**< 空间扭曲：扭曲空间造成伤害和传送 */
+    ZAP_COMBUSTION_BREATH,              /**< 燃烧吐息：高温燃烧性吐息 */
+    ZAP_NULLIFYING_BREATH,              /**< 无效化吐息：驱散魔法效果的吐息 */
+    ZAP_MUD_BREATH,                     /**< 泥浆吐息：减速并致盲的泥浆吐息 */
+    ZAP_GALVANIC_BREATH,                /**< 电化吐息：电击效果的吐息 */
+    ZAP_CAUSTIC_BREATH,                 /**< 腐蚀吐息：强力酸性吐息 */
+    ZAP_AUTODAZZLE,                     /**< 自动炫目：攻击时附带致眩效果 */
+    ZAP_PERMAFROST_ERUPTION_COLD,       /**< 永冻喷发-冰霜：冰霜柱喷发 */
+    ZAP_PERMAFROST_ERUPTION_EARTH,      /**< 永冻喷发-大地：大地与冰混合喷发 */
+    ZAP_GRAVITAS,                       /**< 重力术：将目标拉向中心 */
+    ZAP_MAGNAVOLT,                      /**< 磁力电击：磁力与闪电的复合攻击 */
+    ZAP_FULSOME_FUSILLADE,              /**< 猛烈齐射：连续多重投射攻击 */
+    ZAP_RIMEBLIGHT,                     /**< 霜灼术：冰霜与灼烧混合效果 */
+    ZAP_RIMEBLIGHT_SHARDS,              /**< 霜灼碎片：霜灼术的碎片冲击 */
+    ZAP_HOARFROST_BULLET,               /**< 白霜弹：冰系投射攻击 */
+    ZAP_HOARFROST_BULLET_FINALE,        /**< 白霜弹终章：白霜弹的终结技 */
+    ZAP_FLASHING_BALESTRA,              /**< 闪光弩炮：发光的远程弩炮攻击 */
+    ZAP_HELLFIRE_MORTAR_DIG,            /**< 地狱火迫击炮-挖掘：从地下发射火焰 */
+    ZAP_SHADOW_SHARD,                   /**< 暗影碎片：阴影系投射攻击 */
+    ZAP_SHADOW_BOLT,                    /**< 暗影箭：阴影系远程攻击 */
+    ZAP_SHADOWBALL,                     /**< 暗影球：阴影系范围攻击 */
+    ZAP_CREEPING_SHADOW,                /**< 蔓延暗影：扩散的暗影能量 */
+    ZAP_SHADOW_JOLT,                    /**< 暗影冲击：短距暗影爆发 */
+    ZAP_SHADOW_DRAIN,                   /**< 暗影汲取：吸收目标生命和能量 */
+    ZAP_SHADOW_TORPOR,                  /**< 暗影麻痹：暗影能量造成的麻痹 */
+    ZAP_GRAVE_CLAW,                     /**< 墓穴之爪：从地下伸出的亡灵爪击 */
+    ZAP_UNLEASH_DESTRUCTION,            /**< 释放毁灭：强大的毁灭性能量 */
+    ZAP_UNLEASH_DESTRUCTION_PIERCING,   /**< 释放毁灭-穿透：穿透版毁灭性能量 */
+    ZAP_BLOOD_ARROW,                    /**< 血之箭：以生命为祭的远程攻击 */
+    ZAP_PHANTOM_BLITZ,                  /**< 幻影突袭：快速传送并攻击 */
+    ZAP_SPIKE_LAUNCHER,                 /**< 尖刺发射器：发射地刺攻击 */
+    ZAP_KINETIC_GRAPNEL,                /**< 动能钩爪：发射钩爪并拉近目标 */
+    ZAP_SHRED,                          /**< 撕裂：造成持续流血伤害 */
+    ZAP_PARAGON_IMPACT,                 /**< 典范冲击：强化版的冲击攻击 */
+    ZAP_MONARCH_DETONATION,             /**< 君王引爆：强力范围爆炸 */
+    ZAP_DEPLOY_BOMBLET,                 /**< 部署炸弹：放置可爆炸的小型炸弹 */
+    ZAP_SPLINTERFROST_FRAGMENT,         /**< 霜裂碎片：冰系范围碎片攻击 */
+    ZAP_PERCUSSIVE_TEMPERING,           /**< 敲击淬炼：震击类攻击 */
+    ZAP_FORTRESS_BLAST,                 /**< 堡垒冲击：防御性冲击波 */
+    ZAP_SEISMIC_STOMP,                  /**< 地震践踏：范围地震效果 */
+    ZAP_RENDING_SLASH,                  /**< 撕裂斩击：造成流血效果的斩击 */
+    ZAP_MAGMA_BARRAGE,                  /**< 熔岩弹幕：连续熔岩攻击 */
+    ZAP_SHADOW_SHOT,                    /**< 暗影射击：远程暗影系攻击 */
+    ZAP_BOLAS,                          /**< 掷索：缠绕并定身目标 */
+    ZAP_MERCURY_ARROW,                  /**< 水银箭：高速穿透性远程攻击 */
+    ZAP_SOJOURNING,                     /**< 旅居术：特殊的传送/移动类效果 */
+    ZAP_FREEZE,                         /**< 冻结术：直接冻结单体目标 */
+    ZAP_VEX,                            /**< 烦扰术：削弱目标的攻击能力 */
+    ZAP_RAVENOUS_SWARM,                 /**< 贪婪虫群：召唤吞噬性虫群 */
+    ZAP_WATERY_GRAVE,                   /**< 水墓术：将目标淹没在水中 */
+    ZAP_RUST_BREATH,                    /**< 锈蚀吐息：腐蚀装备的吐息 */
+    ZAP_GOLDEN_BREATH,                  /**< 黄金吐息：特殊效果的龙息 */
+    ZAP_BECKONING_GALE,                 /**< 召唤狂风：将目标拉近的风系攻击 */
+    ZAP_GHOSTLY_SACRIFICE,              /**< 幽灵献祭：以灵魂为代价的攻击 */
+    ZAP_BOLT_OF_FLESH,                  /**< 血肉箭：血肉构成的可怖投射物 */
+    ZAP_AWAKEN_FLESH,                   /**< 唤醒血肉：使血肉活化 */
+    ZAP_ILL_OMEN,                       /**< 凶兆：造成厄运效果 */
+    ZAP_DOOM_BOLT,                      /**< 厄运箭：高伤害的诅咒投射物 */
+    ZAP_WARP_BODY,                      /**< 扭曲躯体：使目标身体扭曲变形 */
+    ZAP_CONTAM_EXPLOSION,               /**< 污染爆炸：魔法污染引起的爆炸 */
+    ZAP_ACID_BALL,                      /**< 酸液球：范围酸性攻击 */
+    ZAP_SHOOTING_STAR,                  /**< 流星射击：强力远程投射物 */
+    ZAP_DIMINISH_SPELLS,                /**< 法术削弱：降低目标的法术威力 */
+    ZAP_VALOUR_BEAM,                    /**< 英勇射线：增强友军或伤害敌人的光系射线 */
+    ZAP_LANDBREAKER,                    /**< 裂地术：沿直线撕裂地面 */
+    ZAP_BURSTSPORE,                     /**< 爆裂孢子：真菌类的爆炸攻击 */
+    ZAP_ANTIMAGIC,                      /**< 反魔法：驱散或消除魔法效果 */
+    NUM_ZAPS                            /**< zap 类型总数 */
 };

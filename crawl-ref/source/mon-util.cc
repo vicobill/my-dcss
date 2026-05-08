@@ -149,7 +149,7 @@ void init_mon_name_cache()
 
     for (const monsterentry &me : mondata)
     {
-        const int          mtype = me.mc;
+        const int          mtype = me.mc; // monster number
         const monster_type mon   = monster_type(mtype);
 
         // Deal sensibly with duplicate entries; refuse or allow the

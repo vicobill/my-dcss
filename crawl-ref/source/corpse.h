@@ -5,10 +5,10 @@
 
 #pragma once
 
-// aut / rot_time_factor = units on corpse "special" property
+/// aut / rot_time_factor = 尸体 "special" 属性的单位
 #define ROT_TIME_FACTOR 20
 
-// # of special units until fresh corpses rot away
+/// 新鲜尸体完全腐烂所需的特殊单位数量
 #define FRESHEST_CORPSE 110
 
 bool is_rottable(const item_def &it);

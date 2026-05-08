@@ -1,3 +1,10 @@
+/**
+ * @file
+ * @brief 二维几何体，包括向量、射线、网格等。
+ * @details 定义了 vector、form、ray、line、lineseq 和 grid 等基础二维几何结构，
+ *          用于地图布局和视线（LOS）计算。
+ */
+
 #pragma once
 
 #include "macros.h"

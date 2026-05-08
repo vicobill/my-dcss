@@ -1,3 +1,11 @@
+/**
+ * @file
+ * @brief 坐标迭代器集合。
+ * @details 定义用于遍历地城坐标的各种迭代器，包括矩形区域、
+ *          圆形区域、视野范围、相邻格子、距离排序等迭代器类型，
+ *          为游戏中各类范围效果和搜索提供遍历基础。
+ */
+
 #pragma once
 
 #include "actor.h"
@@ -9,6 +17,11 @@
 
 using std::vector;
 
+/**
+ * @class rectangle_iterator
+ * 矩形区域坐标迭代器。
+ * 按行优先顺序遍历矩形区域内的所有坐标。
+ */
 class rectangle_iterator : public iterator<forward_iterator_tag, coord_def>
 {
 public:
@@ -110,6 +123,11 @@ private:
     const actor& who;
 };
 
+/**
+ * @class adjacent_iterator
+ * 相邻坐标迭代器。
+ * 遍历指定坐标周围的 8 个相邻格子（可选排除中心）。
+ */
 class adjacent_iterator : public iterator<forward_iterator_tag, coord_def>
 {
 public:
@@ -128,6 +146,11 @@ private:
     int i;
 };
 
+/**
+ * @class orth_adjacent_iterator
+ * 正交相邻坐标迭代器。
+ * 遍历指定坐标上下左右四个方向的相邻格子。
+ */
 class orth_adjacent_iterator : public radius_iterator
 {
 public:
@@ -167,6 +190,11 @@ private:
     void push_neigh(coord_def from, int dx, int dy);
 };
 
+/**
+ * @class fair_adjacent_iterator
+ * 公平相邻坐标迭代器。
+ * 以公平随机化顺序遍历相邻格子，不偏向任何方向。
+ */
 class fair_adjacent_iterator
 {
 public:

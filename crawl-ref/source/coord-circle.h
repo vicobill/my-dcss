@@ -1,11 +1,20 @@
+/**
+ * @file coord-circle.h
+ * @brief 圆形和矩形坐标区域定义
+ * @details 定义圆形（circle_def）和矩形（rect_def）区域的类，
+ *          支持不同形状的圆形：精确圆、方圆、锯齿圆和方形。
+ *          提供坐标包含性测试、边界框计算等功能。
+**/
+
 #pragma once
 
+/** @brief 圆形形状类型 */
 enum circle_type
 {
-    C_CIRCLE,      // circle specified by pre-squared radius
-    C_POINTY,      // circle with square radius r*r
-    C_ROUND,       // circle with square radius r*r+1
-    C_SQUARE,      // square with radius r
+    C_CIRCLE,      /**< 标准圆形（使用预先平方的半径判定） */
+    C_POINTY,      /**< 尖锐圆形（方形半径 r*r） */
+    C_ROUND,       /**< 圆润圆形（方形半径 r*r+1） */
+    C_SQUARE,      /**< 方形（半径为 r 的菱形） */
 };
 
 class rectangle_iterator;

@@ -290,7 +290,7 @@ int main(int argc, char *argv[])
 
     // Init name cache. Currently unused, but item_glyph will need these
     // once implemented.
-    init_properties();
+    init_properties(); /*! 初始化道具列表 */
     init_item_name_cache();
 
     // make sure all the expected data directories exist

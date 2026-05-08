@@ -860,7 +860,7 @@ void CLua::init_libraries()
     cluaopen_item(_state);
     cluaopen_crawl(_state);
     cluaopen_file(_state);
-    cluaopen_moninf(_state);
+    cluaopen_moninf(_state);/**! monster info */
     cluaopen_options(_state);
     cluaopen_travel(_state);
     cluaopen_view(_state);

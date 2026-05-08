@@ -1,15 +1,25 @@
+/**
+ * @file bane-data.h
+ * @brief 灾祸数据定义
+ * @details 定义灾祸结构体及其数据表，用于卢古努（Lugonu）的灾祸系统。
+ *          每个灾祸条目记录类型、持续时间、名称和描述。
+**/
+
 #pragma once
 
 #include "tag-version.h"
 
 #include "bane-type.h"
 
+/** @brief 灾祸定义
+ *  @details 描述一种灾祸的属性，包括类型标识、持续时间和显示信息。
+ */
 struct bane_def
 {
-    bane_type   type;
-    short       duration;    ///< Duration of bane in XP units
-    const char* name;        ///< Name of this bane.
-    const char* description; ///< What appears on the 'A' screen.
+    bane_type   type;        /**< 灾祸类型 */
+    short       duration;    /**< 灾祸持续时间（以 XP 为单位） */
+    const char* name;        /**< 灾祸名称 */
+    const char* description; /**< 在 'A' 技能界面上显示的描述文本 */
 };
 
 static const bane_def bane_data[] =

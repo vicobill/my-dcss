@@ -1,3 +1,8 @@
+/** @file potion-type.h
+ * @brief 药水类型枚举
+ * @details 定义游戏中所有药水类型，包括治疗、增益、变形等效果药水。
+ */
+
 #pragma once
 
 #include <vector>
@@ -6,6 +11,9 @@
 
 using std::vector;
 
+/** @brief 药水类型
+ *  @details 枚举所有可用药水的类型。部分旧版本药水已被移除，由 TAG_MAJOR_VERSION 条件编译控制。
+ */
 enum potion_type
 {
     POT_CURING,
@@ -59,7 +67,7 @@ enum potion_type
     NUM_POTIONS
 };
 
-// used for objstat
+// 用于 objstat 命令
 const vector<potion_type> potion_types =
 {
     POT_CURING,
